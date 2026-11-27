@@ -64,7 +64,10 @@ typedef struct PxyDrawPacket {
     u8 *partFlags; /* +0x38 */
     u8 unk3C[4];
     TxyBlock *textureTable; /* +0x40 */
-    u8 unk44[0x64 - 0x44];
+    u8 unk44[0x54 - 0x44];
+    float circleShadowScale; /* +0x54: the model's circleShadowScale */
+    u8 unk58[0x60 - 0x58];
+    float shadowAlpha; /* +0x60: the model's shadowAlpha */
     union Matrix *boneMatrices; /* +0x64: one per part matrix index */
     u8 unk68[0x70 - 0x68];
     void *geometryFogFactors; /* +0x70 */
@@ -3036,7 +3039,43 @@ void pxyDrawShadowCasterTexture(int caster, u32 frameBase)
     pxyPacketSetCacheValue(pxyState.drawPass);
 }
 
-INCLUDE_ASM("asm/main/nonmatchings/nml_model_set", func_001A5108);
+void nmlPacketSendCircleTexture(const void *indices, void *palette);
+void func_001AEFD0(PxyDrawPacket *packet);
+
+/* The circle shadows of the shadow batches in draw mode 2 that the current camera draws. */
+void pxyDrawCircleShadows(int frameBase)
+{
+    int i;
+    u64 *p;
+
+    nmlPacketGsInit();
+    {
+        u64 *start;
+        int queueIndex;
+
+        queueIndex = xglDirectQueueCount;
+        p = (u64 *) &xglDirectQueueBuffer[queueIndex];
+        start = p;
+        GS_PUT(p, GS_FRAME_1, GS_SET_FRAME(frameBase, D_004C8390.frame_width / 64, D_004C8390.psm, 0));
+        GS_PUT(p, GS_FRAME_2, GS_SET_FRAME(frameBase, D_004C8390.frame_width / 64, D_004C8390.psm, 0xFF000000));
+        xglDirectQueueCount = queueIndex + (((u32) p - (u32) start) >> 4);
+    }
+    nmlPacketAddGsFlush();
+    for (i = 0; i < pxyState.shadowBatchCount; i++) {
+        PxyBatch *batch = pxyState.shadowBatches[i];
+
+        if (batch->packet->renderStatus & 4) {
+            batch = batch->translucent;
+        }
+        if (!((pxyCameraEnabled[pxyState.camera] == 1 || pxyState.camera == batch->packet->camera)
+              && batch->packet->cameraMask[pxyState.camera] != 0 && batch->packet->drawMode == 2)) {
+            continue;
+        }
+        pxyBuildFadeRamp(batch->packet->shadowAlpha * batch->packet->circleShadowScale);
+        nmlPacketSendCircleTexture(&pxyCircleShadowTexture, &pxyCircleShadowClut);
+        func_001AEFD0(batch->packet);
+    }
+}
 
 INCLUDE_ASM("asm/main/nonmatchings/nml_model_set", func_001A52C8);
 
@@ -3059,7 +3098,6 @@ void func_001A62A8(PxyBatch *batch, u32 frameBase);
 void func_001A5D30(PxyBatch *batch, u32 frameBase);
 void func_001A6660(PxyBatch *batch, u32 frameBase);
 void func_001A52C8(u32 frameBase);
-void func_001A5108(u32 frameBase);
 void func_001A57A0(u32 frameBase);
 
 #define SCREEN_HALF_W (D_004C8390.frame_width / 2)
@@ -3405,7 +3443,7 @@ void pxyDrawBatches(int drawMode, u32 frameBase)
             return;
         }
         func_001A52C8(frameBase);
-        func_001A5108(frameBase);
+        pxyDrawCircleShadows(frameBase);
         func_001A57A0(frameBase);
     }
     for (i = 0; i < pxyState.overlayBatchCount; i++) {
@@ -3472,7 +3510,7 @@ void pxyDrawBatches(int drawMode, u32 frameBase)
             return;
         }
         func_001A52C8(frameBase);
-        func_001A5108(frameBase);
+        pxyDrawCircleShadows(frameBase);
         func_001A57A0(frameBase);
     }
     lightFlags = 0;

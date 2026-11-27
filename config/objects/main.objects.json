@@ -47673,9 +47673,9 @@
     },
     {
      "binding": "GLOBAL",
-     "name": "func_001A5108",
+     "name": "pxyDrawCircleShadows",
      "size": 448,
-     "splat_name": "func_001A5108",
+     "splat_name": "pxyDrawCircleShadows",
      "va": "0x001a5108",
      "name_basis": "address",
      "provenance": "estimated"
