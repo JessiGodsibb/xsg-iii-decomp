@@ -800,7 +800,7 @@ const char *narrEvSkipLine(const char *text) {
     return text + 2;
 }
 
-s32 func_0030E250(const char *text, const char *format, s32 *value);
+s32 sscanf(const char *text, const char *format, s32 *value);
 void func_0030E3D0(char *dest, const void *source);
 int xglFontGetStringWidth(const char *text);
 int printf(const char *format, ...);
@@ -848,7 +848,7 @@ void narrEvCopyEntryText(char *entryText, char *text) {
     lineBuffer = &SEF_SCRATCHPAD(char, 0x0);
     while (*text != 0 && *text != '#') {
         if (*text == 'F' && text[1] == 'R' && text[2] == 'A' && text[3] == 'M' && text[4] == 'E') {
-            func_0030E250(text, "FRAME:%d$", &frameNumber);
+            sscanf(text, "FRAME:%d$", &frameNumber);
             printf("frame %d\n", frameNumber);
             if (*text != '$') {
                 do {
@@ -1004,12 +1004,12 @@ s32 narrEvParseScript(s32 fileHandle, char *fileBuffer) {
     if (cursor == 0) {
         assertFailed("0", "NarrEv.euc.c", 927);
     }
-    func_0030E250(cursor, D_00550DC8, &gNarrHud.scriptEntryCount);
+    sscanf(cursor, D_00550DC8, &gNarrHud.scriptEntryCount);
     cursor = narrEvFindText(fileBuffer, fileSize, D_00550DCC);
     if (cursor == 0) {
         return 0;
     }
-    func_0030E250(cursor, D_00550DCC, gNarrEvEntryTable + 20);
+    sscanf(cursor, D_00550DCC, gNarrEvEntryTable + 20);
     gNarrHud.narrEntryBase =
         (char *) func_001B6520(gNarrHud.scriptEntryCount * NARR_EV_ENTRY_SIZE);
     if (gNarrHud.narrEntryBase == 0) {
@@ -1035,7 +1035,7 @@ s32 narrEvParseScript(s32 fileHandle, char *fileBuffer) {
             if (matchPos == 0) {
                 return 0;
             }
-            func_0030E250(matchPos, D_00550DD4, &entryNumber);
+            sscanf(matchPos, D_00550DD4, &entryNumber);
             cursor = narrEvSkipLine(matchPos);
             if (!(entryNumber < gNarrHud.scriptEntryCount)) {
                 return 0;
@@ -1045,7 +1045,7 @@ s32 narrEvParseScript(s32 fileHandle, char *fileBuffer) {
             if (matchPos == 0) {
                 return 0;
             }
-            func_0030E250(matchPos, D_00550DD8, hudRecord + 592);
+            sscanf(matchPos, D_00550DD8, hudRecord + 592);
             fractionDivisor = 100.0f;
             cursor = narrEvSkipLine(matchPos);
             /* kept: the HUD record is addressed as bytes; the label, position and scale slots are 144-byte
@@ -1053,7 +1053,7 @@ s32 narrEvParseScript(s32 fileHandle, char *fileBuffer) {
             do {
                 if (narrEvTextStartsWith(cursor, D_00550DDC) == 0) {
                     memset(textBuf, 0, 64);
-                    ((s32 (*)()) func_0030E250)(cursor, D_00550DDC, &labelSlot, textBuf);
+                    ((s32 (*)()) sscanf)(cursor, D_00550DDC, &labelSlot, textBuf);
                     if (!(labelSlot < 4)) {
                         return 0;
                     }
@@ -1062,7 +1062,7 @@ s32 narrEvParseScript(s32 fileHandle, char *fileBuffer) {
                     *(s32 *) hudRecord = *(s32 *) hudRecord + 1;
                     cursor = narrEvSkipLine(cursor);
                 } else if (narrEvTextStartsWith(cursor, D_00550DE0) == 0) {
-                    ((s32 (*)()) func_0030E250)(cursor, D_00550DE0, &positionSlot, &positionUnk, &originX, &originY, &scaleSource);
+                    ((s32 (*)()) sscanf)(cursor, D_00550DE0, &positionSlot, &positionUnk, &originX, &originY, &scaleSource);
                     if (!(positionSlot < 4)) {
                         return 0;
                     }
@@ -1073,7 +1073,7 @@ s32 narrEvParseScript(s32 fileHandle, char *fileBuffer) {
                     *(float *) (hudRecord + positionSlot * 144 + 76) = ((float) scaleSource / fractionDivisor) * 448.0f + (float) originY;
                     cursor = narrEvSkipLine(cursor);
                 } else if (narrEvTextStartsWith(cursor, D_00550DE4) == 0) {
-                    ((s32 (*)()) func_0030E250)(cursor, D_00550DE4, &scaleSlot, &scaleValue);
+                    ((s32 (*)()) sscanf)(cursor, D_00550DE4, &scaleSlot, &scaleValue);
                     if (!(scaleSlot < 4)) {
                         return 0;
                     }

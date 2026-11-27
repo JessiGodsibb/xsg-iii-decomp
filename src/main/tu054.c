@@ -28,13 +28,13 @@ void xglCdFileRequestClear(struct CdFileRequest *fileRequest) {
 
 s32 xglCdGetAlignedFileSize(void);
 s32 xglCdReadQueueAdd(struct CdFileRequest *fileRequest);
-s32 func_0030ED88(char *destination, const char *source, s32 count);
+s32 strncpy(char *destination, const char *source, s32 count);
 
 s32 xglCdReadRecordPrepare(struct CdFileRequest *fileRequest) {
     extern s32 xglCdGetAlignedFileSize();
     extern s32 xglCdReadQueueAdd();
 
-    func_0030ED88(fileRequest->name, fileRequest->path, 0x50);
+    strncpy(fileRequest->name, fileRequest->path, 0x50);
     fileRequest->name[79] = 0;
     if (xglCdGetAlignedFileSize(fileRequest->name) < 0) {
         return 0;
@@ -96,7 +96,7 @@ INCLUDE_ASM("asm/main/nonmatchings/tu054", func_001B6118);
 
 s32 xglCdReadQueueService(void);
 extern int func_001B60B8(int channel);
-s32 func_0030C130();
+s32 bcopy();
 
 s32 xglCdReadQueueAdd(struct CdFileRequest *fileRequest) {
     extern s32 xglCdReadQueueService();
@@ -112,7 +112,7 @@ s32 xglCdReadQueueAdd(struct CdFileRequest *fileRequest) {
     }
     channel = fileRequest->channel;
     head = gXglCdReadQueueTail[channel];
-    func_0030C130(fileRequest, &gXglCdReadQueue[channel][head], 0x74);
+    bcopy(fileRequest, &gXglCdReadQueue[channel][head], 0x74);
     head_ptr = &gXglCdReadQueueTail[fileRequest->channel];
     queuedCountPtr = &gXglCdReadQueuedCount[fileRequest->channel];
     next_head = (*head_ptr + 1) & 0x3F;

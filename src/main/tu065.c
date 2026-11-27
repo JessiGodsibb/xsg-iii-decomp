@@ -60,7 +60,7 @@ void gameClearRuntimeFlag(void);
 void func_00225B90(void);
 void soundDriverSetMode(s32 mode);
 void slotReleaseFixedSlots(void);
-void func_001B7B98(s32 arg);
+void soundDriverFadeStop(s32 arg);
 void slotReleaseSlot1(void);
 void seVoiceStartDefault(unsigned int handle);
 
@@ -120,7 +120,7 @@ void gameLoopStartMenuUpdate(void) {
         slotSetAllEnableBits(0);
         slotReleaseFixedSlots();
         func_00225B90();
-        func_001B7B98(0);
+        soundDriverFadeStop(0);
         soundDriverSetOutputMode(0);
         sefFlagSetBit26();
         return;
@@ -143,7 +143,7 @@ void gameLoopStartMenuUpdate(void) {
 }
 
 void func_001B6AB0(void);
-void func_001BA1D8(void);
+void debugMenuLoop(void);
 void func_00A83D00(void);
 void cycleStepIdle(void);
 
@@ -165,7 +165,7 @@ void gameLoopDebugPadUpdate(void) {
     }
     if (held & 1) {
         if (pressed & 0x200) {
-            func_001BA1D8();
+            debugMenuLoop();
         }
         if (pressed & 0x400) {
             func_00A83D00();

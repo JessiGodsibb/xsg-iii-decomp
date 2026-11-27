@@ -244,7 +244,7 @@ extern s16 gSaveTags[];
 
 PositionObject *RgDispModelFindByKey(s32 mode);
 
-void func_0030C130(void *source, void *destination, s32 size);
+void bcopy(void *source, void *destination, s32 size);
 
 s32 stateSave(StateSaveImage *saveImage) {
     PositionObject *positionObject;
@@ -262,14 +262,14 @@ s32 stateSave(StateSaveImage *saveImage) {
     }
     savedIndex = gSaveStateIndex;
     saveImage->saveStateIndex = savedIndex;
-    func_0030C130(gSaveBitmapA, saveImage->bitmapA, 0x80);
-    func_0030C130(gSaveFlagBytes, saveImage->saveFlagBytes, 0x20);
-    func_0030C130(gSaveWordTable, saveImage->saveWordTable, 0x200);
-    func_0030C130(gSaveBitmapB, saveImage->bitmapB, 0x80);
-    func_0030C130(gSaveRndTable, saveImage->rndTable, 0x6C0);
+    bcopy(gSaveBitmapA, saveImage->bitmapA, 0x80);
+    bcopy(gSaveFlagBytes, saveImage->saveFlagBytes, 0x20);
+    bcopy(gSaveWordTable, saveImage->saveWordTable, 0x200);
+    bcopy(gSaveBitmapB, saveImage->bitmapB, 0x80);
+    bcopy(gSaveRndTable, saveImage->rndTable, 0x6C0);
     savedCount = gSaveRndState;
     saveImage->rndState = savedCount;
-    func_0030C130(D_0031A560, saveImage->tail, 0x44);
+    bcopy(D_0031A560, saveImage->tail, 0x44);
     return 1;
 }
 
@@ -279,14 +279,14 @@ s32 stateRestore(StateSaveImage *saveImage) {
 
     savedIndex = saveImage->saveStateIndex;
     gSaveStateIndex = savedIndex;
-    func_0030C130(saveImage->bitmapA, gSaveBitmapA, 0x80);
-    func_0030C130(saveImage->saveFlagBytes, gSaveFlagBytes, 0x20);
-    func_0030C130(saveImage->saveWordTable, gSaveWordTable, 0x200);
-    func_0030C130(saveImage->bitmapB, gSaveBitmapB, 0x80);
-    func_0030C130(saveImage->rndTable, gSaveRndTable, 0x6C0);
+    bcopy(saveImage->bitmapA, gSaveBitmapA, 0x80);
+    bcopy(saveImage->saveFlagBytes, gSaveFlagBytes, 0x20);
+    bcopy(saveImage->saveWordTable, gSaveWordTable, 0x200);
+    bcopy(saveImage->bitmapB, gSaveBitmapB, 0x80);
+    bcopy(saveImage->rndTable, gSaveRndTable, 0x6C0);
     savedCount = saveImage->rndState;
     gSaveRndState = savedCount;
-    func_0030C130(saveImage->tail, D_0031A560, 0x44);
+    bcopy(saveImage->tail, D_0031A560, 0x44);
     return 1;
 }
 

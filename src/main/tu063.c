@@ -1,20 +1,20 @@
 #include "common.h"
 
-INCLUDE_ASM("asm/main/nonmatchings/tu063", func_001B9E50);
+INCLUDE_ASM("asm/main/nonmatchings/tu063", debugHexDump);
 
-INCLUDE_ASM("asm/main/nonmatchings/tu063", func_001B9FD8);
+INCLUDE_ASM("asm/main/nonmatchings/tu063", debugPrintVector);
 
-INCLUDE_ASM("asm/main/nonmatchings/tu063", func_001BA070);
+INCLUDE_ASM("asm/main/nonmatchings/tu063", debugPrintMatrix);
 
-INCLUDE_ASM("asm/main/nonmatchings/tu063", func_001BA1D8);
+INCLUDE_ASM("asm/main/nonmatchings/tu063", debugMenuLoop);
 
-INCLUDE_ASM("asm/main/nonmatchings/tu063", func_001BA310);
+INCLUDE_ASM("asm/main/nonmatchings/tu063", debugLoopFlagMenu);
 
-INCLUDE_ASM("asm/main/nonmatchings/tu063", func_001BA480);
+INCLUDE_ASM("asm/main/nonmatchings/tu063", debugStateIndexEditor);
 
-INCLUDE_ASM("asm/main/nonmatchings/tu063", func_001BA598);
+INCLUDE_ASM("asm/main/nonmatchings/tu063", debugBitmapEditor);
 
-INCLUDE_ASM("asm/main/nonmatchings/tu063", func_001BA678);
+INCLUDE_ASM("asm/main/nonmatchings/tu063", debugSaveByteEditor);
 
 typedef unsigned char u8;
 typedef unsigned short u16;
@@ -109,10 +109,10 @@ void debugAngleMenuUpdate(void)
   xglFontDebugPrintf(0x10, 0x20, &menuTextBuffer[0]);
 }
 
-INCLUDE_ASM("asm/main/nonmatchings/tu063", func_001BA908);
+INCLUDE_ASM("asm/main/nonmatchings/tu063", debugBitmapSecondEditor);
 
-INCLUDE_ASM("asm/main/nonmatchings/tu063", func_001BA9E8);
+INCLUDE_ASM("asm/main/nonmatchings/tu063", debugRandomTableEditor);
 
-INCLUDE_ASM("asm/main/nonmatchings/tu063", func_001BACC0);
+INCLUDE_ASM("asm/main/nonmatchings/tu063", debugSeTester);
 
-INCLUDE_ASM("asm/main/nonmatchings/tu063", func_001BAE58);
+INCLUDE_ASM("asm/main/nonmatchings/tu063", debugFootSeTester);

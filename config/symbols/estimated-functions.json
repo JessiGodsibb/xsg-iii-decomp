@@ -35082,13 +35082,13 @@
      2
     ],
     [
-     "func_001B1D28",
+     "monitorSetupRun",
      1776936,
      1240,
      2
     ],
     [
-     "func_001B2200",
+     "monitorApplyOffset",
      1778176,
      168,
      2
@@ -35106,7 +35106,7 @@
      2
     ],
     [
-     "func_001B2368",
+     "captionParseTime",
      1778536,
      384,
      2
@@ -35160,19 +35160,19 @@
      2
     ],
     [
-     "func_001B3120",
+     "captionStepText",
      1782048,
      220,
      2
     ],
     [
-     "func_001B3200",
+     "captionDrawImage",
      1782272,
      248,
      2
     ],
     [
-     "func_001B32F8",
+     "captionDrawCues",
      1782520,
      536,
      2
@@ -35202,7 +35202,7 @@
      2
     ],
     [
-     "func_001B3D50",
+     "movieCopyDisplayPage",
      1785168,
      268,
      2
@@ -35238,7 +35238,7 @@
      2
     ],
     [
-     "func_001B43C8",
+     "captionTableRelocate",
      1786824,
      496,
      2
@@ -35250,7 +35250,7 @@
      2
     ],
     [
-     "func_001B4618",
+     "gameOverScreen",
      1787416,
      420,
      2
@@ -35262,7 +35262,7 @@
      2
     ],
     [
-     "func_001B4810",
+     "movieIntermissionScreen",
      1787920,
      888,
      2
@@ -35292,13 +35292,13 @@
      2
     ],
     [
-     "func_001B50D8",
+     "synopsisLoad",
      1790168,
      1340,
      2
     ],
     [
-     "func_001B5618",
+     "synopsisShow",
      1791512,
      424,
      2
@@ -35310,7 +35310,7 @@
      2
     ],
     [
-     "func_001B5970",
+     "synopsisViewer",
      1792368,
      480,
      2
@@ -35646,7 +35646,7 @@
      2
     ],
     [
-     "func_001B77A8",
+     "soundCommandPush",
      1800104,
      132,
      2
@@ -35670,19 +35670,19 @@
      2
     ],
     [
-     "func_001B78B0",
+     "soundDriverUpdate",
      1800368,
      428,
      2
     ],
     [
-     "func_001B7A60",
+     "soundDriverPlay",
      1800800,
      308,
      2
     ],
     [
-     "func_001B7B98",
+     "soundDriverFadeStop",
      1801112,
      80,
      2
@@ -35706,7 +35706,7 @@
      2
     ],
     [
-     "func_001B7CA8",
+     "effectScriptParse",
      1801384,
      308,
      2
@@ -35718,19 +35718,19 @@
      2
     ],
     [
-     "func_001B7EC8",
+     "effectListsAddPair",
      1801928,
      496,
      2
     ],
     [
-     "func_001B80B8",
+     "effectListsAddTriple",
      1802424,
      332,
      2
     ],
     [
-     "func_001B8208",
+     "effectListsAddKeyA",
      1802760,
      172,
      2
@@ -35754,7 +35754,7 @@
      2
     ],
     [
-     "func_001B8438",
+     "effectListsAddKindRecord",
      1803320,
      208,
      2
@@ -36012,49 +36012,49 @@
      2
     ],
     [
-     "func_001B9E50",
+     "debugHexDump",
      1810000,
      392,
      2
     ],
     [
-     "func_001B9FD8",
+     "debugPrintVector",
      1810392,
      152,
      2
     ],
     [
-     "func_001BA070",
+     "debugPrintMatrix",
      1810544,
      356,
      2
     ],
     [
-     "func_001BA1D8",
+     "debugMenuLoop",
      1810904,
      312,
      2
     ],
     [
-     "func_001BA310",
+     "debugLoopFlagMenu",
      1811216,
      368,
      2
     ],
     [
-     "func_001BA480",
+     "debugStateIndexEditor",
      1811584,
      276,
      2
     ],
     [
-     "func_001BA598",
+     "debugBitmapEditor",
      1811864,
      224,
      2
     ],
     [
-     "func_001BA678",
+     "debugSaveByteEditor",
      1812088,
      232,
      2
@@ -36066,25 +36066,25 @@
      2
     ],
     [
-     "func_001BA908",
+     "debugBitmapSecondEditor",
      1812744,
      224,
      2
     ],
     [
-     "func_001BA9E8",
+     "debugRandomTableEditor",
      1812968,
      724,
      2
     ],
     [
-     "func_001BACC0",
+     "debugSeTester",
      1813696,
      408,
      2
     ],
     [
-     "func_001BAE58",
+     "debugFootSeTester",
      1814104,
      352,
      2
@@ -68916,7 +68916,7 @@
      2
     ],
     [
-     "func_0030C130",
+     "bcopy",
      3195184,
      32,
      2
@@ -69120,13 +69120,13 @@
      2
     ],
     [
-     "func_0030E250",
+     "sscanf",
      3203664,
      168,
      2
     ],
     [
-     "func_0030E2F8",
+     "strcasecmp",
      3203832,
      216,
      2
@@ -69174,7 +69174,7 @@
      2
     ],
     [
-     "func_0030ED88",
+     "strncpy",
      3206536,
      444,
      2

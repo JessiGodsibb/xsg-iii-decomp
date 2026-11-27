@@ -222,7 +222,7 @@ extern u8 D_0055CC08[];
 extern u8 D_0055E5BC[];
 /* The file buffer func_001BE470 loads into (D_0055DDC0), reached from D_0055E5BC: that symbol is the relocation base. */
 #define gLoadedRecordFile (D_0055E5BC - 0x7FC)
-s32 func_001B7CA8(u8 *list, s16 value, u8 *out);
+s32 effectScriptParse(u8 *list, s16 value, u8 *out);
 s32 func_001BE6A8(s32 key, s32 slotIndex, s32 aux);
 
 typedef struct CdDoneRecord {
@@ -248,18 +248,18 @@ void func_001BE5B0(CdDoneRecord *doneRecord) {
     }
     *(s32 *) D_0055E5BC = 0x240000;
     effectListsClear(effectLists);
-    func_001B7CA8(effectLists, recordId, gLoadedRecordFile);
+    effectScriptParse(effectLists, recordId, gLoadedRecordFile);
     if (isPositive) {
         func_001BE6A8(((s32 *) effectLists)[2], 0, 0);
     }
 }
 
-void func_0030C130();
+void bcopy();
 
 void stateBlockCommit(void)
 {
     gGameStateBlock.committedValue = gGameStateBlock.pendingValue;
-    func_0030C130(gGameStateBlock.pendingRecord, gGameStateBlock.committedRecord, 0x304);
+    bcopy(gGameStateBlock.pendingRecord, gGameStateBlock.committedRecord, 0x304);
 }
 
 extern s32 D_0055D214[];
@@ -436,7 +436,7 @@ int stageSetup() {
     xglLightPrepare(state->light);
     pxyModelRenderStateLoadLight(state->light);
     func_001BEF78();
-    func_0030C130(D_00531388, state->stageName, 0x190);
+    bcopy(D_00531388, state->stageName, 0x190);
     state->sceneData = archiveEntryGet(archive, 0);
     state->extraData = archiveEntryGet(archive, 1);
     state->collisionData = archiveEntryGet(archive, 2);

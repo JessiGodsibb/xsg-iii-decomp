@@ -29,9 +29,9 @@ s32 sbNativeStoreValueArg(s32 vm) {
 s32 VM_PLUGIN_CNT_GET(s32 vm);
 s32 vmArgTagIsZero(s32 vm, s32 index);
 void sbSlotJumpRequest(s32 vm, s32 key);
-void func_001B7A60(s32 a, s32 b, s32 c, s32 d);
+void soundDriverPlay(s32 a, s32 b, s32 c, s32 d);
 
-/* Script native: needs at most 3 arguments (else requests a slot jump); stores arg 1 in gScriptStoredValue and starts func_001B7A60. */
+/* Script native: needs at most 3 arguments (else requests a slot jump); stores arg 1 in gScriptStoredValue and starts soundDriverPlay. */
 s32 sbNativeStoreValueAndStartFx(s32 vm) {
     s32 storedArg;
     s32 secondArg;
@@ -53,7 +53,7 @@ s32 sbNativeStoreValueAndStartFx(s32 vm) {
         thirdArg = 0x7F;
     }
     gScriptStoredValue[0] = storedArg;
-    func_001B7A60(storedArg, thirdArg, secondArg, secondArg);
+    soundDriverPlay(storedArg, thirdArg, secondArg, secondArg);
     return 1;
 }
 

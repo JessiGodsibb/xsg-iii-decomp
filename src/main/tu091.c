@@ -289,7 +289,7 @@ s32 vmMinigame(void) {
 
 s32 vmArgGetOrDefault();
 
-s32 func_001B4810();
+s32 movieIntermissionScreen();
 
 extern short D_003E4822[];
 
@@ -301,7 +301,7 @@ s32 func_001CD5B0(s32 thread) {
     applyImmediately = vmArgGetOrDefault(thread, 2, 0);
     D_003E4822[0] = storedHalfword;
     if (applyImmediately != 0) {
-        func_001B4810();
+        movieIntermissionScreen();
     }
     return 1;
 }

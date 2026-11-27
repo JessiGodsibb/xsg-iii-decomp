@@ -4,10 +4,10 @@
 typedef int s32;
 extern unsigned char D_0031A560[];
 extern unsigned char gGameOverSourceRecord[];
-void func_0030C130(void *source, void *destination, s32 size);
+void bcopy(void *source, void *destination, s32 size);
 
 void gameOverCopyRecord(void) {
-    func_0030C130(gGameOverSourceRecord, D_0031A560, 0x44);
+    bcopy(gGameOverSourceRecord, D_0031A560, 0x44);
 }
 
 INCLUDE_ASM("asm/main/nonmatchings/game_over_059", func_001B5B78);

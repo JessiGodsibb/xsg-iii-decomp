@@ -626,7 +626,7 @@ void gifStateAddReg(int gifAddress, u64 gifData);
 void gifStateFlush(void);
 void gameClearRuntimeFlag(void);
 void func_002D3890(s32 flag);
-void func_001B3120(s32 status, s32 flag);
+void captionStepText(s32 status, s32 flag);
 void xglFontFlush(void);
 extern s32 gEventViewerPaused;
 void eventViewerFrameCallback(void *packet);
@@ -645,7 +645,7 @@ void eventViewerFrameCallback(void *packet) {
     } else {
         gameClearRuntimeFlag();
     }
-    func_001B3120(xenoActorEventGetStatus224(), gEventViewerExchangeSuspended != 2);
+    captionStepText(xenoActorEventGetStatus224(), gEventViewerExchangeSuspended != 2);
     xglFontFlush();
 }
 

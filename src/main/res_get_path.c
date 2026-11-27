@@ -1650,7 +1650,7 @@ struct McCardRequestEntriesRead {
     void (*callback)(void);
 };
 
-void func_001B1D28(s32 mode);
+void monitorSetupRun(s32 mode);
 
 /* Card state machine of the second file screen: one entries read (command 4), then
    the same wait in state 20. setup != 0 enters it. */
@@ -1703,7 +1703,7 @@ void saveScreenEntriesReadState(s32 setup) {
             gSaveScreen->messagePending = 0;
             gSaveGameHeader.port = gSaveScreen->port;
             gSaveGameHeader.fileIndex = gSaveScreen->levelIndex[0];
-            func_001B1D28(0);
+            monitorSetupRun(0);
             seVoiceStartDefault(0x1C);
         }
         break;
@@ -2333,7 +2333,7 @@ void saveFileMenuUpdate(s32 setup) {
         void *saveFileBuffer = ((struct McScreen * (*) ()) memPoolAlloc)(0x2800);
         seVoiceStartDefault(2);
         statusBlockFrameUpdate();
-        func_001B1D28((s32) saveFileBuffer);
+        monitorSetupRun((s32) saveFileBuffer);
         memPoolFree(saveFileBuffer);
     } else if (statusHeaderIsReadyMode40()) {
         saveMenuKeySetAlt(&gSaveScreen->fileTable,

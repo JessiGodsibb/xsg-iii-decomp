@@ -1,6 +1,6 @@
 #include "common.h"
 
-INCLUDE_ASM("asm/main/nonmatchings/tu057", func_001B77A8);
+INCLUDE_ASM("asm/main/nonmatchings/tu057", soundCommandPush);
 
 typedef short s16;
 typedef unsigned char u8;
@@ -45,23 +45,23 @@ void soundStateClearCounters(void) {
     soundSlotStop(0);
 }
 
-INCLUDE_ASM("asm/main/nonmatchings/tu057", func_001B78B0);
+INCLUDE_ASM("asm/main/nonmatchings/tu057", soundDriverUpdate);
 
-INCLUDE_ASM("asm/main/nonmatchings/tu057", func_001B7A60);
+INCLUDE_ASM("asm/main/nonmatchings/tu057", soundDriverPlay);
 
-INCLUDE_ASM("asm/main/nonmatchings/tu057", func_001B7B98);
+INCLUDE_ASM("asm/main/nonmatchings/tu057", soundDriverFadeStop);
 
-s32 func_001B77A8();
+s32 soundCommandPush();
 
 s32 soundDriverSendOpcode2(void) {
     s32 command;
 
     command = 2;
-    func_001B77A8(&command);
+    soundCommandPush(&command);
     return 1;
 }
 
-/* A command record for func_001B77A8: the opcode, then two 16-bit parameters. */
+/* A command record for soundCommandPush: the opcode, then two 16-bit parameters. */
 struct SoundCommand {
     /* 0x0 */ s32 opcode;
     /* 0x4 */ s16 param_a;
@@ -87,12 +87,12 @@ s32 soundDriverSetMode(s32 requestedMode)
   command.opcode = 4;
   command.param_a = 0;
   command.driverMode = 0;
-  func_001B77A8(&command.opcode);
+  soundCommandPush(&command.opcode);
   command.opcode = 3;
-  func_001B77A8(&command.opcode);
+  soundCommandPush(&command.opcode);
   command.opcode = 4;
   command.driverMode = driverMode;
   command.param_a = D_0055141C;
-  func_001B77A8(&command.opcode);
+  soundCommandPush(&command.opcode);
   return 1;
 }

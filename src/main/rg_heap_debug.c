@@ -337,7 +337,7 @@ void InitRgHeap(struct RgHeap *pHeap, void *pMemory, int arenaSize)
 int sprintf(char *destination, const char *format, ...);
 
 
-void func_0030ED88(char *pDest, const char *pSrc, u32 count);
+void strncpy(char *pDest, const char *pSrc, u32 count);
 
 void *RgHeapAllocById(u32 heapId, u32 requestedBytes, const char *pSourceFile, int line)
 {
@@ -404,7 +404,7 @@ void *RgHeapAllocById(u32 heapId, u32 requestedBytes, const char *pSourceFile, i
     _SetHeapHead(pFit, requiredBlockSize);
     _MarkAlloc(pFit);
     if (pSourceFile != 0) {
-        func_0030ED88(pFit->module + 1, pSourceFile, 30);
+        strncpy(pFit->module + 1, pSourceFile, 30);
         pFit->module[31] = 0;
         pFit->line = line;
     } else {

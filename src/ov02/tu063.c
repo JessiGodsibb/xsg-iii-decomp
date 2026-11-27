@@ -24,13 +24,13 @@ INCLUDE_ASM("asm/nonmatchings/ov02/tu063", func_00A9AD10);
 
 extern unsigned char D_00AB91D0[];
 s32 sprintf();
-s32 func_0030ED88();
+s32 strncpy();
 
 s32 formatCopyName(s32 nameBuffer, s32 nameBufferSize) {
     s32 formattedName[0x80];
 
     sprintf(&formattedName[0], D_00AB91D0);
-    func_0030ED88(nameBuffer, &formattedName[0], nameBufferSize);
+    strncpy(nameBuffer, &formattedName[0], nameBufferSize);
     return nameBuffer;
 }
 
@@ -60,9 +60,9 @@ s8 *pathDirectoryCopy(s8 *dirBuffer, s32 dirBufferSize, const s8 *pathSource) {
     if (lastSeparator != 0) {
         dirLength = lastSeparator - pathSource;
         maxLength = dirBufferSize - 1;
-        func_0030ED88(dirBuffer, pathSource, (maxLength >= dirLength) ? dirLength : maxLength);
+        strncpy(dirBuffer, pathSource, (maxLength >= dirLength) ? dirLength : maxLength);
     } else {
-        func_0030ED88(dirBuffer, pathSource, dirBufferSize);
+        strncpy(dirBuffer, pathSource, dirBufferSize);
     }
     return dirBuffer;
 }
@@ -84,9 +84,9 @@ s8 *pathFileNameCopy(s8 *nameBuffer, s32 nameBufferSize, const s8 *pathSource) {
     }
     *nameBuffer = 0;
     if (lastSeparator != 0) {
-        func_0030ED88(nameBuffer, lastSeparator + 1, nameBufferSize);
+        strncpy(nameBuffer, lastSeparator + 1, nameBufferSize);
     } else {
-        func_0030ED88(nameBuffer, pathSource, nameBufferSize);
+        strncpy(nameBuffer, pathSource, nameBufferSize);
     }
     return nameBuffer;
 }

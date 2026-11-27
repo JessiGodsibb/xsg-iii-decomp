@@ -81,6 +81,6 @@ void testStoreScaledLevel(s32 level) {
     D_004C8417[0] = (level * 2) - 0x80;
 }
 
-INCLUDE_ASM("asm/main/nonmatchings/tu051", func_001B1D28);
+INCLUDE_ASM("asm/main/nonmatchings/tu051", monitorSetupRun);
 
-INCLUDE_ASM("asm/main/nonmatchings/tu051", func_001B2200);
+INCLUDE_ASM("asm/main/nonmatchings/tu051", monitorApplyOffset);

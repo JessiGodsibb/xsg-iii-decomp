@@ -43,7 +43,7 @@ char *caption_nextline(char *cursor)
     return cursor;
 }
 
-INCLUDE_ASM("asm/main/nonmatchings/game_movie", func_001B2368);
+INCLUDE_ASM("asm/main/nonmatchings/game_movie", captionParseTime);
 
 typedef signed char s8;
 typedef int s32;
@@ -99,11 +99,11 @@ typedef struct GameSynopsisWaitState {
     u8 unmodeled_1C[0x04];
 } GameSynopsisWaitState;
 
-char *func_001B2368(char *cursor, int *frames);
+char *captionParseTime(char *cursor, int *frames);
 
 s8 *caption_parseFrameArg(s8 *cursor, s32 *frames) {
     if (*cursor != 0x2C) {
-        return func_001B2368(cursor, frames);
+        return captionParseTime(cursor, frames);
     }
     return cursor + 1;
 }
@@ -125,7 +125,7 @@ char *caption_getparam(char *cursor, int *captionFrames, char *outCursor)
 
     if ((*cursor >= '0' && *cursor <= '9') || *cursor == '+') {
         frames = *captionFrames;
-        afterFrameArg = func_001B2368(cursor, &frames);
+        afterFrameArg = captionParseTime(cursor, &frames);
         cursor = afterFrameArg;
         for (;;) {
             ch = *cursor++;
@@ -237,21 +237,21 @@ void caption_rewind(void) {
     captionTextCursor = captionTextBegin;
 }
 
-INCLUDE_ASM("asm/main/nonmatchings/game_movie", func_001B3120);
+INCLUDE_ASM("asm/main/nonmatchings/game_movie", captionStepText);
 
-INCLUDE_ASM("asm/main/nonmatchings/game_movie", func_001B3200);
+INCLUDE_ASM("asm/main/nonmatchings/game_movie", captionDrawImage);
 
-INCLUDE_ASM("asm/main/nonmatchings/game_movie", func_001B32F8);
+INCLUDE_ASM("asm/main/nonmatchings/game_movie", captionDrawCues);
 
-s32 func_001B3120();
-s32 func_001B32F8();
+s32 captionStepText();
+s32 captionDrawCues();
 
 void captionPlayIndex(s32 captionIndex) {
     if (captionPlayMode[0] == 1) {
-        func_001B32F8(captionIndex);
+        captionDrawCues(captionIndex);
         return;
     }
-    func_001B3120(captionIndex, 1);
+    captionStepText(captionIndex, 1);
 }
 
 INCLUDE_ASM("asm/main/nonmatchings/game_movie", func_001B3548);
@@ -324,7 +324,7 @@ extern ImageFlushPacket FlushEnv_2_002BCD80;
 extern GameSynopsisPanelHeader gameSynopsisPanelHeaderPacket;
 extern GameSynopsisPanelRect gameSynopsisPanelRectPacket;
 
-INCLUDE_ASM("asm/main/nonmatchings/game_movie", func_001B3D50);
+INCLUDE_ASM("asm/main/nonmatchings/game_movie", movieCopyDisplayPage);
 
 extern u16 movieFramebufferBasePage[];
 extern ImageBitbltPacket movieImageBitbltPacket;
@@ -423,19 +423,19 @@ void redraw_frame(void *framebuffer) {
 
 INCLUDE_ASM("asm/main/nonmatchings/game_movie", func_001B41E8);
 
-INCLUDE_ASM("asm/main/nonmatchings/game_movie", func_001B43C8);
+INCLUDE_ASM("asm/main/nonmatchings/game_movie", captionTableRelocate);
 
 extern unsigned char movieCdReadBuffer[];
-s32 func_001B43C8();
+s32 captionTableRelocate();
 s32 xglCdReadFile();
 
 void movieCdLoadAndStart(s32 location, s32 mode) {
     xglGetLanguageCode(movieCdReadBuffer);
     xglCdReadFile(movieCdReadBuffer - 4, location, 0, 0);
-    func_001B43C8(location, mode);
+    captionTableRelocate(location, mode);
 }
 
-INCLUDE_ASM("asm/main/nonmatchings/game_movie", func_001B4618);
+INCLUDE_ASM("asm/main/nonmatchings/game_movie", gameOverScreen);
 
 extern unsigned char movieTextHeaderString[];
 s32 xglFontPrintDirect();
@@ -446,7 +446,7 @@ void movieTextPrintEntry(u8 **textTable, s32 textIndex) {
     xglFontPrintDirect(textTable[textIndex]);
 }
 
-INCLUDE_ASM("asm/main/nonmatchings/game_movie", func_001B4810);
+INCLUDE_ASM("asm/main/nonmatchings/game_movie", movieIntermissionScreen);
 
 INCLUDE_ASM("asm/main/nonmatchings/game_movie", func_001B4B88);
 
@@ -487,9 +487,9 @@ void moviePrintStatusRows(void *prefix, s32 statusRowValue) {
 }
 
 
-INCLUDE_ASM("asm/main/nonmatchings/game_movie", func_001B50D8);
+INCLUDE_ASM("asm/main/nonmatchings/game_movie", synopsisLoad);
 
-INCLUDE_ASM("asm/main/nonmatchings/game_movie", func_001B5618);
+INCLUDE_ASM("asm/main/nonmatchings/game_movie", synopsisShow);
 
 /* Pending wait state at synopsisCrossfadeState: the flag starts the wait, the panel is the synopsis image. */
 
@@ -546,4 +546,4 @@ int GameSynopsisCrossfadeWait(void)
     return 0;
 }
 
-INCLUDE_ASM("asm/main/nonmatchings/game_movie", func_001B5970);
+INCLUDE_ASM("asm/main/nonmatchings/game_movie", synopsisViewer);
