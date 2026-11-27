@@ -47709,9 +47709,9 @@
     },
     {
      "binding": "GLOBAL",
-     "name": "func_001A62A8",
+     "name": "pxyDrawZwriteParts",
      "size": 952,
-     "splat_name": "func_001A62A8",
+     "splat_name": "pxyDrawZwriteParts",
      "va": "0x001a62a8",
      "name_basis": "address",
      "provenance": "estimated"
