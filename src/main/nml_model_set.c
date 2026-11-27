@@ -272,7 +272,9 @@ typedef struct PxyModelRenderState {
     u32 entryGroupMask; /* +0x6bc: one bit per entry group */
     int entryCount; /* +0x6c0 */
     int frameCopyRequest; /* +0x6c4: set by pxyWorkFlag2F74Set, cleared by nmlModelConstruct */
-    u8 unk6C8[0x6D4 - 0x6C8];
+    int flushSubmitCount; /* +0x6c8: packets submitted by the last flush */
+    float packetFillPercent; /* +0x6cc */
+    float packetBufferPercent; /* +0x6d0 */
     int flushDoneFlag; /* +0x6d4: set once the frame's flush ran; the direct sends are dropped */
     int opaqueEntryCursor; /* +0x6d8 */
     int translucentEntryCursor; /* +0x6dc */
@@ -3547,14 +3549,82 @@ INCLUDE_ASM("asm/main/nonmatchings/nml_model_set", func_001A9E00);
 
 INCLUDE_ASM("asm/main/nonmatchings/nml_model_set", func_001AA1B0);
 
-INCLUDE_ASM("asm/main/nonmatchings/nml_model_set", func_001AA580);
+/* Profile draw flag of the pxy module (X2 pxyProfileDrawFlag). */
+extern s32 pxyProfileDrawFlag;
 
-s32 func_001AA580();
+void pxyProfileBegin(const char *name);
+float pxyProfileEnd(const char *name);
+void pxyProfileDrawEntries(void);
+void func_0019C8D0(void);
+void pxyPacketResetCount(void);
+void pxyPacketEnterPlainMode(void);
+void func_001AACD0(Vector4 *color);
+void _CurSetValue(s32 value);
+void func_001AAD00(int enabled);
+void pxyPacketSetModeFlagThree(s32 modeThreeEnabled);
+void pxyPacketSetModeFlagFour(s32 modeFourEnabled);
+void pxyPacketSetPendingValue(s32 pendingValue);
+void xglCullingIdleHook(void);
+void func_001AD360(void);
+void func_001AA1B0(void);
+void xglLightBankReset(void);
+s32 pxyPacketGetCount(void);
+void pxyPacketEnablePending(void);
+
+/* Entry groups the flush sends before and after the cameras' batches. */
+#define PXY_ENTRY_GROUP_BEFORE 3
+#define PXY_ENTRY_GROUP_AFTER 2
+/* The draw entry table: opaque entries below PXY_TRANSLUCENT_ENTRY_FIRST, then the translucent ones. */
+#define PXY_OPAQUE_ENTRIES 4096.0f
+#define PXY_TRANSLUCENT_ENTRY_FIRST 0x1000
+#define PXY_TRANSLUCENT_ENTRIES 2560.0f
+
+/* Flushes the frame's models: the packet state from the pxy flags, the entry groups, every camera's batches, the
+ * profile and the usage statistics. */
+void pxyFlush(void)
+{
+    pxyProfileBegin(D_00541E88);
+    pxyPacketResetCount();
+    pxyPacketEnterPlainMode();
+    func_001AACD0(&pxyGlobalColor);
+    _CurSetValue(pxyState.drawFlags & 0x80);
+    func_001AAD00(pxyState.drawFlags & 0x40);
+    pxyPacketSetModeFlagThree(pxyState.drawFlags & 0x10);
+    pxyPacketSetModeFlagFour(pxyState.drawFlags & 0x80000);
+    pxyPacketSetPendingValue(pxyState.pendingFlag);
+    if (gPxyLightDirtyFlag != 0) {
+        xglCullingIdleHook();
+        gPxyLightDirtyFlag = 0;
+    }
+    func_001AD360();
+    pxyPlayEntryGroup(PXY_ENTRY_GROUP_BEFORE);
+    if (pxyState.batchedModelCount != 0 || pxyState.entryCount != 0 || pxyState.drawCallbackCount != 0) {
+        for (pxyState.camera = 0; pxyState.camera < 4; pxyState.camera++) {
+            func_001AA1B0();
+        }
+    }
+    pxyPlayEntryGroup(PXY_ENTRY_GROUP_AFTER);
+    xglLightBankReset();
+    pxyProfileEnd(D_00541E88);
+    if (pxyProfileDrawFlag != 0) {
+        pxyProfileDrawEntries();
+    }
+    func_0019C8D0();
+    pxyState.flushSubmitCount = pxyPacketGetCount();
+    pxyState.packetFillPercent = func_001AEE50();
+    pxyState.packetBufferPercent = func_001AEF08();
+    pxyState.flushDoneFlag = 1;
+    pxyState.opaqueEntryUsagePercent = ((float) pxyState.opaqueEntryCursor / PXY_OPAQUE_ENTRIES) * 100.0f;
+    pxyState.translucentEntryUsagePercent =
+        ((float) (pxyState.translucentEntryCursor - PXY_TRANSLUCENT_ENTRY_FIRST) / PXY_TRANSLUCENT_ENTRIES) * 100.0f;
+    pxyPacketEnablePending();
+}
+
 
 void pxyStateConsumeDirty(void) {
     if (gPxyDirtyFlag != 0) {
         gPxyModelRenderStateStorage.drawFlags |= 0x100;
-        func_001AA580();
+        pxyFlush();
         gPxyDirtyFlag = 0;
     }
 }
@@ -3623,8 +3693,6 @@ void pxyPlayEntryGroupFive(XglPacket *packet) {
     pxyPlayEntryGroup(5);
 }
 
-/* Profile draw flag of the pxy module (X2 pxyProfileDrawFlag). */
-extern s32 pxyProfileDrawFlag;
 
 /* Init the pxy module: the reset helpers, then its two final packet callbacks (frame copy, entry group 5). */
 void nmlModelConstruct(void)
