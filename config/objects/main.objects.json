@@ -47700,9 +47700,9 @@
     },
     {
      "binding": "GLOBAL",
-     "name": "func_001A5D30",
+     "name": "pxyDrawScreenSampledParts",
      "size": 1400,
-     "splat_name": "func_001A5D30",
+     "splat_name": "pxyDrawScreenSampledParts",
      "va": "0x001a5d30",
      "name_basis": "address",
      "provenance": "estimated"
