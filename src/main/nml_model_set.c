@@ -85,7 +85,9 @@ typedef struct PxyDrawPacket {
     struct PxyClipPlaneTable *planes; /* +0xb8: clip planes */
     u8 unkBC[0xD0 - 0xBC];
     float lowerClipHeight; /* +0xd0 */
-    u8 unkD4[4];
+    /* +0xd4: the model's copy of pxyState +0x3d4 (X2 pxySecondPartMask), one bit per part matrix; parts whose bit
+     * is set are drawn outside mode 4 only */
+    PxyHideMask *secondPartBitMask;
     float upperClipHeight; /* +0xd8 */
     u8 unkDC[4];
     u8 *partIndexList; /* +0xe0: 16 part indices ended by 0xff */
@@ -266,7 +268,7 @@ typedef struct PxyModelRenderState {
     int pendingFlag; /* +0x694 */
     u32 drawFlags; /* +0x698: the pxy flag word, bit 0x1000 is set by pxyForceCameraVisibleSet */
     int drawCallbackCount; /* +0x69c: counted up by func_0019ED68 */
-    u8 unk6A0[4];
+    int alphaCorrectionFlag; /* +0x6a0: FBA_1 value of the parts without part flag 0x40 */
     int drawCallback; /* +0x6a4 */
     int freezeAnimation; /* +0x6a8: pxyForcedVisibilityRequested */
     int shadowCasterMode; /* +0x6ac: 1 draws the opaque pass only */
@@ -3516,12 +3518,291 @@ void pxyDrawFrameMaskParts(PxyBatch *batch, u32 frameBase)
     nmlPacketClrMatrixCache();
 }
 
-INCLUDE_ASM("asm/main/nonmatchings/nml_model_set", func_001A69D8);
+void func_0019D990(int frameMask, u32 frameBase);
+void func_0019DF00(int frameMask, u32 frameBase);
+
+/* Draws the entries of `batch` in draw mode `mode` into the frame at frameBase; `frameMask` is or-ed into the FRAME
+ * write mask of the batch (X2 pxyDrawBatch). A part is drawn only in the modes its flags select: flag 4 parts in mode 1
+ * and only there, flag 0x2000 parts in mode 2, and hidden-capable parts (packet 0x20000 or part 0x10000) in mode 4;
+ * mode 3 stops at the first entry unless the batch has flag 0x100000. Parts with flag 0x4000 write their own FRAME
+ * masks, parts with flag 0x80000 draw with render status bit 0 cleared. The queue blocks read the index plainly
+ * and the buffer pointer and the count update through QUEUE_BUFFER / QUEUE_COUNT, as the original's store
+ * order shows. */
+void pxyDrawBatch(int mode, PxyBatch *batch, u32 frameBase, int frameMask)
+{
+    PxyDrawWork *drawWork;
+    int renderBit;
+
+    drawWork = pxyDrawWork;
+    renderBit = 0;
+    drawWork->cameraBit = 1 << pxyState.camera;
+    drawWork->lastPacket = 0;
+    drawWork->batch = batch;
+    drawWork->mode = mode;
+    drawWork->frameBase = frameBase;
+    drawWork->frameMask = frameMask;
+    drawWork->unk28 = 0;
+    nmlPacketClrModelCache();
+    nmlPacketClrMatrixCache();
+    nmlPacketGsInit();
+    {
+        u64 *cursor;
+        u64 *start;
+        int queueIndex;
+
+        queueIndex = xglDirectQueueCount;
+        cursor = (u64 *) &QUEUE_BUFFER[queueIndex];
+        start = cursor;
+        GS_PUT(cursor, GS_FRAME_1, GS_SET_FRAME(drawWork->frameBase, D_004C8390.frame_width / 64, D_004C8390.psm, drawWork->frameMask | drawWork->batch->packet->frameMask));
+        GS_PUT(cursor, GS_FRAME_2, GS_SET_FRAME(drawWork->frameBase, D_004C8390.frame_width / 64, D_004C8390.psm, drawWork->frameMask | drawWork->batch->packet->frameMask | 0xFF000000));
+        QUEUE_COUNT = queueIndex + (((u32) cursor - (u32) start) >> 4);
+    }
+    nmlPacketAddGsFlush();
+    func_001AAE70(drawWork->batch->packet->renderStatus & 4, drawWork->batch->packet);
+    pxyPacketSelectMode(drawWork->batch->packet);
+    if ((drawWork->batch->batchFlags & 0x6920000) || (drawWork->batch->packet->flags & 8)) {
+        drawWork->entry = &pxyState.drawEntryTable[drawWork->batch->firstDrawEntry];
+        drawWork->count = drawWork->batch->drawEntryCount;
+        drawWork->batchFlags = drawWork->batch->batchFlags;
+        drawWork->mode = mode;
+        for (drawWork->i = 0; drawWork->i < drawWork->count; drawWork->i++, drawWork->entry++) {
+            drawWork->unk28 = 0;
+            drawWork->packet = drawWork->entry->packet;
+            drawWork->part = drawWork->entry->part;
+            drawWork->partFlags = drawWork->part->flags;
+            drawWork->packetFlags = drawWork->packet->renderStatus;
+            if (drawWork->packet->secondPartFlags != 0
+                && drawWork->packet->secondPartFlags[drawWork->part->index] != PXY_SECOND_PART_NONE) {
+                continue;
+            }
+            if (!(drawWork->packet->partFlags[drawWork->part->index] & drawWork->cameraBit)) {
+                continue;
+            }
+            if ((drawWork->mode == 1) ^ ((drawWork->partFlags & 4) != 0)) {
+                continue;
+            }
+            if (drawWork->mode == 2) {
+                if (!(drawWork->partFlags & 0x2000) && !(drawWork->batch->packet->flags & 8)) {
+                    continue;
+                }
+            } else if (drawWork->partFlags & 0x2000) {
+                continue;
+            }
+            if (drawWork->mode == 3 && !(drawWork->batchFlags & 0x100000)) {
+                break;
+            }
+            if (drawWork->packet->secondPartBitMask != 0) {
+                if (drawWork->mode != 4
+                    && !(drawWork->packet->secondPartBitMask->bits[(s16)(drawWork->part->matrixIndex >> 5)]
+                         & (1 << (s16)(drawWork->part->matrixIndex & 0x1F)))
+                    && ((drawWork->packetFlags & 0x20000) || (drawWork->partFlags & 0x10000))) {
+                    continue;
+                }
+                if (drawWork->mode == 4
+                    && ((drawWork->packet->secondPartBitMask->bits[(s16)(drawWork->part->matrixIndex >> 5)]
+                         & (1 << (s16)(drawWork->part->matrixIndex & 0x1F)))
+                        || !((drawWork->packetFlags & 0x20000) || (drawWork->partFlags & 0x10000)))) {
+                    continue;
+                }
+            } else if ((drawWork->mode == 4)
+                       ^ (((drawWork->packetFlags & 0x20000) || (drawWork->partFlags & 0x10000)) != 0)) {
+                continue;
+            }
+            if (pxyState.drawPass != 0 && (drawWork->partFlags & 0x80)) {
+                func_0019D990(drawWork->batch->packet->frameMask, drawWork->frameBase);
+            }
+            if (drawWork->partFlags & 0x4000) {
+                if (!(drawWork->partFlags & 0x1000)) {
+                    nmlPacketGsInit();
+                    {
+                        u64 *cursor;
+                        u64 *start;
+                        int queueIndex;
+
+                        queueIndex = xglDirectQueueCount;
+                        cursor = (u64 *) &QUEUE_BUFFER[queueIndex];
+                        start = cursor;
+                        GS_PUT(cursor, GS_FRAME_1, GS_SET_FRAME(drawWork->frameBase, D_004C8390.frame_width / 64, D_004C8390.psm, 0xFFFFFFFF));
+                        GS_PUT(cursor, GS_FRAME_2, GS_SET_FRAME(drawWork->frameBase, D_004C8390.frame_width / 64, D_004C8390.psm, 0xFFFFFFFF));
+                        QUEUE_COUNT = queueIndex + (((u32) cursor - (u32) start) >> 4);
+                    }
+                    nmlPacketAddGsFlush();
+                    drawWork->unk28 = 1;
+                } else {
+                    nmlPacketGsInit();
+                    {
+                        u64 *cursor;
+                        u64 *start;
+                        int queueIndex;
+
+                        queueIndex = xglDirectQueueCount;
+                        cursor = (u64 *) &QUEUE_BUFFER[queueIndex];
+                        start = cursor;
+                        GS_PUT(cursor, GS_FRAME_1, GS_SET_FRAME(drawWork->frameBase, D_004C8390.frame_width / 64, D_004C8390.psm, 0xFF000000));
+                        GS_PUT(cursor, GS_FRAME_2, GS_SET_FRAME(drawWork->frameBase, D_004C8390.frame_width / 64, D_004C8390.psm, 0xFFFFFFFF));
+                        QUEUE_COUNT = queueIndex + (((u32) cursor - (u32) start) >> 4);
+                    }
+                    nmlPacketAddGsFlush();
+                }
+            } else if ((drawWork->partFlags & 0x200) && (drawWork->partFlags & 0x1000)) {
+                continue;
+            }
+            if (drawWork->partFlags & 0x40) {
+                    nmlPacketGsInit();
+                    {
+                        u64 *cursor;
+                        u64 *start;
+                        int queueIndex;
+
+                        queueIndex = xglDirectQueueCount;
+                        cursor = (u64 *) &QUEUE_BUFFER[queueIndex];
+                        start = cursor;
+                        GS_PUT(cursor, GS_FBA_1, 1);
+                        QUEUE_COUNT = queueIndex + (((u32) cursor - (u32) start) >> 4);
+                    }
+                    nmlPacketAddGsFlush();
+            } else {
+                    nmlPacketGsInit();
+                    {
+                        u64 *cursor;
+                        u64 *start;
+                        int queueIndex;
+
+                        queueIndex = xglDirectQueueCount;
+                        cursor = (u64 *) &QUEUE_BUFFER[queueIndex];
+                        start = cursor;
+                        GS_PUT(cursor, GS_FBA_1, pxyState.alphaCorrectionFlag);
+                        QUEUE_COUNT = queueIndex + (((u32) cursor - (u32) start) >> 4);
+                    }
+                    nmlPacketAddGsFlush();
+            }
+            if (!(pxyState.drawFlags & 0x40) && !(drawWork->packet->flags & 4)) {
+                func_001ACFD8();
+            }
+            func_001ACB50();
+            if ((drawWork->batchFlags & 0x40000000) || drawWork->lastPacket != drawWork->packet) {
+                func_001AB4E0();
+            }
+            if (drawWork->batchFlags & 0x80000000) {
+                func_001ABD60(drawWork->packetFlags & 4);
+            }
+            if (drawWork->part->flags & 0x80000) {
+                u32 status;
+
+                status = drawWork->packet->renderStatus;
+                renderBit = status & 1;
+                if (renderBit) {
+                    drawWork->packet->renderStatus = status & ~1;
+                    func_001ABD60(drawWork->packetFlags & 4);
+                }
+            }
+            func_001ABB48();
+            pxyDrawPartData();
+            if (drawWork->partFlags & 0x4000) {
+            nmlPacketGsInit();
+            {
+                u64 *cursor;
+                u64 *start;
+                int queueIndex;
+
+                queueIndex = xglDirectQueueCount;
+                cursor = (u64 *) &QUEUE_BUFFER[queueIndex];
+                start = cursor;
+                GS_PUT(cursor, GS_FRAME_1, GS_SET_FRAME(drawWork->frameBase, D_004C8390.frame_width / 64, D_004C8390.psm, (u32) drawWork->batch->packet->frameMask));
+                GS_PUT(cursor, GS_FRAME_2, GS_SET_FRAME(drawWork->frameBase, D_004C8390.frame_width / 64, D_004C8390.psm, drawWork->batch->packet->frameMask | 0xFF000000));
+                QUEUE_COUNT = queueIndex + (((u32) cursor - (u32) start) >> 4);
+            }
+            nmlPacketAddGsFlush();
+            }
+            if (pxyState.drawPass != 0 && (drawWork->partFlags & 0x100)) {
+                func_0019DF00(drawWork->batch->packet->frameMask, drawWork->frameBase);
+            }
+            if (renderBit) {
+                drawWork->packet->renderStatus |= 1;
+                func_001ABD60(drawWork->packetFlags & 4);
+                renderBit = 0;
+            }
+            drawWork->lastPacket = drawWork->packet;
+        }
+    } else {
+        drawWork->entry = &D_008D3600[drawWork->batch->firstDrawEntry];
+        drawWork->count = drawWork->batch->drawEntryCount;
+        drawWork->batchFlags = drawWork->batch->batchFlags;
+        if (drawWork->batchFlags & 0xC0400000) {
+            for (drawWork->i = 0; drawWork->i < drawWork->count; drawWork->i++, drawWork->entry++) {
+                drawWork->packet = drawWork->entry->packet;
+                drawWork->part = drawWork->entry->part;
+                if (drawWork->packet->secondPartFlags != 0
+                    && drawWork->packet->secondPartFlags[drawWork->part->index] != PXY_SECOND_PART_NONE) {
+                    continue;
+                }
+                if (!(drawWork->packet->partFlags[drawWork->part->index] & drawWork->cameraBit)) {
+                    continue;
+                }
+                if (!(pxyState.drawFlags & 0x40) && !(drawWork->packet->flags & 4)) {
+                    func_001ACFD8();
+                }
+                func_001ACB50();
+                if ((drawWork->batchFlags & 0x40000000) || drawWork->lastPacket != drawWork->packet) {
+                    func_001AB4E0();
+                }
+                if (drawWork->batchFlags & 0x80000000) {
+                    func_001ABD60(drawWork->packet->renderStatus & 4);
+                }
+                if (drawWork->part->flags & 0x80000) {
+                    u32 status;
+
+                    status = drawWork->packet->renderStatus;
+                    renderBit = status & 1;
+                    if (renderBit) {
+                        drawWork->packet->renderStatus = status & ~1;
+                        func_001ABD60(status & 4);
+                    }
+                }
+                func_001ABB48();
+                pxyDrawPartData();
+                if (renderBit) {
+                    drawWork->packet->renderStatus |= 1;
+                    func_001ABD60(drawWork->packetFlags & 4);
+                    renderBit = 0;
+                }
+                drawWork->lastPacket = drawWork->packet;
+            }
+        } else {
+            for (drawWork->i = 0; drawWork->i < drawWork->count; drawWork->i++, drawWork->entry++) {
+                drawWork->packet = drawWork->entry->packet;
+                drawWork->part = drawWork->entry->part;
+                if (!(drawWork->packet->partFlags[drawWork->part->index] & drawWork->cameraBit)) {
+                    continue;
+                }
+                if (!(pxyState.drawFlags & 0x40) && !(drawWork->packet->flags & 4)) {
+                    func_001ACFD8();
+                }
+                func_001ACB50();
+                func_001ABB48();
+                pxyDrawPartData();
+            }
+        }
+    }
+    nmlPacketGsInit();
+    {
+        u64 *cursor;
+        u64 *start;
+        int queueIndex;
+
+        queueIndex = xglDirectQueueCount;
+        cursor = (u64 *) &QUEUE_BUFFER[queueIndex];
+        start = cursor;
+        GS_PUT(cursor, GS_FRAME_1, GS_SET_FRAME(drawWork->frameBase, D_004C8390.frame_width / 64, D_004C8390.psm, 0));
+        GS_PUT(cursor, GS_FRAME_2, GS_SET_FRAME(drawWork->frameBase, D_004C8390.frame_width / 64, D_004C8390.psm, 0xFF000000));
+        QUEUE_COUNT = queueIndex + (((u32) cursor - (u32) start) >> 4);
+    }
+    nmlPacketAddGsFlush();
+    nmlPacketClrMatrixCache();
+}
 
 INCLUDE_ASM("asm/main/nonmatchings/nml_model_set", func_001A7690);
 
-void func_0019D990(int frameMask, u32 frameBase);
-void func_001A69D8(int mode, PxyBatch *batch, u32 frameBase, int flags);
 void func_001A7690(int mode, PxyBatch *batch, u32 frameBase, int flags);
 void func_001A5D30(PxyBatch *batch, u32 frameBase);
 
@@ -3555,7 +3836,7 @@ void pxyDrawBatches(int drawMode, u32 frameBase)
         if (drawMode == 0 && batch->packet->preDraw != 0) {
             batch->packet->preDraw(pxyState.camera, pxyState.drawPass);
         }
-        func_001A69D8(drawMode, batch, frameBase, 0);
+        pxyDrawBatch(drawMode, batch, frameBase, 0);
         if (drawMode == 0 && batch->packet->postDraw != 0) {
             batch->packet->postDraw(pxyState.camera, pxyState.drawPass);
         }
@@ -3605,7 +3886,7 @@ void pxyDrawBatches(int drawMode, u32 frameBase)
             *queueCount = queueIndex + (((u32)queueWrite - (u32)queueStart) >> 4);
             nmlPacketAddGsFlush();
         }
-        func_001A69D8(drawMode, batch, frameBase, 0);
+        pxyDrawBatch(drawMode, batch, frameBase, 0);
         if (batch->packet->renderStatus & 0x80000) {
             int y;
             union { int rgba[4]; } color;
@@ -3847,7 +4128,7 @@ void pxyDrawBatches(int drawMode, u32 frameBase)
         if (drawMode == 0 || drawMode == 2 || drawMode == 4) {
             func_001A5D30(batch->translucent, frameBase);
         }
-        func_001A69D8(drawMode, batch->translucent, frameBase, 0);
+        pxyDrawBatch(drawMode, batch->translucent, frameBase, 0);
         if (drawMode == 0 || drawMode == 2 || drawMode == 4) {
             pxyState.drawPass = 0;
             pxyPacketSetCacheValue(pxyState.drawPass);
@@ -3892,7 +4173,7 @@ void pxyDrawBatches(int drawMode, u32 frameBase)
         }
         pxyState.drawPass = 1;
         pxyPacketSetCacheValue(pxyState.drawPass);
-        func_001A69D8(drawMode, batch->translucent, frameBase, 0);
+        pxyDrawBatch(drawMode, batch->translucent, frameBase, 0);
     }
     pxyState.drawPass = 0;
     pxyPacketSetCacheValue(pxyState.drawPass);
@@ -3970,7 +4251,7 @@ void pxyDrawBatches(int drawMode, u32 frameBase)
         if (drawMode == 0 || drawMode == 2 || drawMode == 4) {
             func_001A5D30(batch->translucent, frameBase);
         }
-        func_001A69D8(drawMode, batch->translucent, frameBase, 0);
+        pxyDrawBatch(drawMode, batch->translucent, frameBase, 0);
         if (drawMode == 0 || drawMode == 2 || drawMode == 4) {
             pxyState.drawPass = 0;
             pxyPacketSetCacheValue(pxyState.drawPass);

@@ -178,6 +178,7 @@
    "0x001a57a0": "pxyDrawMode3Pass",
    "0x001a62a8": "pxyDrawZwriteParts",
    "0x001a6660": "pxyDrawFrameMaskParts",
+   "0x001a69d8": "pxyDrawBatch",
    "0x001aa580": "pxyFlush",
    "0x001aa968": "nmlModelConstruct",
    "0x001aadf0": "nmlPacketClrTextureCache",

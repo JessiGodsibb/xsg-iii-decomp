@@ -47727,9 +47727,9 @@
     },
     {
      "binding": "GLOBAL",
-     "name": "func_001A69D8",
+     "name": "pxyDrawBatch",
      "size": 3256,
-     "splat_name": "func_001A69D8",
+     "splat_name": "pxyDrawBatch",
      "va": "0x001a69d8",
      "name_basis": "address",
      "provenance": "estimated"
