@@ -47448,9 +47448,9 @@
     },
     {
      "binding": "GLOBAL",
-     "name": "func_0019F678",
+     "name": "pxySetClipPlaneWithAngle",
      "size": 252,
-     "splat_name": "func_0019F678",
+     "splat_name": "pxySetClipPlaneWithAngle",
      "va": "0x0019f678",
      "name_basis": "address",
      "provenance": "estimated"

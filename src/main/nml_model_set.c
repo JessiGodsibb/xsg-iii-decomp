@@ -1207,7 +1207,36 @@ s32 pxyWaterReflectionPendingGet(void) {
 #define PXY_CLIP_PLANES 2
 #define PXY_CLIP_TABLE_QUADWORDS 5
 
-INCLUDE_ASM("asm/main/nonmatchings/nml_model_set", func_0019F678);
+/* renderStatus bit of a clip plane with an angle row. */
+#define NML_RENDER_CLIP_PLANE_ANGLE 0x2000
+
+/* The two angles pxySetClipPlaneWithAngle stores after the angle row's own two. */
+typedef struct PxyAngle {
+    float rotX;
+    float rotY;
+} PxyAngle;
+
+/* Adds a clip plane with its angle row; the rotation fills the row's last two components (X2
+ * pxySetClipPlaneWithAngle). */
+void pxySetClipPlaneWithAngle(PxyRowBits *plane, PxyRowBits *angle, PxyAngle *rotation)
+{
+    if (pxyState.clipPlanes == 0) {
+        pxyState.clipPlanes = xglPacketReserve(PXY_CLIP_TABLE_QUADWORDS);
+    }
+    if (pxyState.clipPlaneCount < PXY_CLIP_PLANES) {
+        pxyState.clipPlanes->plane[pxyState.clipPlaneCount] = *plane;
+        pxyState.clipPlanes->angle[pxyState.clipPlaneCount] = *angle;
+        pxyState.clipPlanes->angle[pxyState.clipPlaneCount].row.component[2] = rotation->rotX;
+        {
+            /* kept: rotY read into a local; the original loads it before the second slot address. */
+            float rotY = rotation->rotY;
+
+            pxyState.clipPlanes->angle[pxyState.clipPlaneCount].row.component[3] = rotY;
+        }
+        pxyState.clipPlaneCount++;
+        pxyState.renderStatus |= NML_RENDER_CLIP_PLANE_ANGLE;
+    }
+}
 
 /* Adds a clip plane pair unless both rows are zero; the first pair also fills the second entry. */
 void pxyAddClipPlanePair(PxyRowBits *plane, PxyRowBits *angle)
