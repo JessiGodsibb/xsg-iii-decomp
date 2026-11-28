@@ -33,8 +33,8 @@ typedef struct BattleRosterPair {
     BattleRoster rosters[2];                                  /* +0x00 */
 } BattleRosterPair;
 
-/* 0x24-byte per-character record of gBattleRosterTable, from +0x48. func_00222768 (tu177) returns the address of
-   s16 slot n of a record. The stride-0x24 accessors in tu177 use other bases into the same array: the skill count
+/* 0x24-byte per-character record of gBattleRosterTable, from +0x48. func_00222768 returns the address of s16
+   slot n of a record. The stride-0x24 skill accessors use other bases into the same array: the skill count
    and cost of character c sit at table +0x28 + c * 0x24 (+0x04/+0x05 of record c - 1), and the skill-board nibbles
    at table +0x28 + c * 0x24 + (page >> 1) * 8 + row. */
 typedef struct BattleCharacterRecord {
@@ -61,7 +61,7 @@ typedef struct BattleRosterTable {
 
 /* Play-state header at gSaveGameHeader, 0x2C bytes (newGameStateReset clears it): the start time of the game, the
    copy of the roster pair battleRosterSnapshotTake (ptSaveUMNParty) takes, and the memory-card port and file of the
-   last save (res_get_path.c). */
+   last save. */
 typedef struct SaveGameHeader {
     s32 startTime;                                            /* +0x00: xglClockDayTime2UInt of the new-game clock */
     BattleRosterPair roster;                                  /* +0x04: copied from gBattleRosterTable.rosterPair */
@@ -71,9 +71,68 @@ typedef struct SaveGameHeader {
     u8 unmodeled_27[0x2C - 0x27];                             /* +0x27 */
 } SaveGameHeader;
 
+/* 0xC-byte Yes/No choice prompt (choicePromptInit / clampedCounterInit, choicePromptUpdate, choicePromptDraw). The
+   save screen embeds one at +0x5B610; the stream player and the SE/voice screen embed others. */
+typedef struct McGauge {
+    const char *text;           /* +0x00: title text, drawn above the Yes/No pair */
+    s32 width;                  /* +0x04: box width, at least the text width + 0x30 */
+    u8 state;                   /* +0x08: selected answer (0 = message 0x74, 1 = message 0x75) */
+    u8 negative;                /* +0x09: highlight fade of the other answer, (1 - state) << 7 at init */
+    s8 fadeIn;                  /* +0x0A: fade-in level, 0 at init; the fade stops when it goes negative */
+    u8 flag;                    /* +0x0B: phase, 0x80 until counterEntryAdvancePhase starts the fade */
+} McGauge;
+
+/* One save file of the card directory, as read into the file list. */
+typedef struct McFileEntry {
+    u32 playTime;               /* +0x00 */
+    s32 unmodeled04;            /* +0x04 */
+    s32 textIds[2];             /* +0x08: message ids of the two text lines, 0 = none */
+    s16 row;                    /* +0x10 */
+    s16 rowSecond;              /* +0x12 */
+    s8 rowFlag;                 /* +0x14 */
+    u8 fileState;               /* +0x15: file state */
+    u8 pictureState;            /* +0x16: picture slot state */
+    u8 thumbnailSlot;           /* +0x17: slot that loads the entry */
+} McFileEntry;
+
+/* Save file list with its scroll bar (mcFileListScrollInit, addClampedCounter, mcFileListScrollStep). It starts with
+   the 0x1C-byte DrawEntry (drawEntryReset / SetValue / SetFlag / SetAlpha / SetScale) that draws the bar;
+   that entry's f32 at +0x10 is the scale base mcFileListScrollStep multiplies by. The save screen embeds the list at
+   +0x5B61C. addClampedCounter moves position (+0x20) and clamps it to 0..cursor (+0x1C);
+   mcFileListScrollStep steps previousCursor (+0x1E) toward position. */
+typedef struct McFileList {
+    u8 unmodeled_00[0x10];      /* +0x00: DrawEntry */
+    f32 spriteOffset;           /* +0x10: DrawEntry spriteOffset, the scale base of the bar */
+    u8 unmodeled_14[0x1C - 0x14];
+    s16 cursor;                 /* +0x1C: upper limit of position */
+    s16 previousCursor;         /* +0x1E: displayed value, stepped toward position */
+    u16 position;               /* +0x20: u16, addClampedCounter loads it with lhu */
+    u8 unmodeled_22[2];
+    s16 drawAlpha;              /* +0x24 */
+    u8 unmodeled_26[2];
+    s16 fadingAlpha;            /* +0x28 */
+    u8 unmodeled_2A[2];
+    u16 portResult[2];          /* +0x2C, indexed by port */
+    McFileEntry fileEntries[50]; /* +0x30 */
+    s32 freeSize;               /* +0x4E0 */
+    s32 scroll;                 /* +0x4E4 */
+    s32 fadeBase;               /* +0x4E8 */
+    s32 scrollTarget;           /* +0x4EC */
+} McFileList;
+
 extern BattleRosterTable gBattleRosterTable;
 extern SaveGameHeader gSaveGameHeader;
 
+void choicePromptInit(McGauge *gauge, const char *text, s32 stepDelta, s32 width);
+void clampedCounterInit(McGauge *gauge, s32 stepDelta);
+s32 choicePromptUpdate(McGauge *gauge, s32 active);
+void counterEntryAdvancePhase(McGauge *gauge);
+void choicePromptDraw(McGauge *gauge, s32 visible, s32 y);
+void mcFileListScrollInit(McFileList *fileList, s32 position, s32 cursor);
+void addClampedCounter(McFileList *fileList, s16 delta);
+void mcFileListScrollStep(McFileList *fileList, u16 step);
+s32 sheetLatchedPositionGet(void);
+s32 testFlagBit(s32 bitIndex);
 void newGameStateReset(void);
 BattleRoster *battleRosterGet(s32 rosterIndex);
 s32 battleRosterEntryIdCountGet(s32 rosterIndex);
@@ -84,7 +143,7 @@ s32 battleCurrentRosterEntryIdGet(s32 entryIdIndex);
 s32 battleCurrentRosterCursorEntryIdGet(void);
 s32 battleRosterHasEntryId(s32 entryId);
 void battleCurrentRosterIndexSet(s32 rosterIndex);
-void func_00221FB8(s32 entryId);
+void battleRosterEntryIdAdd(s32 entryId);
 void battleRosterEntryIdRemove(s32 entryId);
 void battleRosterPairReset(void);
 void battleRosterEntrySwap(s32 indexA, s32 indexB, s32 rosterIndex);

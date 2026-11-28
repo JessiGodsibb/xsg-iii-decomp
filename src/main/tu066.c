@@ -347,17 +347,17 @@ void gameStartSelectedMap(ResetComboBits *combo) {
         gGameLoopRuntime.unk_10C = pressed;
         memberIndex = 0;
         battleRosterPairReset();
-        func_00221FB8(pressed);
+        battleRosterEntryIdAdd(pressed);
         do {
             if (memberIndex + 1 != pressed) {
-                func_00221FB8(memberIndex + 1);
+                battleRosterEntryIdAdd(memberIndex + 1);
             }
             memberIndex++;
         } while (memberIndex < 10);
         memberIndex = 0;
         do {
             if (memberIndex + 13 != pressed) {
-                func_00221FB8(memberIndex + 13);
+                battleRosterEntryIdAdd(memberIndex + 13);
             }
             memberIndex++;
         } while (memberIndex < 4);
@@ -389,9 +389,9 @@ void func_001BC6A8(void) {
     gGameLoopResetComboHalves.resetComboHalves[1] = -1;
     battleRosterPairReset();
     battleCurrentRosterIndexSet(0);
-    func_00221FB8(1);
-    func_00221FB8(8);
-    func_00221FB8(7);
+    battleRosterEntryIdAdd(1);
+    battleRosterEntryIdAdd(8);
+    battleRosterEntryIdAdd(7);
     battleRosterCursorSet(0, 0);
     seScriptTablesClear();
     sbNativeValueSlotSet(func_001BC918, 0);
@@ -464,7 +464,7 @@ void func_001BC808(void) {
     func_00225108();
     battleRosterPairReset();
     battleCurrentRosterIndexSet(0);
-    func_00221FB8(1);
+    battleRosterEntryIdAdd(1);
     battleRosterCursorSet(0, 0);
     requestBits = mapRequest[0];
 
