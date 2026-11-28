@@ -1,5 +1,6 @@
 #include "common.h"
 
+#include "shared.h"
 typedef float f32;
 
 void *memset(void *destination, int value, unsigned int size);
@@ -26,11 +27,51 @@ void xglPointAddRotatedOffset(void *resultPoint, void *basePoint, f32 *angles, f
     __asm__ __volatile__("sqc2 vf20, 0(%0)" : : "r"(resultPoint) : "memory");
 }
 
-INCLUDE_ASM("asm/main/nonmatchings/tu247", func_00260550);
-
 f32 xglPointLength(f32 *segmentStartPoint, f32 *segmentEndPoint);
-void xglVectorInner(f32 *destination, f32 *left, f32 *right);
 void xglVectorNormal(f32 *destination, f32 *source);
+void xglPointScaleOffsetAlongSegment(f32 *resultPoint, f32 *segmentStartPoint, f32 *offsetVector, f32 *segmentEndPoint);
+
+/*
+ * Writes into resultPoint the point on the segment startPoint-endPoint computed by xglPointScaleOffsetAlongSegment.
+ * When it lies strictly between the endpoints on no axis, the endpoint nearer to referencePoint is written instead.
+ */
+void xglPointClampToSegment(f32 *resultPoint, f32 *startPoint, f32 *endPoint, f32 *referencePoint) {
+    f32 direction[4];
+    f32 startDistance;
+
+    __asm__ __volatile__("lqc2 vf20, 0(%0)" : : "r"(endPoint) : "memory");
+    __asm__ __volatile__("lqc2 vf21, 0(%0)" : : "r"(startPoint) : "memory");
+    __asm__ __volatile__("vsub.xyzw vf20, vf20, vf21" : : : "memory");
+    __asm__ __volatile__("sqc2 vf20, 0(%0)" : : "r"(direction) : "memory");
+    xglVectorNormal(&direction[0], &direction[0]);
+    xglPointScaleOffsetAlongSegment(resultPoint, startPoint, &direction[0], referencePoint);
+    if (startPoint[0] < resultPoint[0] && resultPoint[0] < endPoint[0]) {
+        return;
+    }
+    if (endPoint[0] < resultPoint[0] && resultPoint[0] < startPoint[0]) {
+        return;
+    }
+    if (startPoint[1] < resultPoint[1] && resultPoint[1] < endPoint[1]) {
+        return;
+    }
+    if (endPoint[1] < resultPoint[1] && resultPoint[1] < startPoint[1]) {
+        return;
+    }
+    if (startPoint[2] < resultPoint[2] && resultPoint[2] < endPoint[2]) {
+        return;
+    }
+    if (endPoint[2] < resultPoint[2] && resultPoint[2] < startPoint[2]) {
+        return;
+    }
+    startDistance = xglPointLength(startPoint, referencePoint);
+    if (startDistance < xglPointLength(endPoint, referencePoint)) {
+        *(Vector4 *) resultPoint = *(Vector4 *) startPoint;
+    } else {
+        *(Vector4 *) resultPoint = *(Vector4 *) endPoint;
+    }
+}
+
+void xglVectorInner(f32 *destination, f32 *left, f32 *right);
 void xglVectorScaleAddXYZ(f32 *destination, f32 *first, f32 *addend, f32 scale);
 
 void xglPointScaleOffsetAlongSegment(f32 *resultPoint, f32 *segmentStartPoint, f32 *offsetVector, f32 *segmentEndPoint) {

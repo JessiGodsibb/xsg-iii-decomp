@@ -29,12 +29,12 @@ typedef struct TextCommandState {
     s8 primaryTextKind;                      /* 0xE4: set by textCommandStateSetKinds */
     s8 secondaryTextKind;                      /* 0xE5: set by textCommandStateSetKinds */
     u8 unk_E6[2];
-    void *commandCallback;                 /* 0xE8: func_00265398 */
+    void *commandCallback;                 /* 0xE8: cameraValueUpdate */
     u8 unk_EC[4];
 } TextCommandState;
 
 extern unsigned char gTextCommandStateStorage[];
-extern unsigned char func_00265398[];
+extern unsigned char cameraValueUpdate[];
 void *memset();
 
 /* The state record at gTextCommandStateStorage, read through one typed view. */
@@ -42,7 +42,7 @@ void *memset();
 
 void textCommandStateReset(void) {
     memset(gTextCommandStateStorage, 0, 0xF0);
-    gTextCommandState.commandCallback = func_00265398;
+    gTextCommandState.commandCallback = cameraValueUpdate;
 }
 
 typedef struct TextCommandStateView {
@@ -60,7 +60,7 @@ typedef struct TextCommandStateView {
     s8 primaryTextKind;   /* 0xE4: set by textCommandStateSetKinds */
     s8 secondaryTextKind; /* 0xE5: set by textCommandStateSetKinds */
     u8 unk_E6[2];
-    void *commandCallback; /* 0xE8: func_00265398 */
+    void *commandCallback; /* 0xE8: cameraValueUpdate */
     s32 unk_EC;
 } TextCommandStateView;
 
@@ -71,8 +71,8 @@ void battleSlotRadiusPoint(Vector4 *outPoint, s32 pointIndex);
 void battleSlotBlendPoint(Vector4 *outPoint, s32 pointIndex);
 void battleCameraAnglesEmit(void *outPosition, Vector4 *fromPoint, s32 ringFlags, f32 scale);
 void battleSegmentHeightPoint(Vector4 *outPoint, Vector4 *sourcePoint, Vector4 *point, f32 blendFactor);
-void func_00265208(Vector4 *angles, u8 a, u8 b);
-void func_002655B0(f32 value, u8 a, u8 b);
+void cameraValueApply(Vector4 *angles, u8 a, u8 b);
+void cameraFadeSet(f32 value, u8 a, u8 b);
 void func_00265638(Vector4 *angles);
 extern DoublewordAlignedVector4 gBattleScratchPoint;
 extern u8 gBattleModeActors[];
@@ -113,10 +113,10 @@ void battleTextCommandUpdate(void) {
             }
         }
         if (gTextCommandStateView.commandFlags & 1) {
-            func_00265208(&basePos, 0, 0);
+            cameraValueApply(&basePos, 0, 0);
             ((void (*)(Vector4 *, s32, s32)) gTextCommandStateView.commandCallback)(&blendedPos, 0, 0);
             {
-                func_002655B0(gTextCommandStateView.keptScaledValue, 0, 0);
+                cameraFadeSet(gTextCommandStateView.keptScaledValue, 0, 0);
             }
         }
         if (gTextCommandStateView.commandFlags & 6) {
@@ -128,13 +128,13 @@ void battleTextCommandUpdate(void) {
             }
         }
         if (gTextCommandStateView.commandFlags & 2) {
-            func_00265208(&basePos, gTextCommandStateView.secondaryTextKind,
+            cameraValueApply(&basePos, gTextCommandStateView.secondaryTextKind,
                           gTextCommandStateView.primaryTextKind);
             ((void (*)(Vector4 *, u8, u8)) gTextCommandStateView.commandCallback)(
                 &blendedPos, gTextCommandStateView.secondaryTextKind,
                 gTextCommandStateView.primaryTextKind);
             {
-                func_002655B0(gTextCommandStateView.lastScaledValue,
+                cameraFadeSet(gTextCommandStateView.lastScaledValue,
                               gTextCommandStateView.secondaryTextKind,
                               gTextCommandStateView.primaryTextKind);
             }
@@ -170,7 +170,7 @@ typedef struct TextCommandStateBlend {
     s8 primaryTextKind;   /* 0xE4: set by textCommandStateSetKinds */
     s8 secondaryTextKind; /* 0xE5: set by textCommandStateSetKinds */
     u8 unk_E6[2];
-    void *commandCallback; /* 0xE8: func_00265398 */
+    void *commandCallback; /* 0xE8: cameraValueUpdate */
     u8 unk_EC[4];
 } TextCommandStateBlend;
 
@@ -370,17 +370,17 @@ typedef struct TextCommandStateInit {
     s8 primaryTextKind;   /* 0xE4: set by textCommandStateSetKinds */
     s8 secondaryTextKind; /* 0xE5: set by textCommandStateSetKinds */
     u8 unk_E6[2];
-    void *commandCallback;  /* 0xE8: func_00265398 */
+    void *commandCallback;  /* 0xE8: cameraValueUpdate */
     s32 maskedFlags; /* 0xEC: mirrorSuppressFlags & 0x603C, written by battleTextCommandInit */
 } TextCommandStateInit;
 
-extern unsigned char func_00265478[];
+extern unsigned char cameraValueSample[];
 extern Vector4 *gCameraSourcePointers[];
 extern Vector4 *D_003E3354[];
 void actorSlotGetPlacement(Vector4 *dst, s32 slot);
 void cameraAnglesWrapPi(Vector4 *angles);
 void cameraTablesClear(void);
-void func_00265528(s32 a, s32 b, f32 c);
+void cameraBlendSet(s32 a, s32 b, f32 c);
 unsigned short xglSRand(void);
 float sinf(float);
 
@@ -438,13 +438,13 @@ void battleTextCommandInit(s32 mirrorSuppressFlags) {
         gTextCommandStateInit.commandFlags |= 4;
     }
     if (suppressFlags & 0x200) {
-        gTextCommandStateInit.commandCallback = func_00265478;
+        gTextCommandStateInit.commandCallback = cameraValueSample;
     } else {
-        gTextCommandStateInit.commandCallback = func_00265398;
+        gTextCommandStateInit.commandCallback = cameraValueUpdate;
     }
     gTextCommandStateInit.maskedFlags = gTextCommandStateInit.mirrorSuppressFlags & 0x603C;
     cameraTablesClear();
-    func_00265528(0, 0, 0.6981312f);
+    cameraBlendSet(0, 0, 0.6981312f);
 }
 
 

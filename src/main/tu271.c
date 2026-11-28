@@ -12,14 +12,14 @@ typedef struct FontRecord {
     s32 pendingCount;
 } FontRecord;
 
-s32 func_00272680();
-s32 func_00272D18();
+s32 textDrawPacket();
+s32 textSkipNewlines();
 s32 xglFontGetStringWidth();
 
 s32 fontMeasureString(void *text) {
     s32 textEnd;
-    textEnd = func_00272D18(text, 1);
-    func_00272680(0x70000000, text, textEnd, 0);
+    textEnd = textSkipNewlines(text, 1);
+    textDrawPacket(0x70000000, text, textEnd, 0);
     return xglFontGetStringWidth(0x70000000);
 }
 

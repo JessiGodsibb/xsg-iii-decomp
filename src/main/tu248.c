@@ -1,15 +1,40 @@
 #include "common.h"
 
-INCLUDE_ASM("asm/main/nonmatchings/tu248", func_002607B8);
-
 typedef int s32;
+
 typedef float f32;
+
 s32 xglMatrixUnit();
-f32 func_00260F70(f32, f32, f32);
+f32 floatClamp(f32, f32, f32);
 f32 xglAtan2(f32, f32);
 s32 xglMatrixRotY(f32 *, f32 *, f32);
 s32 xglVectorMulMat();
 s32 xglVectorNormal();
+
+static inline f32 *axisElement(f32 *vector, s32 axis) {
+    return vector + axis;
+}
+
+/* Returns 1 when testPoint lies between startPoint and endPoint on the wider of the x and z axes, else 0. */
+s32 xglIsBetweenOnWideAxis(f32 *startPoint, f32 *endPoint, f32 *testPoint) {
+    f32 absDelta[2];
+    s32 axis;
+    f32 startCoord;
+    f32 testCoord;
+
+    absDelta[0] = __builtin_fabsf(startPoint[0] - endPoint[0]);
+    absDelta[1] = __builtin_fabsf(startPoint[2] - endPoint[2]);
+    axis = 0;
+    if (!(absDelta[1] < absDelta[0])) {
+        axis = 2;
+    }
+    startCoord = *axisElement(startPoint, axis);
+    testCoord = *axisElement(testPoint, axis);
+    if ((startCoord <= testCoord && testCoord <= *axisElement(endPoint, axis)) || (*axisElement(endPoint, axis) <= testCoord && testCoord <= startCoord)) {
+        return 1;
+    }
+    return 0;
+}
 
 /* Angles out: [0] pitch, [1] yaw, [3] set to 1. The direction is targetPoint - basePoint. */
 void xglVectorToAngles(f32 *angles, void *targetPoint, void *basePoint, f32 *pitchLimits, f32 *yawLimits) {
@@ -29,14 +54,14 @@ void xglVectorToAngles(f32 *angles, void *targetPoint, void *basePoint, f32 *pit
     xglVectorNormal(&worldDirection[0], &worldDirection[0]);
     yaw = xglAtan2(-worldDirection[0], -worldDirection[2]);
     angles[1] = yaw;
-    clampedYaw = func_00260F70(yaw, yawLimits[0], yawLimits[1]);
+    clampedYaw = floatClamp(yaw, yawLimits[0], yawLimits[1]);
     angles[1] = clampedYaw;
     xglMatrixUnit(&baseMatrix[0]);
     xglMatrixRotY(&yawMatrix[0], &baseMatrix[0], -angles[1]);
     xglVectorMulMat(&yawLocalDirection[0], &yawMatrix[0], &worldDirection[0]);
     pitch = xglAtan2(yawLocalDirection[1], -yawLocalDirection[2]);
     angles[0] = pitch;
-    clampedPitch = func_00260F70(pitch, pitchLimits[0], pitchLimits[1]);
+    clampedPitch = floatClamp(pitch, pitchLimits[0], pitchLimits[1]);
     angles[0] = clampedPitch;
     angles[3] = 1.0f;
 }

@@ -1,5 +1,6 @@
 #include "common.h"
 
+#include "shared.h"
 typedef signed char s8;
 
 typedef int s32;
@@ -113,12 +114,8 @@ void cameraSlotSetStateById(s32 cameraStateKind, s32 id, s32 cameraSlotIndex, s3
     }
 }
 
-
-
 void *cameraGetEntry(s32 index);
-
-s32 func_00264280(void *object);
-
+s32 scriptedCameraSetupInit(void *object);
 extern unsigned char gObjectPendingFlag[];
 
 void cameraScriptActivate(s32 cameraEntryIndex, s32 activationMode) {
@@ -127,7 +124,7 @@ void cameraScriptActivate(s32 cameraEntryIndex, s32 activationMode) {
     scriptedCamera = cameraGetEntry(cameraEntryIndex);
     gScriptedCameraStorage = scriptedCamera;
     if (scriptedCamera != 0) {
-        func_00264280(scriptedCamera);
+        scriptedCameraSetupInit(scriptedCamera);
         if (activationMode > 0) {
             if (activationMode < 6) {
                 gScriptedCameraStorage->activationMode = activationMode;
@@ -162,9 +159,61 @@ void objectSetVecA(f32 x, f32 y, f32 z) {
     }
 }
 
-INCLUDE_ASM("asm/main/nonmatchings/tu258", func_002640E0);
+/* kept apart from ScriptedCamera: the field types of the radians block decide the emitted order. */
+typedef struct ScriptedCameraView {
+    s8 activationMode; /* 0x00: 1..5, set by cameraScriptActivate */
+    u8 unk_01[3];
+    f32 radius; /* 0x04 */
+    u8 unk_08[8];
+    f32 vecA[3]; /* 0x10 */
+    u8 unmodeled_1C[4];
+    DoublewordAlignedVector4 radiansA; /* 0x20: x, y, z, w (degrees scaled to radians) */
+    f32 radians30;                     /* 0x30 */
+    u8 unmodeled_34[0x1C];
+    DoublewordAlignedVector4 radiansB; /* 0x50 */
+    s8 valueAEnabled;                  /* 0x60 */
+    s8 valueBEnabled;                  /* 0x61 */
+    s8 valueCEnabled;                  /* 0x62 */
+    u8 unk_63;
+    f32 valueA;  /* 0x64 */
+    f32 valueB;  /* 0x68 */
+    f32 valueC;  /* 0x6C */
+    f32 vecB[3]; /* 0x70 */
+    u8 unmodeled_7C[4];
+    DoublewordAlignedVector4 radiansC; /* 0x80: copy of radiansA */
+    f32 level;                         /* 0x90 */
+    s16 unk_94;                        /* 0x94 */
+    s8 activeState;                    /* 0x96 */
+} ScriptedCameraView;
 
-INCLUDE_ASM("asm/main/nonmatchings/tu258", func_00264110);
+/*
+ * Sets radiansA from the angles in degrees: x is zeroed, y and z are converted to radians (pi/180 factor).
+ * Does nothing without a camera.
+ */
+void cameraScriptSetAngleYZ(f32 y, f32 z) {
+    ScriptedCameraView *camera = (ScriptedCameraView *) gScriptedCameraStorage;
+
+    if (camera != 0) {
+        camera->radiansA.x = 0.0f;
+        camera->radiansA.y = y * 0.017453279f;
+        camera->radiansA.z = z * 0.017453279f;
+    }
+}
+
+/*
+ * Sets radiansA from three angles in degrees, converted to radians, and mirrors radiansA into radiansC.
+ * Does nothing without a camera.
+ */
+void cameraScriptSetAngles(f32 x, f32 y, f32 z) {
+    ScriptedCameraView *camera = (ScriptedCameraView *) gScriptedCameraStorage;
+
+    if (camera != 0) {
+        camera->radiansA.x = x * 0.017453279f;
+        camera->radiansA.y = y * 0.017453279f;
+        camera->radiansA.z = z * 0.017453279f;
+        camera->radiansC = camera->radiansA;
+    }
+}
 
 void cameraScriptSetLevel(f32 level) {
     if (gScriptedCameraStorage != 0) {
@@ -201,9 +250,30 @@ void objectSetVecB(f32 x, f32 y, f32 z) {
     }
 }
 
-INCLUDE_ASM("asm/main/nonmatchings/tu258", func_002641E8);
+/*
+ * Sets radiansB from four angles in degrees, converted to radians. Does nothing without a camera.
+ */
+void cameraScriptSetRotationB(f32 x, f32 y, f32 z, f32 w) {
+    ScriptedCameraView *camera = (ScriptedCameraView *) gScriptedCameraStorage;
 
-INCLUDE_ASM("asm/main/nonmatchings/tu258", func_00264220);
+    if (camera != 0) {
+        camera->radiansB.x = x * 0.017453279f;
+        camera->radiansB.y = y * 0.017453279f;
+        camera->radiansB.z = z * 0.017453279f;
+        camera->radiansB.w = w * 0.017453279f;
+    }
+}
+
+/*
+ * Sets radians30 from an angle in degrees, converted to radians. Does nothing without a camera.
+ */
+void cameraScriptSetAngle30(f32 x) {
+    ScriptedCameraView *camera = (ScriptedCameraView *) gScriptedCameraStorage;
+
+    if (camera != 0) {
+        camera->radians30 = x * 0.01745327935f;
+    }
+}
 
 void cameraScriptSetRadius(f32 radius) {
     if (gScriptedCameraStorage != 0) {
@@ -220,3 +290,5 @@ void objectSetActiveState(s32 activeState) {
 void objectMarkPending(void) {
     gObjectPendingFlag[0] = 0xFF;
 }
+
+ScriptedCamera *gScriptedCameraStorage = 0;

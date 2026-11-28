@@ -554,8 +554,8 @@ void cameraIndexedUpdate(int cameraHandle, int cameraValue, int cameraValueIndex
 void cameraIndexedSample(int cameraHandle, int cameraValue, int cameraValueIndex);
 void cameraIndexedBlend(int cameraHandle, int cameraValueIndex, float weight);
 void cameraIndexedFade(int cameraHandle, int cameraValueIndex, float amount);
-void func_00267398(int wave, int value, Vector4 *amplitude, Vector4 *phase, int cycles, int remaining);
-void func_002674C0(int wave, int value, Vector4 *amplitude, Vector4 *phase, int cycles, int remaining);
+void cameraWaveSlotStart(int wave, int value, Vector4 *amplitude, Vector4 *phase, int cycles, int remaining);
+void cameraWaveSlotUpdate(int wave, int value, Vector4 *amplitude, Vector4 *phase, int cycles, int remaining);
 
 /* sdvBuildCameraPoint takes four parameters; the callers below also pass a fifth argument, a zero word the callee ignores. */
 typedef void (*SdvCameraPointBuilder)(SdvCameraPoint *point, int kind, short *placement, int flags, int zero);
@@ -692,9 +692,9 @@ int sdvCameraChannelPlay(int channelKind, SdvScheduleChannel *channel, float fra
             wavePhase.y = phaseY;
             wavePhase.z = phaseZ;
             if (keyRowIndex == 0) {
-                func_00267398(i, waveKind, &waveAmplitude, &wavePhase, (int) cycles, frameSpan);
+                cameraWaveSlotStart(i, waveKind, &waveAmplitude, &wavePhase, (int) cycles, frameSpan);
             } else {
-                func_002674C0(i, waveKind, &waveAmplitude, &wavePhase, (int) cycles, frameSpan);
+                cameraWaveSlotUpdate(i, waveKind, &waveAmplitude, &wavePhase, (int) cycles, frameSpan);
             }
             i++;
         }

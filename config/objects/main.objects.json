@@ -95006,9 +95006,9 @@
     },
     {
      "binding": "GLOBAL",
-     "name": "func_00260550",
+     "name": "xglPointClampToSegment",
      "size": 456,
-     "splat_name": "func_00260550",
+     "splat_name": "xglPointClampToSegment",
      "va": "0x00260550",
      "name_basis": "address",
      "provenance": "estimated"
@@ -95111,9 +95111,9 @@
    "functions": [
     {
      "binding": "GLOBAL",
-     "name": "func_002607B8",
+     "name": "xglIsBetweenOnWideAxis",
      "size": 172,
-     "splat_name": "func_002607B8",
+     "splat_name": "xglIsBetweenOnWideAxis",
      "va": "0x002607b8",
      "name_basis": "address",
      "provenance": "estimated"
@@ -95393,9 +95393,9 @@
    "functions": [
     {
      "binding": "GLOBAL",
-     "name": "func_00260F70",
+     "name": "floatClamp",
      "size": 56,
-     "splat_name": "func_00260F70",
+     "splat_name": "floatClamp",
      "va": "0x00260f70",
      "name_basis": "address",
      "provenance": "estimated"
@@ -95420,18 +95420,18 @@
     },
     {
      "binding": "GLOBAL",
-     "name": "func_00261050",
+     "name": "cameraBlockUpdate",
      "size": 308,
-     "splat_name": "func_00261050",
+     "splat_name": "cameraBlockUpdate",
      "va": "0x00261050",
      "name_basis": "address",
      "provenance": "estimated"
     },
     {
      "binding": "GLOBAL",
-     "name": "func_00261188",
+     "name": "cameraCurveProgress",
      "size": 276,
-     "splat_name": "func_00261188",
+     "splat_name": "cameraCurveProgress",
      "va": "0x00261188",
      "name_basis": "address",
      "provenance": "estimated"
@@ -95447,9 +95447,9 @@
     },
     {
      "binding": "GLOBAL",
-     "name": "func_002612F0",
+     "name": "cameraAnglesLerp",
      "size": 136,
-     "splat_name": "func_002612F0",
+     "splat_name": "cameraAnglesLerp",
      "va": "0x002612f0",
      "name_basis": "address",
      "provenance": "estimated"
@@ -95474,18 +95474,18 @@
     },
     {
      "binding": "GLOBAL",
-     "name": "func_002613A0",
+     "name": "cameraCurveEaseOut",
      "size": 168,
-     "splat_name": "func_002613A0",
+     "splat_name": "cameraCurveEaseOut",
      "va": "0x002613a0",
      "name_basis": "address",
      "provenance": "estimated"
     },
     {
      "binding": "GLOBAL",
-     "name": "func_00261448",
+     "name": "cameraCurveEaseInOut",
      "size": 240,
-     "splat_name": "func_00261448",
+     "splat_name": "cameraCurveEaseInOut",
      "va": "0x00261448",
      "name_basis": "address",
      "provenance": "estimated"
@@ -95680,18 +95680,18 @@
    "functions": [
     {
      "binding": "GLOBAL",
-     "name": "func_00261538",
+     "name": "progressCurveQ15A",
      "size": 208,
-     "splat_name": "func_00261538",
+     "splat_name": "progressCurveQ15A",
      "va": "0x00261538",
      "name_basis": "address",
      "provenance": "estimated"
     },
     {
      "binding": "GLOBAL",
-     "name": "func_00261608",
+     "name": "progressCurveQ15B",
      "size": 176,
-     "splat_name": "func_00261608",
+     "splat_name": "progressCurveQ15B",
      "va": "0x00261608",
      "name_basis": "address",
      "provenance": "estimated"
@@ -95794,54 +95794,54 @@
    "functions": [
     {
      "binding": "GLOBAL",
-     "name": "func_002616C8",
+     "name": "effcamNativeLook",
      "size": 316,
-     "splat_name": "func_002616C8",
+     "splat_name": "effcamNativeLook",
      "va": "0x002616c8",
      "name_basis": "address",
      "provenance": "estimated"
     },
     {
      "binding": "GLOBAL",
-     "name": "func_00261808",
+     "name": "effcamNativeLookAct",
      "size": 136,
-     "splat_name": "func_00261808",
+     "splat_name": "effcamNativeLookAct",
      "va": "0x00261808",
      "name_basis": "address",
      "provenance": "estimated"
     },
     {
      "binding": "GLOBAL",
-     "name": "func_00261890",
+     "name": "effcamNativeAngXY",
      "size": 304,
-     "splat_name": "func_00261890",
+     "splat_name": "effcamNativeAngXY",
      "va": "0x00261890",
      "name_basis": "address",
      "provenance": "estimated"
     },
     {
      "binding": "GLOBAL",
-     "name": "func_002619C0",
+     "name": "effcamNativeAngZ",
      "size": 180,
-     "splat_name": "func_002619C0",
+     "splat_name": "effcamNativeAngZ",
      "va": "0x002619c0",
      "name_basis": "address",
      "provenance": "estimated"
     },
     {
      "binding": "GLOBAL",
-     "name": "func_00261A78",
+     "name": "effcamNativePos",
      "size": 316,
-     "splat_name": "func_00261A78",
+     "splat_name": "effcamNativePos",
      "va": "0x00261a78",
      "name_basis": "address",
      "provenance": "estimated"
     },
     {
      "binding": "GLOBAL",
-     "name": "func_00261BB8",
+     "name": "effcamNativePosCircle",
      "size": 316,
-     "splat_name": "func_00261BB8",
+     "splat_name": "effcamNativePosCircle",
      "va": "0x00261bb8",
      "name_basis": "address",
      "provenance": "estimated"
@@ -96004,9 +96004,9 @@
     },
     {
      "binding": "GLOBAL",
-     "name": "func_00261DA0",
+     "name": "cameraViewClampDistance",
      "size": 316,
-     "splat_name": "func_00261DA0",
+     "splat_name": "cameraViewClampDistance",
      "va": "0x00261da0",
      "name_basis": "address",
      "provenance": "estimated"
@@ -96022,27 +96022,27 @@
     },
     {
      "binding": "GLOBAL",
-     "name": "func_00261F20",
+     "name": "cameraDistanceSmooth",
      "size": 152,
-     "splat_name": "func_00261F20",
+     "splat_name": "cameraDistanceSmooth",
      "va": "0x00261f20",
      "name_basis": "address",
      "provenance": "estimated"
     },
     {
      "binding": "GLOBAL",
-     "name": "func_00261FB8",
+     "name": "cameraViewportCornerTablesBuild",
      "size": 572,
-     "splat_name": "func_00261FB8",
+     "splat_name": "cameraViewportCornerTablesBuild",
      "va": "0x00261fb8",
      "name_basis": "address",
      "provenance": "estimated"
     },
     {
      "binding": "GLOBAL",
-     "name": "func_002621F8",
+     "name": "cameraViewportDirection",
      "size": 128,
-     "splat_name": "func_002621F8",
+     "splat_name": "cameraViewportDirection",
      "va": "0x002621f8",
      "name_basis": "address",
      "provenance": "estimated"
@@ -96294,9 +96294,9 @@
     },
     {
      "binding": "GLOBAL",
-     "name": "func_002623B8",
+     "name": "segmentSplineSample",
      "size": 792,
-     "splat_name": "func_002623B8",
+     "splat_name": "segmentSplineSample",
      "va": "0x002623b8",
      "name_basis": "address",
      "provenance": "estimated"
@@ -96321,9 +96321,9 @@
     },
     {
      "binding": "GLOBAL",
-     "name": "func_002628F8",
+     "name": "segmentRatioToEnd",
      "size": 120,
-     "splat_name": "func_002628F8",
+     "splat_name": "segmentRatioToEnd",
      "va": "0x002628f8",
      "name_basis": "address",
      "provenance": "estimated"
@@ -96339,9 +96339,9 @@
     },
     {
      "binding": "GLOBAL",
-     "name": "func_00262A10",
+     "name": "segmentKeepTwoNearest",
      "size": 188,
-     "splat_name": "func_00262A10",
+     "splat_name": "segmentKeepTwoNearest",
      "va": "0x00262a10",
      "name_basis": "address",
      "provenance": "estimated"
@@ -96357,9 +96357,9 @@
     },
     {
      "binding": "GLOBAL",
-     "name": "func_00262E80",
+     "name": "segmentVertexNormal",
      "size": 496,
-     "splat_name": "func_00262E80",
+     "splat_name": "segmentVertexNormal",
      "va": "0x00262e80",
      "name_basis": "address",
      "provenance": "estimated"
@@ -96375,9 +96375,9 @@
     },
     {
      "binding": "GLOBAL",
-     "name": "func_002630F8",
+     "name": "segmentHermitePoint",
      "size": 216,
-     "splat_name": "func_002630F8",
+     "splat_name": "segmentHermitePoint",
      "va": "0x002630f8",
      "name_basis": "address",
      "provenance": "estimated"
@@ -96626,99 +96626,99 @@
     },
     {
      "binding": "GLOBAL",
-     "name": "func_00263368",
+     "name": "scriptCameraSetPosition",
      "size": 268,
-     "splat_name": "func_00263368",
+     "splat_name": "scriptCameraSetPosition",
      "va": "0x00263368",
      "name_basis": "address",
      "provenance": "estimated"
     },
     {
      "binding": "GLOBAL",
-     "name": "func_00263478",
+     "name": "scriptCameraSetAngleYZ",
      "size": 192,
-     "splat_name": "func_00263478",
+     "splat_name": "scriptCameraSetAngleYZ",
      "va": "0x00263478",
      "name_basis": "address",
      "provenance": "estimated"
     },
     {
      "binding": "GLOBAL",
-     "name": "func_00263538",
+     "name": "scriptCameraSetAngleXYZ",
      "size": 268,
-     "splat_name": "func_00263538",
+     "splat_name": "scriptCameraSetAngleXYZ",
      "va": "0x00263538",
      "name_basis": "address",
      "provenance": "estimated"
     },
     {
      "binding": "GLOBAL",
-     "name": "func_00263648",
+     "name": "scriptCameraSetLength",
      "size": 92,
-     "splat_name": "func_00263648",
+     "splat_name": "scriptCameraSetLength",
      "va": "0x00263648",
      "name_basis": "address",
      "provenance": "estimated"
     },
     {
      "binding": "GLOBAL",
-     "name": "func_002636A8",
+     "name": "scriptCameraLockX",
      "size": 92,
-     "splat_name": "func_002636A8",
+     "splat_name": "scriptCameraLockX",
      "va": "0x002636a8",
      "name_basis": "address",
      "provenance": "estimated"
     },
     {
      "binding": "GLOBAL",
-     "name": "func_00263708",
+     "name": "scriptCameraLockY",
      "size": 92,
-     "splat_name": "func_00263708",
+     "splat_name": "scriptCameraLockY",
      "va": "0x00263708",
      "name_basis": "address",
      "provenance": "estimated"
     },
     {
      "binding": "GLOBAL",
-     "name": "func_00263768",
+     "name": "scriptCameraLockZ",
      "size": 92,
-     "splat_name": "func_00263768",
+     "splat_name": "scriptCameraLockZ",
      "va": "0x00263768",
      "name_basis": "address",
      "provenance": "estimated"
     },
     {
      "binding": "GLOBAL",
-     "name": "func_002637C8",
+     "name": "scriptCameraSetAct",
      "size": 268,
-     "splat_name": "func_002637C8",
+     "splat_name": "scriptCameraSetAct",
      "va": "0x002637c8",
      "name_basis": "address",
      "provenance": "estimated"
     },
     {
      "binding": "GLOBAL",
-     "name": "func_002638D8",
+     "name": "scriptCameraSetLimit",
      "size": 344,
-     "splat_name": "func_002638D8",
+     "splat_name": "scriptCameraSetLimit",
      "va": "0x002638d8",
      "name_basis": "address",
      "provenance": "estimated"
     },
     {
      "binding": "GLOBAL",
-     "name": "func_00263A30",
+     "name": "scriptCameraSetPerspective",
      "size": 92,
-     "splat_name": "func_00263A30",
+     "splat_name": "scriptCameraSetPerspective",
      "va": "0x00263a30",
      "name_basis": "address",
      "provenance": "estimated"
     },
     {
      "binding": "GLOBAL",
-     "name": "func_00263A90",
+     "name": "scriptCameraSetFront",
      "size": 92,
-     "splat_name": "func_00263A90",
+     "splat_name": "scriptCameraSetFront",
      "va": "0x00263a90",
      "name_basis": "address",
      "provenance": "estimated"
@@ -96734,18 +96734,18 @@
     },
     {
      "binding": "GLOBAL",
-     "name": "func_00263B18",
+     "name": "scriptCameraSetFocusA",
      "size": 280,
-     "splat_name": "func_00263B18",
+     "splat_name": "scriptCameraSetFocusA",
      "va": "0x00263b18",
      "name_basis": "address",
      "provenance": "estimated"
     },
     {
      "binding": "GLOBAL",
-     "name": "func_00263C30",
+     "name": "scriptCameraSetFocusB",
      "size": 280,
-     "splat_name": "func_00263C30",
+     "splat_name": "scriptCameraSetFocusB",
      "va": "0x00263c30",
      "name_basis": "address",
      "provenance": "estimated"
@@ -96761,18 +96761,18 @@
     },
     {
      "binding": "GLOBAL",
-     "name": "func_00263D70",
+     "name": "scriptCameraSetRotZ",
      "size": 104,
-     "splat_name": "func_00263D70",
+     "splat_name": "scriptCameraSetRotZ",
      "va": "0x00263d70",
      "name_basis": "address",
      "provenance": "estimated"
     },
     {
      "binding": "GLOBAL",
-     "name": "func_00263DD8",
+     "name": "scriptCameraConfig",
      "size": 212,
-     "splat_name": "func_00263DD8",
+     "splat_name": "scriptCameraConfig",
      "va": "0x00263dd8",
      "name_basis": "address",
      "provenance": "estimated"
@@ -97186,18 +97186,18 @@
     },
     {
      "binding": "GLOBAL",
-     "name": "func_002640E0",
+     "name": "cameraScriptSetAngleYZ",
      "size": 44,
-     "splat_name": "func_002640E0",
+     "splat_name": "cameraScriptSetAngleYZ",
      "va": "0x002640e0",
      "name_basis": "address",
      "provenance": "estimated"
     },
     {
      "binding": "GLOBAL",
-     "name": "func_00264110",
+     "name": "cameraScriptSetAngles",
      "size": 64,
-     "splat_name": "func_00264110",
+     "splat_name": "cameraScriptSetAngles",
      "va": "0x00264110",
      "name_basis": "address",
      "provenance": "estimated"
@@ -97249,18 +97249,18 @@
     },
     {
      "binding": "GLOBAL",
-     "name": "func_002641E8",
+     "name": "cameraScriptSetRotationB",
      "size": 56,
-     "splat_name": "func_002641E8",
+     "splat_name": "cameraScriptSetRotationB",
      "va": "0x002641e8",
      "name_basis": "address",
      "provenance": "estimated"
     },
     {
      "binding": "GLOBAL",
-     "name": "func_00264220",
+     "name": "cameraScriptSetAngle30",
      "size": 32,
-     "splat_name": "func_00264220",
+     "splat_name": "cameraScriptSetAngle30",
      "va": "0x00264220",
      "name_basis": "address",
      "provenance": "estimated"
@@ -97429,18 +97429,18 @@
    "functions": [
     {
      "binding": "GLOBAL",
-     "name": "func_00264280",
+     "name": "scriptedCameraSetupInit",
      "size": 228,
-     "splat_name": "func_00264280",
+     "splat_name": "scriptedCameraSetupInit",
      "va": "0x00264280",
      "name_basis": "address",
      "provenance": "estimated"
     },
     {
      "binding": "GLOBAL",
-     "name": "func_00264368",
+     "name": "rgDispModelHasFlag100",
      "size": 48,
-     "splat_name": "func_00264368",
+     "splat_name": "rgDispModelHasFlag100",
      "va": "0x00264368",
      "name_basis": "address",
      "provenance": "estimated"
@@ -97465,9 +97465,9 @@
     },
     {
      "binding": "GLOBAL",
-     "name": "func_002643D0",
+     "name": "gsFadeBandDrawA",
      "size": 648,
-     "splat_name": "func_002643D0",
+     "splat_name": "gsFadeBandDrawA",
      "va": "0x002643d0",
      "name_basis": "address",
      "provenance": "estimated"
@@ -97492,9 +97492,9 @@
     },
     {
      "binding": "GLOBAL",
-     "name": "func_00264690",
+     "name": "gsFadeOverlayDrawB",
      "size": 244,
-     "splat_name": "func_00264690",
+     "splat_name": "gsFadeOverlayDrawB",
      "va": "0x00264690",
      "name_basis": "address",
      "provenance": "estimated"
@@ -97519,9 +97519,9 @@
     },
     {
      "binding": "GLOBAL",
-     "name": "func_00264898",
+     "name": "xglPointOffsetAlongDirection",
      "size": 308,
-     "splat_name": "func_00264898",
+     "splat_name": "xglPointOffsetAlongDirection",
      "va": "0x00264898",
      "name_basis": "address",
      "provenance": "estimated"
@@ -97537,18 +97537,18 @@
     },
     {
      "binding": "GLOBAL",
-     "name": "func_00264A88",
+     "name": "gsSpriteDrawRect",
      "size": 220,
-     "splat_name": "func_00264A88",
+     "splat_name": "gsSpriteDrawRect",
      "va": "0x00264a88",
      "name_basis": "address",
      "provenance": "estimated"
     },
     {
      "binding": "GLOBAL",
-     "name": "func_00264B68",
+     "name": "xglStringCompareUntilEnd",
      "size": 52,
-     "splat_name": "func_00264B68",
+     "splat_name": "xglStringCompareUntilEnd",
      "va": "0x00264b68",
      "name_basis": "address",
      "provenance": "estimated"
@@ -97858,9 +97858,9 @@
     },
     {
      "binding": "GLOBAL",
-     "name": "func_00264DD8",
+     "name": "vec2Length",
      "size": 88,
-     "splat_name": "func_00264DD8",
+     "splat_name": "vec2Length",
      "va": "0x00264dd8",
      "name_basis": "address",
      "provenance": "estimated"
@@ -97963,9 +97963,9 @@
    "functions": [
     {
      "binding": "GLOBAL",
-     "name": "func_00264E60",
+     "name": "cameraTracksUpdate",
      "size": 876,
-     "splat_name": "func_00264E60",
+     "splat_name": "cameraTracksUpdate",
      "va": "0x00264e60",
      "name_basis": "address",
      "provenance": "estimated"
@@ -97981,54 +97981,54 @@
     },
     {
      "binding": "GLOBAL",
-     "name": "func_00265208",
+     "name": "cameraValueApply",
      "size": 168,
-     "splat_name": "func_00265208",
+     "splat_name": "cameraValueApply",
      "va": "0x00265208",
      "name_basis": "address",
      "provenance": "estimated"
     },
     {
      "binding": "GLOBAL",
-     "name": "func_002652B0",
+     "name": "cameraValueSelect",
      "size": 228,
-     "splat_name": "func_002652B0",
+     "splat_name": "cameraValueSelect",
      "va": "0x002652b0",
      "name_basis": "address",
      "provenance": "estimated"
     },
     {
      "binding": "GLOBAL",
-     "name": "func_00265398",
+     "name": "cameraValueUpdate",
      "size": 220,
-     "splat_name": "func_00265398",
+     "splat_name": "cameraValueUpdate",
      "va": "0x00265398",
      "name_basis": "address",
      "provenance": "estimated"
     },
     {
      "binding": "GLOBAL",
-     "name": "func_00265478",
+     "name": "cameraValueSample",
      "size": 172,
-     "splat_name": "func_00265478",
+     "splat_name": "cameraValueSample",
      "va": "0x00265478",
      "name_basis": "address",
      "provenance": "estimated"
     },
     {
      "binding": "GLOBAL",
-     "name": "func_00265528",
+     "name": "cameraBlendSet",
      "size": 136,
-     "splat_name": "func_00265528",
+     "splat_name": "cameraBlendSet",
      "va": "0x00265528",
      "name_basis": "address",
      "provenance": "estimated"
     },
     {
      "binding": "GLOBAL",
-     "name": "func_002655B0",
+     "name": "cameraFadeSet",
      "size": 136,
-     "splat_name": "func_002655B0",
+     "splat_name": "cameraFadeSet",
      "va": "0x002655b0",
      "name_basis": "address",
      "provenance": "estimated"
@@ -98134,9 +98134,9 @@
     },
     {
      "binding": "GLOBAL",
-     "name": "func_00265878",
+     "name": "cameraSourcesCopyFromObject",
      "size": 64,
-     "splat_name": "func_00265878",
+     "splat_name": "cameraSourcesCopyFromObject",
      "va": "0x00265878",
      "name_basis": "address",
      "provenance": "estimated"
@@ -98206,18 +98206,18 @@
     },
     {
      "binding": "GLOBAL",
-     "name": "func_00265DC8",
+     "name": "cameraActorFalloffUpdate",
      "size": 156,
-     "splat_name": "func_00265DC8",
+     "splat_name": "cameraActorFalloffUpdate",
      "va": "0x00265dc8",
      "name_basis": "address",
      "provenance": "estimated"
     },
     {
      "binding": "GLOBAL",
-     "name": "func_00265E68",
+     "name": "cameraActorFalloffReset",
      "size": 72,
-     "splat_name": "func_00265E68",
+     "splat_name": "cameraActorFalloffReset",
      "va": "0x00265e68",
      "name_basis": "address",
      "provenance": "estimated"
@@ -98233,9 +98233,9 @@
     },
     {
      "binding": "GLOBAL",
-     "name": "func_00265EC8",
+     "name": "cameraActorFalloff",
      "size": 212,
-     "splat_name": "func_00265EC8",
+     "splat_name": "cameraActorFalloff",
      "va": "0x00265ec8",
      "name_basis": "address",
      "provenance": "estimated"
@@ -98251,18 +98251,18 @@
     },
     {
      "binding": "GLOBAL",
-     "name": "func_00265FA8",
+     "name": "cameraPendingRestore",
      "size": 96,
-     "splat_name": "func_00265FA8",
+     "splat_name": "cameraPendingRestore",
      "va": "0x00265fa8",
      "name_basis": "address",
      "provenance": "estimated"
     },
     {
      "binding": "GLOBAL",
-     "name": "func_00266008",
+     "name": "cameraPendingSave",
      "size": 132,
-     "splat_name": "func_00266008",
+     "splat_name": "cameraPendingSave",
      "va": "0x00266008",
      "name_basis": "address",
      "provenance": "estimated"
@@ -98341,9 +98341,9 @@
     },
     {
      "binding": "GLOBAL",
-     "name": "func_002664A8",
+     "name": "cameraModeChanged",
      "size": 128,
-     "splat_name": "func_002664A8",
+     "splat_name": "cameraModeChanged",
      "va": "0x002664a8",
      "name_basis": "address",
      "provenance": "estimated"
@@ -98603,27 +98603,27 @@
    "functions": [
     {
      "binding": "GLOBAL",
-     "name": "func_002665A8",
+     "name": "tiRingSourceUpdate",
      "size": 428,
-     "splat_name": "func_002665A8",
+     "splat_name": "tiRingSourceUpdate",
      "va": "0x002665a8",
      "name_basis": "address",
      "provenance": "estimated"
     },
     {
      "binding": "GLOBAL",
-     "name": "func_00266758",
+     "name": "tiRingSourceDraw",
      "size": 164,
-     "splat_name": "func_00266758",
+     "splat_name": "tiRingSourceDraw",
      "va": "0x00266758",
      "name_basis": "address",
      "provenance": "estimated"
     },
     {
      "binding": "GLOBAL",
-     "name": "func_00266800",
+     "name": "tiRingSourceMeanCentre",
      "size": 244,
-     "splat_name": "func_00266800",
+     "splat_name": "tiRingSourceMeanCentre",
      "va": "0x00266800",
      "name_basis": "address",
      "provenance": "estimated"
@@ -98788,9 +98788,9 @@
     },
     {
      "binding": "GLOBAL",
-     "name": "func_00266CC0",
+     "name": "cameraNameDepthProbe",
      "size": 264,
-     "splat_name": "func_00266CC0",
+     "splat_name": "cameraNameDepthProbe",
      "va": "0x00266cc0",
      "name_basis": "address",
      "provenance": "estimated"
@@ -98806,9 +98806,9 @@
     },
     {
      "binding": "GLOBAL",
-     "name": "func_00266DE8",
+     "name": "cameraAngleBoxGrow",
      "size": 256,
-     "splat_name": "func_00266DE8",
+     "splat_name": "cameraAngleBoxGrow",
      "va": "0x00266de8",
      "name_basis": "address",
      "provenance": "estimated"
@@ -98824,9 +98824,9 @@
     },
     {
      "binding": "GLOBAL",
-     "name": "func_00266F00",
+     "name": "textFindNameExtremes",
      "size": 420,
-     "splat_name": "func_00266F00",
+     "splat_name": "textFindNameExtremes",
      "va": "0x00266f00",
      "name_basis": "address",
      "provenance": "estimated"
@@ -99056,27 +99056,27 @@
    "functions": [
     {
      "binding": "GLOBAL",
-     "name": "func_00267108",
+     "name": "cameraWaveScreenMapSet",
      "size": 232,
-     "splat_name": "func_00267108",
+     "splat_name": "cameraWaveScreenMapSet",
      "va": "0x00267108",
      "name_basis": "address",
      "provenance": "estimated"
     },
     {
      "binding": "GLOBAL",
-     "name": "func_002671F0",
+     "name": "cameraWaveScreenToWave",
      "size": 52,
-     "splat_name": "func_002671F0",
+     "splat_name": "cameraWaveScreenToWave",
      "va": "0x002671f0",
      "name_basis": "address",
      "provenance": "estimated"
     },
     {
      "binding": "GLOBAL",
-     "name": "func_00267228",
+     "name": "cameraWavePointToScreen",
      "size": 196,
-     "splat_name": "func_00267228",
+     "splat_name": "cameraWavePointToScreen",
      "va": "0x00267228",
      "name_basis": "address",
      "provenance": "estimated"
@@ -99110,18 +99110,18 @@
     },
     {
      "binding": "GLOBAL",
-     "name": "func_00267398",
+     "name": "cameraWaveSlotStart",
      "size": 292,
-     "splat_name": "func_00267398",
+     "splat_name": "cameraWaveSlotStart",
      "va": "0x00267398",
      "name_basis": "address",
      "provenance": "estimated"
     },
     {
      "binding": "GLOBAL",
-     "name": "func_002674C0",
+     "name": "cameraWaveSlotUpdate",
      "size": 384,
-     "splat_name": "func_002674C0",
+     "splat_name": "cameraWaveSlotUpdate",
      "va": "0x002674c0",
      "name_basis": "address",
      "provenance": "estimated"
@@ -99137,36 +99137,36 @@
     },
     {
      "binding": "GLOBAL",
-     "name": "func_00267680",
+     "name": "cameraWaveSlotStep",
      "size": 788,
-     "splat_name": "func_00267680",
+     "splat_name": "cameraWaveSlotStep",
      "va": "0x00267680",
      "name_basis": "address",
      "provenance": "estimated"
     },
     {
      "binding": "GLOBAL",
-     "name": "func_00267998",
+     "name": "cameraWaveAddToSourceSlotOne",
      "size": 96,
-     "splat_name": "func_00267998",
+     "splat_name": "cameraWaveAddToSourceSlotOne",
      "va": "0x00267998",
      "name_basis": "address",
      "provenance": "estimated"
     },
     {
      "binding": "GLOBAL",
-     "name": "func_002679F8",
+     "name": "cameraWaveAddToSourceSlotZero",
      "size": 96,
-     "splat_name": "func_002679F8",
+     "splat_name": "cameraWaveAddToSourceSlotZero",
      "va": "0x002679f8",
      "name_basis": "address",
      "provenance": "estimated"
     },
     {
      "binding": "GLOBAL",
-     "name": "func_00267A58",
+     "name": "cameraWaveAddWorldOffset",
      "size": 120,
-     "splat_name": "func_00267A58",
+     "splat_name": "cameraWaveAddWorldOffset",
      "va": "0x00267a58",
      "name_basis": "address",
      "provenance": "estimated"
@@ -99182,9 +99182,9 @@
     },
     {
      "binding": "GLOBAL",
-     "name": "func_00267AD8",
+     "name": "cameraAnimUpdate",
      "size": 456,
-     "splat_name": "func_00267AD8",
+     "splat_name": "cameraAnimUpdate",
      "va": "0x00267ad8",
      "name_basis": "address",
      "provenance": "estimated"
@@ -99431,9 +99431,9 @@
     },
     {
      "binding": "GLOBAL",
-     "name": "func_00267D78",
+     "name": "textTagAppendGifPackets",
      "size": 344,
-     "splat_name": "func_00267D78",
+     "splat_name": "textTagAppendGifPackets",
      "va": "0x00267d78",
      "name_basis": "address",
      "provenance": "estimated"
@@ -99467,9 +99467,9 @@
     },
     {
      "binding": "GLOBAL",
-     "name": "func_00267FE0",
+     "name": "textTagFindFree",
      "size": 64,
-     "splat_name": "func_00267FE0",
+     "splat_name": "textTagFindFree",
      "va": "0x00267fe0",
      "name_basis": "address",
      "provenance": "estimated"
@@ -99598,9 +99598,9 @@
     },
     {
      "binding": "GLOBAL",
-     "name": "func_00268070",
+     "name": "effectSlotUpdate",
      "size": 752,
-     "splat_name": "func_00268070",
+     "splat_name": "effectSlotUpdate",
      "va": "0x00268070",
      "name_basis": "address",
      "provenance": "estimated"
@@ -99643,27 +99643,27 @@
     },
     {
      "binding": "GLOBAL",
-     "name": "func_00268408",
+     "name": "effectPulseSinCurve",
      "size": 128,
-     "splat_name": "func_00268408",
+     "splat_name": "effectPulseSinCurve",
      "va": "0x00268408",
      "name_basis": "address",
      "provenance": "estimated"
     },
     {
      "binding": "GLOBAL",
-     "name": "func_00268488",
+     "name": "effectSourceAnchorGet",
      "size": 44,
-     "splat_name": "func_00268488",
+     "splat_name": "effectSourceAnchorGet",
      "va": "0x00268488",
      "name_basis": "address",
      "provenance": "estimated"
     },
     {
      "binding": "GLOBAL",
-     "name": "func_002684B8",
+     "name": "effectPointFalloffAt",
      "size": 140,
-     "splat_name": "func_002684B8",
+     "splat_name": "effectPointFalloffAt",
      "va": "0x002684b8",
      "name_basis": "address",
      "provenance": "estimated"
@@ -99801,9 +99801,9 @@
     },
     {
      "binding": "GLOBAL",
-     "name": "func_00268620",
+     "name": "xglProjectPointToGsScreen",
      "size": 112,
-     "splat_name": "func_00268620",
+     "splat_name": "xglProjectPointToGsScreen",
      "va": "0x00268620",
      "name_basis": "address",
      "provenance": "estimated"
@@ -99906,18 +99906,18 @@
     },
     {
      "binding": "GLOBAL",
-     "name": "func_00268710",
+     "name": "xglStudioCameraPlaneOffset",
      "size": 268,
-     "splat_name": "func_00268710",
+     "splat_name": "xglStudioCameraPlaneOffset",
      "va": "0x00268710",
      "name_basis": "address",
      "provenance": "estimated"
     },
     {
      "binding": "GLOBAL",
-     "name": "func_00268820",
+     "name": "xglStudioCameraVectorFromScale",
      "size": 280,
-     "splat_name": "func_00268820",
+     "splat_name": "xglStudioCameraVectorFromScale",
      "va": "0x00268820",
      "name_basis": "address",
      "provenance": "estimated"
@@ -100178,36 +100178,36 @@
     },
     {
      "binding": "GLOBAL",
-     "name": "func_00268B10",
+     "name": "blendTweenStep",
      "size": 204,
-     "splat_name": "func_00268B10",
+     "splat_name": "blendTweenStep",
      "va": "0x00268b10",
      "name_basis": "address",
      "provenance": "estimated"
     },
     {
      "binding": "GLOBAL",
-     "name": "func_00268BE0",
+     "name": "blendTweenDraw",
      "size": 440,
-     "splat_name": "func_00268BE0",
+     "splat_name": "blendTweenDraw",
      "va": "0x00268be0",
      "name_basis": "address",
      "provenance": "estimated"
     },
     {
      "binding": "GLOBAL",
-     "name": "func_00268D98",
+     "name": "screenOffsetForSide",
      "size": 180,
-     "splat_name": "func_00268D98",
+     "splat_name": "screenOffsetForSide",
      "va": "0x00268d98",
      "name_basis": "address",
      "provenance": "estimated"
     },
     {
      "binding": "GLOBAL",
-     "name": "func_00268E50",
+     "name": "scratchTextureBatchEmit",
      "size": 744,
-     "splat_name": "func_00268E50",
+     "splat_name": "scratchTextureBatchEmit",
      "va": "0x00268e50",
      "name_basis": "address",
      "provenance": "estimated"
@@ -100352,9 +100352,9 @@
    "functions": [
     {
      "binding": "GLOBAL",
-     "name": "objectSetType",
+     "name": "movieOverlayEntrySetType",
      "size": 8,
-     "splat_name": "objectSetType",
+     "splat_name": "movieOverlayEntrySetType",
      "va": "0x00269138",
      "name_basis": "address",
      "provenance": "estimated"
@@ -100370,9 +100370,9 @@
     },
     {
      "binding": "GLOBAL",
-     "name": "func_00269150",
+     "name": "movieOverlayEntrySetEnabled",
      "size": 32,
-     "splat_name": "func_00269150",
+     "splat_name": "movieOverlayEntrySetEnabled",
      "va": "0x00269150",
      "name_basis": "address",
      "provenance": "estimated"
@@ -100511,27 +100511,27 @@
     },
     {
      "binding": "GLOBAL",
-     "name": "func_00269648",
+     "name": "followSlotFindByBindTime",
      "size": 64,
-     "splat_name": "func_00269648",
+     "splat_name": "followSlotFindByBindTime",
      "va": "0x00269648",
      "name_basis": "address",
      "provenance": "estimated"
     },
     {
      "binding": "GLOBAL",
-     "name": "func_00269688",
+     "name": "followSlotFindByKeyText",
      "size": 124,
-     "splat_name": "func_00269688",
+     "splat_name": "followSlotFindByKeyText",
      "va": "0x00269688",
      "name_basis": "address",
      "provenance": "estimated"
     },
     {
      "binding": "GLOBAL",
-     "name": "func_00269708",
+     "name": "followSlotFindByOwnerHandle",
      "size": 80,
-     "splat_name": "func_00269708",
+     "splat_name": "followSlotFindByOwnerHandle",
      "va": "0x00269708",
      "name_basis": "address",
      "provenance": "estimated"
@@ -100556,18 +100556,18 @@
     },
     {
      "binding": "GLOBAL",
-     "name": "func_00269820",
+     "name": "followSlotKeyTextCopy",
      "size": 96,
-     "splat_name": "func_00269820",
+     "splat_name": "followSlotKeyTextCopy",
      "va": "0x00269820",
      "name_basis": "address",
      "provenance": "estimated"
     },
     {
      "binding": "GLOBAL",
-     "name": "func_00269880",
+     "name": "followSlotPositionGet",
      "size": 88,
-     "splat_name": "func_00269880",
+     "splat_name": "followSlotPositionGet",
      "va": "0x00269880",
      "name_basis": "address",
      "provenance": "estimated"
@@ -100771,18 +100771,18 @@
     },
     {
      "binding": "GLOBAL",
-     "name": "func_00269930",
+     "name": "textTagQueueAlphaTest",
      "size": 136,
-     "splat_name": "func_00269930",
+     "splat_name": "textTagQueueAlphaTest",
      "va": "0x00269930",
      "name_basis": "address",
      "provenance": "estimated"
     },
     {
      "binding": "GLOBAL",
-     "name": "func_002699B8",
+     "name": "followSlotCornerPositionsSet",
      "size": 176,
-     "splat_name": "func_002699B8",
+     "splat_name": "followSlotCornerPositionsSet",
      "va": "0x002699b8",
      "name_basis": "address",
      "provenance": "estimated"
@@ -100885,9 +100885,9 @@
     },
     {
      "binding": "GLOBAL",
-     "name": "func_00269A78",
+     "name": "followBlendStep",
      "size": 64,
-     "splat_name": "func_00269A78",
+     "splat_name": "followBlendStep",
      "va": "0x00269a78",
      "name_basis": "address",
      "provenance": "estimated"
@@ -100912,9 +100912,9 @@
     },
     {
      "binding": "GLOBAL",
-     "name": "func_00269B40",
+     "name": "followBlendPulse",
      "size": 88,
-     "splat_name": "func_00269B40",
+     "splat_name": "followBlendPulse",
      "va": "0x00269b40",
      "name_basis": "address",
      "provenance": "estimated"
@@ -101043,18 +101043,18 @@
     },
     {
      "binding": "GLOBAL",
-     "name": "func_00269BA8",
+     "name": "movieRefreshCurrentIndex",
      "size": 48,
-     "splat_name": "func_00269BA8",
+     "splat_name": "movieRefreshCurrentIndex",
      "va": "0x00269ba8",
      "name_basis": "address",
      "provenance": "estimated"
     },
     {
      "binding": "GLOBAL",
-     "name": "func_00269BD8",
+     "name": "movieTakeCurrentIndexByName",
      "size": 140,
-     "splat_name": "func_00269BD8",
+     "splat_name": "movieTakeCurrentIndexByName",
      "va": "0x00269bd8",
      "name_basis": "address",
      "provenance": "estimated"
@@ -101202,18 +101202,18 @@
     },
     {
      "binding": "GLOBAL",
-     "name": "func_00269C98",
+     "name": "textStepInitDefaults",
      "size": 200,
-     "splat_name": "func_00269C98",
+     "splat_name": "textStepInitDefaults",
      "va": "0x00269c98",
      "name_basis": "address",
      "provenance": "estimated"
     },
     {
      "binding": "GLOBAL",
-     "name": "func_00269D60",
+     "name": "textStepUpdateActiveRow",
      "size": 248,
-     "splat_name": "func_00269D60",
+     "splat_name": "textStepUpdateActiveRow",
      "va": "0x00269d60",
      "name_basis": "address",
      "provenance": "estimated"
@@ -101265,18 +101265,18 @@
     },
     {
      "binding": "GLOBAL",
-     "name": "func_0026A080",
+     "name": "movieSlotSetRectFromVector",
      "size": 180,
-     "splat_name": "func_0026A080",
+     "splat_name": "movieSlotSetRectFromVector",
      "va": "0x0026a080",
      "name_basis": "address",
      "provenance": "estimated"
     },
     {
      "binding": "GLOBAL",
-     "name": "func_0026A138",
+     "name": "textStepGetScaledOffset",
      "size": 60,
-     "splat_name": "func_0026A138",
+     "splat_name": "textStepGetScaledOffset",
      "va": "0x0026a138",
      "name_basis": "address",
      "provenance": "estimated"
@@ -101328,27 +101328,27 @@
     },
     {
      "binding": "GLOBAL",
-     "name": "func_0026A2E0",
+     "name": "textStepUpdateFrame",
      "size": 144,
-     "splat_name": "func_0026A2E0",
+     "splat_name": "textStepUpdateFrame",
      "va": "0x0026a2e0",
      "name_basis": "address",
      "provenance": "estimated"
     },
     {
      "binding": "GLOBAL",
-     "name": "func_0026A370",
+     "name": "textStepDrawIfVisible",
      "size": 372,
-     "splat_name": "func_0026A370",
+     "splat_name": "textStepDrawIfVisible",
      "va": "0x0026a370",
      "name_basis": "address",
      "provenance": "estimated"
     },
     {
      "binding": "GLOBAL",
-     "name": "func_0026A4E8",
+     "name": "textGsQueueTexReset",
      "size": 84,
-     "splat_name": "func_0026A4E8",
+     "splat_name": "textGsQueueTexReset",
      "va": "0x0026a4e8",
      "name_basis": "address",
      "provenance": "estimated"
@@ -101364,9 +101364,9 @@
     },
     {
      "binding": "GLOBAL",
-     "name": "func_0026A558",
+     "name": "textStepAdvanceRate",
      "size": 68,
-     "splat_name": "func_0026A558",
+     "splat_name": "textStepAdvanceRate",
      "va": "0x0026a558",
      "name_basis": "address",
      "provenance": "estimated"
@@ -101400,9 +101400,9 @@
     },
     {
      "binding": "GLOBAL",
-     "name": "func_0026A6D0",
+     "name": "textStepMeasureRect",
      "size": 172,
-     "splat_name": "func_0026A6D0",
+     "splat_name": "textStepMeasureRect",
      "va": "0x0026a6d0",
      "name_basis": "address",
      "provenance": "estimated"
@@ -101463,9 +101463,9 @@
     },
     {
      "binding": "GLOBAL",
-     "name": "func_0026A7C0",
+     "name": "textStepSetPosition",
      "size": 48,
-     "splat_name": "func_0026A7C0",
+     "splat_name": "textStepSetPosition",
      "va": "0x0026a7c0",
      "name_basis": "address",
      "provenance": "estimated"
@@ -101481,9 +101481,9 @@
     },
     {
      "binding": "GLOBAL",
-     "name": "func_0026A808",
+     "name": "textStepBindTags",
      "size": 112,
-     "splat_name": "func_0026A808",
+     "splat_name": "textStepBindTags",
      "va": "0x0026a808",
      "name_basis": "address",
      "provenance": "estimated"
@@ -101499,9 +101499,9 @@
     },
     {
      "binding": "GLOBAL",
-     "name": "func_0026AA88",
+     "name": "textStepPeekMode",
      "size": 176,
-     "splat_name": "func_0026AA88",
+     "splat_name": "textStepPeekMode",
      "va": "0x0026aa88",
      "name_basis": "address",
      "provenance": "estimated"
@@ -101517,9 +101517,9 @@
     },
     {
      "binding": "GLOBAL",
-     "name": "func_0026AC38",
+     "name": "textStepDrawPath",
      "size": 120,
-     "splat_name": "func_0026AC38",
+     "splat_name": "textStepDrawPath",
      "va": "0x0026ac38",
      "name_basis": "address",
      "provenance": "estimated"
@@ -101759,9 +101759,9 @@
    "functions": [
     {
      "binding": "GLOBAL",
-     "name": "func_0026B010",
+     "name": "textTagUpdate",
      "size": 292,
-     "splat_name": "func_0026B010",
+     "splat_name": "textTagUpdate",
      "va": "0x0026b010",
      "name_basis": "address",
      "provenance": "estimated"
@@ -101786,9 +101786,9 @@
     },
     {
      "binding": "GLOBAL",
-     "name": "func_0026B1A0",
+     "name": "textTagTimerAdvance",
      "size": 132,
-     "splat_name": "func_0026B1A0",
+     "splat_name": "textTagTimerAdvance",
      "va": "0x0026b1a0",
      "name_basis": "address",
      "provenance": "estimated"
@@ -101840,9 +101840,9 @@
     },
     {
      "binding": "GLOBAL",
-     "name": "func_0026B480",
+     "name": "textTagCompletionCheck",
      "size": 164,
-     "splat_name": "func_0026B480",
+     "splat_name": "textTagCompletionCheck",
      "va": "0x0026b480",
      "name_basis": "address",
      "provenance": "estimated"
@@ -101971,9 +101971,9 @@
    "functions": [
     {
      "binding": "GLOBAL",
-     "name": "func_0026B580",
+     "name": "textPacketListProcess",
      "size": 212,
-     "splat_name": "func_0026B580",
+     "splat_name": "textPacketListProcess",
      "va": "0x0026b580",
      "name_basis": "address",
      "provenance": "estimated"
@@ -101989,9 +101989,9 @@
     },
     {
      "binding": "GLOBAL",
-     "name": "func_0026B728",
+     "name": "textTagPositionGet",
      "size": 236,
-     "splat_name": "func_0026B728",
+     "splat_name": "textTagPositionGet",
      "va": "0x0026b728",
      "name_basis": "address",
      "provenance": "estimated"
@@ -102085,9 +102085,9 @@
    "functions": [
     {
      "binding": "GLOBAL",
-     "name": "func_0026B818",
+     "name": "textStepMeasureLine",
      "size": 372,
-     "splat_name": "func_0026B818",
+     "splat_name": "textStepMeasureLine",
      "va": "0x0026b818",
      "name_basis": "address",
      "provenance": "estimated"
@@ -102200,9 +102200,9 @@
    "functions": [
     {
      "binding": "GLOBAL",
-     "name": "func_0026BAC8",
+     "name": "sbNativeStartOwnedMovie",
      "size": 272,
-     "splat_name": "func_0026BAC8",
+     "splat_name": "sbNativeStartOwnedMovie",
      "va": "0x0026bac8",
      "name_basis": "address",
      "provenance": "estimated"
@@ -102227,45 +102227,45 @@
     },
     {
      "binding": "GLOBAL",
-     "name": "func_0026BC50",
+     "name": "sbNativeKeyWait",
      "size": 132,
-     "splat_name": "func_0026BC50",
+     "splat_name": "sbNativeKeyWait",
      "va": "0x0026bc50",
      "name_basis": "address",
      "provenance": "estimated"
     },
     {
      "binding": "GLOBAL",
-     "name": "func_0026BCD8",
+     "name": "sbNativeNpcDistance",
      "size": 200,
-     "splat_name": "func_0026BCD8",
+     "splat_name": "sbNativeNpcDistance",
      "va": "0x0026bcd8",
      "name_basis": "address",
      "provenance": "estimated"
     },
     {
      "binding": "GLOBAL",
-     "name": "func_0026BDA0",
+     "name": "sbNativeHearReserve",
      "size": 92,
-     "splat_name": "func_0026BDA0",
+     "splat_name": "sbNativeHearReserve",
      "va": "0x0026bda0",
      "name_basis": "address",
      "provenance": "estimated"
     },
     {
      "binding": "GLOBAL",
-     "name": "func_0026BE00",
+     "name": "sbNativeScaleReserve",
      "size": 92,
-     "splat_name": "func_0026BE00",
+     "splat_name": "sbNativeScaleReserve",
      "va": "0x0026be00",
      "name_basis": "address",
      "provenance": "estimated"
     },
     {
      "binding": "GLOBAL",
-     "name": "func_0026BE60",
+     "name": "sbNativeMoviePlay",
      "size": 256,
-     "splat_name": "func_0026BE60",
+     "splat_name": "sbNativeMoviePlay",
      "va": "0x0026be60",
      "name_basis": "address",
      "provenance": "estimated"
@@ -102317,9 +102317,9 @@
     },
     {
      "binding": "GLOBAL",
-     "name": "func_0026C1A8",
+     "name": "sbNativeEvtMsgPlay",
      "size": 344,
-     "splat_name": "func_0026C1A8",
+     "splat_name": "sbNativeEvtMsgPlay",
      "va": "0x0026c1a8",
      "name_basis": "address",
      "provenance": "estimated"
@@ -102344,18 +102344,18 @@
     },
     {
      "binding": "GLOBAL",
-     "name": "func_0026C378",
+     "name": "sbNativeDebugValueEdit",
      "size": 524,
-     "splat_name": "func_0026C378",
+     "splat_name": "sbNativeDebugValueEdit",
      "va": "0x0026c378",
      "name_basis": "address",
      "provenance": "estimated"
     },
     {
      "binding": "GLOBAL",
-     "name": "func_0026C588",
+     "name": "sbNativeSlotSelect",
      "size": 92,
-     "splat_name": "func_0026C588",
+     "splat_name": "sbNativeSlotSelect",
      "va": "0x0026c588",
      "name_basis": "address",
      "provenance": "estimated"
@@ -102398,9 +102398,9 @@
     },
     {
      "binding": "GLOBAL",
-     "name": "func_0026C6B8",
+     "name": "movieOverlayDraw",
      "size": 180,
-     "splat_name": "func_0026C6B8",
+     "splat_name": "movieOverlayDraw",
      "va": "0x0026c6b8",
      "name_basis": "address",
      "provenance": "estimated"
@@ -102416,9 +102416,9 @@
     },
     {
      "binding": "GLOBAL",
-     "name": "func_0026C788",
+     "name": "movieSlotStart",
      "size": 340,
-     "splat_name": "func_0026C788",
+     "splat_name": "movieSlotStart",
      "va": "0x0026c788",
      "name_basis": "address",
      "provenance": "estimated"
@@ -102434,18 +102434,18 @@
     },
     {
      "binding": "GLOBAL",
-     "name": "func_0026C9A0",
+     "name": "movieOwnerSlotState",
      "size": 100,
-     "splat_name": "func_0026C9A0",
+     "splat_name": "movieOwnerSlotState",
      "va": "0x0026c9a0",
      "name_basis": "address",
      "provenance": "estimated"
     },
     {
      "binding": "GLOBAL",
-     "name": "func_0026CA08",
+     "name": "movieReleaseOwner",
      "size": 236,
-     "splat_name": "func_0026CA08",
+     "splat_name": "movieReleaseOwner",
      "va": "0x0026ca08",
      "name_basis": "address",
      "provenance": "estimated"
@@ -102461,27 +102461,27 @@
     },
     {
      "binding": "GLOBAL",
-     "name": "func_0026CB30",
+     "name": "moviePlayLayerStart",
      "size": 308,
-     "splat_name": "func_0026CB30",
+     "splat_name": "moviePlayLayerStart",
      "va": "0x0026cb30",
      "name_basis": "address",
      "provenance": "estimated"
     },
     {
      "binding": "GLOBAL",
-     "name": "func_0026CC68",
+     "name": "movieTextStepSetup",
      "size": 208,
-     "splat_name": "func_0026CC68",
+     "splat_name": "movieTextStepSetup",
      "va": "0x0026cc68",
      "name_basis": "address",
      "provenance": "estimated"
     },
     {
      "binding": "GLOBAL",
-     "name": "func_0026CD38",
+     "name": "movieSubtitleShow",
      "size": 124,
-     "splat_name": "func_0026CD38",
+     "splat_name": "movieSubtitleShow",
      "va": "0x0026cd38",
      "name_basis": "address",
      "provenance": "estimated"
@@ -102533,9 +102533,9 @@
     },
     {
      "binding": "GLOBAL",
-     "name": "func_0026CE88",
+     "name": "moviePlayFromMessages",
      "size": 460,
-     "splat_name": "func_0026CE88",
+     "splat_name": "moviePlayFromMessages",
      "va": "0x0026ce88",
      "name_basis": "address",
      "provenance": "estimated"
@@ -102551,27 +102551,27 @@
     },
     {
      "binding": "GLOBAL",
-     "name": "func_0026D0E8",
+     "name": "movieLayerPlace",
      "size": 336,
-     "splat_name": "func_0026D0E8",
+     "splat_name": "movieLayerPlace",
      "va": "0x0026d0e8",
      "name_basis": "address",
      "provenance": "estimated"
     },
     {
      "binding": "GLOBAL",
-     "name": "func_0026D238",
+     "name": "movieSkipPoll",
      "size": 228,
-     "splat_name": "func_0026D238",
+     "splat_name": "movieSkipPoll",
      "va": "0x0026d238",
      "name_basis": "address",
      "provenance": "estimated"
     },
     {
      "binding": "GLOBAL",
-     "name": "func_0026D320",
+     "name": "movieChannelStart",
      "size": 1084,
-     "splat_name": "func_0026D320",
+     "splat_name": "movieChannelStart",
      "va": "0x0026d320",
      "name_basis": "address",
      "provenance": "estimated"
@@ -102587,18 +102587,18 @@
     },
     {
      "binding": "GLOBAL",
-     "name": "func_0026D7B8",
+     "name": "movieStopAll",
      "size": 220,
-     "splat_name": "func_0026D7B8",
+     "splat_name": "movieStopAll",
      "va": "0x0026d7b8",
      "name_basis": "address",
      "provenance": "estimated"
     },
     {
      "binding": "GLOBAL",
-     "name": "func_0026D898",
+     "name": "movieDebugTextSelect",
      "size": 812,
-     "splat_name": "func_0026D898",
+     "splat_name": "movieDebugTextSelect",
      "va": "0x0026d898",
      "name_basis": "address",
      "provenance": "estimated"
@@ -102614,9 +102614,9 @@
     },
     {
      "binding": "GLOBAL",
-     "name": "func_0026DBF0",
+     "name": "movieModeToggle",
      "size": 144,
-     "splat_name": "func_0026DBF0",
+     "splat_name": "movieModeToggle",
      "va": "0x0026dbf0",
      "name_basis": "address",
      "provenance": "estimated"
@@ -102632,9 +102632,9 @@
     },
     {
      "binding": "GLOBAL",
-     "name": "func_0026DCF8",
+     "name": "movieSlotsSelectNearest",
      "size": 424,
-     "splat_name": "func_0026DCF8",
+     "splat_name": "movieSlotsSelectNearest",
      "va": "0x0026dcf8",
      "name_basis": "address",
      "provenance": "estimated"
@@ -102650,18 +102650,18 @@
     },
     {
      "binding": "GLOBAL",
-     "name": "func_0026DFC0",
+     "name": "movieFadeUpdate",
      "size": 176,
-     "splat_name": "func_0026DFC0",
+     "splat_name": "movieFadeUpdate",
      "va": "0x0026dfc0",
      "name_basis": "address",
      "provenance": "estimated"
     },
     {
      "binding": "GLOBAL",
-     "name": "func_0026E070",
+     "name": "movieSlotFindFree",
      "size": 64,
-     "splat_name": "func_0026E070",
+     "splat_name": "movieSlotFindFree",
      "va": "0x0026e070",
      "name_basis": "address",
      "provenance": "estimated"
@@ -102686,27 +102686,27 @@
     },
     {
      "binding": "GLOBAL",
-     "name": "func_0026E0F0",
+     "name": "movieOriginRemap",
      "size": 304,
-     "splat_name": "func_0026E0F0",
+     "splat_name": "movieOriginRemap",
      "va": "0x0026e0f0",
      "name_basis": "address",
      "provenance": "estimated"
     },
     {
      "binding": "GLOBAL",
-     "name": "func_0026E220",
+     "name": "movieOriginGet",
      "size": 44,
-     "splat_name": "func_0026E220",
+     "splat_name": "movieOriginGet",
      "va": "0x0026e220",
      "name_basis": "address",
      "provenance": "estimated"
     },
     {
      "binding": "GLOBAL",
-     "name": "func_0026E250",
+     "name": "movieNameSetPrefix",
      "size": 52,
-     "splat_name": "func_0026E250",
+     "splat_name": "movieNameSetPrefix",
      "va": "0x0026e250",
      "name_basis": "address",
      "provenance": "estimated"
@@ -102740,9 +102740,9 @@
     },
     {
      "binding": "GLOBAL",
-     "name": "func_0026E2D0",
+     "name": "movieCounterValueGet",
      "size": 244,
-     "splat_name": "func_0026E2D0",
+     "splat_name": "movieCounterValueGet",
      "va": "0x0026e2d0",
      "name_basis": "address",
      "provenance": "estimated"
@@ -102758,9 +102758,9 @@
     },
     {
      "binding": "GLOBAL",
-     "name": "func_0026E410",
+     "name": "movieCounterRowFind",
      "size": 64,
-     "splat_name": "func_0026E410",
+     "splat_name": "movieCounterRowFind",
      "va": "0x0026e410",
      "name_basis": "address",
      "provenance": "estimated"
@@ -102776,9 +102776,9 @@
     },
     {
      "binding": "GLOBAL",
-     "name": "func_0026E490",
+     "name": "movieCounterRelease",
      "size": 68,
-     "splat_name": "func_0026E490",
+     "splat_name": "movieCounterRelease",
      "va": "0x0026e490",
      "name_basis": "address",
      "provenance": "estimated"
@@ -103046,9 +103046,9 @@
     },
     {
      "binding": "GLOBAL",
-     "name": "func_0026E530",
+     "name": "movieRequestRecord",
      "size": 92,
-     "splat_name": "func_0026E530",
+     "splat_name": "movieRequestRecord",
      "va": "0x0026e530",
      "name_basis": "address",
      "provenance": "estimated"
@@ -103073,18 +103073,18 @@
     },
     {
      "binding": "GLOBAL",
-     "name": "func_0026E5C8",
+     "name": "movieFadeStep",
      "size": 124,
-     "splat_name": "func_0026E5C8",
+     "splat_name": "movieFadeStep",
      "va": "0x0026e5c8",
      "name_basis": "address",
      "provenance": "estimated"
     },
     {
      "binding": "GLOBAL",
-     "name": "func_0026E648",
+     "name": "movieFadeDraw",
      "size": 264,
-     "splat_name": "func_0026E648",
+     "splat_name": "movieFadeDraw",
      "va": "0x0026e648",
      "name_basis": "address",
      "provenance": "estimated"
@@ -103229,9 +103229,9 @@
    "functions": [
     {
      "binding": "GLOBAL",
-     "name": "func_0026E750",
+     "name": "movieLayerSetupForEntry",
      "size": 488,
-     "splat_name": "func_0026E750",
+     "splat_name": "movieLayerSetupForEntry",
      "va": "0x0026e750",
      "name_basis": "address",
      "provenance": "estimated"
@@ -103292,36 +103292,36 @@
     },
     {
      "binding": "GLOBAL",
-     "name": "func_0026EA98",
+     "name": "movieLayerUpdateCursor",
      "size": 528,
-     "splat_name": "func_0026EA98",
+     "splat_name": "movieLayerUpdateCursor",
      "va": "0x0026ea98",
      "name_basis": "address",
      "provenance": "estimated"
     },
     {
      "binding": "GLOBAL",
-     "name": "func_0026ECA8",
+     "name": "movieLayerDraw",
      "size": 432,
-     "splat_name": "func_0026ECA8",
+     "splat_name": "movieLayerDraw",
      "va": "0x0026eca8",
      "name_basis": "address",
      "provenance": "estimated"
     },
     {
      "binding": "GLOBAL",
-     "name": "func_0026EE58",
+     "name": "movieLayerFadeInStep",
      "size": 56,
-     "splat_name": "func_0026EE58",
+     "splat_name": "movieLayerFadeInStep",
      "va": "0x0026ee58",
      "name_basis": "address",
      "provenance": "estimated"
     },
     {
      "binding": "GLOBAL",
-     "name": "func_0026EE90",
+     "name": "movieLayerFadeOutStep",
      "size": 56,
-     "splat_name": "func_0026EE90",
+     "splat_name": "movieLayerFadeOutStep",
      "va": "0x0026ee90",
      "name_basis": "address",
      "provenance": "estimated"
@@ -103475,9 +103475,9 @@
     },
     {
      "binding": "GLOBAL",
-     "name": "func_0026EED0",
+     "name": "rgSingletonIDDrawBox",
      "size": 572,
-     "splat_name": "func_0026EED0",
+     "splat_name": "rgSingletonIDDrawBox",
      "va": "0x0026eed0",
      "name_basis": "address",
      "provenance": "estimated"
@@ -103680,9 +103680,9 @@
     },
     {
      "binding": "GLOBAL",
-     "name": "func_00270750",
+     "name": "rgSingletonIDBoxPacket",
      "size": 1336,
-     "splat_name": "func_00270750",
+     "splat_name": "rgSingletonIDBoxPacket",
      "va": "0x00270750",
      "name_basis": "address",
      "provenance": "estimated"
@@ -103698,18 +103698,18 @@
     },
     {
      "binding": "GLOBAL",
-     "name": "func_00271280",
+     "name": "rgSingletonIDTagPacket",
      "size": 512,
-     "splat_name": "func_00271280",
+     "splat_name": "rgSingletonIDTagPacket",
      "va": "0x00271280",
      "name_basis": "address",
      "provenance": "estimated"
     },
     {
      "binding": "GLOBAL",
-     "name": "func_00271480",
+     "name": "rgSingletonIDTableRowAdd",
      "size": 92,
-     "splat_name": "func_00271480",
+     "splat_name": "rgSingletonIDTableRowAdd",
      "va": "0x00271480",
      "name_basis": "address",
      "provenance": "estimated"
@@ -103734,9 +103734,9 @@
     },
     {
      "binding": "GLOBAL",
-     "name": "func_002714F8",
+     "name": "rgSingletonIDUpdateCollapse",
      "size": 152,
-     "splat_name": "func_002714F8",
+     "splat_name": "rgSingletonIDUpdateCollapse",
      "va": "0x002714f8",
      "name_basis": "address",
      "provenance": "estimated"
@@ -103761,9 +103761,9 @@
     },
     {
      "binding": "GLOBAL",
-     "name": "func_00271638",
+     "name": "xglTextureTransSetUpload",
      "size": 280,
-     "splat_name": "func_00271638",
+     "splat_name": "xglTextureTransSetUpload",
      "va": "0x00271638",
      "name_basis": "address",
      "provenance": "estimated"
@@ -103980,45 +103980,45 @@
     },
     {
      "binding": "GLOBAL",
-     "name": "func_00271EE8",
+     "name": "singletonPointInBounds",
      "size": 104,
-     "splat_name": "func_00271EE8",
+     "splat_name": "singletonPointInBounds",
      "va": "0x00271ee8",
      "name_basis": "address",
      "provenance": "estimated"
     },
     {
      "binding": "GLOBAL",
-     "name": "func_00271F50",
+     "name": "singletonBoxEdgeHit",
      "size": 908,
-     "splat_name": "func_00271F50",
+     "splat_name": "singletonBoxEdgeHit",
      "va": "0x00271f50",
      "name_basis": "address",
      "provenance": "estimated"
     },
     {
      "binding": "GLOBAL",
-     "name": "func_002722E0",
+     "name": "singletonCornerPairInset",
      "size": 276,
-     "splat_name": "func_002722E0",
+     "splat_name": "singletonCornerPairInset",
      "va": "0x002722e0",
      "name_basis": "address",
      "provenance": "estimated"
     },
     {
      "binding": "GLOBAL",
-     "name": "func_002723F8",
+     "name": "singletonEndpointInset",
      "size": 484,
-     "splat_name": "func_002723F8",
+     "splat_name": "singletonEndpointInset",
      "va": "0x002723f8",
      "name_basis": "address",
      "provenance": "estimated"
     },
     {
      "binding": "GLOBAL",
-     "name": "func_002725E0",
+     "name": "singletonBoundsSet",
      "size": 108,
-     "splat_name": "func_002725E0",
+     "splat_name": "singletonBoundsSet",
      "va": "0x002725e0",
      "name_basis": "address",
      "provenance": "estimated"
@@ -104164,9 +104164,9 @@
    "functions": [
     {
      "binding": "GLOBAL",
-     "name": "func_00272650",
+     "name": "textMovieModeNeedsSkip",
      "size": 32,
-     "splat_name": "func_00272650",
+     "splat_name": "textMovieModeNeedsSkip",
      "va": "0x00272650",
      "name_basis": "address",
      "provenance": "estimated"
@@ -104191,72 +104191,72 @@
     },
     {
      "binding": "GLOBAL",
-     "name": "func_00272680",
+     "name": "textDrawPacket",
      "size": 908,
-     "splat_name": "func_00272680",
+     "splat_name": "textDrawPacket",
      "va": "0x00272680",
      "name_basis": "address",
      "provenance": "estimated"
     },
     {
      "binding": "GLOBAL",
-     "name": "func_00272A10",
+     "name": "textDrawBracketTag",
      "size": 292,
-     "splat_name": "func_00272A10",
+     "splat_name": "textDrawBracketTag",
      "va": "0x00272a10",
      "name_basis": "address",
      "provenance": "estimated"
     },
     {
      "binding": "GLOBAL",
-     "name": "func_00272B38",
+     "name": "textCopyMarked",
      "size": 412,
-     "splat_name": "func_00272B38",
+     "splat_name": "textCopyMarked",
      "va": "0x00272b38",
      "name_basis": "address",
      "provenance": "estimated"
     },
     {
      "binding": "GLOBAL",
-     "name": "func_00272CD8",
+     "name": "textSkipBracketGroup",
      "size": 64,
-     "splat_name": "func_00272CD8",
+     "splat_name": "textSkipBracketGroup",
      "va": "0x00272cd8",
      "name_basis": "address",
      "provenance": "estimated"
     },
     {
      "binding": "GLOBAL",
-     "name": "func_00272D18",
+     "name": "textSkipNewlines",
      "size": 112,
-     "splat_name": "func_00272D18",
+     "splat_name": "textSkipNewlines",
      "va": "0x00272d18",
      "name_basis": "address",
      "provenance": "estimated"
     },
     {
      "binding": "GLOBAL",
-     "name": "func_00272D88",
+     "name": "textCountNewlines",
      "size": 80,
-     "splat_name": "func_00272D88",
+     "splat_name": "textCountNewlines",
      "va": "0x00272d88",
      "name_basis": "address",
      "provenance": "estimated"
     },
     {
      "binding": "GLOBAL",
-     "name": "func_00272DD8",
+     "name": "textCopyKTag",
      "size": 80,
-     "splat_name": "func_00272DD8",
+     "splat_name": "textCopyKTag",
      "va": "0x00272dd8",
      "name_basis": "address",
      "provenance": "estimated"
     },
     {
      "binding": "GLOBAL",
-     "name": "func_00272E28",
+     "name": "textAgeWindow",
      "size": 60,
-     "splat_name": "func_00272E28",
+     "splat_name": "textAgeWindow",
      "va": "0x00272e28",
      "name_basis": "address",
      "provenance": "estimated"
@@ -104281,9 +104281,9 @@
     },
     {
      "binding": "GLOBAL",
-     "name": "func_00272F50",
+     "name": "textSkipTag",
      "size": 56,
-     "splat_name": "func_00272F50",
+     "splat_name": "textSkipTag",
      "va": "0x00272f50",
      "name_basis": "address",
      "provenance": "estimated"
@@ -104299,18 +104299,18 @@
     },
     {
      "binding": "GLOBAL",
-     "name": "func_00272FA0",
+     "name": "packetAppendTagEntry",
      "size": 52,
-     "splat_name": "func_00272FA0",
+     "splat_name": "packetAppendTagEntry",
      "va": "0x00272fa0",
      "name_basis": "address",
      "provenance": "estimated"
     },
     {
      "binding": "GLOBAL",
-     "name": "func_00272FD8",
+     "name": "textIsNewlineEscape",
      "size": 44,
-     "splat_name": "func_00272FD8",
+     "splat_name": "textIsNewlineEscape",
      "va": "0x00272fd8",
      "name_basis": "address",
      "provenance": "estimated"
@@ -104344,9 +104344,9 @@
     },
     {
      "binding": "GLOBAL",
-     "name": "func_00273048",
+     "name": "textWindowTagWrite",
      "size": 112,
-     "splat_name": "func_00273048",
+     "splat_name": "textWindowTagWrite",
      "va": "0x00273048",
      "name_basis": "address",
      "provenance": "estimated"
@@ -104362,27 +104362,27 @@
     },
     {
      "binding": "GLOBAL",
-     "name": "func_002730D0",
+     "name": "textWriteKTag",
      "size": 436,
-     "splat_name": "func_002730D0",
+     "splat_name": "textWriteKTag",
      "va": "0x002730d0",
      "name_basis": "address",
      "provenance": "estimated"
     },
     {
      "binding": "GLOBAL",
-     "name": "func_00273288",
+     "name": "textWriteSymbolPacket",
      "size": 64,
-     "splat_name": "func_00273288",
+     "splat_name": "textWriteSymbolPacket",
      "va": "0x00273288",
      "name_basis": "address",
      "provenance": "estimated"
     },
     {
      "binding": "GLOBAL",
-     "name": "func_002732C8",
+     "name": "textWriteLRPacket",
      "size": 64,
-     "splat_name": "func_002732C8",
+     "splat_name": "textWriteLRPacket",
      "va": "0x002732c8",
      "name_basis": "address",
      "provenance": "estimated"
@@ -104398,9 +104398,9 @@
     },
     {
      "binding": "GLOBAL",
-     "name": "func_002734B8",
+     "name": "textScanTags",
      "size": 896,
-     "splat_name": "func_002734B8",
+     "splat_name": "textScanTags",
      "va": "0x002734b8",
      "name_basis": "address",
      "provenance": "estimated"
@@ -104601,18 +104601,18 @@
     },
     {
      "binding": "GLOBAL",
-     "name": "func_002738E8",
+     "name": "scratchBatchQueueCallback",
      "size": 56,
-     "splat_name": "func_002738E8",
+     "splat_name": "scratchBatchQueueCallback",
      "va": "0x002738e8",
      "name_basis": "address",
      "provenance": "estimated"
     },
     {
      "binding": "GLOBAL",
-     "name": "func_00273920",
+     "name": "scratchBatchRunCallbacks",
      "size": 136,
-     "splat_name": "func_00273920",
+     "splat_name": "scratchBatchRunCallbacks",
      "va": "0x00273920",
      "name_basis": "address",
      "provenance": "estimated"
@@ -104682,9 +104682,9 @@
     },
     {
      "binding": "GLOBAL",
-     "name": "func_00273B78",
+     "name": "drawListInsert",
      "size": 112,
-     "splat_name": "func_00273B78",
+     "splat_name": "drawListInsert",
      "va": "0x00273b78",
      "name_basis": "address",
      "provenance": "estimated"
@@ -104727,18 +104727,18 @@
     },
     {
      "binding": "GLOBAL",
-     "name": "func_00273C68",
+     "name": "drawListSortByKey",
      "size": 160,
-     "splat_name": "func_00273C68",
+     "splat_name": "drawListSortByKey",
      "va": "0x00273c68",
      "name_basis": "address",
      "provenance": "estimated"
     },
     {
      "binding": "GLOBAL",
-     "name": "func_00273D08",
+     "name": "drawListRender",
      "size": 292,
-     "splat_name": "func_00273D08",
+     "splat_name": "drawListRender",
      "va": "0x00273d08",
      "name_basis": "address",
      "provenance": "estimated"
@@ -104917,27 +104917,27 @@
     },
     {
      "binding": "GLOBAL",
-     "name": "func_00273E38",
+     "name": "scratchBatchAppendHeader",
      "size": 320,
-     "splat_name": "func_00273E38",
+     "splat_name": "scratchBatchAppendHeader",
      "va": "0x00273e38",
      "name_basis": "address",
      "provenance": "estimated"
     },
     {
      "binding": "GLOBAL",
-     "name": "func_00273F78",
+     "name": "scratchHeaderPrintText",
      "size": 220,
-     "splat_name": "func_00273F78",
+     "splat_name": "scratchHeaderPrintText",
      "va": "0x00273f78",
      "name_basis": "address",
      "provenance": "estimated"
     },
     {
      "binding": "GLOBAL",
-     "name": "func_00274058",
+     "name": "scratchFontBackdropPacket",
      "size": 72,
-     "splat_name": "func_00274058",
+     "splat_name": "scratchFontBackdropPacket",
      "va": "0x00274058",
      "name_basis": "address",
      "provenance": "estimated"
@@ -104962,18 +104962,18 @@
     },
     {
      "binding": "GLOBAL",
-     "name": "func_002744D0",
+     "name": "scratchWindowRectsSet",
      "size": 740,
-     "splat_name": "func_002744D0",
+     "splat_name": "scratchWindowRectsSet",
      "va": "0x002744d0",
      "name_basis": "address",
      "provenance": "estimated"
     },
     {
      "binding": "GLOBAL",
-     "name": "func_002747B8",
+     "name": "scratchWindowRectSineSet",
      "size": 368,
-     "splat_name": "func_002747B8",
+     "splat_name": "scratchWindowRectSineSet",
      "va": "0x002747b8",
      "name_basis": "address",
      "provenance": "estimated"
@@ -104989,9 +104989,9 @@
     },
     {
      "binding": "GLOBAL",
-     "name": "func_002749C0",
+     "name": "scratchTextRecordQueue",
      "size": 580,
-     "splat_name": "func_002749C0",
+     "splat_name": "scratchTextRecordQueue",
      "va": "0x002749c0",
      "name_basis": "address",
      "provenance": "estimated"
@@ -105007,9 +105007,9 @@
     },
     {
      "binding": "GLOBAL",
-     "name": "func_00275070",
+     "name": "scratchWindowRectExpandSet",
      "size": 292,
-     "splat_name": "func_00275070",
+     "splat_name": "scratchWindowRectExpandSet",
      "va": "0x00275070",
      "name_basis": "address",
      "provenance": "estimated"
@@ -105170,7 +105170,7 @@
    "path": "src/main/tu296.c",
    "scaffold_path": "scaffold/src/main/tu296.c",
    "kind": "gcc",
-   "mode": "asm",
+   "mode": "c",
    "category": "game",
    "map_class": "game",
    "domain": null,
@@ -105222,43 +105222,43 @@
    "functions": [
     {
      "binding": "GLOBAL",
-     "name": "func_002751B8",
+     "name": "mapCollisionSegmentIntersectXZ",
      "size": 652,
-     "splat_name": "func_002751B8",
+     "splat_name": "mapCollisionSegmentIntersectXZ",
      "va": "0x002751b8",
      "name_basis": "address",
      "provenance": "estimated"
     },
     {
      "binding": "GLOBAL",
-     "name": "func_00275448",
+     "name": "mapCollisionGroupEdgeHitsCounted",
      "size": 412,
-     "splat_name": "func_00275448",
+     "splat_name": "mapCollisionGroupEdgeHitsCounted",
      "va": "0x00275448",
      "name_basis": "address",
      "provenance": "estimated"
     },
     {
      "binding": "GLOBAL",
-     "name": "func_002755E8",
+     "name": "mapCollisionGroupEdgeHits",
      "size": 416,
-     "splat_name": "func_002755E8",
+     "splat_name": "mapCollisionGroupEdgeHits",
      "va": "0x002755e8",
      "name_basis": "address",
      "provenance": "estimated"
     },
     {
      "binding": "GLOBAL",
-     "name": "func_00275788",
+     "name": "mapCollisionTriangleCorners",
      "size": 152,
-     "splat_name": "func_00275788",
+     "splat_name": "mapCollisionTriangleCorners",
      "va": "0x00275788",
      "name_basis": "address",
      "provenance": "estimated"
     }
    ],
    "owners": {
-    ".text": "asm"
+    ".text": "c"
    },
    "sections": {},
    "text": {
@@ -105272,6 +105272,17 @@
      "0x00275820"
     ],
     "note": null
+   },
+   "import": {
+    "mode": "c",
+    "note": "express 2026-11-28: integracion express de las 210 bancadas tu247-tu296",
+    "source": {
+     "include_dirs": [
+      "include"
+     ],
+     "kind": "file",
+     "path": "src/main/tu296.c"
+    }
    }
   },
   {

@@ -1,10 +1,21 @@
 #include "common.h"
+#include "shared.h"
+
+/* Doubleword constants read by func_00269280 (asm). */
+const unsigned long D_00530E90 = 0x61447C0CUL;
+
+const unsigned long D_00530E98 = 0x6030A00CUL;
 
 typedef int s32;
+
 typedef signed char s8;
+
 typedef float f32;
+
 typedef unsigned char u8;
+
 typedef unsigned int u32;
+
 typedef struct { unsigned char bytes[8]; } Doubleword;
 
 /* The animated object a slot follows. Only the fields these functions touch are named. */
@@ -42,16 +53,16 @@ typedef struct FollowSlot {
 
 extern FollowSlot gFollowSlots[];
 void *memset(void *dest, s32 value, u32 size);
-FollowSlot *func_00269648(s32 key);
+FollowSlot *followSlotFindByBindTime(s32 key);
 void blendWeightSetFull(f32 *value);
 
 void followSlotsClear(void) {
     memset(gFollowSlots, 0, 0x200);
 }
 
-s32 rgDispModelSetAuxVector();
-s32 func_00268710(f32 *, f32, f32);
-s32 func_00269A78();
+s32 rgDispModelSetAuxVector(s32 key, AlignedVector4 *src);
+void xglStudioCameraPlaneOffset(f32 *point, f32 x, f32 y);
+void followBlendStep(f32 *blendWeight);
 
 void followSlotsUpdate(void) {
     f32 scaledOffset[4];
@@ -64,17 +75,18 @@ void followSlotsUpdate(void) {
     for (followSlotNumber = 0; followSlotNumber < 8; followSlotNumber++) {
         if ((followSlot->bindTime != 0) && (followSlot->active != 0)) {
             followedObject = followSlot->owner;
-            func_00269A78(&followSlot->blend);
+            followBlendStep(&followSlot->blend);
             if (followedObject->progress < 1.0f) {
                 rgDispModelSetAuxVector(followedObject->handle, 0);
             } else {
-                func_00268710(&scaledOffset[0], followedObject->scaleX * followSlot->anchorOffset.xy.x, -(followedObject->scaleY * followSlot->anchorOffset.xy.y));
+                xglStudioCameraPlaneOffset(&scaledOffset[0], followedObject->scaleX * followSlot->anchorOffset.xy.x, -(followedObject->scaleY * followSlot->anchorOffset.xy.y));
                 screenPosition = followSlot->screenPosition;
                 __asm__ __volatile__("lqc2 vf20, 0(%0)" : : "r"(followedObject->position) : "memory");
                 __asm__ __volatile__("lqc2 vf21, 0(%0)" : : "r"(scaledOffset) : "memory");
                 __asm__ __volatile__("vadd.xyzw vf20, vf20, vf21" : : : "memory");
                 __asm__ __volatile__("sqc2 vf20, 0(%0)" : : "r"(screenPosition) : "memory");
-                rgDispModelSetAuxVector(followedObject->handle, screenPosition);
+                /* the original call passes f32 *; the definition is src/main/tu103.c:84 */
+                rgDispModelSetAuxVector(followedObject->handle, (AlignedVector4 *) screenPosition);
             }
         }
         followSlot++;
@@ -86,7 +98,7 @@ INCLUDE_ASM("asm/main/nonmatchings/tu274", func_00269280);
 void slotBindOwner(FollowedObject *owner, u32 bindTime) {
     FollowSlot *followSlot;
 
-    followSlot = func_00269648(0);
+    followSlot = followSlotFindByBindTime(0);
     if (followSlot != 0) {
         memset(followSlot, 0, 0x40);
         followSlot->owner = owner;
@@ -97,7 +109,7 @@ void slotBindOwner(FollowedObject *owner, u32 bindTime) {
 void slotActivate(s32 key, Doubleword *anchorOffset, Doubleword *source) {
     FollowSlot *followSlot;
 
-    followSlot = func_00269648(key);
+    followSlot = followSlotFindByBindTime(key);
     if (followSlot != 0) {
         followSlot->source[0] = source[0];
         followSlot->source[1] = source[1];
@@ -107,11 +119,62 @@ void slotActivate(s32 key, Doubleword *anchorOffset, Doubleword *source) {
     }
 }
 
-INCLUDE_ASM("asm/main/nonmatchings/tu274", func_00269648);
+/* Slot whose bindTime is the given key (slotActivate looks its slot up this way), or 0. */
+FollowSlot *followSlotFindByBindTime(s32 bindTime) {
+    FollowSlot *followSlot;
+    s32 followSlotNumber;
 
-INCLUDE_ASM("asm/main/nonmatchings/tu274", func_00269688);
+    followSlot = gFollowSlots;
+    for (followSlotNumber = 0; followSlotNumber < 8; followSlotNumber++) {
+        if (followSlot->bindTime == bindTime) {
+            return followSlot;
+        }
+        followSlot++;
+    }
+    return 0;
+}
 
-INCLUDE_ASM("asm/main/nonmatchings/tu274", func_00269708);
+s32 xglStringCompareUntilEnd(signed char *leftName, signed char *rightName);
+FollowSlot *followSlotFindByKeyText();
+
+/* First bound slot whose bindTime + 2 matches the key under xglStringCompareUntilEnd (a text
+ * compare, 0 when equal); returns the slot's address, or 0. slotAnyActive calls it
+ * with no argument (K&R definition, kept). */
+FollowSlot *followSlotFindByKeyText(key)
+s32 key;
+{
+    FollowSlot *followSlot;
+    s32 followSlotNumber;
+
+    followSlot = gFollowSlots;
+    for (followSlotNumber = 0; followSlotNumber < 8; followSlotNumber++) {
+        if (followSlot->bindTime != 0) {
+            /* the original call passes an integer (bindTime + 2) and key; the definition is src/main/gs_packet_setup.c:385 */
+            if (xglStringCompareUntilEnd((signed char *) (followSlot->bindTime + 2), (signed char *) key) == 0) {
+                return followSlot;
+            }
+        }
+        followSlot++;
+    }
+    return 0;
+}
+
+/* Bound slot whose owner has the given handle, or 0. */
+FollowSlot *followSlotFindByOwnerHandle(s32 ownerHandle) {
+    FollowSlot *followSlot;
+    s32 followSlotNumber;
+
+    followSlot = gFollowSlots;
+    for (followSlotNumber = 0; followSlotNumber < 8; followSlotNumber++) {
+        if ((followSlot->bindTime != 0) && (followSlot->owner != 0)) {
+            if (followSlot->owner->handle == ownerHandle) {
+                return followSlot;
+            }
+        }
+        followSlot++;
+    }
+    return 0;
+}
 
 void slotReleaseOwner(FollowedObject *owner) {
     s32 followSlotNumber;
@@ -139,12 +202,56 @@ void slotReleaseOwner(FollowedObject *owner) {
     }
 }
 
-s32 func_00269688();
-
 s32 slotAnyActive(void) {
-    return func_00269688() != 0;
+    return followSlotFindByKeyText() != 0;
 }
 
-INCLUDE_ASM("asm/main/nonmatchings/tu274", func_00269820);
+s32 textCopyKTag(s8 *tagBodyOut, s8 *tagSource);
 
-INCLUDE_ASM("asm/main/nonmatchings/tu274", func_00269880);
+/* Copies the key text of the active slot bound to the owner handle into keyText (tu277 movie
+ * lookup); returns 1 when a key was copied. */
+s32 followSlotKeyTextCopy(s8 *keyText, s32 ownerHandle) {
+    FollowSlot *followSlot;
+
+    followSlot = followSlotFindByOwnerHandle(ownerHandle);
+    if (followSlot == 0) {
+        return 0;
+    }
+    if (followSlot->bindTime == 0) {
+        return 0;
+    }
+    if (followSlot->active == 0) {
+        return 0;
+    }
+    /* the original call passes followSlot->bindTime (an integer); the definition is src/main/tu292.c:244 */
+    return textCopyKTag(keyText, (s8 *) followSlot->bindTime);
+}
+
+void followSlotCornerPositionsSet(AlignedVector4 *cornerPositions, struct FollowSlotQuery *followQuery);
+
+/* Computes the screen position of the slot's followed object into screenPosition when the
+ * slot is bound and active (followSlotCornerPositionsSet, tu275); returns 1 when it did. */
+s32 followSlotPositionGet(f32 *screenPosition, s32 ownerHandle) {
+    FollowSlot *followSlot;
+
+    followSlot = followSlotFindByOwnerHandle(ownerHandle);
+    if (followSlot == 0) {
+        return 0;
+    }
+    if ((followSlot->bindTime == 0) || (followSlot->active == 0)) {
+        return 0;
+    }
+    /* the original call passes f32 * and FollowSlot *; the definition is src/main/tu275.c:71 */
+    followSlotCornerPositionsSet((AlignedVector4 *) screenPosition, (struct FollowSlotQuery *) followSlot);
+    return 1;
+}
+
+/* Items read by func_00269280 (asm) only. */
+s32 D_005508B0 = 0x1440F;
+
+s32 D_005508B8 = 0x1480F;
+
+unsigned char D_0055B220[16];
+unsigned char D_0055B230[32];
+
+FollowSlot gFollowSlots[8] = { 0 };

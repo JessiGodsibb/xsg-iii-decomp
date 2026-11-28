@@ -99,7 +99,7 @@ s32 mapProbeAllocBlock(void *recordId) {
     return 1;
 }
 
-s32 func_002755E8();
+s32 mapCollisionGroupEdgeHits();
 
 /* Tests the probe segment against gMapProbeObject. It moves both ends by -0.001 and tests; with fewer than two hits it moves them to +0.001 and tests again. Returns the hit count, or 0. */
 s32 mapProbeSegmentHits(void *hitBuffer, Vector4 *probeSegment, void *hitLimit) {
@@ -107,11 +107,11 @@ s32 mapProbeSegmentHits(void *hitBuffer, Vector4 *probeSegment, void *hitLimit) 
 
     probeSegment[0].x -= 0.001f;
     probeSegment[1].x -= 0.001f;
-    hits = func_002755E8(probeSegment, probeSegment + 1, gMapProbeObjectStorage, hitBuffer, hitLimit);
+    hits = mapCollisionGroupEdgeHits(probeSegment, probeSegment + 1, gMapProbeObjectStorage, hitBuffer, hitLimit);
     if (hits < 2) {
         probeSegment[0].x += 0.002f;
         probeSegment[1].x += 0.002f;
-        hits = func_002755E8(probeSegment, probeSegment + 1, gMapProbeObjectStorage, hitBuffer, hitLimit);
+        hits = mapCollisionGroupEdgeHits(probeSegment, probeSegment + 1, gMapProbeObjectStorage, hitBuffer, hitLimit);
         if (hits < 2) {
             return 0;
         }

@@ -151,7 +151,7 @@ void battleResetState(void) {
     actorSlotsInit();
 }
 
-s32 func_00265FA8();
+s32 cameraPendingRestore();
 s32 actorSlotsLoadAll();
 s32 textStateResume();
 s32 battleTextCommandUpdate();
@@ -166,7 +166,7 @@ void battleUpdateStep(void) {
         return;
     }
     cameraSlotsSelect();
-    func_00265FA8();
+    cameraPendingRestore();
     actorSlotsLoadAll();
     textStateResume();
     battleTextCommandUpdate();
@@ -210,23 +210,25 @@ void *battleGetRecord(void) {
     return gBattleRecord;
 }
 
-s32 func_00264E60();
-s32 func_00267AD8(s8 *battleRecord);
-s32 func_002665A8(s8 *battleRecord);
+s32 cameraTracksUpdate();
+void cameraAnimUpdate(struct CameraAnim *anim);
+void tiRingSourceUpdate(struct TiRingSource *ringSource);
 
-/* Dispatches the battle phase byte D_003E0173[0]: phases 1 and 2 run func_00264E60, phase 3 runs func_00267AD8
- * on gBattleRecord and phase 4 runs func_002665A8 (its result is unused). */
+/* Dispatches the battle phase byte D_003E0173[0]: phases 1 and 2 run cameraTracksUpdate, phase 3 runs cameraAnimUpdate
+ * on gBattleRecord and phase 4 runs tiRingSourceUpdate (its result is unused). */
 void battlePhaseDispatch(void) {
     switch (D_003E0173[0]) {
     case 1:
     case 2:
-        func_00264E60();
+        cameraTracksUpdate();
         break;
     case 3:
-        func_00267AD8(gBattleRecord);
+        /* the original call passes the battle record; the definition is src/main/tu265.c:369 */
+        cameraAnimUpdate((struct CameraAnim *) gBattleRecord);
         break;
     case 4:
-        if (func_002665A8(gBattleRecord) != 0) {
+        /* the original call tests a result the definition does not return; the definition is src/main/tu263.c:43 */
+        if (((s32 (*)(s8 *battleRecord)) tiRingSourceUpdate)(gBattleRecord) != 0) {
             /* the finished step has no handler here (a compiled-out report) */
         }
         break;

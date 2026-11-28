@@ -268,10 +268,10 @@ s32 roboVmDispatchKeyed(s32 thread) {
     return 1;
 }
 
-s32 func_0026D7B8();
+s32 movieStopAll();
 s32 func_00A9E4D8();
 
-s32 func_0026D7B8();
+s32 movieStopAll();
 s32 func_00A9E4D8();
 
 s32 msgPutWait(s32 unused, s32 *done) {

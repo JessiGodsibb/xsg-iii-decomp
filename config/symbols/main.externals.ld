@@ -40,3 +40,4 @@ PROVIDE(gSbStudioBlock_2018E8 = 0x00452D40); /* gSbStudioBlock in sef */
 PROVIDE(sefDefaultPoint_205638 = 0x0053EEE0); /* sefDefaultPoint in sef_132 */
 PROVIDE(sefEffectRecords_2002C8 = 0x0055104C); /* sefEffectRecords in sef */
 PROVIDE(sefEffectTallies_201EA0 = 0x0076C000); /* sefEffectTallies in sef */
+PROVIDE(D_004D9D18 = 0x004D9D18); /* tu249 func_00260FD0 gp swc1 into battle_shared ov02DataSectionTable (user 2026-11-28) */

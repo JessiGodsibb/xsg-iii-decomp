@@ -1,11 +1,24 @@
 #include "common.h"
 
 typedef int s32;
+
 typedef long long s64;
+
 typedef signed char s8;
+
 typedef unsigned char u8;
+
 typedef float f32;
-extern s32 gScratchBatchPending;
+
+int scratchBackdropPacket[8] = { 32769, 268435456, 14, 0, 0, 0, 76, 0 };
+
+s32 gScratchBatchPending[1] = { 0 };
+
+char D_005508A0[4] = "Rat";
+
+unsigned char D_005508A8[4] = "inv";
+
+extern s32 gScratchBatchPending[];
 
 /* Record passed to scratchWindowLoadRecord: value at 0x10, two flag bytes at 0xA8 and 0xA9. */
 struct ScratchSourceWindow {
@@ -15,13 +28,6 @@ struct ScratchSourceWindow {
     u8 flagA;
     u8 flagB;
 };
-
-/* The pendingScratch state at gScratchWindows is reached from one chunk (0x30 bytes) below the symbol: chunk[-1] is the header. */
-typedef struct ScratchWindow {
-    u8 unk_00[0x10];
-    u8 pendingScratch[0x10];                   /* +0x10 */
-    u8 previousScratch[0x10];                      /* +0x20 */
-} ScratchWindow;
 
 /* Block at gScratchWindows - 0x30 that scratchWindowLoadRecord fills from a record. */
 struct ScratchHeaderWindow {
@@ -36,18 +42,95 @@ struct ScratchHeaderWindow {
 };
 
 void scratchBatchPendingClear(void) {
-    gScratchBatchPending = 0;
+    gScratchBatchPending[0] = 0;
 }
 
-INCLUDE_ASM("asm/main/nonmatchings/tu295", func_00273E38);
+void scratchTextRecordQueue();
+void func_00274108(void *quads, s32 *count);
 
-INCLUDE_ASM("asm/main/nonmatchings/tu295", func_00273F78);
+/*
+ * Appends the header quads of a scratch batch to the GIF packet at *count:
+ * an A+D quad, the GS_SCISSOR_1 quad, the GS_TEX1_1 quad, then either the
+ * pending batch (func_00274108) or a GS_TEST_1 quad. Then scratchTextRecordQueue writes
+ * textStep and the batch is marked pending.
+ */
+void scratchBatchAppendHeader(void *quads, s32 *gifQuadCount, void *textStep) {
+    union ScratchQuadWord {
+        s64 whole;
+    } *quadWords = (union ScratchQuadWord *) quads;
 
-INCLUDE_ASM("asm/main/nonmatchings/tu295", func_00274058);
+    quadWords[2 * *gifQuadCount + 1].whole = 0xE;
+    quadWords[2 * *gifQuadCount].whole = 0x1000000000008000LL;
+    *gifQuadCount = *gifQuadCount + 1;
+
+    quadWords[2 * *gifQuadCount + 1].whole = 0x40; /* GS_SCISSOR_1 */
+    quadWords[2 * *gifQuadCount].whole = 0x01BF000001FF0000LL;
+    *gifQuadCount = *gifQuadCount + 1;
+
+    quadWords[2 * *gifQuadCount + 1].whole = 0x14; /* GS_TEX1_1 */
+    quadWords[2 * *gifQuadCount].whole = 0;
+    *gifQuadCount = *gifQuadCount + 1;
+
+    if (gScratchBatchPending[0]) {
+        func_00274108(quads, gifQuadCount);
+    } else {
+        quadWords[2 * *gifQuadCount + 1].whole = 0x47; /* GS_TEST_1 */
+        quadWords[2 * *gifQuadCount].whole = 0x30000;
+        *gifQuadCount = *gifQuadCount + 1;
+    }
+
+    scratchTextRecordQueue(quads, gifQuadCount, textStep);
+    gScratchBatchPending[0] = 1;
+}
+
+typedef struct ScratchWindow {
+    u8 unk_00[0x10];
+    u8 pendingScratch[0x10];                   /* +0x10 */
+    u8 previousScratch[0x10];                      /* +0x20 */
+} ScratchWindow;
+
+extern ScratchWindow gScratchWindows[];
+void xglFontPrint(s32 x, s32 y, s32 color, const char *text);
+void xglFontPrintExtFunc(s32 mode, void *callback, s32 data);
+void scratchFontBackdropPacket(s32 *packetSlot);
+
+/*
+ * Prints the scratch header text in white at the header position (flagA, flagB).
+ * With a highlight, the text line is raised 25 and the highlight is printed on
+ * the header line. scratchFontBackdropPacket is the font-print callback that sends the
+ * backdrop packet.
+ */
+void scratchHeaderPrintText(const char *text, const char *highlight) {
+    struct ScratchHeaderWindow *headerWindow = (struct ScratchHeaderWindow *) &gScratchWindows[-1];
+    float lineY = headerWindow->flagB;
+
+    if (highlight != 0) {
+        lineY += 25.0f;
+    }
+    xglFontPrintExtFunc(0, scratchFontBackdropPacket, 0);
+    xglFontPrint(headerWindow->flagA, (s32) lineY, 0xFFFFFF, text);
+    if (highlight != 0) {
+        lineY -= 25.0f;
+        xglFontPrint(headerWindow->flagA, (s32) lineY, 0xFFFFFF, highlight);
+    }
+}
+
+extern unsigned short movieBackdropBasePage[];
+void sceVif1PkAddDirectDataN(s32 packet, void *data, unsigned int qwc);
+
+/*
+ * Font-print callback: writes the movie backdrop base page into the third
+ * qword of the scratchBackdropPacket packet template and sends two qwords as VIF direct data.
+ */
+void scratchFontBackdropPacket(s32 *packetSlot) {
+    s64 *packetData = (s64 *) scratchBackdropPacket;
+
+    packetData[2] = movieBackdropBasePage[0] | 0xFF00000000080000LL;
+    sceVif1PkAddDirectDataN(*packetSlot, packetData, 2);
+}
 
 void xglPacketScratchFlush(void);
 void xglPacketScratchGetBatch(void **quadsOut, s32 **countOut);
-void func_00274108(void *quads, s32 *count);
 void xglPacketScratchAddQuad(s64 high, s64 low);
 void xglPacketScratchBegin(void);
 
@@ -55,7 +138,7 @@ void scratchBatchFlushIfPending(void)
 {
   void *quadsOut;
   s32 *quadBatchCountOut;
-  if (gScratchBatchPending != 0)
+  if (gScratchBatchPending[0] != 0)
   {
     xglPacketScratchBegin();
     xglPacketScratchGetBatch(&quadsOut, &quadBatchCountOut);
@@ -63,48 +146,424 @@ void scratchBatchFlushIfPending(void)
     xglPacketScratchAddQuad(0x14, 0);
     func_00274108(quadsOut, quadBatchCountOut);
     xglPacketScratchFlush();
-    gScratchBatchPending = 0;
+    gScratchBatchPending[0] = 0;
   }
 }
 
 INCLUDE_ASM("asm/main/nonmatchings/tu295", func_00274108);
 
-INCLUDE_ASM("asm/main/nonmatchings/tu295", func_002744D0);
+struct ScratchPoint {
+    f32 x;
+    f32 y;
+};
 
-INCLUDE_ASM("asm/main/nonmatchings/tu295", func_002747B8);
+union ScratchPointPair {
+    s64 bits;
+    struct ScratchPoint point;
+};
 
-extern ScratchWindow gScratchWindows[];
-void func_00267108(void *dest, void *source);
-void func_002671F0(void *first, void *second);
+struct ScratchRectRecord {
+    unsigned int flags0;
+    u8 unmodeled_04[0xC];
+    s64 loadedValue;
+    u8 unk_18[0x8];
+    union ScratchPointPair rectMin; /* +0x20 */
+    union ScratchPointPair rectMax; /* +0x28 */
+    u8 unmodeled_30[0x4];
+    f32 amplitude;          /* +0x34 */
+    f32 progress;           /* +0x38 */
+    unsigned int phaseBits; /* +0x3C */
+    u8 unmodeled_40[0x4];
+    unsigned int flags44; /* +0x44 */
+    u8 unmodeled_48[0x48];
+    f32 f90; /* +0x90 */
+    f32 f94; /* +0x94 */
+    u8 unmodeled_98[0x8];
+    f32 fA0; /* +0xA0 */
+    u8 unmodeled_A4[0x4];
+    u8 flagA;
+    u8 flagB;
+};
+
+struct ScratchTextHeader {
+    u8 hasPreviousScratch;
+    u8 scratchByte01;
+    u8 unmodeled_02[0x16];
+    s64 loadedValue;
+    u8 unmodeled_20[0x10];
+    union ScratchPointPair rectOutMin;     /* +0x30 */
+    union ScratchPointPair rectOutMax;     /* +0x38 */
+    union ScratchPointPair pendingScratch; /* +0x40 */
+    s8 flagA;
+    s8 flagB;
+    u8 unk_4A[2];
+    void *loadedFrom;
+};
+
+typedef struct ScratchWindowRects {
+    union ScratchPointPair rectOutMin; /* +0x00 */
+    union ScratchPointPair rectOutMax; /* +0x08 */
+    u8 pendingScratch[0x10];           /* +0x10 */
+    u8 previousScratch[0x10];          /* +0x20 */
+} ScratchWindowRects;
+
+extern struct ScratchTextHeader D_0055ABF0;
+void xglStudioSetActiveCameraMatrices(void);
+s32 xglProjectPointToGsScreen(f32 *outX, f32 *outY, const struct Vector4 *vertex);
+void scratchWindowLoadRecord(struct ScratchSourceWindow *sourceWindow);
+
+static inline int gsPrimitiveX(int x) {
+    x <<= 4;
+    x += 0x7000;
+    return x;
+}
+
+static inline int gsPrimitiveY(int y) {
+    y <<= 4;
+    y += 0x7200;
+    return y;
+}
+
+struct ScratchCentre {
+    s64 align8[0];
+    f32 x;
+    f32 y;
+};
+
+/*
+ * Fills the header block D_0055ABF0 from a rect record. flags44 bit 0x20 sets
+ * hasPreviousScratch and the pending point (projected by xglProjectPointToGsScreen, or from
+ * f90/f94 through gsPrimitive when flags44 bit 0x400 is set). flags0 bits 1 and
+ * 2 select either the plain rect copy or the rect lerp about the centre by
+ * progress. The phase amplitude byte is written in both cases, then the record
+ * is loaded through scratchWindowLoadRecord.
+ */
+void scratchWindowRectsSet(struct ScratchRectRecord *rectRecord, f32 progress) {
+    struct ScratchTextHeader *headerWindow;
+    struct ScratchCentre centre;
+    f32 phaseAmount;
+    f32 scratchScale;
+    s32 phaseTopBits;
+    unsigned int phaseBits;
+
+    struct ScratchTextHeader *headerRects = &D_0055ABF0;
+
+    memset(headerRects, 0, 0x50);
+    if (rectRecord->flags44 & 0x20) {
+        headerRects->hasPreviousScratch = 1;
+        if (rectRecord->flags44 & 0x400) {
+            headerRects->pendingScratch.point.x = (f32) gsPrimitiveX((s32) rectRecord->f90);
+            headerRects->pendingScratch.point.y = (f32) gsPrimitiveY((s32) rectRecord->f94);
+        } else {
+            xglStudioSetActiveCameraMatrices();
+            if (xglProjectPointToGsScreen(&headerRects->pendingScratch.point.x, &headerRects->pendingScratch.point.y,
+                              &rectRecord->f90) == 0) {
+                headerRects->hasPreviousScratch = 0;
+            }
+        }
+    }
+    if (!(rectRecord->flags0 & 6)) {
+        ((ScratchWindowRects *) &gScratchWindows)[0].rectOutMin = rectRecord->rectMin;
+        ((ScratchWindowRects *) &gScratchWindows)[0].rectOutMax.bits = rectRecord->rectMax.bits;
+        headerWindow = (struct ScratchTextHeader *) &gScratchWindows[-1];
+        {
+            unsigned int phaseBitsValue = rectRecord->phaseBits;
+            s32 phaseSignedHigh = phaseBitsValue >> 24;
+            if (phaseSignedHigh >= 0) {
+                phaseAmount = (f32) phaseSignedHigh;
+            } else {
+                phaseAmount = (f32) (s32) ((phaseSignedHigh & 1) | (phaseBitsValue >> 25));
+                phaseAmount = phaseAmount + phaseAmount;
+            }
+        }
+        scratchScale = phaseAmount * rectRecord->amplitude;
+        headerWindow->scratchByte01 = (unsigned int) scratchScale;
+    } else {
+        if (rectRecord->flags44 & 0x20) {
+            {
+                struct ScratchTextHeader *pendingHeader = &D_0055ABF0;
+                centre = *(struct ScratchCentre *) &pendingHeader->pendingScratch;
+            }
+        } else {
+            centre.x = (rectRecord->rectMax.point.x + rectRecord->rectMin.point.x) * 0.5f;
+            centre.y = (rectRecord->rectMax.point.y + rectRecord->rectMin.point.y) * 0.5f;
+        }
+        {
+            struct ScratchTextHeader *outHeaderRects = &D_0055ABF0;
+            phaseBits = rectRecord->phaseBits;
+            phaseTopBits = phaseBits >> 24;
+            outHeaderRects->rectOutMin.point.x = (rectRecord->rectMin.point.x - centre.x) * rectRecord->progress + centre.x;
+            outHeaderRects->rectOutMin.point.y = (rectRecord->rectMin.point.y - centre.y) * rectRecord->progress + centre.y;
+            outHeaderRects->rectOutMax.point.x = (rectRecord->rectMax.point.x - centre.x) * rectRecord->progress + centre.x;
+            outHeaderRects->rectOutMax.point.y = (rectRecord->rectMax.point.y - centre.y) * rectRecord->progress + centre.y;
+            if (phaseTopBits >= 0) {
+                phaseAmount = (f32) phaseTopBits;
+            } else {
+                phaseAmount = (f32) (s32) ((phaseTopBits & 1) | (phaseBits >> 25));
+                phaseAmount = phaseAmount + phaseAmount;
+            }
+            scratchScale = phaseAmount * rectRecord->amplitude * progress;
+            outHeaderRects->scratchByte01 = (unsigned int) scratchScale;
+        }
+    }
+    scratchWindowLoadRecord(rectRecord);
+}
+
+struct ScratchSineRecord {
+    u8 unk_00[0x10];
+    s64 loadedValue;
+    u8 unk_18[0x8];
+    f32 f20;
+    f32 f24;
+    f32 f28;
+    f32 f2C;
+    u8 unk_30[0x4];
+    f32 f34;
+    u8 unk_38[0x4];
+    unsigned int phaseBits;
+    u8 unk_40[0x68];
+    u8 flagA;
+    u8 flagB;
+};
+
+struct ScratchTextHeaderRects {
+    u8 hasPreviousScratch;
+    u8 scratchByte01;
+    u8 unk_02[0x16];
+    s64 loadedValue;
+    u8 unk_20[0x10];
+    f32 h30;
+    f32 h34;
+    f32 h38;
+    f32 h3C;
+    u8 unk_40[0x8];
+    s8 flagA;
+    s8 flagB;
+    u8 unk_4A[2];
+    void *loadedFrom;
+};
+
+float sinf(float);
+void scratchWindowRectSineSet(struct ScratchSineRecord *sineRecord, s32 spanTrim, f32 progress);
+
+/*
+ * Sets the four header rects from the sineRecord's f20..f2C around its centre; the
+ * half span is trimmed by spanTrim and scaled by sin(progress * 3.14 - 1.57). The scratch
+ * amount is written only once progress reaches 0.5. Then the sineRecord is loaded.
+ */
+void scratchWindowRectSineSet(struct ScratchSineRecord *sineRecord, s32 spanTrim, f32 progress) {
+    struct ScratchTextHeaderRects *headerWindow = (struct ScratchTextHeaderRects *) &gScratchWindows[-1];
+    f32 halfSpanWidth;
+    f32 sine;
+    f32 center;
+    f32 sineOffset;
+    f32 scratchAmount;
+
+    memset(headerWindow, 0, 0x50);
+    halfSpanWidth = ((sineRecord->f2C - sineRecord->f24) - (f32) spanTrim) * 0.5f;
+    sine = sinf(progress * 3.14f - 1.57f);
+    center = sineRecord->f2C - halfSpanWidth;
+    sineOffset = halfSpanWidth * sine;
+    headerWindow->h30 = sineRecord->f20;
+    headerWindow->h38 = sineRecord->f28;
+    headerWindow->h34 = center - sineOffset;
+    headerWindow->h3C = center + sineOffset;
+    if (progress >= 0.5f) {
+        scratchAmount = (f32) (sineRecord->phaseBits >> 24) * sineRecord->f34 * sine;
+        headerWindow->scratchByte01 = (u8) (unsigned int) scratchAmount;
+    } else {
+        headerWindow->scratchByte01 = 0;
+    }
+    scratchWindowLoadRecord(sineRecord);
+}
+
+void cameraWaveScreenMapSet(void *dest, void *source);
+void cameraWaveScreenToWave(void *first, void *second);
 
 void scratchWindowLoadRecord(struct ScratchSourceWindow *sourceWindow)
 {
   s64 loadedValue;
   struct ScratchHeaderWindow *headerWindow;
-  func_00267108(gScratchWindows, &sourceWindow->loadedValue);
+  cameraWaveScreenMapSet(gScratchWindows, &sourceWindow->loadedValue);
   headerWindow = (struct ScratchHeaderWindow *) &gScratchWindows[-1];
   memset(&gScratchWindows[-1].pendingScratch, 0, 0x10);
   loadedValue = sourceWindow->loadedValue;
   headerWindow->loadedValue = loadedValue;
   if (headerWindow->hasPreviousScratch != 0)
   {
-    func_002671F0(&gScratchWindows[-1].previousScratch, &gScratchWindows[0].pendingScratch);
+    cameraWaveScreenToWave(&gScratchWindows[-1].previousScratch, &gScratchWindows[0].pendingScratch);
   }
   headerWindow->flagA = sourceWindow->flagA;
   headerWindow->flagB = sourceWindow->flagB;
   headerWindow->loadedFrom = sourceWindow;
 }
 
-INCLUDE_ASM("asm/main/nonmatchings/tu295", func_002749C0);
+/* One GS queue qword: the data word, then the register address word. */
+typedef union GifRecord {
+    struct {
+        unsigned long long value;
+        unsigned long long reg;
+    } fields;
+    unsigned long long words[2];
+} GifRecord;
+
+struct ScratchQueueRecord {
+    unsigned int flags0;
+    u8 unmodeled_04[0x34];
+    f32 progress;           /* +0x38 */
+    unsigned int phaseBits; /* +0x3C */
+    u8 unmodeled_40[0x60];
+    f32 fA0; /* +0xA0 */
+    u8 unmodeled_A4[0x3];
+    u8 mode; /* +0xA7 */
+};
+
+unsigned long long gsMakeFrame(int framePage, int unusedFlag);
+void func_0026FAD0(void *queue, s32 *queueCount, u8 *pending, u8 *previous, unsigned int phaseBits);
+void slotFloatSet(s32 slotNumber, f32 value);
+struct ScratchExpandRecord;
+void scratchWindowRectExpandSet(struct ScratchExpandRecord *expandRecord, f32 progress);
+
+/*
+ * Writes one scratch text record into the GIF queue: first the shape update
+ * chosen by flags0 (scratchWindowRectSineSet, scratchWindowRectExpandSet, slotFloatSet or scratchWindowRectsSet),
+ * then the fixed register pairs (regs 0x14, 0x4C from gsMakeFrame(2), 0x00, 0x01,
+ * 0x0C, 0x04) and func_0026FAD0 for the pending and previous scratch points.
+ */
+void scratchTextRecordQueue(GifRecord *packetQueue, s32 *queueCount, struct ScratchQueueRecord *queueRecord) {
+    if (queueRecord->flags0 & 0x10) {
+        if (queueRecord->fA0 < 0.5f) {
+            scratchWindowRectSineSet((struct ScratchSineRecord *) queueRecord, queueRecord->mode, 1.0f - queueRecord->fA0);
+        } else {
+            scratchWindowRectSineSet((struct ScratchSineRecord *) queueRecord, 0, queueRecord->fA0);
+        }
+    } else if (queueRecord->flags0 & 6) {
+        if (queueRecord->flags0 & 0x40) {
+            scratchWindowRectExpandSet((struct ScratchExpandRecord *) queueRecord, queueRecord->progress);
+        } else if (queueRecord->flags0 & 0x20) {
+            slotFloatSet((s32) queueRecord, queueRecord->progress);
+        } else {
+            scratchWindowRectsSet((struct ScratchRectRecord *) queueRecord, queueRecord->progress);
+        }
+    } else {
+        scratchWindowRectsSet((struct ScratchRectRecord *) queueRecord, 1.0f);
+    }
+
+    packetQueue[*queueCount].words[1] = 20;
+    packetQueue[*queueCount].words[0] = 0;
+    (*queueCount)++;
+    packetQueue[*queueCount].words[1] = 76;
+    packetQueue[*queueCount].words[0] = ((unsigned long long (*)(int framePage)) gsMakeFrame)(2);
+    (*queueCount)++;
+    packetQueue[*queueCount].words[1] = 0;
+    packetQueue[*queueCount].words[0] = 6;
+    (*queueCount)++;
+    packetQueue[*queueCount].words[1] = 1;
+    packetQueue[*queueCount].words[0] = 0;
+    (*queueCount)++;
+    packetQueue[*queueCount].words[1] = 12;
+    packetQueue[*queueCount].words[0] = 0x71b06fb0;
+    (*queueCount)++;
+    packetQueue[*queueCount].words[1] = 4;
+    packetQueue[*queueCount].words[0] = 0x8e009000ULL;
+    (*queueCount)++;
+
+    {
+        /* kept: +0x10 and +0x20 are the pending and previous scratch bytes of the same block; typed gScratchWindows fields are NOTSTRICT */
+        u8 *headerRects = &D_0055ABF0.hasPreviousScratch;
+
+        func_0026FAD0(packetQueue, queueCount, headerRects + 0x10, headerRects[0] ? headerRects + 0x20 : 0, queueRecord->phaseBits);
+    }
+}
 
 INCLUDE_ASM("asm/main/nonmatchings/tu295", func_00274C08);
 
-INCLUDE_ASM("asm/main/nonmatchings/tu295", func_00275070);
+struct ScratchExpandRecord {
+    unsigned int flags0;
+    u8 unk_04[0xC];
+    s64 loadedValue;
+    u8 unk_18[0x8];
+    f32 rectX0; /* +0x20 */
+    f32 rectY0;
+    f32 rectX1;
+    f32 rectY1; /* +0x2C */
+    u8 unk_30[0x4];
+    f32 amplitude;          /* +0x34 */
+    f32 progress;           /* +0x38 */
+    unsigned int phaseBits; /* +0x3C */
+    u8 unk_40[0x4];
+    unsigned int flags44; /* +0x44 */
+    u8 unk_48[0x48];
+    f32 f90; /* +0x90 */
+    f32 f94; /* +0x94 */
+    u8 unk_98[8];
+    f32 f_A0;
+    u8 unk_A4[3];
+    u8 modeA7;
+    u8 flagA;
+    u8 flagB;
+};
 
-void func_002747B8(s32 index, s32 mode, f32 value);
+struct ScratchTextHeaderExpand {
+    u8 hasPreviousScratch;
+    u8 scratchByte01;
+    u8 unk_02[0x16];
+    s64 loadedValue;
+    u8 unk_20[0x10];
+    f32 rectOutX0; /* +0x30 */
+    f32 rectOutY0;
+    f32 rectOutX1;
+    f32 rectOutY1; /* +0x3C */
+    f32 h40;
+    f32 h44;
+    s8 flagA;
+    s8 flagB;
+    u8 unk_4A[2];
+    void *loadedFrom;
+};
+
+/*
+ * Expands the header rect outwards by an offset that shrinks as progress grows
+ * ((1 - progress)^2 * 640), writes the scratch byte from the phase amplitude,
+ * then loads the record.
+ */
+void scratchWindowRectExpandSet(struct ScratchExpandRecord *expandRecord, f32 progress) {
+    struct ScratchTextHeaderExpand *headerRects = &D_0055ABF0;
+    unsigned int phaseBits;
+    s32 phaseLow7;
+    s32 phaseTopBits;
+    f32 phaseScale;
+    f32 scratchAmount;
+    f32 rectInflate;
+    s32 phaseAmountBits;
+
+    memset(headerRects, 0, 0x50);
+    phaseBits = expandRecord->phaseBits;
+    phaseTopBits = phaseBits >> 24;
+    if (phaseTopBits >= 0) {
+        phaseScale = (f32) phaseTopBits;
+    } else {
+        phaseLow7 = phaseBits >> 25;
+        phaseAmountBits = phaseTopBits & 1;
+        phaseAmountBits |= phaseLow7;
+        phaseScale = (f32) phaseAmountBits;
+        phaseScale = phaseScale * 2.0f;
+    }
+    scratchAmount = phaseScale * expandRecord->progress * expandRecord->progress * expandRecord->amplitude;
+    headerRects->scratchByte01 = (s8) (unsigned int) scratchAmount;
+    rectInflate = 1.0f - expandRecord->progress;
+    rectInflate = rectInflate * rectInflate;
+    rectInflate = rectInflate * 640.0f;
+    /* kept: the rect stores go through the global view; a headerRects pointer changes the emitted order */
+    (*(struct ScratchTextHeaderExpand *) &D_0055ABF0).rectOutX0 = expandRecord->rectX0 - rectInflate;
+    (*(struct ScratchTextHeaderExpand *) &D_0055ABF0).rectOutY0 = expandRecord->rectY0 - rectInflate;
+    (*(struct ScratchTextHeaderExpand *) &D_0055ABF0).rectOutX1 = expandRecord->rectX1 + rectInflate;
+    (*(struct ScratchTextHeaderExpand *) &D_0055ABF0).rectOutY1 = expandRecord->rectY1 + rectInflate;
+    scratchWindowLoadRecord(expandRecord);
+}
 
 void slotFloatSet(s32 slotNumber, f32 value) {
-    func_002747B8(slotNumber, 0, value);
+    scratchWindowRectSineSet(slotNumber, 0, value);
 }
 
 void scratchEmptyHook(void) {

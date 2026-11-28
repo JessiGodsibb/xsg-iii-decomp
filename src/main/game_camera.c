@@ -372,9 +372,9 @@ void cameraTransitionUpdate(void);
 
 void cameraObjectUpdate(CameraObject *cameraObject);
 void func_002658B8();
-s32 func_00261050();
-s32 func_00265FA8();
-s32 func_00266008();
+void cameraBlockUpdate(void);
+s32 cameraPendingRestore();
+s32 cameraPendingSave();
 s32 cameraSlotsUpdate();
 
 /* Mode-driven camera update, skipped while the current slot has flag 0x100: transition, object
@@ -384,16 +384,16 @@ void cameraUpdateMode(void) {
 
     if (cameraCurrentFlagged() == 0) {
         cameraTransitionUpdate();
-        func_00265FA8();
+        cameraPendingRestore();
         cameraEntry = cameraPendingEntry();
         cameraObjectUpdate(cameraEntry);
-        func_00266008();
+        cameraPendingSave();
         /* kept: the call through void (*)() decides the emitted call */
         ((void (*)()) cameraSlotsUpdate)();
         if (cameraFloatState != 0.0f) {
             cameraSlots.angles->z += cameraFloatState;
         }
-        func_00261050();
+        cameraBlockUpdate();
         cameraCopyAuxToFlag();
         if (cameraEntry->viewPointB0.x == 0.0f) {
             if (cameraEntry->viewPointB0.w == 0.0f) {
@@ -404,18 +404,23 @@ void cameraUpdateMode(void) {
     }
 }
 
-s32 func_00264E60();
+s32 cameraTracksUpdate();
 
 void cameraUpdateAll(void) {
-    func_00265FA8();
-    func_00264E60();
-    func_00266008();
+    cameraPendingRestore();
+    cameraTracksUpdate();
+    cameraPendingSave();
     cameraSlotsUpdate();
-    func_00261050();
+    cameraBlockUpdate();
 }
 
 
-void func_00260FD0(u8 *pair);
+struct CameraModeFlags {
+    unsigned char cameraModeValueSet;
+    unsigned char cameraModeValue;
+    unsigned char unmodeled_02[2];
+};
+void func_00260FD0(struct CameraModeFlags *flags);
 u8 cameraEntryProbe(CameraEntry *cameraEntry);
 
 /* Camera transition: records the pending camera from the probe and copies the current slot's view
@@ -442,23 +447,24 @@ void cameraTransitionUpdate(void) {
             cameraBlock.savedSecond = 0;
             cameraBlock.savedFirst = 0;
         }
-        func_00260FD0(cameraSlotPair);
+        /* the pair record is a u8 view of the same bytes; the definition is src/main/tu249.c:27 */
+        func_00260FD0((struct CameraModeFlags *) cameraSlotPair);
     }
 }
 
-void func_00261DA0(unsigned char *view, float distance);
+void cameraViewClampDistance(unsigned char *view, float distance);
 void func_002662B0(unsigned char *view);
 void func_002660B8(unsigned char *motion);
 void objectAdvanceToTarget(unsigned char *motion);
 void objectAdvanceRotated(unsigned char *motion);
 void objectAdvanceAndAim(unsigned char *motion);
-void func_00265878(unsigned char *motion);
+void cameraSourcesCopyFromObject(unsigned char *motion);
 void cameraUpdateRefDistance(unsigned char *view);
 
 /* Updates one camera object: its view and distance, the motion picked by motionKind (1..5),
  * then its reference distance. */
 void cameraObjectUpdate(CameraObject *cameraObject) {
-    func_00261DA0(cameraObject->cameraView, cameraObject->distance);
+    cameraViewClampDistance(cameraObject->cameraView, cameraObject->distance);
     func_002662B0(cameraObject->cameraView);
     switch (cameraObject->motionKind) {
     case 1:
@@ -474,7 +480,7 @@ void cameraObjectUpdate(CameraObject *cameraObject) {
         objectAdvanceAndAim(cameraObject->motion);
         break;
     case 5:
-        func_00265878(cameraObject->motion);
+        cameraSourcesCopyFromObject(cameraObject->motion);
         break;
     }
     cameraUpdateRefDistance(cameraObject->cameraView);

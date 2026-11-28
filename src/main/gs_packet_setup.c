@@ -7,13 +7,92 @@ void xglPacketScratchAddQuad(long long quadwordHigh, long long quadwordLow);
 
 #include "main/xgl_render.h"
 
+/* One value of the scratchpad block at 0x70000000 (the effect work area). */
+#define SEF_SCRATCHPAD(type, offset) (*(type *) (0x70000000 + (offset)))
+
 /* The batch: A+D pairs, the first one carries the GIF tag. */
-extern GsAdPair *xglScratchQuads;
-extern int xglScratchBatchQuadCount;
+static GsAdPair * xglScratchQuads;
+static int xglScratchBatchQuadCount;
 
-INCLUDE_ASM("asm/main/nonmatchings/gs_packet_setup", func_00264280);
+typedef struct ScriptedCameraSlot {
+    float paramValue;  /* +0x00 */
+    signed char byte4; /* +0x04 */
+    signed char byte5; /* +0x05 */
+    signed char byte6; /* +0x06 */
+    unsigned char unmodeled_07;
+    float paramExtra; /* +0x08 */
+} ScriptedCameraSlot;
 
-INCLUDE_ASM("asm/main/nonmatchings/gs_packet_setup", func_00264368);
+typedef struct ScriptedCameraSetup {
+    unsigned char unmodeled_00[0x30];
+    float valueAt30; /* +0x30 */
+    unsigned char unmodeled_34[0x50 - 0x34];
+    float angleLimits[2][2]; /* +0x50 */
+    unsigned char unmodeled_60[0x94 - 0x60];
+    unsigned short presetValue94; /* +0x94 */
+    unsigned char unmodeled_96[0xB0 - 0x96];
+    ScriptedCameraSlot cameraParamSlots[2]; /* +0xB0 */
+} ScriptedCameraSetup;
+
+typedef int s32;
+
+void *memset(void *dest, s32 value, u32 size);
+int rgDispModelHasFlag100(void);
+
+/*
+ * Initialises a scripted camera setup: clears the block, sets both angle limit pairs to +-pi, valueAt30 to about 40
+ * degrees in radians and presetValue94 to 9999, then the two cameraParamSlots, whose paramExtra depends on the flag that
+ * rgDispModelHasFlag100 reads.
+ */
+void scriptedCameraSetupInit(ScriptedCameraSetup *camera) {
+    int modelFlagged;
+    ScriptedCameraSlot *cameraParamSlot;
+
+    modelFlagged = rgDispModelHasFlag100();
+    memset(camera, 0, 208);
+    camera->angleLimits[0][0] = -3.1415903568267822f;
+    camera->angleLimits[0][1] = 3.1415903568267822f;
+    camera->angleLimits[1][0] = -3.1415903568267822f;
+    camera->angleLimits[1][1] = 3.1415903568267822f;
+    camera->valueAt30 = 0.69813120f;
+    camera->presetValue94 = 9999;
+
+    cameraParamSlot = &camera->cameraParamSlots[0];
+    cameraParamSlot->byte4 = -64;
+    cameraParamSlot->byte5 = 1;
+    if (modelFlagged == 0) {
+        cameraParamSlot->paramExtra = 0.3f;
+    } else {
+        cameraParamSlot->paramExtra = 3.0f;
+    }
+    cameraParamSlot->byte6 = 2;
+
+    cameraParamSlot = &camera->cameraParamSlots[1];
+    cameraParamSlot->byte4 = 95;
+    cameraParamSlot->byte5 = 1;
+    if (modelFlagged == 0) {
+        cameraParamSlot->paramExtra = 1.0f;
+    } else {
+        cameraParamSlot->paramExtra = 10.0f;
+    }
+    cameraParamSlot->byte6 = 2;
+}
+
+void *RgDispModelFindByKey(int key);
+
+/* Returns 1 when the RgDispModel with key 0 has flag 0x100 set, otherwise 0. */
+int rgDispModelHasFlag100(void) {
+    int *modelFlags;
+
+    modelFlags = RgDispModelFindByKey(0);
+    if (modelFlags == 0) {
+        return 0;
+    }
+    if (*modelFlags & 0x100) {
+        return 1;
+    }
+    return 0;
+}
 
 typedef struct SRenderPages {
     unsigned char unmodeled_00[0x0e];
@@ -24,15 +103,13 @@ typedef struct SRenderPages {
     unsigned short display_buffer_base; /* +0x20 */
     unsigned short draw_buffer_base;    /* +0x22 */
 } SRenderPages;
+
 typedef struct SRenderState {
     unsigned char unmodeled_00[0x0a];
     SRenderPages pages;                 /* +0x0A */
 } SRenderState;
-typedef int s32;
-typedef signed char s8;
-typedef long long s64;
-extern unsigned char D_0055A850[];
-void *memset(void *dest, s32 value, u32 size);
+
+static unsigned char D_0055A850[8];
 
 void gsFlagBlockAClear(void) {
     memset(D_0055A850, 0, 8);
@@ -42,9 +119,87 @@ void gsFlagBlockASet(s32 enabled) {
     D_0055A850[0] = enabled;
 }
 
-INCLUDE_ASM("asm/main/nonmatchings/gs_packet_setup", func_002643D0);
+typedef struct FadeFlagBlock {
+    signed char fadeIn; /* +0 */
+    float fade;       /* +4 */
+} FadeFlagBlock;
 
-extern unsigned char D_0055A858[];
+void xglPacketScratchBegin(void);
+void xglPacketScratchFlush(void);
+u64 gsMakeFrame(int framePage, int unusedFlag);
+float sinf(float angle);
+
+/* Fade block A (D_0055A850) as a typed view: the fadeIn flag and the fade amount that gsFadeBandDrawA steps. */
+#define gFadeBlockA (*(FadeFlagBlock *) D_0055A850)
+
+/*
+ * Steps the fade of block A (up by 0.1 per call while fadeIn is set, down otherwise, held in 0..1) and, while the
+ * fade is not zero, adds the fade band to the scratchpad batch and flushes it.
+ */
+void gsFadeBandDrawA(void) {
+    int bandOffset;
+    int topRowY;
+    int bottomBandOffset;
+    int bottomRowY;
+    long long leftVertexLow;
+    long long rightVertexLow;
+    long long bottomRowCoords;
+
+    if (gFadeBlockA.fadeIn != 0) {
+        if (gFadeBlockA.fade < 1.0f) {
+            gFadeBlockA.fade = gFadeBlockA.fade + 0.1f;
+            if (gFadeBlockA.fade >= 1.0f) {
+                gFadeBlockA.fade = 1.0f;
+            }
+        }
+    } else {
+        if (gFadeBlockA.fade > 0.0f) {
+            gFadeBlockA.fade = gFadeBlockA.fade - 0.1f;
+            if (gFadeBlockA.fade <= 0.0f) {
+                gFadeBlockA.fade = 0.0f;
+            }
+        }
+    }
+    if (gFadeBlockA.fade == 0.0f) {
+        return;
+    }
+    xglPacketScratchBegin();
+    leftVertexLow = ((long long) -1 << 32) | 0x7000;
+    rightVertexLow = ((long long) -1 << 32) | 0x9000;
+    xglPacketScratchAddQuad(GS_PRIM, 76);
+    xglPacketScratchAddQuad(GS_ALPHA_1, 68);
+    xglPacketScratchAddQuad(GS_FRAME_1, ((u64 (*)(int framePage)) gsMakeFrame)(0));
+    bandOffset = (int) (sinf(gFadeBlockA.fade * 1.57f) * 30.0f);
+    xglPacketScratchAddQuad(GS_RGBAQ, 0x80000000LL);
+    xglPacketScratchAddQuad(GS_XYZ3, ((long long) -1 << 32) | ((long long) 0x7200 << 16) | 0x7000);
+    topRowY = bandOffset - 5;
+    xglPacketScratchAddQuad(GS_XYZ3, ((long long) -1 << 32) | ((long long) 0x7200 << 16) | 0x9000);
+    topRowY = topRowY << 4;
+    topRowY = topRowY + 0x7200;
+    xglPacketScratchAddQuad(GS_XYZF2, ((long long) topRowY << 16) | leftVertexLow);
+    xglPacketScratchAddQuad(GS_XYZF2, ((long long) topRowY << 16) | rightVertexLow);
+    xglPacketScratchAddQuad(GS_RGBAQ, 0);
+    xglPacketScratchAddQuad(GS_XYZF2, ((long long) ((bandOffset << 4) + 0x7200) << 16) | leftVertexLow);
+    xglPacketScratchAddQuad(GS_XYZF2, ((long long) ((bandOffset << 4) + 0x7200) << 16) | rightVertexLow);
+    bandOffset = 448 - bandOffset;
+    bottomBandOffset = bandOffset + 5;
+    bottomRowY = bandOffset << 4;
+    xglPacketScratchAddQuad(GS_RGBAQ, 0x80000000LL);
+    bottomBandOffset <<= 4;
+    xglPacketScratchAddQuad(GS_XYZ3, (long long) (int) 0x8E007000);
+    xglPacketScratchAddQuad(GS_XYZ3, (long long) (int) 0x8E009000);
+    xglPacketScratchAddQuad(GS_XYZF2, ((long long) (bottomBandOffset + 0x7200) << 16) | leftVertexLow);
+    bottomRowY += 0x7200;
+    bottomRowCoords = bottomRowY;
+    bottomRowCoords <<= 16;
+    xglPacketScratchAddQuad(GS_XYZF2, ((long long) (bottomBandOffset + 0x7200) << 16) | rightVertexLow);
+    xglPacketScratchAddQuad(GS_RGBAQ, 0);
+    xglPacketScratchAddQuad(GS_XYZF2, bottomRowCoords | leftVertexLow);
+    xglPacketScratchAddQuad(GS_XYZF2, bottomRowCoords | rightVertexLow);
+    xglPacketScratchFlush();
+}
+
+static unsigned char D_0055A858[8];
 
 void gsFlagBlockBClear(void) {
     memset(D_0055A858, 0, 8);
@@ -54,25 +209,47 @@ void gsFlagBlockBSet(s32 enabled) {
     D_0055A858[0] = enabled;
 }
 
-INCLUDE_ASM("asm/main/nonmatchings/gs_packet_setup", func_00264690);
+void xglPacketScratchGetBatch(GsAdPair **quadsOut, s32 **batchQuadCountOut);
+void movieFrameSetFade(s32 scratchQuads, s32 scratchQuadsUsed, float fadeAmount);
+
+/* Fade block B (D_0055A858) as a typed view: the fadeIn flag and the fade amount that gsFadeOverlayDrawB steps. */
+#define gFadeBlockB (*(FadeFlagBlock *) D_0055A858)
+
+/*
+ * Steps the fade of block B the same way, and while it is not zero adds the frame page 0 and the fade to the
+ * batch through movieFrameSetFade.
+ */
+void gsFadeOverlayDrawB(void) {
+    GsAdPair *scratchQuads;
+    s32 *scratchQuadsUsed;
+
+    if (gFadeBlockB.fadeIn != 0) {
+        if (gFadeBlockB.fade < 1.0f) {
+            gFadeBlockB.fade = gFadeBlockB.fade + 0.1f;
+            if (gFadeBlockB.fade >= 1.0f) {
+                gFadeBlockB.fade = 1.0f;
+            }
+        }
+    } else {
+        if (gFadeBlockB.fade > 0.0f) {
+            gFadeBlockB.fade = gFadeBlockB.fade - 0.1f;
+            if (gFadeBlockB.fade <= 0.0f) {
+                gFadeBlockB.fade = 0.0f;
+            }
+        }
+    }
+    if (gFadeBlockB.fade == 0.0f) {
+        return;
+    }
+    xglPacketScratchBegin();
+    xglPacketScratchGetBatch(&scratchQuads, &scratchQuadsUsed);
+    xglPacketScratchAddQuad(GS_FRAME_1, ((u64 (*)(int framePage)) gsMakeFrame)(0));
+    movieFrameSetFade((s32) scratchQuads, (s32) scratchQuadsUsed, gFadeBlockB.fade);
+    xglPacketScratchFlush();
+}
 
 /* The render page bases of sRender (0x004C8386, owned outside this TU): only the halfwords this TU reads are modeled.
  * The layout is the X3 one (flip +0x18, second +0x1C), which the X2 copies of the struct do not use. */
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 extern SRenderState sRender;
 
 /* GS TEX0 of a 512x512 PSMCT32 frame page (TBW 8, TW and TH 9): framePage 0 is the display page with CBP set to
@@ -110,9 +287,57 @@ u64 gsMakeFrame(int framePage, int unusedFlag)
     }
 }
 
-INCLUDE_ASM("asm/main/nonmatchings/gs_packet_setup", func_00264898);
+/* The vector helpers take a Vector4 or a DoublewordAlignedVector4 (same 16 bytes) for their vector arguments. */
+void xglVectorLength(float *length, const void *vector);
+void xglVectorInner(float *dotProduct, const Vector4 *left, const void *right);
+void xglVectorScale(Vector4 *destination, const Vector4 *source, float scale);
 
-extern unsigned char xglFontDebugTextFormat[];
+/*
+ * Writes into resultPoint the point basePoint + t * secondDirection, with t = numerator / denominator built from the
+ * dot products of firstDirection, secondDirection and originToBase = basePoint - originPoint. Returns 0 without
+ * writing when the denominator is zero, 1 otherwise.
+ */
+int xglPointOffsetAlongDirection(Vector4 *resultPoint, const Vector4 *originPoint, const Vector4 *firstDirection, const Vector4 *basePoint,
+                  const DoublewordAlignedVector4 *secondDirection) {
+    AlignedVector4 originToBase;
+    float firstDirectionLength;
+    float secondDirectionLength;
+    float dotFirstSecond;
+    float dotOriginToBaseFirst;
+    float dotOriginToBaseSecond;
+    DoublewordAlignedVector4 scaledSecondDirection;
+    float firstDirectionLengthSquared;
+    float denominator;
+    float numerator;
+
+    __asm__ __volatile__(
+        "lqc2 $vf20,0(%1)\n lqc2 $vf21,0(%2)\n vsub.xyzw $vf20,$vf20,$vf21\n sqc2 $vf20,0(%0)"
+        :
+        : "r"(&originToBase), "r"(basePoint), "r"(originPoint)
+        : "memory");
+    xglVectorLength(&firstDirectionLength, firstDirection);
+    xglVectorLength(&secondDirectionLength, secondDirection);
+    xglVectorInner(&dotFirstSecond, firstDirection, secondDirection);
+    xglVectorInner(&dotOriginToBaseFirst, &originToBase, firstDirection);
+    xglVectorInner(&dotOriginToBaseSecond, &originToBase, secondDirection);
+    firstDirectionLengthSquared = firstDirectionLength * firstDirectionLength;
+    numerator = dotFirstSecond * dotOriginToBaseFirst - firstDirectionLengthSquared * dotOriginToBaseSecond;
+    denominator = firstDirectionLengthSquared * secondDirectionLength * secondDirectionLength - dotFirstSecond * dotFirstSecond;
+    if (denominator == 0.0f) {
+        return 0;
+    }
+    scaledSecondDirection = *secondDirection;
+    xglVectorScale((Vector4 *) &scaledSecondDirection, (const Vector4 *) &scaledSecondDirection, numerator / denominator);
+    __asm__ __volatile__(
+        "lqc2 $vf20,0(%1)\n lqc2 $vf21,0(%2)\n vadd.xyzw $vf20,$vf20,$vf21\n sqc2 $vf20,0(%0)"
+        :
+        : "r"(resultPoint), "r"(basePoint), "r"(&scaledSecondDirection)
+        : "memory");
+    return 1;
+}
+
+const unsigned char xglFontDebugTextFormat[8] = { 0x0b, 0x0d, 0x02, 0x25, 0x73, 0x00, 0x00, 0x00 };
+
 char *func_0030C440();
 s32 func_0030C498();
 s32 strlen();
@@ -134,9 +359,49 @@ void xglFontDebugPrintAt(s32 x, s32 y, const char *format, ...)
   func_0030C498(text);
 }
 
-INCLUDE_ASM("asm/main/nonmatchings/gs_packet_setup", func_00264A88);
+/*
+ * Adds one flat blended sprite from (spriteLeft, spriteTop) to (spriteRight, spriteBottom) to the scratchpad batch
+ * and flushes it. The 0x7000 and 0x7200 terms are the X and Y offsets the sprite coordinates carry.
+ */
+void gsSpriteDrawRect(int spriteLeft, int spriteTop, int spriteRight, int spriteBottom) {
+    xglPacketScratchBegin();
+    xglPacketScratchAddQuad(GS_TEXFLUSH, 0);
+    xglPacketScratchAddQuad(GS_FRAME_1, ((u64 (*)(int framePage)) gsMakeFrame)(0));
+    xglPacketScratchAddQuad(GS_ALPHA_1, 0x44);
+    xglPacketScratchAddQuad(GS_TEST_1, GS_TEST_ZTE_ALWAYS);
+    xglPacketScratchAddQuad(GS_PRIM, GS_PRIM_SPRITE_ABE);
+    xglPacketScratchAddQuad(GS_RGBAQ, 0x40202020);
+    xglPacketScratchAddQuad(GS_XYZ3,
+                            (long long) ((spriteLeft << 4) + 0x7000) | ((long long) ((spriteTop << 4) + 0x7200) << 16));
+    xglPacketScratchAddQuad(GS_XYZF2,
+                            (long long) ((spriteRight << 4) + 0x7000) | ((long long) ((spriteBottom << 4) + 0x7200) << 16));
+    xglPacketScratchFlush();
+}
 
-INCLUDE_ASM("asm/main/nonmatchings/gs_packet_setup", func_00264B68);
+/*
+ * Compares two strings character by character. Returns 1 at the first differing character; returns 0 when one of
+ * them ends first (the characters so far are equal).
+ */
+int xglStringCompareUntilEnd(signed char *leftName, signed char *rightName) {
+    signed char leftChar;
+    signed char rightChar;
+
+    for (;;) {
+        leftChar = *leftName;
+        leftName++;
+        if (leftChar == 0) {
+            return 0;
+        }
+        rightChar = *rightName;
+        rightName++;
+        if (rightChar == 0) {
+            return 0;
+        }
+        if (leftChar != rightChar) {
+            return 1;
+        }
+    }
+}
 
 s32 countWordsUntilZero(s32 *zeroTermWords) {
     s32 *cursor;
@@ -155,14 +420,14 @@ s32 countWordsUntilZero(s32 *zeroTermWords) {
 
 struct XglPacket *xglPacketGetCurrent(void);
 /* The scaffold word (splat name D_005513AC, gp-relative in .sbss): the packet the batch is added to. */
-extern struct XglPacket *D_005513AC;
+static struct XglPacket * D_005513AC;
 
 /* Starts a scratchpad batch: the current packet, the scratchpad base, a zero count, then the first quadword (the GIF tag,
  * A+D register 0x0E). */
 void xglPacketScratchBegin(void)
 {
     D_005513AC = xglPacketGetCurrent();
-    xglScratchQuads = (GsAdPair *)0x70000000;
+    xglScratchQuads = &SEF_SCRATCHPAD(GsAdPair, 0x0);
     xglScratchBatchQuadCount = 0;
     xglPacketScratchAddQuad(0xE, 0x1000000000008000LL);
 }
@@ -201,3 +466,14 @@ void xglPacketScratchAddQuad(long long quadwordHigh, long long quadwordLow)
     xglScratchQuads[xglScratchBatchQuadCount].data = quadwordLow;
     xglScratchBatchQuadCount = newBatchQuadCount;
 }
+
+/* .data, autodata: the hook tables and flag words of this file, in address order. */
+s32 D_004C83A8[] = { 0, 0, 0 };
+
+int D_004C83D0[] = { 0 };
+
+void *gifStateModeHook[] = { 0, 0, 0, 0 };
+
+void (*gFrameUpdateHooks[])(void) = { 0, 0 };
+
+unsigned char *D_004C83F0[] = { 0, 0 };

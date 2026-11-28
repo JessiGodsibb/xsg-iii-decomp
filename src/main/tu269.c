@@ -2,7 +2,9 @@
 #include "main/xgl_2.h"
 
 typedef int s32;
+
 typedef float f32;
+
 void _CurMatrixSet(Matrix4 *matrix);
 void _CurSetViewScaleTrans(Vector4 *scale, Vector4 *translation);
 XglCamera *xglStudioSelectGetActiveCamera(int studio_index);
@@ -28,6 +30,7 @@ s32 xglProjectPointToScreen(f32 *outX, f32 *outY, const Vector4 *vertex)
   {
     offscreenCoord = 0.0f;
     *outY = 0.0f;
+    /* kept: the always-true block decides the store order of the clipped path */
     if (1)
     {
       *outX = offscreenCoord;
@@ -41,4 +44,19 @@ s32 xglProjectPointToScreen(f32 *outX, f32 *outY, const Vector4 *vertex)
   return 1;
 }
 
-INCLUDE_ASM("asm/main/nonmatchings/tu269", func_00268620);
+/* Projects a vertex with the same clip test as xglProjectPointToScreen but keeps the
+ * raw GS screen units (no 1/16 scale or centre offset); both outputs are 0 when clipped.
+ * Caller: scratchWindowRectsSet in tu295.c stores the result as a scratch window point. */
+s32 xglProjectPointToGsScreen(f32 *outX, f32 *outY, const Vector4 *vertex) {
+    ScreenVector4 screenPosition;
+
+    if (_CurRotTransPersClipScreen(&screenPosition, vertex) != 0) {
+        f32 offscreenCoord = 0.0f;
+        *outY = 0.0f;
+        *outX = offscreenCoord;
+        return 0;
+    }
+    *outX = screenPosition.x;
+    *outY = screenPosition.y;
+    return 1;
+}

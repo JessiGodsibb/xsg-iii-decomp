@@ -1,4 +1,5 @@
 #include "common.h"
+#include "main/tu282.h"
 
 #include "main/tu007.h"
 typedef int s32;
@@ -391,7 +392,6 @@ s32 sbNativeValueSlotSet();
 s32 func_001BE060();
 s32 func_001BE1E0();
 s32 xglRenderClearFrame();
-extern s16 gGameBootMode;
 extern s16 gPreviousValueSlotIds[];
 
 void valueSlotChangeRequest(s16 slotId, s16 slotIndex) {

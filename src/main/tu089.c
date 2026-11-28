@@ -1,4 +1,5 @@
 #include "common.h"
+#include "main/tu282.h"
 #include "main/tu118.h"
 
 typedef int s32;
@@ -296,7 +297,6 @@ extern s16 D_003E46BA[];
 
 extern s16 D_003E46BC[];
 
-extern s16 gGameBootMode;
 
 s32 scriptGameStateQuery(s32 scriptThread) {
     if (VM_PLUGIN_CNT_GET() != 1) {

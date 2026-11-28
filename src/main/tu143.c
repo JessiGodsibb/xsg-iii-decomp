@@ -254,7 +254,7 @@ typedef struct SlotPresetEntryList {
     u8 usedEntryCount;
 } SlotPresetEntryList;
 
-s32 rgDispModelGetActorId(s32 slotNumber);
+s32 rgDispModelGetActorId(void);
 s32 func_0027B638(s32 actorId);
 
 #define PI 3.14159265f
@@ -354,7 +354,8 @@ s32 slotPresetApplySetup(s32 slotNumber, s32 kind, SlotSetupParams *setupParams,
         if (setupParams->unk_00 == 0) {
             preset->presetKindData.w[2] = 1000;
         } else {
-            s32 actorId = func_0027B638(rgDispModelGetActorId(setupParams->unk_00));
+            /* the original call passes the slot number; the definition is src/main/tu103.c:64 */
+            s32 actorId = func_0027B638(((s32 (*)(s32 slotNumber)) rgDispModelGetActorId)(setupParams->unk_00));
 
             if (actorId == -1) {
                 /* Kept: an unknown actor halts here (the original loops forever). */
@@ -592,7 +593,8 @@ void slotDrawStateFromSpec(SlotDrawState *drawState, SlotDrawSpec *spec) {
         } else if (key == 0) {
             drawState->actor = 1000;
         } else {
-            drawState->actor = func_0027B638(rgDispModelGetActorId(key));
+            /* the original call passes the key; the definition is src/main/tu103.c:64 */
+            drawState->actor = func_0027B638(((s32 (*)(s32 key)) rgDispModelGetActorId)(key));
         }
         vec->v[0] = spec->unk_08 * 0.01f;
         vec->v[1] = spec->unk_0C * 0.01f;

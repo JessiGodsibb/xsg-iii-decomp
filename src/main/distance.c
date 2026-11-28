@@ -1,7 +1,5 @@
 #include "common.h"
-
 #include "shared.h"
-typedef int s32;
 
 void vec2Scale(Vector4 *outVec, const Vector4 *inVec, f32 scale) {
     outVec->x = inVec->x * scale;
@@ -25,17 +23,19 @@ void vec2Sub(Vector4 *outVec, const Vector4 *lhsVec, const Vector4 *rhsVec) {
 }
 
 void vec2Scale(Vector4 *outVec, const Vector4 *inVec, f32 scale);
-/* Writes the length of the XY part of *inVec to *length (INCLUDE_ASM). */
-void func_00264DD8(f32 *length, Vector4 *inVec);
+void vec2Length(f32 *outLength, Vector4 *inVec);
 
 void vec2Normalize(Vector4 *outVec, Vector4 *inVec) {
     f32 length;
 
-    func_00264DD8(&length, inVec);
+    vec2Length(&length, inVec);
     vec2Scale(outVec, inVec, 1.0f / length);
 }
 
-INCLUDE_ASM("asm/main/nonmatchings/distance", func_00264DD8);
+/* Length of the XY part of inVec, written through outLength (used to normalize in vec2Normalize). */
+void vec2Length(f32 *outLength, Vector4 *inVec) {
+    *outLength = __builtin_sqrtf(inVec->x * inVec->x + inVec->y * inVec->y);
+}
 
 void vec2ScaleAdd(Vector4 *outVec, const Vector4 *scaledVec, const Vector4 *addVec, f32 scale) {
     outVec->x = scaledVec->x * scale + addVec->x;

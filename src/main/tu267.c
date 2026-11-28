@@ -1,11 +1,12 @@
 #include "common.h"
 
 typedef int s32;
-typedef float f32;
-typedef signed char s8;
-typedef unsigned char u8;
 
-typedef struct { unsigned char bytes[8]; } TextTagOffset;
+typedef float f32;
+
+typedef signed char s8;
+
+typedef struct { unsigned char placementBytes[8]; } TextTagOffset;
 
 /* One text tag entry, 0x20 bytes, in the table at gTextTagTable (20 entries). */
 struct TextTag {
@@ -40,6 +41,7 @@ s32 xglMatrixStackMulVector();
 s32 xglMatrixStackRotX(f32);
 s32 xglMatrixStackRotY(f32);
 s32 xglMatrixStackUnit();
+
 /* A homogeneous point: x and y are zero, z is the input, w is 1. */
 struct HomogeneousPoint {
     /* 0x00 */ s32 x;
@@ -68,14 +70,70 @@ void textTagInit(void) {
     memset(gTextTagTable, 0, 0x280U);
 }
 
-INCLUDE_ASM("asm/main/nonmatchings/tu267", func_00267D78);
+typedef struct TextTagOwner {
+    unsigned char unmodeled_00[0x10];
+    f32 placementScaleX; /* +0x10 */
+    f32 placementScaleY; /* +0x14 */
+    unsigned char unmodeled_18[0x38];
+    unsigned int frameStart; /* +0x50 */
+    unsigned int frameEnd;   /* +0x54 */
+} TextTagOwner;
 
-void *func_00267FE0();
+typedef struct TextTagPlacement {
+    f32 x;
+    f32 y;
+} TextTagPlacement;
+
+typedef union GifRecord {
+    struct {
+        unsigned long gifData;
+        unsigned long gifRegister;
+    } gifRegisterWrite;
+} GifRecord;
+
+void rgSingletonIDTagPacket(GifRecord *records, s32 *count, f32 *offset, s32 tagKind);
+
+/* Appends GIF packets for the text tags of owner that lie inside its frame range.
+ * The first match writes a TEST_1 and an ALPHA_1 header; each match then goes through rgSingletonIDTagPacket. */
+void textTagAppendGifPackets(GifRecord *gifPackets, s32 *gifPacketCount, TextTagOwner *owner) {
+    f32 scaledOffset[2];
+    struct TextTag *textTag;
+    s32 tagIndex;
+    s32 needsHeader;
+
+    needsHeader = 1;
+    textTag = gTextTagTable;
+    for (tagIndex = 0; tagIndex < 20; tagIndex++, textTag++) {
+        if (textTag->key != (s32) owner) {
+            continue;
+        }
+        if (textTag->frames < owner->frameStart) {
+            continue;
+        }
+        if (owner->frameEnd < textTag->frames) {
+            continue;
+        }
+        scaledOffset[0] = ((TextTagPlacement *) &textTag->placementOffset)->x * owner->placementScaleX;
+        scaledOffset[1] = ((TextTagPlacement *) &textTag->placementOffset)->y * owner->placementScaleY;
+        if (needsHeader) {
+            gifPackets[*gifPacketCount].gifRegisterWrite.gifRegister = 0x47; /* GS_TEST_1 */
+            gifPackets[*gifPacketCount].gifRegisterWrite.gifData = 0x33001;
+            *gifPacketCount = *gifPacketCount + 1;
+            gifPackets[*gifPacketCount].gifRegisterWrite.gifRegister = 0x42; /* GS_ALPHA_1 */
+            gifPackets[*gifPacketCount].gifRegisterWrite.gifData = 0x44;
+            *gifPacketCount = *gifPacketCount + 1;
+            needsHeader = 0;
+        }
+        rgSingletonIDTagPacket(gifPackets, gifPacketCount, scaledOffset, textTag->tagKind);
+    }
+}
+
+void *textTagFindFree();
 
 void textTagAdd(s32 frames, s32 tagKind, s32 key, TextTagOffset *placementOffset) {
     struct TextTag *freeTextTag;
 
-    freeTextTag = func_00267FE0();
+    freeTextTag = textTagFindFree();
     if (freeTextTag != 0) {
         freeTextTag->tagKind = tagKind;
         freeTextTag->key = key;
@@ -114,4 +172,20 @@ s32 textTagCountFree(void) {
     return 0x14 - usedCount;
 }
 
-INCLUDE_ASM("asm/main/nonmatchings/tu267", func_00267FE0);
+/* First free text tag (key 0), or 0 when the table is full. X2 homolog textTagFindFree (text_tag.c). */
+void *textTagFindFree(void) {
+    s32 tagIndex;
+    struct TextTag *textTag;
+
+    textTag = gTextTagTable;
+    for (tagIndex = 0; tagIndex < 20; tagIndex++) {
+        if (textTag->key == 0) {
+            return textTag;
+        }
+        textTag++;
+    }
+    return 0;
+}
+
+/* .bss: the text tag table, read by the asm functions too, so it stays a global. */
+struct TextTag gTextTagTable[20];

@@ -469,8 +469,8 @@ extern DoublewordAlignedVector4 D_003E0FE0;
 extern DoublewordAlignedVector4 D_003E0FF0;
 extern Vector4 *D_003E3354[2];
 float sinf(float);
-void func_00265398(void *table, s32 index, s32 count);
-void func_002652B0(void *table, s32 index, s32 count);
+void cameraValueUpdate(void *table, s32 index, s32 count);
+void cameraValueSelect(void *table, s32 index, s32 count);
 
 /* Builds two camera-table vectors from D_003E0FE0 and D_003E0FF0 (x and y flipped when sinf of the first actor's y is
    negative), sets the camera tables and enters phase 1. */
@@ -486,10 +486,10 @@ void func_0025CE58(void) {
         firstVector.y = -firstVector.y;
     }
     cameraTablesClear();
-    func_00265398(&secondVector, 0, 0);
-    func_00265398(&secondVector, 0x14, 0);
-    func_002652B0(&firstVector, 0, 0);
-    func_002652B0(&firstVector, 0x14, 0);
+    cameraValueUpdate(&secondVector, 0, 0);
+    cameraValueUpdate(&secondVector, 0x14, 0);
+    cameraValueSelect(&firstVector, 0, 0);
+    cameraValueSelect(&firstVector, 0x14, 0);
     battleSetPhase(1);
 }
 
@@ -637,7 +637,7 @@ s32 textMaxSlotValueWith(s32 unused_arg0, s32 actorSlotB) {
 
 extern Vector4 D_003E1F50[];
 extern Vector4 D_003E1F30[];
-void func_00265528(f32 scale, s32 mode, s32 index);
+void cameraBlendSet(f32 scale, s32 mode, s32 index);
 
 /* Scene camera and phase setup: clears the camera tables, applies the two vector sets for slots 0 and 30 (5 items each)
    and the 1.134 scale, then enters phase 1. */
@@ -645,11 +645,11 @@ void func_0025D2D8(void) {
     extern void battleSetPhase();
 
     cameraTablesClear();
-    func_00265398(&D_003E1F50[0], 0, 5);
-    func_00265398(&D_003E1F50[1], 30, 5);
-    func_002652B0(&D_003E1F30[0], 0, 5);
-    func_002652B0(&D_003E1F30[1], 30, 5);
-    func_00265528(1.134463191f, 0, 5);
+    cameraValueUpdate(&D_003E1F50[0], 0, 5);
+    cameraValueUpdate(&D_003E1F50[1], 30, 5);
+    cameraValueSelect(&D_003E1F30[0], 0, 5);
+    cameraValueSelect(&D_003E1F30[1], 30, 5);
+    cameraBlendSet(1.134463191f, 0, 5);
     battleSetPhase(1);
 }
 

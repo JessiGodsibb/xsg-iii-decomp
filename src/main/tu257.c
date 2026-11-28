@@ -25,23 +25,23 @@ int scriptObjectActivate();
 int scriptObjectClear();
 int scriptObjectSetIndex();
 int scriptObjectSetCount();
-int func_00263368();
-int func_00263478();
-int func_00263538();
-int func_00263648();
-int func_002636A8();
-int func_00263708();
-int func_00263768();
-int func_002637C8();
-int func_002638D8();
-int func_00263A30();
-int func_00263A90();
+int scriptCameraSetPosition();
+int scriptCameraSetAngleYZ();
+int scriptCameraSetAngleXYZ();
+int scriptCameraSetLength();
+int scriptCameraLockX();
+int scriptCameraLockY();
+int scriptCameraLockZ();
+int scriptCameraSetAct();
+int scriptCameraSetLimit();
+int scriptCameraSetPerspective();
+int scriptCameraSetFront();
 int sbNativeObjectSetStateByte();
-int func_00263B18();
-int func_00263C30();
+int scriptCameraSetFocusA();
+int scriptCameraSetFocusB();
 int sbNativeCameraLoadResource();
-int func_00263D70();
-int func_00263DD8();
+int scriptCameraSetRotZ();
+int scriptCameraConfig();
 
 SbNativeMethod gCameraNativeTable[28] = {
     { "DefMov", scriptCameraSetSlot, { 2, 0, 0, 0 } },
@@ -50,23 +50,23 @@ SbNativeMethod gCameraNativeTable[28] = {
     { "Exit", scriptObjectClear, { 0, 0, 0, 0 } },
     { "Line", scriptObjectSetIndex, { 1, 0, 0, 0 } },
     { "CamID", scriptObjectSetCount, { 1, 0, 0, 0 } },
-    { "Pos", func_00263368, { 3, 0, 0, 0 } },
-    { "AngYZ", func_00263478, { 2, 0, 0, 0 } },
-    { "AngXYZ", func_00263538, { 3, 0, 0, 0 } },
-    { "Len", func_00263648, { 1, 0, 0, 0 } },
-    { "LockX", func_002636A8, { 1, 0, 0, 0 } },
-    { "LockY", func_00263708, { 1, 0, 0, 0 } },
-    { "LockZ", func_00263768, { 1, 0, 0, 0 } },
-    { "Act", func_002637C8, { 3, 0, 0, 0 } },
-    { "Limit", func_002638D8, { 4, 0, 0, 0 } },
-    { "Pers", func_00263A30, { 1, 0, 0, 0 } },
-    { "Front", func_00263A90, { 1, 0, 0, 0 } },
+    { "Pos", scriptCameraSetPosition, { 3, 0, 0, 0 } },
+    { "AngYZ", scriptCameraSetAngleYZ, { 2, 0, 0, 0 } },
+    { "AngXYZ", scriptCameraSetAngleXYZ, { 3, 0, 0, 0 } },
+    { "Len", scriptCameraSetLength, { 1, 0, 0, 0 } },
+    { "LockX", scriptCameraLockX, { 1, 0, 0, 0 } },
+    { "LockY", scriptCameraLockY, { 1, 0, 0, 0 } },
+    { "LockZ", scriptCameraLockZ, { 1, 0, 0, 0 } },
+    { "Act", scriptCameraSetAct, { 3, 0, 0, 0 } },
+    { "Limit", scriptCameraSetLimit, { 4, 0, 0, 0 } },
+    { "Pers", scriptCameraSetPerspective, { 1, 0, 0, 0 } },
+    { "Front", scriptCameraSetFront, { 1, 0, 0, 0 } },
     { "Mode", sbNativeObjectSetStateByte, { 1, 0, 0, 0 } },
-    { "FocusA", func_00263B18, { 5, 0, 0, 0 } },
-    { "FocusB", func_00263C30, { 5, 0, 0, 0 } },
+    { "FocusA", scriptCameraSetFocusA, { 5, 0, 0, 0 } },
+    { "FocusB", scriptCameraSetFocusB, { 5, 0, 0, 0 } },
     { "Chgid", sbNativeCameraLoadResource, { 1, 0, 0, 0 } },
-    { "RotZ", func_00263D70, { 1, 0, 0, 0 } },
-    { "Cfcam", func_00263DD8, { 0, 0, 0, 0 } },
+    { "RotZ", scriptCameraSetRotZ, { 1, 0, 0, 0 } },
+    { "Cfcam", scriptCameraConfig, { 0, 0, 0, 0 } },
     { "MovSignal", cameraSlotReset, { 0, 0, 0, 0 } },
     { "MovBlur", cameraStateIsReady, { 2, 0, 0, 0 } },
     { "Focus", cameraStateIsDone, { 0, 0, 0, 0 } },

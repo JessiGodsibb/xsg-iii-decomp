@@ -1,23 +1,43 @@
 #include "common.h"
 
 typedef unsigned char u8;
+
 typedef signed char s8;
+
 typedef float f32;
 
-/* Object record: type byte at +0x02, scale at +0x0C. */
-typedef struct TuObject {
+typedef union MovieOverlayWord {
+    int i;
+    f32 f;
+} MovieOverlayWord;
+
+/* Movie overlay entry (the MovieOverlayEntry of tu282.c): type byte at +0x02,
+   enable flag at +0x03, scale at +0x0C. */
+typedef struct MovieOverlayEntry {
     u8 unk_00[0x02];
     s8 type;
-    u8 unk_03[0x0C - 0x03];
+    s8 enableFlag;
+    int *unk_04;
+    int *unk_08;
     f32 scale;
-} TuObject;
+    MovieOverlayWord unk_10;
+} MovieOverlayEntry;
 
-void objectSetType(TuObject *object, s8 type) {
-    object->type = type;
+void movieOverlayEntrySetType(MovieOverlayEntry *entry, s8 type) {
+    entry->type = type;
 }
 
-void objectResetScale(TuObject *object) {
-    object->scale = 1.0f;
+void objectResetScale(MovieOverlayEntry *entry) {
+    entry->scale = 1.0f;
 }
 
-INCLUDE_ASM("asm/main/nonmatchings/tu273", func_00269150);
+/* Sets the enable flag at +0x03. Enabling also stores the float 1.0 at +0x10,
+   disabling stores int 0 there. */
+void movieOverlayEntrySetEnabled(MovieOverlayEntry *entry, int enabled) {
+    if (enabled != 0) {
+        entry->unk_10.f = 1.0f;
+    } else {
+        entry->unk_10.i = 0;
+    }
+    entry->enableFlag = enabled;
+}

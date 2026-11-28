@@ -115,7 +115,7 @@ s32 soundCueSnapshotSave();
 s32 subsystemResetClearState();
 s32 slotReleaseFixedSlots();
 s32 sefResetBattleWinState();
-s32 func_00265E68();
+s32 cameraActorFalloffReset();
 s32 movieShutdown();
 s32 XenoActorPoolInitDefault();
 s32 njPlaneSetHook();
@@ -130,7 +130,7 @@ void gameResetRuntimeState(void) {
     slotReleaseFixedSlots();
     njPlaneSetHook(0);
     gameClearRuntimeFlag();
-    func_00265E68();
+    cameraActorFalloffReset();
     movieShutdown();
     soundCueSnapshotSave();
     soundStateReset();
@@ -1438,7 +1438,7 @@ void func_001BE060() {
     }
     scQueueDefaultRequest();
     if (!(gGameLoopPlacement.loopFlags & 2)) {
-        func_00265E68();
+        cameraActorFalloffReset();
         movieShutdown();
     }
     sbNativeValueSlotSet(gameResetFlagsAndAdvance, 0);
@@ -1478,7 +1478,7 @@ void func_001BE1E0(void) {
     gEnvFlags.color.blue = 0;
     skipShutdown = gGameLoopRuntime.loopFlags & 2;
     if (!skipShutdown) {
-        func_00265E68();
+        cameraActorFalloffReset();
         movieShutdown();
         gGameLoopRuntime.loopFlags &= ~0x10;
     }
@@ -1524,7 +1524,7 @@ void func_001BE320(void) {
     gEnvFlags.color.blue = 0;
     skipShutdown = loopFlags & 2;
     if (!skipShutdown) {
-        func_00265E68();
+        cameraActorFalloffReset();
         movieShutdown();
         gGameLoopRuntime.loopFlags &= ~0x10;
     }

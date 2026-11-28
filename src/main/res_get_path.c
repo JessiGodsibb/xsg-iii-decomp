@@ -1,4 +1,5 @@
 #include "common.h"
+#include "main/tu282.h"
 #include "shared.h"
 
 #include "main/res_get_path.h"

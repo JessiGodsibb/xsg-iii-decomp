@@ -50382,7 +50382,7 @@
      2
     ],
     [
-     "func_00260550",
+     "xglPointClampToSegment",
      2491728,
      456,
      2
@@ -50394,7 +50394,7 @@
      2
     ],
     [
-     "func_002607B8",
+     "xglIsBetweenOnWideAxis",
      2492344,
      172,
      2
@@ -50436,7 +50436,7 @@
      2
     ],
     [
-     "func_00260F70",
+     "floatClamp",
      2494320,
      56,
      2
@@ -50454,13 +50454,13 @@
      2
     ],
     [
-     "func_00261050",
+     "cameraBlockUpdate",
      2494544,
      308,
      2
     ],
     [
-     "func_00261188",
+     "cameraCurveProgress",
      2494856,
      276,
      2
@@ -50472,7 +50472,7 @@
      2
     ],
     [
-     "func_002612F0",
+     "cameraAnglesLerp",
      2495216,
      136,
      2
@@ -50490,25 +50490,25 @@
      2
     ],
     [
-     "func_002613A0",
+     "cameraCurveEaseOut",
      2495392,
      168,
      2
     ],
     [
-     "func_00261448",
+     "cameraCurveEaseInOut",
      2495560,
      240,
      2
     ],
     [
-     "func_00261538",
+     "progressCurveQ15A",
      2495800,
      208,
      2
     ],
     [
-     "func_00261608",
+     "progressCurveQ15B",
      2496008,
      176,
      2
@@ -50520,37 +50520,37 @@
      2
     ],
     [
-     "func_002616C8",
+     "effcamNativeLook",
      2496200,
      316,
      2
     ],
     [
-     "func_00261808",
+     "effcamNativeLookAct",
      2496520,
      136,
      2
     ],
     [
-     "func_00261890",
+     "effcamNativeAngXY",
      2496656,
      304,
      2
     ],
     [
-     "func_002619C0",
+     "effcamNativeAngZ",
      2496960,
      180,
      2
     ],
     [
-     "func_00261A78",
+     "effcamNativePos",
      2497144,
      316,
      2
     ],
     [
-     "func_00261BB8",
+     "effcamNativePosCircle",
      2497464,
      316,
      2
@@ -50568,7 +50568,7 @@
      2
     ],
     [
-     "func_00261DA0",
+     "cameraViewClampDistance",
      2497952,
      316,
      2
@@ -50580,19 +50580,19 @@
      2
     ],
     [
-     "func_00261F20",
+     "cameraDistanceSmooth",
      2498336,
      152,
      2
     ],
     [
-     "func_00261FB8",
+     "cameraViewportCornerTablesBuild",
      2498488,
      572,
      2
     ],
     [
-     "func_002621F8",
+     "cameraViewportDirection",
      2499064,
      128,
      2
@@ -50604,7 +50604,7 @@
      2
     ],
     [
-     "func_002623B8",
+     "segmentSplineSample",
      2499512,
      792,
      2
@@ -50622,7 +50622,7 @@
      2
     ],
     [
-     "func_002628F8",
+     "segmentRatioToEnd",
      2500856,
      120,
      2
@@ -50634,7 +50634,7 @@
      2
     ],
     [
-     "func_00262A10",
+     "segmentKeepTwoNearest",
      2501136,
      188,
      2
@@ -50646,7 +50646,7 @@
      2
     ],
     [
-     "func_00262E80",
+     "segmentVertexNormal",
      2502272,
      496,
      2
@@ -50658,7 +50658,7 @@
      2
     ],
     [
-     "func_002630F8",
+     "segmentHermitePoint",
      2502904,
      216,
      2
@@ -50700,67 +50700,67 @@
      2
     ],
     [
-     "func_00263368",
+     "scriptCameraSetPosition",
      2503528,
      268,
      2
     ],
     [
-     "func_00263478",
+     "scriptCameraSetAngleYZ",
      2503800,
      192,
      2
     ],
     [
-     "func_00263538",
+     "scriptCameraSetAngleXYZ",
      2503992,
      268,
      2
     ],
     [
-     "func_00263648",
+     "scriptCameraSetLength",
      2504264,
      92,
      2
     ],
     [
-     "func_002636A8",
+     "scriptCameraLockX",
      2504360,
      92,
      2
     ],
     [
-     "func_00263708",
+     "scriptCameraLockY",
      2504456,
      92,
      2
     ],
     [
-     "func_00263768",
+     "scriptCameraLockZ",
      2504552,
      92,
      2
     ],
     [
-     "func_002637C8",
+     "scriptCameraSetAct",
      2504648,
      268,
      2
     ],
     [
-     "func_002638D8",
+     "scriptCameraSetLimit",
      2504920,
      344,
      2
     ],
     [
-     "func_00263A30",
+     "scriptCameraSetPerspective",
      2505264,
      92,
      2
     ],
     [
-     "func_00263A90",
+     "scriptCameraSetFront",
      2505360,
      92,
      2
@@ -50772,13 +50772,13 @@
      2
     ],
     [
-     "func_00263B18",
+     "scriptCameraSetFocusA",
      2505496,
      280,
      2
     ],
     [
-     "func_00263C30",
+     "scriptCameraSetFocusB",
      2505776,
      280,
      2
@@ -50790,13 +50790,13 @@
      2
     ],
     [
-     "func_00263D70",
+     "scriptCameraSetRotZ",
      2506096,
      104,
      2
     ],
     [
-     "func_00263DD8",
+     "scriptCameraConfig",
      2506200,
      212,
      2
@@ -50874,13 +50874,13 @@
      2
     ],
     [
-     "func_002640E0",
+     "cameraScriptSetAngleYZ",
      2506976,
      44,
      2
     ],
     [
-     "func_00264110",
+     "cameraScriptSetAngles",
      2507024,
      64,
      2
@@ -50916,13 +50916,13 @@
      2
     ],
     [
-     "func_002641E8",
+     "cameraScriptSetRotationB",
      2507240,
      56,
      2
     ],
     [
-     "func_00264220",
+     "cameraScriptSetAngle30",
      2507296,
      32,
      2
@@ -50946,13 +50946,13 @@
      2
     ],
     [
-     "func_00264280",
+     "scriptedCameraSetupInit",
      2507392,
      228,
      2
     ],
     [
-     "func_00264368",
+     "rgDispModelHasFlag100",
      2507624,
      48,
      2
@@ -50970,7 +50970,7 @@
      2
     ],
     [
-     "func_002643D0",
+     "gsFadeBandDrawA",
      2507728,
      648,
      2
@@ -50988,7 +50988,7 @@
      2
     ],
     [
-     "func_00264690",
+     "gsFadeOverlayDrawB",
      2508432,
      244,
      2
@@ -51006,7 +51006,7 @@
      2
     ],
     [
-     "func_00264898",
+     "xglPointOffsetAlongDirection",
      2508952,
      308,
      2
@@ -51018,13 +51018,13 @@
      2
     ],
     [
-     "func_00264A88",
+     "gsSpriteDrawRect",
      2509448,
      220,
      2
     ],
     [
-     "func_00264B68",
+     "xglStringCompareUntilEnd",
      2509672,
      52,
      2
@@ -51090,7 +51090,7 @@
      2
     ],
     [
-     "func_00264DD8",
+     "vec2Length",
      2510296,
      88,
      2
@@ -51102,7 +51102,7 @@
      2
     ],
     [
-     "func_00264E60",
+     "cameraTracksUpdate",
      2510432,
      876,
      2
@@ -51114,37 +51114,37 @@
      2
     ],
     [
-     "func_00265208",
+     "cameraValueApply",
      2511368,
      168,
      2
     ],
     [
-     "func_002652B0",
+     "cameraValueSelect",
      2511536,
      228,
      2
     ],
     [
-     "func_00265398",
+     "cameraValueUpdate",
      2511768,
      220,
      2
     ],
     [
-     "func_00265478",
+     "cameraValueSample",
      2511992,
      172,
      2
     ],
     [
-     "func_00265528",
+     "cameraBlendSet",
      2512168,
      136,
      2
     ],
     [
-     "func_002655B0",
+     "cameraFadeSet",
      2512304,
      136,
      2
@@ -51216,7 +51216,7 @@
      2
     ],
     [
-     "func_00265878",
+     "cameraSourcesCopyFromObject",
      2513016,
      64,
      2
@@ -51264,13 +51264,13 @@
      2
     ],
     [
-     "func_00265DC8",
+     "cameraActorFalloffUpdate",
      2514376,
      156,
      2
     ],
     [
-     "func_00265E68",
+     "cameraActorFalloffReset",
      2514536,
      72,
      2
@@ -51282,7 +51282,7 @@
      2
     ],
     [
-     "func_00265EC8",
+     "cameraActorFalloff",
      2514632,
      212,
      2
@@ -51294,13 +51294,13 @@
      2
     ],
     [
-     "func_00265FA8",
+     "cameraPendingRestore",
      2514856,
      96,
      2
     ],
     [
-     "func_00266008",
+     "cameraPendingSave",
      2514952,
      132,
      2
@@ -51354,7 +51354,7 @@
      2
     ],
     [
-     "func_002664A8",
+     "cameraModeChanged",
      2516136,
      128,
      2
@@ -51372,19 +51372,19 @@
      2
     ],
     [
-     "func_002665A8",
+     "tiRingSourceUpdate",
      2516392,
      428,
      2
     ],
     [
-     "func_00266758",
+     "tiRingSourceDraw",
      2516824,
      164,
      2
     ],
     [
-     "func_00266800",
+     "tiRingSourceMeanCentre",
      2516992,
      244,
      2
@@ -51420,7 +51420,7 @@
      2
     ],
     [
-     "func_00266CC0",
+     "cameraNameDepthProbe",
      2518208,
      264,
      2
@@ -51432,7 +51432,7 @@
      2
     ],
     [
-     "func_00266DE8",
+     "cameraAngleBoxGrow",
      2518504,
      256,
      2
@@ -51444,7 +51444,7 @@
      2
     ],
     [
-     "func_00266F00",
+     "textFindNameExtremes",
      2518784,
      420,
      2
@@ -51456,19 +51456,19 @@
      2
     ],
     [
-     "func_00267108",
+     "cameraWaveScreenMapSet",
      2519304,
      232,
      2
     ],
     [
-     "func_002671F0",
+     "cameraWaveScreenToWave",
      2519536,
      52,
      2
     ],
     [
-     "func_00267228",
+     "cameraWavePointToScreen",
      2519592,
      196,
      2
@@ -51492,13 +51492,13 @@
      2
     ],
     [
-     "func_00267398",
+     "cameraWaveSlotStart",
      2519960,
      292,
      2
     ],
     [
-     "func_002674C0",
+     "cameraWaveSlotUpdate",
      2520256,
      384,
      2
@@ -51510,25 +51510,25 @@
      2
     ],
     [
-     "func_00267680",
+     "cameraWaveSlotStep",
      2520704,
      788,
      2
     ],
     [
-     "func_00267998",
+     "cameraWaveAddToSourceSlotOne",
      2521496,
      96,
      2
     ],
     [
-     "func_002679F8",
+     "cameraWaveAddToSourceSlotZero",
      2521592,
      96,
      2
     ],
     [
-     "func_00267A58",
+     "cameraWaveAddWorldOffset",
      2521688,
      120,
      2
@@ -51540,7 +51540,7 @@
      2
     ],
     [
-     "func_00267AD8",
+     "cameraAnimUpdate",
      2521816,
      456,
      2
@@ -51564,7 +51564,7 @@
      2
     ],
     [
-     "func_00267D78",
+     "textTagAppendGifPackets",
      2522488,
      344,
      2
@@ -51588,7 +51588,7 @@
      2
     ],
     [
-     "func_00267FE0",
+     "textTagFindFree",
      2523104,
      64,
      2
@@ -51600,7 +51600,7 @@
      2
     ],
     [
-     "func_00268070",
+     "effectSlotUpdate",
      2523248,
      752,
      2
@@ -51630,19 +51630,19 @@
      2
     ],
     [
-     "func_00268408",
+     "effectPulseSinCurve",
      2524168,
      128,
      2
     ],
     [
-     "func_00268488",
+     "effectSourceAnchorGet",
      2524296,
      44,
      2
     ],
     [
-     "func_002684B8",
+     "effectPointFalloffAt",
      2524344,
      140,
      2
@@ -51660,7 +51660,7 @@
      2
     ],
     [
-     "func_00268620",
+     "xglProjectPointToGsScreen",
      2524704,
      112,
      2
@@ -51672,13 +51672,13 @@
      2
     ],
     [
-     "func_00268710",
+     "xglStudioCameraPlaneOffset",
      2524944,
      268,
      2
     ],
     [
-     "func_00268820",
+     "xglStudioCameraVectorFromScale",
      2525216,
      280,
      2
@@ -51720,31 +51720,31 @@
      2
     ],
     [
-     "func_00268B10",
+     "blendTweenStep",
      2525968,
      204,
      2
     ],
     [
-     "func_00268BE0",
+     "blendTweenDraw",
      2526176,
      440,
      2
     ],
     [
-     "func_00268D98",
+     "screenOffsetForSide",
      2526616,
      180,
      2
     ],
     [
-     "func_00268E50",
+     "scratchTextureBatchEmit",
      2526800,
      744,
      2
     ],
     [
-     "objectSetType",
+     "movieOverlayEntrySetType",
      2527544,
      8,
      2
@@ -51756,7 +51756,7 @@
      2
     ],
     [
-     "func_00269150",
+     "movieOverlayEntrySetEnabled",
      2527568,
      32,
      2
@@ -51792,19 +51792,19 @@
      2
     ],
     [
-     "func_00269648",
+     "followSlotFindByBindTime",
      2528840,
      64,
      2
     ],
     [
-     "func_00269688",
+     "followSlotFindByKeyText",
      2528904,
      124,
      2
     ],
     [
-     "func_00269708",
+     "followSlotFindByOwnerHandle",
      2529032,
      80,
      2
@@ -51822,13 +51822,13 @@
      2
     ],
     [
-     "func_00269820",
+     "followSlotKeyTextCopy",
      2529312,
      96,
      2
     ],
     [
-     "func_00269880",
+     "followSlotPositionGet",
      2529408,
      88,
      2
@@ -51840,13 +51840,13 @@
      2
     ],
     [
-     "func_00269930",
+     "textTagQueueAlphaTest",
      2529584,
      136,
      2
     ],
     [
-     "func_002699B8",
+     "followSlotCornerPositionsSet",
      2529720,
      176,
      2
@@ -51858,7 +51858,7 @@
      2
     ],
     [
-     "func_00269A78",
+     "followBlendStep",
      2529912,
      64,
      2
@@ -51876,7 +51876,7 @@
      2
     ],
     [
-     "func_00269B40",
+     "followBlendPulse",
      2530112,
      88,
      2
@@ -51888,13 +51888,13 @@
      2
     ],
     [
-     "func_00269BA8",
+     "movieRefreshCurrentIndex",
      2530216,
      48,
      2
     ],
     [
-     "func_00269BD8",
+     "movieTakeCurrentIndexByName",
      2530264,
      140,
      2
@@ -51918,13 +51918,13 @@
      2
     ],
     [
-     "func_00269C98",
+     "textStepInitDefaults",
      2530456,
      200,
      2
     ],
     [
-     "func_00269D60",
+     "textStepUpdateActiveRow",
      2530656,
      248,
      2
@@ -51960,13 +51960,13 @@
      2
     ],
     [
-     "func_0026A080",
+     "movieSlotSetRectFromVector",
      2531456,
      180,
      2
     ],
     [
-     "func_0026A138",
+     "textStepGetScaledOffset",
      2531640,
      60,
      2
@@ -52002,19 +52002,19 @@
      2
     ],
     [
-     "func_0026A2E0",
+     "textStepUpdateFrame",
      2532064,
      144,
      2
     ],
     [
-     "func_0026A370",
+     "textStepDrawIfVisible",
      2532208,
      372,
      2
     ],
     [
-     "func_0026A4E8",
+     "textGsQueueTexReset",
      2532584,
      84,
      2
@@ -52026,7 +52026,7 @@
      2
     ],
     [
-     "func_0026A558",
+     "textStepAdvanceRate",
      2532696,
      68,
      2
@@ -52050,7 +52050,7 @@
      2
     ],
     [
-     "func_0026A6D0",
+     "textStepMeasureRect",
      2533072,
      172,
      2
@@ -52092,7 +52092,7 @@
      2
     ],
     [
-     "func_0026A7C0",
+     "textStepSetPosition",
      2533312,
      48,
      2
@@ -52104,7 +52104,7 @@
      2
     ],
     [
-     "func_0026A808",
+     "textStepBindTags",
      2533384,
      112,
      2
@@ -52116,7 +52116,7 @@
      2
     ],
     [
-     "func_0026AA88",
+     "textStepPeekMode",
      2534024,
      176,
      2
@@ -52128,7 +52128,7 @@
      2
     ],
     [
-     "func_0026AC38",
+     "textStepDrawPath",
      2534456,
      120,
      2
@@ -52164,7 +52164,7 @@
      2
     ],
     [
-     "func_0026B010",
+     "textTagUpdate",
      2535440,
      292,
      2
@@ -52182,7 +52182,7 @@
      2
     ],
     [
-     "func_0026B1A0",
+     "textTagTimerAdvance",
      2535840,
      132,
      2
@@ -52218,7 +52218,7 @@
      2
     ],
     [
-     "func_0026B480",
+     "textTagCompletionCheck",
      2536576,
      164,
      2
@@ -52230,7 +52230,7 @@
      2
     ],
     [
-     "func_0026B580",
+     "textPacketListProcess",
      2536832,
      212,
      2
@@ -52242,13 +52242,13 @@
      2
     ],
     [
-     "func_0026B728",
+     "textTagPositionGet",
      2537256,
      236,
      2
     ],
     [
-     "func_0026B818",
+     "textStepMeasureLine",
      2537496,
      372,
      2
@@ -52266,7 +52266,7 @@
      2
     ],
     [
-     "func_0026BAC8",
+     "sbNativeStartOwnedMovie",
      2538184,
      272,
      2
@@ -52284,31 +52284,31 @@
      2
     ],
     [
-     "func_0026BC50",
+     "sbNativeKeyWait",
      2538576,
      132,
      2
     ],
     [
-     "func_0026BCD8",
+     "sbNativeNpcDistance",
      2538712,
      200,
      2
     ],
     [
-     "func_0026BDA0",
+     "sbNativeHearReserve",
      2538912,
      92,
      2
     ],
     [
-     "func_0026BE00",
+     "sbNativeScaleReserve",
      2539008,
      92,
      2
     ],
     [
-     "func_0026BE60",
+     "sbNativeMoviePlay",
      2539104,
      256,
      2
@@ -52344,7 +52344,7 @@
      2
     ],
     [
-     "func_0026C1A8",
+     "sbNativeEvtMsgPlay",
      2539944,
      344,
      2
@@ -52362,13 +52362,13 @@
      2
     ],
     [
-     "func_0026C378",
+     "sbNativeDebugValueEdit",
      2540408,
      524,
      2
     ],
     [
-     "func_0026C588",
+     "sbNativeSlotSelect",
      2540936,
      92,
      2
@@ -52398,7 +52398,7 @@
      2
     ],
     [
-     "func_0026C6B8",
+     "movieOverlayDraw",
      2541240,
      180,
      2
@@ -52410,7 +52410,7 @@
      2
     ],
     [
-     "func_0026C788",
+     "movieSlotStart",
      2541448,
      340,
      2
@@ -52422,13 +52422,13 @@
      2
     ],
     [
-     "func_0026C9A0",
+     "movieOwnerSlotState",
      2541984,
      100,
      2
     ],
     [
-     "func_0026CA08",
+     "movieReleaseOwner",
      2542088,
      236,
      2
@@ -52440,19 +52440,19 @@
      2
     ],
     [
-     "func_0026CB30",
+     "moviePlayLayerStart",
      2542384,
      308,
      2
     ],
     [
-     "func_0026CC68",
+     "movieTextStepSetup",
      2542696,
      208,
      2
     ],
     [
-     "func_0026CD38",
+     "movieSubtitleShow",
      2542904,
      124,
      2
@@ -52488,7 +52488,7 @@
      2
     ],
     [
-     "func_0026CE88",
+     "moviePlayFromMessages",
      2543240,
      460,
      2
@@ -52500,19 +52500,19 @@
      2
     ],
     [
-     "func_0026D0E8",
+     "movieLayerPlace",
      2543848,
      336,
      2
     ],
     [
-     "func_0026D238",
+     "movieSkipPoll",
      2544184,
      228,
      2
     ],
     [
-     "func_0026D320",
+     "movieChannelStart",
      2544416,
      1084,
      2
@@ -52524,13 +52524,13 @@
      2
     ],
     [
-     "func_0026D7B8",
+     "movieStopAll",
      2545592,
      220,
      2
     ],
     [
-     "func_0026D898",
+     "movieDebugTextSelect",
      2545816,
      812,
      2
@@ -52542,7 +52542,7 @@
      2
     ],
     [
-     "func_0026DBF0",
+     "movieModeToggle",
      2546672,
      144,
      2
@@ -52554,7 +52554,7 @@
      2
     ],
     [
-     "func_0026DCF8",
+     "movieSlotsSelectNearest",
      2546936,
      424,
      2
@@ -52566,13 +52566,13 @@
      2
     ],
     [
-     "func_0026DFC0",
+     "movieFadeUpdate",
      2547648,
      176,
      2
     ],
     [
-     "func_0026E070",
+     "movieSlotFindFree",
      2547824,
      64,
      2
@@ -52590,19 +52590,19 @@
      2
     ],
     [
-     "func_0026E0F0",
+     "movieOriginRemap",
      2547952,
      304,
      2
     ],
     [
-     "func_0026E220",
+     "movieOriginGet",
      2548256,
      44,
      2
     ],
     [
-     "func_0026E250",
+     "movieNameSetPrefix",
      2548304,
      52,
      2
@@ -52626,7 +52626,7 @@
      2
     ],
     [
-     "func_0026E2D0",
+     "movieCounterValueGet",
      2548432,
      244,
      2
@@ -52638,7 +52638,7 @@
      2
     ],
     [
-     "func_0026E410",
+     "movieCounterRowFind",
      2548752,
      64,
      2
@@ -52650,7 +52650,7 @@
      2
     ],
     [
-     "func_0026E490",
+     "movieCounterRelease",
      2548880,
      68,
      2
@@ -52668,7 +52668,7 @@
      2
     ],
     [
-     "func_0026E530",
+     "movieRequestRecord",
      2549040,
      92,
      2
@@ -52686,19 +52686,19 @@
      2
     ],
     [
-     "func_0026E5C8",
+     "movieFadeStep",
      2549192,
      124,
      2
     ],
     [
-     "func_0026E648",
+     "movieFadeDraw",
      2549320,
      264,
      2
     ],
     [
-     "func_0026E750",
+     "movieLayerSetupForEntry",
      2549584,
      488,
      2
@@ -52740,25 +52740,25 @@
      2
     ],
     [
-     "func_0026EA98",
+     "movieLayerUpdateCursor",
      2550424,
      528,
      2
     ],
     [
-     "func_0026ECA8",
+     "movieLayerDraw",
      2550952,
      432,
      2
     ],
     [
-     "func_0026EE58",
+     "movieLayerFadeInStep",
      2551384,
      56,
      2
     ],
     [
-     "func_0026EE90",
+     "movieLayerFadeOutStep",
      2551440,
      56,
      2
@@ -52770,7 +52770,7 @@
      2
     ],
     [
-     "func_0026EED0",
+     "rgSingletonIDDrawBox",
      2551504,
      572,
      2
@@ -52848,7 +52848,7 @@
      2
     ],
     [
-     "func_00270750",
+     "rgSingletonIDBoxPacket",
      2557776,
      1336,
      2
@@ -52860,13 +52860,13 @@
      2
     ],
     [
-     "func_00271280",
+     "rgSingletonIDTagPacket",
      2560640,
      512,
      2
     ],
     [
-     "func_00271480",
+     "rgSingletonIDTableRowAdd",
      2561152,
      92,
      2
@@ -52884,7 +52884,7 @@
      2
     ],
     [
-     "func_002714F8",
+     "rgSingletonIDUpdateCollapse",
      2561272,
      152,
      2
@@ -52902,7 +52902,7 @@
      2
     ],
     [
-     "func_00271638",
+     "xglTextureTransSetUpload",
      2561592,
      280,
      2
@@ -52938,37 +52938,37 @@
      2
     ],
     [
-     "func_00271EE8",
+     "singletonPointInBounds",
      2563816,
      104,
      2
     ],
     [
-     "func_00271F50",
+     "singletonBoxEdgeHit",
      2563920,
      908,
      2
     ],
     [
-     "func_002722E0",
+     "singletonCornerPairInset",
      2564832,
      276,
      2
     ],
     [
-     "func_002723F8",
+     "singletonEndpointInset",
      2565112,
      484,
      2
     ],
     [
-     "func_002725E0",
+     "singletonBoundsSet",
      2565600,
      108,
      2
     ],
     [
-     "func_00272650",
+     "textMovieModeNeedsSkip",
      2565712,
      32,
      2
@@ -52986,49 +52986,49 @@
      2
     ],
     [
-     "func_00272680",
+     "textDrawPacket",
      2565760,
      908,
      2
     ],
     [
-     "func_00272A10",
+     "textDrawBracketTag",
      2566672,
      292,
      2
     ],
     [
-     "func_00272B38",
+     "textCopyMarked",
      2566968,
      412,
      2
     ],
     [
-     "func_00272CD8",
+     "textSkipBracketGroup",
      2567384,
      64,
      2
     ],
     [
-     "func_00272D18",
+     "textSkipNewlines",
      2567448,
      112,
      2
     ],
     [
-     "func_00272D88",
+     "textCountNewlines",
      2567560,
      80,
      2
     ],
     [
-     "func_00272DD8",
+     "textCopyKTag",
      2567640,
      80,
      2
     ],
     [
-     "func_00272E28",
+     "textAgeWindow",
      2567720,
      60,
      2
@@ -53046,7 +53046,7 @@
      2
     ],
     [
-     "func_00272F50",
+     "textSkipTag",
      2568016,
      56,
      2
@@ -53058,13 +53058,13 @@
      2
     ],
     [
-     "func_00272FA0",
+     "packetAppendTagEntry",
      2568096,
      52,
      2
     ],
     [
-     "func_00272FD8",
+     "textIsNewlineEscape",
      2568152,
      44,
      2
@@ -53088,7 +53088,7 @@
      2
     ],
     [
-     "func_00273048",
+     "textWindowTagWrite",
      2568264,
      112,
      2
@@ -53100,19 +53100,19 @@
      2
     ],
     [
-     "func_002730D0",
+     "textWriteKTag",
      2568400,
      436,
      2
     ],
     [
-     "func_00273288",
+     "textWriteSymbolPacket",
      2568840,
      64,
      2
     ],
     [
-     "func_002732C8",
+     "textWriteLRPacket",
      2568904,
      64,
      2
@@ -53124,7 +53124,7 @@
      2
     ],
     [
-     "func_002734B8",
+     "textScanTags",
      2569400,
      896,
      2
@@ -53148,13 +53148,13 @@
      2
     ],
     [
-     "func_002738E8",
+     "scratchBatchQueueCallback",
      2570472,
      56,
      2
     ],
     [
-     "func_00273920",
+     "scratchBatchRunCallbacks",
      2570528,
      136,
      2
@@ -53202,7 +53202,7 @@
      2
     ],
     [
-     "func_00273B78",
+     "drawListInsert",
      2571128,
      112,
      2
@@ -53232,13 +53232,13 @@
      2
     ],
     [
-     "func_00273C68",
+     "drawListSortByKey",
      2571368,
      160,
      2
     ],
     [
-     "func_00273D08",
+     "drawListRender",
      2571528,
      292,
      2
@@ -53250,19 +53250,19 @@
      2
     ],
     [
-     "func_00273E38",
+     "scratchBatchAppendHeader",
      2571832,
      320,
      2
     ],
     [
-     "func_00273F78",
+     "scratchHeaderPrintText",
      2572152,
      220,
      2
     ],
     [
-     "func_00274058",
+     "scratchFontBackdropPacket",
      2572376,
      72,
      2
@@ -53280,13 +53280,13 @@
      2
     ],
     [
-     "func_002744D0",
+     "scratchWindowRectsSet",
      2573520,
      740,
      2
     ],
     [
-     "func_002747B8",
+     "scratchWindowRectSineSet",
      2574264,
      368,
      2
@@ -53298,7 +53298,7 @@
      2
     ],
     [
-     "func_002749C0",
+     "scratchTextRecordQueue",
      2574784,
      580,
      2
@@ -53310,7 +53310,7 @@
      2
     ],
     [
-     "func_00275070",
+     "scratchWindowRectExpandSet",
      2576496,
      292,
      2
@@ -53328,25 +53328,25 @@
      2
     ],
     [
-     "func_002751B8",
+     "mapCollisionSegmentIntersectXZ",
      2576824,
      652,
      2
     ],
     [
-     "func_00275448",
+     "mapCollisionGroupEdgeHitsCounted",
      2577480,
      412,
      2
     ],
     [
-     "func_002755E8",
+     "mapCollisionGroupEdgeHits",
      2577896,
      416,
      2
     ],
     [
-     "func_00275788",
+     "mapCollisionTriangleCorners",
      2578312,
      152,
      2

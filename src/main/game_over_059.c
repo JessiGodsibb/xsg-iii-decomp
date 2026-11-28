@@ -26,10 +26,10 @@ INCLUDE_ASM("asm/main/nonmatchings/game_over_059", func_001B5D30);
 
 INCLUDE_ASM("asm/main/nonmatchings/game_over_059", func_001B5D70);
 
-void func_00265DC8(void);
-void func_00265E68(void);
+void cameraActorFalloffUpdate(void);
+void cameraActorFalloffReset(void);
 
 void gameOverStepPair(void) {
-    func_00265DC8();
-    func_00265E68();
+    cameraActorFalloffUpdate();
+    cameraActorFalloffReset();
 }

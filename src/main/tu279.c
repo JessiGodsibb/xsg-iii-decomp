@@ -1,37 +1,61 @@
 #include "common.h"
+#include "main/tu279.h"
 
-INCLUDE_ASM("asm/main/nonmatchings/tu279", func_0026B010);
 
-typedef signed char s8;
-typedef unsigned char u8;
-typedef int s32;
-typedef float f32;
-typedef short s16;
+void textAgeWindow(void *);
+
+/* Per-frame update of one text tag: runs the steps its tagFlags select (countdown, frame
+ * advance, timer, progress), then the wait state, pad input and completion checks. */
+void textTagUpdate(TextTag *tag) {
+    extern void textTagTickCountdown(TextTag *);
+    extern void textTagAdvanceFrame(TextTag *);
+    extern void textTagTimerAdvance(TextTag *);
+    extern void textTagTickTimer(TextTag *);
+    extern void textTagAdvanceProgress(TextTag *);
+    extern void textTagUpdateWaitState(TextTag *);
+    extern void textTagPollPadInput(TextTag *);
+    extern void textTagDrainNodes(TextTag *);
+    extern void textTagCompletionCheck(TextTag *);
+    extern void textTagTryResolveWait(TextTag *);
+
+    tag->tagFlags &= ~0x100;
+    textAgeWindow(&tag->bufferHead);
+    if (tag->tagFlags & 0x80) {
+        textTagTickCountdown(tag);
+    }
+    if (tag->tagFlags & 0x200) {
+        textTagAdvanceFrame(tag);
+    }
+    if (tag->tagFlags & 0x2) {
+        textTagTimerAdvance(tag);
+    }
+    if (tag->tagFlags & 0x4) {
+        textTagTickTimer(tag);
+    }
+    if (tag->tagFlags & 0x10) {
+        textTagAdvanceProgress(tag);
+    }
+    if (tag->tagFlags & 0x16) {
+        return;
+    }
+    textTagUpdateWaitState(tag);
+    if (tag->tagFlags & 0x10) {
+        return;
+    }
+    textTagPollPadInput(tag);
+    if (tag->inputHandlingBits & 0x10) {
+        textTagDrainNodes(tag);
+    }
+    textTagCompletionCheck(tag);
+    if (tag->tagFlags & 0x96) {
+        return;
+    }
+    if (tag->tagFlags & 0x400) {
+        textTagTryResolveWait(tag);
+    }
+}
+
 typedef unsigned short u16;
-
-/* A text tag: the record stepStateAdvanceText and textTagClearKey work on (tu278.c, tu267). Offsets are the ones
- * this file reads and writes; the gaps are not modelled. */
-typedef struct TextTag {
-    s32 tagFlags;             /* 0x00: TEXT_TAG_* bits */
-    u8 unk_04[0x34];
-    f32 timer;             /* 0x38: counts down by func_0026A558() per frame */
-    u8 unk_3C[0x8];
-    s32 inputHandlingBits;        /* 0x44: bit 4 and bit 8 select the input handling */
-    u8 unk_48[0x4];
-    s32 unk_4C;            /* 0x4C: argument of func_0030EF98 */
-    u8 unk_50[0x4];
-    s8 *readCursor;        /* 0x54: byte cursor into the tag's text */
-    s8 *writeCursor;       /* 0x58 */
-    u8 unk_5C[0x4];
-    s16 bufferHead;        /* 0x60: first halfword of the buffer at 0x60 */
-    s8 unk_62;
-    u8 unk_63[0x3D];
-    f32 progress;          /* 0xA0: 0..1 */
-    u8 unk_A4[0x2];
-    u8 ticksLeft;          /* 0xA6: frames left before flag 0x80 clears */
-    u8 unk_A7[0x3];
-    s8 frameCount;         /* 0xAA: frames since the tag was shown, wraps at 12 */
-} TextTag;
 
 /* Port 0 of PadData (the controller record of xgl_pad.c; include/main/tu007.h has the full layout). */
 typedef struct PadPort {
@@ -41,8 +65,9 @@ typedef struct PadPort {
 } PadPort;
 
 extern PadPort PadData[2];
-extern u16 gPadDataPressed[];     /* PadData[0].pressed, one symbol with the same address */
+extern u16 gPadDataPressed[];
 
+/* PadData[0].pressed, one symbol with the same address */
 void textTagTickCountdown(TextTag *tag)
 {
     unsigned int ticks;
@@ -64,15 +89,34 @@ void textTagAdvanceFrame(TextTag *tag)
     }
 }
 
-INCLUDE_ASM("asm/main/nonmatchings/tu279", func_0026B1A0);
+f32 textStepAdvanceRate();
+
+/* Advances the timer by one frame step. At 1.0 the timer stops; with input bit 0x1 and no
+ * flags 0x60 the frame counter (flag 0x200) starts from zero. */
+void textTagTimerAdvance(TextTag *tag) {
+    f32 updatedTimer;
+
+    updatedTimer = tag->timer + textStepAdvanceRate();
+    tag->timer = updatedTimer;
+    if (updatedTimer < 1.0f) {
+        return;
+    }
+    if (tag->inputHandlingBits & 0x1) {
+        if (!(tag->tagFlags & 0x60)) {
+            tag->tagFlags |= 0x200;
+            tag->frameCount = 0;
+        }
+    }
+    tag->timer = 1.0f;
+    tag->tagFlags &= ~0x62;
+}
 
 s32 stepStateResetToPending(void *);
-f32 func_0026A558();
 
 void textTagTickTimer(TextTag *tag) {
     f32 remaining;
 
-    remaining = tag->timer - func_0026A558();
+    remaining = tag->timer - textStepAdvanceRate();
     tag->timer = remaining;
     if (!(remaining > 0.0f)) {
         tag->timer = 0.0f;
@@ -84,7 +128,7 @@ void textTagTickTimer(TextTag *tag) {
 void textTagAdvanceProgress(TextTag *tag) {
     f32 progress;
 
-    progress = tag->progress + func_0026A558();
+    progress = tag->progress + textStepAdvanceRate();
     tag->progress = progress;
     if (!(progress < 1.0f)) {
         tag->progress = 1.0f;
@@ -163,14 +207,33 @@ void textTagDrainNodes(TextTag *tag) {
     }
 }
 
-INCLUDE_ASM("asm/main/nonmatchings/tu279", func_0026B480);
+/* Completion check: when the read and write cursors are at the end of the text, flags 0x400
+ * are set for the input handling the tag selects and flag 0x100 is always set. */
+void textTagCompletionCheck(TextTag *tag) {
+    if (tag->readCursor != tag->writeCursor || tag->bufferHead != 0 || *tag->readCursor != 0) {
+        return;
+    }
+    if (tag->inputHandlingBits & 0x4) {
+        tag->tagFlags |= 0x400;
+    }
+    if (tag->inputHandlingBits & 0x8) {
+        if (gPadDataPressed[0] & 0x20) {
+            tag->tagFlags |= 0x400;
+        }
+    }
+    if (tag->inputHandlingBits & 0x10) {
+        if (gPadDataPressed[0] & 0x40) {
+            tag->tagFlags |= 0x400;
+        }
+    }
+    tag->tagFlags |= 0x100;
+}
 
-extern s32 D_00550870[];
 s32 stepStateUpdateHold(void *);
 s32 func_0030EF98(s32, s32 *);
 
 void textTagTryResolveWait(TextTag *tag) {
-    if (func_0030EF98(tag->unk_4C, D_00550870) == 0) {
+    if (func_0030EF98(tag->unk_4C, "<f") == 0) {
         stepStateUpdateHold(tag);
         return;
     }

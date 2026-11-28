@@ -16,7 +16,7 @@ typedef float f32;
 typedef struct TextTag {
     s32 tagFlags;             /* 0x00: TEXT_TAG_* bits */
     u8 unk_04[0x34];
-    f32 timer;             /* 0x38: counts down by func_0026A558() per frame */
+    f32 timer;             /* 0x38: counts down by textStepAdvanceRate() per frame */
     u8 unk_3C[0x8];
     s32 inputHandlingBits;        /* 0x44: bit 4 and bit 8 select the input handling */
     u8 unk_48[0x4];

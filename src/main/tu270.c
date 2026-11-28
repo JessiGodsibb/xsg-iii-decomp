@@ -2,12 +2,12 @@
 #include "shared.h"
 #include "main/xgl_2.h"
 
-extern Vector4 D_003E3860;
-extern Vector4 D_003E3870;
-extern Vector4 D_003E3880;
-extern Vector4 D_003E3890;
-extern Vector4 D_003E38A0;
-extern Vector4 D_003E38B0;
+extern Vector4 xglStudioCameraAxisX;
+extern Vector4 xglStudioCameraAxisY;
+extern Vector4 xglStudioCameraAxisZ;
+extern Vector4 xglStudioUnitAxisX;
+extern Vector4 xglStudioUnitAxisY;
+extern Vector4 xglStudioUnitAxisZ;
 void xglMatrixStackMulVector(Vector4 *destination, const Vector4 *source);
 void xglMatrixStackRotX(f32 angle);
 void xglMatrixStackRotY(f32 angle);
@@ -22,11 +22,58 @@ void xglStudioTransformCameraVectors(void) {
     xglMatrixStackRotY(cameraRotation->y);
     xglMatrixStackRotX(cameraRotation->x);
     xglMatrixStackRotZ(cameraRotation->z);
-    xglMatrixStackMulVector(&D_003E3860, &D_003E3890);
-    xglMatrixStackMulVector(&D_003E3870, &D_003E38A0);
-    xglMatrixStackMulVector(&D_003E3880, &D_003E38B0);
+    xglMatrixStackMulVector(&xglStudioCameraAxisX, &xglStudioUnitAxisX);
+    xglMatrixStackMulVector(&xglStudioCameraAxisY, &xglStudioUnitAxisY);
+    xglMatrixStackMulVector(&xglStudioCameraAxisZ, &xglStudioUnitAxisZ);
 }
 
-INCLUDE_ASM("asm/main/nonmatchings/tu270", func_00268710);
+extern Vector4 xglStudioCachedCameraRotation;
 
-INCLUDE_ASM("asm/main/nonmatchings/tu270", func_00268820);
+void xglVectorScaleAdd(Vector4 *scaledSum, const Vector4 *vector, const Vector4 *addend, float scale);
+void *memset(void *destination, int value, unsigned int count);
+
+/* Writes planeX * camera X axis + planeY * camera Y axis to planeOffset. */
+void xglStudioCameraPlaneOffset(Vector4 *planeOffset, float planeX, float planeY) {
+    Vector4 *cameraRotation;
+
+    cameraRotation = &xglStudioGetCamera2(0)->travel.rotation;
+    if (xglStudioCachedCameraRotation.x != cameraRotation->x || xglStudioCachedCameraRotation.y != cameraRotation->y ||
+        xglStudioCachedCameraRotation.z != cameraRotation->z) {
+        xglStudioTransformCameraVectors();
+        xglStudioCachedCameraRotation = *cameraRotation;
+    }
+    memset(planeOffset, 0, 16);
+    xglVectorScaleAdd(planeOffset, &xglStudioCameraAxisX, planeOffset, planeX);
+    xglVectorScaleAdd(planeOffset, &xglStudioCameraAxisY, planeOffset, planeY);
+}
+
+/* Writes scale.x * camera X axis + scale.y * Y axis + scale.z * Z axis to cameraVector. */
+void xglStudioCameraVectorFromScale(Vector4 *cameraVector, const Vector4 *scale) {
+    Vector4 *cameraRotation;
+
+    cameraRotation = &xglStudioGetCamera2(0)->travel.rotation;
+    if (xglStudioCachedCameraRotation.x != cameraRotation->x || xglStudioCachedCameraRotation.y != cameraRotation->y ||
+        xglStudioCachedCameraRotation.z != cameraRotation->z) {
+        xglStudioTransformCameraVectors();
+        xglStudioCachedCameraRotation = *cameraRotation;
+    }
+    memset(cameraVector, 0, 16);
+    xglVectorScaleAdd(cameraVector, &xglStudioCameraAxisX, cameraVector, scale->x);
+    xglVectorScaleAdd(cameraVector, &xglStudioCameraAxisY, cameraVector, scale->y);
+    xglVectorScaleAdd(cameraVector, &xglStudioCameraAxisZ, cameraVector, scale->z);
+}
+
+/* Cached camera rotation, the camera axes and the unit axes, in address order. */
+Vector4 xglStudioCachedCameraRotation = { 0.0f, 0.0f, 0.0f, 0.0f };
+
+Vector4 xglStudioCameraAxisX = { 1.0f, 0.0f, 0.0f, 0.0f };
+
+Vector4 xglStudioCameraAxisY = { 0.0f, 1.0f, 0.0f, 0.0f };
+
+Vector4 xglStudioCameraAxisZ = { 0.0f, 0.0f, 1.0f, 0.0f };
+
+Vector4 xglStudioUnitAxisX = { 1.0f, 0.0f, 0.0f, 0.0f };
+
+Vector4 xglStudioUnitAxisY = { 0.0f, 1.0f, 0.0f, 0.0f };
+
+Vector4 xglStudioUnitAxisZ = { 0.0f, 0.0f, 1.0f, 0.0f };
