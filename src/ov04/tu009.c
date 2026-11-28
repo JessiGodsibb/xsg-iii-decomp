@@ -6,9 +6,11 @@
 
 #include "ov04/board.h"
 #include "ov04/tu014.h"
+#include "ov04/tu007.h"
+#include "ov04/tu010.h"
+#include "ov04/tu009.h"
 
 
-void func_00A97CD0(int slot, short kind, const Vector4 *position, float scale);
 
 void backgroundFadeUpdate(void)
 {
@@ -39,21 +41,17 @@ void backgroundFadeUpdate(void)
     }
 }
 
-void segmentTableLoadPoints(short index);
 
 void backgroundModelSet(short kind)
 {
-    ScreenModeControl *screen;
-
     if (kind == gTransformPool->slots[5].kind) {
         return;
     }
-    screen = &gScreenModeControlStorage;
-    if (screen->soundHandle != -1) {
-        func_0018F098(screen->soundHandle);
+    if (gScreenModeControlStorage.soundHandle != -1) {
+        func_0018F098(gScreenModeControlStorage.soundHandle);
     }
-    screen->nextKind = kind;
-    screen->fadeFrame = 0;
+    gScreenModeControlStorage.nextKind = kind;
+    gScreenModeControlStorage.fadeFrame = 0;
     if (kind != -1) {
         segmentTableLoadPoints(kind - 45);
     }

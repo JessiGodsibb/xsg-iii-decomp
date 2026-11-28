@@ -37,6 +37,12 @@ typedef struct TransformSlot {
     u8 unmodeled_50[0x70];
 } TransformSlot;
 
+/* The parts of the transform pool. */
+#define TRANSFORM_POOL_FIRST_GENERAL 7   /* 7..156: the models of the cells */
+#define LIFT_COUNT 10
+#define LIFT_FIRST_SLOT 157              /* 157..166: the lifts */
+#define MOVING_ACTOR_TRANSFORM_FIRST 241 /* the transforms of the moving actors follow the other pool users */
+
 typedef struct TransformPool {
     TransformSlot slots[277];
 } TransformPool;

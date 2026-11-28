@@ -9,7 +9,7 @@
 INCLUDE_ASM("asm/nonmatchings/ov04/tu014", func_00A9D408);
 
 extern s16 D_00AA7768[];
-extern s16 D_00AA77C8[];
+extern s16 D_00AA77C8[4][11];
 
 /* Clears the 48 halfwords of D_00AA7768 and the four 11-halfword rows of D_00AA77C8 (row stride 0x16). */
 void resetHalfwordTables(void)
@@ -29,7 +29,7 @@ void resetHalfwordTables(void)
   }
 
   row = 0;
-  row_base = D_00AA77C8;
+  row_base = D_00AA77C8[0];
   do
   {
     columnIndex = 0xA;
@@ -130,10 +130,10 @@ void actorVoicePlay(s16 actorIndex, s16 sound)
     case 2: voice = sound + 0xDF; break;
     case 3: voice = sound + 0xEF; break;
     }
-    if (D_00AA77C8[actor->id * 11 + sound] >= 2) {
+    if (D_00AA77C8[actor->id][sound] >= 2) {
         return;
     }
-    D_00AA77C8[actor->id * 11 + sound]++;
+    D_00AA77C8[actor->id][sound]++;
     if (voice == -1) {
         return;
     }

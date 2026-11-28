@@ -12,6 +12,8 @@
 #include "ov04/tu008.h"
 #include "ov04/tu014.h"
 #include "ov04/tu018.h"
+#include "ov04/pad.h"
+#include "ov04/tu001.h"
 
 struct XglCamera;
 struct XglCamera *xglStudioSelectGetActiveCamera(int studio_index);
@@ -22,16 +24,6 @@ void _CurSetViewScaleTrans(Vector4 *scale, Vector4 *translation);
 
 int _CurRotTransPersClipScreen(ScreenVector4 *screenOut, const Vector4 *point);
 
-s32 func_00A807B0(s16 actorIndex);
-
-/* The transforms of the moving actors follow the other pool users. */
-#define MOVING_ACTOR_TRANSFORM_FIRST 241
-
-/* Pad button bits (see ov04/tu004). */
-#define PAD_TRIANGLE 0x0010
-#define PAD_CIRCLE 0x0020
-#define PAD_CROSS 0x0040
-#define PAD_SQUARE 0x0080
 
 
 INCLUDE_ASM("asm/nonmatchings/ov04/tu002", func_00A80930);
@@ -55,7 +47,6 @@ s32 actorTableStepGoal(s16 actorIndex)
     }
     return 1;
 }
-
 
 INCLUDE_ASM("asm/nonmatchings/ov04/tu002", func_00A81A40);
 
@@ -124,16 +115,13 @@ s32 func_00A81CD8(s16 actorIndex);
 s32 func_00A81F68(s16 actorIndex);
 s32 func_00A822E8(s16 actorIndex);
 s32 func_00A82548(s16 actorIndex);
-f32 angleApproach(f32 current, f32 target, f32 speed);
 f32 func_00A84C90(s16 actorIndex, EntryCoord *floorCell);
 f32 func_00A85600(s16 actorIndex);
-void actorTableStartChannelValue(s16 actorIndex, s16 actorSelector, f32 channelValue);
 f32 func_00A861C8(Vector4 *position, s16 standIndex);
 s32 func_00A858F0(s16 actorIndex, s16 direction);
 void func_00A85890(f32 *position, EntryCoord *cell);
 void actorTableNoopTick(TransformPosition *startPosition, TransformPosition *endPosition, s32 tickInterval);
 void func_00A84238(s16 actorIndex, EntryCoord *cell);
-
 
 /* Cell step of each direction, its facing angle, and the walking speed and sound of each speed level. */
 extern s16 gDirectionCellStepX[4];
@@ -337,8 +325,10 @@ s32 actorTableStepMotion(s16 actorIndex)
                arithmetic that typed lift indexing changes. */
             liftCoordOffset = 0x1690 + actor->liftIndex * 6;
             cellValue = *cellFieldAtByteOffset(&gEntryCellTable->cells[2], liftCoordOffset);
-            liftCoordOffset = (*cellFieldAtByteOffset(&gEntryCellTable->cells[1], liftCoordOffset) * 0x13
-                               + *cellFieldAtByteOffset(gEntryCellTable->cells, liftCoordOffset) * 0x98 + cellValue) * 2;
+            liftCoordOffset = (*cellFieldAtByteOffset(&gEntryCellTable->cells[1], liftCoordOffset) * BOARD_COLUMNS
+                               + *cellFieldAtByteOffset(gEntryCellTable->cells,
+                                                        liftCoordOffset) * (BOARD_ROWS * BOARD_COLUMNS)
+                                                            + cellValue) * 2;
             cellValue = *cellFieldAtByteOffset(gEntryCellTable->cells, liftCoordOffset) - 6;
             switch (cellValue) {
             case 0:
@@ -436,8 +426,10 @@ s32 actorTableStepMotion(s16 actorIndex)
     }
     if (grounded == 1 && !(gScreenModeControlStorage.modeBits & 0x100)) {
         actorTableQueryPosition(actorIndex, &cell, 0.0f, -0.1f, 0.0f);
-        if ((u16) cell.cellGroupIndex < 0x13 && (u16) cell.rowIndex < 8 && (u16) cell.columnIndex < 0x13) {
-            cellIndex = cell.rowIndex * 19 + cell.cellGroupIndex * 152 + cell.columnIndex;
+        if ((u16) cell.cellGroupIndex < BOARD_CELL_GROUPS && (u16) cell.rowIndex < BOARD_ROWS
+            && (u16) cell.columnIndex < BOARD_COLUMNS) {
+            cellIndex = cell.rowIndex * BOARD_COLUMNS + cell.cellGroupIndex * (BOARD_ROWS * BOARD_COLUMNS)
+                + cell.columnIndex;
             cellValue = *entryCellAt(cellIndex);
             if (cellValue == 23 || cellValue == actor->id + 19) {
                 /* The single-iteration loop preserves the original branch layout. */
@@ -449,7 +441,8 @@ s32 actorTableStepMotion(s16 actorIndex)
         }
     }
     if (grounded == 1 && floorCell.cellGroupIndex != -1 && floorCell.rowIndex != -1 && floorCell.columnIndex != -1) {
-        floorCellIndex = floorCell.rowIndex * 19 + floorCell.cellGroupIndex * 152 + floorCell.columnIndex;
+        floorCellIndex = floorCell.rowIndex * BOARD_COLUMNS + floorCell.cellGroupIndex * (BOARD_ROWS * BOARD_COLUMNS)
+            + floorCell.columnIndex;
         cellValue = *entryCellAt(floorCellIndex);
         if (cellValue >= 2 && cellValue <= 5) {
             actor->timer = 0;
@@ -462,7 +455,6 @@ s32 actorTableStepMotion(s16 actorIndex)
     }
     return 1;
 }
-
 
 void actorTableMoveEntry(s16 actorIndex, f32 deltaX, f32 deltaY, f32 deltaZ) {
     MovingActorSlot *actor;
@@ -503,8 +495,7 @@ void actorTableRemoveRange(s16 first, s16 last)
             if (gMovingActorSlots.slots[i].motionState != 3 && gMovingActorSlots.slots[i].motionState != 4) {
                 for (j = 0; j < 6; j++) {
                     x = Get_Rnd(-250, 250) / 1000.0f;
-                    z = Get_Rnd(-250, 250);
-                    z /= 1000.0f;
+                    z = Get_Rnd(-250, 250) / 1000.0f;
                     func_00A97D90(gMovingActorSlots.slots[i].id + 39, &gMovingActorSlots.slots[i].position.vector,
                                  x, 0.25f, z, 0.3f);
                 }
@@ -630,7 +621,6 @@ s16 actorTableFindLongestTimer(void)
     }
     return longestIndex;
 }
-
 
 void func_00A847F8(void)
 {

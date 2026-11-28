@@ -3,6 +3,9 @@
  */
 #include "common.h"
 #include "ov04/libc.h"
+#include "ov04/board.h"
+#include "ov04/tu015.h"
+#include "ov04/tu012.h"
 
 typedef short s16;
 typedef int s32;
@@ -42,15 +45,15 @@ s32 boardCoordAdvance(s16 *group, s16 *row, s16 *column, s16 count)
 
     for (i = 0; i < count; i++) {
         currentColumn++;
-        if (currentColumn >= 19) {
+        if (currentColumn >= BOARD_COLUMNS) {
             currentColumn = 0;
             currentRow++;
         }
-        if (currentRow >= 8) {
+        if (currentRow >= BOARD_ROWS) {
             currentRow = 0;
             currentGroup++;
         }
-        if (currentGroup >= 19) {
+        if (currentGroup >= BOARD_CELL_GROUPS) {
             result = 1;
             break;
         }
@@ -63,7 +66,6 @@ s32 boardCoordAdvance(s16 *group, s16 *row, s16 *column, s16 count)
 
 INCLUDE_ASM("asm/nonmatchings/ov04/tu012", func_00A9BCE8);
 
-double func_00304058(double base, double exponent);
 
 void bitStreamWrite(s32 value, s16 bitCount, unsigned char *buffer, s16 *bitOffset)
 {
@@ -75,8 +77,8 @@ void bitStreamWrite(s32 value, s16 bitCount, unsigned char *buffer, s16 *bitOffs
         return;
     }
     for (i = 0; i < bitCount; i++) {
-        bit = (value / (s32)func_00304058(2.0, i)) & 1;
-        buffer[offset / 8] |= bit * (s32)func_00304058(2.0, offset % 8);
+        bit = (value / (s32)pow(2.0, i)) & 1;
+        buffer[offset / 8] |= bit * (s32)pow(2.0, offset % 8);
         offset++;
     }
     *bitOffset = offset;
@@ -89,8 +91,8 @@ s32 bitStreamRead(s16 bitCount, unsigned char *buffer, s16 *bitOffset)
     s32 result = 0;
 
     for (i = 0; i < bitCount; i++) {
-        result |= ((buffer[offset / 8] / (s32)func_00304058(2.0, offset % 8)) & 1) *
-                  (s32)func_00304058(2.0, i);
+        result |= ((buffer[offset / 8] / (s32)pow(2.0, offset % 8)) & 1) *
+                  (s32)pow(2.0, i);
         offset++;
     }
     *bitOffset = offset;
@@ -99,7 +101,6 @@ s32 bitStreamRead(s16 bitCount, unsigned char *buffer, s16 *bitOffset)
 
 INCLUDE_ASM("asm/nonmatchings/ov04/tu012", func_00A9C388);
 
-s32 textIsNoLineStartChar(const unsigned char *character);
 
 void textPositionOfOffset(char *text, s16 *column, s16 *row, s16 byteOffset)
 {
@@ -164,8 +165,6 @@ extern char D_00ABE360[];
 extern char D_00ABE370[];
 extern char D_00AA7618[];
 extern char D_00AA7648[];
-s16 func_00A9E228(char *text, char *search, s16 *offset);
-void textInsert(char *text, const char *insert, short position, short count);
 
 /* Copies source into dest after a fixed prefix, breaking lines (with the two characters \n) after 40 bytes where a line may start, and
    marks the two search strings D_00AA7618 / D_00AA7648 if dest contains them. */

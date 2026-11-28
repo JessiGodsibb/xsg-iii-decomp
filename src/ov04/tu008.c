@@ -10,6 +10,7 @@
 #include "ov04/tu008.h"
 #include "ov04/tu018.h"
 #include "ov04/tu020.h"
+#include "ov04/tu002.h"
 
 typedef short s16;
 typedef int s32;
@@ -204,7 +205,6 @@ INCLUDE_ASM("asm/nonmatchings/ov04/tu008", func_00A989B0);
 
 extern char D_00ABE250[4];
 extern s16 D_00ABE258[10];
-void uwamonoProjectToScreen(const Vector4 *query, ScreenVector4 *position);
 
 /* Shows the combo count (2 or more, capped at 9) at the projected position and, with showScore, its bonus "+NN". */
 void hudShowComboCount(s16 count, Vector4 *position, signed char showScore)

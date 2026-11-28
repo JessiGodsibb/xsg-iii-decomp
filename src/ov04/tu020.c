@@ -7,7 +7,6 @@
 
 typedef int s32;
 void blendStateResetMode(TextStep *step, s32 mode);
-extern Ov04MessageTable D_00AAB5B0;
 s32 xglCdReadQueueClear(void);
 s32 func_001B64D8(s32, s32);
 s32 func_001B6BD8(void);
@@ -86,8 +85,8 @@ void messageSlotsReset(s16 selection)
         last = selection;
     }
     for (index = first; index <= last; index++) {
-        blendStateResetMode(&D_00AAB5B0.messages[index].step, 0);
-        D_00AAB5B0.messageActive[index] = 0;
+        blendStateResetMode(&gScreenModeControlStorage.messageTable.messages[index].step, 0);
+        gScreenModeControlStorage.messageTable.messageActive[index] = 0;
     }
 }
 

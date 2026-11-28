@@ -4,6 +4,7 @@
 #include "common.h"
 #include "ov04/board.h"
 #include "ov04/libc.h"
+#include "ov04/tu015.h"
 
 typedef int s32;
 s32 soundSlotSetVolume(s32 index, s32 level, s32 extra);
@@ -29,10 +30,9 @@ void musicPlay(s16 music)
     }
 }
 
-extern s16 D_00AA944A;
 
 void soundDefaultSlotReset(void) {
-    D_00AA944A = -1;
+    gScreenModeControlStorage.music = -1;
     soundSlotSetVolume(0, 0, 0x1E);
 }
 

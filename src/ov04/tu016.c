@@ -2,7 +2,6 @@
  * OV04 original TU 16: 0x00a9e368..0x00a9f6e0 (22 functions)
  */
 #include "common.h"
-#include "main/tu007.h"
 #include "ov04/board.h"
 #include "ov04/get_019.h"
 #include "ov04/tu002.h"
@@ -10,6 +9,7 @@
 #include "ov04/tu008.h"
 #include "ov04/tu014.h"
 #include "ov04/tu020.h"
+#include "ov04/pad.h"
 
 typedef int s32;
 
@@ -22,23 +22,12 @@ typedef int s32;
 /* Operand value that turns a script switch on. */
 #define SCRIPT_SWITCH_ON 10
 
-/* Pad button bits of ScreenModeControl.demoButtons. */
-#define PAD_L2 0x0001
-#define PAD_R2 0x0002
-#define PAD_L1 0x0004
-#define PAD_R1 0x0008
-#define PAD_TRIANGLE 0x0010
-#define PAD_CIRCLE 0x0020
-#define PAD_CROSS 0x0040
-#define PAD_SQUARE 0x0080
-
 extern s16 D_00AA9052;
 extern s16 D_00AA9054;
-extern s16 D_00AA7820[];
-extern s16 D_00AA7850[];
+extern s16 gOv04ScriptOperandCounts[]; /* the number of operands of each script command */
+extern s16 gOv04Script[];               /* the board script: commands, each followed by its operands */
 void func_0030C160(int status) __attribute__((noreturn));
 
-extern PadRecord D_4B3470[2];
 extern s16 gOv04ScriptCursor;
 extern s16 gOv04ScriptStepPhase;
 extern s16 gOv04LatchedWord;
@@ -74,7 +63,7 @@ void ov04ScriptUpdate(void)
         recordSetScaleXY(record, Get_Rnd(50, 150) / 200.0f, 4.0f);
     }
     while (gOv04ScriptStepPhase == 0) {
-        switch (D_00AA7850[gOv04ScriptCursor]) {
+        switch (gOv04Script[gOv04ScriptCursor]) {
         case 0:
             func_00A9EA40();
             break;
@@ -255,9 +244,9 @@ int ov04ScriptFindSection(void)
 
     D_00AA9052 = -1;
     D_00AA9054 = -1;
-    for (cursor = 0; cursor < 0xC00 && D_00AA7850[cursor] != 0x14;
-         cursor += 1 + D_00AA7820[D_00AA7850[cursor]]) {
-        if (D_00AA7850[cursor] == 0x12 && D_00AA7850[cursor + 1] == gScreenModeControlStorage.stageNumber) {
+    for (cursor = 0; cursor < 0xC00 && gOv04Script[cursor] != 0x14;
+         cursor += 1 + gOv04ScriptOperandCounts[gOv04Script[cursor]]) {
+        if (gOv04Script[cursor] == 0x12 && gOv04Script[cursor + 1] == gScreenModeControlStorage.stageNumber) {
             D_00AA9052 = cursor + 2;
             break;
         }
@@ -266,8 +255,8 @@ int ov04ScriptFindSection(void)
         gScreenModeControlStorage.modeBits &= ~8;
         return 0;
     }
-    for (; cursor < 0xC00; cursor += 1 + D_00AA7820[D_00AA7850[cursor]]) {
-        if (D_00AA7850[cursor] == 0x13) {
+    for (; cursor < 0xC00; cursor += 1 + gOv04ScriptOperandCounts[gOv04Script[cursor]]) {
+        if (gOv04Script[cursor] == 0x13) {
             D_00AA9054 = cursor;
             break;
         }
@@ -284,13 +273,12 @@ int ov04ScriptFindSection(void)
 
 INCLUDE_ASM("asm/nonmatchings/ov04/tu016", func_00A9EA40);
 
-extern s16 gOv04ScriptWords[];
 
 /* Script command: sets or clears bit 0x20 of ScreenModeControl.modeBits from the operand under gOv04ScriptCursor (a
- * halfword index into gOv04ScriptWords) and advances the cursor past command and operand. */
+ * halfword index into gOv04Script) and advances the cursor past command and operand. */
 void ov04ScriptSetStateBit20(void)
 {
-    if (gOv04ScriptWords[gOv04ScriptCursor] == SCRIPT_OPERAND_OFF) {
+    if (gOv04Script[gOv04ScriptCursor + 1] == SCRIPT_OPERAND_OFF) {
         gScreenModeControlStorage.modeBits &= ~0x20;
     } else {
         gScreenModeControlStorage.modeBits |= 0x20;
@@ -301,7 +289,7 @@ void ov04ScriptSetStateBit20(void)
 void ov04ScriptSetStateBit01(void)
 {
 
-    if (gOv04ScriptWords[gOv04ScriptCursor] == 1) {
+    if (gOv04Script[gOv04ScriptCursor + 1] == 1) {
         gScreenModeControlStorage.modeBits |= 1;
     } else {
         gScreenModeControlStorage.modeBits &= ~1;
@@ -314,7 +302,7 @@ void ov04StepLatchEntry(void)
     u16 scriptWord;
 
     gOv04ScriptStepPhase = 1;
-    scriptWord = gOv04ScriptWords[gOv04ScriptCursor];
+    scriptWord = gOv04Script[gOv04ScriptCursor + 1];
     gOv04ScriptCursor += 2;
     gOv04LatchedWord = scriptWord;
 }
@@ -324,8 +312,8 @@ void ov04StepLatchPair(void)
 {
 
     gOv04ScriptStepPhase = 2;
-    D_00AA905A = D_00AA7850[gOv04ScriptCursor + 1];
-    D_00AA905C = D_00AA7850[gOv04ScriptCursor + 2];
+    D_00AA905A = gOv04Script[gOv04ScriptCursor + 1];
+    D_00AA905C = gOv04Script[gOv04ScriptCursor + 2];
     gOv04ScriptCursor += 3;
 }
 
@@ -334,22 +322,20 @@ void ov04StepLatchIdAndOperands(void)
 {
 
     gOv04ScriptStepPhase = 3;
-    D_00AA905E = D_00AA7850[gOv04ScriptCursor + 1];
-    D_00AA9060[0] = D_00AA7850[gOv04ScriptCursor + 2];
-    D_00AA9060[1] = D_00AA7850[gOv04ScriptCursor + 3];
-    D_00AA9060[2] = D_00AA7850[gOv04ScriptCursor + 4];
+    D_00AA905E = gOv04Script[gOv04ScriptCursor + 1];
+    D_00AA9060[0] = gOv04Script[gOv04ScriptCursor + 2];
+    D_00AA9060[1] = gOv04Script[gOv04ScriptCursor + 3];
+    D_00AA9060[2] = gOv04Script[gOv04ScriptCursor + 4];
     gOv04ScriptCursor += 5;
 }
-
 
 void ov04ScriptEnableTableEntry(void)
 {
 
-    func_00A83C20(gOv04ScriptWords[gOv04ScriptCursor], 1);
+    func_00A83C20(gOv04Script[gOv04ScriptCursor + 1], 1);
     gOv04ScriptCursor += 2;
 }
 
-void actorTableExpireLongest(void);
 
 void ov04StepExpireActor(void)
 {
@@ -366,28 +352,28 @@ void ov04ScriptSetHeldButtons(void)
 
     gScreenModeControlStorage.modeBits |= SCREEN_MODE_DEMO_INPUT;
     gScreenModeControlStorage.demoButtons = 0;
-    if (D_00AA7850[gOv04ScriptCursor + 1] == SCRIPT_SWITCH_ON) {
+    if (gOv04Script[gOv04ScriptCursor + 1] == SCRIPT_SWITCH_ON) {
         gScreenModeControlStorage.demoButtons = PAD_CIRCLE;
     }
-    if (D_00AA7850[gOv04ScriptCursor + 2] == SCRIPT_SWITCH_ON) {
+    if (gOv04Script[gOv04ScriptCursor + 2] == SCRIPT_SWITCH_ON) {
         gScreenModeControlStorage.demoButtons |= PAD_CROSS;
     }
-    if (D_00AA7850[gOv04ScriptCursor + 3] == SCRIPT_SWITCH_ON) {
+    if (gOv04Script[gOv04ScriptCursor + 3] == SCRIPT_SWITCH_ON) {
         gScreenModeControlStorage.demoButtons |= PAD_TRIANGLE;
     }
-    if (D_00AA7850[gOv04ScriptCursor + 4] == SCRIPT_SWITCH_ON) {
+    if (gOv04Script[gOv04ScriptCursor + 4] == SCRIPT_SWITCH_ON) {
         gScreenModeControlStorage.demoButtons |= PAD_SQUARE;
     }
-    if (D_00AA7850[gOv04ScriptCursor + 5] == SCRIPT_SWITCH_ON) {
+    if (gOv04Script[gOv04ScriptCursor + 5] == SCRIPT_SWITCH_ON) {
         gScreenModeControlStorage.demoButtons |= PAD_L1;
     }
-    if (D_00AA7850[gOv04ScriptCursor + 6] == SCRIPT_SWITCH_ON) {
+    if (gOv04Script[gOv04ScriptCursor + 6] == SCRIPT_SWITCH_ON) {
         gScreenModeControlStorage.demoButtons |= PAD_L2;
     }
-    if (D_00AA7850[gOv04ScriptCursor + 7] == SCRIPT_SWITCH_ON) {
+    if (gOv04Script[gOv04ScriptCursor + 7] == SCRIPT_SWITCH_ON) {
         gScreenModeControlStorage.demoButtons |= PAD_R1;
     }
-    if (D_00AA7850[gOv04ScriptCursor + 8] == SCRIPT_SWITCH_ON) {
+    if (gOv04Script[gOv04ScriptCursor + 8] == SCRIPT_SWITCH_ON) {
         gScreenModeControlStorage.demoButtons |= PAD_R2;
     }
     gsFlagBlockASet(1);
@@ -401,28 +387,28 @@ void ov04ScriptSetDemoButtons(void)
 
     gScreenModeControlStorage.modeBits |= SCREEN_MODE_DEMO_INPUT;
     gScreenModeControlStorage.demoButtons = 0;
-    if (D_00AA7850[gOv04ScriptCursor + 1] == SCRIPT_SWITCH_ON) {
+    if (gOv04Script[gOv04ScriptCursor + 1] == SCRIPT_SWITCH_ON) {
         gScreenModeControlStorage.demoButtons = PAD_CIRCLE;
     }
-    if (D_00AA7850[gOv04ScriptCursor + 2] == SCRIPT_SWITCH_ON) {
+    if (gOv04Script[gOv04ScriptCursor + 2] == SCRIPT_SWITCH_ON) {
         gScreenModeControlStorage.demoButtons |= PAD_CROSS;
     }
-    if (D_00AA7850[gOv04ScriptCursor + 3] == SCRIPT_SWITCH_ON) {
+    if (gOv04Script[gOv04ScriptCursor + 3] == SCRIPT_SWITCH_ON) {
         gScreenModeControlStorage.demoButtons |= PAD_TRIANGLE;
     }
-    if (D_00AA7850[gOv04ScriptCursor + 4] == SCRIPT_SWITCH_ON) {
+    if (gOv04Script[gOv04ScriptCursor + 4] == SCRIPT_SWITCH_ON) {
         gScreenModeControlStorage.demoButtons |= PAD_SQUARE;
     }
-    if (D_00AA7850[gOv04ScriptCursor + 5] == SCRIPT_SWITCH_ON) {
+    if (gOv04Script[gOv04ScriptCursor + 5] == SCRIPT_SWITCH_ON) {
         gScreenModeControlStorage.demoButtons |= PAD_L1;
     }
-    if (D_00AA7850[gOv04ScriptCursor + 6] == SCRIPT_SWITCH_ON) {
+    if (gOv04Script[gOv04ScriptCursor + 6] == SCRIPT_SWITCH_ON) {
         gScreenModeControlStorage.demoButtons |= PAD_L2;
     }
-    if (D_00AA7850[gOv04ScriptCursor + 7] == SCRIPT_SWITCH_ON) {
+    if (gOv04Script[gOv04ScriptCursor + 7] == SCRIPT_SWITCH_ON) {
         gScreenModeControlStorage.demoButtons |= PAD_R1;
     }
-    if (D_00AA7850[gOv04ScriptCursor + 8] == SCRIPT_SWITCH_ON) {
+    if (gOv04Script[gOv04ScriptCursor + 8] == SCRIPT_SWITCH_ON) {
         gScreenModeControlStorage.demoButtons |= PAD_R2;
     }
     gOv04ScriptCursor += 9;
@@ -431,7 +417,7 @@ void ov04ScriptSetDemoButtons(void)
 void ov04ScriptSetDemoInput(void)
 {
 
-    if (gOv04ScriptWords[gOv04ScriptCursor] == SCRIPT_OPERAND_OFF) {
+    if (gOv04Script[gOv04ScriptCursor + 1] == SCRIPT_OPERAND_OFF) {
         gScreenModeControlStorage.modeBits &= ~SCREEN_MODE_DEMO_INPUT;
         gsFlagBlockASet(0);
     } else {
@@ -441,96 +427,92 @@ void ov04ScriptSetDemoInput(void)
     gOv04ScriptCursor += 2;
 }
 
-
 s32 ov04ScriptApplyNextEntry(void)
 {
     s32 newScriptCursor;
 
-    ov04CallEntryRoutine(gOv04ScriptWords[gOv04ScriptCursor]);
+    ov04CallEntryRoutine(gOv04Script[gOv04ScriptCursor + 1]);
     newScriptCursor = (u16) gOv04ScriptCursor + 2;
     gOv04ScriptCursor = newScriptCursor;
     return newScriptCursor;
 }
 
-
 /* Script command: plays a sound, then draws the message whose id is operand 1 at the position of operands 2 and 3;
  * operand 4 is 0xF for the flagOperandSet variant. */
 void ov04ScriptShowMessage(void)
 {
-    s32 flagOperandSet = D_00AA7850[gOv04ScriptCursor + 4] == 0xF;
+    s32 flagOperandSet = gOv04Script[gOv04ScriptCursor + 4] == 0xF;
 
     soundPlay(-1, 5, 4);
-    messageShowEntry(D_00AA7850[gOv04ScriptCursor + 1], 0x1D, D_00AA7850[gOv04ScriptCursor + 2],
-                  D_00AA7850[gOv04ScriptCursor + 3], -1, -1, 0, 0, 2.5f, flagOperandSet, 0x802F4F5F);
+    messageShowEntry(gOv04Script[gOv04ScriptCursor + 1], 0x1D, gOv04Script[gOv04ScriptCursor + 2],
+                  gOv04Script[gOv04ScriptCursor + 3], -1, -1, 0, 0, 2.5f, flagOperandSet, 0x802F4F5F);
     gOv04ScriptCursor += 5;
 }
 
 void ov04ScriptShowActorMessage(void)
 {
-    s32 flag = D_00AA7850[gOv04ScriptCursor + 4] == 15;
+    s32 flag = gOv04Script[gOv04ScriptCursor + 4] == 15;
 
     s16 actor;
 
     soundPlay(-1, 5, 4);
-    actor = D_00AA7850[gOv04ScriptCursor + 5];
+    actor = gOv04Script[gOv04ScriptCursor + 5];
     if (gMovingActorSlots.slots[actor].motionState != 3) {
-        messageShowEntry(D_00AA7850[gOv04ScriptCursor + 1], 0x1D,
-            D_00AA7850[gOv04ScriptCursor + 2], D_00AA7850[gOv04ScriptCursor + 3],
+        messageShowEntry(gOv04Script[gOv04ScriptCursor + 1], 0x1D,
+            gOv04Script[gOv04ScriptCursor + 2], gOv04Script[gOv04ScriptCursor + 3],
             actor, -1, 0, 0, 2.5f, flag, 0x802F4F5F);
     } else {
-        messageShowEntry(D_00AA7850[gOv04ScriptCursor + 1], 0x1D,
-            D_00AA7850[gOv04ScriptCursor + 2], D_00AA7850[gOv04ScriptCursor + 3],
-            -1, actor + 0xF1, 0, 0, 2.5f, flag, 0x802F4F5F);
+        messageShowEntry(gOv04Script[gOv04ScriptCursor + 1], 0x1D,
+            gOv04Script[gOv04ScriptCursor + 2], gOv04Script[gOv04ScriptCursor + 3],
+            -1, actor + MOVING_ACTOR_TRANSFORM_FIRST, 0, 0, 2.5f, flag, 0x802F4F5F);
     }
     gOv04ScriptCursor += 6;
 }
 
 void ov04ScriptShowLiftMessage(void)
 {
-    s32 flag = D_00AA7850[gOv04ScriptCursor + 4] == 0xF;
-    s16 slot = D_00AA7850[gOv04ScriptCursor + 5] + 157;
+    s32 flag = gOv04Script[gOv04ScriptCursor + 4] == 0xF;
+    s16 slot = gOv04Script[gOv04ScriptCursor + 5] + LIFT_FIRST_SLOT;
 
     soundPlay(-1, 5, 4);
-    messageShowEntry(D_00AA7850[gOv04ScriptCursor + 1], 0x1D,
-        D_00AA7850[gOv04ScriptCursor + 2], D_00AA7850[gOv04ScriptCursor + 3],
+    messageShowEntry(gOv04Script[gOv04ScriptCursor + 1], 0x1D,
+        gOv04Script[gOv04ScriptCursor + 2], gOv04Script[gOv04ScriptCursor + 3],
         -1, slot, 0, 0, 2.5f, flag, 0x802F4F5F);
     gOv04ScriptCursor += 6;
 }
-
 
 void ov04ScriptShowCellMessage(void)
 {
     EntryCoord coord;
     TransformPosition position;
-    s32 flag = D_00AA7850[gOv04ScriptCursor + 4] == 0xF;
+    s32 flag = gOv04Script[gOv04ScriptCursor + 4] == 0xF;
 
     soundPlay(-1, 5, 4);
-    coord.cellGroupIndex = D_00AA7850[gOv04ScriptCursor + 5];
-    coord.rowIndex = D_00AA7850[gOv04ScriptCursor + 6];
-    coord.columnIndex = D_00AA7850[gOv04ScriptCursor + 7];
+    coord.cellGroupIndex = gOv04Script[gOv04ScriptCursor + 5];
+    coord.rowIndex = gOv04Script[gOv04ScriptCursor + 6];
+    coord.columnIndex = gOv04Script[gOv04ScriptCursor + 7];
     boardCellCenter(&coord, &position);
-    messageShowEntry(D_00AA7850[gOv04ScriptCursor + 1], 0x1D,
-        D_00AA7850[gOv04ScriptCursor + 2], D_00AA7850[gOv04ScriptCursor + 3],
+    messageShowEntry(gOv04Script[gOv04ScriptCursor + 1], 0x1D,
+        gOv04Script[gOv04ScriptCursor + 2], gOv04Script[gOv04ScriptCursor + 3],
         -1, -1, &position.vector, 0, 2.5f, flag, 0x802F4F5F);
     gOv04ScriptCursor += 8;
 }
 
 void ov04ScriptShowScreenMessage(void)
 {
-    s32 flag = D_00AA7850[gOv04ScriptCursor + 4] == 0xF;
+    s32 flag = gOv04Script[gOv04ScriptCursor + 4] == 0xF;
     Vector4 position;
 
     soundPlay(-1, 5, 4);
-    position.x = D_00AA7850[gOv04ScriptCursor + 5];
-    position.y = D_00AA7850[gOv04ScriptCursor + 6];
+    position.x = gOv04Script[gOv04ScriptCursor + 5];
+    position.y = gOv04Script[gOv04ScriptCursor + 6];
     position.z = 0;
     position.w = 2.0f;
-    messageShowEntry(D_00AA7850[gOv04ScriptCursor + 1], 0x1D,
-        D_00AA7850[gOv04ScriptCursor + 2], D_00AA7850[gOv04ScriptCursor + 3],
+    messageShowEntry(gOv04Script[gOv04ScriptCursor + 1], 0x1D,
+        gOv04Script[gOv04ScriptCursor + 2], gOv04Script[gOv04ScriptCursor + 3],
         -1, -1, 0, &position, 2.5f, flag, 0x802F4F5F);
     gOv04ScriptCursor += 7;
 }
-
 
 void ov04ScriptCloseMessages(void)
 {

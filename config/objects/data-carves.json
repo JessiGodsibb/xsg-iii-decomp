@@ -57941,9 +57941,8 @@
       "jtbl_00ABE450"
      ],
      "also_referenced_by_c": [
-      "D_00AA7820",
-      "D_00AA7850",
-      "gOv04ScriptWords",
+      "gOv04ScriptOperandCounts",
+      "gOv04Script",
       "gOv04ScriptCursor",
       "D_00AA9052",
       "D_00AA9054",

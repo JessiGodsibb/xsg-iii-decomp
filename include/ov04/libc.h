@@ -8,5 +8,6 @@ unsigned int strlen(const char *text);
 float sinf(float angle);
 float cosf(float angle);
 float atan2f(float y, float x);
+double pow(double base, double exponent);
 
 #endif

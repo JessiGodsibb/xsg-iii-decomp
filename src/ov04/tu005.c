@@ -3,7 +3,6 @@
  */
 #include "common.h"
 #include "main/sound_driver.h"
-#include "main/tu007.h"
 #include "ov04/board.h"
 #include "ov04/option_state.h"
 #include "ov04/placed_record.h"
@@ -16,6 +15,10 @@
 #include "ov04/tu014.h"
 #include "ov04/tu018.h"
 #include "ov04/tu020.h"
+#include "ov04/pad.h"
+#include "ov04/tu009.h"
+#include "ov04/tu011.h"
+#include "ov04/tu013.h"
 
 typedef short s16;
 typedef int s32;
@@ -23,7 +26,6 @@ typedef float f32;
 typedef unsigned char u8;
 typedef unsigned short u16;
 typedef signed char s8;
-void backgroundGridReset(void);
 
 
 void screenModeClear(void)
@@ -52,9 +54,6 @@ void screenModeSetup(void)
     gScreenModeControlStorage.countdownTicks = 0;
 }
 
-void backgroundModelSet(s16 value);
-void setGlobalVec3(f32 x, f32 y, f32 z);
-void ov04SetValueNotifyB(s16 value);
 
 void func_00A8DF98(void)
 {
@@ -83,7 +82,6 @@ void screenCountdownStart(s16 countdownTicks)
     gScreenModeControlStorage.countdownTicks = countdownTicks;
 }
 
-void ov04SetValueNotifyA(s16 value);
 
 void screenCountdownTick(void)
 {
@@ -104,33 +102,13 @@ void screenCountdownTick(void)
 
 INCLUDE_ASM("asm/nonmatchings/ov04/tu005", func_00A8E110);
 
-#define PAD_L2 0x0001
-#define PAD_R2 0x0002
-#define PAD_L1 0x0004
-#define PAD_R1 0x0008
-#define PAD_TRIANGLE 0x0010
-#define PAD_CIRCLE 0x0020
-#define PAD_CROSS 0x0040
-#define PAD_SQUARE 0x0080
-#define PAD_SELECT 0x0100
-#define PAD_START 0x0800
-#define PAD_UP 0x1000
-#define PAD_RIGHT 0x2000
-#define PAD_DOWN 0x4000
-#define PAD_LEFT 0x8000
 
-/* Button and pad bits above the held halfword when the pad halfwords are read as one doubleword. */
-#define PAD_PRESSED(buttons) ((buttons) << 16)
 
 #define SCREEN_MODE_SOUND_TEST 0x10000000
 
 #define COUNTDOWN_ENDED -1
 #define COUNTDOWN_FRAMES 60
 
-/* Bits of gOptionWords.flags that the cheat codes toggle. */
-#define OPTION_STAGE_ONMEMORY 0x2000
-#define OPTION_EDIT_UNLIMITED 0x4000
-#define OPTION_MASTER_CODE 0x8000
 
 #define FIRST_UNLOCK_STEP_ENTRY 0x1BF
 #define SOUND_TEST_ENTRY 0x30B
@@ -138,21 +116,11 @@ INCLUDE_ASM("asm/nonmatchings/ov04/tu005", func_00A8E110);
 #define SOUND_TEST_MUSIC_TRACKS 43
 #define UNLOCK_STEP_COUNT 26
 
-extern struct PadRecord D_4B3470[2]; /* both controller ports */
 extern s16 gWaveColorPatterns[][3];
 extern s16 gSoundTestTracks[][2];
 extern s8 gCheatCodesEnabled;
 extern s8 gMasterCodeActive;
-extern s32 D_00AADE14;
 
-void soundCueByKind(s16 cueGroup, s16 voiceOffset);
-f32 Get_ParaboraValue(s16 arcStepIndex, s32 arcStepCount, f32 arcStartValue, f32 arcEndValue, f32 height);
-void boardLiftsUpdate(void);
-void buttonHistoryPush(s16 button);
-s32 buttonHistoryMatches(const char *code);
-void recordTextShow(char *text, s16 record, s16 x, s16 y, s16 width, f32 scale, signed char flags, s16 frames);
-void ov04SlotsClearUpper(void);
-void func_00A9D1A0(s32 enable);
 
 /* One frame of the pad-display screen: runs the countdown, colours and waves the button records, steps the lifts
  * (boardLiftsUpdate), announces unlocks, pulses the record of each pressed button, runs the sound test and checks the
@@ -205,13 +173,13 @@ void screenModePadDisplayUpdate(void)
         for (; gScreenModeControlStorage.unlockStep < UNLOCK_STEP_COUNT; gScreenModeControlStorage.unlockStep++) {
             switch (gScreenModeControlStorage.unlockStep) {
             case 0:
-                if (!(D_00AADE14 & 0x80)) {
+                if (!(gOptionWords.flags & 0x80)) {
                     announcementReady = 1;
                 }
                 break;
             case 1:
             case 2:
-                if (D_00AADE14 & 0x80) {
+                if (gOptionWords.flags & 0x80) {
                     announcementReady = 1;
                 }
                 break;
@@ -302,34 +270,36 @@ void screenModePadDisplayUpdate(void)
 #undef PRESS_CODE_RECORD
     if (gScreenModeControlStorage.modeBits & SCREEN_MODE_SOUND_TEST) {
         if (D_4B3470[0].pressed & PAD_UP) {
-            gScreenModeControlStorage.soundTestIndex = (gScreenModeControlStorage.soundTestIndex + SOUND_TEST_TRACKS - 1) % SOUND_TEST_TRACKS;
-            ov04CallEntryRoutine(gScreenModeControlStorage.soundTestIndex + SOUND_TEST_ENTRY);
+            gScreenModeControlStorage.menuCursor = (gScreenModeControlStorage.menuCursor + SOUND_TEST_TRACKS
+                                                    - 1) % SOUND_TEST_TRACKS;
+            ov04CallEntryRoutine(gScreenModeControlStorage.menuCursor + SOUND_TEST_ENTRY);
         }
         if (D_4B3470[0].pressed & PAD_DOWN) {
-            gScreenModeControlStorage.soundTestIndex = (gScreenModeControlStorage.soundTestIndex + 1) % SOUND_TEST_TRACKS;
-            ov04CallEntryRoutine(gScreenModeControlStorage.soundTestIndex + SOUND_TEST_ENTRY);
+            gScreenModeControlStorage.menuCursor = (gScreenModeControlStorage.menuCursor + 1) % SOUND_TEST_TRACKS;
+            ov04CallEntryRoutine(gScreenModeControlStorage.menuCursor + SOUND_TEST_ENTRY);
         }
-        if (gScreenModeControlStorage.soundTestIndex < SOUND_TEST_MUSIC_TRACKS) {
+        if (gScreenModeControlStorage.menuCursor < SOUND_TEST_MUSIC_TRACKS) {
             if (D_4B3470[0].heldAndPressed & PAD_PRESSED(PAD_CIRCLE | PAD_CROSS)) {
                 func_0018F098(gScreenModeControlStorage.soundTestHandle);
-                gScreenModeControlStorage.soundTestHandle = func_00A9D770(-1, gSoundTestTracks[gScreenModeControlStorage.soundTestIndex][0],
-                                                                   gSoundTestTracks[gScreenModeControlStorage.soundTestIndex][1]);
+                gScreenModeControlStorage.soundTestHandle =
+                    func_00A9D770(-1, gSoundTestTracks[gScreenModeControlStorage.menuCursor][0],
+                                  gSoundTestTracks[gScreenModeControlStorage.menuCursor][1]);
             }
             if (D_4B3470[0].heldAndPressed & PAD_PRESSED(PAD_TRIANGLE | PAD_SQUARE)) {
                 func_0018F098(gScreenModeControlStorage.soundTestHandle);
             }
         } else {
             if (D_4B3470[0].pressed & PAD_CIRCLE) {
-                soundCueByKind(0, gScreenModeControlStorage.soundTestIndex - SOUND_TEST_MUSIC_TRACKS + 1);
+                soundCueByKind(0, gScreenModeControlStorage.menuCursor - SOUND_TEST_MUSIC_TRACKS + 1);
             }
             if (D_4B3470[0].pressed & PAD_CROSS) {
-                soundCueByKind(1, gScreenModeControlStorage.soundTestIndex - SOUND_TEST_MUSIC_TRACKS + 1);
+                soundCueByKind(1, gScreenModeControlStorage.menuCursor - SOUND_TEST_MUSIC_TRACKS + 1);
             }
             if (D_4B3470[0].pressed & PAD_TRIANGLE) {
-                soundCueByKind(2, gScreenModeControlStorage.soundTestIndex - SOUND_TEST_MUSIC_TRACKS + 1);
+                soundCueByKind(2, gScreenModeControlStorage.menuCursor - SOUND_TEST_MUSIC_TRACKS + 1);
             }
             if (D_4B3470[0].pressed & PAD_SQUARE) {
-                soundCueByKind(3, gScreenModeControlStorage.soundTestIndex - SOUND_TEST_MUSIC_TRACKS + 1);
+                soundCueByKind(3, gScreenModeControlStorage.menuCursor - SOUND_TEST_MUSIC_TRACKS + 1);
             }
         }
     }
@@ -345,7 +315,7 @@ void screenModePadDisplayUpdate(void)
             soundCueByKind(0, 4);
             gScreenModeControlStorage.modeBits |= SCREEN_MODE_SOUND_TEST;
             recordTextShow("NOW SOUND TEST!", 0x54, 0x4C, 0x40, 0x18, 0.75f, 0, 0x78);
-            gScreenModeControlStorage.soundTestIndex = 0;
+            gScreenModeControlStorage.menuCursor = 0;
             gScreenModeControlStorage.unlockStep = UNLOCK_STEP_COUNT;
             ov04CallEntryRoutine(0x233);
             ov04CallEntryRoutine(SOUND_TEST_ENTRY);

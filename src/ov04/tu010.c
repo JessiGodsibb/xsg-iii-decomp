@@ -2,6 +2,7 @@
  * OV04 original TU 10: 0x00a9a640..0x00a9a8d8 (4 functions)
  */
 #include "common.h"
+#include "ov04/tu010.h"
 
 typedef short s16;
 typedef int s32;

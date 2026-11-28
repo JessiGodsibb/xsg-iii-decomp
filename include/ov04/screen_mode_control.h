@@ -57,10 +57,10 @@ typedef struct ScreenModeControl {
     s16 menuColumn;                /* 0x0098 */
     s16 queuedRecordCount;         /* 0x009A: not sure; entries of D_00AA5270 in use, at most 8 */
     u8 unmodeled_009C[2];
-    s16 soundTestIndex;            /* 0x009E */
+    s16 menuCursor;                /* 0x009E: the selected entry of the open menu (func_00A96B80) */
     u8 unmodeled_00A0[4];
     s16 cancelButtons;             /* 0x00A4 */
-    s16 slots[11];                 /* 0x00A6: not sure what they hold; ov04SlotsClearLower clears them */
+    s16 savedMenuCursors[11];      /* 0x00A6: the cursor each menu returns to (menuCursorInit with mode 1) */
     s16 buttonHistory[32];         /* 0x00BC: pad buttons pressed on the screen, newest first */
     s16 soundTestHandle;           /* 0x00FC: voice of the playing sound test track */
     s16 unk_FE;

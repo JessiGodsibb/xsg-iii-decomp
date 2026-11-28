@@ -12,5 +12,7 @@ void messageCloseKind(s16 kind);
 int messageShowEntry(s16 entry, s16 kind, s16 x, s16 y, s16 actor, s16 transform, Vector4 *world,
                      Vector4 *screen, f32 scale, signed char flag, int color);
 void ov04CallEntryRoutine(s16 entryId);
+s16 messageFindKind(s16 kind);
+void screenDefaultsSet(void);
 
 #endif

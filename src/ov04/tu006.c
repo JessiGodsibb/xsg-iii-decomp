@@ -13,31 +13,27 @@
 #include "ov04/tu008.h"
 #include "ov04/tu014.h"
 #include "ov04/tu020.h"
+#include "ov04/pad.h"
+#include "ov04/tu003.h"
+#include "ov04/tu011.h"
+#include "ov04/tu012.h"
+#include "ov04/tu013.h"
+#include "ov04/tu021.h"
 
 typedef int s32;
 typedef long long s64;
 
-extern s64 gMovieAutoSelectFlags;
-extern u16 gPadDataPressed[];
-extern s16 D_00AADE0A;
 
 void pauseMenuOpen(void);
 
 void gsFlagBlockBSet(s32 enabled);
-void screenCountdownStart(s16 countdownTicks);
 
 extern signed char gMasterCodeActive;
 
 /* The text table: D_00ABCEA0 + D_00ABCE90[entry] is the text of entry. */
-void func_00A864A8(s16);
-void func_00A86C40(s16);
 void func_00A95758(void);
 s16 func_00A96B80(s16, s16, s16, s16, signed char);
-s32 boardLacksKindC(void);
-void func_00A87A98(void);
-void func_00A886B0(s16);
 void func_00A94188(s16 screenMode);
-unsigned int colorScale(unsigned int color, f32 scale);
 void stepStateSetFirstTag(TextStep *step, s32 tag);
 void ov04EnterMode24(void);
 void testPlayPauseMenuUpdate(void);
@@ -47,11 +43,6 @@ void ov04EnterMode23(void);
 
 extern unsigned char D_00AA4B60[];
 extern unsigned char D_00AA4C08[];
-void func_00AA3EF0(s16 stage, unsigned char *text, s16 length);
-void func_00AA40B0(s16 stage, unsigned char *text, s16 length);
-s32 indexBitTestSecond(s16 bitIndex);
-void indexBitSetSecond(s16 bitIndex);
-void func_00A9D408(s16 stage);
 s32 func_00A92B68(s16 mode);
 
 void func_00A90940(s16 screenMode);
@@ -59,7 +50,6 @@ void func_00A91330(s16 screenMode, s16 group);
 void stageStartMenuOpen(void);
 void resultMenuOpen(void);
 
-void func_00A8CBB0(s16 source, s16 stage);
 extern unsigned char D_00AA4EE8[];
 extern unsigned char D_00AA4FE8[];
 extern unsigned char D_00ABDD18[];
@@ -121,28 +111,30 @@ void stageGroupMenuUpdate(void)
         break;
     case -3:
         messageCloseKind(0xC);
-        entry = gScreenModeControlStorage.menuTexts[gScreenModeControlStorage.soundTestIndex];
+        entry = gScreenModeControlStorage.menuTexts[gScreenModeControlStorage.menuCursor];
         position.x = gScreenModeControlStorage.textX[entry] + gScreenModeControlStorage.textWidth[entry] - 20.0f;
-        position.y = gScreenModeControlStorage.soundTestIndex * spacing + 100.0f + 20.0f;
+        position.y = gScreenModeControlStorage.menuCursor * spacing + 100.0f + 20.0f;
         position.z = 0.0f;
         position.w = 1.0f;
-        if (!gMasterCodeActive && ((count == 7 && gScreenModeControlStorage.soundTestIndex == 6) ||
-            (count == 9 && gScreenModeControlStorage.soundTestIndex == 8))) {
+        if (!gMasterCodeActive && ((count == 7 && gScreenModeControlStorage.menuCursor == 6) ||
+            (count == 9 && gScreenModeControlStorage.menuCursor == 8))) {
             messageShowEntry(0x197, 0xC, 0x120, 0x60, -1, -1, 0, &position, 1.0f, 0, -1);
         } else {
-            if (gScreenModeControlStorage.unlockedStages <= gScreenModeControlStorage.soundTestIndex) {
-                messageShowEntry(0x199 + gScreenModeControlStorage.soundTestIndex, 0xC, 0x120, 0x60, -1, -1, 0, &position, 1.0f, 0, -1);
+            if (gScreenModeControlStorage.unlockedStages <= gScreenModeControlStorage.menuCursor) {
+                messageShowEntry(0x199 + gScreenModeControlStorage.menuCursor, 0xC, 0x120, 0x60, -1, -1, 0, &position,
+                                 1.0f, 0, -1);
             } else {
-                messageShowEntry(0x18F + gScreenModeControlStorage.soundTestIndex, 0xC, 0x120, 0x60, -1, -1, 0, &position, 1.0f, 0, -1);
+                messageShowEntry(0x18F + gScreenModeControlStorage.menuCursor, 0xC, 0x120, 0x60, -1, -1, 0, &position,
+                                 1.0f, 0, -1);
             }
         }
         break;
     default:
         gScreenModeControlStorage.selectedStageGroup = choice;
-        if (!gMasterCodeActive && ((count == 7 && gScreenModeControlStorage.soundTestIndex == 6) ||
-            (count == 9 && gScreenModeControlStorage.soundTestIndex == 8))) {
+        if (!gMasterCodeActive && ((count == 7 && gScreenModeControlStorage.menuCursor == 6) ||
+            (count == 9 && gScreenModeControlStorage.menuCursor == 8))) {
             gScreenModeControlStorage.selectedStageGroup = 8;
-        } else if (gScreenModeControlStorage.unlockedStages <= gScreenModeControlStorage.soundTestIndex) {
+        } else if (gScreenModeControlStorage.unlockedStages <= gScreenModeControlStorage.menuCursor) {
             soundPlay(-1, 5, 3);
             return;
         }
@@ -168,9 +160,9 @@ void stageGroupMenuUpdate(void)
         }
         menuCursorInit(0);
         if (gScreenModeControlStorage.selectedStageGroup == gScreenModeControlStorage.stageNumber / 10) {
-            gScreenModeControlStorage.soundTestIndex = gScreenModeControlStorage.stageNumber % 10;
+            gScreenModeControlStorage.menuCursor = gScreenModeControlStorage.stageNumber % 10;
         } else {
-            gScreenModeControlStorage.soundTestIndex = 0;
+            gScreenModeControlStorage.menuCursor = 0;
         }
         break;
     }
@@ -231,22 +223,25 @@ void stageMenuUpdate(void)
         break;
     case -3:
         messageCloseKind(0xC);
-        entry = gScreenModeControlStorage.menuTexts[gScreenModeControlStorage.soundTestIndex];
+        entry = gScreenModeControlStorage.menuTexts[gScreenModeControlStorage.menuCursor];
         position.vector.x = gScreenModeControlStorage.textX[entry] + gScreenModeControlStorage.textWidth[entry] - 20.0f;
-        position.vector.y = gScreenModeControlStorage.soundTestIndex * 32.0f + 20.0f + 100.0f;
+        position.vector.y = gScreenModeControlStorage.menuCursor * 32.0f + 20.0f + 100.0f;
         position.vector.z = 0.0f;
         position.vector.w = 1.0f;
         switch (gScreenModeControlStorage.menuColumn) {
         case 0:
-            messageShowEntry(0xC7 + gScreenModeControlStorage.selectedStageGroup * 10 + gScreenModeControlStorage.soundTestIndex,
+            messageShowEntry(0xC7 + gScreenModeControlStorage.selectedStageGroup * 10
+                             + gScreenModeControlStorage.menuCursor,
                 0xC, 0x120, 0x60, -1, -1, 0, &position.vector, 1.0f, 0, -1);
             break;
         case 1:
-            func_00AA3EF0(gScreenModeControlStorage.selectedStageGroup * 10 + gScreenModeControlStorage.soundTestIndex, D_00AA4EE8, 0x3D);
+            func_00AA3EF0(gScreenModeControlStorage.selectedStageGroup * 10 + gScreenModeControlStorage.menuCursor,
+                          D_00AA4EE8, 0x3D);
             func_00AA2D28(D_00AA4EE8, 0xC, 0x130, 0x60, -1, -1, 0, &position.vector, 1.0f, 0, -1);
             break;
         case 2:
-            func_00AA40B0(gScreenModeControlStorage.selectedStageGroup * 10 + gScreenModeControlStorage.soundTestIndex, D_00AA4FE8, 0x3D);
+            func_00AA40B0(gScreenModeControlStorage.selectedStageGroup * 10 + gScreenModeControlStorage.menuCursor,
+                          D_00AA4FE8, 0x3D);
             func_00AA2D28(D_00AA4FE8, 0xC, 0x130, 0x60, -1, -1, 0, &position.vector, 1.0f, 0, -1);
             break;
         }
@@ -388,13 +383,14 @@ void stageStartMenuUpdate(void)
     switch (choice) {
     case -3:
         messageCloseKind(0xC);
-        entry = gScreenModeControlStorage.menuTexts[gScreenModeControlStorage.soundTestIndex];
+        entry = gScreenModeControlStorage.menuTexts[gScreenModeControlStorage.menuCursor];
         position.x = gScreenModeControlStorage.textX[entry] + gScreenModeControlStorage.textWidth[entry] - 20.0f;
-        position.y = gScreenModeControlStorage.soundTestIndex * 40.0f + 200.0f + 20.0f;
+        position.y = gScreenModeControlStorage.menuCursor * 40.0f + 200.0f + 20.0f;
         position.z = 0.0f;
         position.w = 1.0f;
-        if (gScreenModeControlStorage.soundTestIndex != 3) {
-            messageShowEntry(0x292 + gScreenModeControlStorage.soundTestIndex, 0xC, 0x100, 0xE0, -1, -1, 0, &position, 1.0f, 0, -1);
+        if (gScreenModeControlStorage.menuCursor != 3) {
+            messageShowEntry(0x292 + gScreenModeControlStorage.menuCursor, 0xC, 0x100, 0xE0, -1, -1, 0, &position,
+                             1.0f, 0, -1);
         } else {
             messageShowEntry(0x12B + gScreenModeControlStorage.stageNumber, 0xC, 0xE8, 0xE0, -1, -1, 0, &position, 1.0f, 0, -1);
         }
@@ -430,7 +426,7 @@ INCLUDE_ASM("asm/nonmatchings/ov04/tu006", func_00A92B68);
 /* Waits for the confirm or start button, then closes the screen and starts a 120-frame countdown. */
 void screenContinueOnButton(void)
 {
-    if (gMovieAutoSelectFlags & 0x8200000) {
+    if (D_4B3470[0].heldAndPressed & PAD_PRESSED(PAD_START | PAD_CIRCLE)) {
         messageCloseKind(0x21);
         placedRecordFadeOutRange(0x1A, 0x29);
         placedRecordFadeOutRange(0x2A, 0x49);
@@ -486,12 +482,13 @@ void pauseMenuUpdate(void)
         break;
     case -3:
         messageCloseKind(0xC);
-        entry = gScreenModeControlStorage.menuTexts[gScreenModeControlStorage.soundTestIndex];
+        entry = gScreenModeControlStorage.menuTexts[gScreenModeControlStorage.menuCursor];
         position.x = gScreenModeControlStorage.textX[entry] + gScreenModeControlStorage.textWidth[entry] - 16.0f;
-        position.y = gScreenModeControlStorage.soundTestIndex * 40.0f + 20.0f + 100.0f;
+        position.y = gScreenModeControlStorage.menuCursor * 40.0f + 20.0f + 100.0f;
         position.z = 0.0f;
         position.w = 1.0f;
-        messageShowEntry(0x29D + gScreenModeControlStorage.soundTestIndex, 0xC, 0xE0, 0xC0, -1, -1, 0, &position, 1.0f, 0, -1);
+        messageShowEntry(0x29D + gScreenModeControlStorage.menuCursor, 0xC, 0xE0, 0xC0, -1, -1, 0, &position, 1.0f, 0,
+                         -1);
         break;
     case 0:
         gScreenModeControlStorage.screenMode = 9;
@@ -559,12 +556,13 @@ void testPlayPauseMenuUpdate(void)
     switch (choice) {
     case -3:
         messageCloseKind(0xC);
-        entry = gScreenModeControlStorage.menuTexts[gScreenModeControlStorage.soundTestIndex];
+        entry = gScreenModeControlStorage.menuTexts[gScreenModeControlStorage.menuCursor];
         position.x = gScreenModeControlStorage.textX[entry] + gScreenModeControlStorage.textWidth[entry] - 16.0f;
-        position.y = gScreenModeControlStorage.soundTestIndex * 40.0f + 20.0f + 100.0f;
+        position.y = gScreenModeControlStorage.menuCursor * 40.0f + 20.0f + 100.0f;
         position.z = 0.0f;
         position.w = 1.0f;
-        messageShowEntry(0x2AA + gScreenModeControlStorage.soundTestIndex, 0xC, 0xF0, 0xC0, -1, -1, 0, &position, 1.0f, 0, -1);
+        messageShowEntry(0x2AA + gScreenModeControlStorage.menuCursor, 0xC, 0xF0, 0xC0, -1, -1, 0, &position, 1.0f, 0,
+                         -1);
         break;
     case -1:
     case 0:
@@ -650,12 +648,13 @@ void editorMenuUpdate(void)
     switch (choice) {
     case -3:
         messageCloseKind(0xC);
-        entry = gScreenModeControlStorage.menuTexts[gScreenModeControlStorage.soundTestIndex];
+        entry = gScreenModeControlStorage.menuTexts[gScreenModeControlStorage.menuCursor];
         position.x = gScreenModeControlStorage.textX[entry] + gScreenModeControlStorage.textWidth[entry] - 20.0f;
-        position.y = gScreenModeControlStorage.soundTestIndex * 36.0f + 20.0f + 80.0f;
+        position.y = gScreenModeControlStorage.menuCursor * 36.0f + 20.0f + 80.0f;
         position.z = 0.0f;
         position.w = 1.0f;
-        messageShowEntry(0x2DD + gScreenModeControlStorage.soundTestIndex, 0xC, 0x100, 0xC0, -1, -1, 0, &position, 1.0f, 0, -1);
+        messageShowEntry(0x2DD + gScreenModeControlStorage.menuCursor, 0xC, 0x100, 0xC0, -1, -1, 0, &position, 1.0f, 0,
+                         -1);
         break;
     case -1:
         gScreenModeControlStorage.screenMode = 0x19;
@@ -757,12 +756,13 @@ void editorToolsMenuUpdate(void)
         break;
     case -3:
         messageCloseKind(0xC);
-        entry = gScreenModeControlStorage.menuTexts[gScreenModeControlStorage.soundTestIndex];
+        entry = gScreenModeControlStorage.menuTexts[gScreenModeControlStorage.menuCursor];
         position.x = gScreenModeControlStorage.textX[entry] + gScreenModeControlStorage.textWidth[entry] - 20.0f;
-        position.y = gScreenModeControlStorage.soundTestIndex * 36.0f + 20.0f + 80.0f;
+        position.y = gScreenModeControlStorage.menuCursor * 36.0f + 20.0f + 80.0f;
         position.z = 0.0f;
         position.w = 1.0f;
-        messageShowEntry(0x2EF + gScreenModeControlStorage.soundTestIndex, 0xC, 0x100, 0xC0, -1, -1, 0, &position, 1.0f, 0, -1);
+        messageShowEntry(0x2EF + gScreenModeControlStorage.menuCursor, 0xC, 0x100, 0xC0, -1, -1, 0, &position, 1.0f, 0,
+                         -1);
         gsFlagBlockBSet(0);
         break;
     case 0:
@@ -821,14 +821,14 @@ void helpPagesUpdate(void)
 {
     Vector4 position;
 
-    if (gPadDataPressed[0] & gScreenModeControlStorage.cancelButtons) {
+    if (D_4B3470[0].pressed & gScreenModeControlStorage.cancelButtons) {
         messageCloseKind(0x19);
         messageCloseKind(0x1A);
         pauseMenuOpen();
         menuCursorInit(1);
         return;
     }
-    if (gPadDataPressed[0] & D_00AADE0A) {
+    if (D_4B3470[0].pressed & gOptionWords.confirmButton) {
         soundPlay(-1, 5, 2);
         switch (gScreenModeControlStorage.countdownTicks) {
         case 0:
@@ -887,8 +887,6 @@ extern char *ov04NotFoundFlagPtr;
 /* Not sure: the converted and the saved copy of that text. */
 extern char *D_00AA909C;
 extern char *D_00AA9098;
-void ov04ProcessEntry(s16 searchKey, char *text);
-void textFormatWrapped(unsigned char *source, char *dest);
 char *strcpy(char *dest, const char *source);
 
 /* Enters screen 0x20: shows the board text read with ov04ProcessEntry, wrapped by textFormatWrapped. */
@@ -917,7 +915,7 @@ void ov04EnterMode20(void)
 /* Screen 0x20: confirm or start goes back to the editor. */
 void ov04Mode20Update(void)
 {
-    if (gMovieAutoSelectFlags & 0x8200000) {
+    if (D_4B3470[0].heldAndPressed & PAD_PRESSED(PAD_START | PAD_CIRCLE)) {
         gScreenModeControlStorage.screenMode = 0x19;
         messageCloseKind(0xA);
         gsFlagBlockBSet(0);
@@ -935,7 +933,7 @@ void ov04EnterMode21(void) {
 /* Screen 0x21: confirm or start goes back to the editor. */
 void ov04Mode21Update(void)
 {
-    if (gMovieAutoSelectFlags & 0x8200000) {
+    if (D_4B3470[0].heldAndPressed & PAD_PRESSED(PAD_START | PAD_CIRCLE)) {
         gScreenModeControlStorage.screenMode = 0x19;
         messageCloseKind(0xB);
         gsFlagBlockBSet(0);
@@ -962,9 +960,9 @@ void buttonHistoryPush(s16 button)
     gScreenModeControlStorage.buttonHistory[0] = button;
 }
 
-/* Returns 1 when the newest pad buttons of the button history spell code,
- * read from its last character backwards; characters without a button are
- * skipped. Not sure which pad button each letter stands for. */
+/* Returns 1 when the newest pad buttons of the button history spell code, read from its last character backwards;
+ * characters without a button are skipped. L / R are L1 / R1, Z is R2, S is select, U / D are up / down, and the
+ * digits follow a numeric keypad over the face buttons: 8 triangle, 2 cross, 4 square, 6 circle. */
 s32 buttonHistoryMatches(const char *code)
 {
     unsigned int i;
@@ -972,52 +970,52 @@ s32 buttonHistoryMatches(const char *code)
     for (i = 0; i < strlen(code); i++) {
         switch (code[strlen(code) - i - 1]) {
         case 'L':
-            if (gScreenModeControlStorage.buttonHistory[i] != 0x4) {
+            if (gScreenModeControlStorage.buttonHistory[i] != PAD_L1) {
                 return 0;
             }
             break;
         case 'R':
-            if (gScreenModeControlStorage.buttonHistory[i] != 0x8) {
+            if (gScreenModeControlStorage.buttonHistory[i] != PAD_R1) {
                 return 0;
             }
             break;
         case 'U':
-            if (gScreenModeControlStorage.buttonHistory[i] != 0x1000) {
+            if (gScreenModeControlStorage.buttonHistory[i] != PAD_UP) {
                 return 0;
             }
             break;
         case 'D':
-            if (gScreenModeControlStorage.buttonHistory[i] != 0x4000) {
+            if (gScreenModeControlStorage.buttonHistory[i] != PAD_DOWN) {
                 return 0;
             }
             break;
         case 'Z':
-            if (gScreenModeControlStorage.buttonHistory[i] != 0x2) {
+            if (gScreenModeControlStorage.buttonHistory[i] != PAD_R2) {
                 return 0;
             }
             break;
         case 'S':
-            if (gScreenModeControlStorage.buttonHistory[i] != 0x100) {
+            if (gScreenModeControlStorage.buttonHistory[i] != PAD_SELECT) {
                 return 0;
             }
             break;
         case '6':
-            if (gScreenModeControlStorage.buttonHistory[i] != 0x20) {
+            if (gScreenModeControlStorage.buttonHistory[i] != PAD_CIRCLE) {
                 return 0;
             }
             break;
         case '2':
-            if (gScreenModeControlStorage.buttonHistory[i] != 0x40) {
+            if (gScreenModeControlStorage.buttonHistory[i] != PAD_CROSS) {
                 return 0;
             }
             break;
         case '8':
-            if (gScreenModeControlStorage.buttonHistory[i] != 0x10) {
+            if (gScreenModeControlStorage.buttonHistory[i] != PAD_TRIANGLE) {
                 return 0;
             }
             break;
         case '4':
-            if (gScreenModeControlStorage.buttonHistory[i] != 0x80) {
+            if (gScreenModeControlStorage.buttonHistory[i] != PAD_SQUARE) {
                 return 0;
             }
             break;
@@ -1031,7 +1029,7 @@ void ov04SlotsClearLower(void)
     s32 i;
 
     for (i = 10; i >= 0; i--) {
-        gScreenModeControlStorage.slots[i] = 0;
+        gScreenModeControlStorage.savedMenuCursors[i] = 0;
     }
 }
 
@@ -1044,35 +1042,35 @@ void menuCursorInit(s16 mode)
     f32 width = -1.0f;
 
     gScreenModeControlStorage.menuColumn = -1;
-    gScreenModeControlStorage.soundTestIndex = -1;
+    gScreenModeControlStorage.menuCursor = -1;
     soundPlay(-1, 5, 4);
     switch (gScreenModeControlStorage.screenMode) {
     case 4:
-        gScreenModeControlStorage.soundTestIndex = mode == 1 ? gScreenModeControlStorage.slots[0] : 0;
+        gScreenModeControlStorage.menuCursor = mode == 1 ? gScreenModeControlStorage.savedMenuCursors[0] : 0;
         break;
     case 5:
-        gScreenModeControlStorage.soundTestIndex = mode == 1 ? gScreenModeControlStorage.slots[1] : 0;
+        gScreenModeControlStorage.menuCursor = mode == 1 ? gScreenModeControlStorage.savedMenuCursors[1] : 0;
         break;
     case 22:
-        gScreenModeControlStorage.soundTestIndex = mode == 1 ? gScreenModeControlStorage.slots[2] : 0;
+        gScreenModeControlStorage.menuCursor = mode == 1 ? gScreenModeControlStorage.savedMenuCursors[2] : 0;
         break;
     case 10:
-        gScreenModeControlStorage.soundTestIndex = mode == 1 ? gScreenModeControlStorage.slots[7] : 0;
+        gScreenModeControlStorage.menuCursor = mode == 1 ? gScreenModeControlStorage.savedMenuCursors[7] : 0;
         break;
     case 14:
-        gScreenModeControlStorage.soundTestIndex = mode == 1 ? gScreenModeControlStorage.slots[6] : 0;
+        gScreenModeControlStorage.menuCursor = mode == 1 ? gScreenModeControlStorage.savedMenuCursors[6] : 0;
         break;
     case 18:
-        gScreenModeControlStorage.soundTestIndex = mode == 1 ? gScreenModeControlStorage.slots[5] : 0;
+        gScreenModeControlStorage.menuCursor = mode == 1 ? gScreenModeControlStorage.savedMenuCursors[5] : 0;
         break;
     case 23:
-        gScreenModeControlStorage.soundTestIndex = mode == 1 ? gScreenModeControlStorage.slots[8] : 0;
+        gScreenModeControlStorage.menuCursor = mode == 1 ? gScreenModeControlStorage.savedMenuCursors[8] : 0;
         break;
     case 26:
-        gScreenModeControlStorage.soundTestIndex = mode == 1 ? gScreenModeControlStorage.slots[9] : 0;
+        gScreenModeControlStorage.menuCursor = mode == 1 ? gScreenModeControlStorage.savedMenuCursors[9] : 0;
         break;
     case 27:
-        gScreenModeControlStorage.soundTestIndex = mode == 1 ? gScreenModeControlStorage.slots[10] : 0;
+        gScreenModeControlStorage.menuCursor = mode == 1 ? gScreenModeControlStorage.savedMenuCursors[10] : 0;
         break;
     case 6:
     case 11:
@@ -1080,7 +1078,8 @@ void menuCursorInit(s16 mode)
     case 19:
     case 28:
     case 30:
-        gScreenModeControlStorage.soundTestIndex = mode == 1 ? gScreenModeControlStorage.slots[3] : gScreenModeControlStorage.stageGroup;
+        gScreenModeControlStorage.menuCursor = mode == 1 ? gScreenModeControlStorage.savedMenuCursors[3]
+            : gScreenModeControlStorage.stageGroup;
         break;
     case 7:
     case 12:
@@ -1088,7 +1087,8 @@ void menuCursorInit(s16 mode)
     case 20:
     case 29:
     case 31:
-        gScreenModeControlStorage.soundTestIndex = mode == 1 ? gScreenModeControlStorage.slots[4] : gScreenModeControlStorage.stageNumber % 10;
+        gScreenModeControlStorage.menuCursor = mode == 1 ? gScreenModeControlStorage.savedMenuCursors[4]
+            : gScreenModeControlStorage.stageNumber % 10;
         break;
     }
     for (i = 0; i < 12 && gScreenModeControlStorage.menuTexts[i] != -1; i++) {

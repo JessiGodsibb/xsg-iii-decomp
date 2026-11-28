@@ -3,6 +3,7 @@
  */
 #include "common.h"
 #include "ov04/option_state.h"
+#include "ov04/tu013.h"
 
 INCLUDE_ASM("asm/nonmatchings/ov04/tu013", func_00A9C918);
 
