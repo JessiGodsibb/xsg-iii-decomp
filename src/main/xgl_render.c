@@ -191,8 +191,6 @@ void nmlModelFlushClear(void);
 
 void pxyBeginFrame(void);
 
-void pxyFlush(void);
-
 void xglRenderFrameBeginFlushEIrq(void);
 
 void xglRenderFrameEndFlushEIrq(void);

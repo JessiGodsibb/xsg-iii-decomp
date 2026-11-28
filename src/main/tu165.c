@@ -1,4 +1,5 @@
 #include "common.h"
+#include "main/nml_model_set.h"
 
 typedef signed char s8;
 
@@ -79,7 +80,6 @@ s32 xglFontGetAlphaScale(void);
 void nmlModelSetTransparency(float transparency);
 void nmlModelSetTexture(void *texture);
 void pxySubmitModel(void *model);
-void func_001AA580(void);
 void fontQueueSpriteBlack(void);
 
 /* Draws the optional model when the blocks are loaded: the primary block is the model, the secondary block its
@@ -98,7 +98,7 @@ void optionalBlocksDraw(void) {
         nmlModelSetTransparency(xglFontGetAlphaScale() * 0.0078125f);
         nmlModelSetTexture(gOptionalSecondaryBlock);
         pxySubmitModel(gOptionalPrimaryBlock);
-        func_001AA580();
+        pxyFlush();
     }
     fontQueueSpriteBlack();
 }

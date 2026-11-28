@@ -10,6 +10,8 @@ typedef struct XglPacket XglPacket;
 void pxySetDrawCallback(s32 drawCallback);
 /* Init of the pxy module (xgl_render.c runs it). */
 void nmlModelConstruct(void);
+/* Flushes the frame's models. */
+void pxyFlush(void);
 /* Queues a direct send; bit 0 of key keeps the data in place, key % 12 / 2 is the group, key / 12 the row. */
 void nmlModelDirectSendFull(int key, void *packetData, int qwc, int sendFlag, int sendState);
 /* The value of a key track (x time, y value) at time. */

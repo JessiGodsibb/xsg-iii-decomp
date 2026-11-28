@@ -46049,9 +46049,9 @@
    "functions": [
     {
      "binding": "GLOBAL",
-     "name": "func_0019C8D0",
+     "name": "pxyProfileClearEntries",
      "size": 52,
-     "splat_name": "func_0019C8D0",
+     "splat_name": "pxyProfileClearEntries",
      "va": "0x0019c8d0",
      "name_basis": "address",
      "provenance": "estimated"
@@ -47448,9 +47448,9 @@
     },
     {
      "binding": "GLOBAL",
-     "name": "func_0019F678",
+     "name": "pxySetClipPlaneWithAngle",
      "size": 252,
-     "splat_name": "func_0019F678",
+     "splat_name": "pxySetClipPlaneWithAngle",
      "va": "0x0019f678",
      "name_basis": "address",
      "provenance": "estimated"
@@ -47673,18 +47673,18 @@
     },
     {
      "binding": "GLOBAL",
-     "name": "func_001A5108",
+     "name": "pxyDrawCircleShadows",
      "size": 448,
-     "splat_name": "func_001A5108",
+     "splat_name": "pxyDrawCircleShadows",
      "va": "0x001a5108",
      "name_basis": "address",
      "provenance": "estimated"
     },
     {
      "binding": "GLOBAL",
-     "name": "func_001A52C8",
+     "name": "pxyDrawShadowPass",
      "size": 1240,
-     "splat_name": "func_001A52C8",
+     "splat_name": "pxyDrawShadowPass",
      "va": "0x001a52c8",
      "name_basis": "address",
      "provenance": "estimated"
@@ -47709,18 +47709,18 @@
     },
     {
      "binding": "GLOBAL",
-     "name": "func_001A62A8",
+     "name": "pxyDrawZwriteParts",
      "size": 952,
-     "splat_name": "func_001A62A8",
+     "splat_name": "pxyDrawZwriteParts",
      "va": "0x001a62a8",
      "name_basis": "address",
      "provenance": "estimated"
     },
     {
      "binding": "GLOBAL",
-     "name": "func_001A6660",
+     "name": "pxyDrawFrameMaskParts",
      "size": 888,
-     "splat_name": "func_001A6660",
+     "splat_name": "pxyDrawFrameMaskParts",
      "va": "0x001a6660",
      "name_basis": "address",
      "provenance": "estimated"
@@ -47772,9 +47772,9 @@
     },
     {
      "binding": "GLOBAL",
-     "name": "func_001AA580",
+     "name": "pxyFlush",
      "size": 432,
-     "splat_name": "func_001AA580",
+     "splat_name": "pxyFlush",
      "va": "0x001aa580",
      "name_basis": "address",
      "provenance": "estimated"

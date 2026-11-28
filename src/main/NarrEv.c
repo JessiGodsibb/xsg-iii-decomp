@@ -4,6 +4,7 @@
 #include "main/Packet.h"
 #include "main/xgl_render.h"
 #include "main/tu007.h"
+#include "main/pxy_profile_037.h"
 
 /* One value of the scratchpad block at 0x70000000 (the effect work area). */
 #define SEF_SCRATCHPAD(type, offset) (*(type *) (0x70000000 + (offset)))
@@ -138,8 +139,6 @@ void xglCdReadFileBlocking(s32 fileId) {
     xglCdReadJob.completionFlags |= 1;
 }
 
-void pxyProfileBegin(void *p);
-void pxyProfileEnd(void *p);
 s32 xglJpegDecode(s32 *request);
 
 /* Once the CD read is done, decodes the JPEG it loaded, flips the page buffer and points the next read at it. */

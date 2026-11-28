@@ -33360,7 +33360,7 @@
      2
     ],
     [
-     "func_0019C8D0",
+     "pxyProfileClearEntries",
      1689808,
      52,
      2
@@ -34032,7 +34032,7 @@
      2
     ],
     [
-     "func_0019F678",
+     "pxySetClipPlaneWithAngle",
      1701496,
      252,
      2
@@ -34182,13 +34182,13 @@
      2
     ],
     [
-     "func_001A5108",
+     "pxyDrawCircleShadows",
      1724680,
      448,
      2
     ],
     [
-     "func_001A52C8",
+     "pxyDrawShadowPass",
      1725128,
      1240,
      2
@@ -34206,13 +34206,13 @@
      2
     ],
     [
-     "func_001A62A8",
+     "pxyDrawZwriteParts",
      1729192,
      952,
      2
     ],
     [
-     "func_001A6660",
+     "pxyDrawFrameMaskParts",
      1730144,
      888,
      2
@@ -34248,7 +34248,7 @@
      2
     ],
     [
-     "func_001AA580",
+     "pxyFlush",
      1746304,
      432,
      2

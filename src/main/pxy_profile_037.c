@@ -1,5 +1,6 @@
 #include "common.h"
 #include "shared.h"
+#include "main/pxy_profile_037.h"
 
 typedef struct PxyProfileEntry {
     u32 startTicks;
@@ -21,7 +22,7 @@ char *strcpy(char *, const char *);
 int sprintf(char *destination, const char *format, ...);
 
 /* Frees every profile slot. */
-void func_0019C8D0(void)
+void pxyProfileClearEntries(void)
 {
     int slot;
 

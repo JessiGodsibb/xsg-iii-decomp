@@ -2,6 +2,7 @@
 #include "gs.h"
 #include "main/xgl_2.h"
 #include "main/xgl_render.h"
+#include "main/nml_model_set.h"
 
 typedef signed char s8;
 
@@ -433,7 +434,6 @@ void fontQueueSpriteReset(void);
 void fontQueueSpriteBlack(void);
 void fontQueueMovieFrameBuffer(void);
 void xglFontFlush(void);
-void func_001AA580(void);
 
 /* One frame of the shard field: steps the four springs, scrolls, draws the backdrop models and the label,
    then runs the shard state machine (0 waits, 1 and 3 move a shard, 2 holds it until two shards hold). */
@@ -536,7 +536,7 @@ void shardFieldUpdate(ShardField *shardField) {
         nmlModelSetTransparency(modelTransparency);
         nmlModelSetTexture(gXcSecondSection);
         pxySubmitModel(gXcFirstSection);
-        func_001AA580();
+        pxyFlush();
     }
 
     fontQueueFrameBuffer(movieBackdropBasePage[0], 2);
