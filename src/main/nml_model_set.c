@@ -3077,7 +3077,109 @@ void pxyDrawCircleShadows(int frameBase)
     }
 }
 
-INCLUDE_ASM("asm/main/nonmatchings/nml_model_set", func_001A52C8);
+void func_001AD878(int frameBuffer);
+void func_001AE090(int frameBuffer, PxyDrawPacket *packet);
+void func_001AD480(void);
+
+/* Height of the shadow texture page the casters are drawn into. */
+#define PXY_SHADOW_PAGE_HEIGHT 64
+
+/* The shadow casters of the current camera: each caster batch drawn into the texture page, softened, then its
+ * shadow texture drawn (X2 pxyDrawShadowPass). */
+void pxyDrawShadowPass(u32 frameBase)
+{
+    int i;
+    int savedPass;
+    int translucent;
+    int frameBuffer;
+    PxyDrawWork *drawWork;
+
+    drawWork = pxyDrawWork;
+    savedPass = pxyState.drawPass;
+    drawWork->frameBase = frameBase;
+    drawWork->unk28 = 0;
+    nmlPacketClrModelCache();
+    nmlPacketClrMatrixCache();
+    for (i = 0; i < pxyState.shadowBatchCount; i++) {
+        translucent = 0;
+        frameBuffer = D_004C8390.texture_base;
+        drawWork->batch = pxyState.shadowBatches[i];
+        drawWork->lastPacket = drawWork->batch->packet;
+        if (drawWork->batch->packet->renderStatus & 4) {
+            translucent = 1;
+            drawWork->batch = drawWork->batch->translucent;
+        }
+        if (!((pxyCameraEnabled[pxyState.camera] == 1 || pxyState.camera == drawWork->batch->packet->camera)
+              && (drawWork->batch->packet->renderStatus & 2)
+              && drawWork->batch->packet->cameraMask[pxyState.camera] != 0
+              && (drawWork->batch->packet->drawMode == 1 || drawWork->batch->packet->drawMode == 5
+                  || drawWork->batch->packet->drawMode == 4))) {
+            continue;
+        }
+        if (func_001AEE50() > 85.0f || func_001AEF08() > 85.0f) {
+            return;
+        }
+        pxyState.drawPass = translucent;
+        pxyPacketSetCacheValue(pxyState.drawPass);
+        nmlPacketGsInit();
+        {
+            u64 *p;
+            u64 *q;
+            int queueIndex;
+
+            queueIndex = xglDirectQueueCount;
+            p = (u64 *) &xglDirectQueueBuffer[queueIndex];
+            q = p;
+            GS_PUT(p, GS_ZBUF_1, GS_SET_ZBUF(D_004C8390.zbuf_base, 1, 1));
+            GS_PUT(p, GS_FRAME_1, GS_SET_FRAME(frameBuffer, D_004C8390.frame_width / 64, D_004C8390.psm, 0));
+            GS_PUT(p, GS_FRAME_2, GS_SET_FRAME(frameBuffer, D_004C8390.frame_width / 64, D_004C8390.psm, 0xFFFFFFFF));
+            xglDirectQueueCount = queueIndex + (((u32) p - (u32) q) >> 4);
+        }
+        nmlPacketAddGsFlush();
+        nmlPacketGsInit();
+        {
+            u64 *p;
+            u64 *q;
+            int queueIndex;
+
+            queueIndex = xglDirectQueueCount;
+            p = (u64 *) &xglDirectQueueBuffer[queueIndex];
+            q = p;
+            GS_PUT(p, GS_CLAMP_1, GS_SET_CLAMP(0, 0, 0, 0, 0, 0)); /* repeat in u and v */
+            GS_PUT(p, GS_SCISSOR_1, GS_SET_SCISSOR(0, D_004C8390.frame_width - 1, 0, PXY_SHADOW_PAGE_HEIGHT - 1));
+            xglDirectQueueCount = queueIndex + (((u32) p - (u32) q) >> 4);
+        }
+        nmlPacketAddGsFlush();
+        func_001AD878(frameBuffer);
+        drawWork->batch->packet->renderStatus |= 0x10000000;
+        nmlPacketClrModelCache();
+        func_001AAE70(drawWork->batch->packet->renderStatus & 4, drawWork->batch->packet);
+        pxyPacketSelectMode(drawWork->batch->packet);
+        drawWork->entry = &pxyState.drawEntryTable[drawWork->batch->firstDrawEntry];
+        for (drawWork->i = 0; drawWork->i < drawWork->batch->drawEntryCount;
+             drawWork->i++, drawWork->entry++) {
+            drawWork->packet = drawWork->entry->packet;
+            drawWork->part = drawWork->entry->part;
+            drawWork->packet->renderStatus |= 0x10000000;
+            func_001ACB50();
+            if ((drawWork->batch->batchFlags & 0x40000000) || drawWork->lastPacket != drawWork->packet) {
+                func_001AB4E0();
+            }
+            pxyDrawPartData();
+            drawWork->packet->renderStatus &= ~0x10000000;
+            drawWork->lastPacket = drawWork->packet;
+        }
+        drawWork->batch->packet->renderStatus &= ~0x10000000;
+        func_001AE090(frameBuffer, drawWork->batch->packet);
+        func_001AD480();
+        pxyDrawShadowCasterTexture(i, drawWork->frameBase);
+    }
+    nmlPacketClrTextureCache();
+    nmlPacketClrModelCache();
+    nmlPacketClrMatrixCache();
+    pxyState.drawPass = savedPass;
+    pxyPacketSetCacheValue(pxyState.drawPass);
+}
 
 INCLUDE_ASM("asm/main/nonmatchings/nml_model_set", func_001A57A0);
 
@@ -3265,7 +3367,6 @@ void func_0019D990(int frameMask, u32 frameBase);
 void func_001A69D8(int mode, PxyBatch *batch, u32 frameBase, int flags);
 void func_001A7690(int mode, PxyBatch *batch, u32 frameBase, int flags);
 void func_001A5D30(PxyBatch *batch, u32 frameBase);
-void func_001A52C8(u32 frameBase);
 void func_001A57A0(u32 frameBase);
 
 #define SCREEN_HALF_W (D_004C8390.frame_width / 2)
@@ -3610,7 +3711,7 @@ void pxyDrawBatches(int drawMode, u32 frameBase)
         if (func_001AEE50() > 85.0f || func_001AEF08() > 85.0f) {
             return;
         }
-        func_001A52C8(frameBase);
+        pxyDrawShadowPass(frameBase);
         pxyDrawCircleShadows(frameBase);
         func_001A57A0(frameBase);
     }
@@ -3677,7 +3778,7 @@ void pxyDrawBatches(int drawMode, u32 frameBase)
         if (func_001AEE50() > 85.0f || func_001AEF08() > 85.0f) {
             return;
         }
-        func_001A52C8(frameBase);
+        pxyDrawShadowPass(frameBase);
         pxyDrawCircleShadows(frameBase);
         func_001A57A0(frameBase);
     }

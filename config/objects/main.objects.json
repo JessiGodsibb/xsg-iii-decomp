@@ -47682,9 +47682,9 @@
     },
     {
      "binding": "GLOBAL",
-     "name": "func_001A52C8",
+     "name": "pxyDrawShadowPass",
      "size": 1240,
-     "splat_name": "func_001A52C8",
+     "splat_name": "pxyDrawShadowPass",
      "va": "0x001a52c8",
      "name_basis": "address",
      "provenance": "estimated"
