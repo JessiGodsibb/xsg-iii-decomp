@@ -2,7 +2,7 @@
 #define INCLUDE_MAIN_PXY_PROFILE_037_H
 
 /* Frees every profile slot. */
-void func_0019C8D0(void);
+void pxyProfileClearEntries(void);
 /* Starts the timer of the profile slot `name`, taking a free slot the first time. */
 void pxyProfileBegin(const char *name);
 /* Adds the ticks since the start of the profile slot `name` to its total and formats its text line; returns the

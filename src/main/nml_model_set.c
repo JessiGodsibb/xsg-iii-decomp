@@ -3076,19 +3076,19 @@ void func_001AEFD0(PxyDrawPacket *packet);
 void pxyDrawCircleShadows(int frameBase)
 {
     int i;
-    u64 *p;
 
     nmlPacketGsInit();
     {
+        u64 *cursor;
         u64 *start;
         int queueIndex;
 
         queueIndex = xglDirectQueueCount;
-        p = (u64 *) &xglDirectQueueBuffer[queueIndex];
-        start = p;
-        GS_PUT(p, GS_FRAME_1, GS_SET_FRAME(frameBase, D_004C8390.frame_width / 64, D_004C8390.psm, 0));
-        GS_PUT(p, GS_FRAME_2, GS_SET_FRAME(frameBase, D_004C8390.frame_width / 64, D_004C8390.psm, 0xFF000000));
-        xglDirectQueueCount = queueIndex + (((u32) p - (u32) start) >> 4);
+        cursor = (u64 *) &xglDirectQueueBuffer[queueIndex];
+        start = cursor;
+        GS_PUT(cursor, GS_FRAME_1, GS_SET_FRAME(frameBase, D_004C8390.frame_width / 64, D_004C8390.psm, 0));
+        GS_PUT(cursor, GS_FRAME_2, GS_SET_FRAME(frameBase, D_004C8390.frame_width / 64, D_004C8390.psm, 0xFF000000));
+        xglDirectQueueCount = queueIndex + (((u32) cursor - (u32) start) >> 4);
     }
     nmlPacketAddGsFlush();
     for (i = 0; i < pxyState.shadowBatchCount; i++) {
@@ -3153,31 +3153,31 @@ void pxyDrawShadowPass(u32 frameBase)
         pxyPacketSetCacheValue(pxyState.drawPass);
         nmlPacketGsInit();
         {
-            u64 *p;
-            u64 *q;
+            u64 *cursor;
+            u64 *start;
             int queueIndex;
 
             queueIndex = xglDirectQueueCount;
-            p = (u64 *) &xglDirectQueueBuffer[queueIndex];
-            q = p;
-            GS_PUT(p, GS_ZBUF_1, GS_SET_ZBUF(D_004C8390.zbuf_base, 1, 1));
-            GS_PUT(p, GS_FRAME_1, GS_SET_FRAME(frameBuffer, D_004C8390.frame_width / 64, D_004C8390.psm, 0));
-            GS_PUT(p, GS_FRAME_2, GS_SET_FRAME(frameBuffer, D_004C8390.frame_width / 64, D_004C8390.psm, 0xFFFFFFFF));
-            xglDirectQueueCount = queueIndex + (((u32) p - (u32) q) >> 4);
+            cursor = (u64 *) &xglDirectQueueBuffer[queueIndex];
+            start = cursor;
+            GS_PUT(cursor, GS_ZBUF_1, GS_SET_ZBUF(D_004C8390.zbuf_base, 1, 1));
+            GS_PUT(cursor, GS_FRAME_1, GS_SET_FRAME(frameBuffer, D_004C8390.frame_width / 64, D_004C8390.psm, 0));
+            GS_PUT(cursor, GS_FRAME_2, GS_SET_FRAME(frameBuffer, D_004C8390.frame_width / 64, D_004C8390.psm, 0xFFFFFFFF));
+            xglDirectQueueCount = queueIndex + (((u32) cursor - (u32) start) >> 4);
         }
         nmlPacketAddGsFlush();
         nmlPacketGsInit();
         {
-            u64 *p;
-            u64 *q;
+            u64 *cursor;
+            u64 *start;
             int queueIndex;
 
             queueIndex = xglDirectQueueCount;
-            p = (u64 *) &xglDirectQueueBuffer[queueIndex];
-            q = p;
-            GS_PUT(p, GS_CLAMP_1, GS_SET_CLAMP(0, 0, 0, 0, 0, 0)); /* repeat in u and v */
-            GS_PUT(p, GS_SCISSOR_1, GS_SET_SCISSOR(0, D_004C8390.frame_width - 1, 0, PXY_SHADOW_PAGE_HEIGHT - 1));
-            xglDirectQueueCount = queueIndex + (((u32) p - (u32) q) >> 4);
+            cursor = (u64 *) &xglDirectQueueBuffer[queueIndex];
+            start = cursor;
+            GS_PUT(cursor, GS_CLAMP_1, GS_SET_CLAMP(0, 0, 0, 0, 0, 0)); /* repeat in u and v */
+            GS_PUT(cursor, GS_SCISSOR_1, GS_SET_SCISSOR(0, D_004C8390.frame_width - 1, 0, PXY_SHADOW_PAGE_HEIGHT - 1));
+            xglDirectQueueCount = queueIndex + (((u32) cursor - (u32) start) >> 4);
         }
         nmlPacketAddGsFlush();
         func_001AD878(frameBuffer);
@@ -3234,73 +3234,72 @@ void pxyDrawZwriteParts(PxyBatch *batch, u32 frameBase)
     drawWork->frameBase = frameBase;
     drawWork->batchFlags = drawWork->batch->batchFlags;
     drawWork->unk28 = 0;
-    if (drawWork->batchFlags & 0x08000008) {
-        if (pxyState.drawPass == 1) {
-            nmlPacketClrModelCache();
-            nmlPacketGsInit();
-            {
-                u64 *p;
-                u64 *q;
-                int queueIndex;
-
-                queueIndex = xglDirectQueueCount;
-                p = (u64 *) &xglDirectQueueBuffer[queueIndex];
-                q = p;
-                GS_PUT(p, GS_FRAME_1, GS_SET_FRAME(drawWork->frameBase, D_004C8390.frame_width / 64, D_004C8390.psm, -1));
-                GS_PUT(p, GS_FRAME_2, GS_SET_FRAME(drawWork->frameBase, D_004C8390.frame_width / 64, D_004C8390.psm, -1));
-                xglDirectQueueCount = queueIndex + (((u32) p - (u32) q) >> 4);
-            }
-            nmlPacketAddGsFlush();
-            func_001AAE70(8, drawWork->batch->packet);
-            pxyPacketSelectMode(drawWork->batch->packet);
-            drawWork->entry = &pxyState.drawEntryTable[drawWork->batch->firstDrawEntry];
-            for (drawWork->i = 0; drawWork->i < drawWork->batch->drawEntryCount;
-                 drawWork->i++, drawWork->entry++) {
-                drawWork->packet = drawWork->entry->packet;
-                drawWork->part = drawWork->entry->part;
-                if (drawWork->packet->secondPartFlags != 0
-                    && drawWork->packet->secondPartFlags[drawWork->part->index] != PXY_SECOND_PART_NONE) {
-                    continue;
-                }
-                if (!(drawWork->packet->partFlags[drawWork->part->index] & drawWork->cameraBit)) {
-                    continue;
-                }
-                if (!(drawWork->packet->renderStatus & 0x8) && !(drawWork->part->flags & 0x2)) {
-                    continue;
-                }
-                if (drawWork->part->flags & 0x100000) {
-                    continue;
-                }
-                if (!(pxyState.drawFlags & 0x40) && !(drawWork->packet->flags & 4)) {
-                    func_001ACFD8();
-                }
-                func_001ACB50();
-                if ((drawWork->batchFlags & 0x40000000) || drawWork->lastPacket != drawWork->packet) {
-                    func_001AB4E0();
-                }
-                if (drawWork->batchFlags & 0x80000000) {
-                    func_001ABD60(drawWork->packet->renderStatus & 4);
-                }
-                pxyDrawPartData();
-                drawWork->lastPacket = drawWork->packet;
-            }
-            nmlPacketGsInit();
-            {
-                u64 *p;
-                u64 *q;
-                int queueIndex;
-
-                queueIndex = xglDirectQueueCount;
-                q = (u64 *) &xglDirectQueueBuffer[queueIndex];
-                p = q;
-                GS_PUT(q, GS_FRAME_1, GS_SET_FRAME(drawWork->frameBase, D_004C8390.frame_width / 64, D_004C8390.psm, 0));
-                GS_PUT(q, GS_FRAME_2, GS_SET_FRAME(drawWork->frameBase, D_004C8390.frame_width / 64, D_004C8390.psm, 0xFF000000));
-                xglDirectQueueCount = queueIndex + (((u32) q - (u32) p) >> 4);
-            }
-            nmlPacketAddGsFlush();
-            nmlPacketClrModelCache();
-        }
+    if (!(drawWork->batchFlags & 0x08000008) || pxyState.drawPass != 1) {
+        return;
     }
+    nmlPacketClrModelCache();
+    nmlPacketGsInit();
+    {
+        u64 *cursor;
+        u64 *start;
+        int queueIndex;
+
+        queueIndex = xglDirectQueueCount;
+        cursor = (u64 *) &xglDirectQueueBuffer[queueIndex];
+        start = cursor;
+        GS_PUT(cursor, GS_FRAME_1, GS_SET_FRAME(drawWork->frameBase, D_004C8390.frame_width / 64, D_004C8390.psm, -1));
+        GS_PUT(cursor, GS_FRAME_2, GS_SET_FRAME(drawWork->frameBase, D_004C8390.frame_width / 64, D_004C8390.psm, -1));
+        xglDirectQueueCount = queueIndex + (((u32) cursor - (u32) start) >> 4);
+    }
+    nmlPacketAddGsFlush();
+    func_001AAE70(8, drawWork->batch->packet);
+    pxyPacketSelectMode(drawWork->batch->packet);
+    drawWork->entry = &pxyState.drawEntryTable[drawWork->batch->firstDrawEntry];
+    for (drawWork->i = 0; drawWork->i < drawWork->batch->drawEntryCount;
+         drawWork->i++, drawWork->entry++) {
+        drawWork->packet = drawWork->entry->packet;
+        drawWork->part = drawWork->entry->part;
+        if (drawWork->packet->secondPartFlags != 0
+            && drawWork->packet->secondPartFlags[drawWork->part->index] != PXY_SECOND_PART_NONE) {
+            continue;
+        }
+        if (!(drawWork->packet->partFlags[drawWork->part->index] & drawWork->cameraBit)) {
+            continue;
+        }
+        if (!(drawWork->packet->renderStatus & 0x8) && !(drawWork->part->flags & 0x2)) {
+            continue;
+        }
+        if (drawWork->part->flags & 0x100000) {
+            continue;
+        }
+        if (!(pxyState.drawFlags & 0x40) && !(drawWork->packet->flags & 4)) {
+            func_001ACFD8();
+        }
+        func_001ACB50();
+        if ((drawWork->batchFlags & 0x40000000) || drawWork->lastPacket != drawWork->packet) {
+            func_001AB4E0();
+        }
+        if (drawWork->batchFlags & 0x80000000) {
+            func_001ABD60(drawWork->packet->renderStatus & 4);
+        }
+        pxyDrawPartData();
+        drawWork->lastPacket = drawWork->packet;
+    }
+    nmlPacketGsInit();
+    {
+        u64 *start;
+        u64 *cursor;
+        int queueIndex;
+
+        queueIndex = xglDirectQueueCount;
+        cursor = (u64 *) &xglDirectQueueBuffer[queueIndex];
+        start = cursor;
+        GS_PUT(cursor, GS_FRAME_1, GS_SET_FRAME(drawWork->frameBase, D_004C8390.frame_width / 64, D_004C8390.psm, 0));
+        GS_PUT(cursor, GS_FRAME_2, GS_SET_FRAME(drawWork->frameBase, D_004C8390.frame_width / 64, D_004C8390.psm, 0xFF000000));
+        xglDirectQueueCount = queueIndex + (((u32) cursor - (u32) start) >> 4);
+    }
+    nmlPacketAddGsFlush();
+    nmlPacketClrModelCache();
 }
 
 void func_001ABB48(void);
@@ -3373,16 +3372,16 @@ void pxyDrawFrameMaskParts(PxyBatch *batch, u32 frameBase)
     }
     nmlPacketGsInit();
     {
-        u64 *cursor;
         u64 *start;
+        u64 *cursor;
         int queueIndex;
 
         queueIndex = xglDirectQueueCount;
-        start = (u64 *) &xglDirectQueueBuffer[queueIndex];
-        cursor = start;
-        GS_PUT(start, GS_FRAME_1, GS_SET_FRAME(drawWork->frameBase, D_004C8390.frame_width / 64, D_004C8390.psm, 0));
-        GS_PUT(start, GS_FRAME_2, GS_SET_FRAME(drawWork->frameBase, D_004C8390.frame_width / 64, D_004C8390.psm, 0xFF000000));
-        xglDirectQueueCount = queueIndex + (((u32) start - (u32) cursor) >> 4);
+        cursor = (u64 *) &xglDirectQueueBuffer[queueIndex];
+        start = cursor;
+        GS_PUT(cursor, GS_FRAME_1, GS_SET_FRAME(drawWork->frameBase, D_004C8390.frame_width / 64, D_004C8390.psm, 0));
+        GS_PUT(cursor, GS_FRAME_2, GS_SET_FRAME(drawWork->frameBase, D_004C8390.frame_width / 64, D_004C8390.psm, 0xFF000000));
+        xglDirectQueueCount = queueIndex + (((u32) cursor - (u32) start) >> 4);
     }
     nmlPacketAddGsFlush();
     pxyPacketSetPendingIndex(PXY_DEFAULT_ALPHA_REF);
@@ -3907,10 +3906,6 @@ void pxyPacketEnablePending(void);
 /* Entry groups the flush sends before and after the cameras' batches. */
 #define PXY_ENTRY_GROUP_BEFORE 3
 #define PXY_ENTRY_GROUP_AFTER 2
-/* The draw entry table: opaque entries below PXY_TRANSLUCENT_ENTRY_FIRST, then the translucent ones. */
-#define PXY_OPAQUE_ENTRIES 4096.0f
-#define PXY_TRANSLUCENT_ENTRY_FIRST 0x1000
-#define PXY_TRANSLUCENT_ENTRIES 2560.0f
 
 /* Flushes the frame's models: the packet state from the pxy flags, the entry groups, every camera's batches, the
  * profile and the usage statistics. */
@@ -3942,14 +3937,15 @@ void pxyFlush(void)
     if (pxyProfileDrawFlag != 0) {
         pxyProfileDrawEntries();
     }
-    func_0019C8D0();
+    pxyProfileClearEntries();
     pxyState.flushSubmitCount = pxyPacketGetCount();
     pxyState.packetFillPercent = func_001AEE50();
     pxyState.packetBufferPercent = func_001AEF08();
     pxyState.flushDoneFlag = 1;
-    pxyState.opaqueEntryUsagePercent = ((float) pxyState.opaqueEntryCursor / PXY_OPAQUE_ENTRIES) * 100.0f;
+    pxyState.opaqueEntryUsagePercent = ((float) pxyState.opaqueEntryCursor / PXY_OPAQUE_ENTRY_END) * 100.0f;
     pxyState.translucentEntryUsagePercent =
-        ((float) (pxyState.translucentEntryCursor - PXY_TRANSLUCENT_ENTRY_FIRST) / PXY_TRANSLUCENT_ENTRIES) * 100.0f;
+        ((float) (pxyState.translucentEntryCursor - PXY_OPAQUE_ENTRY_END)
+         / (PXY_TRANSLUCENT_ENTRY_END - PXY_OPAQUE_ENTRY_END)) * 100.0f;
     pxyPacketEnablePending();
 }
 

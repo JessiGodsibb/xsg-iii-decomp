@@ -143,6 +143,7 @@
    "0x0019b770": "xglStudioSelectGetActiveCamera",
    "0x0019b838": "xglStudioGetCamera2",
    "0x0019ba40": "xglStudioUpdate",
+   "0x0019c8d0": "pxyProfileClearEntries",
    "0x0019cbb0": "pxyProfileEndMs",
    "0x0019dbf8": "pxyFillFrameAlpha80",
    "0x0019ddb0": "pxyModulateFrameByAlpha",

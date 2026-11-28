@@ -46049,9 +46049,9 @@
    "functions": [
     {
      "binding": "GLOBAL",
-     "name": "func_0019C8D0",
+     "name": "pxyProfileClearEntries",
      "size": 52,
-     "splat_name": "func_0019C8D0",
+     "splat_name": "pxyProfileClearEntries",
      "va": "0x0019c8d0",
      "name_basis": "address",
      "provenance": "estimated"
