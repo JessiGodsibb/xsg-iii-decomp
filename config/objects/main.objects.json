@@ -47691,9 +47691,9 @@
     },
     {
      "binding": "GLOBAL",
-     "name": "func_001A57A0",
+     "name": "pxyDrawMode3Pass",
      "size": 1424,
-     "splat_name": "func_001A57A0",
+     "splat_name": "pxyDrawMode3Pass",
      "va": "0x001a57a0",
      "name_basis": "address",
      "provenance": "estimated"

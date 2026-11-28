@@ -1,6 +1,7 @@
 #include "common.h"
 
 #include "gs.h"
+#include "main/xgl_direct_queue.h"
 typedef signed char s8;
 
 typedef unsigned char u8;
@@ -69,11 +70,6 @@ extern GifRecord *xglDirectQueueBuffer;
 extern s32 xglDirectQueueCount;
 void xglDirectQueueSubmitRef(void);
 
-typedef struct QueueCounter {
-    s32 queuedRecords;
-} QueueCounter;
-
-#define QUEUE_COUNT (((QueueCounter *) &xglDirectQueueCount)->queuedRecords)
 #define GS_TEX2_1 0x16
 
 /* Adds the records written since queueWriteStart to the direct queue count, then submits the queue. */

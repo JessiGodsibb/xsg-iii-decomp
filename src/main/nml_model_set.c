@@ -3211,7 +3211,135 @@ void pxyDrawShadowPass(u32 frameBase)
     pxyPacketSetCacheValue(pxyState.drawPass);
 }
 
-INCLUDE_ASM("asm/main/nonmatchings/nml_model_set", func_001A57A0);
+void pxyFillFrameAlpha80(u32 frameMask, u32 frameBase);
+void pxyModulateFrameByAlpha(int frameBase, float scale);
+
+/* The mode 3 shadow casters of the current camera: the first one fills the frame alpha, then each caster batch is
+ * drawn into the alpha bits only; at the end the frame is modulated by its alpha (X2 pxyDrawMode3Pass). The queue
+ * accesses go through QUEUE_COUNT / QUEUE_BUFFER where the original's store order shows their alias sets. */
+void pxyDrawMode3Pass(u32 frameBase)
+{
+    int batchIndex;
+    int started;
+    int savedPass;
+    PxyDrawWork *drawWork;
+
+    drawWork = pxyDrawWork;
+    started = 0;
+    savedPass = pxyState.drawPass;
+    drawWork->frameBase = frameBase;
+    drawWork->unk28 = 0;
+    nmlPacketGsInit();
+    {
+        u64 *cursor;
+        u64 *start;
+        int queueIndex;
+
+        queueIndex = QUEUE_COUNT;
+        cursor = (u64 *) &QUEUE_BUFFER[queueIndex];
+        start = cursor;
+        GS_PUT(cursor, GS_FRAME_1, GS_SET_FRAME(drawWork->frameBase, D_004C8390.frame_width / 64, D_004C8390.psm, 0));
+        GS_PUT(cursor, GS_FRAME_2, GS_SET_FRAME(drawWork->frameBase, D_004C8390.frame_width / 64, D_004C8390.psm, 0xFF000000));
+        xglDirectQueueCount = queueIndex + (((u32) cursor - (u32) start) >> 4);
+    }
+    nmlPacketAddGsFlush();
+    nmlPacketClrModelCache();
+    nmlPacketClrMatrixCache();
+    for (batchIndex = 0; batchIndex < pxyState.shadowBatchCount; batchIndex++) {
+        int translucent;
+
+        translucent = 0;
+        drawWork->batch = pxyState.shadowBatches[batchIndex];
+        drawWork->lastPacket = drawWork->batch->packet;
+        if (drawWork->lastPacket->renderStatus & 4) {
+            translucent = 1;
+            drawWork->batch = drawWork->batch->translucent;
+        }
+        if (!((pxyCameraEnabled[pxyState.camera] == 1 || pxyState.camera == drawWork->batch->packet->camera)
+              && drawWork->batch->packet->cameraMask[pxyState.camera] != 0
+              && drawWork->batch->packet->drawMode == 3
+              && drawWork->batch->packet->shadowMatrix != 0)) {
+            continue;
+        }
+        if (!started) {
+            pxyFillFrameAlpha80(drawWork->batch->packet->frameMask, drawWork->frameBase);
+            nmlPacketGsInit();
+            {
+                u64 *cursor;
+                u64 *start;
+                int queueIndex;
+
+                queueIndex = xglDirectQueueCount;
+                cursor = (u64 *) &QUEUE_BUFFER[queueIndex];
+                start = cursor;
+                GS_PUT(cursor, GS_FRAME_1, GS_SET_FRAME(drawWork->frameBase, D_004C8390.frame_width / 64, D_004C8390.psm, 0x00FFFFFF));
+                GS_PUT(cursor, GS_FRAME_2, GS_SET_FRAME(drawWork->frameBase, D_004C8390.frame_width / 64, D_004C8390.psm, 0xFFFFFFFF));
+                QUEUE_COUNT = queueIndex + (((u32) cursor - (u32) start) >> 4);
+            }
+            nmlPacketAddGsFlush();
+            started = 1;
+        }
+        nmlPacketGsInit();
+        {
+            u64 *cursor;
+            u64 *start;
+            int queueIndex;
+
+            queueIndex = xglDirectQueueCount;
+            cursor = (u64 *) &QUEUE_BUFFER[queueIndex];
+            start = cursor;
+            GS_PUT(cursor, GS_ZBUF_1, GS_SET_ZBUF(D_004C8390.zbuf_base, 1, 1));
+            QUEUE_COUNT = queueIndex + (((u32) cursor - (u32) start) >> 4);
+        }
+        nmlPacketAddGsFlush();
+        drawWork->batch->packet->renderStatus |= 0x01000000;
+        pxyPacketSetCacheValue(0);
+        nmlPacketClrModelCache();
+        func_001AAE70(drawWork->batch->packet->renderStatus & 0x01000000, drawWork->batch->packet);
+        pxyPacketSelectMode(drawWork->batch->packet);
+        pxyState.drawPass = translucent;
+        pxyPacketSetCacheValue(pxyState.drawPass);
+        drawWork->entry = &pxyState.drawEntryTable[drawWork->batch->firstDrawEntry];
+        for (drawWork->i = 0; drawWork->i < drawWork->batch->drawEntryCount; drawWork->i++, drawWork->entry++) {
+            drawWork->packet = drawWork->entry->packet;
+            drawWork->part = drawWork->entry->part;
+            if (drawWork->packet->shadowMatrix == 0) {
+                continue;
+            }
+            drawWork->packet->renderStatus |= 0x01000000;
+            func_001ACB50();
+            if ((drawWork->batch->batchFlags & 0x40000000) || drawWork->lastPacket != drawWork->packet) {
+                func_001AB4E0();
+            }
+            pxyDrawPartData();
+            drawWork->packet->renderStatus &= ~0x01000000;
+            drawWork->lastPacket = drawWork->packet;
+        }
+        drawWork->batch->packet->renderStatus &= ~0x01000000;
+    }
+    if (started) {
+        nmlPacketGsInit();
+        {
+            u64 *cursor;
+            u64 *start;
+            int queueIndex;
+
+            queueIndex = xglDirectQueueCount;
+            cursor = (u64 *) &QUEUE_BUFFER[queueIndex];
+            start = cursor;
+            GS_PUT(cursor, GS_FBA_1, 0);
+            GS_PUT(cursor, GS_FRAME_1, GS_SET_FRAME(drawWork->frameBase, D_004C8390.frame_width / 64, D_004C8390.psm, 0));
+            GS_PUT(cursor, GS_FRAME_2, GS_SET_FRAME(drawWork->frameBase, D_004C8390.frame_width / 64, D_004C8390.psm, 0xFF000000));
+            QUEUE_COUNT = queueIndex + (((u32) cursor - (u32) start) >> 4);
+        }
+        nmlPacketAddGsFlush();
+        pxyModulateFrameByAlpha(drawWork->frameBase, 1.0f);
+    }
+    nmlPacketClrModelCache();
+    nmlPacketClrMatrixCache();
+    pxyState.drawPass = savedPass;
+    pxyPacketSetCacheValue(pxyState.drawPass);
+}
 
 INCLUDE_ASM("asm/main/nonmatchings/nml_model_set", func_001A5D30);
 
@@ -3396,7 +3524,6 @@ void func_0019D990(int frameMask, u32 frameBase);
 void func_001A69D8(int mode, PxyBatch *batch, u32 frameBase, int flags);
 void func_001A7690(int mode, PxyBatch *batch, u32 frameBase, int flags);
 void func_001A5D30(PxyBatch *batch, u32 frameBase);
-void func_001A57A0(u32 frameBase);
 
 #define SCREEN_HALF_W (D_004C8390.frame_width / 2)
 #define SCREEN_HALF_H (D_004C8390.frame_height / 2)
@@ -3742,7 +3869,7 @@ void pxyDrawBatches(int drawMode, u32 frameBase)
         }
         pxyDrawShadowPass(frameBase);
         pxyDrawCircleShadows(frameBase);
-        func_001A57A0(frameBase);
+        pxyDrawMode3Pass(frameBase);
     }
     for (i = 0; i < pxyState.overlayBatchCount; i++) {
         batch = pxyState.overlayBatches[i];
@@ -3809,7 +3936,7 @@ void pxyDrawBatches(int drawMode, u32 frameBase)
         }
         pxyDrawShadowPass(frameBase);
         pxyDrawCircleShadows(frameBase);
-        func_001A57A0(frameBase);
+        pxyDrawMode3Pass(frameBase);
     }
     lightFlags = 0;
     batchTable = &pxyState.batchTables[0];
