@@ -1,5 +1,6 @@
 #include "common.h"
 #include "shared.h"
+#include "main/pxy_profile_037.h"
 
 typedef struct PxyProfileEntry {
     u32 startTicks;

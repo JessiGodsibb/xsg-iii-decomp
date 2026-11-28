@@ -7,6 +7,7 @@
 #include "vu0_macro.h"
 #include "quadword.h"
 #include "main/nml_model_set.h"
+#include "main/pxy_profile_037.h"
 
 typedef int s32;
 
@@ -3888,10 +3889,6 @@ INCLUDE_ASM("asm/main/nonmatchings/nml_model_set", func_001AA1B0);
 /* Profile draw flag of the pxy module (X2 pxyProfileDrawFlag). */
 extern s32 pxyProfileDrawFlag;
 
-void pxyProfileBegin(const char *name);
-float pxyProfileEnd(const char *name);
-void pxyProfileDrawEntries(void);
-void func_0019C8D0(void);
 void pxyPacketResetCount(void);
 void pxyPacketEnterPlainMode(void);
 void func_001AACD0(Vector4 *color);
