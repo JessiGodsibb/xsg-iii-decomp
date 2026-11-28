@@ -1408,7 +1408,6 @@
    "0x003e3e40": "gMapProbeForwardAxis"
   },
   "ov04": {
-   "0x00abe458": "$LC1",
    "0x00aa9074": "gMovingActorSlots",
    "0x00aa9084": "gEntryCellTable",
    "0x00aa907c": "gTransformPool",

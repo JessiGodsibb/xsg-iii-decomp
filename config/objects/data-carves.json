@@ -2412,6 +2412,32 @@
     }
    ]
   },
+  "main/tu036": {
+   ".lit4": [
+    {
+     "range": [
+      "0x0054ffd4",
+      "0x0054ffd8"
+     ],
+     "generated": [
+      "0x0054ffd4",
+      "0x0054ffd8"
+     ],
+     "generated_by": [
+      "func_0019C538"
+     ],
+     "c_owned_symbols": [
+      "D_0054FFD4"
+     ],
+     "also_referenced_by_c": [],
+     "basis": {
+      "kind": "derived",
+      "tool": "tools/tu/data_carve.py derive",
+      "object": "build/main/build/c/face_point.o"
+     }
+    }
+   ]
+  },
   "main/tu037": {
    ".rodata": [
     {
@@ -25703,6 +25729,32 @@
       "kind": "derived",
       "tool": "tools/tu/data_carve.py derive",
       "object": "build/main/build/c/tu168.o"
+     }
+    }
+   ]
+  },
+  "main/tu176": {
+   ".rodata": [
+    {
+     "range": [
+      "0x00537df0",
+      "0x00537e00"
+     ],
+     "generated": [
+      "0x00537df0",
+      "0x00537df8"
+     ],
+     "generated_by": [
+      "battleRosterLinkedEntryIdGet"
+     ],
+     "c_owned_symbols": [
+      "D_00537DF0"
+     ],
+     "also_referenced_by_c": [],
+     "basis": {
+      "kind": "derived",
+      "tool": "tools/tu/data_carve.py derive",
+      "object": "build/main/build/c/tu176.o"
      }
     }
    ]
@@ -57485,18 +57537,20 @@
     {
      "range": [
       "0x00abd180",
-      "0x00abd1b0"
+      "0x00abd1b8"
      ],
      "generated": [
       "0x00abd180",
-      "0x00abd1b0"
+      "0x00abd1b4"
      ],
      "generated_by": [
-      "actorTableStepMotion"
+      "actorTableStepMotion",
+      "actorTableReachGoal"
      ],
      "c_owned_symbols": [
       "jtbl_00ABD180",
-      "D_00ABD1A8"
+      "D_00ABD1A8",
+      "D_00ABD1B0"
      ],
      "also_referenced_by_c": [
       "gDirectionCellStepX",
@@ -57647,6 +57701,269 @@
     }
    ]
   },
+  "ov04/tu006": {
+   ".rodata": [
+    {
+     "range": [
+      "0x00abdc30",
+      "0x00abdd08"
+     ],
+     "generated": [
+      "0x00abdc30",
+      "0x00abdd04"
+     ],
+     "generated_by": [
+      "stageGroupMenuUpdate"
+     ],
+     "c_owned_symbols": [
+      "jtbl_00ABDC30",
+      "jtbl_00ABDCA0"
+     ],
+     "also_referenced_by_c": [],
+     "basis": {
+      "kind": "derived",
+      "tool": "tools/tu/data_carve.py derive",
+      "object": "build/ov04/build/scaffold/src/ov04/tu006.o"
+     }
+    },
+    {
+     "range": [
+      "0x00abdd40",
+      "0x00abde20"
+     ],
+     "generated": [
+      "0x00abdd40",
+      "0x00abde14"
+     ],
+     "generated_by": [
+      "stageMenuUpdate"
+     ],
+     "c_owned_symbols": [
+      "jtbl_00ABDD40",
+      "jtbl_00ABDDB0"
+     ],
+     "also_referenced_by_c": [],
+     "basis": {
+      "kind": "derived",
+      "tool": "tools/tu/data_carve.py derive",
+      "object": "build/ov04/build/scaffold/src/ov04/tu006.o"
+     }
+    },
+    {
+     "range": [
+      "0x00abde40",
+      "0x00abdeb0"
+     ],
+     "generated": [
+      "0x00abde40",
+      "0x00abdeb0"
+     ],
+     "generated_by": [
+      "stageStartMenuUpdate",
+      "pauseMenuUpdate",
+      "testPlayPauseMenuUpdate"
+     ],
+     "c_owned_symbols": [
+      "jtbl_00ABDE40",
+      "jtbl_00ABDE60",
+      "jtbl_00ABDE90"
+     ],
+     "also_referenced_by_c": [],
+     "basis": {
+      "kind": "derived",
+      "tool": "tools/tu/data_carve.py derive",
+      "object": "build/ov04/build/scaffold/src/ov04/tu006.o"
+     }
+    },
+    {
+     "range": [
+      "0x00abdf30",
+      "0x00abdfb0"
+     ],
+     "generated": [
+      "0x00abdf30",
+      "0x00abdfa4"
+     ],
+     "generated_by": [
+      "editorMenuUpdate",
+      "editorToolsMenuUpdate",
+      "helpPagesUpdate"
+     ],
+     "c_owned_symbols": [
+      "jtbl_00ABDF30",
+      "jtbl_00ABDF60",
+      "jtbl_00ABDF90"
+     ],
+     "also_referenced_by_c": [],
+     "basis": {
+      "kind": "derived",
+      "tool": "tools/tu/data_carve.py derive",
+      "object": "build/ov04/build/scaffold/src/ov04/tu006.o"
+     }
+    },
+    {
+     "range": [
+      "0x00abdfd0",
+      "0x00abe080"
+     ],
+     "generated": [
+      "0x00abdfd0",
+      "0x00abe074"
+     ],
+     "generated_by": [
+      "buttonHistoryMatches"
+     ],
+     "c_owned_symbols": [
+      "jtbl_00ABDFD0"
+     ],
+     "also_referenced_by_c": [],
+     "basis": {
+      "kind": "derived",
+      "tool": "tools/tu/data_carve.py derive",
+      "object": "build/ov04/build/scaffold/src/ov04/tu006.o"
+     }
+    },
+    {
+     "range": [
+      "0x00abe0f0",
+      "0x00abe160"
+     ],
+     "generated": [
+      "0x00abe0f0",
+      "0x00abe160"
+     ],
+     "generated_by": [
+      "menuCursorInit"
+     ],
+     "c_owned_symbols": [
+      "jtbl_00ABE0F0"
+     ],
+     "also_referenced_by_c": [],
+     "basis": {
+      "kind": "derived",
+      "tool": "tools/tu/data_carve.py derive",
+      "object": "build/ov04/build/scaffold/src/ov04/tu006.o"
+     }
+    }
+   ]
+  },
+  "ov04/tu008": {
+   ".rodata": [
+    {
+     "range": [
+      "0x00abe270",
+      "0x00abe2b0"
+     ],
+     "generated": [
+      "0x00abe270",
+      "0x00abe2ab"
+     ],
+     "generated_by": [
+      "hudShowComboMessage",
+      "hudDrawCounters"
+     ],
+     "c_owned_symbols": [
+      "jtbl_00ABE270",
+      "D_00ABE290",
+      "D_00ABE2A0"
+     ],
+     "also_referenced_by_c": [
+      "D_00AA5AF0",
+      "D_00AA5B70",
+      "D_00AA5B80",
+      "D_00AA5B90",
+      "D_00AA6AB0",
+      "D_00AA7240",
+      "D_00AA7608",
+      "gPlacedRecordTable",
+      "gScreenModeControlStorage",
+      "D_00ABE250",
+      "D_00ABE258"
+     ],
+     "basis": {
+      "kind": "derived",
+      "tool": "tools/tu/data_carve.py derive",
+      "object": "build/ov04/build/scaffold/src/ov04/tu008.o"
+     }
+    }
+   ]
+  },
+  "ov04/tu015": {
+   ".rodata": [
+    {
+     "range": [
+      "0x00abe3d8",
+      "0x00abe3e0"
+     ],
+     "generated": [
+      "0x00abe3d8",
+      "0x00abe3db"
+     ],
+     "generated_by": [
+      "textIsFullWidthSpace"
+     ],
+     "c_owned_symbols": [
+      "D_00ABE3D8"
+     ],
+     "also_referenced_by_c": [
+      "gScreenModeControlStorage",
+      "D_00AA944A",
+      "D_00ABCE90",
+      "D_00ABCEA0",
+      "D_00ABE3C8",
+      "D_00ABE3D0"
+     ],
+     "basis": {
+      "kind": "derived",
+      "tool": "tools/tu/data_carve.py derive",
+      "object": "build/ov04/build/scaffold/src/ov04/tu015.o"
+     }
+    }
+   ]
+  },
+  "ov04/tu016": {
+   ".rodata": [
+    {
+     "range": [
+      "0x00abe3e0",
+      "0x00abe470"
+     ],
+     "generated": [
+      "0x00abe3e0",
+      "0x00abe470"
+     ],
+     "generated_by": [
+      "ov04ScriptUpdate"
+     ],
+     "c_owned_symbols": [
+      "jtbl_00ABE3E0",
+      "jtbl_00ABE430",
+      "jtbl_00ABE450"
+     ],
+     "also_referenced_by_c": [
+      "D_00AA7820",
+      "D_00AA7850",
+      "gOv04ScriptWords",
+      "gOv04ScriptCursor",
+      "D_00AA9052",
+      "D_00AA9054",
+      "gOv04ScriptStepPhase",
+      "gOv04LatchedWord",
+      "D_00AA905A",
+      "D_00AA905C",
+      "D_00AA905E",
+      "D_00AA9060",
+      "gMovingActorSlots",
+      "gScreenModeControlStorage"
+     ],
+     "basis": {
+      "kind": "derived",
+      "tool": "tools/tu/data_carve.py derive",
+      "object": "build/ov04/build/scaffold/src/ov04/tu016.o"
+     }
+    }
+   ]
+  },
   "ov04/tu019": {
    ".rodata": [
     {
@@ -57673,54 +57990,31 @@
     }
    ]
   },
-  "main/tu036": {
-   ".lit4": [
-    {
-     "range": [
-      "0x0054ffd4",
-      "0x0054ffd8"
-     ],
-     "generated": [
-      "0x0054ffd4",
-      "0x0054ffd8"
-     ],
-     "generated_by": [
-      "func_0019C538"
-     ],
-     "c_owned_symbols": [
-      "D_0054FFD4"
-     ],
-     "also_referenced_by_c": [],
-     "basis": {
-      "kind": "derived",
-      "tool": "tools/tu/data_carve.py derive",
-      "object": "build/main/build/c/face_point.o"
-     }
-    }
-   ]
-  },
-  "main/tu176": {
+  "ov04/tu022": {
    ".rodata": [
     {
      "range": [
-      "0x00537df0",
-      "0x00537e00"
+      "0x00abf690",
+      "0x00abf6a4"
      ],
      "generated": [
-      "0x00537df0",
-      "0x00537df8"
+      "0x00abf690",
+      "0x00abf6a4"
      ],
      "generated_by": [
-      "battleRosterLinkedEntryIdGet"
+      "cdReadSlotsUpdate"
      ],
      "c_owned_symbols": [
-      "D_00537DF0"
+      "jtbl_00ABF690"
      ],
-     "also_referenced_by_c": [],
+     "also_referenced_by_c": [
+      "D_00AA9258",
+      "xglCdReadFileTable"
+     ],
      "basis": {
       "kind": "derived",
       "tool": "tools/tu/data_carve.py derive",
-      "object": "build/main/build/c/tu176.o"
+      "object": "build/ov04/build/scaffold/src/ov04/tu022.o"
      }
     }
    ]

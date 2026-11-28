@@ -2,15 +2,16 @@
  * OV04 original TU 20: 0x00aa0c00..0x00aa3d40 (17 functions)
  */
 #include "common.h"
+#include "ov04/board.h"
+#include "ov04/tu020.h"
 
 typedef int s32;
-typedef unsigned char u8;
-typedef short s16;
-typedef float f32;
-s32 xglCdReadQueueClear();
+void blendStateResetMode(TextStep *step, s32 mode);
+extern Ov04MessageTable D_00AAB5B0;
+s32 xglCdReadQueueClear(void);
 s32 func_001B64D8(s32, s32);
-s32 func_001B6BD8();
-s32 func_00AA0C30();
+s32 func_001B6BD8(void);
+s32 func_00AA0C30(void);
 
 void ov04CdReadQueueInit(void) {
     func_001B64D8(0xE00000, 0x01200000);
@@ -31,39 +32,114 @@ INCLUDE_ASM("asm/nonmatchings/ov04/tu020", func_00AA2B50);
 
 INCLUDE_ASM("asm/nonmatchings/ov04/tu020", func_00AA2D28);
 
-INCLUDE_ASM("asm/nonmatchings/ov04/tu020", func_00AA30D0);
+extern s32 *D_00ABCE90;
+extern s16 *D_00ABCE94;
+extern s16 *D_00ABCE98;
+extern s16 *D_00ABCE9C;
+extern unsigned char *D_00ABCEA0;
 
-INCLUDE_ASM("asm/nonmatchings/ov04/tu020", func_00AA32C8);
+s32 messageShowEntry(s16 entry, s16 kind, s16 x, s16 y, s16 actor, s16 transform,
+    Vector4 *world, Vector4 *screen, float scale, signed char flag, s32 color)
+{
+    s32 offset = D_00ABCE90[entry];
+    s32 slot;
 
-INCLUDE_ASM("asm/nonmatchings/ov04/tu020", func_00AA3380);
+    if (D_00ABCE98[entry] >= -1022) {
+        x = D_00ABCE98[entry];
+    }
+    if (D_00ABCE9C[entry] >= -1022) {
+        y = D_00ABCE9C[entry];
+    }
+    slot = func_00AA2D28(D_00ABCEA0 + offset, kind, x, y, actor, transform,
+        world, screen, scale, flag, color);
+    if (D_00ABCE98[entry] == -2048) {
+        gScreenModeControlStorage.textX[slot] = (512.0f - gScreenModeControlStorage.textWidth[slot]) * 0.5f;
+        return slot;
+    }
+    switch (D_00ABCE94[entry]) {
+    case 1:
+        gScreenModeControlStorage.textX[slot] -= gScreenModeControlStorage.textWidth[slot];
+        break;
+    case 2:
+        gScreenModeControlStorage.textX[slot] -= gScreenModeControlStorage.textWidth[slot];
+        gScreenModeControlStorage.textY[slot] -= gScreenModeControlStorage.textHeight[slot];
+        break;
+    case 3:
+        gScreenModeControlStorage.textY[slot] -= gScreenModeControlStorage.textHeight[slot];
+        break;
+    }
+    return slot;
+}
 
-INCLUDE_ASM("asm/nonmatchings/ov04/tu020", func_00AA3428);
+/* Resets one message slot, or all 32 when selection is -1. */
+void messageSlotsReset(s16 selection)
+{
+    s32 first;
+    s32 last;
+    s32 index;
 
-INCLUDE_ASM("asm/nonmatchings/ov04/tu020", func_00AA3488);
+    if (selection == -1) {
+        first = 0;
+        last = 31;
+    } else {
+        first = selection;
+        last = selection;
+    }
+    for (index = first; index <= last; index++) {
+        blendStateResetMode(&D_00AAB5B0.messages[index].step, 0);
+        D_00AAB5B0.messageActive[index] = 0;
+    }
+}
+
+void messageCloseKind(s16 kind)
+{
+    s32 index;
+
+    for (index = 0; index <= 32; index++) {
+        if (gScreenModeControlStorage.messageTable.messageKind[index] == kind
+            && gScreenModeControlStorage.messageTable.messageActive[index] == 1) {
+            blendStateResetMode(&gScreenModeControlStorage.messageTable.messages[index].step, 0);
+            gScreenModeControlStorage.messageTable.messageActive[index] = 0;
+        }
+    }
+}
+
+s16 messageFindKind(s16 kind)
+{
+    s32 index;
+
+    for (index = 0; index <= 32; index++) {
+        if (gScreenModeControlStorage.messageTable.messageKind[index] == kind
+            && gScreenModeControlStorage.messageTable.messageActive[index] == 1) {
+            return index;
+        }
+    }
+    return -1;
+}
+
+void messageTableClear(void)
+{
+    s32 index;
+
+    for (index = 0; index < 32; index++) {
+        gScreenModeControlStorage.messageTable.messageActive[index] = 0;
+        gScreenModeControlStorage.messageTable.messageActor[index] = -1;
+        gScreenModeControlStorage.messageTable.messageTransform[index] = -1;
+        gScreenModeControlStorage.messageTable.messagePosition[index].x =
+            gScreenModeControlStorage.messageTable.messagePosition[index].y =
+            gScreenModeControlStorage.messageTable.messagePosition[index].z =
+            gScreenModeControlStorage.messageTable.messagePosition[index].w = 0.0f;
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/ov04/tu020", func_00AA34E0);
 
 INCLUDE_ASM("asm/nonmatchings/ov04/tu020", func_00AA3998);
 
-extern s32 *D_00ABCE90;
-extern s32 D_00ABCEA0;
-s32 func_00AA3998(s32, s32 *);
 
 void ov04CallEntryRoutine(s16 entryId) {
-    func_00AA3998(D_00ABCEA0 + D_00ABCE90[entryId], D_00ABCE90);
+    func_00AA3998(D_00ABCEA0 + D_00ABCE90[entryId]);
 }
-
-/* Screen mode control block at gScreenModeControlStorage (shared with tu004, tu005, tu006, tu016); only the defaults written here are viewed. */
-typedef struct ScreenModeControl {
-    s32 scriptStepFlags;
-    u8 unk04[0x15C];
-    f32 unk_160;
-    f32 unk_164;
-    u8 unk168[0x18];
-    s16 unk_180;
-} ScreenModeControl;
-
-extern ScreenModeControl gScreenModeControlStorage;
 
 void screenDefaultsSet(void)
 {

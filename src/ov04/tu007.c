@@ -2,6 +2,7 @@
  * OV04 original TU 7: 0x00a974e0..0x00a98450 (8 functions)
  */
 #include "common.h"
+#include "ov04/tu007.h"
 
 INCLUDE_ASM("asm/nonmatchings/ov04/tu007", func_00A974E0);
 

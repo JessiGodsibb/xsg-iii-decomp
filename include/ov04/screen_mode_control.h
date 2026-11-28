@@ -1,0 +1,130 @@
+#ifndef INCLUDE_OV04_SCREEN_MODE_CONTROL_H
+#define INCLUDE_OV04_SCREEN_MODE_CONTROL_H
+
+#include "shared.h"
+#include "main/tu278.h"
+
+/* Coordinate of one cell of the board at gEntryCellTable (see ov04/board.h). */
+typedef struct EntryCoord {
+    s16 cellGroupIndex;
+    s16 rowIndex;
+    s16 columnIndex;
+} EntryCoord;
+
+typedef union TransformPosition {
+    Vector4 vector;
+    u64 words[2];
+    int ivector[4];
+} TransformPosition;
+
+typedef struct Ov04MessageStep {
+    TextStep step;
+    u8 unmodeled_AC[4];
+} Ov04MessageStep;
+
+typedef struct Ov04MessageTable {
+    Ov04MessageStep messages[32];  /* 0x2290 */
+    signed char messageActive[32]; /* 0x3890 */
+    s16 messageKind[32];           /* 0x38B0 */
+    s16 messageActor[32];          /* 0x38F0 */
+    s16 messageTransform[32];      /* 0x3930 */
+    Vector4 messagePosition[32];   /* 0x3970 */
+} Ov04MessageTable;
+
+/* The OV04 screen state block at gScreenModeControlStorage (0x00AA9320). */
+typedef struct ScreenModeControl {
+    int modeBits;                  /* 0x0000: SCREEN_MODE_* */
+    int unk_04;
+    int pulseTimer;                /* 0x0008: frames, counted up every update */
+    int waveStep;                  /* 0x000C: step of the title wave, 0..31 */
+    u8 unmodeled_0010[6];
+    s16 screenMode;                /* 0x0016 */
+    u8 unmodeled_0018[2];
+    s16 countdownTicks;            /* 0x001A: frames, -1 once the countdown has ended */
+    s16 inputDelayTicks;           /* 0x001C: frames counted down every update; menu input waits while positive */
+    s16 resultRows[2];             /* 0x001E: not sure; rows marked on the result screen */
+    u8 unmodeled_0022[4];
+    s16 unlockedStages;            /* 0x0026 */
+    s16 liftTravel;                /* 0x0028: cells a lift travels */
+    s16 menuTexts[10];             /* 0x002A: text handles of the menu entries, -1 after the last */
+    u8 unmodeled_003E[0x1E];
+    int menuTextColors[9];         /* 0x005C: not sure; the colour each entry text was drawn with */
+    u8 unmodeled_0080[0xE];
+    s16 selectedStageGroup;        /* 0x008E */
+    u8 unmodeled_0090[4];
+    s16 unlockStep;                /* 0x0094: next unlock announcement, 26 when done */
+    u8 unmodeled_0096[2];
+    s16 menuColumn;                /* 0x0098 */
+    s16 queuedRecordCount;         /* 0x009A: not sure; entries of D_00AA5270 in use, at most 8 */
+    u8 unmodeled_009C[2];
+    s16 soundTestIndex;            /* 0x009E */
+    u8 unmodeled_00A0[4];
+    s16 cancelButtons;             /* 0x00A4 */
+    s16 slots[11];                 /* 0x00A6: not sure what they hold; ov04SlotsClearLower clears them */
+    s16 buttonHistory[32];         /* 0x00BC: pad buttons pressed on the screen, newest first */
+    s16 soundTestHandle;           /* 0x00FC: voice of the playing sound test track */
+    s16 unk_FE;
+    s16 unk_100;
+    s16 loadStage;                 /* 0x0102 */
+    s16 loadMode;                  /* 0x0104 */
+    EntryCoord cursor;             /* 0x0106 */
+    EntryCoord target;             /* 0x010C: the placement target while SCREEN_MODE_PLACING is set */
+    s16 targetDirection;           /* 0x0112: TARGET_DIRECTION_* of the last target move, -1 none */
+    s16 cachedCellEntry;           /* 0x0114: also the selected entry of gScreenEffectTable */
+    s16 lastMessage;               /* 0x0116 */
+    u8 unmodeled_0118[4];
+    s16 backgroundEnabled;         /* 0x011C */
+    s16 backgroundFrame;           /* 0x011E */
+    s16 fadeFrame;                 /* 0x0120 */
+    s16 nextKind;                  /* 0x0122 */
+    int soundHandle;               /* 0x0124 */
+    u8 unmodeled_0128[2];
+    s16 music;                     /* 0x012A */
+    u8 unmodeled_012C[0x160 - 0x12C];
+    f32 unk_160;
+    f32 unk_164;
+    u8 unmodeled_0168[0x17C - 0x168];
+    int unk_17C;
+    s16 unk_180;
+    u8 unmodeled_0182[0xB30 - 0x182];
+    TransformPosition cameraFocus; /* 0x0B30 */
+    u8 unmodeled_0B40[0x20];
+    f32 cameraYaw;                 /* 0x0B60: radians */
+    u8 unmodeled_0B64[0x10];
+    s16 stageGroup;                /* 0x0B74 */
+    s16 stageNumber;               /* 0x0B76: not sure; other screens split it as stageNumber / 10 */
+    u8 unmodeled_0B78[8];
+    Vector4 boardOrigin;           /* 0x0B80: world position of cell (0, 0, 0) */
+    s16 placedKindAD;              /* 0x0B90 */
+    s16 placedKindC;               /* 0x0B92 */
+    s16 placedKindD;               /* 0x0B94 */
+    u8 unmodeled_0B96[0x2252 - 0xB96];
+    s16 speedLevel;                /* 0x2252: index of the speed tables; slow lift sounds when > 0 */
+    s16 liftState[4];              /* 0x2254: LIFT_STATE_* of each lane */
+    s16 liftHeight[4];             /* 0x225C: cells each lane's lifts are raised */
+    s16 liftTimer[4];              /* 0x2264: frames in the current lane state */
+    s16 liftPad[4];                /* 0x226C: controller port of each lift lane */
+    u8 unmodeled_2274[2];
+    s16 comboCount;                /* 0x2276 */
+    s16 comboTimer;                /* 0x2278 */
+    s16 displayLimit;              /* 0x227A: final denominator in the HUD text; not sure what limits it */
+    s16 progressCount;             /* 0x227C: capped at 9999 */
+    s16 displayCount;              /* 0x227E: capped at 99 */
+    u8 unmodeled_2280[6];
+    s16 score[2];                  /* 0x2286: capped at 10000 */
+    /* 0x228A: demo input. Held buttons of both pads while SCREEN_MODE_DEMO_INPUT (0x10) is set; while recording
+       (flag 0x400), the pad button of the lift lane under the standing actor. */
+    u16 demoButtons;
+    u8 unmodeled_228C[4];
+    Ov04MessageTable messageTable; /* 0x2290 */
+    f32 textX[32];                 /* 0x3B70 */
+    f32 textY[32];                 /* 0x3BF0 */
+    f32 textWidth[32];             /* 0x3C70 */
+    f32 textHeight[32];            /* 0x3CF0 */
+    u8 unmodeled_3D70[0x4250 - 0x3D70];
+    Vector4 fadeColor;             /* 0x4250 */
+} ScreenModeControl;
+
+extern ScreenModeControl gScreenModeControlStorage;
+
+#endif

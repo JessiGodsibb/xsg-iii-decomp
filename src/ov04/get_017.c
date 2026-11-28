@@ -1,16 +1,12 @@
 #include "common.h"
 #include "shared.h"
+#include "ov04/get_017.h"
+#include "ov04/libc.h"
 
-float Get_Decimal_Surplus_for_Radius(float angle);
-float Get_Distance(const Vector4 *fromPoint, const Vector4 *toPoint);
 float Get_Distance3D(const Vector4 *fromPoint, const Vector4 *toPoint);
-float Get_Angle(const Vector4 *fromPoint, const Vector4 *toPoint);
 
 void Get_Point_By_AngleLength(const Vector4 *startPoint, Vector4 *endPoint, float angle, float length);
 
-extern float sinf(float angle);
-extern float cosf(float angle);
-extern float atan2f(float y, float x);
 
 /* Half and full turn of the angle values used by the Get_/unduCheck angle helpers. */
 #define GET_PI 3.1415927f
