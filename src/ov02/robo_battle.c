@@ -56,7 +56,7 @@ void assertFailed(const char *message, const char *file, int line);
 void func_001936F0(const char *file, s32 line, const char *message, s32 value);
 void func_001936A8();
 void func_00A9DD70(void);
-void *func_00AA1370(s32 entry);
+void *roboBattleActorFindByUnit(s32 entry);
 s32 unitTblEntryGet();
 u32 func_00AA1300(void);
 s32 roboCurrentIsPlayer(void);
@@ -132,15 +132,15 @@ void *roboBattleUnitGet(u32 battleSlotIndex, const char *caller_file, s32 caller
 
 INCLUDE_ASM("asm/nonmatchings/ov02/robo_battle", func_00AA1300);
 
-INCLUDE_ASM("asm/nonmatchings/ov02/robo_battle", func_00AA1370);
+INCLUDE_ASM("asm/nonmatchings/ov02/robo_battle", roboBattleActorFindByUnit);
 
 void *roboCurrentBattleUnitGet(void) {
     s32 battleSlot;
     battleSlot = unitTblEntryGet();
-    return func_00AA1370(battleSlot);
+    return roboBattleActorFindByUnit(battleSlot);
 }
 
-INCLUDE_ASM("asm/nonmatchings/ov02/robo_battle", func_00AA1410);
+INCLUDE_ASM("asm/nonmatchings/ov02/robo_battle", roboUnitTblIndexFind);
 
 extern u8 gRoboBattleStateBlock[];
 
@@ -245,7 +245,7 @@ s32 roboEnemyAliveScan(s32 *aliveCount) {
     return D_00AC7DA4;
 }
 
-INCLUDE_ASM("asm/nonmatchings/ov02/robo_battle", func_00AA16D8);
+INCLUDE_ASM("asm/nonmatchings/ov02/robo_battle", roboCurrentMotionActorGet);
 
 void *roboCurrentBattleUnitLinkGet(void)
 {

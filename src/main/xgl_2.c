@@ -1353,7 +1353,7 @@ float func_001971E8(float angle)
 }
 
 /* The rotation that turns the z axis from from towards to (see func_00197328). */
-void func_00197268(Vector4 *rotation, const Vector4 *from, const Vector4 *to)
+void xglVectorLookRotation(Vector4 *rotation, const Vector4 *from, const Vector4 *to)
 {
     float dx;
     float dz;

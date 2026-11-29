@@ -53,7 +53,7 @@ void assertFailed(const char *message, const char *file, int line);
 s32 func_00AA1928();
 s32 battleActorHasUnitHandle(s32);
 s32 battleActorIsStateActive(s32);
-s32 func_00AABE48(s32 currentBattleUnit);
+s32 queueClearCommands(s32 currentBattleUnit);
 s32 func_00AAD490(s32 currentBattleUnit);
 
 void roboBattleFlowFinishUnit(void) {
@@ -69,7 +69,7 @@ void roboBattleFlowFinishUnit(void) {
     if (battleActorIsStateActive(currentBattleUnit) == 0) {
         return;
     }
-    func_00AABE48(currentBattleUnit);
+    queueClearCommands(currentBattleUnit);
     func_00AAD490(currentBattleUnit);
     func_00AB5B08(0, &gRoboBattleFlowSourceFile, 0x15F);
 }
@@ -117,11 +117,11 @@ void roboBattleFlowRunSeqSetScript(void) {
     func_00AB5B08(0, &gRoboBattleFlowSourceFile, 0x1BA);
 }
 
-s32 func_00A9E4D8();
+s32 soundSlotsAllFree();
 
 void roboBattleFlowSetScriptOnFlag(void) {
     extern void func_00AB5B08(s32 level, const char *file, s32 line);
-    if (func_00A9E4D8() != 0) {
+    if (soundSlotsAllFree() != 0) {
         gMovieScriptState = 1;
         func_00AB5B08(0, &gRoboBattleFlowSourceFile, 0x1C3);
     }

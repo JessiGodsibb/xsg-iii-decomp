@@ -47,8 +47,8 @@ struct RoboActor {
     s32 modeActive;                       /* +0x24C */
 };
 
-s16 func_00AA65F0();
-s32 func_00AA6A08();
+s16 roboParamCurrentModeCost();
+s32 roboParamPointsAreFixed();
 
 void roboParamAdjustCurrent(RoboActor *actor, s32 delta) {
     s32 clampedStat;
@@ -63,7 +63,7 @@ void roboParamAdjustCurrent(RoboActor *actor, s32 delta) {
     RoboBattleStats *zeroedStats;
     RoboBattleStats *cappedStats;
 
-    if (func_00AA6A08() == 0) {
+    if (roboParamPointsAreFixed() == 0) {
         actorUnit = actor->battleUnit;
         modifiedStats = 0;
         if (actorUnit != 0) {
@@ -86,14 +86,14 @@ void roboParamAdjustCurrent(RoboActor *actor, s32 delta) {
             zeroedStats->currentPoints = 0;
             return;
         }
-        statCap = func_00AA65F0(actor, modifiedStats);
+        statCap = roboParamCurrentModeCost(actor, modifiedStats);
         capUnit = actor->battleUnit;
         capStats = 0;
         if (capUnit != 0) {
             capStats = capUnit->battleStats;
         }
         if (statCap < capStats->currentPoints) {
-            clampedStat = func_00AA65F0(actor);
+            clampedStat = roboParamCurrentModeCost(actor);
             clampedUnit = actor->battleUnit;
             cappedStats = 0;
             if (clampedUnit != 0) {
@@ -104,7 +104,7 @@ void roboParamAdjustCurrent(RoboActor *actor, s32 delta) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/ov02/robo_param", func_00AA65F0);
+INCLUDE_ASM("asm/nonmatchings/ov02/robo_param", roboParamCurrentModeCost);
 
 INCLUDE_ASM("asm/nonmatchings/ov02/robo_param", func_00AA6620);
 
@@ -147,7 +147,7 @@ s16 roboKeyRecordStat(RoboActor *actor, s32 statNumber) {
     return battleStats->fallbackValue;
 }
 
-INCLUDE_ASM("asm/nonmatchings/ov02/robo_param", func_00AA68D8);
+INCLUDE_ASM("asm/nonmatchings/ov02/robo_param", roboKeyRecordSecondStat);
 
 s32 ov02ChunkedEntryGet();
 
@@ -179,7 +179,7 @@ s32 roboParamGetScaledValue(RoboActor *actor) {
 
 INCLUDE_ASM("asm/nonmatchings/ov02/robo_param", func_00AA69A8);
 
-INCLUDE_ASM("asm/nonmatchings/ov02/robo_param", func_00AA6A08);
+INCLUDE_ASM("asm/nonmatchings/ov02/robo_param", roboParamPointsAreFixed);
 
 INCLUDE_ASM("asm/nonmatchings/ov02/robo_param", func_00AA6A58);
 
@@ -202,7 +202,7 @@ void roboParamApplyId(RoboActor *actor, s32 id) {
     func_00A97168(actor->battleUnit, actionValue, id);
 }
 
-INCLUDE_ASM("asm/nonmatchings/ov02/robo_param", func_00AA6B48);
+INCLUDE_ASM("asm/nonmatchings/ov02/robo_param", roboModeIsActive);
 
 u32 xglSRand();
 

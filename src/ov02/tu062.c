@@ -38,10 +38,10 @@ s32 unitTryStartPending(void) {
 
 INCLUDE_ASM("asm/nonmatchings/ov02/tu062", func_00A9AAE0);
 
-s32 func_00A9E4D8();
+s32 soundSlotsAllFree();
 
 void unitPollBusyState(void) {
-    func_00A9E4D8();
+    soundSlotsAllFree();
 }
 
 INCLUDE_ASM("asm/nonmatchings/ov02/tu062", func_00A9AB70);

@@ -222,7 +222,7 @@ void unitSetChildFlags(BattleUnit *battleUnit) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/ov02/tu061", func_00A99730);
+INCLUDE_ASM("asm/nonmatchings/ov02/tu061", unitActorNudgeZ);
 
 void unitSnapActorToTarget(BattleUnit *battleUnit) {
     if (unitActorKeyNext() - 0xF < 2U) {
@@ -231,7 +231,7 @@ void unitSnapActorToTarget(BattleUnit *battleUnit) {
     battleUnit->motionActor->position.z = ((UnitPoolRow *) battleUnit->lookupKeyRecord)->targetZ;
 }
 
-INCLUDE_ASM("asm/nonmatchings/ov02/tu061", func_00A997E8);
+INCLUDE_ASM("asm/nonmatchings/ov02/tu061", unitSetupShortStep);
 
 INCLUDE_ASM("asm/nonmatchings/ov02/tu061", func_00A99860);
 

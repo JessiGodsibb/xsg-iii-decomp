@@ -16,13 +16,13 @@ typedef struct RoboBattleState {
     s32 battleMode;
 } RoboBattleState;
 
-INCLUDE_ASM("asm/nonmatchings/ov02/tu083", func_00AACE98);
+INCLUDE_ASM("asm/nonmatchings/ov02/tu083", monsRecordInit);
 
 void actorSetMode(RoboBattleState *actor, s32 battleMode) {
     actor->battleMode = battleMode;
 }
 
-INCLUDE_ASM("asm/nonmatchings/ov02/tu083", func_00AACF00);
+INCLUDE_ASM("asm/nonmatchings/ov02/tu083", actorSetPosition);
 
 void actorSetPosY(RoboBattleState *actor, f32 posY) {
     actor->posY = posY;
@@ -56,4 +56,4 @@ void monsRecordDestroy(s32 *monsOwnerRecord) {
     memset(monsOwnerRecord, 0, 0x1C0);
 }
 
-INCLUDE_ASM("asm/nonmatchings/ov02/tu083", func_00AAD168);
+INCLUDE_ASM("asm/nonmatchings/ov02/tu083", monsRecordApplyTransform);

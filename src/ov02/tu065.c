@@ -74,7 +74,7 @@ INCLUDE_ASM("asm/nonmatchings/ov02/tu065", func_00A9D8E0);
 
 INCLUDE_ASM("asm/nonmatchings/ov02/tu065", func_00A9D978);
 
-INCLUDE_ASM("asm/nonmatchings/ov02/tu065", func_00A9D9A8);
+INCLUDE_ASM("asm/nonmatchings/ov02/tu065", soundSlotJpegReadDone);
 
 void soundConfirmStart(void)
 {
@@ -140,13 +140,13 @@ void soundSlotEnable(SoundSlotRecord *soundSlot) {
 INCLUDE_ASM("asm/nonmatchings/ov02/tu065", func_00A9E2B8);
 
 void caption_begin(s8 *text);
-s32 func_00A9E5F8(s32 flag);
+s32 cameraWindowSetFull(s32 flag);
 
 void captionTableReset(void)
 {
   gSoundTable.startConfirmState = 0;
   gSoundTable.unk_128 = 0;
-  func_00A9E5F8(0);
+  cameraWindowSetFull(0);
   caption_begin(0);
 }
 
@@ -196,7 +196,7 @@ s32 soundSlotIsFinished(s32 soundSlotNumber, s32 timerLimit) {
     return 0;
 }
 
-INCLUDE_ASM("asm/nonmatchings/ov02/tu065", func_00A9E4D8);
+INCLUDE_ASM("asm/nonmatchings/ov02/tu065", soundSlotsAllFree);
 
 extern SoundSlotRecord D_00AC5488[];
 
@@ -211,24 +211,24 @@ void soundResetPlayback(void)
   soundStopPrimarySlot();
 }
 
-s32 func_00A9E5A8(s32 flag);
+s32 cameraWindowSetBand(s32 flag);
 void soundFlagClear();
 
 void soundGroupOnClearFlag(void) {
-    func_00A9E5A8(1);
+    cameraWindowSetBand(1);
     soundFlagClear();
 }
 
 void soundFlagSet();
 
 void soundGroupOffSetFlag(void) {
-    func_00A9E5F8(1);
+    cameraWindowSetFull(1);
     soundFlagSet();
 }
 
-INCLUDE_ASM("asm/nonmatchings/ov02/tu065", func_00A9E5A8);
+INCLUDE_ASM("asm/nonmatchings/ov02/tu065", cameraWindowSetBand);
 
-INCLUDE_ASM("asm/nonmatchings/ov02/tu065", func_00A9E5F8);
+INCLUDE_ASM("asm/nonmatchings/ov02/tu065", cameraWindowSetFull);
 
 extern s32 gSoundFlag;
 

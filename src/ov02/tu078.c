@@ -184,7 +184,7 @@ INCLUDE_ASM("asm/nonmatchings/ov02/tu078", func_00AA80F0);
 
 INCLUDE_ASM("asm/nonmatchings/ov02/tu078", func_00AA8180);
 
-s32 func_00A9FED8(s32);
+s32 moveScriptCategoryGet(s32);
 s32 func_00AAB1C0(s32, s32);
 
 void roboAttackSeqApplyParams(void) {
@@ -194,7 +194,7 @@ void roboAttackSeqApplyParams(void) {
 
     attackSeq = roboAttackSeqGetState();
     timingValue = attackSeq->timingValue;
-    timingLimit = func_00A9FED8(attackSeq->timingLimit);
+    timingLimit = moveScriptCategoryGet(attackSeq->timingLimit);
     func_00AAB1C0(timingValue, timingLimit);
 }
 
@@ -220,20 +220,20 @@ void roboBattleClearMode(void) {
 
 INCLUDE_ASM("asm/nonmatchings/ov02/tu078", func_00AA8D28);
 
-s32 func_00AABE48(s32);
+s32 queueClearCommands(s32);
 
 void roboAttackSeqResetPending(void) {
     RoboAttackSeq *attackSeq;
 
     attackSeq = roboAttackSeqGetState();
-    func_00AABE48(attackSeq->targetId);
+    queueClearCommands(attackSeq->targetId);
     attackSeq->pendingCount = 0;
     attackSeq->pendingHandle = 0;
 }
 
 INCLUDE_ASM("asm/nonmatchings/ov02/tu078", func_00AA8E30);
 
-s32 func_00AA1370(s32);
+s32 roboBattleActorFindByUnit(s32);
 s32 battleActorRequestSlotState(s32);
 s32 func_00AA5B20(s32, s32, s32, s32);
 
@@ -249,7 +249,7 @@ s32 roboActorTableRelease(void) {
 
     loopCount = 0;
     actorTable = battleRecordBlockGet();
-    mainActorHandle = func_00AA1370(actorTable->mainActorRecord);
+    mainActorHandle = roboBattleActorFindByUnit(actorTable->mainActorRecord);
     func_00AA5B20(mainActorHandle, 1, 0, 0);
     battleActorRequestSlotState(mainActorHandle);
     actorCount = actorTable->actorCount;
@@ -259,7 +259,7 @@ s32 roboActorTableRelease(void) {
             slotActorHandle = actorSlot->actorHandle;
             actorSlot += 1;
             loopCount += 1;
-            actorHandle = func_00AA1370(slotActorHandle);
+            actorHandle = roboBattleActorFindByUnit(slotActorHandle);
             func_00AA5B20(actorHandle, 1, 0, 0);
             battleActorRequestSlotState(actorHandle);
             actorCount = actorTable->actorCount;
@@ -281,7 +281,7 @@ INCLUDE_ASM("asm/nonmatchings/ov02/tu078", func_00AA9BF0);
 
 INCLUDE_ASM("asm/nonmatchings/ov02/tu078", func_00AAA0F8);
 
-INCLUDE_ASM("asm/nonmatchings/ov02/tu078", func_00AAA538);
+INCLUDE_ASM("asm/nonmatchings/ov02/tu078", roboAttackSeqIsStartReady);
 
 s32 padGetPortData(s32);
 s32 padPressedAll(s32, s32);

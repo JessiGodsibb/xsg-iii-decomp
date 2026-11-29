@@ -45,7 +45,7 @@ void unitSetLinkedIndex(UnitCommandBlock *commandBlock, s32 linkedIndex) {
     commandBlock->linkedIndex = linkedIndex;
 }
 
-INCLUDE_ASM("asm/nonmatchings/ov02/tu082", func_00AACB10);
+INCLUDE_ASM("asm/nonmatchings/ov02/tu082", unitSetCommandUnitIndex);
 
 s32 unitCommandSlotActive(s32 battleUnitHandle);
 
@@ -90,11 +90,11 @@ void unitSetCommandTarget(UnitCommandBlock *commandBlock, s32 commandIndex, s32 
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/ov02/tu082", func_00AACC20);
+INCLUDE_ASM("asm/nonmatchings/ov02/tu082", unitGetLinkedIndex);
 
-INCLUDE_ASM("asm/nonmatchings/ov02/tu082", func_00AACC68);
+INCLUDE_ASM("asm/nonmatchings/ov02/tu082", unitGetCommandUnitIndex);
 
-INCLUDE_ASM("asm/nonmatchings/ov02/tu082", func_00AACCA8);
+INCLUDE_ASM("asm/nonmatchings/ov02/tu082", unitGetCommandIndex);
 
 INCLUDE_ASM("asm/nonmatchings/ov02/tu082", func_00AACCE8);
 

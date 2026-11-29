@@ -3,7 +3,7 @@
  */
 #include "common.h"
 
-INCLUDE_ASM("asm/nonmatchings/ov02/tu067", func_00A9E738);
+INCLUDE_ASM("asm/nonmatchings/ov02/tu067", soundRecordReset);
 
 typedef signed char s8;
 typedef int s32;
@@ -106,7 +106,7 @@ s32 soundRecordIsDrained(SoundRecord *soundRecord) {
     return 0;
 }
 
-INCLUDE_ASM("asm/nonmatchings/ov02/tu067", func_00A9F7E0);
+INCLUDE_ASM("asm/nonmatchings/ov02/tu067", moveScriptMotionNameGet);
 
 s32 soundRecordClampGain(SoundRecord *soundRecord) {
     f32 gain;
@@ -142,4 +142,4 @@ s32 soundDeadbandSign(f32 deviation) {
     return 0;
 }
 
-INCLUDE_ASM("asm/nonmatchings/ov02/tu067", func_00A9FED8);
+INCLUDE_ASM("asm/nonmatchings/ov02/tu067", moveScriptCategoryGet);

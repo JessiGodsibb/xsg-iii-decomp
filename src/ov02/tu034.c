@@ -20,13 +20,13 @@ typedef struct ValidValueBlock {
     s32 validValue;
 } ValidValueBlock;
 
-extern ValidValueBlock gRoboValidValueBlock;
+extern ValidValueBlock gSbThreadBlock;
 
 s32 roboValidValueGet(void) {
-    if (!(gRoboValidValueBlock.validFlags & 0x20)) {
+    if (!(gSbThreadBlock.validFlags & 0x20)) {
         return -1;
     }
-    return gRoboValidValueBlock.validValue;
+    return gSbThreadBlock.validValue;
 }
 
 INCLUDE_ASM("asm/nonmatchings/ov02/tu034", func_00A8D188);

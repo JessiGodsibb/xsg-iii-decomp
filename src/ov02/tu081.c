@@ -36,7 +36,7 @@ typedef struct RoboCommandUnit {
     s32 resetSentinelA;           /* 0x2D4 */
     s32 resetSentinelB;           /* 0x2D8 */
 } RoboCommandUnit;
-s32 func_00AABE48();
+s32 queueClearCommands();
 s32 memset();
 
 void queueReset(RoboCommandUnit *commandUnit)
@@ -44,10 +44,10 @@ void queueReset(RoboCommandUnit *commandUnit)
   memset(&commandUnit->commandCount, 0, 0x7C);
   commandUnit->resetSentinelB = -1;
   commandUnit->resetSentinelA = -1;
-  func_00AABE48(commandUnit);
+  queueClearCommands(commandUnit);
 }
 
-INCLUDE_ASM("asm/nonmatchings/ov02/tu081", func_00AABE48);
+INCLUDE_ASM("asm/nonmatchings/ov02/tu081", queueClearCommands);
 
 INCLUDE_ASM("asm/nonmatchings/ov02/tu081", func_00AABE68);
 
@@ -78,7 +78,7 @@ void queueAssertNotEmptyAndFlag(RoboCommandUnit *commandUnit);
 s32 func_00AAC210();
 
 void queueRestartWithValue(RoboCommandUnit *commandUnit, s32 commandId) {
-    func_00AABE48(commandUnit);
+    queueClearCommands(commandUnit);
     func_00AAC210(commandUnit, commandId);
     queueAssertNotEmptyAndFlag(commandUnit);
 }

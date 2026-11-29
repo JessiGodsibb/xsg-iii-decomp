@@ -7,7 +7,7 @@ typedef int s32;
 typedef float f32;
 typedef unsigned char u8;
 
-/* The status block at gRoboValidValueBlock (the same layout as in src/ov02/tu034.c). */
+/* The status block at gSbThreadBlock (the same layout as in src/ov02/tu034.c). */
 typedef struct Ov02StatusBlock {
     unsigned char unk00[0x18];
     s32 flags18;
@@ -38,15 +38,15 @@ s32 roboUnitSetValue(s32 vm) {
     return 1;
 }
 
-extern Ov02StatusBlock gRoboValidValueBlock;
+extern Ov02StatusBlock gSbThreadBlock;
 
 s32 roboStatusGetValue(void)
 {
-  if (!(gRoboValidValueBlock.flags18 & 0x20))
+  if (!(gSbThreadBlock.flags18 & 0x20))
   {
     return -1;
   }
-  return gRoboValidValueBlock.value24;
+  return gSbThreadBlock.value24;
 }
 
 INCLUDE_ASM("asm/nonmatchings/ov02/tu093", func_00AB2FC0);

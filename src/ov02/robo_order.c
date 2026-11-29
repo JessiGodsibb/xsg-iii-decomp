@@ -98,7 +98,7 @@ s32 roboOrderEntryKey(s32 orderEntryIndex) {
     return gRoboOrderTable.orderEntries[orderEntryIndex].key;
 }
 
-INCLUDE_ASM("asm/nonmatchings/ov02/robo_order", func_00AA1D70);
+INCLUDE_ASM("asm/nonmatchings/ov02/robo_order", roboOrderEntryFindByKey);
 
 extern s32 D_00AC7E68;
 

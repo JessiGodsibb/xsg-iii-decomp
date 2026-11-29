@@ -302,7 +302,7 @@ void publishEntryRecord(s32 battleUnitSlot) {
 void func_002E49D0();
 void publishedCountSet();
 s32 roboRemainingEnemiesGet();
-s32 func_00AA1410();
+s32 roboUnitTblIndexFind();
 
 void publishEntryRecords(void) {
     extern unsigned char D_00ABB198[];
@@ -324,7 +324,7 @@ void publishEntryRecords(void) {
         unitSlotCursor += 1;
         battleUnitHandle = roboBattleUnitGet(battleUnitSlot, D_00ABB198, 0x22C);
         if (battleActorHasUnitHandle(battleUnitHandle) != 0) {
-            unitActorSlot = func_00AA1410(battleUnitHandle);
+            unitActorSlot = roboUnitTblIndexFind(battleUnitHandle);
             func_00AB0180(&unitSnapshot[0], battleUnitHandle);
             recordId = unitActorSlot + 1;
             func_002E4290(recordId, &unitSnapshot[0]);

@@ -261,7 +261,7 @@ INCLUDE_ASM("asm/nonmatchings/ov02/tu094", func_00AB42C0);
 INCLUDE_ASM("asm/nonmatchings/ov02/tu094", func_00AB44D8);
 
 s32 func_00AA6A58(void *, s16);
-s32 func_00AA6B48(void *, s16);
+s32 roboModeIsActive(void *, s16);
 
 void roboUnitTickStatusEffects(RoboActor *roboActor, s32 chance)
 {
@@ -317,7 +317,7 @@ void roboUnitTickStatusEffects(RoboActor *roboActor, s32 chance)
             {
                 battleStatsB = battle->battleStats;
             }
-            if (func_00AA6B48(roboActor, battleStatsB->statusEffectIdB) != 0)
+            if (roboModeIsActive(roboActor, battleStatsB->statusEffectIdB) != 0)
             {
                 statusBBattle = roboActor->battle;
                 hitStatsB = 0;

@@ -37,11 +37,11 @@ struct BattleActor {
     s32 refreshValue;                       /* +0xE4: written by battleActorStoreAndRefresh */
 };
 
-s32 func_00AACB10();
+s32 unitSetCommandUnitIndex();
 
 void battleActorStoreAndRefresh(BattleActor *actor, s32 storedValue) {
     actor->refreshValue = storedValue;
-    func_00AACB10();
+    unitSetCommandUnitIndex();
 }
 
 void battleStatsAddClamped38(BattleActor *actor, s32 delta) {

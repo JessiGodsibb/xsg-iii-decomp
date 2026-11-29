@@ -14,7 +14,7 @@ typedef struct BattleActor {
     struct XenoActor *members[4];   /* +0x90: the member actors whose resetFlags are edited */
     struct BattleUnit *unitSide;    /* +0xA0: the unit whose motion actor owns the status word */
     unsigned char unmodeled_A4[0xF0 - 0xA4];
-    unsigned char stateBlock[0x220 - 0xF0]; /* +0xF0: passed to func_00A9E738 */
+    unsigned char stateBlock[0x220 - 0xF0]; /* +0xF0: passed to soundRecordReset */
     s32 unk_220;
     s32 unk_224;
     s32 stateValue;                 /* +0x228 */
@@ -108,11 +108,11 @@ INCLUDE_ASM("asm/nonmatchings/ov02/tu074", func_00AA5A68);
 
 INCLUDE_ASM("asm/nonmatchings/ov02/tu074", func_00AA5B20);
 
-s32 func_00A9E738(void *);
+s32 soundRecordReset(void *);
 
 void battleActorStateReset(BattleActor *actor, s32 actorStateValue)
 {
-  func_00A9E738(actor->stateBlock);
+  soundRecordReset(actor->stateBlock);
   actor->unk_220 = 0;
   actor->stateValue = actorStateValue;
   actor->unk_224 = 0;

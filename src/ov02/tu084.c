@@ -24,4 +24,4 @@ void pxyObjectResetWord1B4(PxyObject *object) {
     object->unk_1B4 = 0;
 }
 
-INCLUDE_ASM("asm/nonmatchings/ov02/tu084", func_00AAD1F0);
+INCLUDE_ASM("asm/nonmatchings/ov02/tu084", monsRecordSetFacingOffset);

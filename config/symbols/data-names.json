@@ -1612,7 +1612,7 @@
    "0x00ac1b80": "gBattleUnitCount",
    "0x00ac1b84": "gBattleCounter",
    "0x00ac1b88": "gBattleUnitGrid",
-   "0x004caba8": "gRoboValidValueBlock",
+   "0x004caba8": "gSbThreadBlock",
    "0x00ac1ba0": "gRunEffEntry",
    "0x004cc280": "partyRecordTable",
    "0x004cc2c0": "enemyRecordTable",

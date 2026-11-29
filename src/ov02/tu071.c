@@ -49,8 +49,8 @@ typedef struct BattleActor {
     u8 unmodeled_00[0x24];
     f32 unmodeled_24;
     u8 unmodeled_28[0x18];
-    u8 unmodeled_40[0x10];   /* argument of func_00AA3610 */
-    u8 unmodeled_50[0x40];   /* argument of func_00AA3648 / func_00AA3668 */
+    u8 unmodeled_40[0x10];   /* argument of battleActorSetPosition */
+    u8 unmodeled_50[0x40];   /* argument of battleActorSetRotation / battleActorSetTargetRotation */
     BattleSlot *childActorA;
     BattleSlot *childActorB;
     u8 unmodeled_98[0x08];
@@ -93,7 +93,7 @@ s32 battleActorHasUnitHandle(BattleActor *actor) {
     return hasUnitActor;
 }
 
-INCLUDE_ASM("asm/nonmatchings/ov02/tu071", func_00AA2290);
+INCLUDE_ASM("asm/nonmatchings/ov02/tu071", battleSlotHasUnitHandle);
 
 INCLUDE_ASM("asm/nonmatchings/ov02/tu071", func_00AA22D0);
 
@@ -148,11 +148,11 @@ void battleActorAttachUnitSide(BattleActor *actor) {
 
 s32 battleEntryRelease(BattleUnitSide *);
 s32 roboCurrentIsEnemy(void *);
-s32 func_00AA3B40();
+s32 battleActorApplyPendingHalfTurn();
 s32 unitSideRelease(BattleUnitSide *);
 
 void battleActorDetachUnitSide(BattleActor *actor) {
-    func_00AA3B40();
+    battleActorApplyPendingHalfTurn();
     if (roboCurrentIsEnemy(actor) != 0) {
         battleEntryRelease(actor->unit_side);
     }
@@ -239,7 +239,7 @@ void battleActorApplyEntryFlags(BattleActor *actor)
 
 INCLUDE_ASM("asm/nonmatchings/ov02/tu071", func_00AA2EC8);
 
-INCLUDE_ASM("asm/nonmatchings/ov02/tu071", func_00AA3340);
+INCLUDE_ASM("asm/nonmatchings/ov02/tu071", battleActorRunCallback);
 
 INCLUDE_ASM("asm/nonmatchings/ov02/tu071", func_00AA3380);
 
@@ -271,26 +271,26 @@ void battleActorRequestSlotState(BattleActor *actor) {
     XenoActorSetFirstWord(unitActor, 0x1E);
 }
 
-INCLUDE_ASM("asm/nonmatchings/ov02/tu071", func_00AA3610);
+INCLUDE_ASM("asm/nonmatchings/ov02/tu071", battleActorSetPosition);
 
-INCLUDE_ASM("asm/nonmatchings/ov02/tu071", func_00AA3630);
+INCLUDE_ASM("asm/nonmatchings/ov02/tu071", battleActorSetTargetPosition);
 
-INCLUDE_ASM("asm/nonmatchings/ov02/tu071", func_00AA3648);
+INCLUDE_ASM("asm/nonmatchings/ov02/tu071", battleActorSetRotation);
 
-INCLUDE_ASM("asm/nonmatchings/ov02/tu071", func_00AA3668);
+INCLUDE_ASM("asm/nonmatchings/ov02/tu071", battleActorSetTargetRotation);
 
-INCLUDE_ASM("asm/nonmatchings/ov02/tu071", func_00AA3680);
+INCLUDE_ASM("asm/nonmatchings/ov02/tu071", battleActorFaceTargetUnit);
 
-s32 func_00AA3648();
-s32 func_00AA3668();
+s32 battleActorSetRotation();
+s32 battleActorSetTargetRotation();
 
 void battleActorSetDispatchMode(BattleActor *actor, s32 isStarting) {
     actor->actorFlags &= ~4;
     if (isStarting != 0) {
-        func_00AA3648(actor, actor->unmodeled_50);
+        battleActorSetRotation(actor, actor->unmodeled_50);
         return;
     }
-    func_00AA3668(actor, actor->unmodeled_50);
+    battleActorSetTargetRotation(actor, actor->unmodeled_50);
 }
 
 INCLUDE_ASM("asm/nonmatchings/ov02/tu071", func_00AA3738);
@@ -307,11 +307,11 @@ INCLUDE_ASM("asm/nonmatchings/ov02/tu071", func_00AA3920);
 
 INCLUDE_ASM("asm/nonmatchings/ov02/tu071", func_00AA39A8);
 
-INCLUDE_ASM("asm/nonmatchings/ov02/tu071", func_00AA3B40);
+INCLUDE_ASM("asm/nonmatchings/ov02/tu071", battleActorApplyPendingHalfTurn);
 
-s32 func_00AA3680();
+s32 battleActorFaceTargetUnit();
 s32 battleSecondaryAddClamped();
-s32 func_00AABE48();
+s32 queueClearCommands();
 s32 func_00AADBA0();
 s32 func_00AADFC8();
 s32 func_00AAE040();
@@ -322,7 +322,7 @@ void battleActorBeginEntry(BattleActor *actor) {
     BattleUnitSide *unitSide;
     BattleEntry *battleEntry;
 
-    func_00AA3680(actor, 0);
+    battleActorFaceTargetUnit(actor, 0);
     unitSide = actor->unit_side;
     actor->unmodeled_e0 = 1;
     battleEntry = 0;
@@ -332,7 +332,7 @@ void battleActorBeginEntry(BattleActor *actor) {
         battleEntry = unitSide->battleEntry;
     }
     battleSecondaryAddClamped(actor, battleEntry->unmodeled_04);
-    func_00AABE48(actor);
+    queueClearCommands(actor);
     publishEntryRecords();
     func_00AADBA0(actor);
     func_00AADFC8(actor);
@@ -397,7 +397,7 @@ s32 func_00A81868(void *, s32);
 s32 func_00A94218(void *);
 void *roboBattleUnitGet(u32 battleSlotIndex, const char *caller_file, s32 caller_line);
 s32 roboSetActive(s32);
-s32 func_00AA3610(void *, void *);
+s32 battleActorSetPosition(void *, void *);
 s32 func_00AA5B20(void *, s32, s32, s32);
 s32 func_00AAB820(s32, void *, void *, s32 *, s32);
 s32 entryTeardown();
@@ -423,7 +423,7 @@ s32 battleActorTryStart(BattleActor *actor) {
         entryTeardown();
         roboSetActive(1);
         battleActorApplyModeFlags(actor, 3);
-        func_00AA3610(actor, actor->unmodeled_40);
+        battleActorSetPosition(actor, actor->unmodeled_40);
         battleActorSetDispatchMode(actor, 1);
         targetRoboUnit = roboBattleUnitGet(actor->unitIndex, &gBattleSourceFile, 0x3F6);
         func_00AAB820(0x10, actor, targetRoboUnit, &gBattleSourceFile, 0x3F6);

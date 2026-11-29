@@ -269,13 +269,13 @@ s32 roboVmDispatchKeyed(s32 thread) {
 }
 
 s32 movieStopAll();
-s32 func_00A9E4D8();
+s32 soundSlotsAllFree();
 
 s32 movieStopAll();
-s32 func_00A9E4D8();
+s32 soundSlotsAllFree();
 
 s32 msgPutWait(s32 unused, s32 *done) {
-    if (func_00A9E4D8() == 0) {
+    if (soundSlotsAllFree() == 0) {
         *done = 1;
     }
     return 1;
