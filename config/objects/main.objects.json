@@ -47691,18 +47691,18 @@
     },
     {
      "binding": "GLOBAL",
-     "name": "func_001A57A0",
+     "name": "pxyDrawMode3Pass",
      "size": 1424,
-     "splat_name": "func_001A57A0",
+     "splat_name": "pxyDrawMode3Pass",
      "va": "0x001a57a0",
      "name_basis": "address",
      "provenance": "estimated"
     },
     {
      "binding": "GLOBAL",
-     "name": "func_001A5D30",
+     "name": "pxyDrawScreenSampledParts",
      "size": 1400,
-     "splat_name": "func_001A5D30",
+     "splat_name": "pxyDrawScreenSampledParts",
      "va": "0x001a5d30",
      "name_basis": "address",
      "provenance": "estimated"
@@ -47727,9 +47727,9 @@
     },
     {
      "binding": "GLOBAL",
-     "name": "func_001A69D8",
+     "name": "pxyDrawBatch",
      "size": 3256,
-     "splat_name": "func_001A69D8",
+     "splat_name": "pxyDrawBatch",
      "va": "0x001a69d8",
      "name_basis": "address",
      "provenance": "estimated"
@@ -47754,9 +47754,9 @@
     },
     {
      "binding": "GLOBAL",
-     "name": "func_001A9E00",
+     "name": "pxyDrawSeparateBatches",
      "size": 940,
-     "splat_name": "func_001A9E00",
+     "splat_name": "pxyDrawSeparateBatches",
      "va": "0x001a9e00",
      "name_basis": "address",
      "provenance": "estimated"

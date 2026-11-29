@@ -1,6 +1,7 @@
 #include "common.h"
 #include "gs.h"
 #include "main/tu162.h"
+#include "main/xgl_direct_queue.h"
 #define GS_TEX2_1 0x16
 #define GIF_PUT(cursor, registerValue, registerAddress) \
     (cursor)->packedValue = (registerValue);            \
@@ -189,12 +190,6 @@ void fontDrawRotatedSpriteU232(ScreenPoint *pos, s32 cornerIndex, s32 offsetX, s
     xglDirectQueueCount += ((u32) gifCursor - (u32) gifStart) >> 4;
     xglDirectQueueSubmitRef();
 }
-
-typedef struct QueueCounter {
-    s32 queuedRecords;
-} QueueCounter;
-
-#define QUEUE_COUNT (((QueueCounter *) &xglDirectQueueCount)->queuedRecords)
 
 static inline void queueCommit(GifRecord *gifCursor, GifRecord *gifStart) {
     QUEUE_COUNT += ((u32) gifCursor - (u32) gifStart) >> 4;

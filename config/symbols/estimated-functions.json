@@ -34194,13 +34194,13 @@
      2
     ],
     [
-     "func_001A57A0",
+     "pxyDrawMode3Pass",
      1726368,
      1424,
      2
     ],
     [
-     "func_001A5D30",
+     "pxyDrawScreenSampledParts",
      1727792,
      1400,
      2
@@ -34218,7 +34218,7 @@
      2
     ],
     [
-     "func_001A69D8",
+     "pxyDrawBatch",
      1731032,
      3256,
      2
@@ -34236,7 +34236,7 @@
      2
     ],
     [
-     "func_001A9E00",
+     "pxyDrawSeparateBatches",
      1744384,
      940,
      2
