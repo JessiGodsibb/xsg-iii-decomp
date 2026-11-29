@@ -2,18 +2,11 @@
  * OV02 original TU 93: 0x00ab2f40..0x00ab3200 (8 functions)
  */
 #include "common.h"
+#include "main/battle_shared.h"
 
 typedef int s32;
 typedef float f32;
 typedef unsigned char u8;
-
-/* The status block at gSbThreadBlock (the same layout as in src/ov02/tu034.c). */
-typedef struct Ov02StatusBlock {
-    unsigned char unk00[0x18];
-    s32 flags18;
-    unsigned char unk1C[0x8];
-    s32 value24;
-} Ov02StatusBlock;
 
 /* The unit fields this file writes: a ratio pair at +0xC0 and +0xC4. */
 typedef struct RoboUnitRatios {
@@ -38,15 +31,13 @@ s32 roboUnitSetValue(s32 vm) {
     return 1;
 }
 
-extern Ov02StatusBlock gSbThreadBlock;
-
 s32 roboStatusGetValue(void)
 {
-  if (!(gSbThreadBlock.flags18 & 0x20))
+  if (!(gSbThreadBlock.threadFlags & 0x20))
   {
     return -1;
   }
-  return gSbThreadBlock.value24;
+  return gSbThreadBlock.currentThreadSlot;
 }
 
 INCLUDE_ASM("asm/nonmatchings/ov02/tu093", func_00AB2FC0);

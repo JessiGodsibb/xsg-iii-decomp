@@ -10,7 +10,9 @@ typedef unsigned char u8;
 
 /* The command block of a unit: the fields at +0x2CC..+0x2D8 this TU reads and writes. */
 typedef struct UnitCommandBlock {
-    u8 unk_00[0x2CC];
+    u8 unk_00[0xE4];
+    s32 primarySlot;                    /* +0xE4 */
+    u8 unk_E8[0x2CC - 0xE8];
     s32 linkedIndex;                    /* +0x2CC */
     s32 commandIndex;                   /* +0x2D0 */
     s32 commandArgA;                    /* +0x2D4 */
@@ -18,14 +20,14 @@ typedef struct UnitCommandBlock {
 } UnitCommandBlock;
 
 s32 roboCurrentIsPlayer(void);
-s32 func_00AA6F08(s32 battleUnitHandle);
+s32 func_00AA6F08(void *actor);
 
-s32 unitCommandSlotActive(s32 battleUnitHandle) {
+s32 unitCommandSlotActive(UnitCommandBlock *commandBlock) {
     s32 isActive;
 
     isActive = 0;
     if (roboCurrentIsPlayer() != 0) {
-        isActive = func_00AA6F08(battleUnitHandle) != 0;
+        isActive = func_00AA6F08(commandBlock) != 0;
     }
     return isActive;
 }
@@ -46,8 +48,6 @@ void unitSetLinkedIndex(UnitCommandBlock *commandBlock, s32 linkedIndex) {
 }
 
 INCLUDE_ASM("asm/nonmatchings/ov02/tu082", unitSetCommandUnitIndex);
-
-s32 unitCommandSlotActive(s32 battleUnitHandle);
 
 void unitSetCommandIndex(UnitCommandBlock *commandBlock, s32 commandIndex)
 {

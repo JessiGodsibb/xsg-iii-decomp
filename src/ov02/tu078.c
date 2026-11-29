@@ -2,12 +2,12 @@
  * OV02 original TU 78: 0x00aa7890..0x00aab628 (43 functions)
  */
 #include "common.h"
+#include "ov02/tu002.h"
 
 INCLUDE_ASM("asm/nonmatchings/ov02/tu078", func_00AA7890);
 
 typedef signed char s8;
 typedef unsigned char u8;
-typedef int s32;
 
 /* Unit slot block passed to the robo command submitters (fields at their original offsets). */
 typedef struct RoboCommandUnit {
@@ -32,9 +32,14 @@ typedef struct RoboAttackLink {
 typedef struct RoboAttackSeq {
     u8 pad_00[0x0C];
     s32 idleFrames;                     /* 0x0C: counts up to 0x14 before the start poll */
-    u8 pad_10[0x14];
+    u8 pad_10[0x8];
+    s32 unk_18;                         /* 0x18: set to 1 when a record state is posted */
+    u8 pad_1C[0x8];
     s32 startRequested;                 /* 0x24 */
-    u8 pad_28[0x18];
+    s32 unk_28;
+    s32 unk_2C;                         /* 0x2C: set to 1 by func_00AA8180 */
+    s32 unk_30;                         /* 0x30: set to 1 by func_00AA8348 */
+    u8 pad_34[0xC];
     s32 pendingHandle;                  /* 0x40 */
     s32 pendingCount;                   /* 0x44 */
     u8 pad_48[0x4];
@@ -45,16 +50,28 @@ typedef struct RoboAttackSeq {
     s32 targetId;                       /* 0x5C */
 } RoboAttackSeq;
 
-/* Entry table of the object returned by battleRecordBlockGet (fields at their original offsets). */
+/* Object returned by battleRecordBlockGet (fields at their original offsets). */
+typedef struct RoboRecordEntry {
+    s32 actorHandle;                    /* 0x00 */
+    u8 pad_04[0x4];
+    s32 unk_08;                         /* 0x08 */
+    s32 unk_0C;                         /* 0x0C */
+    u8 pad_10[0x20];
+} RoboRecordEntry;
+
 typedef struct RoboActorSlot {
-    s32 actorHandle;
-    u8 pad_04[0x4C];
+    s32 actorHandle;                    /* 0x00 */
+    u8 pad_04[0xC];
+    s32 flags;                          /* 0x10 */
+    s32 unk_14;                         /* 0x14 */
+    u8 pad_18[0x38];
 } RoboActorSlot;
 
 typedef struct RoboActorTable {
-    u8 pad_00[0x10];
-    s32 mainActorRecord;                     /* 0x10 */
-    u8 pad_14[0x17C];
+    s32 state;                          /* 0x00 */
+    s32 entryCount;                     /* 0x04 */
+    u8 pad_08[0x8];
+    RoboRecordEntry entries[8];         /* 0x10: entries[0].actorHandle is the main actor */
     s32 actorCount;                     /* 0x190 */
     u8 pad_194[0xC];
     RoboActorSlot actors[0];               /* 0x1A0: stride 0x50, read through a pointer walk */
@@ -158,21 +175,19 @@ INCLUDE_ASM("asm/nonmatchings/ov02/tu078", func_00AA7C28);
 
 INCLUDE_ASM("asm/nonmatchings/ov02/tu078", func_00AA7CA0);
 
-s32 func_00A81B48(s32);
+s32 func_00A81B48(RoboActorTable *);
 
 s32 roboStateIsPrimaryReady(void) {
-    extern s32 battleRecordBlockGet();
-    s32 battleRecordBlock;
-    battleRecordBlock = battleRecordBlockGet();
+    RoboActorTable *battleRecordBlock;
+    battleRecordBlock = (RoboActorTable *) battleRecordBlockGet();
     return func_00A81B48(battleRecordBlock) != 0;
 }
 
-s32 func_00A81E40(s32);
+s32 func_00A81E40(RoboActorTable *);
 
 s32 roboStateIsSecondaryReady(void) {
-    extern s32 battleRecordBlockGet();
-    s32 battleRecordBlock;
-    battleRecordBlock = battleRecordBlockGet();
+    RoboActorTable *battleRecordBlock;
+    battleRecordBlock = (RoboActorTable *) battleRecordBlockGet();
     return func_00A81E40(battleRecordBlock) != 0;
 }
 
@@ -220,7 +235,7 @@ void roboBattleClearMode(void) {
 
 INCLUDE_ASM("asm/nonmatchings/ov02/tu078", func_00AA8D28);
 
-s32 queueClearCommands(s32);
+void queueClearCommands();
 
 void roboAttackSeqResetPending(void) {
     RoboAttackSeq *attackSeq;
@@ -233,25 +248,24 @@ void roboAttackSeqResetPending(void) {
 
 INCLUDE_ASM("asm/nonmatchings/ov02/tu078", func_00AA8E30);
 
-s32 roboBattleActorFindByUnit(s32);
-s32 battleActorRequestSlotState(s32);
-s32 func_00AA5B20(s32, s32, s32, s32);
+void *roboBattleActorFindByUnit();
+void battleActorRequestSlotState();
+s32 func_00AA5B20(void *, s32, s32, s32);
 
 s32 roboActorTableRelease(void) {
-    extern RoboActorTable *battleRecordBlockGet();
     RoboActorTable *actorTable;
-    s32 mainActorHandle;
+    void *mainActor;
     RoboActorSlot *actorSlot;
-    s32 actorHandle;
+    void *actor;
     s32 slotActorHandle;
     s32 loopCount;
     s32 actorCount;
 
     loopCount = 0;
-    actorTable = battleRecordBlockGet();
-    mainActorHandle = roboBattleActorFindByUnit(actorTable->mainActorRecord);
-    func_00AA5B20(mainActorHandle, 1, 0, 0);
-    battleActorRequestSlotState(mainActorHandle);
+    actorTable = (RoboActorTable *) battleRecordBlockGet();
+    mainActor = roboBattleActorFindByUnit(actorTable->entries[0].actorHandle);
+    func_00AA5B20(mainActor, 1, 0, 0);
+    battleActorRequestSlotState(mainActor);
     actorCount = actorTable->actorCount;
     if (actorCount > 0) {
         actorSlot = actorTable->actors;
@@ -259,9 +273,9 @@ s32 roboActorTableRelease(void) {
             slotActorHandle = actorSlot->actorHandle;
             actorSlot += 1;
             loopCount += 1;
-            actorHandle = roboBattleActorFindByUnit(slotActorHandle);
-            func_00AA5B20(actorHandle, 1, 0, 0);
-            battleActorRequestSlotState(actorHandle);
+            actor = roboBattleActorFindByUnit(slotActorHandle);
+            func_00AA5B20(actor, 1, 0, 0);
+            battleActorRequestSlotState(actor);
             actorCount = actorTable->actorCount;
             actorCount = loopCount < actorCount;
         } while (actorCount != 0);

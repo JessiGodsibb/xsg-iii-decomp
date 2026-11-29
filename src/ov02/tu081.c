@@ -28,7 +28,8 @@ typedef struct RoboCommandUnit {
     s32 commandCount;                 /* 0x260 */
     s32 commandIndex;                 /* 0x264 */
     s32 notEmptyAsserted;                  /* 0x268 */
-    u8 unmodeled_26C[0x8];
+    s32 unmodeled_26C;
+    s32 resetSentinelC;           /* 0x270 */
     s32 commands[20];           /* 0x274 */
     s32 commandTargetIndex;                 /* 0x2C4 */
     s32 secondarySlot;                 /* 0x2C8 */
@@ -36,7 +37,7 @@ typedef struct RoboCommandUnit {
     s32 resetSentinelA;           /* 0x2D4 */
     s32 resetSentinelB;           /* 0x2D8 */
 } RoboCommandUnit;
-s32 queueClearCommands();
+void queueClearCommands(RoboCommandUnit *commandUnit);
 s32 memset();
 
 void queueReset(RoboCommandUnit *commandUnit)

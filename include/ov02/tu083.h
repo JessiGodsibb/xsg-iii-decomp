@@ -1,0 +1,27 @@
+/* header_harvest: hand-maintained (X3 express integration; tools/header_harvest.py leaves it alone). */
+#ifndef INCLUDE_OV02_TU083_H
+#define INCLUDE_OV02_TU083_H
+
+/* The robo battle record of ov02/tu083, also written by ov02/tu084. */
+
+#include "ov02/tu018.h"
+
+typedef struct RoboBattleState {
+    MonsActorRecord *monster;           /* +0x00: the spawned monster record */
+    const char *modelName;              /* +0x04 */
+    unsigned char unk_08[0x8];
+    Vector4 position;                   /* +0x10: copied to the monster actor's position */
+    Vector4 rotation;                   /* +0x20: x and y are copied to the actor's rotation */
+    unsigned char unk_30[0x180];
+    int battleMode;                     /* +0x1B0 */
+    /* +0x1B4: non-zero while facingOffset is applied. The union is a codegen device: with a plain int, monsRecordApplyTransform
+       (ov02/tu083) differs by 14 words (21 words instead of 22: the read moves ahead of the store to rotation.y). */
+    union {
+        int value;
+        unsigned char bytes[4];
+    } applyFacingOffset;
+    float facingOffset;                 /* +0x1B8: subtracted from rotation.y for the actor */
+    unsigned char unk_1BC[0x4];
+} RoboBattleState;
+
+#endif /* INCLUDE_OV02_TU083_H */

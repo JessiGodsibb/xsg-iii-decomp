@@ -2,23 +2,11 @@
  * OV02 original TU 74: 0x00aa52f8..0x00aa6348 (11 functions)
  */
 #include "common.h"
-#include "ov02/tu060.h"
+#include "ov02/tu071.h"
 
 INCLUDE_ASM("asm/nonmatchings/ov02/tu074", func_00AA52F8);
 
 typedef int s32;
-
-/* The battle actor the status and state helpers work on. */
-typedef struct BattleActor {
-    unsigned char unmodeled_00[0x90];
-    struct XenoActor *members[4];   /* +0x90: the member actors whose resetFlags are edited */
-    struct BattleUnit *unitSide;    /* +0xA0: the unit whose motion actor owns the status word */
-    unsigned char unmodeled_A4[0xF0 - 0xA4];
-    unsigned char stateBlock[0x220 - 0xF0]; /* +0xF0: passed to soundRecordReset */
-    s32 unk_220;
-    s32 unk_224;
-    s32 stateValue;                 /* +0x228 */
-} BattleActor;
 
 extern char gStatusBitsAssertFile[];
 extern char gStatusBitsAssertMessage[];
@@ -28,23 +16,23 @@ void unitClearStatusBits(BattleActor *actor, s32 mask)
 {
   s32 memberIndex;
   XenoActor **memberSlot;
-  BattleUnit *sideUnit;
+  BattleUnitSide *sideUnit;
   XenoActor *member;
   XenoActor *ownerCopy;
   XenoActor *owner;
-  if (actor == 0 || (sideUnit = actor->unitSide) == 0 || (sideUnit->motionActor) == 0)
+  if (actor == 0 || (sideUnit = actor->battleUnit) == 0 || (sideUnit->motionActor) == 0)
   {
     assertFailed(gStatusBitsAssertMessage, gStatusBitsAssertFile, 0x64);
   }
   owner = 0;
-  if (actor->unitSide != 0)
+  if (actor->battleUnit != 0)
   {
-    owner = actor->unitSide->motionActor;
+    owner = actor->battleUnit->motionActor;
   }
   ownerCopy = 0;
-  if (actor->unitSide != 0)
+  if (actor->battleUnit != 0)
   {
-    ownerCopy = actor->unitSide->motionActor;
+    ownerCopy = actor->battleUnit->motionActor;
   }
   memberSlot = actor->members;
   owner->resetFlags = ownerCopy->resetFlags & mask;
@@ -64,23 +52,23 @@ void unitSetStatusBits(BattleActor *actor, s32 mask)
 {
   s32 memberIndex;
   XenoActor **memberSlot;
-  BattleUnit *sideUnit;
+  BattleUnitSide *sideUnit;
   XenoActor *member;
   XenoActor *ownerCopy;
   XenoActor *owner;
-  if (actor == 0 || (sideUnit = actor->unitSide) == 0 || (sideUnit->motionActor) == 0)
+  if (actor == 0 || (sideUnit = actor->battleUnit) == 0 || (sideUnit->motionActor) == 0)
   {
     assertFailed(gStatusBitsAssertMessage, gStatusBitsAssertFile, 0x73);
   }
   owner = 0;
-  if (actor->unitSide != 0)
+  if (actor->battleUnit != 0)
   {
-    owner = actor->unitSide->motionActor;
+    owner = actor->battleUnit->motionActor;
   }
   ownerCopy = 0;
-  if (actor->unitSide != 0)
+  if (actor->battleUnit != 0)
   {
-    ownerCopy = actor->unitSide->motionActor;
+    ownerCopy = actor->battleUnit->motionActor;
   }
   memberSlot = actor->members;
   owner->resetFlags = ownerCopy->resetFlags | mask;

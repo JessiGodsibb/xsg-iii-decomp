@@ -2,6 +2,8 @@
  * OV02 original TU 69: 0x00aa00f8..0x00aa1908 (41 functions)
  */
 #include "common.h"
+#include "main/battle_shared.h"
+#include "ov02/robo_param.h"
 
 INCLUDE_ASM("asm/nonmatchings/ov02/robo_battle", func_00AA00F8);
 
@@ -17,33 +19,25 @@ typedef unsigned int u32;
 typedef short s16;
 typedef float f32;
 
+#define ROBO_BATTLE_UNIT_COUNT 0xD
+
 /* The robo battle table at gRoboBattleTable: one 0x2F0-byte block per slot, then the battle unit list and counters. */
 typedef struct RoboBattleTable {
-    u8 units[0xD][0x2F0];           /* +0x0000 */
-    void *battleUnits[0xD];           /* +0x2630: filled by roboBattleUnitRegister */
+    u8 units[ROBO_BATTLE_UNIT_COUNT][0x2F0];           /* +0x0000 */
+    void *battleUnits[ROBO_BATTLE_UNIT_COUNT];           /* +0x2630: filled by roboBattleUnitRegister */
     s32 battleUnitCount;                 /* +0x2664 */
     u8 unk_2668[0x2850 - 0x2668];
     s32 serial;                     /* +0x2850: bumped by roboUnitTableSerialBump */
 } RoboBattleTable;
 
-typedef struct RoboPartPercentBlock {
-    u8 unk_00[0x18];
-    s16 percent;                    /* +0x18 */
-} RoboPartPercentBlock;
-
-typedef struct RoboBodyPart {
-    u8 unk_00[0x2B0];
-    RoboPartPercentBlock *percentBlock; /* +0x2B0 */
-} RoboBodyPart;
-
-typedef struct RoboBattleUnit {
+typedef struct RoboBattleActor {
     u8 unk_00[0xA0];
-    RoboBodyPart *percentPart;              /* +0xA0 */
+    RoboBattleUnit *battleUnit;              /* +0xA0 */
     u8 unk_A4[0xAC - 0xA4];
     void *link;                     /* +0xAC */
     u8 unk_B0[0xB8 - 0xB0];
     s32 debugValue;                 /* +0xB8: the value argument printed by roboBattleUnitRegister */
-} RoboBattleUnit;
+} RoboBattleActor;
 
 extern RoboBattleTable gRoboBattleTable;
 extern const char gRoboBattleSourceFile[];
@@ -56,8 +50,9 @@ void assertFailed(const char *message, const char *file, int line);
 void func_001936F0(const char *file, s32 line, const char *message, s32 value);
 void func_001936A8();
 void func_00A9DD70(void);
-void *roboBattleActorFindByUnit(s32 entry);
-s32 unitTblEntryGet();
+void *roboBattleActorFindByUnit(RoboBattleUnit *entry);
+/* Unprototyped: it takes a unit index, which roboCurrentBattleUnitGet leaves in $a0 from its own caller. */
+RoboBattleUnit *unitTblEntryGet();
 u32 func_00AA1300(void);
 s32 roboCurrentIsPlayer(void);
 s32 battleActorHasUnitHandle(void *unit);
@@ -101,12 +96,12 @@ void roboBattleEndedClear(void) {
 
 INCLUDE_ASM("asm/nonmatchings/ov02/robo_battle", func_00AA0C30);
 
-void roboBattleUnitRegister(RoboBattleUnit *battleUnit)
+void roboBattleUnitRegister(RoboBattleActor *battleUnit)
 {
     RoboBattleTable *battleTable = &gRoboBattleTable;
     s32 *battleUnitCounter;
 
-    if (battleTable->battleUnitCount >= 0xD) {
+    if (battleTable->battleUnitCount >= ROBO_BATTLE_UNIT_COUNT) {
         assertFailed(gRoboUnitListFullMessage, gRoboBattleSourceFile, 0x2C7);
     }
     func_001936F0(gRoboBattleSourceFile, 0x2C9, gRoboUnitAddMessage, battleUnit->debugValue);
@@ -135,9 +130,9 @@ INCLUDE_ASM("asm/nonmatchings/ov02/robo_battle", func_00AA1300);
 INCLUDE_ASM("asm/nonmatchings/ov02/robo_battle", roboBattleActorFindByUnit);
 
 void *roboCurrentBattleUnitGet(void) {
-    s32 battleSlot;
-    battleSlot = unitTblEntryGet();
-    return roboBattleActorFindByUnit(battleSlot);
+    RoboBattleUnit *entry;
+    entry = unitTblEntryGet();
+    return roboBattleActorFindByUnit(entry);
 }
 
 INCLUDE_ASM("asm/nonmatchings/ov02/robo_battle", roboUnitTblIndexFind);
@@ -161,7 +156,7 @@ s32 roboFirstSlotForSide(s32 isPlayer) {
 }
 
 s32 roboEndSlotForSide(s32 isPlayer) {
-    return (isPlayer != 0) ? 4 : 0xD;
+    return (isPlayer != 0) ? 4 : ROBO_BATTLE_UNIT_COUNT;
 }
 
 s32 roboSlotCountForSide(s32 isPlayer) {
@@ -175,11 +170,11 @@ void roboGetSideRange(s32 unused_arg0, s32 sameSide, s32 *sideFirstSlot, s32 *si
             *sideEndSlot = 4;
         } else {
             *sideFirstSlot = 4;
-            *sideEndSlot = 0xD;
+            *sideEndSlot = ROBO_BATTLE_UNIT_COUNT;
         }
     } else if (sameSide != 0) {
         *sideFirstSlot = 4;
-        *sideEndSlot = 0xD;
+        *sideEndSlot = ROBO_BATTLE_UNIT_COUNT;
     } else {
         *sideFirstSlot = 0;
         *sideEndSlot = 4;
@@ -235,7 +230,7 @@ s32 roboEnemyAliveScan(s32 *aliveCount) {
 
     if (aliveCount != 0) {
         *aliveCount = 0;
-        for (enemyIndex = 4; enemyIndex < 0xD; enemyIndex++) {
+        for (enemyIndex = 4; enemyIndex < ROBO_BATTLE_UNIT_COUNT; enemyIndex++) {
             battleUnit = roboBattleUnitGet(enemyIndex, gRoboBattleSourceFile, 0x438);
             if (battleActorHasUnitHandle(battleUnit) != 0) {
                 *aliveCount += 1;
@@ -249,23 +244,23 @@ INCLUDE_ASM("asm/nonmatchings/ov02/robo_battle", roboCurrentMotionActorGet);
 
 void *roboCurrentBattleUnitLinkGet(void)
 {
-    RoboBattleUnit *currentBattleUnit;
+    RoboBattleActor *currentBattleActor;
 
-    currentBattleUnit = roboCurrentBattleUnitGet();
-    if (currentBattleUnit != 0) {
-        return currentBattleUnit->link;
+    currentBattleActor = roboCurrentBattleUnitGet();
+    if (currentBattleActor != 0) {
+        return currentBattleActor->link;
     }
 }
 
 void roboCurrentPercentRatio(s32 unused_arg0, f32 *ratio, f32 *limit) {
-    RoboBattleUnit *currentBattleUnit;
-    RoboBodyPart *percentPart;
-    RoboPartPercentBlock *partPercentBlock;
+    RoboBattleActor *currentBattleActor;
+    RoboBattleUnit *battleUnit;
+    RoboBattleStats *battleStats;
 
-    currentBattleUnit = roboCurrentBattleUnitGet();
-    if ((currentBattleUnit != 0) && (percentPart = currentBattleUnit->percentPart, (percentPart != 0)) && (partPercentBlock = percentPart->percentBlock, (partPercentBlock != 0))) {
+    currentBattleActor = roboCurrentBattleUnitGet();
+    if ((currentBattleActor != 0) && (battleUnit = currentBattleActor->battleUnit, (battleUnit != 0)) && (battleStats = battleUnit->battleStats, (battleStats != 0))) {
         if (ratio != 0) {
-            *ratio = partPercentBlock->percent / 100.0f;
+            *ratio = battleStats->percent / 100.0f;
         }
     } else if (ratio != 0) {
         *ratio = 5.0f;

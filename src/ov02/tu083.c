@@ -2,19 +2,14 @@
  * OV02 original TU 83: 0x00aace98..0x00aad1c8 (9 functions)
  */
 #include "common.h"
+#include "ov02/tu083.h"
 
 typedef int s32;
 typedef float f32;
 typedef unsigned int u32;
 typedef unsigned char u8;
 
-typedef struct RoboBattleState {
-    u8 unk_00[0x20];
-    f32 posX;
-    f32 posY;
-    u8 unk_28[0x188];
-    s32 battleMode;
-} RoboBattleState;
+void *memset(void *destination, s32 value, s32 size);
 
 INCLUDE_ASM("asm/nonmatchings/ov02/tu083", monsRecordInit);
 
@@ -25,12 +20,12 @@ void actorSetMode(RoboBattleState *actor, s32 battleMode) {
 INCLUDE_ASM("asm/nonmatchings/ov02/tu083", actorSetPosition);
 
 void actorSetPosY(RoboBattleState *actor, f32 posY) {
-    actor->posY = posY;
+    actor->rotation.y = posY;
 }
 
 void actorSetPosXY(RoboBattleState *actor, f32 posX, f32 posY) {
-    actor->posX = posX;
-    actor->posY = posY;
+    actor->rotation.x = posX;
+    actor->rotation.y = posY;
 }
 
 RoboBattleState *roboBattleStateBlockGet();
@@ -42,18 +37,17 @@ s32 curActorModeIsOneOrTwo(void) {
 INCLUDE_ASM("asm/nonmatchings/ov02/tu083", func_00AACF58);
 
 void func_00A93170();
-void memset(s32 *, s32, s32);
-void monsterRelease(s32);
+void monsterRelease(MonsActorRecord *);
 
-void monsRecordDestroy(s32 *monsOwnerRecord) {
-    s32 releasedSlot;
+void monsRecordDestroy(RoboBattleState *state) {
+    MonsActorRecord *releasedMonster;
 
     func_00A93170();
-    releasedSlot = *monsOwnerRecord;
-    if (releasedSlot != 0) {
-        monsterRelease(releasedSlot);
+    releasedMonster = state->monster;
+    if (releasedMonster != 0) {
+        monsterRelease(releasedMonster);
     }
-    memset(monsOwnerRecord, 0, 0x1C0);
+    memset(state, 0, sizeof(RoboBattleState));
 }
 
 INCLUDE_ASM("asm/nonmatchings/ov02/tu083", monsRecordApplyTransform);

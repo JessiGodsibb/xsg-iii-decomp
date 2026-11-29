@@ -9,6 +9,13 @@
 #include "main/xenoActor.h"
 #include "ov02/tu062.h"
 
+/* BattleUnit.stepVectors. */
+enum {
+    BATTLE_UNIT_STEP_VELOCITY,          /* per frame */
+    BATTLE_UNIT_STEP_ACCELERATION,      /* cleared by unitSetupShortStep */
+    BATTLE_UNIT_STEP_TARGET             /* destination */
+};
+
 /* Partial battle unit: only the actor pointer at +0x2B4 is claimed. */
 typedef struct BattleUnit BattleUnit;
 
@@ -37,7 +44,9 @@ struct BattleUnit {
         struct LightActor *lightActor;  /* lights at +0x140 of the same actor */
     };
     struct XenoActor *children[4];      /* +0x2B8 */
-    unsigned char unmodeled_2C8[0x300 - 0x2C8];
+    unsigned char unmodeled_2C8[0x2D0 - 0x2C8];
+    /* +0x2D0: the short z move set up by unitSetupShortStep, indexed by BATTLE_UNIT_STEP_*. */
+    Vector4 stepVectors[3];
     struct FadeTask *fade;              /* +0x300: the running fade task, 0 when none runs */
 };
 

@@ -2,6 +2,8 @@
  * OV02 original TU 67: 0x00a9e738..0x00a9ff28 (23 functions)
  */
 #include "common.h"
+#include "quadword.h"
+#include "shared.h"
 
 INCLUDE_ASM("asm/nonmatchings/ov02/tu067", soundRecordReset);
 
@@ -32,7 +34,9 @@ typedef struct SoundRecord {
     s32 playbackFlags;               /* 0x0C */
     s32 priority;            /* 0x10 */
     f32 volume;              /* 0x14 */
-    u8 unk_18[0xFC];
+    u8 unk_18[0xB0 - 0x18];
+    Vector4 vectors[4];              /* 0xB0: four copies of gDefaultSpringOffset */
+    u8 unk_F0[0x114 - 0xF0];
     u8 *remaining;           /* 0x114: byte counter, read through the pointer */
     u8 unk_118[8];
     f32 threshold;           /* 0x120 */

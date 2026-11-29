@@ -53,7 +53,7 @@ void assertFailed(const char *message, const char *file, int line);
 s32 func_00AA1928();
 s32 battleActorHasUnitHandle(s32);
 s32 battleActorIsStateActive(s32);
-s32 queueClearCommands(s32 currentBattleUnit);
+void queueClearCommands();
 s32 func_00AAD490(s32 currentBattleUnit);
 
 void roboBattleFlowFinishUnit(void) {

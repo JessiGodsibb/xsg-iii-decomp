@@ -3,31 +3,9 @@
  */
 #include "common.h"
 #include "main/tu176.h"
+#include "ov02/robo_param.h"
 
-typedef struct RoboBattleStats RoboBattleStats;
-typedef struct RoboBattleUnit RoboBattleUnit;
 typedef struct RoboActor RoboActor;
-
-/* The stats block behind RoboBattleUnit.battleStats (+0x2B0 of the unit). */
-struct RoboBattleStats {
-    s32 scalingBase;                           /* +0x00 */
-    u8 unk_04[0x0E];
-    s8 rollBias;                        /* +0x12 */
-    u8 unk_13[0x34 - 0x13];
-    u8 fallbackValue;                   /* +0x34 */
-    u8 unk_35[0x76 - 0x35];
-    u8 unk_76[0x88 - 0x76];
-    s16 currentPoints;                   /* +0x88 */
-    u8 unk_8A[0x8C - 0x8A];
-    s16 activeMode;                           /* +0x8C: 1..3, positive while a activeMode runs */
-};
-
-/* The battle unit that RoboActor.battleUnit points at (+0xA0 of the actor). */
-struct RoboBattleUnit {
-    u8 unk_000[0x2B0];
-    RoboBattleStats *battleStats;                   /* +0x2B0 */
-    void *motionActor;                  /* +0x2B4: zero when the unit has no motion actor */
-};
 
 /* The robo actor passed to the functions of this file. */
 struct RoboActor {
@@ -47,8 +25,13 @@ struct RoboActor {
     s32 modeActive;                       /* +0x24C */
 };
 
-s16 roboParamCurrentModeCost();
-s32 roboParamPointsAreFixed();
+/* First entries of the two per-stat runs in the record of ov02GetExpRecord (roboKeyRecordStat, roboKeyRecordSecondStat). */
+#define ROBO_KEY_RECORD_STAT_FIRST 0x24
+#define ROBO_KEY_RECORD_SECOND_STAT_FIRST 0x28
+
+/* Unprototyped: roboParamAdjustCurrent passes a second argument that the definition does not take. */
+s32 roboParamCurrentModeCost();
+s32 roboParamPointsAreFixed(RoboActor *actor);
 
 void roboParamAdjustCurrent(RoboActor *actor, s32 delta) {
     s32 clampedStat;
@@ -63,7 +46,7 @@ void roboParamAdjustCurrent(RoboActor *actor, s32 delta) {
     RoboBattleStats *zeroedStats;
     RoboBattleStats *cappedStats;
 
-    if (roboParamPointsAreFixed() == 0) {
+    if (roboParamPointsAreFixed(actor) == 0) {
         actorUnit = actor->battleUnit;
         modifiedStats = 0;
         if (actorUnit != 0) {
@@ -137,7 +120,7 @@ s16 roboKeyRecordStat(RoboActor *actor, s32 statNumber) {
 
     keyRecord = ov02GetExpRecord(actor->key);
     if (keyRecord != 0) {
-        return keyRecord[statNumber + 0x24];
+        return keyRecord[statNumber + ROBO_KEY_RECORD_STAT_FIRST];
     }
     actorUnit = actor->battleUnit;
     battleStats = 0;
@@ -173,7 +156,7 @@ s32 roboParamGetScaledValue(RoboActor *actor) {
     if (actorUnit != 0) {
         battleStats = actorUnit->battleStats;
     }
-    scaled = battleStats->scalingBase * scale;
+    scaled = battleStats->currentCap * scale;
     return scaled / 100;
 }
 

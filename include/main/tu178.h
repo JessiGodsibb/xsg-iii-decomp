@@ -27,7 +27,8 @@ typedef struct AgedEntryRing {
                                                                           (captionStepText, captionDrawCues) */
     unsigned char unmodeled_0040[0x42 - 0x40];                        /* +0x40 */
     unsigned char flag42;                                             /* +0x42 */
-    unsigned char unmodeled_0043[0x47 - 0x43];                        /* +0x43 */
+    unsigned char unmodeled_0043[0x46 - 0x43];                        /* +0x43 */
+    unsigned char flag46;                                             /* +0x46: ov02 func_00AACA68 tests it for 0 */
     unsigned char flag47;                                             /* +0x47 */
     unsigned char unmodeled_0048[0x4A - 0x48];                        /* +0x48 */
     unsigned char newGameClearedFlag4A;                               /* +0x4A */

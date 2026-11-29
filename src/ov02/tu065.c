@@ -2,6 +2,7 @@
  * OV02 original TU 65: 0x00a9d888..0x00a9e668 (31 functions)
  */
 #include "common.h"
+#include "main/sound_driver.h"
 
 typedef signed char s8;
 typedef int s32;
@@ -18,7 +19,9 @@ typedef struct SoundSlotRecord {
     u8 unk_04[0x4C];
     s32 inUse;                   /* +0x50 */
     s32 unk_54;                   /* +0x54: cleared by soundSlotEnable */
-    u8 unk_58[0x10];
+    u8 unk_58[0x08];
+    u8 *jpegBytes;                /* +0x60: file buffer of the CD read, decoded by soundSlotJpegReadDone */
+    u8 *decodedBuffer;            /* +0x64: JpegDecodeControl.decodedBuffer */
     s32 enabled;                  /* +0x68: set by soundSlotEnable */
     s32 playState;                    /* +0x6C: 2 and 3 count as finished (soundSlotIsFinished) */
     s32 timer;                    /* +0x70: compared with the limit while playState is 1 */
@@ -86,7 +89,6 @@ void soundConfirmStart(void)
 
 INCLUDE_ASM("asm/nonmatchings/ov02/tu065", func_00A9DA28);
 
-void soundSlotSetPause(s32 soundSlotNumber, s32 value);
 s32 soundSlotStatus(s32 index);
 
 void soundSetPaused(s32 paused)
@@ -113,16 +115,13 @@ INCLUDE_ASM("asm/nonmatchings/ov02/tu065", func_00A9DFB0);
 extern s32 gMoviePlayFormat;
 extern s32 gMoviePlayBuffer;
 s32 sprintf(s32 *destination, s32 *format, s32 trackNumber);
-s32 soundSlotStartNumbered(s32 soundSlotNumber, s32 *buffer);
 
 void soundPlayMovieTrack(s32 *trackNumber) {
     if (trackNumber != 0) {
         sprintf(&gMoviePlayBuffer, &gMoviePlayFormat, *trackNumber);
-        soundSlotStartNumbered(1, &gMoviePlayBuffer);
+        soundSlotStartNumbered(1, (const char *) &gMoviePlayBuffer);
     }
 }
-
-void soundSlotStop(s32 soundSlotNumber);
 
 void soundStopPrimarySlot(void) {
     soundSlotStop(1);
@@ -140,7 +139,7 @@ void soundSlotEnable(SoundSlotRecord *soundSlot) {
 INCLUDE_ASM("asm/nonmatchings/ov02/tu065", func_00A9E2B8);
 
 void caption_begin(s8 *text);
-s32 cameraWindowSetFull(s32 flag);
+void cameraWindowSetFull(s32 flag);
 
 void captionTableReset(void)
 {
@@ -211,7 +210,7 @@ void soundResetPlayback(void)
   soundStopPrimarySlot();
 }
 
-s32 cameraWindowSetBand(s32 flag);
+void cameraWindowSetBand(s32 flag);
 void soundFlagClear();
 
 void soundGroupOnClearFlag(void) {
