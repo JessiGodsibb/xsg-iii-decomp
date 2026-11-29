@@ -8,6 +8,64 @@
 #include "main/tu141.h"
 #include "main/xgl_2.h"
 
+/* Bits of the model flag words. A name tells the behaviour the code shows; FLAG_n bits are not understood yet.
+ * STATUS: PxyDrawPacket.renderStatus (nmlRenderStatus). LEVEL: PxyDrawPacket.renderLevel (pxyRenderLevel). PACKET:
+ * PxyDrawPacket.flags. DRAW: the draw flag word of the model render state. BATCH, PART and HEADER: the flag words of a
+ * batch, PxyPart and PxyModelHeader. */
+#define PXY_STATUS_FOG 0x1
+#define PXY_STATUS_FORCE_VISIBLE 0x2
+#define PXY_STATUS_TRANSLUCENT 0x4
+#define PXY_STATUS_ZWRITE 0x8
+#define PXY_STATUS_HIDDEN 0x10
+#define PXY_STATUS_POINT_LIGHTS 0x40
+#define PXY_STATUS_CONSTANTS_3DB 0x80
+#define PXY_STATUS_FLAG_100 0x100
+#define PXY_STATUS_FLAG_800 0x800
+#define PXY_STATUS_FLAG_2000 0x2000
+#define PXY_STATUS_FLAG_4000 0x4000
+#define PXY_STATUS_REFLECT 0x8000
+#define PXY_STATUS_FLAG_10000 0x10000
+#define PXY_STATUS_TRANSLUCENT_FIRST 0x40000
+#define PXY_STATUS_FLAG_200000 0x200000
+#define PXY_STATUS_SHADOW_MAP 0x1000000
+#define PXY_STATUS_SHADOW_CAMERA 0x10000000
+#define PXY_STATUS_FLAG_20000000 0x20000000
+
+#define PXY_LEVEL_FLAG_1 0x1
+#define PXY_LEVEL_FLAG_8 0x8
+#define PXY_LEVEL_ALL_VISIBLE_SORT_FIRST 0x10
+#define PXY_LEVEL_SEPARATE_BATCH 0x40
+#define PXY_LEVEL_FLAG_200 0x200
+#define PXY_LEVEL_FLAG_800 0x800
+
+#define PXY_PACKET_NO_TRANSLUCENT_PASS 0x1
+#define PXY_PACKET_FLAG_8 0x8
+
+#define PXY_DRAW_GLOW_PENDING 0x4
+#define PXY_DRAW_FLAG_8 0x8
+#define PXY_DRAW_NO_FOG 0x80
+#define PXY_DRAW_TEX_MAP_DROP_ALL 0x400
+
+#define PXY_BATCH_SEPARATE 0x100000
+#define PXY_BATCH_FLAG_2000000 0x2000000
+#define PXY_BATCH_ZWRITE 0x8000000
+
+#define PXY_PART_BONE_LOCAL 0x8
+#define PXY_PART_OPAQUE_ONLY 0x10
+#define PXY_PART_FLAG_20 0x20
+#define PXY_PART_FLAG_40 0x40
+
+#define PXY_HEADER_FLAG_1 0x1
+#define PXY_HEADER_TRACK_VALUES 0x4
+#define PXY_HEADER_FLAG_8 0x8
+#define PXY_HEADER_BEST_RECORDS 0x10
+#define PXY_HEADER_ZWRITE 0x20
+#define PXY_HEADER_FLAG_80 0x80
+#define PXY_HEADER_FLAG_100 0x100
+
+/* Header flags that put a batch in the overlay list. */
+#define PXY_HEADER_OVERLAY_FLAGS (PXY_HEADER_FLAG_80 | PXY_HEADER_FLAG_1)
+
 /* The clip planes of a packet (five quadwords): two planes, then the rotation rows pxySetClipPlaneWithAngle fills. The
  * first angle row's x and y are also read as the clip depth and range. */
 typedef struct PxyClipPlanes {

@@ -1,5 +1,6 @@
 #include "common.h"
 #include "shared.h"
+#include "main/tu051.h"
 
 void testWindowSetColumnTable(int, void *);
 
@@ -27,13 +28,6 @@ void sceVif1PkAddDataN(s32, void *, s32);
 void sceVif1PkCnt(s32, unsigned int);
 void xglFontPrint(int x, int y, unsigned int color, const char *text);
 s32 xglPacketGetCurrent();
-
-typedef struct HeapOverviewRecord {
-    unsigned char unk_00[0x04];
-    s32 packetDataOffset;
-    unsigned char unk_08[0x40 - 0x08];
-    unsigned char packetBase[0];
-} HeapOverviewRecord;
 
 typedef struct HeapOverviewData {
     unsigned char unk_00[0x0C];

@@ -8,7 +8,6 @@
 /* Row-major 4x4 float matrix. */
 void xglEulerFromRotation(Vector4 *euler, Vector4 *rotation);
 void xglVectorScale(Vector4 *scaledVector, const Vector4 *vector, float scale);
-void xglVectorScaleXYZ(Vector4 *scaledVector, const Vector4 *vector, float scale);
 void xglVectorInner(float *dotProduct, const Vector4 *left, const Vector4 *right);
 void xglVectorOuter(Vector4 *crossProduct, const Vector4 *first, const Vector4 *second);
 void xglVectorLength(float *length, const Vector4 *vector);

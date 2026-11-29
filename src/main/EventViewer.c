@@ -1,4 +1,5 @@
 #include "common.h"
+#include "main/sound_driver.h"
 #include "main/xgl_font.h"
 
 #include "main/xgl_2.h"
@@ -925,7 +926,6 @@ void eventViewerResetStart(s32 mode) {
 s32 sefResetEffectSystem();
 s32 sefSetSceneMode();
 s32 sefResetEffectWorld();
-s32 soundSlotSetVolume();
 
 /* Event viewer start: disables func_0019AC80, installs eventViewerFrameCallback as the frame callback,
  * resets the effect world and system, sets scene mode 2 and the sound slot 1 volume. */

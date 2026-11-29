@@ -337,7 +337,8 @@ void InitRgHeap(struct RgHeap *pHeap, void *pMemory, int arenaSize)
 int sprintf(char *destination, const char *format, ...);
 
 
-void strncpy(char *pDest, const char *pSrc, u32 count);
+/* The result is unused here. */
+char *strncpy(char *pDest, const char *pSrc, u32 count);
 
 void *RgHeapAllocById(u32 heapId, u32 requestedBytes, const char *pSourceFile, int line)
 {

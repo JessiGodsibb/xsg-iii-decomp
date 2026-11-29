@@ -1,4 +1,5 @@
 #include "common.h"
+#include "main/sound_driver.h"
 
 #include "gs.h"
 #include "main/Packet.h"
@@ -1282,7 +1283,6 @@ s32 xglFontLoad(s32, s32);
 s32 func_0018F7E8(s32);
 void soundWorkSource(s32, s32, s32);
 s32 soundSlotStatus(s32);
-void soundSlotStop(s32);
 void xglGetLanguageCode(s32);
 
 /* Plays one NarrEv episode (episode 0..4): loads its script and logo, runs the scripted text and the NarrEv frame hook

@@ -4,6 +4,8 @@
 
 typedef unsigned char u8;
 
+typedef signed char s8;
+
 typedef unsigned short u16;
 
 typedef unsigned int u32;
@@ -11,6 +13,8 @@ typedef unsigned int u32;
 typedef unsigned long long u64;
 
 typedef signed short s16;
+
+typedef int s32;
 
 typedef float f32;
 
@@ -36,6 +40,9 @@ typedef union DoublewordVector4 {
 typedef float Matrix4[4][4];
 
 typedef float XglFVector[4];
+
+/* Start of the EE scratchpad RAM. */
+#define SCRATCHPAD_BASE 0x70000000
 
 
 #endif /* INCLUDE_SHARED_H */

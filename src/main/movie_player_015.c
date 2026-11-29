@@ -4,6 +4,7 @@
 #include "gs.h"
 #include "main/xgl_cd.h"
 #include "main/xgl_render.h"
+#include "main/movie_player.h"
 
 /* DMA chain tags (EE DMAC packet words) and the GIF tag bits of the image block. */
 #define DMA_TAG_ID_RET 0x60000000U
@@ -39,22 +40,6 @@ typedef struct DmaRefTag {
     unsigned int address;
     u64 upperQword;
 } DmaRefTag;
-
-/* The movie player record moviePlayerSetupObject fills in: the player handle, the GS transfer chain, the stamp of
- * the current frame, the origin added to each macroblock position, the frame size (the maximum after the setup,
- * then the size of each frame), the frame-held flag, and the extra-sound flag and volume. */
-typedef struct MoviePlayerRecord {
-    int playerHandle;            /* +0x00: returned by func_0012FBB8 */
-    unsigned int dma_address;    /* +0x04: the GS transfer chain */
-    int frame_stamp;             /* +0x08 */
-    short origin_x;              /* +0x0C */
-    short origin_y;              /* +0x0E */
-    short frame_width;           /* +0x10 */
-    short frame_height;          /* +0x12 */
-    unsigned char frame_held;    /* +0x14 */
-    unsigned char extra_enabled; /* +0x15 */
-    unsigned char volume;        /* +0x16 */
-} MoviePlayerRecord;
 
 /* Builds the DMA chain that uploads a frame's RGBA32 image to the GS, one 16x16 macroblock per
  * REF tag, and returns its length in quadwords. With a null `chainAddress` nothing is written

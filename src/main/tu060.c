@@ -1,4 +1,5 @@
 #include "common.h"
+#include "main/tu061.h"
 
 typedef unsigned char u8;
 
@@ -311,13 +312,6 @@ typedef struct GameLoopRuntime {
     s32 streamSize;             /* 0x194 */
     s8 ready;                   /* 0x198 */
 } GameLoopRuntime;
-
-/* Payload header returned by xcLocatePayload. */
-typedef struct XcDataSection {
-    unsigned char unk_00[0x10];
-    s32 contentOffset;             /* 0x10, added to the header address */
-    s32 contentSize;               /* 0x14 */
-} XcDataSection;
 
 extern GameLoopRuntime gGameLoopRuntimeStorage[];
 

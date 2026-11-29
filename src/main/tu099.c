@@ -65,15 +65,9 @@ unsigned char *sbNativeBufferGet(s32 nativeBufferId) {
 }
 
 #include "main/tu105.h"
+#include "main/tu054.h"
+#include "main/xc_decode.h"
 
-
-struct CdFileRequest {
-    s32 channel;
-    char *path;
-    void *fileBuffer;
-    unsigned char unk_0C[24];
-    char name[80];
-};
 
 struct CdFilePath {
     char path[100];
@@ -83,7 +77,6 @@ struct CdFilePath {
 void xglCdFileRequestClear(struct CdFileRequest *fileRequest);
 s32 xglCdReadRecordPrepare(struct CdFileRequest *fileRequest);
 s32 sprintf(char *destination, const char *format, ...);
-s32 func_001B6FF8();
 
 /* Builds the file name from fileNumber, requests it on the CD channel into buffer 0
  * (gSbNativeFileBuffer) and records the number in gSbNativeOwnerFlags[0]; returns 1 on success. */
@@ -107,26 +100,16 @@ s32 sbNativeFileLoad(short fileNumber, s32 channel) {
     return 1;
 }
 
-typedef struct SbNativeLoadRequest {
-    s32 sourceId;               /* +0x00 */
-    s32 ownerIndex;             /* +0x04 */
-    unsigned char *loadDestination;/* +0x08 */
-    s32 unk_0C[3];
-} SbNativeLoadRequest;
-
-void xcBlockClear(void *clearedBlock);
-s32 func_001B70F0();
-
 /* Loads the block of sourceId into buffer 1 (gSbNativeBlockBuffer) and records ownerIndex in
  * gSbNativeOwnerFlags[1]; returns 1 on success. */
 s32 sbNativeBlockLoad(s32 ownerIndex, s32 sourceId) {
-    SbNativeLoadRequest nativeLoadRequest;
+    XcLoadCommand nativeLoadRequest;
     s32 succeeded;
 
     xcBlockClear(&nativeLoadRequest);
-    nativeLoadRequest.sourceId = sourceId;
-    nativeLoadRequest.ownerIndex = ownerIndex;
-    nativeLoadRequest.loadDestination = gSbNativeBlockBuffer;
+    nativeLoadRequest.channel = sourceId;
+    nativeLoadRequest.key = ownerIndex;
+    nativeLoadRequest.buffer = gSbNativeBlockBuffer;
     succeeded = func_001B70F0(&nativeLoadRequest);
     if (succeeded == 0) {
         gSbNativeOwnerFlags[1] = 0;

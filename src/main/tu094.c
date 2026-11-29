@@ -1,4 +1,5 @@
 #include "common.h"
+#include "main/tu057.h"
 
 typedef int s32;
 
@@ -29,8 +30,6 @@ s32 sbNativeStoreValueArg(s32 vm) {
 s32 VM_PLUGIN_CNT_GET(s32 vm);
 s32 vmArgTagIsZero(s32 vm, s32 index);
 void sbSlotJumpRequest(s32 vm, s32 key);
-void soundDriverPlay(s32 a, s32 b, s32 c, s32 d);
-
 /* Script native: needs at most 3 arguments (else requests a slot jump); stores arg 1 in gScriptStoredValue and starts soundDriverPlay. */
 s32 sbNativeStoreValueAndStartFx(s32 vm) {
     s32 storedArg;

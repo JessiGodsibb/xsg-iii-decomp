@@ -1,4 +1,5 @@
 #include "common.h"
+#include "main/xc_decode.h"
 
 typedef signed char s8;
 typedef unsigned char u8;
@@ -28,17 +29,16 @@ s32 runGuardedStepFallback(void) {
 }
 
 extern unsigned char stateKeyTableRoot[];
-s32 func_001B5F28();
+void func_001B5F28();
 void xcBlockClear(void *block);
-s32 func_001B70F0();
 
 void tableSubmitRequest(void) {
-    s32 packet[8];
+    XcLoadCommand packet;
 
-    xcBlockClear(&packet[0]);
-    packet[1] = 0x0900000A;
-    packet[2] = (s32) stateKeyTableRoot;
-    func_001B70F0(&packet[0]);
+    xcBlockClear(&packet);
+    packet.key = 0x0900000A;
+    packet.buffer = stateKeyTableRoot;
+    func_001B70F0(&packet);
     func_001B5F28(0, 0, 0);
 }
 

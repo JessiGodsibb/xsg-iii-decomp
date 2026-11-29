@@ -1,4 +1,5 @@
 #include "common.h"
+#include "main/tu059.h"
 
 typedef int s32;
 typedef signed char s8;
@@ -6,23 +7,6 @@ typedef unsigned char u8;
 
 /* The second scratch buffer starts this many bytes after the base address held in gEffectScratchBase. */
 #define EFFECT_RECORD_BUFFER_OFFSET 0x100
-
-/* One 16-byte record of the list at +0x2D4; byte 0x0F is cleared when a record is appended. */
-typedef struct EffectRecordHead {
-    u8 assetName[0xF];
-    s8 nameTerminator;
-} EffectRecordHead;
-
-/* The lists the three append helpers below fill (struct size 0x304, the memset in effectListsClear). */
-typedef struct EffectLookupLists {
-    u8 unk_000[0x1C8];
-    s32 matchIdCount;             /* +0x1C8 */
-    s32 matchIds[0x20];          /* +0x1CC */
-    s32 effectIndexCount;             /* +0x24C */
-    s32 effectIndexes[0x20];           /* +0x250 */
-    s32 effectRecordCount;            /* +0x2D0 */
-    EffectRecordHead effectRecords[3];    /* +0x2D4 */
-} EffectLookupLists;
 
 void effectListsClear(EffectLookupLists *effectLists) {
     memset(effectLists, 0, 0x304);

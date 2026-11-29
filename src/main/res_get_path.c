@@ -5,6 +5,7 @@
 #include "main/res_get_path.h"
 #include "main/xgl_render.h"
 #include "main/xgl_cd.h"
+#include "main/tu051.h"
 #include "gs.h"
 #include "main/xgl_dma.h"
 #include "main/xgl_debug_file_004.h"
@@ -1650,8 +1651,6 @@ struct McCardRequestEntriesRead {
     void (*callback)(void);
 };
 
-void monitorSetupRun(s32 mode);
-
 /* Card state machine of the second file screen: one entries read (command 4), then
    the same wait in state 20. setup != 0 enters it. */
 void saveScreenEntriesReadState(s32 setup) {
@@ -2333,7 +2332,7 @@ void saveFileMenuUpdate(s32 setup) {
         void *saveFileBuffer = ((struct McScreen * (*) ()) memPoolAlloc)(0x2800);
         seVoiceStartDefault(2);
         statusBlockFrameUpdate();
-        monitorSetupRun((s32) saveFileBuffer);
+        monitorSetupRun(saveFileBuffer);
         memPoolFree(saveFileBuffer);
     } else if (statusHeaderIsReadyMode40()) {
         saveMenuKeySetAlt(&gSaveScreen->fileTable,

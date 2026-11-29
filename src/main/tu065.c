@@ -1,50 +1,15 @@
 #include "common.h"
 #include "main/tu282.h"
+#include "main/tu057.h"
+#include "main/sound_driver.h"
+#include "main/tu065.h"
 
 #include "main/tu007.h"
 typedef int s32;
 
 typedef short s16;
 
-typedef struct GameLoopRuntime {
-    s32 loopFlags;                 /* +0x00 */
-    s32 subFlags;                  /* +0x04: bit 4 is cleared and set by valueSlotAdvanceFromPlayerCounter */
-    unsigned short valueSlotId;    /* +0x08 */
-    unsigned short valueSlotIndex; /* +0x0A */
-    s16 valuePrevId;               /* +0x0C */
-    s16 valuePrevIndex;            /* +0x0E */
-    s16 slotId;                    /* +0x10: passed to valueSlotChangeRequest by gameLoopStartMenuUpdate */
-    s16 slotIndex;                 /* +0x12 */
-    unsigned char unk_14[4];       /* +0x14: four bytes cleared by gameRuntimeFullReset (0x80 at +0x17) */
-    f32 valueSlotPosition[4];      /* +0x18 */
-    unsigned char unk_28[0x124 - 0x28];
-    s32 effectHandle; /* +0x124: released by sefEffectHandleRelease */
-    unsigned char unk_128[0x15C - 0x128];
-    s16 effectMode; /* +0x15C */
-    unsigned char unk_15E[0x160 - 0x15E];
-    s32 param160; /* +0x160 */
-    s32 param164; /* +0x164 */
-    s32 param168; /* +0x168 */
-    unsigned char unk_16C[0x1B0 - 0x16C];
-    s32 unmodeled_1B0; /* +0x1B0: cleared by gameRuntimeFullReset */
-    unsigned char unk_1B4[4];
-    s32 frameCountdown; /* +0x1B8: gameLoopStartMenuUpdate counts it down while positive */
-    s32 stepCount;      /* +0x1BC: gameLoopStartMenuUpdate steps it up while the flag is set */
-    unsigned char unk_1C0[0x1F0 - 0x1C0];
-    s32 unmodeled_1F0; /* +0x1F0: cleared by gameRuntimeFullReset */
-} GameLoopRuntime;
-
-/* Bits of GameLoopRuntime.loopFlags (only the ones this file proves). */
-#define LOOP_FLAG_SCENE_BIT8_EFFECT 0x4
-#define LOOP_FLAG_EFFECT_SILENT 0x80
-#define LOOP_FLAG_SLOT_CHANGE_PENDING 0x200
-#define LOOP_FLAG_START_MENU_OPEN 0x4000
-#define LOOP_FLAG_EFFECT_MODE_ACTIVE 0x20000
-#define LOOP_FLAG_BIT26 0x04000000
-
-extern unsigned char gGameLoopRuntimeStorage[];
-
-#define gGameLoopRuntime (*(GameLoopRuntime *) gGameLoopRuntimeStorage)
+#define gGameLoopRuntime (*GAME_LOOP_BLOCK)
 
 extern PadRecord PadData[];
 s32 padStartAndSoftResetHeld(void);
@@ -60,11 +25,9 @@ void gameClearRuntimeFlag(void);
 void func_00225B90(void);
 void soundDriverSetMode(s32 mode);
 void slotReleaseFixedSlots(void);
-void soundDriverFadeStop(s32 arg);
 void slotReleaseSlot1(void);
 void seVoiceStartDefault(unsigned int handle);
 
-#define PAD_START 0x0800
 #define PAD_SOFT_RESET_HELD 0x010C
 
 typedef struct PadHalves {
@@ -210,7 +173,6 @@ s32 soundWorkSourcesInit(void) {
 
 typedef signed char s8;
 
-s32 soundSlotsReset();
 s32 soundSlotStatus(s32);
 void xglSleep(void);
 
@@ -395,7 +357,7 @@ s32 xglRenderClearFrame();
 extern s16 gPreviousValueSlotIds[];
 
 void valueSlotChangeRequest(s16 slotId, s16 slotIndex) {
-    GameLoopRuntime *loopRuntime;
+    GameLoopBlock *loopRuntime;
     s32 loopFlags;
     s32 newFlags;
 
@@ -422,7 +384,7 @@ void valueSlotChangeRequest(s16 slotId, s16 slotIndex) {
 }
 
 void valueSlotChangeToPosition(s16 slotId, DoublewordVector4 *position) {
-    GameLoopRuntime *loopRuntime;
+    GameLoopBlock *loopRuntime;
     s32 currentFlags;
     unsigned short previousSlotId;
     unsigned short previousSlotIndex;
@@ -519,7 +481,7 @@ static inline s32 clearRenderThenSlotSet(void) {
 }
 
 s32 gameRuntimeFullReset(void) {
-    GameLoopRuntime *loopRuntime;
+    GameLoopBlock *loopRuntime;
 
     func_001B64D8(0xE00000, 0x1200000);
     xglCdReadQueueClear();
@@ -529,11 +491,11 @@ s32 gameRuntimeFullReset(void) {
     hwStatusReady();
     loopRuntime = &gGameLoopRuntime;
     memset(loopRuntime, 0, 0x200);
-    loopRuntime->unk_14[2] = 0;
-    loopRuntime->unk_14[1] = 0;
-    loopRuntime->unk_14[3] = 0x80;
-    loopRuntime->unk_14[0] = 0;
-    loopRuntime->unmodeled_1B0 = 0;
+    loopRuntime->colorBlue = 0;
+    loopRuntime->colorGreen = 0;
+    loopRuntime->unk_017 = 0x80;
+    loopRuntime->colorRed = 0;
+    loopRuntime->comboState = 0;
     clearSaveTables();
     sefResetResourceTable();
     stateBlockClear();
@@ -553,7 +515,7 @@ s32 gameRuntimeFullReset(void) {
     func_A9FF28();
     func_001B9438(1);
     bufferPointersRewind();
-    loopRuntime->unmodeled_1F0 = 0;
+    loopRuntime->displayFlags = 0;
     loopRuntime->loopFlags |= 0x100000;
     loopRuntime->subFlags |= 0x10010000;
     func_001B6AB0();

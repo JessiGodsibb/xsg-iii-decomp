@@ -2,6 +2,7 @@
 #include "shared.h"
 #include "vu0_macro.h"
 #include "quadword.h"
+#include "main/runtime.h"
 
 typedef int s32;
 
@@ -388,7 +389,6 @@ s32 slotChildStateSelect(SpawnerSlot *slot, s32 useAlternate) {
     }
 }
 
-void bcopy();
 void *func_002A64D8(void *out, void *src);
 
 static inline void vectorZeroQuad(Vector4 *destination) {

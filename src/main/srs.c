@@ -1,4 +1,5 @@
 #include "common.h"
+#include "main/srs.h"
 #include "main/sv_get_image_item_142.h"
 #include "main/xgl_debug_file_004.h"
 
@@ -198,15 +199,16 @@ char *srsBuildAssetName(char *name, s32 isLoaded);
 
 s32 srsClassifyEffectKey(s32);
 
-void srsEffectPrepare(s32 effectNo) {
+signed char *srsEffectPrepare(int effectNo) {
     s8 *effectName;
     s32 assetLoadResult;
 
     effectName = srsEffectNameGet(effectNo);
     if (effectName != 0) {
         assetLoadResult = srsClassifyEffectKey(effectNo);
-        srsBuildAssetName(effectName, assetLoadResult == 0);
+        return (signed char *) srsBuildAssetName(effectName, assetLoadResult == 0);
     }
+    return 0;
 }
 
 s32 srsNormalizeEffectKey(s32 effectKey)

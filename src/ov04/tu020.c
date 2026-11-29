@@ -9,7 +9,7 @@ typedef int s32;
 void blendStateResetMode(TextStep *step, s32 mode);
 s32 xglCdReadQueueClear(void);
 s32 func_001B64D8(s32, s32);
-s32 func_001B6BD8(void);
+void func_001B6BD8(void);
 s32 func_00AA0C30(void);
 
 void ov04CdReadQueueInit(void) {

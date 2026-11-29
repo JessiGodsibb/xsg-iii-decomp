@@ -1901,7 +1901,6 @@ extern u16 gPadDataPressed[];
 /* Debug/test table driver: for each of 28 channels, when its enable word in gMovieChannelEnable is set, gather the
  * channel's parameter words into setupArgs (some copied through to second tables) and start the slot with
  * slotSetupMode0; START on pad 0 calls the channel's no-op stub; a disabled channel releases its slot. */
-#define PAD_START 0x0800
 /* A channel whose setting is a long value: read through its long view, which does not
  * alias the s32 argument block. */
 #define CHANNEL_LONG_SETTING(table, index) (*(long *)&(table)[index].channelSetting)

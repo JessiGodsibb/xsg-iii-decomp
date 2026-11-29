@@ -22,8 +22,6 @@ typedef union DrawSlotView {
 
 void xglSleep(void);
 
-#define PAD_SELECT 0x0100
-#define PAD_START 0x0800
 
 /* A 128-bit store or load of the +0x30 analog group (a C store of a zero is `por $4,$0,$0; sq $4,0x30(pad)`;
  * QuadwordZero would drop the por and change the register allocation of xglPadRead). */

@@ -351,7 +351,7 @@ s32 sbNativeVibrationStart(s32 thread) {
     return 1;
 }
 
-s32 sefFlagSetBit26();
+void sefFlagSetBit26(void);
 
 s32 sbNativeSynopsisSkip(void) {
     sefFlagSetBit26();

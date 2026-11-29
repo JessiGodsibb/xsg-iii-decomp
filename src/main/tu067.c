@@ -1,4 +1,8 @@
 #include "common.h"
+#include "main/xc_decode.h"
+#include "main/tu067.h"
+#include "main/tu054.h"
+#include "main/runtime.h"
 
 #include "quadword.h"
 #include "shared.h"
@@ -23,89 +27,6 @@ typedef struct ArchiveEntryRef {
 typedef struct ArchiveHeader {
     ArchiveEntryRef entries[4];
 } ArchiveHeader;
-
-/* Header of the scene data (entry 0 of the 0xCF080000 archive): record counts and offsets of two record tables. */
-typedef struct SceneData {
-    u8 unmodeled_00[0x34];
-    s32 recordCount;
-    u8 unmodeled_38[0x34];
-    s32 recordTableOffset;
-    u8 unmodeled_70[0x60];
-    s32 subSceneOffset;
-} SceneData;
-
-/* The stage model allocated by func_0028D670 (an actor record, cf. XenoActor in include/main/xenoActor.h). Kept as a
- * local view: the published type changes the emitted order. */
-typedef struct StageModel {
-    u8 unmodeled_00[0x20];
-    Vector4 position;
-    u8 unmodeled_30[0x20];
-    Vector4 rotation;
-    u8 unmodeled_60[0x20];
-    Vector4 scale;
-    s32 drawFlags;
-    u8 unmodeled_94[0x25c];
-    u8 visibility[0x20];
-    u8 subVisibility[0x20];
-    u8 unmodeled_330[0x20];
-    u8 partAlpha[0x100];
-    u8 unmodeled_450[0xB4];
-    s32 sceneData; /* kept as s32: a pointer-typed field changes the emitted order of stageSetup */
-    s32 extraData;
-} StageModel;
-
-typedef struct VecEntry {
-    f32 x;
-    f32 y;
-    f32 z;
-    s16 value;
-    u16 id;
-} VecEntry;
-
-typedef struct PointSlot {
-    s32 key;
-    f32 x;
-    f32 y;
-    f32 z;
-} PointSlot;
-
-typedef struct GameStateBlock {
-    s32 headValue;
-    s16 pendingValue;
-    u8 unk_06[0x2];
-    u8 pendingRecord[0x304];
-    s16 committedValue;
-    u8 unk_30E[0x2];
-    u8 committedRecord[0x304];
-    s32 slotIds[2];
-    s32 slotFlags[2];
-    s32 currentSlot;
-    u8 unmodeled_628[0x208];
-    StageModel *stageModel;
-    f32 cameraFovParam;
-    f32 cameraNear;
-    f32 cameraFar;
-    f32 cameraClipFar;
-    u8 unmodeled_844[12];
-    Vector4 vector850;
-    u8 light[0x180];
-    s32 activeEntryKey;
-    PointSlot pointSlots[16];
-    u8 stageName[0x190];
-    f32 fadeScale;
-    SceneData *sceneData;
-    void *extraData;
-    void *collisionData;
-    u8 *markerTable;
-    VecEntry *markerEntries;
-    s32 sceneRecordCount;
-    u8 *sceneRecords;
-    s32 subSceneRecordCount;
-    u8 *subSceneRecords;
-    SceneData *subSceneData;
-    u8 partFlags[0x100];
-    f32 partWeights[256];
-} GameStateBlock;
 
 /* Header of the stage marker table: the entry count is its first u16, the VecEntry rows start after 0x10 bytes. */
 typedef struct MarkerTableHeader {
@@ -175,8 +96,6 @@ extern u8 D_0055DDC0[];
 void func_001BE5B0();
 void xglCdFileRequestClear();
 void effectListsClear();
-s32 sprintf();
-s32 func_001B6FF8();
 s32 xglCdReadRecordPrepare();
 
 /* Reads the CD record for `id` (tries variant 0x1020000, then 0x1030000) and stores it as the loaded id of the state block. */
@@ -212,7 +131,7 @@ int func_001BE470(s16 id, s32 isPositive) {
         return 1;
     }
     gGameStateBlock.pendingValue = 0;
-    effectListsClear(gGameStateBlock.pendingRecord);
+    effectListsClear(&gGameStateBlock.pendingRecord);
     return 0;
 }
 
@@ -254,23 +173,21 @@ void func_001BE5B0(CdDoneRecord *doneRecord) {
     }
 }
 
-void bcopy();
 
 void stateBlockCommit(void)
 {
     gGameStateBlock.committedValue = gGameStateBlock.pendingValue;
-    bcopy(gGameStateBlock.pendingRecord, gGameStateBlock.committedRecord, 0x304);
+    bcopy(&gGameStateBlock.pendingRecord, &gGameStateBlock.committedRecord, sizeof(EffectLookupLists));
 }
 
 extern s32 D_0055D214[];
 void xcBlockClear(void *clearedBlock);
-s32 func_001B70F0(s32 *loadRequest);
-void func_001BE7C0(s32 *loadRequest);
+void func_001BE7C0(CdFileRequest *request);
 s32 func_001B6918(s32 a, s32 b, s32 c, s32 d);
 
 /* Requests the load of record `key` into `slot` (key 0 clears the slot); 1 when the slot already holds it or the load is queued. */
 s32 func_001BE6A8(s32 key, s32 slot, s32 aux) {
-    s32 loadRequest[6];
+    XcLoadCommand loadRequest;
     s32 poolBlock;
 
     if (key == 0) {
@@ -284,14 +201,14 @@ s32 func_001BE6A8(s32 key, s32 slot, s32 aux) {
     if (poolBlock == 0) {
         return 0;
     }
-    xcBlockClear(loadRequest);
-    loadRequest[0] = aux;
-    loadRequest[1] = key;
-    loadRequest[2] = poolBlock;
-    loadRequest[3] = (s32) func_001BE7C0;
-    loadRequest[4] = slot;
-    loadRequest[5] = 1;
-    if (func_001B70F0(loadRequest) == 0) {
+    xcBlockClear(&loadRequest);
+    loadRequest.channel = aux;
+    loadRequest.key = key;
+    loadRequest.buffer = (void *) poolBlock;
+    loadRequest.completionCallback = (void (*)(void *)) func_001BE7C0;
+    loadRequest.callbackParam = slot;
+    loadRequest.flags = 1;
+    if (func_001B70F0(&loadRequest) == 0) {
         gGameStateBlock.slotIds[slot] = 0;
         return 0;
     }
@@ -303,12 +220,12 @@ s32 func_001BE6A8(s32 key, s32 slot, s32 aux) {
 void poolBlockTagWordSet(s32 block, s32 zero, s32 value);
 
 /* Load-completion callback: when the slot still holds the requested id it tags the pool block and marks the slot loaded. */
-void func_001BE7C0(s32 *loadRequest) {
-    s32 slotIndex = loadRequest[4];
+void func_001BE7C0(CdFileRequest *request) {
+    s32 slotIndex = request->callbackParam;
     s32 slotId = gGameStateBlock.slotIds[slotIndex];
 
-    if (slotId == loadRequest[6]) {
-        poolBlockTagWordSet(loadRequest[7], 0, slotId);
+    if (slotId == request->requestKey) {
+        poolBlockTagWordSet(request->ownerBuffer, 0, slotId);
         gGameStateBlock.slotFlags[slotIndex] = 1;
     }
 }
@@ -330,7 +247,6 @@ void func_001BE860(s32 slotIndex) {
     gGameStateBlock.slotIds[slotIndex] = gGameStateBlock.slotFlags[slotIndex] = 0;
 }
 
-GameStateBlock *stateBlockGet(void);
 void slotTableClearIds();
 void func_001BEF78();
 void mapCollisionInit(void *collisionData);

@@ -47,25 +47,24 @@ extern int gRoboStartupStage[];
 int func_001B60B8();
 void func_001B6798();
 #include "main/xc_decode.h"
-int func_001B7190();
 void runWithStateBlockOnce();
 void xglSleep();
 
 void roboRunStartupRequests(void) {
-    int startupPacket[8];
+    XcLoadCommand startupCommand;
     int firstStartupHandle;
     int thirdStartupHandle;
 
     if (gRoboStartupStage[0] == 2) {
-        xcBlockClear(&startupPacket[0]);
-        startupPacket[1] = 0x09010001;
-        firstStartupHandle = func_001B7190(&startupPacket[0]);
-        xcBlockClear(&startupPacket[0]);
-        startupPacket[1] = 0x09010002;
-        func_001B7190(&startupPacket[0]);
-        xcBlockClear(&startupPacket[0]);
-        startupPacket[1] = 0x09000004;
-        thirdStartupHandle = func_001B7190(&startupPacket[0]);
+        xcBlockClear(&startupCommand);
+        startupCommand.key = 0x09010001;
+        firstStartupHandle = func_001B7190(&startupCommand);
+        xcBlockClear(&startupCommand);
+        startupCommand.key = 0x09010002;
+        func_001B7190(&startupCommand);
+        xcBlockClear(&startupCommand);
+        startupCommand.key = 0x09000004;
+        thirdStartupHandle = func_001B7190(&startupCommand);
         while (func_001B60B8(3) > 0) {
             xglSleep();
         }
@@ -178,7 +177,7 @@ void studioToggleCameraHold(void)
     }
 }
 
-int soundSlotStop(int);
+void soundSlotStop(int soundSlotNumber);
 
 void studioReleaseSoundHold(void) {
     soundSlotStop(0);

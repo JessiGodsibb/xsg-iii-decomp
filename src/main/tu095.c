@@ -334,12 +334,6 @@ void soundParamRecordCreate(s32 vm) {
 
 void sprintf(void *moviePath, const unsigned char *format, s32 movieName);
 
-void soundSlotStartNumbered(s32 index, void *moviePath);
-
-s32 soundSlotSetPause(s32 index, s32 value);
-
-s32 soundSlotSetVolume(s32 index, s32 level, s32 extra);
-
 s32 vmKeyedEntryGet(s32 vm, s32 key);
 
 /* One 64-byte movie moviePath of the sound slot table at gSoundSlotPaths (one per slot index). */
@@ -362,7 +356,7 @@ void soundSlotPlayMovie(s32 vm) {
     sprintf(moviePath, "mev/%s", movieName);
     soundSlotSetPause(soundSlot, 1);
     soundSlotSetVolume(soundSlot, -1, 0);
-    soundSlotStartNumbered(soundSlot, moviePath);
+    soundSlotStartNumbered(soundSlot, (const char *) moviePath);
 }
 
 void soundSlotClearLoopFlag(s32 soundSlotNumber);

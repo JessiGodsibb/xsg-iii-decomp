@@ -2,28 +2,17 @@
  * OV04 original TU 22: 0x00aa4248..0x00aa4484 (3 functions)
  */
 #include "common.h"
+#include "main/tu054.h"
+#include "main/xc_decode.h"
 
 typedef short s16;
 typedef int s32;
-
-/* CdFileRequest layout from main/tu054.c; no shared declaration is available. */
-struct CdFileRequest {
-    s32 channel;
-    const char *path;
-    void *fileBuffer;
-    unsigned char unmodeled_0C[24];
-    char name[80];
-};
 
 typedef struct CdFileReadSlot {
     s16 state;
     unsigned char unmodeled_02[2];
     void *result;
-    s32 readChannel;
-    s32 fileNumber;
-    void *buffer;
-    void (*completionCallback)(void);
-    unsigned char unmodeled_18[8];
+    XcLoadCommand load; /* +0x08: channel, file key, buffer */
     struct CdFileRequest fileReadRecord;
 } CdFileReadSlot;
 
@@ -36,10 +25,10 @@ void xglCdReadFileTableClear(void) {
 
     fileReadSlot = xglCdReadFileTable;
     for (slotNumber = 0; slotNumber < 4; slotNumber++) {
-        fileReadSlot->readChannel = 0;
-        fileReadSlot->fileNumber = 0;
-        fileReadSlot->buffer = 0;
-        fileReadSlot->completionCallback = 0;
+        fileReadSlot->load.channel = 0;
+        fileReadSlot->load.key = 0;
+        fileReadSlot->load.buffer = 0;
+        fileReadSlot->load.completionCallback = 0;
         fileReadSlot->state = 0;
         fileReadSlot->result = 0;
         xglCdFileRequestClear(&fileReadSlot->fileReadRecord);
@@ -47,8 +36,6 @@ void xglCdReadFileTableClear(void) {
     }
 }
 
-void *func_001B7190(s32 *request);
-s32 func_001B70F0(s32 *request);
 void *xglCdReadRecordAllocate(struct CdFileRequest *record);
 s32 func_001B60B8(s32 mode);
 
@@ -74,11 +61,11 @@ void cdReadSlotsUpdate(void)
             if (j == 4) {
                 if (i != 2) {
                     /* The original checks the buffer field address for null. */
-                    if (&slot->buffer == 0) {
-                        slot->result = func_001B7190(&slot->readChannel);
+                    if (&slot->load.buffer == 0) {
+                        slot->result = (void *) func_001B7190(&slot->load);
                     } else {
-                        func_001B70F0(&slot->readChannel);
-                        slot->result = slot->buffer;
+                        func_001B70F0(&slot->load);
+                        slot->result = slot->load.buffer;
                     }
                 } else {
                     slot->result = xglCdReadRecordAllocate(&slot->fileReadRecord);
@@ -103,10 +90,10 @@ void cdReadSlotStart(s16 slotNumber, s32 fileNumber, void *buffer)
 
     slot = &xglCdReadFileTable[slotNumber];
     if (slotNumber != 2) {
-        slot->fileNumber = fileNumber;
-        slot->buffer = buffer;
-        slot->readChannel = 0;
-        slot->completionCallback = 0;
+        slot->load.key = fileNumber;
+        slot->load.buffer = buffer;
+        slot->load.channel = 0;
+        slot->load.completionCallback = 0;
     } else {
         xglCdFileRequestClear(&slot->fileReadRecord);
         slot->fileReadRecord.path = D_00AA9258[fileNumber];

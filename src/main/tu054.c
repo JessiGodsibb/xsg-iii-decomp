@@ -1,4 +1,5 @@
 #include "common.h"
+#include "main/tu054.h"
 
 extern void *memset(void *destination, int value, unsigned int count);
 extern struct CdFileRequest gXglCdReadQueue[3][64];
@@ -14,24 +15,14 @@ void xglCdReadQueueClear(void) {
 }
 
 typedef int s32;
-struct CdFileRequest {
-    s32 channel;
-    const char *path;
-    void *fileBuffer;
-    unsigned char unk_0c[24];
-    char name[80];
-};
-
 void xglCdFileRequestClear(struct CdFileRequest *fileRequest) {
     memset(fileRequest, 0, 0x74U);
 }
 
-s32 xglCdGetAlignedFileSize(void);
 s32 xglCdReadQueueAdd(struct CdFileRequest *fileRequest);
 s32 strncpy(char *destination, const char *source, s32 count);
 
 s32 xglCdReadRecordPrepare(struct CdFileRequest *fileRequest) {
-    extern s32 xglCdGetAlignedFileSize();
     extern s32 xglCdReadQueueAdd();
 
     strncpy(fileRequest->name, fileRequest->path, 0x50);
@@ -48,7 +39,6 @@ s32 func_001B6798(void *);
 
 void *xglCdReadRecordAllocate(struct CdFileRequest *fileRequest) {
     extern s32 xglCdReadRecordPrepare();
-    extern s32 xglCdGetAlignedFileSize();
     s32 fileSize;
     void *fileBuffer;
 
@@ -70,12 +60,10 @@ void *xglCdReadRecordAllocate(struct CdFileRequest *fileRequest) {
 
 INCLUDE_ASM("asm/main/nonmatchings/tu054", func_001B5F28);
 
-s32 xglCdGetFileSizeForward(void);
-
-s32 xglCdGetAlignedFileSize(void) {
+int xglCdGetAlignedFileSize(const char *path) {
     s32 fileSize;
 
-    fileSize = xglCdGetFileSizeForward();
+    fileSize = xglCdGetFileSizeForward(path);
     if (fileSize >= 0) {
         fileSize = (fileSize + 0x7FF) & ~0x7FF;
     }
@@ -84,8 +72,8 @@ s32 xglCdGetAlignedFileSize(void) {
 
 s32 xglCdGetFileSize();
 
-s32 xglCdGetFileSizeForward(void) {
-    return xglCdGetFileSize();
+int xglCdGetFileSizeForward(const char *path) {
+    return xglCdGetFileSize(path);
 }
 
 INCLUDE_ASM("asm/main/nonmatchings/tu054", func_001B6018);

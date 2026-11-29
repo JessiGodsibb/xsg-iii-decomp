@@ -5,6 +5,7 @@
 #include "main/tu141.h"
 #include "main/xgl_2.h"
 #include "main/nml_model_set.h"
+#include "main/pxy_packet_state.h"
 
 /* Row-major 4x4 float matrix. */
 /* A vector kept as a plain float[4] (like sceVu0FVECTOR); its w is element 3. Vector4 here changes the
@@ -128,28 +129,8 @@ typedef struct PxyVu1ParamBlockEntry {
     u32 spare;
 } PxyVu1ParamBlockEntry;
 
-/* One quadword of a GIF packet, as four words (the tag) or as two register-data pairs. */
-typedef union GifQword {
-    u32 tagWords[4];
-    u64 reg[2];
-    float floats[4];
-} GifQword;
-
 u8 *xglPacketMicrocodeEntry(int mode);
 void nmlPacketAddWaitMicrocode(void);
-
-/* The packet state pxyPacketSelectMode reads: the flag word at +0x00 (bit 0x8000 clear picks the mode group that tests
- * the record), then the record at +0x14, whose flag word at +0x08 (bit 0x1 clear picks mode 4 or the mode 3/0 group). */
-typedef struct PxyModeGate {
-    u8 unk00[8];
-    s32 gateFlags; /* +0x08 */
-} PxyModeGate;
-
-typedef struct PxyPacketModeState {
-    s32 selectFlags; /* +0x00 */
-    u8 unk04[0x10];
-    PxyModeGate *gateRecord; /* +0x14 */
-} PxyPacketModeState;
 
 INCLUDE_ASM("asm/main/nonmatchings/pxy_packet_state", func_001AA9D0);
 
@@ -367,7 +348,9 @@ void pxyPacketEnterPlainMode(void) {
     xglDirectQueueCount = 0;
 }
 
-void pxyPacketSelectMode(PxyPacketModeState *modeSelector) {
+/* Selects the packet mode: packet renderStatus bit 0x8000 clear picks the mode group that tests the model header; header
+ * flag bit 0x1 clear then picks mode 4 or the mode 3/0 group. */
+void pxyPacketSelectMode(PxyDrawPacket *modeSelector) {
     XglPacket *packet;
     s32 packetMode;
     void *programData;
@@ -375,9 +358,9 @@ void pxyPacketSelectMode(PxyPacketModeState *modeSelector) {
 
     packet = xglPacketGetCurrent();
     packetMode = 2;
-    if (!(modeSelector->selectFlags & 0x8000)) {
+    if (!(modeSelector->renderStatus & PXY_STATUS_REFLECT)) {
         packetMode = 1;
-        if (!(modeSelector->gateRecord->gateFlags & 1)) {
+        if (!(modeSelector->header->flags & PXY_HEADER_FLAG_1)) {
             packetMode = 4;
             if (pxyModeFourEnabled == 0) {
                 packetMode = 3;
@@ -664,7 +647,7 @@ u8 *xglPacketCopy16(const void *packetSourceBytes, s32 quadwordCount) {
 
 /* Reserves count quadwords plus one in the current packet and returns the old write cursor, or 0 when the
  * reservation would run past the packet's top region. */
-u8 *xglPacketReserve(int quadwordCount)
+void *xglPacketReserve(int quadwordCount)
 {
     XglPacket *packet;
     u8 *cursor;
@@ -672,7 +655,7 @@ u8 *xglPacketReserve(int quadwordCount)
     u32 reservedBytes;
     u32 packetTop;
     u32 limit;
-    const XglPacket *constPacket;
+    const XglPacket *constPacket; /* const view of the packet for the size computation below */
 
     packet = xglPacketGetCurrent();
     constPacket = packet;

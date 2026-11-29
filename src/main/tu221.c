@@ -4,8 +4,6 @@
 
 #include "main/tu007.h"
 
-#define PAD_UP 0x1000
-#define PAD_DOWN 0x4000
 extern GifStatusBlock gifStatus;
 /* Scaffold data without a config name (splat names): the per-mode table of pointer-sized entries, and the
  * word the selected entry is copied into. */

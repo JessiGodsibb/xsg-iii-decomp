@@ -44,66 +44,6 @@ typedef struct PxyPlaneTable {
 
 #define PXY_SLOT_COUNT 4 /* ring of recently drawn packets */
 
-/* A clip plane while it is built: the plane equation, written as one vector or element by element. */
-
-/* The clip plane table of a draw packet as this function fills it. */
-typedef struct PxyClipPlaneTable {
-    PxyVector plane[2];
-    PxyVector angle[2];
-} PxyClipPlaneTable;
-
-typedef struct PxyDrawPacket {
-    u32 renderStatus; /* +0x00 */
-    int camera; /* +0x04: camera that owns the model */
-    int drawMode; /* +0x08: 1 and 4 cast shadows */
-    u8 unk0C[0x14 - 0x0C];
-    PxyModelHeader *header; /* +0x14 */
-    PxyDrawPartRange *ranges; /* +0x18: [0] opaque, [1] translucent */
-    u8 unk1C[0x24 - 0x1C];
-    PxyPart *parts; /* +0x24 */
-    u8 unk28[0x38 - 0x28];
-    u8 *partFlags; /* +0x38 */
-    u8 *secondPartFlags; /* +0x3c: the model's secondPartFlags, per part */
-    TxyBlock *textureTable; /* +0x40 */
-    u8 unk44[0x54 - 0x44];
-    float circleShadowScale; /* +0x54: the model's circleShadowScale */
-    u8 unk58[0x60 - 0x58];
-    float shadowAlpha; /* +0x60: the model's shadowAlpha */
-    union Matrix *boneMatrices; /* +0x64: one per part matrix index */
-    u8 unk68[0x70 - 0x68];
-    void *geometryFogFactors; /* +0x70 */
-    XglLightSet *light; /* +0x74 */
-    u8 unk78[0x90 - 0x78];
-    struct PxyShadow *shadow; /* +0x90: the shadow projector */
-    int renderLevel; /* +0x94 */
-    u8 unk98[0xA8 - 0x98];
-    float (*shadowMatrix)[4]; /* +0xa8 */
-    int frameMask; /* +0xac */
-    u8 unkB0[0xB4 - 0xB0];
-    s16 planeCount; /* +0xb4 */
-    u8 unkB6[2];
-    struct PxyClipPlaneTable *planes; /* +0xb8: clip planes */
-    u8 unkBC[0xD0 - 0xBC];
-    float lowerClipHeight; /* +0xd0 */
-    /* +0xd4: the model's copy of pxyState +0x3d4 (X2 pxySecondPartMask), one bit per part matrix; parts whose bit
-     * is set are drawn outside mode 4 only */
-    PxyHideMask *secondPartBitMask;
-    float upperClipHeight; /* +0xd8 */
-    u8 unkDC[4];
-    u8 *partIndexList; /* +0xe0: 16 part indices ended by 0xff */
-    u32 flags; /* +0xe4: bit 0 skips the translucent passes, bit 2 draws with the alternate light tables */
-    u8 unkE8[0xF0 - 0xE8];
-    Matrix4 localMatrix; /* +0xf0: model to world */
-    Matrix worldMatrix; /* +0x130: X2's +0x120 */
-    u8 unk170[0x180 - 0x170];
-    int cameraMask[4]; /* +0x180: nonzero where a camera draws the model */
-    u8 unk190[0x1C0 - 0x190];
-    Vector4 center; /* +0x1c0: bounding sphere centre and radius (the shadow position) */
-    void (*preDraw)(int camera, int drawPass); /* +0x1d0 */
-    u8 unk1D4[0x1E0 - 0x1D4];
-    void (*postDraw)(int camera, int drawPass); /* +0x1e0 */
-} PxyDrawPacket;
-
 typedef struct PxyDrawSlot {
     struct PxyDrawPacket *packet;
     int batch;
@@ -123,12 +63,6 @@ typedef union PxyBestRecord {
 } PxyBestRecord;
 
 /* PxyModelRenderState: defined after PxyBatchTable below. */
-/* One 8-byte record of the draw entry table: the part and the packet it belongs to. */
-typedef struct PxyDrawEntry {
-    PxyPart *part;
-    struct PxyDrawPacket *packet;
-} PxyDrawEntry;
-
 typedef struct PxyBatch {
     s16 firstDrawEntry; /* +0x00: first entry in pxyDrawEntryTable */
     s16 drawEntryCount;
@@ -2646,31 +2580,11 @@ void nmlModelDirectSendFull(int key, void *packetData, int qwc, int sendFlag, in
     }
 }
 
-/* kept apart: the real PxyDrawWork is declared after this function; same layout. */
-typedef struct PxyDrawWorkView {
-    PxyDrawEntry *entry;       /* +0x00 */
-    int i;                            /* +0x04 */
-    u32 batchFlags;                   /* +0x08 */
-    int count;                        /* +0x0c */
-    PxyDrawPacket *packet;     /* +0x10 */
-    PxyDrawPacket *lastPacket; /* +0x14 */
-    int mode;                         /* +0x18 */
-    PxyPart *part;                    /* +0x1c */
-    u32 partFlags;                    /* +0x20 */
-    u32 packetFlags;                  /* +0x24 */
-    int unk28;                        /* +0x28 */
-    u8 cameraBit;                     /* +0x2c */
-    u8 unk2D[3];
-    u32 frameMask;          /* +0x30 */
-    u32 frameBase;          /* +0x34 */
-    PxyBatch *batch; /* +0x38 */
-} PxyDrawWorkView;
-
-int pxyPacketExcludesPart(PxyDrawPacket *packet, PxyDrawWorkView *work);
+int pxyPacketExcludesPart(PxyDrawPacket *packet, PxyDrawWork *work);
 
 /* Returns 1 when the packet has a part index list (partIndexList, ended by 0xFF) that does not contain the part of the
  * work record, 0 otherwise: the part is excluded from the packet. */
-int pxyPacketExcludesPart(PxyDrawPacket *packet, PxyDrawWorkView *work) {
+int pxyPacketExcludesPart(PxyDrawPacket *packet, PxyDrawWork *work) {
     if (packet->partIndexList != 0) {
         int i;
 
@@ -2689,12 +2603,7 @@ int pxyPacketExcludesPart(PxyDrawPacket *packet, PxyDrawWorkView *work) {
 
 #include "gs.h"
 
-/* One value of the scratchpad block at 0x70000000 (the effect work area). */
-#define SEF_SCRATCHPAD(type, offset) (*(type *) (0x70000000 + (offset)))
-
 #include "main/xgl_direct_queue.h"
-
-/* The X3 layout of the packet a batch draws: X2's PxyPacket with 0x10 more bytes below +0x9c. */
 
 /* ---- pxyDrawBatches ---- */
 extern XglDirectQueueEntry *xglDirectQueueBuffer;
@@ -2723,27 +2632,6 @@ void nmlPacketAddGsFlush(void);
 void nmlPacketAddGsFlushWide(void);
 
 /* ---- pxyDrawShadowCaster ---- */
-/* Draw state kept in the EE scratchpad while the batches are drawn. */
-typedef struct PxyDrawWork {
-    PxyDrawEntry *entry; /* +0x00 */
-    int i; /* +0x04 */
-    u32 batchFlags; /* +0x08 */
-    int count; /* +0x0c */
-    PxyDrawPacket *packet; /* +0x10 */
-    PxyDrawPacket *lastPacket; /* +0x14 */
-    int mode; /* +0x18 */
-    PxyPart *part; /* +0x1c */
-    u32 partFlags; /* +0x20 */
-    u32 packetFlags; /* +0x24 */
-    int unk28; /* +0x28 */
-    u8 cameraBit; /* +0x2c */
-    u8 unk2D[3];
-    u32 frameMask; /* +0x30 */
-    u32 frameBase; /* +0x34 */
-    PxyBatch *batch; /* +0x38 */
-} PxyDrawWork;
-
-#define pxyDrawWork (&SEF_SCRATCHPAD(PxyDrawWork, 0x0))
 
 typedef struct XglPacket XglPacket;
 
