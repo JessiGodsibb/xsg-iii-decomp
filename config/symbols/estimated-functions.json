@@ -8370,7 +8370,7 @@
      1
     ],
     [
-     "func_00A81940",
+     "actorTableStepGoal",
      11016512,
      252,
      1
@@ -8388,7 +8388,7 @@
      1
     ],
     [
-     "func_00A81BB0",
+     "actorTableStepFellOff",
      11017136,
      296,
      1
@@ -8436,7 +8436,7 @@
      1
     ],
     [
-     "func_00A83A78",
+     "actorTableRemoveRange",
      11025016,
      420,
      1
@@ -8448,7 +8448,7 @@
      1
     ],
     [
-     "func_00A83E60",
+     "actorTableReachGoal",
      11026016,
      852,
      1
@@ -8466,7 +8466,7 @@
      1
     ],
     [
-     "func_00A844A0",
+     "actorTableCountActive",
      11027616,
      68,
      1
@@ -8526,7 +8526,7 @@
      1
     ],
     [
-     "func_00A86048",
+     "actorTableStandHeight",
      11034696,
      384,
      1
@@ -8550,13 +8550,13 @@
      1
     ],
     [
-     "func_00A863B8",
+     "actorTableNoopFrame16",
      11035576,
      12,
      1
     ],
     [
-     "func_00A863C8",
+     "actorTableNoopFrame64",
      11035592,
      12,
      1
@@ -8574,13 +8574,13 @@
      1
     ],
     [
-     "func_00A863E8",
+     "actorTableNoopFrame128",
      11035624,
      12,
      1
     ],
     [
-     "func_00A863F8",
+     "actorTableNoopFrame96",
      11035640,
      12,
      1
@@ -8634,13 +8634,13 @@
      1
     ],
     [
-     "func_00A877B0",
+     "boardCellModelCreate",
      11040688,
      380,
      1
     ],
     [
-     "func_00A87930",
+     "boardLacksKindC",
      11041072,
      240,
      1
@@ -8658,7 +8658,7 @@
      1
     ],
     [
-     "func_00A88190",
+     "boardSetCellModelVariant",
      11043216,
      48,
      1
@@ -8670,7 +8670,7 @@
      1
     ],
     [
-     "func_00A88550",
+     "boardLoadStart",
      11044176,
      256,
      1
@@ -8700,13 +8700,13 @@
      1
     ],
     [
-     "func_00A8A0A8",
+     "boardEditorShowMessage",
      11051176,
      120,
      1
     ],
     [
-     "func_00A8A120",
+     "boardCheckSpaceAbove",
      11051296,
      216,
      1
@@ -8718,7 +8718,7 @@
      1
     ],
     [
-     "func_00A8A2C0",
+     "boardCheckNeighbourFacing",
      11051712,
      304,
      1
@@ -8748,19 +8748,19 @@
      1
     ],
     [
-     "func_00A8AC60",
+     "boardFindFreeLift",
      11054176,
      72,
      1
     ],
     [
-     "func_00A8ACA8",
+     "boardCountFreeLifts",
      11054248,
      88,
      1
     ],
     [
-     "func_00A8AD00",
+     "boardFindLiftAt",
      11054336,
      100,
      1
@@ -8778,7 +8778,7 @@
      1
     ],
     [
-     "func_00A8C168",
+     "transformPoolFindAt",
      11059560,
      108,
      1
@@ -8802,7 +8802,7 @@
      1
     ],
     [
-     "func_00A8CB18",
+     "effectPairFind",
      11062040,
      92,
      1
@@ -8838,7 +8838,7 @@
      1
     ],
     [
-     "func_00A8D900",
+     "actorFindStandingLift",
      11065600,
      320,
      1
@@ -8946,7 +8946,7 @@
      1
     ],
     [
-     "func_00A90EB8",
+     "stageGroupMenuUpdate",
      11079352,
      1140,
      1
@@ -8958,13 +8958,13 @@
      1
     ],
     [
-     "func_00A919C8",
+     "stageMenuUpdate",
      11082184,
      1120,
      1
     ],
     [
-     "func_00A91E28",
+     "resultMenuOpen",
      11083304,
      1044,
      1
@@ -8976,13 +8976,13 @@
      1
     ],
     [
-     "func_00A92738",
+     "stageStartMenuOpen",
      11085624,
      480,
      1
     ],
     [
-     "func_00A92918",
+     "stageStartMenuUpdate",
      11086104,
      592,
      1
@@ -8994,31 +8994,31 @@
      1
     ],
     [
-     "func_00A93390",
+     "screenContinueOnButton",
      11088784,
      116,
      1
     ],
     [
-     "func_00A93408",
+     "pauseMenuOpen",
      11088904,
      436,
      1
     ],
     [
-     "func_00A935C0",
+     "pauseMenuUpdate",
      11089344,
      672,
      1
     ],
     [
-     "func_00A93860",
+     "testPlayPauseMenuOpen",
      11090016,
      308,
      1
     ],
     [
-     "func_00A93998",
+     "testPlayPauseMenuUpdate",
      11090328,
      572,
      1
@@ -9048,25 +9048,25 @@
      1
     ],
     [
-     "func_00A94E78",
+     "editorMenuOpen",
      11095672,
      340,
      1
     ],
     [
-     "func_00A94FD0",
+     "editorMenuUpdate",
      11096016,
      680,
      1
     ],
     [
-     "func_00A95278",
+     "editorToolsMenuOpen",
      11096696,
      708,
      1
     ],
     [
-     "func_00A95540",
+     "editorToolsMenuUpdate",
      11097408,
      532,
      1
@@ -9090,7 +9090,7 @@
      1
     ],
     [
-     "func_00A95F38",
+     "helpPagesUpdate",
      11099960,
      800,
      1
@@ -9108,13 +9108,13 @@
      1
     ],
     [
-     "func_00A96628",
+     "ov04EnterMode20",
      11101736,
      520,
      1
     ],
     [
-     "func_00A96830",
+     "ov04Mode20Update",
      11102256,
      76,
      1
@@ -9126,7 +9126,7 @@
      1
     ],
     [
-     "func_00A96930",
+     "ov04Mode21Update",
      11102512,
      76,
      1
@@ -9138,13 +9138,13 @@
      1
     ],
     [
-     "func_00A969B8",
+     "buttonHistoryPush",
      11102648,
      64,
      1
     ],
     [
-     "func_00A969F8",
+     "buttonHistoryMatches",
      11102712,
      336,
      1
@@ -9162,7 +9162,7 @@
      1
     ],
     [
-     "func_00A97170",
+     "menuCursorInit",
      11104624,
      880,
      1
@@ -9246,25 +9246,25 @@
      1
     ],
     [
-     "func_00A98608",
+     "placedRecordSetColor",
      11109896,
      108,
      1
     ],
     [
-     "func_00A98678",
+     "placedRecordClearRange",
      11110008,
      84,
      1
     ],
     [
-     "func_00A986D0",
+     "placedRecordFadeOutRange",
      11110096,
      92,
      1
     ],
     [
-     "func_00A98730",
+     "recordTextShow",
      11110192,
      636,
      1
@@ -9276,49 +9276,49 @@
      1
     ],
     [
-     "func_00A98AD8",
+     "hudShowComboCount",
      11111128,
      484,
      1
     ],
     [
-     "func_00A98CC0",
+     "hudShowComboMessage",
      11111616,
      332,
      1
     ],
     [
-     "func_00A98E10",
+     "hudDrawCounters",
      11111952,
      668,
      1
     ],
     [
-     "func_00A990B0",
+     "hudChangeDisplayCount",
      11112624,
      504,
      1
     ],
     [
-     "func_00A992A8",
+     "hudAddProgress",
      11113128,
      832,
      1
     ],
     [
-     "func_00A995E8",
+     "hudUpdateTimer",
      11113960,
      316,
      1
     ],
     [
-     "func_00A99728",
+     "scoreAdd",
      11114280,
      96,
      1
     ],
     [
-     "func_00A99788",
+     "backgroundGridReset",
      11114376,
      264,
      1
@@ -9330,7 +9330,7 @@
      1
     ],
     [
-     "func_00A99A30",
+     "backgroundGridImpulse",
      11115056,
      300,
      1
@@ -9354,7 +9354,7 @@
      1
     ],
     [
-     "func_00A9A1D8",
+     "globalVec3Reset",
      11117016,
      60,
      1
@@ -9372,13 +9372,13 @@
      1
     ],
     [
-     "func_00A9A2A0",
+     "backgroundFadeUpdate",
      11117216,
      296,
      1
     ],
     [
-     "func_00A9A3C8",
+     "backgroundModelSet",
      11117512,
      128,
      1
@@ -9426,7 +9426,7 @@
      1
     ],
     [
-     "func_00A9A938",
+     "colorScale",
      11118904,
      136,
      1
@@ -9468,7 +9468,7 @@
      1
     ],
     [
-     "func_00A9BC30",
+     "boardCoordAdvance",
      11123760,
      180,
      1
@@ -9480,13 +9480,13 @@
      1
     ],
     [
-     "func_00A9C120",
+     "bitStreamWrite",
      11125024,
      300,
      1
     ],
     [
-     "func_00A9C250",
+     "bitStreamRead",
      11125328,
      312,
      1
@@ -9498,25 +9498,25 @@
      1
     ],
     [
-     "func_00A9C468",
+     "textPositionOfOffset",
      11125864,
      248,
      1
     ],
     [
-     "func_00A9C560",
+     "textHasPosition",
      11126112,
      256,
      1
     ],
     [
-     "func_00A9C660",
+     "textCountLineStartChars",
      11126368,
      116,
      1
     ],
     [
-     "func_00A9C6D8",
+     "textFormatWrapped",
      11126488,
      572,
      1
@@ -9570,7 +9570,7 @@
      1
     ],
     [
-     "func_00A9D090",
+     "indexBitSetSecond",
      11128976,
      72,
      1
@@ -9582,7 +9582,7 @@
      1
     ],
     [
-     "func_00A9D128",
+     "indexBitRangeSetSecond",
      11129128,
      116,
      1
@@ -9606,7 +9606,7 @@
      1
     ],
     [
-     "func_00A9D718",
+     "soundPlay",
      11130648,
      84,
      1
@@ -9618,19 +9618,19 @@
      1
     ],
     [
-     "func_00A9D938",
+     "actorSoundReleaseChannel",
      11131192,
      228,
      1
     ],
     [
-     "func_00A9DA20",
+     "actorSoundReleaseHandle",
      11131424,
      160,
      1
     ],
     [
-     "func_00A9DAC0",
+     "actorVoicePlay",
      11131584,
      484,
      1
@@ -9642,7 +9642,7 @@
      1
     ],
     [
-     "func_00A9DD40",
+     "musicPlay",
      11132224,
      164,
      1
@@ -9654,43 +9654,43 @@
      1
     ],
     [
-     "func_00A9DE18",
+     "textIsNoLineStartChar",
      11132440,
      148,
      1
     ],
     [
-     "func_00A9DEB0",
+     "textIsFullWidthSpace",
      11132592,
      80,
      1
     ],
     [
-     "func_00A9DF00",
+     "textFindChar",
      11132672,
      140,
      1
     ],
     [
-     "func_00A9DF90",
+     "textCopyRange",
      11132816,
      88,
      1
     ],
     [
-     "func_00A9DFE8",
+     "textInsert",
      11132904,
      224,
      1
     ],
     [
-     "func_00A9E0C8",
+     "textDeleteRange",
      11133128,
      164,
      1
     ],
     [
-     "func_00A9E170",
+     "textFind",
      11133296,
      180,
      1
@@ -9702,13 +9702,13 @@
      1
     ],
     [
-     "func_00A9E368",
+     "ov04ScriptUpdate",
      11133800,
      1260,
      1
     ],
     [
-     "func_00A9E858",
+     "ov04ScriptFindSection",
      11135064,
      488,
      1
@@ -9762,7 +9762,7 @@
      1
     ],
     [
-     "func_00A9EDD8",
+     "ov04ScriptSetHeldButtons",
      11136472,
      316,
      1
@@ -9792,31 +9792,31 @@
      1
     ],
     [
-     "func_00A9F1D8",
+     "ov04ScriptShowActorMessage",
      11137496,
      324,
      1
     ],
     [
-     "func_00A9F320",
+     "ov04ScriptShowLiftMessage",
      11137824,
      220,
      1
     ],
     [
-     "func_00A9F400",
+     "ov04ScriptShowCellMessage",
      11138048,
      260,
      1
     ],
     [
-     "func_00A9F508",
+     "ov04ScriptShowScreenMessage",
      11138312,
      256,
      1
     ],
     [
-     "func_00A9F608",
+     "ov04ScriptCloseMessages",
      11138568,
      144,
      1
@@ -9888,7 +9888,7 @@
      1
     ],
     [
-     "func_00A9FB60",
+     "angleApproach",
      11139936,
      296,
      1
@@ -10068,31 +10068,31 @@
      1
     ],
     [
-     "func_00AA30D0",
+     "messageShowEntry",
      11153616,
      500,
      1
     ],
     [
-     "func_00AA32C8",
+     "messageSlotsReset",
      11154120,
      184,
      1
     ],
     [
-     "func_00AA3380",
+     "messageCloseKind",
      11154304,
      164,
      1
     ],
     [
-     "func_00AA3428",
+     "messageFindKind",
      11154472,
      96,
      1
     ],
     [
-     "func_00AA3488",
+     "messageTableClear",
      11154568,
      88,
      1
@@ -10164,13 +10164,13 @@
      1
     ],
     [
-     "func_00AA42A8",
+     "cdReadSlotsUpdate",
      11158184,
      328,
      1
     ],
     [
-     "func_00AA43F0",
+     "cdReadSlotStart",
      11158512,
      148,
      1

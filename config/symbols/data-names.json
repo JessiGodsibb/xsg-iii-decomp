@@ -1459,7 +1459,6 @@
    "0x003e3e20": "scratchBackdropPacket"
   },
   "ov04": {
-   "0x00abe458": "$LC1",
    "0x00aa9074": "gMovingActorSlots",
    "0x00aa9084": "gEntryCellTable",
    "0x00aa907c": "gTransformPool",
@@ -1472,7 +1471,8 @@
    "0x00aa5b58": "gScratchpadSendValue",
    "0x00aa7610": "ov04LastFoundIndex",
    "0x00aa908c": "ov04NotFoundFlagPtr",
-   "0x00aa7852": "gOv04ScriptWords",
+   "0x00aa7820": "gOv04ScriptOperandCounts",
+   "0x00aa7850": "gOv04Script",
    "0x00aa9050": "gOv04ScriptCursor",
    "0x00aa9058": "gOv04LatchedWord",
    "0x00abcc40": "xglCdReadFileTable",

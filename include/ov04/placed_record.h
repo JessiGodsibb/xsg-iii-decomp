@@ -1,0 +1,35 @@
+#ifndef INCLUDE_OV04_PLACED_RECORD_H
+#define INCLUDE_OV04_PLACED_RECORD_H
+
+#include "ov04/screen_mode_control.h"
+
+/* One 0x80-byte record of the table at gPlacedRecordTable. */
+typedef struct PlacedRecord {
+    s16 kind;
+    unsigned char unmodeled_02[0x2];
+    f32 currentX;
+    f32 currentY;
+    unsigned char unmodeled_0C[0x4];
+    f32 posX;
+    f32 posY;
+    f32 valueX;
+    f32 valueY;
+    unsigned char unmodeled_20[0x4];
+    f32 offsetX;
+    f32 offsetY;
+    f32 pulseScale;
+    f32 scaleX;
+    f32 scaleY;
+    unsigned char unmodeled_38[8];
+    Vector4 color;             /* 0x40 */
+    TransformPosition targetColor; /* 0x50 */
+    TransformPosition colorSpeed;  /* 0x60 */
+    s16 fadeFrames;
+    s16 lifetime;
+    int unk_74;
+    unsigned char unmodeled_78[0x8];
+} PlacedRecord;
+
+extern PlacedRecord *gPlacedRecordTable;
+
+#endif

@@ -1,144 +1,54 @@
 #include "common.h"
 #include "shared.h"
+#include "ov04/board.h"
 
 #include "main/xgl_2.h"
+#include "ov04/get_017.h"
+#include "ov04/get_019.h"
+#include "ov04/libc.h"
+#include "ov04/tu002.h"
+#include "ov04/tu004.h"
+#include "ov04/tu007.h"
+#include "ov04/tu008.h"
+#include "ov04/tu014.h"
+#include "ov04/tu018.h"
+#include "ov04/pad.h"
+#include "ov04/tu001.h"
 
 struct XglCamera;
 struct XglCamera *xglStudioSelectGetActiveCamera(int studio_index);
 
 void _CurMatrixSet(Matrix4 *matrix);
 
-
 void _CurSetViewScaleTrans(Vector4 *scale, Vector4 *translation);
 
 int _CurRotTransPersClipScreen(ScreenVector4 *screenOut, const Vector4 *point);
 
-/* Two screen coordinates, scaled by 16 before uwamonoProjectToScreen halves them. */
-typedef ScreenVector4 UwamonoScreenPos;
+
 
 INCLUDE_ASM("asm/nonmatchings/ov04/tu002", func_00A80930);
 
 INCLUDE_ASM("asm/nonmatchings/ov04/tu002", func_00A816C8);
 
-INCLUDE_ASM("asm/nonmatchings/ov04/tu002", func_00A81940);
+void actorTableReachGoal(s16 actorIndex);
+
+s32 actorTableStepGoal(s16 actorIndex)
+{
+    TransformSlot *transform;
+    MovingActorSlot *actor;
+
+    actor = gMovingActorSlots.slots + actorIndex;
+    transform = gTransformPool->slots + actorIndex + MOVING_ACTOR_TRANSFORM_FIRST;
+    transform->position.vector.x = floatApproach(transform->position.vector.x, actor->position.vector.x, 4.0f);
+    transform->position.vector.y = floatApproach(transform->position.vector.y, actor->position.vector.y - 0.5f, 4.0f);
+    transform->position.vector.z = floatApproach(transform->position.vector.z, actor->position.vector.z, 4.0f);
+    if (actor->timer++ >= 10) {
+        actorTableReachGoal(actorIndex);
+    }
+    return 1;
+}
 
 INCLUDE_ASM("asm/nonmatchings/ov04/tu002", func_00A81A40);
-
-typedef int s32;
-s32 func_00A807B0(s16 actorIndex);
-
-/* Coordinate of one entry in the 2-byte table at gEntryCellTable: group (0x98 per group), row (0x13 per row), column. */
-typedef struct EntryCoord {
-    s16 cellGroupIndex;
-    s16 rowIndex;
-    s16 columnIndex;
-} EntryCoord;
-
-/* A transform position: read as floats, copied as two doublewords (see ov04/tu004). */
-typedef union TransformPosition {
-    Vector4 vector;
-    u64 words[2];
-    s32 ivector[4];
-} TransformPosition;
-
-/* One 0xC0-byte transform of the pool at gTransformPool (see ov04/tu004). */
-typedef struct TransformSlot {
-    s16 kind;                  /* 0x00: model kind, -1 hidden */
-    u8 unk_02[0xE];
-    TransformPosition position; /* 0x10 */
-    u8 unk_20[0xA0];
-} TransformSlot;
-
-typedef struct TransformPool {
-    TransformSlot slots[277];
-} TransformPool;
-
-/* The transforms of the moving actors follow the other pool users. */
-#define MOVING_ACTOR_TRANSFORM_FIRST 241
-
-/* Pad button bits (see ov04/tu004). */
-#define PAD_TRIANGLE 0x0010
-#define PAD_CIRCLE 0x0020
-#define PAD_CROSS 0x0040
-#define PAD_SQUARE 0x0080
-
-/* MovingActorSlot.eventFlags bits. */
-#define ACTOR_EVENT_BELOW_SURFACE 0x100
-#define ACTOR_EVENT_LANDING_SOUND 0x80
-
-/* MovingActorSlot.motionState values whose meaning the code proves; the others stay literal. */
-#define ACTOR_STATE_IDLE 0
-#define ACTOR_STATE_WALKING 1
-#define ACTOR_STATE_FELL_OFF 8
-#define ACTOR_STATE_CRUSHED 9
-#define ACTOR_STATE_FADING_OUT 10
-
-extern TransformPool *gTransformPool;
-
-/* Screen mode control block at gScreenModeControlStorage (see ov04/tu004); only the fields read here are named. */
-typedef struct ScreenModeControl {
-    s32 modeBits;             /* 0x0000: SCREEN_MODE_* */
-    u8 unk_0004[0x224E];
-    s16 speedLevel;            /* 0x2252: index of the speed tables */
-    u8 unk_2254[0x36];
-    u16 demoButtons;           /* 0x228A: while recording (flag 0x400), the pad button of the lift lane under the standing actor */
-} ScreenModeControl;
-
-extern ScreenModeControl gScreenModeControlStorage;
-extern s16 *gEntryCellTable;
-
-#define ENTRY_CELL(group, row, column) gEntryCellTable[(row) * 0x13 + (group) * 0x98 + (column)]
-/* Index of a coordinate's cell in gEntryCellTable. */
-#define ENTRY_CELL_INDEX(coord) ((coord)->rowIndex * 0x13 + (coord)->cellGroupIndex * 0x98 + (coord)->columnIndex)
-/* The home coordinates of the 10 lifts follow the 19 x 8 x 19 cell grid in the same table (tu004: lift travel and axis follow them). */
-#define LIFT_HOME_COORD_OFFSET(liftIndex) (0x1690 + (liftIndex) * 6)
-
-/* Model record of a moving actor; only the word cleared when the actor is crushed is known. */
-typedef struct ActorModel {
-    u8 unk_00[0x574];
-    s32 unk_574;
-} ActorModel;
-
-/* One 0x2A0-byte slot of the moving-actor table at gMovingActorSlots (4 slots; offset 0x10 is also read by get_019 as a
-   random seed). Shared by ov04 tu002 (walking, falling, fading) and tu004 (lifts carrying and pushing the actors). */
-typedef struct MovingActorSlot {
-    s32 id;                    /* 0x000: -1 when the entry is free */
-    ActorModel *model;         /* 0x004 */
-    s32 eventFlags;            /* 0x008: bit 0x100 fell below the board surface, 0x80 landing sound played */
-    u8 unk_0C[4];
-    TransformPosition position; /* 0x010 */
-    u8 unk_20[0x10];
-    Vector4 velocity;          /* 0x030 */
-    f32 pitch;                 /* 0x040: radians */
-    f32 heading;               /* 0x044: radians */
-    f32 roll;                  /* 0x048: radians */
-    u8 unk_4C[4];
-    s32 unk_50;
-    s32 unk_54;
-    f32 unk_58;
-    u8 unk_5C[4];
-    f32 fadeAlpha;             /* 0x060: 1 -> 0 while fading out */
-    u8 unk_64[0x19C];
-    f32 targetPitch;           /* 0x200 */
-    f32 targetHeading;         /* 0x204 */
-    f32 targetRoll;            /* 0x208 */
-    u8 unk_20C[0x34];
-    s16 fallFrames;            /* 0x240: frames spent falling */
-    s16 unk_242;
-    u8 unk_244[0xC];
-    TransformPosition extent;  /* 0x250: half size */
-    s16 motionState;           /* 0x260: ACTOR_STATE_* */
-    s16 timer;                 /* 0x262 */
-    u8 unk_264[0xC];
-    TransformPosition walkTarget; /* 0x270: the point the actor walks to; lifts carry it along */
-    s16 direction;             /* 0x280: 0..3 walk direction or last lift push, -1 none */
-    u8 unk_282[2];
-    s32 frameCount;            /* 0x284 */
-    s16 liftIndex;             /* 0x288: the lift the actor stands on, -1 none */
-    u8 unk_28A[0x16];
-} MovingActorSlot;
-
-extern MovingActorSlot *gMovingActorSlots;
 
 s32 actorTableStepFade(s16 actorIndex) {
     MovingActorSlot *actor;
@@ -149,7 +59,7 @@ s32 actorTableStepFade(s16 actorIndex) {
     s32 stillFading;
 
     actorTableIndex = actorIndex;
-    actor = gMovingActorSlots + actorTableIndex;
+    actor = gMovingActorSlots.slots + actorTableIndex;
     timer = actor->timer;
     elapsedFrames = timer;
     stillFading = timer < 0x3C;
@@ -163,7 +73,32 @@ s32 actorTableStepFade(s16 actorIndex) {
     return 1;
 }
 
-INCLUDE_ASM("asm/nonmatchings/ov04/tu002", func_00A81BB0);
+s16 actorTableCountActive(void);
+
+s32 actorTableStepFellOff(s16 actorIndex)
+{
+    MovingActorSlot *actor = gMovingActorSlots.slots + actorIndex;
+
+    actor->fadeAlpha = 1.0f - actor->timer / 15.0f;
+    if (actor->position.vector.y <= 0.0f) {
+        actor->targetPitch = 3.1415927f;
+        actor->position.vector.y += actor->velocity.y;
+        actor->velocity.y -= 0.02f;
+        if (actor->velocity.y < -0.5f) {
+            actor->velocity.y = -0.5f;
+        }
+    }
+    if (actor->timer++ >= 15) {
+        func_00A807B0(actorIndex);
+        if (gScreenModeControlStorage.modeBits & 0x200) {
+            if (actorTableCountActive() <= 0) {
+                func_00A83C20(-1, 1);
+            }
+        }
+        return 0;
+    }
+    return 1;
+}
 
 INCLUDE_ASM("asm/nonmatchings/ov04/tu002", func_00A81CD8);
 
@@ -173,38 +108,20 @@ INCLUDE_ASM("asm/nonmatchings/ov04/tu002", func_00A822E8);
 
 INCLUDE_ASM("asm/nonmatchings/ov04/tu002", func_00A82548);
 
-s32 func_00A9D718(s32 id, s32 mode, s32 value);
 void actorTableMoveEntry(s16 actorIndex, f32 deltaX, f32 deltaY, f32 deltaZ);
 s32 func_00A816C8(s16 actorIndex);
-s32 func_00A81940(s16 actorIndex);
 s32 func_00A81A40(s16 actorIndex);
-s32 func_00A81BB0(s16 actorIndex);
 s32 func_00A81CD8(s16 actorIndex);
 s32 func_00A81F68(s16 actorIndex);
 s32 func_00A822E8(s16 actorIndex);
 s32 func_00A82548(s16 actorIndex);
-f32 floatApproach(f32 current, f32 target, f32 speed);
-f32 func_00A9FB60(f32 current, f32 target, f32 speed);
-void func_00A99A30(s16 group, s16 column, f32 scale);
-void func_00A9DAC0(s16 actorIndex, s32 sound);
 f32 func_00A84C90(s16 actorIndex, EntryCoord *floorCell);
 f32 func_00A85600(s16 actorIndex);
-void actorTableStartChannelSelector(s16 actorIndex, s16 actorSelector);
-void actorTableStartChannelValue(s16 actorIndex, s16 actorSelector, f32 channelValue);
-s32 Get_Rnd(s32 minimum, s32 maximum);
-void func_00A97D90(s16 kind, TransformPosition *position, f32 x, f32 y, f32 z, f32 scale);
-f32 func_00A861C8(TransformPosition *position, s16 standIndex);
+f32 func_00A861C8(Vector4 *position, s16 standIndex);
 s32 func_00A858F0(s16 actorIndex, s16 direction);
-void boardCellCenter(EntryCoord *coord, TransformPosition *position);
 void func_00A85890(f32 *position, EntryCoord *cell);
-void actorTableQueryPosition(s16 actorIndex, EntryCoord *cell, f32 deltaX, f32 deltaY, f32 deltaZ);
 void actorTableNoopTick(TransformPosition *startPosition, TransformPosition *endPosition, s32 tickInterval);
-float Get_Angle(const Vector4 *fromPoint, const Vector4 *toPoint);
-float Get_Distance(const Vector4 *fromPoint, const Vector4 *toPoint);
 void func_00A84238(s16 actorIndex, EntryCoord *cell);
-float sinf(float);
-float cosf(float);
-double fabs(double);
 
 /* Cell step of each direction, its facing angle, and the walking speed and sound of each speed level. */
 extern s16 gDirectionCellStepX[4];
@@ -214,16 +131,16 @@ extern f32 gWalkSpeedByLevel[];
 extern f32 gWalkChannelByLevel[];
 extern f32 gWalkChannelValueByLevel[];
 
-/* The address of a cell of gEntryCellTable. */
+/* This accessor preserves the original load scheduling. */
 static inline s16 *entryCellAt(s32 cellIndex)
 {
-    return &gEntryCellTable[cellIndex];
+    return &gEntryCellTable->cells[cellIndex];
 }
 
 /* The address of the halfword at a byte offset from a coordinate field or cell. */
 static inline s16 *cellFieldAtByteOffset(s16 *coordField, s32 tableByteDistance)
 {
-    return (s16 *) ((u8 *) coordField + tableByteDistance);
+    return &coordField[tableByteDistance / sizeof(s16)];
 }
 
 /* One frame of a moving actor: the special states run their own handler; otherwise it falls, lands, slows
@@ -249,7 +166,7 @@ s32 actorTableStepMotion(s16 actorIndex)
     s32 cellIndex;
     s32 floorCellIndex;
 
-    actor = gMovingActorSlots + actorIndex;
+    actor = gMovingActorSlots.slots + actorIndex;
     grounded = 0;
     moving = 0;
     blocked = 0;
@@ -260,10 +177,10 @@ s32 actorTableStepMotion(s16 actorIndex)
     case 3:
         return func_00A816C8(actorIndex);
     case 4:
-        return func_00A81940(actorIndex);
+        return actorTableStepGoal(actorIndex);
     }
     actor->pitch = floatApproach(actor->pitch, actor->targetPitch, 8.0f);
-    actor->heading = func_00A9FB60(actor->heading, actor->targetHeading, 3.0f);
+    actor->heading = angleApproach(actor->heading, actor->targetHeading, 3.0f);
     actor->roll = floatApproach(actor->roll, actor->targetRoll, 8.0f);
     (gTransformPool->slots + MOVING_ACTOR_TRANSFORM_FIRST + actorIndex)->position = actor->position;
     (gTransformPool->slots + MOVING_ACTOR_TRANSFORM_FIRST + actorIndex)->position.vector.y += 1.95f;
@@ -273,7 +190,7 @@ s32 actorTableStepMotion(s16 actorIndex)
     case ACTOR_STATE_FADING_OUT:
         return actorTableStepFade(actorIndex);
     case ACTOR_STATE_FELL_OFF:
-        return func_00A81BB0(actorIndex);
+        return actorTableStepFellOff(actorIndex);
     case 7:
         return func_00A81CD8(actorIndex);
     case 2:
@@ -288,13 +205,13 @@ s32 actorTableStepMotion(s16 actorIndex)
     }
     if (actor->position.vector.y <= 1.5f && !(actor->eventFlags & ACTOR_EVENT_BELOW_SURFACE)) {
         actorTableQueryPosition(actorIndex, &cell, 0.0f, 0.0f, 0.0f);
-        func_00A99A30(cell.cellGroupIndex + 1, cell.columnIndex + 1, 1.0f);
-        func_00A9D718(actorIndex, 3, 5);
+        backgroundGridImpulse(cell.cellGroupIndex + 1, cell.columnIndex + 1, 1.0f);
+        soundPlay(actorIndex, 3, 5);
         actor->eventFlags |= ACTOR_EVENT_BELOW_SURFACE;
         actor->targetPitch = 3.1415927f;
     }
     if (actor->position.vector.y <= 0.0f && !(actor->eventFlags & ACTOR_EVENT_LANDING_SOUND)) {
-        func_00A9DAC0(actorIndex, 7);
+        actorVoicePlay(actorIndex, 7);
         actor->eventFlags |= ACTOR_EVENT_LANDING_SOUND;
     }
     if (actor->position.vector.y <= -5.0f && actor->motionState != ACTOR_STATE_FELL_OFF) {
@@ -309,8 +226,9 @@ s32 actorTableStepMotion(s16 actorIndex)
         actor->extent.ivector[0] = 0;
         actor->unk_54 = 0;
         actor->timer = 0;
-        actor->model->unk_574 = 0;
-        func_00A9DAC0(actorIndex, 10);
+        /* The original clears it as a word here (sw $zero, scheduled with the other int stores); tu004 stores 0.0f. */
+        *(int *) &actor->model->stateValue = 0;
+        actorVoicePlay(actorIndex, 10);
         return 1;
     }
     if (floorHeight < actor->position.vector.y) {
@@ -322,7 +240,7 @@ s32 actorTableStepMotion(s16 actorIndex)
             actor->fallFrames++;
         }
         if (actor->fallFrames == 8) {
-            func_00A9D718(actorIndex, 0, 6);
+            soundPlay(actorIndex, 0, 6);
             actorTableStartChannelSelector(actorIndex, 10);
         }
     } else {
@@ -339,9 +257,9 @@ s32 actorTableStepMotion(s16 actorIndex)
         actor->position.vector.y = floorHeight;
         actor->motionState = ACTOR_STATE_IDLE;
         if (actor->fallFrames >= 8) {
-            func_00A9D718(-1, 0, 1);
+            soundPlay(-1, 0, 1);
             for (i = 0; i < 3; i++) {
-                func_00A97D90(actor->id + 39, &actor->position, Get_Rnd(-250, 250) / 1000.0f, 0.25f,
+                func_00A97D90(actor->id + 39, &actor->position.vector, Get_Rnd(-250, 250) / 1000.0f, 0.25f,
                               Get_Rnd(-250, 250) / 1000.0f, 0.3f);
             }
         }
@@ -393,7 +311,7 @@ s32 actorTableStepMotion(s16 actorIndex)
         actor->motionState = ACTOR_STATE_IDLE;
     }
     for (i = 0; i < 10; i++) {
-        if (actor->position.vector.y == func_00A861C8(&actor->position, i)) {
+        if (actor->position.vector.y == func_00A861C8(&actor->position.vector, i)) {
             actor->liftIndex = i;
             break;
         }
@@ -403,10 +321,15 @@ s32 actorTableStepMotion(s16 actorIndex)
         if (actor->liftIndex != -1) {
             s32 liftCoordOffset;
 
-            liftCoordOffset = LIFT_HOME_COORD_OFFSET(actor->liftIndex);
-            cellValue = *cellFieldAtByteOffset(&((EntryCoord *) gEntryCellTable)->columnIndex, liftCoordOffset);
-            liftCoordOffset = (*cellFieldAtByteOffset(&((EntryCoord *) gEntryCellTable)->rowIndex, liftCoordOffset) * 0x13 + *cellFieldAtByteOffset(&((EntryCoord *) gEntryCellTable)->cellGroupIndex, liftCoordOffset) * 0x98 + cellValue) * 2;
-            cellValue = *cellFieldAtByteOffset(gEntryCellTable, liftCoordOffset) - 6;
+            /* Flat halfword reads of liftCoords[liftIndex] (byte 0x1690 + liftIndex * 6) preserve address
+               arithmetic that typed lift indexing changes. */
+            liftCoordOffset = 0x1690 + actor->liftIndex * 6;
+            cellValue = *cellFieldAtByteOffset(&gEntryCellTable->cells[2], liftCoordOffset);
+            liftCoordOffset = (*cellFieldAtByteOffset(&gEntryCellTable->cells[1], liftCoordOffset) * BOARD_COLUMNS
+                               + *cellFieldAtByteOffset(gEntryCellTable->cells,
+                                                        liftCoordOffset) * (BOARD_ROWS * BOARD_COLUMNS)
+                                                            + cellValue) * 2;
+            cellValue = *cellFieldAtByteOffset(gEntryCellTable->cells, liftCoordOffset) - 6;
             switch (cellValue) {
             case 0:
                 gScreenModeControlStorage.demoButtons = PAD_CIRCLE;
@@ -503,19 +426,23 @@ s32 actorTableStepMotion(s16 actorIndex)
     }
     if (grounded == 1 && !(gScreenModeControlStorage.modeBits & 0x100)) {
         actorTableQueryPosition(actorIndex, &cell, 0.0f, -0.1f, 0.0f);
-        if ((u16) cell.cellGroupIndex < 0x13 && (u16) cell.rowIndex < 8 && (u16) cell.columnIndex < 0x13) {
-            cellIndex = ENTRY_CELL_INDEX(&cell);
+        if ((u16) cell.cellGroupIndex < BOARD_CELL_GROUPS && (u16) cell.rowIndex < BOARD_ROWS
+            && (u16) cell.columnIndex < BOARD_COLUMNS) {
+            cellIndex = cell.rowIndex * BOARD_COLUMNS + cell.cellGroupIndex * (BOARD_ROWS * BOARD_COLUMNS)
+                + cell.columnIndex;
             cellValue = *entryCellAt(cellIndex);
             if (cellValue == 23 || cellValue == actor->id + 19) {
+                /* The single-iteration loop preserves the original branch layout. */
                 do {
                     func_00A84238(actorIndex, &cell);
                     return 1;
-                } while (0); /* kept: the do/while(0) decides the emitted branch layout */
+                } while (0);
             }
         }
     }
     if (grounded == 1 && floorCell.cellGroupIndex != -1 && floorCell.rowIndex != -1 && floorCell.columnIndex != -1) {
-        floorCellIndex = ENTRY_CELL_INDEX(&floorCell);
+        floorCellIndex = floorCell.rowIndex * BOARD_COLUMNS + floorCell.cellGroupIndex * (BOARD_ROWS * BOARD_COLUMNS)
+            + floorCell.columnIndex;
         cellValue = *entryCellAt(floorCellIndex);
         if (cellValue >= 2 && cellValue <= 5) {
             actor->timer = 0;
@@ -529,14 +456,12 @@ s32 actorTableStepMotion(s16 actorIndex)
     return 1;
 }
 
-s32 func_00A8D5A8(s16 actorIndex);
-
 void actorTableMoveEntry(s16 actorIndex, f32 deltaX, f32 deltaY, f32 deltaZ) {
     MovingActorSlot *actor;
     s16 actorTableIndex;
 
     actorTableIndex = actorIndex;
-    actor = gMovingActorSlots + actorTableIndex;
+    actor = gMovingActorSlots.slots + actorTableIndex;
     actor->position.vector.x += deltaX;
     if (func_00A8D5A8(actorTableIndex) != -1) {
         actor->position.vector.x -= deltaX;
@@ -556,11 +481,91 @@ void actorTableMoveEntry(s16 actorIndex, f32 deltaX, f32 deltaY, f32 deltaZ) {
 
 INCLUDE_ASM("asm/nonmatchings/ov04/tu002", func_00A839C8);
 
-INCLUDE_ASM("asm/nonmatchings/ov04/tu002", func_00A83A78);
+void actorTableRemoveRange(s16 first, s16 last)
+{
+    s32 i;
+    s32 j;
+    f32 x;
+    f32 z;
+
+    if (first == -1) first = 0;
+    if (last == -1) last = 3;
+    for (i = first; i <= last; i++) {
+        if (gMovingActorSlots.slots[i].id != -1) {
+            if (gMovingActorSlots.slots[i].motionState != 3 && gMovingActorSlots.slots[i].motionState != 4) {
+                for (j = 0; j < 6; j++) {
+                    x = Get_Rnd(-250, 250) / 1000.0f;
+                    z = Get_Rnd(-250, 250) / 1000.0f;
+                    func_00A97D90(gMovingActorSlots.slots[i].id + 39, &gMovingActorSlots.slots[i].position.vector,
+                                 x, 0.25f, z, 0.3f);
+                }
+            }
+            func_00A807B0(i);
+        }
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/ov04/tu002", func_00A83C20);
 
-INCLUDE_ASM("asm/nonmatchings/ov04/tu002", func_00A83E60);
+void actorTableReachGoal(s16 actorIndex)
+{
+    MovingActorSlot *actor;
+    char directions[4] = {-1, -1, -1, -1};
+    s16 directionCount = 0;
+    s32 i;
+    f32 x;
+    f32 z;
+
+    actor = gMovingActorSlots.slots + actorIndex;
+    switch (actor->id) {
+    case 0:
+        if (!(gScreenModeControlStorage.modeBits & 0x1000)) {
+            actorVoicePlay(actorIndex, 1);
+        }
+        gScreenModeControlStorage.modeBits |= 0x1000;
+        break;
+    case 1:
+        if (!(gScreenModeControlStorage.modeBits & 0x2000)) {
+            actorVoicePlay(actorIndex, 1);
+        }
+        gScreenModeControlStorage.modeBits |= 0x2000;
+        break;
+    case 2:
+        if (!(gScreenModeControlStorage.modeBits & 0x4000)) {
+            actorVoicePlay(actorIndex, 1);
+        }
+        gScreenModeControlStorage.modeBits |= 0x4000;
+        break;
+    case 3:
+        if (!(gScreenModeControlStorage.modeBits & 0x8000)) {
+            actorVoicePlay(actorIndex, 1);
+        }
+        gScreenModeControlStorage.modeBits |= 0x8000;
+        break;
+    }
+    actor->motionState = 5;
+    actor->timer = 0;
+    actor->eventFlags |= 2;
+    actor->unk_54 = 0;
+    if (func_00A858F0(actorIndex, 0) == 1) directions[directionCount++] = 0;
+    if (func_00A858F0(actorIndex, 1) == 1) directions[directionCount++] = 1;
+    if (func_00A858F0(actorIndex, 2) == 1) directions[directionCount++] = 2;
+    if (func_00A858F0(actorIndex, 3) == 1) directions[directionCount++] = 3;
+    if (directionCount != 0) {
+        actor->direction = directions[Get_Rnd(0, directionCount - 1)];
+    } else {
+        actor->direction = 0;
+    }
+    actor->heading = actor->targetHeading = gDirectionFacingYaw[actor->direction];
+    soundPlay(actorIndex, 0, 2);
+    actorTableStartChannelValue(actorIndex, 0, 1.0f);
+    actorTableStartChannelSelector(actorIndex, 0);
+    for (i = 0; i < 3; i++) {
+        x = Get_Rnd(-100, 100) / 1000.0f;
+        z = Get_Rnd(-100, 100) / 1000.0f;
+        func_00A97D90(actor->id + 39, &actor->position.vector, x, 0.4f, z, 0.5f);
+    }
+}
 
 s16 actorTableFindLongestTimer(void);
 
@@ -569,17 +574,29 @@ void actorTableExpireLongest(void) {
 
     longestIndex = actorTableFindLongestTimer();
     if (longestIndex != -1) {
-        if (gMovingActorSlots[longestIndex].timer >= 0xF) {
-            gMovingActorSlots[longestIndex].timer = 0;
-            gMovingActorSlots[longestIndex].motionState = 4;
-            func_00A9D718(-1, 3, 3);
+        if (gMovingActorSlots.slots[longestIndex].timer >= 0xF) {
+            gMovingActorSlots.slots[longestIndex].timer = 0;
+            gMovingActorSlots.slots[longestIndex].motionState = 4;
+            soundPlay(-1, 3, 3);
         }
     }
 }
 
 INCLUDE_ASM("asm/nonmatchings/ov04/tu002", func_00A84238);
 
-INCLUDE_ASM("asm/nonmatchings/ov04/tu002", func_00A844A0);
+s16 actorTableCountActive(void)
+{
+    MovingActorSlot *actor = gMovingActorSlots.slots;
+    s16 count = 0;
+    s32 i;
+
+    for (i = 0; i < 4; i++, actor++) {
+        if (actor->id != -1) {
+            count++;
+        }
+    }
+    return count;
+}
 
 INCLUDE_ASM("asm/nonmatchings/ov04/tu002", func_00A844E8);
 
@@ -591,7 +608,7 @@ s16 actorTableFindLongestTimer(void)
     s32 actorIndex;
 
     longestTimer = -1;
-    actor = gMovingActorSlots;
+    actor = gMovingActorSlots.slots;
     longestIndex = -1;
     for (actorIndex = 0; actorIndex < 4; actorIndex++) {
         if (actor->id != -1 && actor->motionState == 3) {
@@ -605,7 +622,18 @@ s16 actorTableFindLongestTimer(void)
     return longestIndex;
 }
 
-INCLUDE_ASM("asm/nonmatchings/ov04/tu002", func_00A847F8);
+void func_00A847F8(void)
+{
+    s32 i;
+    MovingActorSlot *actor;
+
+    for (i = 0; i < 4; i++) {
+        actor = gMovingActorSlots.slots + i;
+        if (actor->id != -1) {
+            func_00A84870(i);
+        }
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/ov04/tu002", func_00A84870);
 
@@ -613,7 +641,6 @@ INCLUDE_ASM("asm/nonmatchings/ov04/tu002", func_00A84C90);
 
 INCLUDE_ASM("asm/nonmatchings/ov04/tu002", func_00A85600);
 
-void func_00A85890(f32 *position, EntryCoord *cell);
 typedef struct EntryPosition {
     f32 x;
     f32 y;
@@ -626,7 +653,7 @@ void actorTableQueryPosition(s16 actorIndex, EntryCoord *cell, f32 deltaX, f32 d
     s16 actorTableIndex;
 
     actorTableIndex = actorIndex;
-    actor = gMovingActorSlots + actorTableIndex;
+    actor = gMovingActorSlots.slots + actorTableIndex;
     queryPosition.x = actor->position.vector.x + deltaX;
     queryPosition.y = actor->position.vector.y + deltaY;
     queryPosition.z = actor->position.vector.z + deltaZ;
@@ -637,7 +664,32 @@ INCLUDE_ASM("asm/nonmatchings/ov04/tu002", func_00A85890);
 
 INCLUDE_ASM("asm/nonmatchings/ov04/tu002", func_00A858F0);
 
-INCLUDE_ASM("asm/nonmatchings/ov04/tu002", func_00A86048);
+f32 actorTableStandHeight(s16 actorIndex, s16 standIndex)
+{
+    Vector4 corners[4];
+    f32 height = -1000.0f;
+    f32 candidate;
+    s32 i;
+
+    for (i = 0; i < 4; i++) {
+        corners[i] = gMovingActorSlots.slots[actorIndex].position.vector;
+    }
+    corners[0].x -= gMovingActorSlots.slots[actorIndex].extent.vector.x;
+    corners[0].z -= gMovingActorSlots.slots[actorIndex].extent.vector.z;
+    corners[1].x += gMovingActorSlots.slots[actorIndex].extent.vector.x;
+    corners[1].z -= gMovingActorSlots.slots[actorIndex].extent.vector.z;
+    corners[2].x -= gMovingActorSlots.slots[actorIndex].extent.vector.x;
+    corners[2].z += gMovingActorSlots.slots[actorIndex].extent.vector.z;
+    corners[3].x += gMovingActorSlots.slots[actorIndex].extent.vector.x;
+    corners[3].z += gMovingActorSlots.slots[actorIndex].extent.vector.z;
+    for (i = 0; i < 4; i++) {
+        candidate = func_00A861C8(&corners[i], standIndex);
+        if (height < candidate) {
+            height = candidate;
+        }
+    }
+    return height;
+}
 
 INCLUDE_ASM("asm/nonmatchings/ov04/tu002", func_00A861C8);
 
@@ -647,9 +699,19 @@ void actorTableNoopReset(void) {
 
 }
 
-INCLUDE_ASM("asm/nonmatchings/ov04/tu002", func_00A863B8);
+/* Empty in the retail build; the original keeps a 16-byte frame for locals it no longer uses
+ * (not sure what they held), so this one does too. */
+void actorTableNoopFrame16(void)
+{
+    unsigned char unused[16];
+}
 
-INCLUDE_ASM("asm/nonmatchings/ov04/tu002", func_00A863C8);
+/* Empty in the retail build; the original keeps a 64-byte frame for locals it no longer uses
+ * (not sure what they held), so this one does too. */
+void actorTableNoopFrame64(void)
+{
+    unsigned char unused[64];
+}
 
 void actorTableNoopTick(TransformPosition *startPosition, TransformPosition *endPosition, s32 tickInterval) {
 
@@ -659,15 +721,26 @@ void actorTableNoopEnd(void) {
 
 }
 
-INCLUDE_ASM("asm/nonmatchings/ov04/tu002", func_00A863E8);
+/* Empty in the retail build; the original keeps a 128-byte frame for locals it no longer uses
+ * (not sure what they held), so this one does too. */
+void actorTableNoopFrame128(void)
+{
+    unsigned char unused[128];
+}
 
-INCLUDE_ASM("asm/nonmatchings/ov04/tu002", func_00A863F8);
+/* Empty in the retail build; the original keeps a 96-byte frame for locals it no longer uses
+ * (not sure what they held), so this one does too. */
+void actorTableNoopFrame96(void)
+{
+    unsigned char unused[96];
+}
 
 /*
  * Sets up the active camera's vectors, then rescales the two screen coordinates in
  * position (x16) to centred values; _CurRotTransPersClipScreen can replace both with 0x1000.
  */
-void uwamonoProjectToScreen(const Vector4 *query, UwamonoScreenPos *position) {
+/* position: two screen coordinates, scaled by 16 before they are halved. */
+void uwamonoProjectToScreen(const Vector4 *query, ScreenVector4 *position) {
     XglCamera *camera;
 
     camera = xglStudioSelectGetActiveCamera(0);
