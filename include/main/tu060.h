@@ -19,4 +19,9 @@ int func_001B8BA0(int bitIndex, int useSecondHalf, int newBit);
 int func_001B8D08(int rndKind, int rndIndex, int value);
 int func_001B9590(int key);
 
+/* Get_Rnd_001B8CD0 / func_001B8D08: the save random table has RND_TABLE_STRIDE entries per kind; kind RND_KIND_STATE
+ * is stored in gSaveRndState instead. */
+#define RND_KIND_STATE 10
+#define RND_TABLE_STRIDE 0xC0
+
 #endif

@@ -189,7 +189,7 @@ typedef struct PxyModelRenderState {
     u8 unk4E4[0x4F0 - 0x4E4];
     float trackValues[7][4]; /* +0x4f0 */
     PxyBestRecord bestRecords[13]; /* +0x560: written by pxyEvaluateTracks, read by pxyCalcFogFactors */
-    u8 unk630[0x40];
+    PxyBestRecord trackBestRecords[4]; /* +0x630: written by func_001A0A10 for the header flag 0x10 entries */
     int overlayBatchCount; /* +0x670: batches of pxyState.overlayBatches */
     int shadowBatchCount; /* +0x674 (X2 pxyShadowBatchCount) */
     int separateBatchCount; /* +0x678 (X2 pxySeparateBatchCount) */
@@ -1564,9 +1564,16 @@ extern f32 pxyTrackValueWindow[];
 
 /* One track record: the kind and mode bytes are the only fields read here. */
 typedef struct PxyTrackRecord {
-    u8 unk00[0x18];
+    int keyCount; /* +0x00 */
+    int minTime; /* +0x04 */
+    int maxTime; /* +0x08 */
+    u8 unk0C[4];
+    int time; /* +0x10: 24.8 fixed point */
+    float leafValue; /* +0x14: the value when there are no keys */
     s8 trackValueKind; /* +0x18 */
-    s8 trackValueMode; /* +0x19 */
+    s8 trackValueMode; /* +0x19: nonzero when the value is taken from the render state */
+    u8 unk1A[6];
+    Vector4 keys[1]; /* +0x20 */
 } PxyTrackRecord;
 
 void pxyTrackValueFromRecord(s32 unused_arg0, PxyTrackRecord *trackRecord, s32 trackIndex)
@@ -1597,7 +1604,149 @@ void pxyTrackValueFromRecord(s32 unused_arg0, PxyTrackRecord *trackRecord, s32 t
   }
 }
 
-INCLUDE_ASM("asm/main/nonmatchings/nml_model_set", func_001A0A10);
+/* Header of a track table: the blend weight and the number of records. */
+typedef struct PxyTrackHeader {
+    float weight; /* +0x00 */
+    int count; /* +0x04 */
+} PxyTrackHeader;
+
+/* One flags-0x10 entry: a looping time and the offsets of its branch records. */
+typedef struct PxyTrackEntry {
+    int count; /* +0x00 */
+    int loopStart; /* +0x04 */
+    int loopEnd; /* +0x08 */
+    int time; /* +0x0c: 24.8 fixed point */
+    int partOffsets[31]; /* +0x10 */
+    signed char frozen; /* +0x8c */
+} PxyTrackEntry;
+
+#define PXY_TRACKED_HEADER_BASE 52 /* the tracked-header list is flagSearchHeaders + 52 (+0x10950) */
+
+float fmodf(float, float);
+void tiWaterObjectUpdate(PxyModelHeader *pxyModelPack, int isPaused);
+
+#define PXY_BEST_INDEX 1 /* rawWords[]: index of the highest branch */
+#define PXY_BEST_COUNT 2 /* rawWords[]: number of branches searched */
+
+void func_001A0A10(PxyModelHeader *header)
+{
+    int i;
+    int trackedIndex;
+
+    trackedIndex = -1;
+    for (i = 0; i < gPxyModelRenderStateStorage.unk690; i++) {
+        if (gPxyModelRenderStateStorage.flagSearchHeaders[PXY_TRACKED_HEADER_BASE + i] == (int)header) {
+            trackedIndex = i;
+            break;
+        }
+    }
+    if (trackedIndex < 0 || (gPxyModelRenderStateStorage.renderStatus & PXY_STATUS_FLAG_100) != 0) {
+        if ((header->flags & PXY_HEADER_TRACK_VALUES) != 0) {
+            int k;
+            PxyTrackHeader *track;
+            int *offsets;
+            PxyTrackRecord *trackPart;
+            float result;
+            float value;
+
+            track = (PxyTrackHeader *)((u8 *)header + header->offset74);
+            offsets = (int *)((u8 *)header + header->offset78);
+            for (k = 0; k < track->count; k++) {
+                trackPart = (PxyTrackRecord *)((u8 *)header + offsets[k]);
+                value = gPxyModelRenderStateStorage.animTime;
+                if (trackPart->trackValueMode != 0) {
+                    pxyTrackValueFromRecord((s32) header, trackPart, k);
+                    continue;
+                }
+                if (gPxyModelRenderStateStorage.pendingFlag == 0) {
+                    trackPart->time = trackPart->time + 256;
+                }
+                if ((gPxyModelRenderStateStorage.renderStatus & PXY_STATUS_FLAG_100) == 0) {
+                    value = (float)(trackPart->time / 256)
+                        + (float)(trackPart->time % 256) / 256.0f;
+                }
+                value = fmodf(value, (float)(trackPart->maxTime - trackPart->minTime)) + (float)trackPart->minTime;
+                result = pxyInterpolateKeys(trackPart->keyCount, trackPart->keys, value, track->weight);
+                if (trackPart->trackValueKind == 2) {
+                    float fraction;
+                    fraction = result - (float)(int)result;
+                    if (fraction >= 0.5f) {
+                        result = result + 0.5f;
+                    }
+                } else if (trackPart->trackValueKind == 0 || trackPart->trackValueKind == 1) {
+                    /* Wrap into [-8, 8]. Plain while loops compile differently, hence the break form. */
+                    while (1) {
+                        if (result > 8.0f) {
+                            result = result - 8.0f;
+                        } else {
+                            break;
+                        }
+                    }
+                    while (1) {
+                        if (result < -8.0f) {
+                            result = result + 8.0f;
+                        } else {
+                            break;
+                        }
+                    }
+                }
+                gPxyModelRenderStateStorage.trackValues[(k + 1) / 4][(k + 1) % 4] = result;
+            }
+        }
+        if ((header->flags & PXY_HEADER_BEST_RECORDS) != 0) {
+            float best;
+            float value;
+            int k;
+            PxyTrackHeader *track;
+            int *offsets;
+            int i;
+            PxyTrackEntry *entry;
+            int bestIndex;
+            PxyTrackRecord *branch;
+
+            track = (PxyTrackHeader *)((u8 *)header + header->trackOffset);
+            offsets = (int *)((u8 *)header + header->entryOffsets);
+            for (k = 0; k < track->count; k++) {
+                entry = (PxyTrackEntry *)((u8 *)header + offsets[k]);
+                bestIndex = 0;
+                best = 0.0f;
+                if (entry->frozen != 0) {
+                    continue;
+                }
+                if (gPxyModelRenderStateStorage.pendingFlag == 0) {
+                    entry->time = entry->time + 256;
+                }
+                if (entry->time > (entry->loopEnd << 8)) {
+                    entry->time = entry->time - (entry->loopEnd << 8) + (entry->loopStart << 8);
+                }
+                if (entry->time < (entry->loopStart << 8)) {
+                    entry->time = entry->loopStart << 8;
+                }
+                for (i = 0; i < entry->count; i++) {
+                    value = 0.0f;
+                    branch = (PxyTrackRecord *)((u8 *)header + entry->partOffsets[i]);
+                    if (branch->keyCount == 0) {
+                        value = branch->leafValue;
+                    } else {
+                        value = pxyInterpolateKeys(branch->keyCount, branch->keys,
+                                              (float)(entry->time / 256) + (float)(entry->time % 256) / 256.0f,
+                                              track->weight);
+                    }
+                    if (best < value) {
+                        best = value;
+                        bestIndex = i;
+                    }
+                }
+                gPxyModelRenderStateStorage.trackBestRecords[k].best = best;
+                gPxyModelRenderStateStorage.trackBestRecords[k].rawWords[PXY_BEST_INDEX] = bestIndex;
+                gPxyModelRenderStateStorage.trackBestRecords[k].rawWords[PXY_BEST_COUNT] = entry->count;
+            }
+        }
+    }
+    if (header->waterFlag != 0) {
+        tiWaterObjectUpdate(header, gPxyModelRenderStateStorage.pendingFlag);
+    }
+}
 
 INCLUDE_ASM("asm/main/nonmatchings/nml_model_set", func_001A0ED0);
 
@@ -1757,7 +1906,83 @@ void pxyCalcFogFactors(PxyModelHeader *modelHeader)
     }
 }
 
-INCLUDE_ASM("asm/main/nonmatchings/nml_model_set", func_001A17F8);
+#define SPHERE_RADIUS 3 /* element index of the bound sphere radius (w) */
+
+s32 xglCullingGetSetting(void);
+void xglMatrixMul(Matrix4 productMatrix, Matrix4 left, Matrix4 right);
+
+void func_001A17F8(PxyModelHeader *header)
+{
+    int camera;
+    XglCamera *cam;
+    int k;
+    int mask64;
+    PxyPart *part;
+    Matrix4 product;
+    Vector4 center;
+    /* The scaled sphere is kept in a union with its element array: the original's radius store is
+     * ordered against the following header loads as an any-type (union) access, not as a plain float. */
+    union {
+        AlignedVector4 vector;
+        float elements[4];
+    } sphere;
+    u8 *visBits;
+
+    for (camera = 0; camera < 4; camera++) {
+        cam = xglStudioSelectGetActiveCamera(camera);
+        if (pxyCameraEnabled[camera] == 0 || cam == 0) {
+            continue;
+        }
+        part = gPxyModelRenderStateStorage.parts;
+        mask64 = 0;
+        if ((header->nJointMatrix != 0 && gPxyModelRenderStateStorage.jointMatrices != 0) || (gPxyModelRenderStateStorage.renderLevel & PXY_LEVEL_FLAG_8)) {
+            mask64 = 0xF;
+        }
+        _ModelCalcClipInitMat1(cam->volume[0].planeSet[0], gPxyModelRenderStateStorage.drawMatrix.rows);
+        if ((gPxyModelRenderStateStorage.renderStatus & PXY_STATUS_FLAG_800) || (header->flags & (PXY_HEADER_FLAG_8 | PXY_HEADER_FLAG_80))) {
+            int bits = (1 << camera) & 0xFF;
+            int visible;
+            int partBits;
+            int hit;
+            for (k = 0; k < header->partCount; k++, part++) {
+                partBits = (part->flags & (PXY_PART_FLAG_20 | PXY_PART_FLAG_40)) ? bits : 0;
+                xglMatrixMul(product, gPxyModelRenderStateStorage.drawMatrix.rows, gPxyModelRenderStateStorage.partMatrices[part->matrixIndex].rows);
+                visible = 1;
+                if (xglCullingGetSetting()) {
+                    center = part->sphere;
+                    center.w = 1.0f;
+                    xglVectorMulMat(&center, product, &center);
+                    center.w = part->sphere.w;
+                    visible = xglCullingPollCheck(cam, &center) == 0;
+                }
+                _ModelCalcClipInitMat1(cam->volume[0].planeSet[0], product);
+                hit = _ModelCalcClipMat1(&part->sphere);
+                gPxyModelRenderStateStorage.partVisibilityFlags[k] |= ((visible & hit) << camera) | mask64 | partBits;
+            }
+        } else {
+            int bits = (1 << camera) & 0xFF;
+            int visible;
+            int partBits;
+            int hit;
+            visBits = gPxyModelRenderStateStorage.partVisibilityFlags;
+            for (k = 0; k < header->partCount; part++, k++) {
+                visible = 1;
+                partBits = (part->flags & (PXY_PART_FLAG_20 | PXY_PART_FLAG_40)) ? bits : 0;
+                /* QuadwordCopy: the original copies the 16-byte sphere with lq/sq; plain C struct copies compile to ld/sd or lwl/lwr */
+                QuadwordCopy(&sphere.vector, &part->sphere);
+                sphere.elements[SPHERE_RADIUS] *= gPxyModelRenderStateStorage.modelScaleMax;
+                if (gPxyModelRenderStateStorage.modelHeader->flags & PXY_HEADER_FLAG_1) {
+                    if (xglCullingGetSetting()) {
+                        visible = xglCullingPollCheck(cam, &sphere.vector) == 0;
+                    }
+                }
+                _ModelCalcClipInitMat1(cam->volume[0].planeSet[0], gPxyModelRenderStateStorage.drawMatrix.rows);
+                hit = _ModelCalcClipMat1(&sphere.vector);
+                *visBits++ |= ((visible & hit) << camera) | mask64 | partBits;
+            }
+        }
+    }
+}
 
 typedef struct PxyShuffleTable {
     int pairs[8][2];
@@ -2498,6 +2723,9 @@ int pxySubmitModel(PxyModelHeader *modelHeader)
     return 0;
 }
 
+#define PXY_HIDE_MASK_GEOMETRY_MAX 0x100 /* the hide mask is applied to models with fewer geometries */
+#define PXY_PACKET_QUADWORDS 0x37        /* render state words +0x300.. copied as the draw packet */
+
 INCLUDE_ASM("asm/main/nonmatchings/nml_model_set", func_001A3638);
 
 void xglPacketAddRefFlagged(void *refDmaBytes, u32 qwc, u32 refControlBits);
@@ -2630,8 +2858,6 @@ float func_001AEF08(void);
 void nmlPacketGsInit(void);
 void nmlPacketAddGsFlush(void);
 void nmlPacketAddGsFlushWide(void);
-
-/* ---- pxyDrawShadowCaster ---- */
 
 typedef struct XglPacket XglPacket;
 
@@ -4761,7 +4987,44 @@ void pxyWorkFlag2F74Set(void) {
 
 void func_001AA828(XglPacket *packet);
 
-INCLUDE_ASM("asm/main/nonmatchings/nml_model_set", func_001AA828);
+void sceVif1PkOpenDirectHLCode(XglPacket *packet, unsigned int count);
+void sceVif1PkAddDirectDataN(XglPacket *packet, const void *data, unsigned int qwc);
+void sceVif1PkCloseDirectHLCode(XglPacket *packet);
+#define GIF_TAG_AD_EOP_NO_LOOPS 0x1000000000008000ULL
+#define FRAME_COPY_BUFFER_WIDTH 8
+
+/* frameCopyCallback: when a frame copy was requested, sends the GS a local-to-local transfer of the displayed frame
+ * (page unk_18) into the display buffer, then clears the request. The pairs are written through the direct queue
+ * entry union, which the original's aliasing (scheduling) requires. */
+void func_001AA828(XglPacket *packet) {
+    XglDirectQueueEntry pairs[7];
+    int count;
+
+    if (gPxyModelRenderStateStorage.frameCopyRequest != 0) {
+        count = 0;
+        pairs[count].registerValue = GIF_TAG_AD_EOP_NO_LOOPS;
+        pairs[count++].registerAddress = GIF_AD;
+        pairs[count].registerValue = 0;
+        pairs[count++].registerAddress = GS_TEXFLUSH;
+        pairs[count].registerValue =
+            GS_SET_BITBLTBUF(D_004C8390.flip_base << 5, FRAME_COPY_BUFFER_WIDTH, D_004C8390.psm,
+                             D_004C8390.display_buffer_base << 5, FRAME_COPY_BUFFER_WIDTH, D_004C8390.psm);
+        pairs[count++].registerAddress = GS_BITBLTBUF;
+        pairs[count].registerValue = 0;
+        pairs[count++].registerAddress = GS_TRXPOS;
+        pairs[count].registerValue = GS_SET_TRXREG(D_004C8390.frame_width, D_004C8390.frame_height);
+        pairs[count++].registerAddress = GS_TRXREG;
+        pairs[count].registerValue = GS_TRXDIR_LOCAL_TO_LOCAL;
+        pairs[count++].registerAddress = GS_TRXDIR;
+        /* NLOOP: every pair after the tag itself. */
+        pairs[0].registerValue += count - 1;
+        sceVif1PkCnt(packet, 0);
+        sceVif1PkOpenDirectHLCode(packet, 0);
+        sceVif1PkAddDirectDataN(packet, pairs, count);
+        sceVif1PkCloseDirectHLCode(packet);
+    }
+    gPxyModelRenderStateStorage.frameCopyRequest = 0;
+}
 
 
 void pxyPlayEntryGroupFive(XglPacket *packet) {

@@ -24,7 +24,8 @@ INCLUDE_ASM("asm/nonmatchings/ov02/tu063", func_00A9AD10);
 
 extern unsigned char D_00AB91D0[];
 s32 sprintf();
-s32 strncpy();
+/* K&R form for these callers; src/main/tu058.c declares the prototype. */
+char *strncpy();
 
 s32 formatCopyName(s32 nameBuffer, s32 nameBufferSize) {
     s32 formattedName[0x80];
