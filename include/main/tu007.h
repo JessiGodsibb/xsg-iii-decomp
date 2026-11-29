@@ -80,8 +80,9 @@ struct PadRecord {
         };
         unsigned int axisState;
     };
-    unsigned char unmodeled_68[4];
-    unsigned short unk_6C;             /* +0x6C: the debug menu ORs it into the repeated buttons */
+    unsigned char unmodeled_68[2];     /* +0x68: the held buttons of the group */
+    unsigned short groupPressed;       /* +0x6A */
+    unsigned short groupRepeated;      /* +0x6C: the debug menu ORs it into the repeated buttons */
     unsigned char unmodeled_6E[0x12];
 };
 
@@ -102,5 +103,9 @@ struct PadRecord {
 #define PAD_RIGHT 0x2000
 #define PAD_DOWN 0x4000
 #define PAD_LEFT 0x8000
+
+#define PAD_SOFT_RESET_HELD (PAD_L1 | PAD_R1 | PAD_SELECT)
+/* PadRecord.heldAndPressed: PAD_SOFT_RESET_HELD held with START pressed (pressed is the next halfword). */
+#define PAD_SOFT_RESET (PAD_SOFT_RESET_HELD | (PAD_START << 16))
 
 #endif

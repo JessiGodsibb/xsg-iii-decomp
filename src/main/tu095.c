@@ -1,6 +1,7 @@
 #include "common.h"
 #include "shared.h"
 #include "main/sound_driver.h"
+#include "main/tu100.h"
 
 typedef int s32;
 
@@ -452,7 +453,6 @@ void soundRecordApply(s32 vm) {
 
 s32 mapStaticObjectProbe(Vector4 *position, f32 *outDistance);
 
-s32 soundCueSeCommand(s32, s32, s32, s32);
 
 void scQueueDefaultRequest(void);
 

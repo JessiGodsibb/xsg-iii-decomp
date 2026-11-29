@@ -62,7 +62,7 @@ void cdReadSlotsUpdate(void)
                 if (i != 2) {
                     /* The original checks the buffer field address for null. */
                     if (&slot->load.buffer == 0) {
-                        slot->result = (void *) func_001B7190(&slot->load);
+                        slot->result = func_001B7190(&slot->load);
                     } else {
                         func_001B70F0(&slot->load);
                         slot->result = slot->load.buffer;

@@ -116,10 +116,10 @@ extern char D_CE8[];
 extern char D_ED0[];
 extern char D_CB8[];
 extern char D_CD0[];
-/* Mode 3 has its own size labels with the same values as mode 0 (0xCC0, 0xCE8). Using them keeps the
+/* Mode 3 has its own code labels at the same addresses as mode 0 (0xCC0, 0xCE8). Using them keeps the
    mode-3 returns distinct from mode 0, as in the original, instead of gcc cross-jumping them together. */
-extern char pxyVuCodeSize0CC0Mode3[];
-extern char pxyVuCodeSize0CE8Mode3[];
+extern char pxyVu1Mode3Label0CC0[];
+extern char pxyVu1Mode3Label0CE8[];
 
 /* Returns one field of the VU1 microprogram for the current xglPacketMode:
    0 program data, 1 program qword count, 2..4 code addresses in doubleword units. */
@@ -150,14 +150,14 @@ s32 func_001AAA00(s32 field) {
         if (xglPacketMode == 0) return (u32) D_CC0 >> 3;
         if (xglPacketMode == 1) return (u32) D_EA8 >> 3;
         if (xglPacketMode == 2) return (u32) D_C90 >> 3;
-        if (xglPacketMode == 3) return (u32) pxyVuCodeSize0CC0Mode3 >> 3;
+        if (xglPacketMode == 3) return (u32) pxyVu1Mode3Label0CC0 >> 3;
         if (xglPacketMode == 4) return (u32) D_CA8 >> 3;
         break;
     case 4:
         if (xglPacketMode == 0) return (u32) D_CE8 >> 3;
         if (xglPacketMode == 1) return (u32) D_ED0 >> 3;
         if (xglPacketMode == 2) return (u32) D_CB8 >> 3;
-        if (xglPacketMode == 3) return (u32) pxyVuCodeSize0CE8Mode3 >> 3;
+        if (xglPacketMode == 3) return (u32) pxyVu1Mode3Label0CE8 >> 3;
         if (xglPacketMode == 4) return (u32) D_CD0 >> 3;
         break;
     }
@@ -1316,8 +1316,6 @@ void nmlPacketTextureTrans(TxyBlock *txyBlock, s32 textureSetSlot, s32 originX) 
 }
 
 extern s32 pxyPacketCount;
-/* Render texture base (u16 in the render-state block); the original references it as its own symbol. */
-extern u16 gFontClutBase[]; /* unsized: addressed with lui/lhu, not gp-relative */
 
 /* Uploads the texture transfer for the packet's texture table when the table or the texture channel changed,
  * then writes the packed colour of the packet as one GS register write and a texture flush, and remembers the
@@ -1335,7 +1333,7 @@ void func_001ACFD8(void) {
     if ((*packetSlot)->textureTable != 0
         && (pxyTextureTableCache != (*packetSlot)->textureTable
             || pxyTextureChannelCache != (*channelSlot)->layer)) {
-        nmlPacketTextureTrans((*packetSlot)->textureTable, (*channelSlot)->layer, gFontClutBase[0] << 5);
+        nmlPacketTextureTrans((*packetSlot)->textureTable, (*channelSlot)->layer, D_004C8390.texture_base << 5);
         pxyPacketCount++;
         nmlPacketGsInit();
         p = (u64 *) &xglDirectQueueBuffer[xglDirectQueueCount];
@@ -2211,8 +2209,8 @@ void func_001AEFD0(PxyDrawPacket *packet)
     start = p;
     GS_PUT(p, GS_TEXFLUSH, 0);
     GS_PUT(p, GS_TEX0_1,
-           GS_SET_TEX0(gFontClutBase[0] << 5, 1, GS_PSMT8, 6, 6, 1, 0,
-                       (gFontClutBase[0] << 5) + 128, 0, 0, 0, 1));
+           GS_SET_TEX0(D_004C8390.texture_base << 5, 1, GS_PSMT8, 6, 6, 1, 0,
+                       (D_004C8390.texture_base << 5) + 128, 0, 0, 0, 1));
     GS_PUT(p, GS_TEX1_1, GS_SET_TEX1(0, 0, 1, 1, 0, 0, 0));
     GS_PUT(p, GS_TEST_1, GS_SET_TEST(1, 0, 0, 1, 0, 0, 1, 3));
     GS_PUT(p, GS_CLAMP_1, 0);

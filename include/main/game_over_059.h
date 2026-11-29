@@ -18,9 +18,9 @@ extern int D_0031A560[];
 
 /* One 12-byte entry of the game-over table. */
 typedef struct GameOverTableEntry {
-    int key;                    /* 0x00 */
-    int unk_04;                 /* 0x04 */
-    int unk_08;                 /* 0x08 */
+    int key;                    /* 0x00: loaded as the roster slot's first record (tu060) */
+    int secondRecordKey;        /* 0x04: loaded as the roster slot's second record */
+    int cursorPayloadKey;       /* 0x08: loaded as the payload of the entry under the roster cursor */
 } GameOverTableEntry;
 
 int func_001B5B78(int slot);

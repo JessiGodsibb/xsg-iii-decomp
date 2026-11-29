@@ -22,9 +22,8 @@ typedef struct XcLoadCommand {
     int flags;                          /* +0x14: XC_LOAD_FLAG_* */
 } XcLoadCommand;
 
-/* func_001B7190 returns the new pool block (as an address in an int: ov02 reads it that way) or 0, func_001B70F0 a
- * success flag. */
-int func_001B7190(XcLoadCommand *command);
+/* func_001B7190 returns the new pool block or 0, func_001B70F0 a success flag. */
+void *func_001B7190(XcLoadCommand *command);
 int func_001B70F0(XcLoadCommand *command);
 
 #endif /* INCLUDE_MAIN_XC_DECODE_H */

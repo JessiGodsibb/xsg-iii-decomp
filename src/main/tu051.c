@@ -85,9 +85,6 @@ void testStoreScaledLevel(s32 level) {
 
 #define PAD_ANY_DIRECTION (PAD_UP | PAD_RIGHT | PAD_DOWN | PAD_LEFT | PAD_L1 | PAD_R1)
 
-/* heldAndPressed holds `held` in bits 0-15 and `pressed` in bits 16-31: SELECT+L1+R1 held while START is pressed. */
-#define MONITOR_CANCEL_COMBO (((u64) PAD_START << 16) | PAD_SELECT | PAD_L1 | PAD_R1)
-
 #define MONITOR_STEP_MAX 20
 #define MONITOR_LEVEL_MIN (-64)
 #define MONITOR_LEVEL_MAX 63
@@ -174,7 +171,7 @@ void monitorSetupRun(HeapOverviewRecord *overview)
 
     xglCdReadFile("mnu\\monitor.bin", overview, 0, CD_NOTIFY_DUMMY);
     while (1) {
-        if ((PadData[0].heldAndPressed & MONITOR_CANCEL_COMBO) == MONITOR_CANCEL_COMBO) {
+        if ((PadData[0].heldAndPressed & PAD_SOFT_RESET) == PAD_SOFT_RESET) {
             gXglMcAgedEntries.screenOffsetX = savedX;
             gXglMcAgedEntries.screenOffsetY = savedY;
             gXglMcAgedEntries.screenLevel = savedLevel;

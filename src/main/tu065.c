@@ -28,7 +28,6 @@ void slotReleaseFixedSlots(void);
 void slotReleaseSlot1(void);
 void seVoiceStartDefault(unsigned int handle);
 
-#define PAD_SOFT_RESET_HELD 0x010C
 
 typedef struct PadHalves {
     u8 pad[0x28];

@@ -32,15 +32,6 @@ typedef struct XcStream {
     s32 copied;                         /* +0x10 */
 } XcStream;
 
-/* An XC object: a handle at +0x1C, a size argument at +0x18, and the completion callback at +0x20. */
-typedef struct XcPoolAllocation {
-    unsigned char unmodeled_00[0x18];
-    s32 allocationSize;                           /* +0x18 */
-    void *poolBlockId;                       /* +0x1C */
-    s32 (*completionCallback)();                  /* +0x20: 0 when none is set */
-} XcPoolAllocation;
-
-
 /* One 0x14-byte entry of the key table at D_003DFE78: a masked key, a string table indexed by the low 16 bits of a key, and the largest valid index. */
 typedef struct XcKeyRecord {
     u32 key;                        /* +0x00: key bits selected by XC_KEY_ID_MASK */
@@ -248,8 +239,8 @@ void xcBlockClear(void *clearedBlock) {
     memset(clearedBlock, 0, 0x18);
 }
 
-void xcObjectReleaseNotify(XcPoolAllocation *allocation);
-void xcRunCompletionCallback(XcPoolAllocation *allocation);
+void xcObjectReleaseNotify(CdFileRequest *request);
+void xcRunCompletionCallback(CdFileRequest *request);
 
 /* Queues a read of the file named by command->key into command->buffer. Returns 0 when the key has no name, else the
  * result of xglCdReadRecordPrepare. */
@@ -276,7 +267,7 @@ int func_001B70F0(XcLoadCommand *command) {
 
 /* Like func_001B70F0, but into a pool block allocated for the file. Returns the block, or 0 when the name, size,
  * allocation or queueing fails. */
-int func_001B7190(XcLoadCommand *command) {
+void *func_001B7190(XcLoadCommand *command) {
     char name[0x80];
     CdFileRequest request;
     void *fileBuffer;
@@ -307,7 +298,7 @@ int func_001B7190(XcLoadCommand *command) {
         func_001B6798(fileBuffer);
         return 0;
     }
-    return (s32)fileBuffer;
+    return fileBuffer;
 }
 
 extern unsigned char gXcMpeg2PackedInput[];
@@ -321,22 +312,22 @@ void *xcMpeg2PlayPacked(void) {
     return gXcMpeg2OutputBuffer;
 }
 
-void xcRunCompletionCallback(XcPoolAllocation *allocation) {
-    s32 (*completionCallback)();
+void xcRunCompletionCallback(CdFileRequest *request) {
+    void (*completionCallback)();
 
-    completionCallback = allocation->completionCallback;
+    completionCallback = request->completionCallback;
     if (completionCallback != 0) {
         completionCallback();
     }
 }
 
-void xcObjectReleaseNotify(XcPoolAllocation *allocation) {
-    s32 (*completionCallback)();
+void xcObjectReleaseNotify(CdFileRequest *request) {
+    void (*completionCallback)();
 
-    poolBlockTagWordSet(allocation->poolBlockId, 0, allocation->allocationSize);
-    completionCallback = allocation->completionCallback;
+    poolBlockTagWordSet((void *)request->ownerBuffer, 0, request->requestKey);
+    completionCallback = request->completionCallback;
     if (completionCallback != 0) {
-        completionCallback(allocation);
+        completionCallback(request);
     }
 }
 

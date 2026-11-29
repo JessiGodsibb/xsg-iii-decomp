@@ -61,7 +61,6 @@ typedef struct ActorSlotRecord {
     ActorStatusRecord threadStatus;   /* +0x200 */
 } ActorSlotRecord;
 
-extern u16 gPadDataPressed[];
 extern unsigned char PadData[];
 
 /* Typed views of the unsized objects: the extern stays unsized, so the symbols and their addressing are unchanged. */
@@ -443,7 +442,7 @@ const char gDebugValueFormat[24] = "NO MAP [%4d]";
 /* Prints the value at the debug position; start or circle returns to the loop. */
 void debugPrintValue(s16 *printedValue) {
     xglFontDebugPrintf(8, 0x20, gDebugValueFormat, *printedValue);
-    if (gPadDataPressed[0] & (PAD_BUTTON_START | PAD_BUTTON_CIRCLE)) {
+    if (gPadData.pressed & (PAD_BUTTON_START | PAD_BUTTON_CIRCLE)) {
         sbNativeValueSlotPop(0);
     }
 }
@@ -960,7 +959,7 @@ const s32 D_00531340[2] = { 0x14, 0x01 };
 
 void func_001BD450() {
     SlotEnumView *slot = (SlotEnumView *) RgDispModelFindByKey(0);
-    u16 pressedButtons = gPadDataPressed[0];
+    u16 pressedButtons = gPadData.pressed;
     s32 planeHookActive;
     if (padStartAndSoftResetHeld()) {
         sefFlagSetBit26();

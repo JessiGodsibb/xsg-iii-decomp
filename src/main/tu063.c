@@ -7,6 +7,7 @@
 #include "main/control_entry.h"
 #include "main/xgl_font.h"
 #include "main/tu060.h"
+#include "main/tu100.h"
 
 /* No header owns the C library prototypes used here. */
 
@@ -21,15 +22,13 @@ extern s32 gDebugAngle;
 extern PadRecord PadData[];
 /* Callees and scaffold symbols used by the debug menus (defined elsewhere). */
 void xglPacketSetSendMode(s32 sendMode);
-/* sc_get.c takes a non-const vector; this caller passes a constant table. */
-s32 soundCueSeCommand(s32 bank, s32 index, s32 flag, const float *vec);
 extern s32 D_00550AE8;
 extern s32 D_00550B04;
 extern s32 D_00550AE0;
 extern s32 D_00550B18;
 extern s32 D_00550B1C;
 extern s32 D_00550B20;
-extern float D_003E6440[];
+extern Vector4 D_003E6440; /* (0, 0, 0, 1) */
 extern s32 D_00550B0C;
 extern s32 D_00550B10;
 extern s32 D_00550B14;
@@ -164,7 +163,7 @@ void debugLoopFlagMenu(void)
     s32 mask; /* one flag-bit mask variable shared by the toggle and the listing (its register follows) */
     char textBuffer[32];
 
-    buttons = PadData[0].repeated | PadData[0].unk_6C;
+    buttons = PadData[0].repeated | PadData[0].groupRepeated;
     if (buttons & PAD_UP) {
         /* 64-bit limits: the original compares against long variables (codegen-forcing: gives the xori/li+xor
          * compare). The other menus below limit their cursors the same way. */
@@ -207,7 +206,7 @@ void debugStateIndexEditor(void)
     s32 keep;
     char textBuffer[32];
 
-    buttons = PadData[0].repeated | PadData[0].unk_6C;
+    buttons = PadData[0].repeated | PadData[0].groupRepeated;
     hit = buttons & PAD_LEFT;
     if (hit) {
         D_00550AE4++;
@@ -245,15 +244,15 @@ void debugBitmapEditor(void)
 {
     PadRecord *pad = PadData;
     s32 buttons;
-    s32 unk6C;
+    s32 groupRepeated;
     s32 held;
     s32 step;
     s32 bit;
     char textBuffer[32];
 
-    /* separate load: unk_6C goes through its own local, unlike the byte editor below (required to match) */
-    unk6C = pad->unk_6C;
-    buttons = pad->repeated | unk6C;
+    /* separate load: groupRepeated goes through its own local, unlike the byte editor below (required to match) */
+    groupRepeated = pad->groupRepeated;
+    buttons = pad->repeated | groupRepeated;
     held = pad->held;
     step = 0;
     if (buttons & (PAD_LEFT | PAD_RIGHT)) {
@@ -283,7 +282,7 @@ void debugSaveByteEditor(void)
     s32 value;
     char textBuffer[32];
 
-    buttons = pad->repeated | pad->unk_6C;
+    buttons = pad->repeated | pad->groupRepeated;
     if (buttons & PAD_LEFT) {
         D_00550AEC--;
         D_00550AEC &= SAVE_FLAG_BYTE_INDEX_MASK;
@@ -327,7 +326,7 @@ void debugAngleMenuUpdate(void)
   s32 newHalf;
   s32 newBitIndex;
   heldButtons = pad->held;
-  menuButtons = pad->repeated | pad->unk_6C;
+  menuButtons = pad->repeated | pad->groupRepeated;
   indexDelta = 0;
   if (menuButtons & (PAD_UP | PAD_DOWN))
   {
@@ -385,15 +384,15 @@ void debugBitmapSecondEditor(void)
 {
     PadRecord *pad = PadData;
     s32 buttons;
-    s32 unk6C;
+    s32 groupRepeated;
     s32 held;
     s32 step;
     s32 bit;
     char textBuffer[32];
 
-    /* separate load: unk_6C goes through its own local, unlike the byte editor below (required to match) */
-    unk6C = pad->unk_6C;
-    buttons = pad->repeated | unk6C;
+    /* separate load: groupRepeated goes through its own local, unlike the byte editor below (required to match) */
+    groupRepeated = pad->groupRepeated;
+    buttons = pad->repeated | groupRepeated;
     held = pad->held;
     step = 0;
     if (buttons & (PAD_LEFT | PAD_RIGHT)) {
@@ -428,7 +427,7 @@ void debugRandomTableEditor(void)
     s32 i;
     char textBuffer[32];
 
-    buttons = PadData[0].repeated | PadData[0].unk_6C;
+    buttons = PadData[0].repeated | PadData[0].groupRepeated;
     if (buttons & PAD_UP) {
         long lo = 0, hi = DEBUG_RANDOM_KIND_COUNT;
         D_00550B08 = (D_00550B08 != lo) ? D_00550B08 - 1 : hi;
@@ -522,7 +521,7 @@ void debugSeTester(void)
     s32 buttons;
     char textBuffer[32];
 
-    buttons = PadData[0].repeated | PadData[0].unk_6C;
+    buttons = PadData[0].repeated | PadData[0].groupRepeated;
     if (buttons & (PAD_UP | PAD_DOWN)) {
         D_00550B0C = (D_00550B0C + 1) & 1;
     }
@@ -566,7 +565,7 @@ void debugFootSeTester(void)
     s32 buttons;
     char textBuffer[32];
 
-    buttons = PadData[0].repeated | PadData[0].unk_6C;
+    buttons = PadData[0].repeated | PadData[0].groupRepeated;
     if (buttons & (PAD_UP | PAD_DOWN)) {
         D_00550B18 = (D_00550B18 + 1) & 1;
     }
@@ -590,7 +589,7 @@ void debugFootSeTester(void)
         }
     }
     if (buttons & PAD_CIRCLE) {
-        soundCueSeCommand(D_00550B1C, D_00550B20, 0, D_003E6440);
+        soundCueSeCommand(D_00550B1C, D_00550B20, 0, &D_003E6440);
     }
     sprintf(textBuffer, gDebugCursorString);
     xglFontDebugPrintf(0x8, D_00550B18 * 8 + 0x18, textBuffer);

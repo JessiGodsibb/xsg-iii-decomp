@@ -52,8 +52,8 @@ void xglSleep();
 
 void roboRunStartupRequests(void) {
     XcLoadCommand startupCommand;
-    int firstStartupHandle;
-    int thirdStartupHandle;
+    void *firstStartupHandle;
+    void *thirdStartupHandle;
 
     if (gRoboStartupStage[0] == 2) {
         xcBlockClear(&startupCommand);

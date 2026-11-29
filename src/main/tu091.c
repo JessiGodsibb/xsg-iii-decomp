@@ -2,6 +2,7 @@
 #include "shared.h"
 #include "main/tu105.h"
 #include "main/xenoActor.h"
+#include "main/tu007.h"
 
 /* Messages in a thread's queue (sbQueueReset: first 0, last 0xF). */
 #define SB_QUEUE_LAST 0xF
@@ -21,7 +22,7 @@ int mathRandom(SbThread *thread);
 extern const char D_005379F8[7][16];
 extern const char D_00537D38[16];
 
-extern u16 gMovieAutoSelectFlags[];
+extern PadRecord PadData[];
 
 int scriptMovieAutoSelectFlagGet(SbThread *thread) {
     int key;
@@ -35,19 +36,17 @@ int scriptMovieAutoSelectFlagGet(SbThread *thread) {
     key = vmArgGet(thread, 1);
     switch (key) {
     case 0:
-        autoSelectFlags = gMovieAutoSelectFlags[0];
+        autoSelectFlags = PadData[0].held;
         break;
     case 1:
-        autoSelectFlags = gMovieAutoSelectFlags[1];
+        autoSelectFlags = PadData[0].pressed;
         break;
     case 2:
-        autoSelectFlags = gMovieAutoSelectFlags[2];
+        autoSelectFlags = PadData[0].repeated;
         break;
     }
     return autoSelectFlags;
 }
-
-extern signed char gMovieFlagBytes[];
 
 int scriptMovieFlagByteGet(SbThread *thread) {
     int key;
@@ -61,16 +60,16 @@ int scriptMovieFlagByteGet(SbThread *thread) {
     key = vmArgGet(thread, 1);
     switch (key) {
     case 0:
-        movieFlagValue = gMovieFlagBytes[0];
+        movieFlagValue = PadData[0].axis[0];
         break;
     case 1:
-        movieFlagValue = gMovieFlagBytes[1];
+        movieFlagValue = PadData[0].axis[1];
         break;
     case 2:
-        movieFlagValue = gMovieFlagBytes[2];
+        movieFlagValue = PadData[0].axis[2];
         break;
     case 3:
-        movieFlagValue = gMovieFlagBytes[3];
+        movieFlagValue = PadData[0].axis[3];
         break;
     }
     return movieFlagValue;

@@ -228,10 +228,6 @@ char *caption_parseFrameArg(char *cursor, s32 *frames) {
 
 #include "main/tu007.h"
 
-/* Buttons that skip the intermission and synopsis screens: START pressed while L1, R1 and SELECT are held
- * (held is the low halfword of heldAndPressed, pressed the next one). */
-#define SYNOPSIS_SKIP_COMBO ((PAD_START << 16) | PAD_L1 | PAD_R1 | PAD_SELECT)
-
 extern PadRecord PadData[2];
 extern GameSynopsisWaitState synopsisCrossfadeState;
 extern short gGameBootMode; /* synopsis menu flag */
@@ -1435,7 +1431,7 @@ void movieIntermissionScreen(void)
             seVoiceStartDefault(8);
             soundSlotStartNumbered(1, (s32)D_0053F6D0);
         }
-        if ((PadData[0].heldAndPressed & SYNOPSIS_SKIP_COMBO) == SYNOPSIS_SKIP_COMBO) {
+        if ((PadData[0].heldAndPressed & PAD_SOFT_RESET) == PAD_SOFT_RESET) {
             sefFlagSetBit26();
             quit = 1;
             break;
@@ -1587,7 +1583,7 @@ s32 func_001B4B88(s32 mode)
                     }
                 }
             }
-            if (selected != readyText && (PadData[0].heldAndPressed & SYNOPSIS_SKIP_COMBO) == SYNOPSIS_SKIP_COMBO) {
+            if (selected != readyText && (PadData[0].heldAndPressed & PAD_SOFT_RESET) == PAD_SOFT_RESET) {
                 sefFlagSetBit26();
                 result = 1;
                 break;
@@ -1876,7 +1872,7 @@ int GameSynopsisCrossfadeWait(void)
         moviePrintLabelValue(labelBuffer, (char *)synopsisCrossfadeState.outTextAddress);
         sprintf(labelBuffer, synopsisAlphaLabelFormat, alpha);
         moviePrintLabelValue(labelBuffer, (char *)synopsisCrossfadeState.inTextAddress);
-        if ((PadData[0].heldAndPressed & SYNOPSIS_SKIP_COMBO) == SYNOPSIS_SKIP_COMBO) {
+        if ((PadData[0].heldAndPressed & PAD_SOFT_RESET) == PAD_SOFT_RESET) {
             sefFlagSetBit26();
             return 1;
         }
@@ -1897,7 +1893,7 @@ int GameSynopsisCrossfadeWait(void)
 /*
  * Synopsis text viewer: draws the synopsis panel and the selected text/label
  * pair of the table at arg (or of a freshly allocated table when arg is NULL)
- * until SYNOPSIS_SKIP_COMBO, CIRCLE or CROSS is pressed.
+ * until PAD_SOFT_RESET, CIRCLE or CROSS is pressed.
  * moviePrintStatusRows/moviePrintLabelValue are called through their file-scope
  * declarations (a block-scope redeclaration drops their nothrow note and the branch-likely).
  */
@@ -1940,7 +1936,7 @@ void synopsisViewer(void *arg)
             moviePrintStatusRows(strings[SYNOPSIS_STRING_TEXT_PREFIX], label);
             moviePrintLabelValue(strings[SYNOPSIS_STRING_LINE_PREFIX], text + 1);
         }
-        if ((PadData[0].heldAndPressed & SYNOPSIS_SKIP_COMBO) == SYNOPSIS_SKIP_COMBO) {
+        if ((PadData[0].heldAndPressed & PAD_SOFT_RESET) == PAD_SOFT_RESET) {
             sefFlagSetBit26();
             break;
         }

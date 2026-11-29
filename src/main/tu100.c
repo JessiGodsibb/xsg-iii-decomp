@@ -1,6 +1,7 @@
 #include "common.h"
 #include "shared.h"
 #include "main/sound_driver.h"
+#include "main/tu100.h"
 
 /* Kept as its own helper: merging it with the QuadwordCopy macro renumbers the compiler's labels. */
 static inline void QuadwordCopyT0(Vector4 *destination, Vector4 *source) {

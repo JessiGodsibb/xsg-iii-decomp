@@ -1,4 +1,5 @@
 #include "common.h"
+#include "main/tu054.h"
 #include "main/srs.h"
 #include "main/sv_get_image_item_142.h"
 #include "main/xgl_debug_file_004.h"
@@ -284,18 +285,6 @@ void xglCdWaitControl(void) {
 
 void eBattleWinInit();
 
-typedef struct CdFileRead {
-    s32 unk_00;
-    char *path;
-    s32 fileLoadAddress;
-    void (*callback)();
-    s32 commandChannel;
-    s32 unk_14;
-    s32 unk_18;
-    s32 commandStatus;
-    s32 unmodeled_20[24];
-} CdFileRead;
-
 extern s32 gCdPrimaryCommandSent;
 
 extern s32 gCdSecondaryCommandSent;
@@ -309,24 +298,24 @@ typedef struct LoadedFile {
     s32 key;
 } LoadedFile;
 
-/* CD read completion: command channels 0 and 1 store the request's status word in their command flag; other channels mark their battle win record loaded and register it. */
-void srsBattleWinReadComplete(CdFileRead *fileRequest) {
+/* CD read completion: command channels 0 and 1 store the loaded buffer address (the request's ownerBuffer) in their command flag; other channels mark their battle win record loaded and register it. */
+void srsBattleWinReadComplete(CdFileRequest *fileRequest) {
     LoadedFile loadedFile;
     s32 requestChannel;
 
-    requestChannel = fileRequest->commandChannel;
+    requestChannel = fileRequest->callbackParam;
     switch (requestChannel) {
     case 0:
-        gCdPrimaryCommandSent = fileRequest->commandStatus;
+        gCdPrimaryCommandSent = fileRequest->ownerBuffer;
         return;
     case 1:
-        gCdSecondaryCommandSent = fileRequest->commandStatus;
+        gCdSecondaryCommandSent = fileRequest->ownerBuffer;
         return;
     }
     eBattleWinInit(requestChannel);
-    loadedFile.fileBuffer = gBattleResetTableStorage[fileRequest->commandChannel - 2].fileLoadAddress;
-    loadedFile.name = (s32) gBattleResetTableStorage[fileRequest->commandChannel - 2].name;
-    requestChannel = fileRequest->commandChannel;
+    loadedFile.fileBuffer = gBattleResetTableStorage[fileRequest->callbackParam - 2].fileLoadAddress;
+    loadedFile.name = (s32) gBattleResetTableStorage[fileRequest->callbackParam - 2].name;
+    requestChannel = fileRequest->callbackParam;
     gBattleResetTableStorage[requestChannel - 2].loadedState = BATTLE_WIN_LOADED;
     loadedFile.key = gBattleResetTableStorage[requestChannel - 2].effectKey;
     svRegisterResourceFile(requestChannel, (s32 *) &loadedFile);
@@ -437,17 +426,14 @@ SvTypeListEntry *svFindEffectEntryByStem(int mapperIndex, int effectId, int *eff
     return 0;
 }
 
-s32 xglCdGetAlignedFileSize(char *path);
 
-void xglCdFileRequestClear(CdFileRead *fileRequest);
 
-s32 xglCdReadRecordPrepare(CdFileRead *fileRequest);
 
 void srsBattleWinReadComplete();
 
 /* Starts loading the named effect into the next free battle win record; 1 when it is loaded or queued, 0 otherwise. */
 s32 srsStartEffectLoad(char *effectName, s32 waitForRead) {
-    CdFileRead fileRequest;
+    CdFileRequest fileRequest;
     char *assetPath;
     s32 nextRecordNumber;
     s32 effectNo = srsParseEffectFileName(effectName);
@@ -467,10 +453,10 @@ s32 srsStartEffectLoad(char *effectName, s32 waitForRead) {
             s32 alignedFileSize = xglCdGetAlignedFileSize(assetPath);
             xglCdFileRequestClear(&fileRequest);
             fileRequest.path = assetPath;
-            fileRequest.fileLoadAddress = candidateRecord->fileLoadAddress;
-            fileRequest.callback = srsBattleWinReadComplete;
-            fileRequest.commandChannel = gBattleWinNextRecord + 2;
-            fileRequest.unk_00 = 0;
+            fileRequest.fileBuffer = (void *) candidateRecord->fileLoadAddress;
+            fileRequest.callback = (void (*)(void *)) srsBattleWinReadComplete;
+            fileRequest.callbackParam = gBattleWinNextRecord + 2;
+            fileRequest.channel = 0;
             if (!xglCdReadRecordPrepare(&fileRequest)) {
                 return 0;
             }

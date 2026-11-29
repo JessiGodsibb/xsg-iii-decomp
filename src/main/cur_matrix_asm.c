@@ -4,6 +4,7 @@
 #include "main/xgl_render.h"
 #include "main/pxy_packet_state.h"
 #include "gs.h"
+#include "main/tu007.h"
 #include "main/cur_matrix_asm.h"
 
 void _CurSetViewScaleTrans(Vector4 *scale, Vector4 *translation);
@@ -29,7 +30,7 @@ void sceVif1PkOpenDirectCode(XglPacket *packet, unsigned int mode);
 void sceVif1PkCloseDirectCode(XglPacket *packet);
 void sceGsSetDefLoadImage(u64 *image, short dbp, unsigned int dbw, unsigned int psm, unsigned int x, unsigned int y, unsigned int w, unsigned int h);
 extern XglRenderStateBlock D_004C8390;
-extern u16 gMovieAutoSelectFlags[];
+extern PadRecord PadData[];
 
 /* Uploads the 64x64 PSMT8 circle texture and its 16x16 PSMCT32 palette through two GIF direct blocks. */
 void nmlPacketSendCircleTexture(const void *indices, void *palette)
@@ -56,7 +57,7 @@ void nmlPacketSendCircleTexture(const void *indices, void *palette)
 }
 
 /* Builds the render-target state packet for the movie frame: a GIF tag, six A+D writes (texture flush, TEX0,
- * CLAMP chosen by gMovieAutoSelectFlags, TEX1, TEST, ZBUF) and three float vector quadwords, then uploads the
+ * CLAMP chosen by CROSS being held on pad 0, TEX1, TEST, ZBUF) and three float vector quadwords, then uploads the
  * ten quadwords to VIF address 0x348. The writes after TEX0 go through a quadword cursor. */
 void func_001AF648(void)
 {
@@ -74,7 +75,7 @@ void func_001AF648(void)
     q = &packet[3];
     /* Each arm writes the whole CLAMP pair and advances the cursor (the original's form: the identical arm
      * tails are cross-jumped into the join). */
-    if (gMovieAutoSelectFlags[0] & 0x40) {
+    if (PadData[0].held & PAD_CROSS) {
         q->reg[0] = GS_SET_CLAMP(0, 1, 511, 0, 447, 0); /* REPEAT u, CLAMP v */
         q->reg[1] = GS_CLAMP_1;
         q++;

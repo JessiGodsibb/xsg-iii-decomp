@@ -100,22 +100,22 @@ s32 sbNativeFileLoad(short fileNumber, s32 channel) {
     return 1;
 }
 
-/* Loads the block of sourceId into buffer 1 (gSbNativeBlockBuffer) and records ownerIndex in
+/* Loads the block of fileKey through channel into buffer 1 (gSbNativeBlockBuffer) and records fileKey in
  * gSbNativeOwnerFlags[1]; returns 1 on success. */
-s32 sbNativeBlockLoad(s32 ownerIndex, s32 sourceId) {
+s32 sbNativeBlockLoad(s32 fileKey, s32 channel) {
     XcLoadCommand nativeLoadRequest;
     s32 succeeded;
 
     xcBlockClear(&nativeLoadRequest);
-    nativeLoadRequest.channel = sourceId;
-    nativeLoadRequest.key = ownerIndex;
+    nativeLoadRequest.channel = channel;
+    nativeLoadRequest.key = fileKey;
     nativeLoadRequest.buffer = gSbNativeBlockBuffer;
     succeeded = func_001B70F0(&nativeLoadRequest);
     if (succeeded == 0) {
         gSbNativeOwnerFlags[1] = 0;
         return 0;
     }
-    gSbNativeOwnerFlags[1] = ownerIndex;
+    gSbNativeOwnerFlags[1] = fileKey;
     return 1;
 }
 

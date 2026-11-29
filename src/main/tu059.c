@@ -9,22 +9,14 @@ typedef unsigned char u8;
 typedef int s32;
 typedef unsigned int u32;
 
-/* Command record: commandTargetId at +0x8 names the pool block, commandParam at +0x10 is the command parameter. */
-typedef struct MailboxCommandRecord {
-    u8 unk_00[0x8];
-    void *commandTargetId; /* 0x8: payload of the pool block */
-    u8 unk_0C[0x10 - 0xC];
-    s32 commandParam; /* 0x10 */
-} MailboxCommandRecord;
-
 s32 srsStartResourceLoad(s32, s32);
 
 s32 func_001B86F0(s32 key);
 s32 func_001B8780(s32 key, s32 value);
 s32 func_001B88B0(s32 commandParam);
 s32 func_001B8960(EffectLookupLists *table);
-void mailboxSubmitCommandParam(MailboxCommandRecord *commandRecord);
-void mailboxSubmitCommand(MailboxCommandRecord *commandRecord);
+void mailboxSubmitCommandParam(CdFileRequest *request);
+void mailboxSubmitCommand(CdFileRequest *request);
 
 /* Command key bases (0xCF04xxxx); the tag words stored in field 1 of a pool block are in include/main/tu055.h. */
 #define CMD_KEY_TRIPLE_A 0xCF040000
@@ -100,7 +92,7 @@ s32 func_001B86F0(s32 key) {
     xcBlockClear(&command);
     command.channel = 0;
     command.key = key;
-    commandHandle = (void *)func_001B7190(&command); /* the declaration returns the block address as int */
+    commandHandle = func_001B7190(&command);
     if (commandHandle == 0) {
         return 0;
     }
@@ -133,7 +125,7 @@ s32 func_001B8780(s32 key, s32 value) {
     command.key = value;
     handle = func_001B6918(0, 1, key, -1);
     if (handle == 0) {
-        handle = (void *)func_001B7190(&command); /* the declaration returns the block address as int */
+        handle = func_001B7190(&command);
         if (handle != 0) {
             poolBlockTagWordSet(handle, 1, POOL_TAG_COMMAND_REPLACE);
         }
@@ -162,10 +154,10 @@ s32 func_001B88B0(s32 commandParam) {
     return xglCdReadRecordAllocate(&fileRequest) != 0;
 }
 
-void mailboxSubmitCommandParam(MailboxCommandRecord *commandRecord) {
-    srsStartResourceLoad((s32) commandRecord->commandTargetId, 0);
-    poolBlockTagWordSet(commandRecord->commandTargetId, 1, POOL_TAG_EFFECT_PARAM);
-    poolBlockTagWordSet(commandRecord->commandTargetId, 2, commandRecord->commandParam);
+void mailboxSubmitCommandParam(CdFileRequest *request) {
+    srsStartResourceLoad((s32) request->fileBuffer, 0);
+    poolBlockTagWordSet(request->fileBuffer, 1, POOL_TAG_EFFECT_PARAM);
+    poolBlockTagWordSet(request->fileBuffer, 2, request->callbackParam);
 }
 
 /* Queues a CD read for the effect keyed by the table, completing through mailboxSubmitCommand. */
@@ -180,7 +172,7 @@ s32 func_001B8960(EffectLookupLists *table) {
     return xglCdReadRecordAllocate(&fileRequest) != 0;
 }
 
-void mailboxSubmitCommand(MailboxCommandRecord *commandRecord) {
-    srsStartResourceLoad((s32) commandRecord->commandTargetId, 0);
-    poolBlockTagWordSet(commandRecord->commandTargetId, 1, POOL_TAG_EFFECT);
+void mailboxSubmitCommand(CdFileRequest *request) {
+    srsStartResourceLoad((s32) request->fileBuffer, 0);
+    poolBlockTagWordSet(request->fileBuffer, 1, POOL_TAG_EFFECT);
 }

@@ -85,7 +85,7 @@ extern s32 gMoviePlayFloatBankASelector[];
 extern f32 gMoviePlayFloatBankAValues[];
 extern s32 gMoviePlayFloatBankBSelector[];
 extern f32 gMoviePlayFloatBankBValues[];
-extern u16 gMovieAutoSelectFlags[];
+extern PadRecord PadData[2];
 extern ChannelParams gMovieChannelsResetA[];
 extern ChannelParams gMovieChannelsResetB[];
 extern ChannelParams gMovieLatchChannels[];
@@ -453,12 +453,12 @@ void movieNoOpStub01(void) {
 
 void movieCueActivateAuto04(void)
 {
-  cyclicValueStepDown(channelTableSelectedEndGet() + 4, (gMovieAutoSelectFlags[0] & 0x80) ? 0xA : 1, 4, 0x200);
+  cyclicValueStepDown(channelTableSelectedEndGet() + 4, (PadData[0].held & PAD_SQUARE) ? 0xA : 1, 4, 0x200);
 }
 
 void movieCueDeactivateAuto04(void)
 {
-  cyclicValueStepUp(channelTableSelectedEndGet() + 4, (gMovieAutoSelectFlags[0] & 0x80) ? 0xA : 1, 4, 0x200);
+  cyclicValueStepUp(channelTableSelectedEndGet() + 4, (PadData[0].held & PAD_SQUARE) ? 0xA : 1, 4, 0x200);
 }
 
 extern ChannelParams gMovieChannelParams01[];
@@ -483,12 +483,12 @@ void movieNoOpStub02(void) {
 
 void movieCueActivateAuto03(void)
 {
-  cyclicValueStepDown(channelTableSelectedEndGet() + 4, (gMovieAutoSelectFlags[0] & 0x80) ? 0xA : 1, 3, 0x200);
+  cyclicValueStepDown(channelTableSelectedEndGet() + 4, (PadData[0].held & PAD_SQUARE) ? 0xA : 1, 3, 0x200);
 }
 
 void movieCueDeactivateAuto03(void)
 {
-  cyclicValueStepUp(channelTableSelectedEndGet() + 4, (gMovieAutoSelectFlags[0] & 0x80) ? 0xA : 1, 3, 0x200);
+  cyclicValueStepUp(channelTableSelectedEndGet() + 4, (PadData[0].held & PAD_SQUARE) ? 0xA : 1, 3, 0x200);
 }
 
 extern ChannelParams gMovieChannelParams02[];
@@ -1806,7 +1806,6 @@ s32 movieReleaseActors(void) {
     return 1;
 }
 
-extern PadRecord PadData[2];
 f32 sinf(f32);
 f32 cosf(f32);
 double func_00304070(double);
@@ -1896,7 +1895,6 @@ extern ChannelParams D_003F7110[];
 extern s32 D_003F8670[];
 extern ChannelParams D_003F86B0[];
 extern s32 D_003F9C10[];
-extern u16 gPadDataPressed[];
 
 /* Debug/test table driver: for each of 28 channels, when its enable word in gMovieChannelEnable is set, gather the
  * channel's parameter words into setupArgs (some copied through to second tables) and start the slot with
@@ -2261,7 +2259,7 @@ void movieChannelSlotsUpdate(void)
         D_003F9C10[13] = D_003F86B0[28].channelSetting;
         D_003F9C10[14] = D_003F86B0[29].channelSetting;
         slotSetupMode0(243, D_003F86B0[30].channelSetting, setupArgs);
-        if (gPadDataPressed[0] & PAD_START) {
+        if (PadData[0].pressed & PAD_START) {
             movieNoOpStub24();
         }
     } else {
@@ -2299,7 +2297,7 @@ void movieChannelSlotsUpdate(void)
         D_003FB1B0[13] = gMovieChannelParams23[28].channelSetting;
         D_003FB1B0[14] = gMovieChannelParams23[29].channelSetting;
         slotSetupMode0(244, gMovieChannelParams23[30].channelSetting, setupArgs);
-        if (gPadDataPressed[0] & PAD_START) {
+        if (PadData[0].pressed & PAD_START) {
             movieNoOpStub25();
         }
     } else {
@@ -2337,7 +2335,7 @@ void movieChannelSlotsUpdate(void)
         D_003FC750[13] = gMovieChannelParams24[28].channelSetting;
         D_003FC750[14] = gMovieChannelParams24[29].channelSetting;
         slotSetupMode0(245, gMovieChannelParams24[30].channelSetting, setupArgs);
-        if (gPadDataPressed[0] & PAD_START) {
+        if (PadData[0].pressed & PAD_START) {
             movieNoOpStub26();
         }
     } else {
@@ -2375,7 +2373,7 @@ void movieChannelSlotsUpdate(void)
         D_003FDCF0[13] = gMovieChannelParams25[28].channelSetting;
         D_003FDCF0[14] = gMovieChannelParams25[29].channelSetting;
         slotSetupMode0(246, gMovieChannelParams25[30].channelSetting, setupArgs);
-        if (gPadDataPressed[0] & PAD_START) {
+        if (PadData[0].pressed & PAD_START) {
             movieNoOpStub27();
         }
     } else {
@@ -2413,7 +2411,7 @@ void movieChannelSlotsUpdate(void)
         D_003FF290[13] = gMovieChannelParams26[28].channelSetting;
         D_003FF290[14] = gMovieChannelParams26[29].channelSetting;
         slotSetupMode0(247, gMovieChannelParams26[30].channelSetting, setupArgs);
-        if (gPadDataPressed[0] & PAD_START) {
+        if (PadData[0].pressed & PAD_START) {
             movieNoOpStub28();
         }
     } else {
@@ -2451,7 +2449,7 @@ void movieChannelSlotsUpdate(void)
         D_00400830[13] = gMovieChannelParams27[28].channelSetting;
         D_00400830[14] = gMovieChannelParams27[29].channelSetting;
         slotSetupMode0(248, gMovieChannelParams27[30].channelSetting, setupArgs);
-        if (gPadDataPressed[0] & PAD_START) {
+        if (PadData[0].pressed & PAD_START) {
             movieNoOpStub29();
         }
     } else {

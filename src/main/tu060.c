@@ -9,6 +9,7 @@
 #include "main/rg_dispmodel.h"
 #include "main/tu178.h"
 #include "main/tu060.h"
+#include "main/tu100.h"
 #include "main/runtime.h"
 #include "main/tu176.h"
 #include "main/control_entry.h"
@@ -58,7 +59,7 @@ typedef struct StateSubobject {
 
 /* Save image written by stateSave and read back by stateRestore (0xA40 bytes). */
 typedef struct StateSaveImage {
-    s32 saveTag;                        /* 0x00: copy of gSaveTags[0] */
+    s32 saveTag;                        /* 0x00: copy of GameLoopBlock.valueSlotId */
     f32 savedZ;                         /* 0x04 */
     f32 savedY;                         /* 0x08 */
     f32 savedX;                         /* 0x0C */
@@ -408,7 +409,7 @@ s32 func_001B8FA0(void)
                 failureCount++;
             }
         }
-        if (func_001B9198(ROSTER_SLOT_ENTRY1_TAG | i, entry->unk_04) == 0) {
+        if (func_001B9198(ROSTER_SLOT_ENTRY1_TAG | i, entry->secondRecordKey) == 0) {
             failureCount++;
         }
     }
@@ -417,7 +418,7 @@ s32 func_001B8FA0(void)
     if (entry == 0) {
         failureCount++;
     } else {
-        if (func_001B9198(POOL_TAG_ROSTER_CURSOR_PAYLOAD, entry->unk_08) == 0) {
+        if (func_001B9198(POOL_TAG_ROSTER_CURSOR_PAYLOAD, entry->cursorPayloadKey) == 0) {
             failureCount++;
         }
     }
@@ -627,8 +628,6 @@ s32 func_001B9590(s32 key) {
     return key;
 }
 
-extern s16 gSaveTags[];
-
 PositionObject *RgDispModelFindByKey(s32 mode);
 
 s32 stateSave(StateSaveImage *saveImage) {
@@ -638,7 +637,7 @@ s32 stateSave(StateSaveImage *saveImage) {
 
     positionObject = RgDispModelFindByKey(0);
     memset(saveImage, 0, 0xA40);
-    saveImage->saveTag = gSaveTags[0];
+    saveImage->saveTag = (s16) GAME_LOOP_BLOCK->valueSlotId;
     if (positionObject != 0) {
         saveImage->savedZ = positionObject->z;
         saveImage->savedY = positionObject->y;
@@ -696,11 +695,9 @@ s32 func_001B97F0(void) {
 /* Stream loader (the 0x001B9850 onwards): state kept in gGameLoopRuntimeStorage (struct in main/tu065.h). */
 extern s32 vmStreamHandles[];
 
-extern unsigned char vmPayloadBuffer[];
 s32 func_0018EBE8(s32 mode);
 s32 ioRpcFetchBlock(s32 source, s32 target, s32 size);
 s32 func_001B9BF0(void);
-s32 soundBankTagsSet(s32 target, void *source, void *destination);
 
 #define STREAM_PATH_BUFFER 0x980800
 #define STREAM_FIRST_DEST 0x990000
@@ -789,7 +786,7 @@ s32 vmStreamPoll(s32 resetRequested)
   if ((vmStream->streamSize != 0) && (ready != 0))
   {
     ioRpcFetchBlock(vmStream->streamAddress, STREAM_SECOND_DEST, vmStream->streamSize);
-    soundBankTagsSet(STREAM_SECOND_DEST, 0, vmStream->firstStreamName);
+    soundBankTagsSet(STREAM_SECOND_DEST, 0, (signed char *) vmStream->firstStreamName);
     while (func_0018EBE8(7) > 0)
     {
       xglSleep();
@@ -806,7 +803,8 @@ s32 vmStreamPoll(s32 resetRequested)
     poolBlockTagWordGet(fetchRequestId, 0);
     if (((xcLocatePayload(&fetchedPayload, fetchRequestId) != 0) && (fetchedPayload->contentSize != 0)) && (ready != 0))
     {
-      soundBankTagsSet(0, (s8 *) fetchedPayload + fetchedPayload->contentOffset, vmPayloadBuffer);
+      soundBankTagsSet(0, (s32) ((s8 *) fetchedPayload + fetchedPayload->contentOffset),
+                       (signed char *) GAME_LOOP_BLOCK->firstStreamName);
       while (func_0018EBE8(0xE) > 0)
       {
         xglSleep();
