@@ -1,8 +1,6 @@
 #include "common.h"
 #include "shared.h"
 
-/* Row-major 4x4 float matrix. */
-
 void tiMtnBlendLerpMatrix(Matrix4 outMatrix, Matrix4 startMatrix, Matrix4 endMatrix, float t);
 
 /* TiMRState.motionFlags of a state block: 0x4 selects the local slot (clear: global). */
@@ -11,38 +9,27 @@ void tiMtnBlendLerpMatrix(Matrix4 outMatrix, Matrix4 startMatrix, Matrix4 endMat
 #define TI_MTN_BLEND_REQUEST 0x40
 /* Set in the state flags of state A: the first joint table skips its second matrix (the loop index 1). */
 #define TI_MTN_BLEND_SKIP_MATRIX1 0x800
-
 #include "main/TiMRPackage.h"
 
-
-
-extern const char tiMtnBlendPackAssertExpr[];
-extern const char tiMtnBlendSourceFile[];
-extern const char tiMtnBlendPackGlobalMatAssertExpr[];
-extern const char tiMtnBlendPackBlendMatAssertExpr[];
-extern const char tiMtnBlendPackLocalMatAssertExpr[];
-extern const char tiMtnBlendDestAssertExpr[];
-extern const char tiMtnBlendStartMatAssertExpr[];
-extern const char tiMtnBlendEndMatAssertExpr[];
 void assertFailed(const char *message, const char *file, int line);
 void tiWordClearBits(int *word, int bits);
 void XrgMatrixToQuaternion(float quat[4], Matrix4 matrix);
 void XrgQuaternionToMatrix(Matrix4 matrix, const Vector4 *quaternion);
 void XrgQuaternionSlerp(Vector4 *result, Vector4 *from, Vector4 *to, float t);
 
-/* Swaps the global and blend matrix arrays when flag 0x4 is clear. */
+/* Swaps the global and blend matrix arrays when flag 0x4 is clear, then copies copySrc114/copySrc124 into copyDst110/copyDst120. */
 void tiMtnBlendSwapGlobal(TiMRPackage *package, int *blendStateFlags) {
     Matrix4 *oldGlobalMat;
 
     if (!(*blendStateFlags & TI_MTN_BLEND_LOCAL)) {
         if (package == 0) {
-            assertFailed(tiMtnBlendPackAssertExpr, tiMtnBlendSourceFile, 14);
+            assertFailed("pPack", "TiMtnBlend.euc.c", 14);
         }
         if (package->globalMat == 0) {
-            assertFailed(tiMtnBlendPackGlobalMatAssertExpr, tiMtnBlendSourceFile, 15);
+            assertFailed("pPack->pGlobalMat", "TiMtnBlend.euc.c", 15);
         }
         if (package->blendMat == 0) {
-            assertFailed(tiMtnBlendPackBlendMatAssertExpr, tiMtnBlendSourceFile, 16);
+            assertFailed("pPack->pBlendMat", "TiMtnBlend.euc.c", 16);
         }
         oldGlobalMat = package->globalMat;
         package->globalMat = package->blendMat;
@@ -52,19 +39,19 @@ void tiMtnBlendSwapGlobal(TiMRPackage *package, int *blendStateFlags) {
     }
 }
 
-/* Swaps the local and blend matrix arrays when flag 0x4 is set. */
+/* Swaps the local and blend matrix arrays when flag 0x4 is set, with the same copy of the two copy fields. */
 void tiMtnBlendSwapLocal(TiMRPackage *package, int *blendStateFlags) {
     Matrix4 *oldLocalMat;
 
     if (*blendStateFlags & TI_MTN_BLEND_LOCAL) {
         if (package == 0) {
-            assertFailed(tiMtnBlendPackAssertExpr, tiMtnBlendSourceFile, 38);
+            assertFailed("pPack", "TiMtnBlend.euc.c", 38);
         }
         if (package->localMat == 0) {
-            assertFailed(tiMtnBlendPackLocalMatAssertExpr, tiMtnBlendSourceFile, 39);
+            assertFailed("pPack->pLocalMat", "TiMtnBlend.euc.c", 39);
         }
         if (package->blendMat == 0) {
-            assertFailed(tiMtnBlendPackBlendMatAssertExpr, tiMtnBlendSourceFile, 40);
+            assertFailed("pPack->pBlendMat", "TiMtnBlend.euc.c", 40);
         }
         oldLocalMat = package->localMat;
         package->localMat = package->blendMat;
@@ -74,9 +61,31 @@ void tiMtnBlendSwapLocal(TiMRPackage *package, int *blendStateFlags) {
     }
 }
 
-INCLUDE_ASM("asm/main/nonmatchings/TiMtnBlend", func_0029E870);
+void xglVectorNormal(Vector4 *destination, const Vector4 *source);
+void tiMtnBlendNormalizeRows(Matrix4 *outMatrix, Matrix4 *inMatrix);
 
-/* Blends two 4x4 matrices: dst = a * (1 - t) + b * t. */
+/* Normalises the xyz part of each of the first three rows of *inMatrix into the same row of *outMatrix; the w column
+ * of *outMatrix is left as it was. */
+void tiMtnBlendNormalizeRows(Matrix4 *outMatrix, Matrix4 *inMatrix) {
+    int row;
+    int col;
+    DoublewordAlignedVector4 normalizedRow;
+    DoublewordAlignedVector4 rowVector;
+
+    for (row = 0; row < 3; row++) {
+        rowVector.x = (*inMatrix)[row][0];
+        rowVector.y = (*inMatrix)[row][1];
+        rowVector.z = (*inMatrix)[row][2];
+        rowVector.w = 1.0f;
+        normalizedRow = rowVector;
+        xglVectorNormal(&normalizedRow, &normalizedRow);
+        for (col = 0; col < 3; col++) {
+            (*outMatrix)[row][col] = ((float *) &normalizedRow)[col];
+        }
+    }
+}
+
+/* Blends two 4x4 matrices cell by cell: outMatrix = startMatrix * (1 - t) + endMatrix * t. */
 void tiMtnBlendLerpMatrix(Matrix4 outMatrix, Matrix4 startMatrix, Matrix4 endMatrix, float t) {
     int row;
     int col;
@@ -96,7 +105,8 @@ void tiMtnBlendLerpMatrix(Matrix4 outMatrix, Matrix4 startMatrix, Matrix4 endMat
     }
 }
 
-/* Blends the rotation of two matrices by quaternion slerp and their translation by lerp. */
+/* Blends the rotation of two matrices by quaternion slerp and their translation by lerp. When a row of startMatrix
+ * is (near) zero the function returns before writing outMatrix. */
 void tiMtnBlendMatrix(Matrix4 *outMatrix, Matrix4 *startMatrix, Matrix4 *endMatrix, float t) {
     float oneMinusT = 1.0f - t;
     Vector4 startQuat;
@@ -108,13 +118,13 @@ void tiMtnBlendMatrix(Matrix4 *outMatrix, Matrix4 *startMatrix, Matrix4 *endMatr
     float rowAbsSum;
 
     if (outMatrix == 0) {
-        assertFailed(tiMtnBlendDestAssertExpr, tiMtnBlendSourceFile, 99);
+        assertFailed("pDest", "TiMtnBlend.euc.c", 99);
     }
     if (startMatrix == 0) {
-        assertFailed(tiMtnBlendStartMatAssertExpr, tiMtnBlendSourceFile, 100);
+        assertFailed("pMat1", "TiMtnBlend.euc.c", 100);
     }
     if (endMatrix == 0) {
-        assertFailed(tiMtnBlendEndMatAssertExpr, tiMtnBlendSourceFile, 101);
+        assertFailed("pMat2", "TiMtnBlend.euc.c", 101);
     }
 
     translation[0] = (*startMatrix)[3][0] * oneMinusT + (*endMatrix)[3][0] * t;
@@ -140,13 +150,14 @@ void tiMtnBlendMatrix(Matrix4 *outMatrix, Matrix4 *startMatrix, Matrix4 *endMatr
     (*outMatrix)[3][2] = translation[2];
 }
 
-/* Advances the global blend windows of the two state blocks: the matrices move from the global set toward the blend set. */
+/* Advances the global blend window of each state block (body, then face): every global matrix is blended with the blend
+ * set, weight progress = remaining / channelValue clamped to [0, 1], on the global side. */
 void tiMtnBlendUpdateGlobal(TiMRPackage *package) {
     float progress;
     float remaining;
 
     if (package == 0) {
-        assertFailed(tiMtnBlendPackAssertExpr, tiMtnBlendSourceFile, 155);
+        assertFailed("pPack", "TiMtnBlend.euc.c", 155);
     }
     if (package->bodyAnimEntry != 0) {
         unsigned int hrcEntryIndex;
@@ -154,7 +165,7 @@ void tiMtnBlendUpdateGlobal(TiMRPackage *package) {
 
         if ((package->bodyAnimBlend.motionFlags & TI_MTN_BLEND_REQUEST) == 0) {
             tiWordClearBits(&package->bodyAnimBlend.motionFlags, TI_MTN_BLEND_RUNNING);
-        } else if ((*(long long *)&package->bodyAnimBlend.motionFlags & (TI_MTN_BLEND_RUNNING | TI_MTN_BLEND_LOCAL)) == TI_MTN_BLEND_RUNNING) {
+        } else if ((package->bodyAnimBlend.flagsAndSpeed & (TI_MTN_BLEND_RUNNING | TI_MTN_BLEND_LOCAL)) == TI_MTN_BLEND_RUNNING) {
             remaining = package->bodyAnimBlend.position - package->bodyAnimBlend.rangeMin;
             if (package->bodyAnimBlend.channelValue == 0.0f || package->bodyAnimBlend.channelValue <= remaining || remaining < 0.0f) {
                 tiWordClearBits(&package->bodyAnimBlend.motionFlags, TI_MTN_BLEND_RUNNING);
@@ -162,10 +173,10 @@ void tiMtnBlendUpdateGlobal(TiMRPackage *package) {
                 return;
             }
             if (package->blendMat == 0) {
-                assertFailed(tiMtnBlendPackBlendMatAssertExpr, tiMtnBlendSourceFile, 179);
+                assertFailed("pPack->pBlendMat", "TiMtnBlend.euc.c", 179);
             }
             if (package->globalMat == 0) {
-                assertFailed(tiMtnBlendPackGlobalMatAssertExpr, tiMtnBlendSourceFile, 180);
+                assertFailed("pPack->pGlobalMat", "TiMtnBlend.euc.c", 180);
             }
             progress = remaining / package->bodyAnimBlend.channelValue;
             matrixIndex = 0;
@@ -200,7 +211,7 @@ void tiMtnBlendUpdateGlobal(TiMRPackage *package) {
 
         if ((package->faceAnimBlend.motionFlags & TI_MTN_BLEND_REQUEST) == 0) {
             tiWordClearBits(&package->faceAnimBlend.motionFlags, TI_MTN_BLEND_RUNNING);
-        } else if ((*(long long *)&package->faceAnimBlend.motionFlags & (TI_MTN_BLEND_RUNNING | TI_MTN_BLEND_LOCAL)) == TI_MTN_BLEND_RUNNING) {
+        } else if ((package->faceAnimBlend.flagsAndSpeed & (TI_MTN_BLEND_RUNNING | TI_MTN_BLEND_LOCAL)) == TI_MTN_BLEND_RUNNING) {
             remaining = package->faceAnimBlend.position - package->faceAnimBlend.rangeMin;
             if (package->faceAnimBlend.channelValue == 0.0f || package->faceAnimBlend.channelValue <= remaining || remaining < 0.0f) {
                 tiWordClearBits(&package->faceAnimBlend.motionFlags, TI_MTN_BLEND_RUNNING);
@@ -208,10 +219,10 @@ void tiMtnBlendUpdateGlobal(TiMRPackage *package) {
                 return;
             }
             if (package->blendMat == 0) {
-                assertFailed(tiMtnBlendPackBlendMatAssertExpr, tiMtnBlendSourceFile, 235);
+                assertFailed("pPack->pBlendMat", "TiMtnBlend.euc.c", 235);
             }
             if (package->globalMat == 0) {
-                assertFailed(tiMtnBlendPackGlobalMatAssertExpr, tiMtnBlendSourceFile, 236);
+                assertFailed("pPack->pGlobalMat", "TiMtnBlend.euc.c", 236);
             }
             progress = remaining / package->faceAnimBlend.channelValue;
             matrixIndex = package->hrcData->jointCount + package->hrcData->joint2Count + package->hrcData->joint3Count;
@@ -228,16 +239,16 @@ void tiMtnBlendUpdateGlobal(TiMRPackage *package) {
     }
 }
 
-void func_0029E870(Matrix4 *dst, Matrix4 *src);
 float sinf(float angle);
 
-/* Advances the local blend windows of the two state blocks: the local matrices move from the local set toward the blend set. Block A eases its progress through sinf. */
+/* Advances the local blend window of each state block (body, then face). The body eases its progress through sinf and
+ * normalises the rows of matrix indexes 3, 7, 16 and 23 after the plain lerp. */
 void tiMtnBlendUpdateLocal(TiMRPackage *package) {
     float progress;
     float remaining;
 
     if (package == 0) {
-        assertFailed(tiMtnBlendPackAssertExpr, tiMtnBlendSourceFile, 261);
+        assertFailed("pPack", "TiMtnBlend.euc.c", 261);
     }
     if (package->bodyAnimEntry != 0) {
         unsigned int hrcEntryIndex;
@@ -245,7 +256,7 @@ void tiMtnBlendUpdateLocal(TiMRPackage *package) {
 
         if ((package->bodyAnimBlend.motionFlags & TI_MTN_BLEND_REQUEST) == 0) {
             tiWordClearBits(&package->bodyAnimBlend.motionFlags, TI_MTN_BLEND_RUNNING);
-        } else if ((*(long long *)&package->bodyAnimBlend.motionFlags & (TI_MTN_BLEND_RUNNING | TI_MTN_BLEND_LOCAL)) == (TI_MTN_BLEND_RUNNING | TI_MTN_BLEND_LOCAL)) {
+        } else if ((package->bodyAnimBlend.flagsAndSpeed & (TI_MTN_BLEND_RUNNING | TI_MTN_BLEND_LOCAL)) == (TI_MTN_BLEND_RUNNING | TI_MTN_BLEND_LOCAL)) {
             remaining = package->bodyAnimBlend.position - package->bodyAnimBlend.rangeMin;
             if (package->bodyAnimBlend.channelValue == 0.0f || package->bodyAnimBlend.channelValue <= remaining || remaining < 0.0f) {
                 tiWordClearBits(&package->bodyAnimBlend.motionFlags, TI_MTN_BLEND_RUNNING);
@@ -253,10 +264,10 @@ void tiMtnBlendUpdateLocal(TiMRPackage *package) {
                 return;
             }
             if (package->blendMat == 0) {
-                assertFailed(tiMtnBlendPackBlendMatAssertExpr, tiMtnBlendSourceFile, 285);
+                assertFailed("pPack->pBlendMat", "TiMtnBlend.euc.c", 285);
             }
             if (package->localMat == 0) {
-                assertFailed(tiMtnBlendPackLocalMatAssertExpr, tiMtnBlendSourceFile, 286);
+                assertFailed("pPack->pLocalMat", "TiMtnBlend.euc.c", 286);
             }
             progress = remaining / package->bodyAnimBlend.channelValue;
             matrixIndex = 0;
@@ -270,7 +281,7 @@ void tiMtnBlendUpdateLocal(TiMRPackage *package) {
                 if (!((package->bodyAnimBlend.motionFlags & TI_MTN_BLEND_SKIP_MATRIX1) && matrixIndex == 1)) {
                     if (matrixIndex == 16 || matrixIndex == 23 || matrixIndex == 3 || matrixIndex == 7) {
                         tiMtnBlendLerpMatrix(*(package->localMat + matrixIndex), *(package->blendMat + matrixIndex), *(package->localMat + matrixIndex), progress);
-                        func_0029E870(package->localMat + matrixIndex, package->localMat + matrixIndex);
+                        tiMtnBlendNormalizeRows(package->localMat + matrixIndex, package->localMat + matrixIndex);
                     } else {
                         tiMtnBlendMatrix(package->localMat + matrixIndex, package->blendMat + matrixIndex, package->localMat + matrixIndex, progress);
                     }
@@ -297,7 +308,7 @@ void tiMtnBlendUpdateLocal(TiMRPackage *package) {
 
         if ((package->faceAnimBlend.motionFlags & TI_MTN_BLEND_REQUEST) == 0) {
             tiWordClearBits(&package->faceAnimBlend.motionFlags, TI_MTN_BLEND_RUNNING);
-        } else if ((*(long long *)&package->faceAnimBlend.motionFlags & (TI_MTN_BLEND_RUNNING | TI_MTN_BLEND_LOCAL)) == (TI_MTN_BLEND_RUNNING | TI_MTN_BLEND_LOCAL)) {
+        } else if ((package->faceAnimBlend.flagsAndSpeed & (TI_MTN_BLEND_RUNNING | TI_MTN_BLEND_LOCAL)) == (TI_MTN_BLEND_RUNNING | TI_MTN_BLEND_LOCAL)) {
             remaining = package->faceAnimBlend.position - package->faceAnimBlend.rangeMin;
             if (package->faceAnimBlend.channelValue == 0.0f || package->faceAnimBlend.channelValue <= remaining || remaining < 0.0f) {
                 tiWordClearBits(&package->faceAnimBlend.motionFlags, TI_MTN_BLEND_RUNNING);
@@ -305,10 +316,10 @@ void tiMtnBlendUpdateLocal(TiMRPackage *package) {
                 return;
             }
             if (package->blendMat == 0) {
-                assertFailed(tiMtnBlendPackBlendMatAssertExpr, tiMtnBlendSourceFile, 380);
+                assertFailed("pPack->pBlendMat", "TiMtnBlend.euc.c", 380);
             }
             if (package->localMat == 0) {
-                assertFailed(tiMtnBlendPackLocalMatAssertExpr, tiMtnBlendSourceFile, 381);
+                assertFailed("pPack->pLocalMat", "TiMtnBlend.euc.c", 381);
             }
             progress = remaining / package->faceAnimBlend.channelValue;
             matrixIndex = package->hrcData->jointCount + package->hrcData->joint2Count + package->hrcData->joint3Count;

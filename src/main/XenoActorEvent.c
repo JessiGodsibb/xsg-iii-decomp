@@ -3,6 +3,7 @@
 #include "main/xenoActor.h"
 #include "main/assert_fail.h"
 #include "main/xgl_2.h"
+#include "main/TiMotionSolver.h"
 
 /* One value of the scratchpad block at 0x70000000 (the effect work area). */
 #define SEF_SCRATCHPAD(type, offset) (*(type *) (0x70000000 + (offset)))
@@ -199,7 +200,6 @@ void xenoActorEventSetSyncMode(void) {
     pxySetSyncMode(2);
 }
 
-void func_0029BEE0(void *record, u8 **cursor, void *data, s32 kind);
 void tiVu0LoadIdentityMatrix(void);
 void xglCurMulTranslate(float *translation);
 void xglCurMulRotateX(float angle);
@@ -226,7 +226,7 @@ typedef struct XenoMatrixSlot {
 } XenoMatrixSlot;
 
 /* Sets the flagged matrices of actor's sub-pack from the placement records: each record's translate, rotate and scale is applied to the current matrix and stored. */
-void xenoActorSubPackApplyPlacements(XenoActor *actor, XenoPlacement *placement, void *data) {
+void xenoActorSubPackApplyPlacements(XenoActor *actor, XenoPlacement *placement, s32 frameIndex) {
     XenoCdRsrcHeader *rsrcHeader;
     XenoSubPack *subPack;
     XenoMatrixSlot *matrices;
@@ -247,7 +247,7 @@ void xenoActorSubPackApplyPlacements(XenoActor *actor, XenoPlacement *placement,
     matrices = (XenoMatrixSlot *) ((u8 *) subPack + subPack->matrixOffset);
     cursor = (u8 *) placement + placement->dataOffset;
     for (i = 0; i < placement->count; i++) {
-        func_0029BEE0(&record, &cursor, data, 9);
+        tiMotionReadAnimatedValues(record.translate, &cursor, frameIndex, 9);
         if (record.translate[0] > -99999.0f) {
             tiVu0LoadIdentityMatrix();
             if (record.translate[0] != 0.0f || record.translate[1] != 0.0f || record.translate[2] != 0.0f) {
@@ -324,8 +324,8 @@ s32 xenoActorEventDepthOfPoint(XenoUnalignedVec4 *worldPoint) {
     return depth;
 }
 
-s32 xenoActorEventAddOffset(s32 baseAddress, s32 displacement) {
-    return baseAddress + displacement;
+u8 *xenoActorEventAddOffset(s32 baseAddress, s32 displacement) {
+    return (u8 *) (baseAddress + displacement);
 }
 
 #define gXglCdBlockStream (*(XglCdBlockStream *) gXglCdBlockStreamStorage)
@@ -394,19 +394,19 @@ typedef struct XglCdBlockStreamAlt {
 #define gXglCdBlockStreamAlt (*(XglCdBlockStreamAlt *)&gXglCdBlockStreamStorage)
 
 s32 func_0024E380(XenoActorTable *table, u32 index);
-void func_00297240(s32 entry, s32 value);
+void tiGlobalCollBuildTables(s32 entry, s32 value);
 
 typedef struct XenoActorTableCount58 {
     u8 unmodeled_00[0x58];
     u32 entryCount;
 } XenoActorTableCount58;
 
-/* Resets the entry list, then runs func_00297240 for every entry of the current actor record (assert on a missing entry). */
+/* Resets the entry list, then runs tiGlobalCollBuildTables for every entry of the current actor record (assert on a missing entry). */
 void xenoActorEventReloadEntries(void) {
     u32 index;
     s32 actorEntry;
 
-    func_00297240(0, 0);
+    tiGlobalCollBuildTables(0, 0);
     for (index = 0;
          index < ((XenoActorTableCount58 *) gXglCdBlockStreamAlt.currentActorRecord)->entryCount;
          index++) {
@@ -414,7 +414,7 @@ void xenoActorEventReloadEntries(void) {
         if (actorEntry == 0) {
             assertFailed("pColl", "XenoActorEvent.euc.c", 533);
         }
-        func_00297240(actorEntry, gXglCdBlockStreamAlt.unk_3F20);
+        tiGlobalCollBuildTables(actorEntry, gXglCdBlockStreamAlt.unk_3F20);
     }
 }
 
@@ -535,14 +535,14 @@ void xenoActorEventSendSlotPackets(s32 enableSlots) {
     XenoStreamRecord3 kind7Record;
     XenoPackedRecord4 kind7Payload;
     XenoFloatPair2 kind5Pair;
-    s32 kind0Cursor;
-    s32 kind1Cursor;
-    s32 kind2Cursor;
-    s32 kind3Cursor;
-    s32 kind4Cursor;
-    s32 kind6Cursor;
-    s32 kind7Cursor;
-    s32 kind5Cursor;
+    u8 *kind0Cursor;
+    u8 *kind1Cursor;
+    u8 *kind2Cursor;
+    u8 *kind3Cursor;
+    u8 *kind4Cursor;
+    u8 *kind6Cursor;
+    u8 *kind7Cursor;
+    u8 *kind5Cursor;
     XenoActorBlock *actorBlock;
     s32 actorIndex;
     s32 entryIndex;
@@ -565,8 +565,8 @@ void xenoActorEventSendSlotPackets(s32 enableSlots) {
             switch (actorBlock->entryKind[entryIndex] - 0x29) {
             case 0:
                 kind0Cursor = xenoActorEventAddOffset((s32) actorBlock, actorBlock->entryOffset[entryIndex]);
-                func_0029BEE0(&kind0Record, (u8 **) &kind0Cursor,
-                              (void *) gXglCdBlockStreamAlt.unk_3F20, 8);
+                tiMotionReadAnimatedValues(&kind0Record.field0, &kind0Cursor,
+                              gXglCdBlockStreamAlt.unk_3F20, 8);
                 kind0Payload.field0 = (s32) kind0Record.field0;
                 kind0Payload.field4 = (s32) kind0Record.field4;
                 kind0Payload.field8 = (s32) kind0Record.field8;
@@ -579,8 +579,8 @@ void xenoActorEventSendSlotPackets(s32 enableSlots) {
                 break;
             case 1:
                 kind1Cursor = xenoActorEventAddOffset((s32) actorBlock, actorBlock->entryOffset[entryIndex]);
-                func_0029BEE0(&kind1Record, (u8 **) &kind1Cursor,
-                              (void *) gXglCdBlockStreamAlt.unk_3F20, 5);
+                tiMotionReadAnimatedValues(&kind1Record.field0, &kind1Cursor,
+                              gXglCdBlockStreamAlt.unk_3F20, 5);
                 kind1Payload.field14 = 0x80;
                 kind1Payload.field8 = (s32) (kind1Record.field0 * 255.0f);
                 kind1Payload.fieldC = (s32) (kind1Record.field4 * 255.0f);
@@ -591,8 +591,8 @@ void xenoActorEventSendSlotPackets(s32 enableSlots) {
                 break;
             case 2:
                 kind2Cursor = xenoActorEventAddOffset((s32) actorBlock, actorBlock->entryOffset[entryIndex]);
-                func_0029BEE0(&kind2Record, (u8 **) &kind2Cursor,
-                              (void *) gXglCdBlockStreamAlt.unk_3F20, 3);
+                tiMotionReadAnimatedValues(&kind2Record.field0, &kind2Cursor,
+                              gXglCdBlockStreamAlt.unk_3F20, 3);
                 kind2Payload.field0 = (s32) kind2Record.field0;
                 kind2Payload.field4 = (s32) kind2Record.field4;
                 kind2Payload.field8 = (s32) kind2Record.field8;
@@ -600,8 +600,8 @@ void xenoActorEventSendSlotPackets(s32 enableSlots) {
                 break;
             case 3:
                 kind3Cursor = xenoActorEventAddOffset((s32) actorBlock, actorBlock->entryOffset[entryIndex]);
-                func_0029BEE0(&kind3Record, (u8 **) &kind3Cursor,
-                              (void *) gXglCdBlockStreamAlt.unk_3F20, 3);
+                tiMotionReadAnimatedValues(&kind3Record.field0, &kind3Cursor,
+                              gXglCdBlockStreamAlt.unk_3F20, 3);
                 kind3Payload.fieldC = 0;
                 kind3Payload.field0 = (s32) kind3Record.field0;
                 kind4Record.field0 = 0.0f;
@@ -611,8 +611,8 @@ void xenoActorEventSendSlotPackets(s32 enableSlots) {
                 break;
             case 4:
                 kind4Cursor = xenoActorEventAddOffset((s32) actorBlock, actorBlock->entryOffset[entryIndex]);
-                func_0029BEE0(&kind4Record.field0, (u8 **) &kind4Cursor,
-                              (void *) gXglCdBlockStreamAlt.unk_3F20, 5);
+                tiMotionReadAnimatedValues(&kind4Record.field0, &kind4Cursor,
+                              gXglCdBlockStreamAlt.unk_3F20, 5);
                 kind4Payload.field0 = (s32) kind4Record.field0;
                 kind4Payload.fieldC = (s32) kind4Record.fieldC;
                 kind4Payload.field4 = (s32) (kind4Record.field4 * 255.0f);
@@ -623,9 +623,10 @@ void xenoActorEventSendSlotPackets(s32 enableSlots) {
             case 6:
                 kind6Cursor = xenoActorEventAddOffset((s32) actorBlock, actorBlock->entryOffset[entryIndex]);
                 memset(kind6Point, 0, 0x10);
-                blockStream = &gXglCdBlockStreamStorage;
+                blockStream = &gXglCdBlockStreamAlt;
                 kind6Point[3] = 1.0f;
-                func_0029BEE0(&kind6Record, (u8 **) &kind6Cursor, (void *) blockStream->unk_3F20, 5);
+                tiMotionReadAnimatedValues(&kind6Record.field0, &kind6Cursor,
+                              blockStream->unk_3F20, 5);
                 kind6Point[2] = -kind6Record.fieldC;
                 kind6Payload.field0 = xenoActorEventDepthOfPoint((XenoUnalignedVec4 *) kind6Point);
                 kind6Payload.field4 = (u32) kind6Record.field0;
@@ -636,8 +637,8 @@ void xenoActorEventSendSlotPackets(s32 enableSlots) {
                 break;
             case 7:
                 kind7Cursor = xenoActorEventAddOffset((s32) actorBlock, actorBlock->entryOffset[entryIndex]);
-                func_0029BEE0(&kind7Record, (u8 **) &kind7Cursor,
-                              (void *) gXglCdBlockStreamAlt.unk_3F20, 3);
+                tiMotionReadAnimatedValues(&kind7Record.field0, &kind7Cursor,
+                              gXglCdBlockStreamAlt.unk_3F20, 3);
                 kind7Payload.field0 = 0xFFFFFF;
                 kind7Payload.field4 = (u32) kind7Record.field0;
                 kind7Payload.field8 = (u32) (kind7Record.field8 * 128.0f);
@@ -648,8 +649,8 @@ void xenoActorEventSendSlotPackets(s32 enableSlots) {
                 break;
             case 5:
                 kind5Cursor = xenoActorEventAddOffset((s32) actorBlock, actorBlock->entryOffset[entryIndex]);
-                func_0029BEE0(&kind5Pair.field0, (u8 **) &kind5Cursor,
-                              (void *) gXglCdBlockStreamAlt.unk_3F20, 2);
+                tiMotionReadAnimatedValues(&kind5Pair.field0, &kind5Cursor,
+                              gXglCdBlockStreamAlt.unk_3F20, 2);
                 if (0.9999f <= kind5Pair.field0) {
                     commandWord = (s32) kind5Pair.field4;
                     D_005A6C58[0] = commandWord;
@@ -1017,7 +1018,7 @@ void xenoActorEventApplyCamera(XglCamera *camera) {
             assertFailed("pElemCamera", "XenoActorEvent.euc.c", 1048);
         }
         recordCursor = cameraRecord + 32;
-        func_0029BEE0(values, &recordCursor, gXglCdBlockStreamThird.unk_3F20, 6);
+        tiMotionReadAnimatedValues(values, &recordCursor, gXglCdBlockStreamThird.unk_3F20, 6);
         camera->travel.position.x = values[0];
         camera->travel.position.y = values[1];
         camera->travel.position.z = values[2];
@@ -1025,7 +1026,7 @@ void xenoActorEventApplyCamera(XglCamera *camera) {
         rotation.y = values[4];
         rotation.z = values[5];
         xglEulerFromRotation(&camera->travel.rotation, &rotation);
-        func_0029BEE0(values, &recordCursor, gXglCdBlockStreamThird.unk_3F20, 1);
+        tiMotionReadAnimatedValues(values, &recordCursor, gXglCdBlockStreamThird.unk_3F20, 1);
         camera->screen.clipRange.vector.x = 0.08f;
         camera->screen.clipRange.vector.y = 15000.0f;
         camera->travel.fov = values[0];
@@ -1111,7 +1112,7 @@ void xenoActorEventApplyCameraTimings(XglCamera *camera) {
             assertFailed(D_00550CB8, "XenoActorEvent.euc.c", 1088);
         }
         recordCursor = cameraRecord + 96;
-        func_0029BEE0(values, &recordCursor, gXglCdBlockStreamFourth.unk_3F20, 36);
+        tiMotionReadAnimatedValues(values, &recordCursor, gXglCdBlockStreamFourth.unk_3F20, 36);
         camera->screen.clipRange.vector.x = values[0];
         camera->screen.clipRange.vector.y = values[1];
         if (0.9999899864f <= values[2]) {
@@ -1189,7 +1190,7 @@ typedef struct XglCdBlockStreamFifth {
 
 u8 *xenoActorItemAt(XenoActorTableSecond *table, u32 index);
 void func_00292A70(u8 *entry, s32 unk_3F20);
-void func_002923C8(u32 index, u8 *entry, u8 *field, s32 unk_3F20);
+void xenoActorLightLoadElement(u32 index, u8 *entry, u8 *field, s32 unk_3F20);
 void xglLightPrepare(u8 *light);
 s32 pxyModelRenderStateLoadLight(u8 *light);
 void xenoActorLightFlagsClear(void);
@@ -1212,7 +1213,7 @@ s32 xenoActorEventSetupLights(void) {
         }
         func_00292A70(lightRecord, gXglCdBlockStreamFifth.unk_3F20);
         for (lightIndex = 0; lightIndex < *(u32 *) (lightRecord + 0x90) && lightIndex < 0x21; lightIndex++) {
-            func_002923C8(lightIndex, lightRecord, lightRecord + ((u32 *) (lightRecord + 0x94))[lightIndex], gXglCdBlockStreamFifth.unk_3F20);
+            xenoActorLightLoadElement(lightIndex, lightRecord, lightRecord + ((u32 *) (lightRecord + 0x94))[lightIndex], gXglCdBlockStreamFifth.unk_3F20);
         }
     }
     if (xenoActorLightFlagIsSet() != 0) {
@@ -1330,7 +1331,7 @@ void xenoActorEventUpdateSlots(void) {
             if (*(u32 *) (actorSlotRecord + 0xC) < gXglCdBlockStream_24FCB0.slotCount) {
                 slot = gXglCdBlockStream_24FCB0.slots[*(u32 *) (actorSlotRecord + 0xC)];
                 recordCursor = actorSlotRecord + 0x60;
-                func_0029BEE0(slotValues, &recordCursor, gXglCdBlockStream_24FCB0.unk_3F20,
+                tiMotionReadAnimatedValues(slotValues, &recordCursor, gXglCdBlockStream_24FCB0.unk_3F20,
                                                            9);
                 flags = slot->flags;
                 slot->unk_20 = slotValues[0];
@@ -1344,16 +1345,18 @@ void xenoActorEventUpdateSlots(void) {
                 slot->unk_80 = slotValues[6];
                 slot->unk_84 = slotValues[7];
                 slot->unk_88.f = slotValues[8];
-                xenoActorMatrixTableStore(slot, *(u32 *) (actorSlotRecord + 0xC));
+                /* kept: XenoActorSlot is the partial view of the actor that the XenoActor helpers take */
+                xenoActorMatrixTableStore((XenoActor *) slot, *(u32 *) (actorSlotRecord + 0xC));
+                /* kept: the actor slot record is also the XenoPlacement header (count, dataOffset) */
                 xenoActorSubPackApplyPlacements(
-                    slot, actorSlotRecord, gXglCdBlockStream_24FCB0.unk_3F20);
+                    (XenoActor *) slot, (XenoPlacement *) actorSlotRecord, gXglCdBlockStream_24FCB0.unk_3F20);
                 slot->flags |= 0x18;
                 slot->flags &= ~0x1000;
                 slot->flags &= ~0x10000;
                 slot->entry644 = actorSlotRecord;
                 if (*(s32 *) (actorSlotRecord + 0x1C) != 0) {
                     recordCursor = actorSlotRecord + *(s32 *) (actorSlotRecord + 0x20);
-                    func_0029BEE0(slotExtraValues, &recordCursor,
+                    tiMotionReadAnimatedValues(slotExtraValues, &recordCursor,
                                                                gXglCdBlockStream_24FCB0.unk_3F20, 15);
                     slotUnk94 = slotExtraValues[0];
                     slot->unk_94 = slotUnk94;
@@ -2404,7 +2407,7 @@ typedef struct XenoActorEffectSlot {
 } XenoActorEffectSlot;
 
 typedef struct XenoActorSpawnRequest {
-    s32 effectResult;
+    XenoCdActorSlot *effectResult;
     s32 unk_04;
     s32 unk_08;
     u8 unk_0C[0x20];
@@ -2453,7 +2456,7 @@ void xenoActorEventSpawnEffects(s32 mode) {
     XenoActorEffectSlot *effectSlot;
     union XenoActorEffectFrame spawnFrame;
     char effectName[16];
-    void *payloadCursor;
+    u8 *payloadCursor;
     u64 *slotQuadwords;
     s32 entryIndex;
     s32 effectHandle;
@@ -2478,7 +2481,7 @@ void xenoActorEventSpawnEffects(s32 mode) {
             }
             effectSlot = (XenoActorEffectSlot *) ((u8 *) &gXglCdBlockStream + 0x1B00 + entryIndex * 144);
             payloadCursor = (u8 *) effectEntry + 0x60;
-            func_0029BEE0(spawnFrame.out, &payloadCursor, gXglCdBlockStream.unk_3F20, 15);
+            tiMotionReadAnimatedValues(spawnFrame.out, &payloadCursor, gXglCdBlockStream.unk_3F20, 15);
             flag44Value = 0.0f < spawnFrame.out[9];
             effectSlot->unk_46 = (s32) spawnFrame.out[10];
             effectSlot->flag44 = flag44Value;
@@ -2558,7 +2561,8 @@ void xenoActorEventSpawnEffects(s32 mode) {
                     if (mode != one) {
                         effectHandle = sefSpawnEffectFromRequest(&spawnFrame.req.request);
                         if (effectHandle != 0) {
-                            xenoActorSlotBlockAdd(effectSlot, effectHandle);
+                            /* kept: the effect slot record is also the slot block the helper takes */
+                            xenoActorSlotBlockAdd((XenoActorSlotBlock *) effectSlot, effectHandle);
                             if (effectSlot->unk_46 != 0) {
                                 sefRunEffectFrames(effectHandle, (float) effectSlot->unk_46, 4.0f);
                             }
@@ -2572,7 +2576,8 @@ void xenoActorEventSpawnEffects(s32 mode) {
                         }
                     }
                 }
-                xenoActorEffectGroupUpdate(effectSlot);
+                /* kept: the effect slot record is also the effect group the helper takes */
+                xenoActorEffectGroupUpdate((XenoActorEffectGroup *) effectSlot);
             }
             }
         }

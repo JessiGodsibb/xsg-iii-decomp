@@ -155,7 +155,7 @@ typedef struct StreamSubject {
     s32 packetHandle;                             /* +0xB0: packet handle of the record builder */
     StreamRecord *records;                        /* +0xB4: record table */
     unsigned char unk_B8[0xC0 - 0xB8];
-    s32 probeState; /* +0xC0: first word of the block passed to func_002AA490 */
+    s32 probeState; /* +0xC0: first word of the block passed to UnduCheck */
     unsigned char unk_C4[0xDC - 0xC4];
     s32 actorValue6BC; /* +0xDC: copy of actorState->value6BC */
 } StreamSubject;
@@ -365,10 +365,10 @@ typedef struct SlotBindingView {
 
 int isOutsideRadiusXZ(void *targetPosition, void *objectPosition, float radius);
 int isOtherCenterInRotatedBox(void *, void *, void *);
-float func_002AA490(void *, s32, void *);
+float UnduCheck(void *, s32, void *);
 
 /* Returns the ground height under probe: the top of the first solid slot entry it overlaps, otherwise the
- * collision ray of func_002AA490 (probe->center.y when the ray misses). */
+ * collision ray of UnduCheck (probe->center.y when the ray misses). */
 float streamGroundHeightGet(ScanEntry *probe) {
     ScanEntry *candidate;
     SlotBindingView *bindingView;
@@ -440,7 +440,7 @@ float streamGroundHeightGet(ScanEntry *probe) {
             return groundY;
         }
     } while (++slotIndex < 128);
-    groundY = func_002AA490(&probe->center, 0, probe->collision);
+    groundY = UnduCheck(&probe->center, 0, probe->collision);
     if (groundY == -1000.0f) {
         return probe->center.y;
     }
@@ -732,7 +732,7 @@ static inline void subtractVectorXYZ(AlignedVector4 *difference, const AlignedVe
 void func_0027B450();
 void streamAppendSubBlock(void *);
 
-/* Steps a probe point up to 10 times toward the block bounds (func_002AA490, streamPositionClear checks), then
+/* Steps a probe point up to 10 times toward the block bounds (UnduCheck, streamPositionClear checks), then
  * writes the subject record through func_0027B450 and streamPutFloat. */
 void streamProbeAndWriteRecord(StreamSubject *subject) {
     AlignedVector4 probePosition;
@@ -746,7 +746,7 @@ void streamProbeAndWriteRecord(StreamSubject *subject) {
     subject->value50 = (subject->bounds->value24 - subject->actorState->value10) * 0.99f;
     subject->actorValue6BC = subject->actorState->value6BC;
     subject->probeState = 0;
-    func_002AA490(&subject->bounds->vector10, 0, &subject->probeState);
+    UnduCheck(&subject->bounds->vector10, 0, &subject->probeState);
     probeCount = 0;
     do {
         savedProbeState = subject->probeState;
@@ -755,7 +755,7 @@ void streamProbeAndWriteRecord(StreamSubject *subject) {
         subtractVectorXYZ(&subject->vector20, &probePosition, &bounds->vector10);
         probePosition = bounds->vector10;
         probeCount++;
-        func_002AA490(&probePosition, (s32) &subject->vector20, &subject->probeState);
+        UnduCheck(&probePosition, (s32) &subject->vector20, &subject->probeState);
         subject->probeState = savedProbeState;
         probeResult = streamPositionClear(&probePosition, subject);
         if (probeResult != 0) {
@@ -907,7 +907,7 @@ void streamWriteRangeRecord(StreamSubject *subject) {
     func_0027B450(subject->packetHandle, 0, 6, 0x1D);
     streamFlushNoop();
     actorState = subject->actorState;
-    func_002AA490(actorState->positionBlock, 0, actorState->collision);
+    UnduCheck(actorState->positionBlock, 0, actorState->collision);
 }
 
 void streamWriteModeRecord(StreamSubject *subject) {
@@ -955,7 +955,7 @@ void streamWriteModeRecord(StreamSubject *subject) {
     func_0027B450(subject->packetHandle, 0, 6, 0x1D);
     streamFlushNoop();
     actorState = subject->actorState;
-    func_002AA490(actorState->positionBlock, 0, actorState->collision);
+    UnduCheck(actorState->positionBlock, 0, actorState->collision);
 }
 
 void streamWriteSimpleRecord(StreamSubject *subject) {

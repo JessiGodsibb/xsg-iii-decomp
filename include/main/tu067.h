@@ -33,7 +33,7 @@ typedef struct StageModel {
     u8 unmodeled_330[0x20];
     u8 partAlpha[0x100];
     u8 unmodeled_450[0xB4];
-    int sceneData; /* kept as int: a pointer-typed field changes the emitted order of stageSetup */
+    SceneData *sceneData;
     int extraData;
 } StageModel;
 

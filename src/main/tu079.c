@@ -1,6 +1,7 @@
 #include "common.h"
 #include "main/tu007.h"
 #include "main/tu118.h"
+#include "main/tu350.h"
 
 #include "main/xenoActor.h"
 #include "quadword.h"
@@ -303,7 +304,7 @@ typedef struct GameLoopRuntimeView {
 void MMathApplyMatrix();
 f32 MMathVectorDotProduct(Vector4*,Vector4*);
 f32 MMathCalcDistXZ(Vector4*,Vector4*);
-f32 func_002AA490();
+f32 UnduCheck();
 void MMathNormalizeVector2();
 
 static inline void VectorSetUnitZ(Vector4 *destination) {
@@ -332,7 +333,7 @@ void MMathRotateMatrixY(Matrix4Rows*,Matrix4Rows*,f32);
 
 /*
  * Looks ahead of the actor: casts a ray along its facing direction, at most three game units long and cut short by
- * the actors of kind 0x21D0 in front of it, and stores the end point (snapped by func_002AA490) in targetPoint.
+ * the actors of kind 0x21D0 in front of it, and stores the end point (snapped by UnduCheck) in targetPoint.
  */
 void playerProbeForwardPoint(SoundActor *actor) {
     Matrix4Rows facingMatrix;
@@ -386,7 +387,7 @@ void playerProbeForwardPoint(SoundActor *actor) {
     CopyVectorMem(&sound->targetPoint.v, &model->position);
     VectorSetZ(&direction, reach);
     MMathApplyMatrix(&direction, &facingMatrix, &direction);
-    sound->targetPoint.v.y = func_002AA490(&sound->targetPoint.v, &direction, collision);
+    sound->targetPoint.v.y = UnduCheck(&sound->targetPoint.v, &direction, collision);
     if ((collision->attribute & ~0xff) == 0x200) {
         actor->activeFlags |= 0x80000000;
     }
@@ -519,7 +520,8 @@ void playerFrameUpdate(SoundActor *actor) {
         playerCueSelectUpdate(actor);
         playerWalkModeUpdate(actor);
         playerLinkedActorAimUpdate(actor);
-        playerButtonLatchUpdate(actor);
+        /* kept: the flag view of SoundActorFlagsView is the separate view used here (see its definition) */
+        playerButtonLatchUpdate((SoundActorFlagsView *) actor);
         playerFocusTargetUpdate(actor);
         break;
     case 1:
@@ -841,7 +843,6 @@ void playerButtonLatchUpdate(SoundActorFlagsView *actor) {
 }
 
 f32 srsAtan2(f32, f32);
-void mapProbeFlagOn(void *, void *, void *);
 void func_0027E838(void *, void *, void *, void *);
 void slotFollowTargetHeight(SoundActor *, f32);
 void soundCueSeCommand(s32, s32, s32, s32);
@@ -863,9 +864,9 @@ void playerWalkModeUpdate(SoundActor *actor) {
     QuadwordCopyT0(&probe, &sound->moveVector);
     if (!(actor->activeFlags & 0x80000)) {
         probe.w = sound->moveSpeed;
-        mapProbeFlagOn(&probe, &probe, model->collision);
+        mapProbeFlagOn(&probe, &probe, (struct MapProbeTransform *) model->collision); /* kept: the collision block is the probe record of tu350.c */
         func_0027E838(&probe, model, &probe, actor->sound.probeBlock);
-        angle = func_002AA490(&model->position, &probe, model->collision);
+        angle = UnduCheck(&model->position, &probe, model->collision);
         slotFollowTargetHeight(actor, angle);
     }
 
@@ -916,9 +917,9 @@ void playerModeOneUpdate(SoundActor *actor) {
     if (!(actor->activeFlags & 0x80000)) {
         __asm__ __volatile__("sqc2 $vf0, 0(%0)" : : "r"(&probe) : "memory");
         probe.w = sound->moveSpeed;
-        mapProbeFlagOn(&probe, &probe, model->collision);
+        mapProbeFlagOn(&probe, &probe, (struct MapProbeTransform *) model->collision); /* kept: the collision block is the probe record of tu350.c */
         func_0027E838(&probe, model, &probe, actor->sound.probeBlock);
-        angle = func_002AA490(&model->position, &probe, model->collision);
+        angle = UnduCheck(&model->position, &probe, model->collision);
         slotFollowTargetHeight(actor, angle);
         model = (XenoActor *) actor->model;
     }

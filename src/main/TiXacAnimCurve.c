@@ -37,7 +37,12 @@ enum XacChannelBit {
 
 /* The transform header at a cursor (*keyCursor): the single typed view of the cursor bytes. */
 #define XAC_HEADER_AT(cursor) ((TiXacTransformHeader *) *(cursor))
-
+/* The key at a cursor (*keyCursor). */
+#define XAC_KEY_AT(cursor) ((TiXacKey *) *(cursor))
+/* The cursor at the weight field of a transform header; the curve keys follow it. */
+#define XAC_CURSOR_AT_WEIGHT(header) ((u8 *) &(header)->weight)
+/* The next key of a curve: it starts halfwordCount halfwords into the payload of this key. */
+#define XAC_NEXT_KEY(key, halfwordCount) ((TiXacKey *) &(key)->payload.halfwords[halfwordCount])
 /* Key type word: XAC_KEY_END marks the last key of a curve, XAC_KEY_LINEAR a linear segment (the type itself is XAC_KEY_TYPE_MASK). */
 #define XAC_KEY_END 0x4000
 #define XAC_KEY_LINEAR 0x8000
@@ -49,15 +54,14 @@ extern const char xacIllegalCurveTypeAssertText[24];
 extern const char xacIllegalCurveTypeAssertExpr[32];
 extern f32 gXacOutTangentScale;
 extern const char xacUnreachableAssertText[];
-extern const char D_00542C30[];
 
 /* Reads one curve key's out-tangent value by key type: 0 gives 0.0, 2 a float at +4, 3 a u16 at +6 times 1e-4, 5 a float at +8,
  * 6 a signed 4.12 fixed-point halfword at +4; other types assert. */
 f32 xacGetKeyOutTangentAngle(TiXacKey *key) {
-    s16 fixed;
-    int biased;
-    int whole;
-    s16 fraction;
+    s16 fixedPoint;
+    int biasedFixed;
+    int wholePart;
+    s16 fractionPart;
 
     switch (key->typeFlags & XAC_KEY_TYPE_MASK) {
     case 0:
@@ -69,13 +73,13 @@ f32 xacGetKeyOutTangentAngle(TiXacKey *key) {
     case 2:
         return key->payload.value[0];
     case 6:
-        fixed = key->payload.halfwords[0];
-        biased = fixed < 0 ? fixed + 0xFFF : fixed;
-        whole = biased >> 12;
-        fraction = fixed - (whole << 12);
-        return whole + fraction * (1.0f / 4096.0f);
+        fixedPoint = key->payload.halfwords[0];
+        biasedFixed = fixedPoint < 0 ? fixedPoint + 0xFFF : fixedPoint;
+        wholePart = biasedFixed >> 12;
+        fractionPart = fixedPoint - (wholePart << 12);
+        return wholePart + fractionPart * (1.0f / 4096.0f);
     default:
-        assertFailed(xacUnreachableAssertText, D_00542C30, 37);
+        assertFailed(xacUnreachableAssertText, "TiXacAnimCurve.euc.c", 37);
         return 0.0f;
     }
 }
@@ -85,10 +89,10 @@ extern f32 gXacInTangentScale;
 /* Reads one curve key's in-tangent value by key type: 0 gives 0.0, 2 and 5 a float at +4, 3 a u16 at +4 times 1e-4,
  * 6 a signed 4.12 fixed-point halfword at +4; other types assert. */
 f32 xacGetKeyInTangentAngle(TiXacKey *key) {
-    s16 fixed;
-    int biased;
-    int whole;
-    s16 fraction;
+    s16 fixedPoint;
+    int biasedFixed;
+    int wholePart;
+    s16 fractionPart;
 
     switch (key->typeFlags & XAC_KEY_TYPE_MASK) {
     case 0:
@@ -100,57 +104,50 @@ f32 xacGetKeyInTangentAngle(TiXacKey *key) {
     case 2:
         return key->payload.value[0];
     case 6:
-        fixed = key->payload.halfwords[0];
-        biased = fixed < 0 ? fixed + 0xFFF : fixed;
-        whole = biased >> 12;
-        fraction = fixed - (whole << 12);
-        return whole + fraction * (1.0f / 4096.0f);
+        fixedPoint = key->payload.halfwords[0];
+        biasedFixed = fixedPoint < 0 ? fixedPoint + 0xFFF : fixedPoint;
+        wholePart = biasedFixed >> 12;
+        fractionPart = fixedPoint - (wholePart << 12);
+        return wholePart + fractionPart * (1.0f / 4096.0f);
     default:
-        assertFailed(xacUnreachableAssertText, D_00542C30, 77);
+        assertFailed(xacUnreachableAssertText, "TiXacAnimCurve.euc.c", 77);
         return 0.0f;
     }
 }
 
-extern const char xacKeyHeaderAssertText[];
+/* Returns one float of a key header by its key type: types 0 and 1 read +4, 2 and 3 read +8, 5 reads +C, 6 a signed 4.12
+ * halfword at +6, other types give 0.0; asserts on a null key header. */
+f32 xacGetKeyValue(TiXacKey *keyHeader) {
+    s16 fixedPoint;
+    int biasedFixed;
+    int wholePart;
+    s16 fractionPart;
 
-/* Returns one float of a key header by its key type: types 0 and 1 read +4, 2 and 3 read +8, 5 reads +C, 6 a signed 4.12 halfword
- * at +6, other types give 0.0; asserts on a null pointer. */
-f32 xacGetKeyValue(TiXacKey *pKeyHeader) {
-    s16 fixed;
-    int biased;
-    int whole;
-    s16 fraction;
-
-    if (pKeyHeader == 0) {
-        assertFailed(xacKeyHeaderAssertText, D_00542C30, 88);
+    if (keyHeader == 0) {
+        assertFailed("pKeyHeader", "TiXacAnimCurve.euc.c", 88);
     }
-    switch (pKeyHeader->typeFlags & XAC_KEY_TYPE_MASK) {
+    switch (keyHeader->typeFlags & XAC_KEY_TYPE_MASK) {
     case 5:
-        return pKeyHeader->payload.value[2];
+        return keyHeader->payload.value[2];
     case 2:
     case 3:
-        return pKeyHeader->payload.value[1];
+        return keyHeader->payload.value[1];
     case 0:
     case 1:
-        return pKeyHeader->payload.value[0];
+        return keyHeader->payload.value[0];
     case 6:
-        fixed = pKeyHeader->payload.halfwords[1];
-        biased = fixed < 0 ? fixed + 0xFFF : fixed;
-        whole = biased >> 12;
-        fraction = fixed - (whole << 12);
-        return whole + fraction * (1.0f / 4096.0f);
+        fixedPoint = keyHeader->payload.halfwords[1];
+        biasedFixed = fixedPoint < 0 ? fixedPoint + 0xFFF : fixedPoint;
+        wholePart = biasedFixed >> 12;
+        fractionPart = fixedPoint - (wholePart << 12);
+        return wholePart + fractionPart * (1.0f / 4096.0f);
     default:
         return 0.0f;
     }
 }
 
-extern const char D_00542CC0[];
-extern const char D_00542CD8[];
-extern const char D_00542CF0[];
-extern const char D_00542D08[];
-f32 xacEvalCubicKeys(f32 time, TiXacKey *key, TiXacKey *nextKey);
-
-/* Evaluates a keyframe curve at curveParam: reads keys from *keyCursor, advances it, interpolates through xacEvalLinearKeys; asserts on an illegal curve type. */
+/* Evaluates a keyframe curve at curveParam: walks the keys from *keyCursor (advancing it to the key that ends the curve)
+ * and returns the value of the key span holding curveParam, interpolated by xacEvalLinearKeys or xacEvalCubicKeys. */
 f32 xacEvalCurve(f32 curveParam, u8 **keyCursor) {
     TiXacKey *key;
     TiXacKey *lastKey;
@@ -159,7 +156,7 @@ f32 xacEvalCurve(f32 curveParam, u8 **keyCursor) {
     f32 evalTime;
     int searching;
 
-    key = (TiXacKey *) *keyCursor;
+    key = XAC_KEY_AT(keyCursor);
     curveValue = 0.0f;
     evalTime = curveParam;
     searching = 1;
@@ -171,7 +168,7 @@ f32 xacEvalCurve(f32 curveParam, u8 **keyCursor) {
         case 1: {
             TiXacKey *nextKey;
             keyPayloadFloats = key->payload.value;
-            nextKey = (TiXacKey *) &key->payload.halfwords[2];
+            nextKey = XAC_NEXT_KEY(key, 2);
             if (searching != 0) {
                 if (key->typeFlags & XAC_KEY_END) {
                     curveValue = keyPayloadFloats[0];
@@ -188,14 +185,14 @@ f32 xacEvalCurve(f32 curveParam, u8 **keyCursor) {
             break;
         }
         case 4:
-            if (D_00542CC0 != 0) {
-                assertFailed(D_00542CD8, D_00542C30, 169);
+            if ("XacKeyType_Hermite" != 0) {
+                assertFailed("!\"XacKeyType_Hermite\"", "TiXacAnimCurve.euc.c", 169);
             }
             break;
         case 2: {
             TiXacKey *nextKey;
             keyPayloadFloats = key->payload.value;
-            nextKey = (TiXacKey *) &key->payload.halfwords[4];
+            nextKey = XAC_NEXT_KEY(key, 4);
             if (searching != 0) {
                 if (key->typeFlags & XAC_KEY_END) {
                     curveValue = keyPayloadFloats[1];
@@ -219,7 +216,7 @@ f32 xacEvalCurve(f32 curveParam, u8 **keyCursor) {
             TiXacKey *nextKey;
             u16 *halfwords;
             halfwords = key->payload.halfwords;
-            nextKey = (TiXacKey *) &key->payload.halfwords[2];
+            nextKey = XAC_NEXT_KEY(key, 2);
             if (searching != 0) {
                 if (key->typeFlags & XAC_KEY_END) {
                     curveValue = (s16) halfwords[1];
@@ -242,7 +239,7 @@ f32 xacEvalCurve(f32 curveParam, u8 **keyCursor) {
         case 3: {
             TiXacKey *nextKey;
             keyPayloadFloats = key->payload.value;
-            nextKey = (TiXacKey *) &key->payload.halfwords[4];
+            nextKey = XAC_NEXT_KEY(key, 4);
             if (searching != 0) {
                 if (key->typeFlags & XAC_KEY_END) {
                     curveValue = keyPayloadFloats[1];
@@ -288,7 +285,7 @@ f32 xacEvalCurve(f32 curveParam, u8 **keyCursor) {
         case 0: {
             TiXacKey *nextKey;
             keyPayloadFloats = key->payload.value;
-            nextKey = (TiXacKey *) &key->payload.halfwords[2];
+            nextKey = XAC_NEXT_KEY(key, 2);
             if (searching != 0) {
                 if (key->typeFlags & XAC_KEY_END) {
                     curveValue = keyPayloadFloats[0];
@@ -309,8 +306,8 @@ f32 xacEvalCurve(f32 curveParam, u8 **keyCursor) {
             break;
         }
         default:
-            if (D_00542CF0 != 0) {
-                assertFailed(D_00542D08, D_00542C30, 335);
+            if ("IllegalCurveType" != 0) {
+                assertFailed("!\"IllegalCurveType\"", "TiXacAnimCurve.euc.c", 335);
             }
             lastKey = 0;
             break;
@@ -334,7 +331,7 @@ void xacEvalTransJoint(f32 *channelValues, TiHrcJoint *pJoint, u8 **keyCursor, f
         } else {
             pJoint->flags &= ~2;
         }
-        cursor = (u8 *) &transformHeader->weight;
+        cursor = XAC_CURSOR_AT_WEIGHT(transformHeader);
         if (XAC_HEADER_AT(keyCursor)->channelFlags & XAC_CHANNEL_TX) {
             channelValues[0] = xacEvalCurve(curveParam, &cursor);
         } else {
@@ -462,7 +459,7 @@ void xacEvalTransLocator(f32 *channelValues, TiHrcLocator *pLocator, u8 **keyCur
         } else {
             pLocator->flags &= ~2;
         }
-        cursor = (u8 *) &transformHeader->weight;
+        cursor = XAC_CURSOR_AT_WEIGHT(transformHeader);
         if (XAC_HEADER_AT(keyCursor)->channelFlags & XAC_CHANNEL_TX) {
             channelValues[0] = xacEvalCurve(curveParam, &cursor);
         } else {
@@ -535,7 +532,7 @@ void xacEvalTransFace(f32 *channelValues, TiHrcSkip *pSkip, u8 **keyCursor, f32 
         } else {
             pSkip->flags &= ~2;
         }
-        cursor = (u8 *) &transformHeader->weight;
+        cursor = XAC_CURSOR_AT_WEIGHT(transformHeader);
         if (XAC_HEADER_AT(keyCursor)->channelFlags & XAC_CHANNEL_TX) {
             channelValues[0] = xacEvalCurve(curveParam, &cursor);
         } else {
@@ -687,7 +684,7 @@ void xacEvalTransDynamicsUnweighted(f32 *channelValues, TiHrcDynamics *pDyn, u8 
         } else {
             pDyn->flags &= ~2;
         }
-        cursor = (u8 *) &transformHeader->weight;
+        cursor = XAC_CURSOR_AT_WEIGHT(transformHeader);
         if (XAC_HEADER_AT(keyCursor)->channelFlags & XAC_CHANNEL_TX) {
             channelValues[0] = xacEvalCurve(curveParam, &cursor);
         } else {
@@ -805,7 +802,8 @@ u8 *xacReadJointCurves24(f32 *channelValues, u8 **ppJointHeader, f32 curveParam)
     return cursor;
 }
 
-/* Evaluates nine curve channels at curveParam into channelValues[0..8] from the cursor just past the joint header at jointHeader. */
+/* Reads eleven curve channels into channelValues[0..10], the twelfth into [11], pads [12..14] with 1.0, and returns the
+ * cursor past the joint header (4 bytes past *ppJointHeader). */
 void xacEvalJointTransformCurves(f32 curveParam, f32 *channelValues, u8 *jointHeader) {
     u8 *cursor;
 
@@ -865,7 +863,30 @@ void xacReadWindPointCurves(f32 *channelValues, u8 **keyCursor, f32 curveParam) 
     *keyCursor = cursor;
 }
 
-INCLUDE_ASM("asm/main/nonmatchings/TiXacAnimCurve", xacReadJointCurves12Padded);
+u8 *xacReadJointCurvesPadded(f32 *channelValues, u8 **ppJointHeader, f32 curveParam) {
+    u8 *cursor;
+    f32 twelfthChannelValue;
+
+    cursor = *ppJointHeader + 4;
+    channelValues[0] = xacEvalCurve(curveParam, &cursor);
+    channelValues[1] = xacEvalCurve(curveParam, &cursor);
+    channelValues[2] = xacEvalCurve(curveParam, &cursor);
+    channelValues[3] = xacEvalCurve(curveParam, &cursor);
+    channelValues[4] = xacEvalCurve(curveParam, &cursor);
+    channelValues[5] = xacEvalCurve(curveParam, &cursor);
+    channelValues[6] = xacEvalCurve(curveParam, &cursor);
+    channelValues[7] = xacEvalCurve(curveParam, &cursor);
+    channelValues[8] = xacEvalCurve(curveParam, &cursor);
+    channelValues[9] = xacEvalCurve(curveParam, &cursor);
+    channelValues[10] = xacEvalCurve(curveParam, &cursor);
+    twelfthChannelValue = xacEvalCurve(curveParam, &cursor);
+    *ppJointHeader = cursor;
+    channelValues[11] = twelfthChannelValue;
+    channelValues[12] = 1.0f;
+    channelValues[13] = 1.0f;
+    channelValues[14] = 1.0f;
+    return cursor;
+}
 
 /* Reads fifteen curve channelValues from a joint header, starting 4 bytes in, and advances *ppJointHeader; returns the advanced cursor. */
 u8 *xacReadJointCurves15(f32 *channelValues, u8 **ppJointHeader, f32 curveParam) {
@@ -934,3 +955,15 @@ f32 *xacFindCurveKey(int *hasKeyValue, XacCurveKeyTable *curveKeyTable, f32 curv
     }
     return pKey;
 }
+
+f32 gXacOutTangentScale = 9.99999975e-05f;
+
+f32 gXacInTangentScale = 9.99999975e-05f;
+
+f32 D_005512D0 = 0.333333343f;
+
+f32 D_005512D4 = 5729578.0f;
+
+f32 D_005512D8 = 0.0333333351f;
+
+const char xacUnreachableAssertText[4] = "0";

@@ -3,8 +3,9 @@
 #include "main/TiDynamicsColl.h"
 #include "main/TiGlobalColl.h"
 #include "main/TiMRPackage.h"
+#include "main/TiMotionSolver.h"
 
-/* Sample block written by func_0029BEE0: the x and z of the scale and the blend, then the translate and the
+/* Sample block written by tiMotionReadAnimatedValues: the x and z of the scale and the blend, then the translate and the
  * three rotation angles. The tail is written by the callee and not read here. */
 typedef struct TiSampleBlock {
     f32 scaleX;                 /* +0x00 */
@@ -15,24 +16,16 @@ typedef struct TiSampleBlock {
     unsigned char unmodeled_24[0x0c];
 } TiSampleBlock;
 
-/* Scale vector passed to xglCurMulScaleXYZ; z is the raw word copied from the samples. */
-typedef struct TiScaleVector {
-    f32 x;
-    f32 y;
-    f32 z;
-} TiScaleVector;
-
 /* Transform cell written by tiTransformCellBuild: unit weight, blend, zero, then the matrix and its inverse. */
 typedef struct TiTransformCell {
     f32 unitWeight;             /* +0x00: set to 1.0f */
     f32 blend;                  /* +0x04 */
-    f32 zero;                   /* +0x08 */
+    f32 reservedZero;           /* +0x08 */
     unsigned char unmodeled_0C[0x4];
     Matrix4 matrix;             /* +0x10 */
     Matrix4 inverse;            /* +0x50 */
 } TiTransformCell;
 
-void func_0029BEE0(TiSampleBlock *sampledBlock, int *sampleCursor, int sampleMode, int count);
 void xglCurSetTranslate(f32 *translate);
 void xglCurMulRotateX(f32 angle);
 void xglCurMulRotateY(f32 angle);
@@ -183,22 +176,51 @@ typedef struct TiGlobalCollSphere {
     unsigned char unmodeled_04[12];
     Vector4 centre;             /* +0x10 */
 } TiGlobalCollSphere;
+
+typedef struct TiGlobalCollPlane {
+    Matrix4 toWorld; /* +0x00 */
+    Matrix4 toLocal; /* +0x40 */
+} TiGlobalCollPlane;
+
 typedef int s32;
+
 extern s32 D_004C9A00[];
 
+/* The global collision state D_004C9A00 in words: the sphere, plane and cylinder counts at words 0, 1 and 2, the sphere
+ * entries from word 4, the plane entries from word 84 and the cylinder records from word 404 (0x90 bytes each, the
+ * transform cells of tiTransformCellBuild are the same records). */
+typedef struct TiGlobalCollState {
+    s32 sphereCount;                    /* word 0 */
+    s32 planeCount;                     /* word 1 */
+    s32 cylinderCount;                  /* word 2 */
+    s32 unmodeled_0C;                   /* word 3 */
+    TiGlobalCollSphere spheres[10];     /* words 4..83 */
+    TiGlobalCollPlane planes[10];       /* words 84..403 */
+    union {
+        TiGlobalCollCylinder cylinders[12];  /* collision cylinders (tiGlobalCollPushOutCylinders) */
+        TiTransformCell cells[12];           /* transform cells (tiTransformCellBuild) */
+    } records;                           /* words 404..835 */
+} TiGlobalCollState;
+
+#define TI_GLOBAL_COLL_STATE ((TiGlobalCollState *) D_004C9A00)
+
 void tiGlobalCollClearCounters(void) {
-    D_004C9A00[0] = 0;
-    D_004C9A00[1] = 0;
-    D_004C9A00[2] = 0;
+    TI_GLOBAL_COLL_STATE->sphereCount = 0;
+    TI_GLOBAL_COLL_STATE->planeCount = 0;
+    TI_GLOBAL_COLL_STATE->cylinderCount = 0;
 }
 
 void assertFailed(const char *message, const char *file, int line);
 TiGlobalCollSet *tiGlobalCollGetHandle(void);
-extern const char tiGlobalCollAssertMessage[];
-extern const char tiGlobalCollAssertFile[];
-void func_00296B80(TiGlobalCollSet *collisionSet, TiHrcDynamics *dynamicsNode, TiSolverState *solverBody);
-void func_00296D28(TiGlobalCollSet *collisionSet, TiHrcDynamics *dynamicsNode, TiSolverState *solverBody);
-void func_00296F48(TiGlobalCollSet *collisionSet, TiHrcDynamics *dynamicsNode, TiSolverState *solverBody);
+/* Pushes the body out of every sphere of the collision set (its own sphere entries), then of the global
+ * spheres in D_004C9A00: their count is word 0 and the entries start at word 4. */
+void tiGlobalCollPushOutSpheres(TiGlobalCollSet *collisionSet, TiHrcDynamics *dynamicsNode, TiSolverState *solverBody);
+/* Pushes the body out of every plane of the collision set (its own plane entries), then of the global planes:
+ * their count is word 1 and the entries start at word 84. */
+void tiGlobalCollPushOutPlanes(TiGlobalCollSet *collisionSet, TiHrcDynamics *dynamicsNode, TiSolverState *solverBody);
+/* Pushes the body out of every cylinder of the collision set (its own cylinder entries), then of the global
+ * cylinders: their count is word 2 and the entries start at word 404. */
+void tiGlobalCollPushOutCylinders(TiGlobalCollSet *collisionSet, TiHrcDynamics *dynamicsNode, TiSolverState *solverBody);
 
 /* Pushes the body out of one sphere: inside the sphere the body moves to its surface along the unit direction
  * from the centre, and its accumulator gains the push scaled by the penetration depth. */
@@ -237,11 +259,80 @@ void tiGlobalCollPushOutSphere(TiGlobalCollSphere *sphere, void *unused1, TiSolv
     }
 }
 
-INCLUDE_ASM("asm/main/nonmatchings/TiGlobalColl", func_00296B80);
+void tiGlobalCollPushOutSpheres(TiGlobalCollSet *collisionSet, TiHrcDynamics *dynamicsNode, TiSolverState *solverBody) {
+    TiGlobalCollSphere *sphere;
+    TiGlobalCollSphere *globalSphereEntries;
+    u32 sphereIndex;
 
-INCLUDE_ASM("asm/main/nonmatchings/TiGlobalColl", func_00296C58);
+    if (collisionSet != 0) {
+        sphere = (TiGlobalCollSphere *) ((unsigned char *) collisionSet + collisionSet->sphereEntriesOffset);
+        sphereIndex = 0;
+        if (collisionSet->sphereCount != 0) {
+            do {
+                tiGlobalCollPushOutSphere(sphere, dynamicsNode, solverBody);
+                sphere++;
+                sphereIndex++;
+            } while (sphereIndex < collisionSet->sphereCount);
+        }
+    }
+    sphereIndex = 0;
+    if (TI_GLOBAL_COLL_STATE->sphereCount != 0) {
+        globalSphereEntries = TI_GLOBAL_COLL_STATE->spheres;
+        sphere = globalSphereEntries;
+        /* kept: the bound is the count word read back through the entries pointer (-16 bytes); the typed count changes the base register. */
+        do {
+            tiGlobalCollPushOutSphere(sphere, dynamicsNode, solverBody);
+            sphere++;
+            sphereIndex++;
+        } while (sphereIndex < ((s32 *) globalSphereEntries)[-4]);
+    }
+}
 
-INCLUDE_ASM("asm/main/nonmatchings/TiGlobalColl", func_00296D28);
+/* Pushes the body onto a plane: a point below the plane (y < 0 in plane space) is clamped to y = 0, a zero x and z
+ * get 0.0001 in x, and the point is mapped back to world space. */
+void tiGlobalCollPushOutPlane(TiGlobalCollPlane *plane, void *unused1, TiSolverState *solverBody) {
+    Vector4 localPoint;
+
+    localPoint.x = solverBody->position.vector.x;
+    localPoint.y = solverBody->position.vector.y;
+    localPoint.z = solverBody->position.vector.z;
+    localPoint.w = 1.0f;
+    xglVectorMulMat(&localPoint, plane->toLocal, &localPoint);
+    if (localPoint.y < 0.0f) {
+        localPoint.y = 0.0f;
+        if (localPoint.x == 0.0f && localPoint.z == 0.0f) {
+            localPoint.x = 0.0001f;
+        }
+        xglVectorMulMat(&localPoint, plane->toWorld, &localPoint);
+        solverBody->position.vector.x = localPoint.x;
+        solverBody->position.vector.y = localPoint.y;
+        solverBody->position.vector.z = localPoint.z;
+    }
+}
+
+void tiGlobalCollPushOutPlanes(TiGlobalCollSet *collisionSet, TiHrcDynamics *dynamicsNode, TiSolverState *solverBody) {
+    TiGlobalCollPlane *plane;
+    u32 planeIndex;
+
+    if (collisionSet != 0) {
+        plane = (TiGlobalCollPlane *) ((unsigned char *) collisionSet + collisionSet->planeEntriesOffset);
+        planeIndex = 0;
+        if (collisionSet->planeCount != 0) {
+            do {
+                tiGlobalCollPushOutPlane(plane, dynamicsNode, solverBody);
+                plane++;
+                planeIndex++;
+            } while (planeIndex < collisionSet->planeCount);
+        }
+    }
+    planeIndex = 0;
+    if (TI_GLOBAL_COLL_STATE->planeCount != 0) {
+        do {
+            tiGlobalCollPushOutPlane(TI_GLOBAL_COLL_STATE->planes + planeIndex, dynamicsNode, solverBody);
+            planeIndex++;
+        } while (planeIndex < TI_GLOBAL_COLL_STATE->planeCount);
+    }
+}
 
 /* Pushes the body out of one cylinder: its position is taken into the cylinder space with toLocal; inside the half
  * height and the radius, the horizontal distance is pulled back to the radius and the point is mapped back with
@@ -275,7 +366,30 @@ void tiGlobalCollPushOutCylinder(TiGlobalCollCylinder *cylinder, void *unused1, 
     }
 }
 
-INCLUDE_ASM("asm/main/nonmatchings/TiGlobalColl", func_00296F48);
+void tiGlobalCollPushOutCylinders(TiGlobalCollSet *collisionSet, TiHrcDynamics *dynamicsNode, TiSolverState *solverBody) {
+    TiGlobalCollCylinder *cylinder;
+    u32 cylinderIndex;
+
+    if (collisionSet != 0) {
+        cylinder =
+            (TiGlobalCollCylinder *) ((unsigned char *) collisionSet + collisionSet->cylinderEntriesOffset);
+        cylinderIndex = 0;
+        if (collisionSet->cylinderCount != 0) {
+            do {
+                tiGlobalCollPushOutCylinder(cylinder, dynamicsNode, solverBody);
+                cylinder++;
+                cylinderIndex++;
+            } while (cylinderIndex < collisionSet->cylinderCount);
+        }
+    }
+    cylinderIndex = 0;
+    if (TI_GLOBAL_COLL_STATE->cylinderCount != 0) {
+        do {
+            tiGlobalCollPushOutCylinder(TI_GLOBAL_COLL_STATE->records.cylinders + cylinderIndex, dynamicsNode, solverBody);
+            cylinderIndex++;
+        } while (cylinderIndex < TI_GLOBAL_COLL_STATE->cylinderCount);
+    }
+}
 
 /* Solves one body against the shapes of the current collision set: the three solver passes take the handle, the
  * node and the body in turn. */
@@ -284,26 +398,55 @@ void tiGlobalCollSolveBody(TiHrcDynamics *dynamicsNode, TiSolverState *solverBod
 
     collisionSet = tiGlobalCollGetHandle();
     if (dynamicsNode == 0) {
-        assertFailed(tiGlobalCollAssertMessage, tiGlobalCollAssertFile, 197);
+        assertFailed("pNode", "TiGlobalColl.euc.c", 197);
     }
-    func_00296B80(collisionSet, dynamicsNode, solverBody);
-    func_00296D28(collisionSet, dynamicsNode, solverBody);
-    func_00296F48(collisionSet, dynamicsNode, solverBody);
+    tiGlobalCollPushOutSpheres(collisionSet, dynamicsNode, solverBody);
+    tiGlobalCollPushOutPlanes(collisionSet, dynamicsNode, solverBody);
+    tiGlobalCollPushOutCylinders(collisionSet, dynamicsNode, solverBody);
 }
 
-INCLUDE_ASM("asm/main/nonmatchings/TiGlobalColl", func_002970A8);
+/* Reads one sphere record from the sample stream: the radius, then the centre (four sampled words). */
+void tiGlobalCollSampleSphere(void *unused0, int sampleMode, void *unused2, int sampleCursor,
+                   TiGlobalCollSphere *sphere) {
+    f32 sampledBlock[4];
+    unsigned char *sampleParam;
 
-INCLUDE_ASM("asm/main/nonmatchings/TiGlobalColl", func_00297100);
+    /* kept: the callback receives the stream cursor as an int word */
+    sampleParam = (unsigned char *) sampleCursor;
+    tiMotionReadAnimatedValues(sampledBlock, &sampleParam, sampleMode, 4);
+    sphere->centre.x = sampledBlock[1];
+    sphere->centre.y = sampledBlock[2];
+    sphere->centre.z = sampledBlock[3];
+    sphere->radius = sampledBlock[0];
+}
+
+/* Reads one transform record from the sample stream: the translate, then the rotations Z, Y and X; matrices[0]
+ * receives the current matrix and matrices[1] its inverse. */
+void tiGlobalCollSamplePlane(void *unused0, int sampleMode, void *unused2, int sampleCursor, Matrix4 *matrices) {
+    f32 sampledBlock[8];
+    unsigned char *sampleParam;
+
+    /* kept: the callback receives the stream cursor as an int word */
+    sampleParam = (unsigned char *) sampleCursor;
+    tiMotionReadAnimatedValues(sampledBlock, &sampleParam, sampleMode, 6);
+    xglCurSetTranslate(&sampledBlock[0]);
+    xglCurMulRotateZ(sampledBlock[5]);
+    xglCurMulRotateY(sampledBlock[4]);
+    xglCurMulRotateX(sampledBlock[3]);
+    xglCurMatrixGet(matrices[0]);
+    xglMatrixInverse(matrices[1], matrices[0]);
+}
 
 /* Builds the cell's current matrix from the sampled translate, rotation and scale, then its inverse. */
 void tiTransformCellBuild(void *unused0, int sampleMode, void *unused2, int sampleCursor, TiTransformCell *cell) {
     TiSampleBlock sampledBlock;
-    TiScaleVector scale;
-    TiScaleVector sample;
-    int sampleParam;
+    TiVector3 scale;
+    TiVector3 sample;
+    unsigned char *sampleParam;
 
-    sampleParam = sampleCursor;
-    func_0029BEE0(&sampledBlock, &sampleParam, sampleMode, 9);
+    /* kept: the callback receives the stream cursor as an int word */
+    sampleParam = (unsigned char *) sampleCursor;
+    tiMotionReadAnimatedValues(&sampledBlock.scaleX, &sampleParam, sampleMode, 9);
     xglCurSetTranslate(&sampledBlock.translate.x);
     xglCurMulRotateZ(sampledBlock.rotate.z);
     xglCurMulRotateY(sampledBlock.rotate.y);
@@ -316,8 +459,71 @@ void tiTransformCellBuild(void *unused0, int sampleMode, void *unused2, int samp
     xglCurMatrixGet(cell->matrix);
     xglMatrixInverse(cell->inverse, cell->matrix);
     cell->unitWeight = 1.0f;
-    cell->zero = 0.0f;
+    cell->reservedZero = 0.0f;
     cell->blend = sampledBlock.blend;
 }
 
-INCLUDE_ASM("asm/main/nonmatchings/TiGlobalColl", func_00297240);
+/* Fills the global tables from the entries of the collision set: the three counts are reset, then kind 54 appends a
+ * sphere, 55 a plane and 56 a transform cell, in entry order. */
+void tiGlobalCollBuildTables(unsigned char *collisionSet, int sampleMode) {
+    TiGlobalCollState *globalState;
+    TiGlobalCollSphere *sphere;
+    u32 entryIndex;
+    u32 entryCount;
+    u32 entryKind;
+    int slotIndex;
+    int *entryWordCursor;
+    s32 *sphereCountWord;
+    s32 *planeCountWord;
+    s32 *cellCountWord;
+    TiTransformCell *cellTable;
+    Matrix4 *planeTable;
+
+    TI_GLOBAL_COLL_STATE->sphereCount = 0;
+    TI_GLOBAL_COLL_STATE->planeCount = 0;
+    TI_GLOBAL_COLL_STATE->cylinderCount = 0;
+    if (collisionSet != 0) {
+        entryCount = *(int *) (collisionSet + 12);
+        entryIndex = 0;
+        if (entryCount != 0) {
+            entryWordCursor = (int *) (collisionSet + 144);
+            do {
+                globalState = TI_GLOBAL_COLL_STATE;
+                sphereCountWord = &globalState->sphereCount;
+                entryKind = entryWordCursor[-32];
+                /* kept: the comma expressions that set the counts and table pointers inside the call arguments; the
+                 * statement forms are NOTSTRICT (argument order decides the emitted code). */
+                switch (entryKind) {
+                case 54:
+                    slotIndex = *sphereCountWord;
+                    entryKind = (u32) globalState->spheres;
+                    sphere = (TiGlobalCollSphere *) (entryKind + (slotIndex << 5));
+                    tiGlobalCollSampleSphere(collisionSet, sampleMode, (void *) slotIndex++,
+                                  (int) (collisionSet + entryWordCursor[0]), (*sphereCountWord = slotIndex, sphere));
+                    break;
+                case 55:
+                    tiGlobalCollSamplePlane(collisionSet, sampleMode, (void *) globalState->planeCount,
+                                  (int) (collisionSet + entryWordCursor[0]),
+                                  (planeCountWord = &globalState->planeCount, slotIndex = *planeCountWord, *planeCountWord = slotIndex + 1,
+                                   (planeTable = (Matrix4 *) globalState->planes) + slotIndex * 2));
+                    break;
+                case 56:
+                    tiTransformCellBuild(
+                        collisionSet, sampleMode, (void *) globalState->cylinderCount, (int) (collisionSet + entryWordCursor[0]),
+                        (cellCountWord = &globalState->cylinderCount, slotIndex = *cellCountWord, *cellCountWord = slotIndex + 1,
+                         (cellTable = globalState->records.cells) + slotIndex));
+                    break;
+                }
+                entryIndex++;
+                entryWordCursor++;
+            } while (entryIndex < *(int *) (collisionSet + 12));
+        }
+    }
+}
+
+/* Global collision state read by the asm of this TU: three entry counts at +0x00, +0x04 and +0x08, then the sphere,
+ * the cylinder and the transform arrays that the asm walks. The layout is not modeled yet; it is zero at load. */
+s32 D_004C9A00[836] = { 0 };
+
+/* Handle of the global collision set, read by tiGlobalCollGetHandle in src/main/TiDynamicsColl.c. */
+TiGlobalCollSet *tiGlobalCollHandle = 0;

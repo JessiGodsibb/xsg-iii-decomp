@@ -1,5 +1,6 @@
 #include "common.h"
 #include "shared.h"
+#include "main/undulate.h"
 
 typedef int s32;
 
@@ -57,8 +58,9 @@ void cameraSlotsSelect(void) {
         cameraSlots.angles = &camera->angles;
         cameraSlots.cameraFloatSlot = (f32 *) camera->unk94;
     } else {
-        cameraSlots.lookAt = gCameraFallbackPos;
-        cameraSlots.angles = gCameraFallbackAngles;
+        /* kept: the fallbacks are 16-byte data definitions read as Vector4 slots */
+        cameraSlots.lookAt = (Vector4 *) gCameraFallbackPos;
+        cameraSlots.angles = (Vector4 *) gCameraFallbackAngles;
         cameraSlots.cameraFloatSlot = &gCameraDefaultFloat;
     }
 }
@@ -153,7 +155,6 @@ void cameraAuxReset();
 void cameraPendingClear();
 void cameraWorkBufferAlloc();
 void cameraSlotsClear();
-void func_002A70E8();
 void memset();
 
 void cameraInit(void) {
@@ -162,7 +163,8 @@ void cameraInit(void) {
     cameraModeState.modeId = 1;
     memset(gCameraBlock, 0, 0x2D10);
     gCurrentCameraSlot = 0;
-    func_002A70E8(gCameraProbe);
+    /* kept: gCameraProbe is the 28-byte head of the 0x30-byte MapCollisionObject the callee writes */
+    func_002A70E8((MapCollisionObject *) gCameraProbe);
     cameraProbe.previousProbeRecord = 0;
     cameraProbe.probeRecord = 0;
     cameraProbe.bits = 0x4C00;
@@ -238,14 +240,14 @@ void cameraGetSavedPair(s32 *outSavedFirst, s32 *outSavedSecond)
     *outSavedSecond = cameraBlock.savedSecond;
 }
 
-s32 func_002A6FA8();
 
 void cameraLoadResource(s32 resourceId) {
-    s32 resourceHandle;
+    MapRecordGroup *resourceHandle;
 
     resourceHandle = func_002A6FA8(0x600, resourceId);
     if (resourceHandle != 0) {
-        cameraResourceHandle = resourceHandle;
+        /* kept: cameraResourceHandle is the s32 view of gCameraResourceHandle */
+        cameraResourceHandle = (s32) resourceHandle;
     }
 }
 
@@ -491,10 +493,10 @@ void cameraCopyAuxToFlag(void)
     cameraModeState.cameraFlag = cameraModeState.pendingFlag;
 }
 
-s32 func_002AA490();
+s32 UnduCheck();
 
 u8 cameraEntryProbe(CameraEntry *cameraEntry) {
-    func_002AA490(cameraEntry->probeOrigin, 0, gCameraProbe);
+    UnduCheck(cameraEntry->probeOrigin, 0, gCameraProbe);
     return cameraProbe.probeKind;
 }
 

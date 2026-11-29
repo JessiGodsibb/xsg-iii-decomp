@@ -21,11 +21,11 @@ s32 unitActorKeyNext(struct BattleUnit *battleUnit) {
 }
 
 s32 XenoActorSetMode();
-s32 func_0028D760();
+s32 XenoActorRebuildBuffers();
 
 void unitResetActor(struct XenoActor *actor) {
     extern s32 XenoActorSetChannelValue(struct XenoActor *, f32);
-    func_0028D760(actor);
+    XenoActorRebuildBuffers(actor);
     XenoActorSetChannelValue(actor, 0.0f);
     XenoActorSetMode(actor, 0);
 }

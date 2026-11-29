@@ -19,12 +19,12 @@ void sceneEnableBlockFlags(void) {
     stateFlag1000Set(1);
 }
 
-void func_002ACDD0(void);
+void sceneFlagsClearSlots(void);
 
 void sceneDisableBlockFlags(void) {
     stateFlag0040Set(0);
     stateFlag1000Set(0);
-    func_002ACDD0();
+    sceneFlagsClearSlots();
 }
 
 INCLUDE_ASM("asm/nonmatchings/ov02/tu021", func_00A89F98);
@@ -32,19 +32,19 @@ INCLUDE_ASM("asm/nonmatchings/ov02/tu021", func_00A89F98);
 void func_00A89F98();
 
 void sceneResetAndRun(s32 mode) {
-    func_002ACDD0();
+    sceneFlagsClearSlots();
     func_00A89F98(mode);
 }
 
 void slotValueSetEnabled(s32, s32);
 
 void sceneActorResetFlags(SceneUnit *sceneUnit) {
-    func_002ACDD0();
+    sceneFlagsClearSlots();
     slotValueSetEnabled(sceneUnit->actorHandle, 1);
 }
 
 void sceneResetBlockFlags(void) {
-    func_002ACDD0();
+    sceneFlagsClearSlots();
 }
 
 void sceneRunDefault(void) {

@@ -36,13 +36,22 @@ typedef struct MapFixupEntry {
 
 typedef MapFixupEntry MapRecordGroup;
 
+struct MapCollisionObject;
+
 /*
  * Triangle record set; also the probe state that the mapProbe* helpers fill. Size 0x1A0: the set mapRegisterBlock builds
- * on its stack. The X3 layout is measured from the asm (mapRecordPlaneDistance, func_002A8898, func_002AA490): the vertex and plane
+ * on its stack. The X3 layout is measured from the asm (mapRecordPlaneDistance, UnduCheckSubCrossCheck, UnduCheck): the vertex and plane
  * arrays at +0x60/+0x64 and the two point pointers at +0x140/+0x144; the remaining fields keep unmodeled names until read.
  */
 typedef struct MapRecordSet {
-    unsigned char unmodeled_00[0x60];
+    unsigned char unmodeled_00[0x40];
+    f32 pointX;                         /* +0x40 */
+    unsigned char unmodeled_44[0x4];
+    f32 pointZ;                         /* +0x48 */
+    unsigned char unmodeled_4C[0x8];
+    Vector4 *motion;                    /* +0x54: displacement the probe moves by, or 0 */
+    struct MapCollisionObject *collisionObject; /* +0x58 */
+    int triangleCount;                  /* +0x5C */
     Vector4 *vertices;                  /* +0x60 */
     Vector4 *planes;                    /* +0x64 */
     MapRecord *records;                 /* +0x68 */
@@ -52,14 +61,23 @@ typedef struct MapRecordSet {
     MapRecord *collisionRecord;         /* +0x78 */
     unsigned char unmodeled_7C[0x8];
     int hitKind;                        /* +0x84 */
-    unsigned char unmodeled_88[0x8];
+    unsigned int countWord;             /* +0x88 */
+    unsigned char unmodeled_8C[0x4];
     Vector4 *edgeStart;                 /* +0x90 */
     Vector4 *edgeEnd;                   /* +0x94 */
-    unsigned char unmodeled_98[0x18];
+    unsigned char unmodeled_98[0xC];
+    f32 heightBase;                     /* +0xA4 */
+    unsigned char unmodeled_A8[0x4];
+    unsigned short mask;                /* +0xAC */
+    unsigned char unmodeled_AE[0x2];
     f32 planeA[4];                      /* +0xB0 */
     f32 planeB[4];                      /* +0xC0 */
     Vector4 *triangleVertex[3];         /* +0xD0 */
-    unsigned char unmodeled_DC[0x64];
+    unsigned char unmodeled_DC[0x24];
+    float probePoint[3];                /* +0x100 */
+    unsigned char unmodeled_10C[0x4];
+    Vector4 elv;                        /* +0x110: elevator position of the hit record */
+    unsigned char unmodeled_120[0x20];
     Vector4 *probeStart;                /* +0x140 */
     Vector4 *origin;                    /* +0x144 */
     unsigned char unmodeled_148[0x58];
@@ -71,7 +89,8 @@ int func_002A8440(MapRecordSet *set, MapRecord *record);
 /*
  * Collision object, which is also the request block of the map probes: the current and previous record, flag bits (the attribute
  * mask of a probe), the block walk counts, the hit distance, its group and record set, and the hit's kind. func_002A70E8 stores
- * the defaults at +0x00..+0x2C; mapProbeScratchMove points recordSet at the scratchpad probe state. Size 0x40.
+ * the defaults at +0x00..+0x2C; mapProbeScratchMove points recordSet at the scratchpad probe state. Size 0x30 (the 48-byte
+ * storages of undulate.c, tu246.c and tu351.c).
  */
 typedef struct MapCollisionObject {
     MapRecord *record;                  /* +0x00: the hit record, 0 for none */
@@ -90,7 +109,6 @@ typedef struct MapCollisionObject {
     int kind;                           /* +0x24: the hit's kind, the attribute word of a probe */
     float unitWeight;                   /* +0x28 */
     float radius;                       /* +0x2C */
-    unsigned char unmodeled_30[0x10];
 } MapCollisionObject;
 
 /* Map block header: flags at +0x00 (0x80 = fixed up, 3 = valid), group count at +0x01, group offsets from +0x04. */

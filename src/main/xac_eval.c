@@ -8,10 +8,64 @@ void xacGetEndKeyValueAngle(TiXacKey *keyHeader, f32 *keyValue, f32 *inTangentAn
 f32 xacGetKeyOutTangentAngle(TiXacKey *key);
 f32 xacGetKeyInTangentAngle(TiXacKey *key);
 f32 xacEvalCubicSegment(f32 animTime, const TiXacKey *key, const f32 *coeffs);
-f32 xacEvalLinearKeys(f32 animTime, TiXacKey *key, TiXacKey *nextKey);
 extern f32 tiXacAnimCurveTimeScale;
+f32 xacEvalLinearKeys(f32 animTime, TiXacKey *key, TiXacKey *nextKey);
+extern f32 D_005501A0;
 
-INCLUDE_ASM("asm/main/nonmatchings/xac_eval", func_002A49F0);
+void xacBuildCubicSegment(f32 *outCoeffs, f32 *keyTimes, f32 *keyValues);
+
+/* Builds the cubic of one key segment in local time from four key times and values: outCoeffs[0] is the leading term,
+   outCoeffs[3] the constant. The start slope comes from the first segment and the end slope from the last one;
+   a zero-length segment keeps the fallback slope D_005501A0. */
+void xacBuildCubicSegment(f32 *outCoeffs, f32 *keyTimes, f32 *keyValues)
+{
+    f32 firstKeyValue;
+    f32 timeStart;
+    f32 keyTimeStep;
+    f32 timeEnd;
+    f32 timeSpan;
+    f32 lastKeyValue;
+    f32 valueDelta;
+    f32 startSlope;
+    f32 endSlope;
+    f32 startTangentSpan;
+    f32 endTangentSpan;
+    f32 invSpanSquared;
+    f32 twoValueDelta;
+    f32 spanSquared;
+
+    timeStart = keyTimes[0];
+    /* kept: keyTimeStep holds the first segment step, then the last one; the reuse decides the emitted order. */
+    keyTimeStep = keyTimes[1] - timeStart;
+    timeEnd = keyTimes[3];
+    lastKeyValue = keyValues[3];
+    firstKeyValue = keyValues[0];
+    timeSpan = timeEnd - timeStart;
+    valueDelta = lastKeyValue - firstKeyValue;
+    startSlope = D_005501A0;
+    endSlope = startSlope;
+    if (keyTimeStep != 0.0f) {
+        startSlope = (keyValues[1] - firstKeyValue) / keyTimeStep;
+    }
+    keyTimeStep = timeEnd - keyTimes[2];
+    if (keyTimeStep != 0.0f) {
+        endSlope = (lastKeyValue - keyValues[2]) / keyTimeStep;
+    }
+    /* kept: empty do-while(0) blocks: removing them changes the emitted order. */
+    do {
+    } while (0);
+    spanSquared = timeSpan * timeSpan;
+    twoValueDelta = valueDelta + valueDelta;
+    do {
+    } while (0);
+    startTangentSpan = timeSpan * startSlope;
+    invSpanSquared = 1.0f / spanSquared;
+    endTangentSpan = timeSpan * endSlope;
+    outCoeffs[2] = startSlope;
+    outCoeffs[0] = (((startTangentSpan + endTangentSpan) - twoValueDelta) * invSpanSquared) / timeSpan;
+    outCoeffs[1] = (((3.0f * valueDelta) - startTangentSpan - startTangentSpan - endTangentSpan)) * invSpanSquared;
+    outCoeffs[3] = keyValues[0];
+}
 
 /* Reads two key values of one key header: the first through xacGetKeyValue, the second through xacGetKeyOutTangentAngle. */
 void xacGetStartKeyValueAngle(TiXacKey *keyHeader, f32 *keyValue, f32 *outTangentAngle)
@@ -26,9 +80,8 @@ void xacGetEndKeyValueAngle(TiXacKey *keyHeader, f32 *keyValue, f32 *inTangentAn
     *inTangentAngle = xacGetKeyInTangentAngle(keyHeader);
 }
 
-f32 cosf(f32 x);
-f32 sinf(f32 x);
-void func_002A49F0(f32 *coeffs, f32 *times, f32 *values);
+float cosf(float angle);
+float sinf(float angle);
 
 /* Evaluates the curve of one key pair at time: the two key segments (position and tangent) are built from the key values and the trig of each second value, then the cubic is evaluated. */
 f32 xacEvalCubicKeys(f32 animTime, TiXacKey *key, TiXacKey *nextKey)
@@ -51,7 +104,7 @@ f32 xacEvalCubicKeys(f32 animTime, TiXacKey *key, TiXacKey *nextKey)
     bezierValues[3] = nextKeyValue;
     bezierTimes[2] = bezierTimes[3] - cosf(nextKeyInTangent);
     bezierValues[2] = bezierValues[3] - sinf(nextKeyInTangent);
-    func_002A49F0(coeffs, bezierTimes, bezierValues);
+    xacBuildCubicSegment(coeffs, bezierTimes, bezierValues);
     return xacEvalCubicSegment(animTime, key, coeffs);
 }
 
@@ -86,3 +139,9 @@ f32 xacEvalLinearKeys(f32 animTime, TiXacKey *key, TiXacKey *nextKey)
     fraction = elapsedSeconds / segmentSeconds;
     return startKeyValue + (endKeyValue - startKeyValue) * fraction;
 }
+
+/* Time scale of a curve segment: 1/30 (frames to seconds). */
+f32 tiXacAnimCurveTimeScale = 1.0f / 30.0f;
+
+/* Fallback slope of xacBuildCubicSegment for a zero-length segment. */
+f32 D_005501A0 = 5729578.0;

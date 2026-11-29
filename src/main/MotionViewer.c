@@ -143,10 +143,10 @@ void motionViewerOpenPxyTxy(MotionViewerView **viewerSlot, char *fileName) {
 }
 
 extern u8 motionViewerEmptyName[];
-void func_0028D760(MotionViewerView *viewer);
+void XenoActorRebuildBuffers(MotionViewerView *viewer);
 
 /* Opens the .pxy, .txy, .xhr and .xap files of fileName into *viewerSlot, the same way as motionViewerOpenPxyTxy.
- * Also copies the file name after the last '/' to baseName and calls func_0028D760 on the view. */
+ * Also copies the file name after the last '/' to baseName and calls XenoActorRebuildBuffers on the view. */
 void motionViewerOpenSet(MotionViewerView **viewerSlot, char *fileName, char *baseName) {
     char *extension;
 
@@ -205,7 +205,7 @@ void motionViewerOpenSet(MotionViewerView **viewerSlot, char *fileName, char *ba
         extension--;
     } while (*extension != '/');
     strcpy(baseName, extension + 1);
-    func_0028D760(*viewerSlot);
+    XenoActorRebuildBuffers(*viewerSlot);
 }
 
 s32 sprintf(char *movieName, const char *text);
@@ -237,7 +237,7 @@ void motionViewerLoadMotion(MotionViewerView **viewerSlot, char *fileName) {
     extension[2] = 'a';
     extension[3] = 'p';
     (*viewerSlot)->xapMotionData = motionViewerLoadFile(2, fileName);
-    func_0028D760(*viewerSlot);
+    XenoActorRebuildBuffers(*viewerSlot);
     XenoActorSetMode(*viewerSlot, 0);
 }
 

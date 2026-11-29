@@ -4,6 +4,7 @@
 #include "shared.h"
 #include "main/xgl_2.h"
 #include "main/xenoActor.h"
+#include "main/undulate.h"
 typedef signed char s8;
 
 typedef unsigned char u8;
@@ -27,19 +28,19 @@ typedef struct CameraTrack {
     s8 kind0;             /* 0x03: kind of channel 0 */
     s8 kind1;             /* 0x04: kind of channel 1 */
     u8 unk_05[11];        /* 0x05 */
-    f32 vectorA[4];       /* 0x10 */
-    f32 vectorB[4];       /* 0x20 */
+    Vector4 vectorA;      /* 0x10 */
+    Vector4 vectorB;      /* 0x20 */
     f32 limit2;           /* 0x30 */
     f32 timer2;           /* 0x34 */
     u8 unk_38[8];         /* 0x38 */
-    f32 orbitSource[4];   /* 0x40 */
-    f32 orbitTarget[4];   /* 0x50 */
+    Vector4 orbitSource;  /* 0x40 */
+    Vector4 orbitTarget;  /* 0x50 */
     f32 limit3;           /* 0x60 */
     f32 timer3;           /* 0x64 */
     u8 unk_68[8];         /* 0x68 */
-    f32 orbitPosition[4]; /* 0x70 */
-    f32 lerpStart[4];     /* 0x80; lerpStart[3] at 0x8C */
-    f32 lerpEnd[4];       /* 0x90; lerpEnd[3] at 0x9C */
+    Vector4 orbitPosition; /* 0x70 */
+    Vector4 lerpStart;    /* 0x80; lerpStart.w at 0x8C */
+    Vector4 lerpEnd;      /* 0x90; lerpEnd.w at 0x9C */
     f32 lerp0Start;       /* 0xA0 */
     f32 lerp0End;         /* 0xA4 */
     f32 limit0;           /* 0xA8 */
@@ -59,16 +60,16 @@ extern void *gCameraSourcePointers[];
 void slotSetupMode1(s32 slotIndex, s32 setupValue, SlotSetup *setup);
 void floatLerp(void *dst, f32 a, f32 b, f32 t);
 f32 cameraCurveProgress(s32 curveKind, f32 elapsedFrames, f32 durationFrames);
-void vector3fLerp(void *dst, f32 *a, f32 *b, f32 t);
-void cameraAnglesLerp(void *camera, f32 *a, f32 *b, f32 t);
-void cameraOrbitPosition(void *source, f32 *orbit, f32 *out);
+void vector3fLerp(Vector4 *dst, Vector4 *a, Vector4 *b, f32 t);
+void cameraAnglesLerp(void *camera, Vector4 *a, Vector4 *b, f32 t);
+void cameraOrbitPosition(Vector4 *outPosition, const Vector4 *pivotPosition, const Vector4 *orbitAngles);
 void cameraAnglesBetween(void *camera, void *vector, void *source);
 void *memset(void *s, int c, unsigned int n);
 f32 sinf(f32 x);
 
 /* Per-frame camera track update: advances the active timers in CameraTrack and applies their lerps. */
 void cameraTracksUpdate(void) {
-    f32 orbitVector[4];
+    Vector4 orbitVector;
     SlotSetup setup;
     f32 frameDelta;
     f32 value;
@@ -113,13 +114,13 @@ void cameraTracksUpdate(void) {
         value = cameraCurveProgress(cameraTable->kind2, cameraTable->timer2,
                               cameraTable->limit2);
         if (cameraTable->flags & 2) {
-            vector3fLerp(cameraStagingVector, cameraTable->vectorA,
-                         cameraTable->vectorB, value);
+            vector3fLerp((Vector4 *) cameraStagingVector, &cameraTable->vectorA,
+                         &cameraTable->vectorB, value);
         } else {
             camera = gCameraSourcePointers[1];
             savedZ = ((f32 *) camera)[2];
-            cameraAnglesLerp(camera, cameraTable->vectorA,
-                          cameraTable->vectorB, value);
+            cameraAnglesLerp(camera, &cameraTable->vectorA,
+                          &cameraTable->vectorB, value);
             ((f32 *) gCameraSourcePointers[1])[2] = savedZ;
         }
         if (cameraTable->limit2 <= cameraTable->timer2) {
@@ -137,15 +138,15 @@ void cameraTracksUpdate(void) {
                               cameraTable->limit3);
         orbitFlags = cameraTable->flags;
         if (orbitFlags & 1) {
-            cameraAnglesLerp(orbitVector, cameraTable->lerpStart,
-                          cameraTable->lerpEnd, value);
-            floatLerp(&orbitVector[3], cameraTable->lerpStart[3],
-                      cameraTable->lerpEnd[3], value);
-            cameraOrbitPosition(gCameraSourcePointers[0], cameraTable->orbitPosition,
-                                orbitVector);
+            cameraAnglesLerp(&orbitVector, &cameraTable->lerpStart,
+                          &cameraTable->lerpEnd, value);
+            floatLerp(&orbitVector.w, cameraTable->lerpStart.w,
+                      cameraTable->lerpEnd.w, value);
+            cameraOrbitPosition(gCameraSourcePointers[0], &cameraTable->orbitPosition,
+                                &orbitVector);
         } else {
-            vector3fLerp(gCameraSourcePointers[0], cameraTable->orbitSource,
-                         cameraTable->orbitTarget, value);
+            vector3fLerp(gCameraSourcePointers[0], &cameraTable->orbitSource,
+                         &cameraTable->orbitTarget, value);
         }
         if (cameraTable->limit3 <= cameraTable->timer3) {
             cameraTable->limit3 = 0.0f;
@@ -456,20 +457,21 @@ void cameraTablesReset(void) {
 
 extern s32 cameraIndexedValueTable[];
 
+/* kept: cameraHandle is the address of the source that sdv.c passes as an int; the cast restores the pointer the cameraValue* helpers take. */
 void cameraIndexedApply(s32 cameraHandle, s32 cameraValue, s32 cameraValueIndex) {
-    cameraValueApply(cameraHandle, cameraValue, cameraIndexedValueTable[cameraValueIndex]);
+    cameraValueApply((Vector4 *) cameraHandle, cameraValue, cameraIndexedValueTable[cameraValueIndex]);
 }
 
 void cameraIndexedSelect(s32 cameraHandle, s32 cameraValue, s32 cameraValueIndex) {
-    cameraValueSelect(cameraHandle, cameraValue, cameraIndexedValueTable[cameraValueIndex]);
+    cameraValueSelect((Vector4 *) cameraHandle, cameraValue, cameraIndexedValueTable[cameraValueIndex]);
 }
 
 void cameraIndexedUpdate(s32 cameraHandle, s32 cameraValue, s32 cameraValueIndex) {
-    cameraValueUpdate(cameraHandle, cameraValue, cameraIndexedValueTable[cameraValueIndex]);
+    cameraValueUpdate((Vector4 *) cameraHandle, cameraValue, cameraIndexedValueTable[cameraValueIndex]);
 }
 
 void cameraIndexedSample(s32 cameraHandle, s32 cameraValue, s32 cameraValueIndex) {
-    cameraValueSample(cameraHandle, cameraValue, cameraIndexedValueTable[cameraValueIndex]);
+    cameraValueSample((Vector4 *) cameraHandle, cameraValue, cameraIndexedValueTable[cameraValueIndex]);
 }
 
 void cameraIndexedBlend(s32 cameraHandle, s32 cameraValueIndex, f32 weight) {
@@ -562,7 +564,7 @@ typedef struct CameraSource {
 void func_00265A78(s32 from, s32 to, CameraSource *source, s32 flag);
 
 /* Places the two camera sources on screen when their offsets exceed 0.05 and records each in func_00265A78. */
-void func_002658B8(Vector4 *origin, Vector4 *leftSource, Vector4 *rightSource) {
+void func_002658B8(Vector4 *origin, CameraSource *leftSource, CameraSource *rightSource) {
     Vector4 dir;
     Vector4 orbit;
     Vector4 v1;
@@ -572,7 +574,8 @@ void func_002658B8(Vector4 *origin, Vector4 *leftSource, Vector4 *rightSource) {
 
     dir = *((Vector4 **) &D_003E3354)[0];
     dir.w = -1.0f;
-    cameraOrbitPosition(&orbit, D_003E3810, &dir);
+    /* kept: D_003E3810 is the f32[4] data symbol (defined below), read here as the Vector4 the callee takes */
+    cameraOrbitPosition(&orbit, (const Vector4 *) D_003E3810, &dir);
     xglStudioSetActiveCameraMatrices();
     if (0.05f < __builtin_fabsf(leftSource->x)) {
         xglVectorScaleAdd(&v1, &orbit, origin, leftSource->x - leftSource->z);
@@ -816,10 +819,10 @@ void cameraPendingSave(void) {
 }
 
 extern s32 cameraAllocationHandle;
-s32 func_002A6FA8(s32, s32);
 
 void cameraWorkBufferAlloc(void) {
-    cameraAllocationHandle = func_002A6FA8(0xC00, -1);
+    /* kept: cameraAllocationHandle is an s32 global (data type not changed) */
+    cameraAllocationHandle = (s32) func_002A6FA8(0xC00, -1);
 }
 
 INCLUDE_ASM("asm/main/nonmatchings/tu262", func_002660B8);
@@ -892,7 +895,7 @@ void func_002662B0(Vector4 *position) {
     if (gObjectPendingFlag[0] == -1) {
         (*(Vector4 *) &D_0055A880) = *position;
     }
-    vector3fLerp(position, &D_0055A880, position, 0.25f);
+    vector3fLerp(position, (Vector4 *) &D_0055A880, position, 0.25f);
     (*(Vector4 *) &D_0055A880) = *position;
 }
 

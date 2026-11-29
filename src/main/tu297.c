@@ -2,6 +2,7 @@
 
 #include "shared.h"
 #include "vu0_macro.h"
+#include "main/undulate.h"
 
 /* One value of the scratchpad block at 0x70000000 (the effect work area). */
 #define SEF_SCRATCHPAD(type, offset) (*(type *) (0x70000000 + (offset)))
@@ -52,9 +53,16 @@ typedef struct TrackActor {
     TrackKey *track;        /* +0x4C: TrackKey array */
     u8 unk_50[0x6A - 0x50];
     s16 cursorA;            /* +0x6A */
-    u8 unk_6C[0x6E - 0x6C];
+    s16 keyCount;           /* +0x6C */
     s16 cursorB;            /* +0x6E */
-    u8 unk_70[0x86 - 0x70];
+    s16 startKey;           /* +0x70 */
+    s16 endKey;             /* +0x72 */
+    s16 waitTicks;          /* +0x74 */
+    u8 unk_76[0x78 - 0x76];
+    s32 stateFlags;         /* +0x78 */
+    u8 unk_7C[0x80 - 0x7C];
+    s32 trackFlags;         /* +0x80 */
+    s16 currentKey;         /* +0x84 */
     s16 trackIndex;         /* +0x86 */
 } TrackActor;
 
@@ -202,6 +210,7 @@ typedef struct EdgeRecord {
     u8 unk_0E[2];
 } EdgeRecord;
 
+/* kept apart: +0x38 recordA, +0x40 fromPoint and the +0x6C..+0x72 index fields name other types or offsets than TrackActor */
 typedef struct SegmentDesc {
     u8 unk_00[0x38];
     EdgeRecord *recordA; /* +0x38 */
@@ -265,6 +274,7 @@ void *memset(void *, int, unsigned int);
  * nudged sideways for a second pass). Each boundary edge is tested against the
  * probe with probeCrossesEdgeXZ; returns 1 on the first crossing, 0 when the walk ends.
  */
+/* kept: the track actor record is the same block read as its SegmentDesc view; every caller passes (SegmentDesc *) actor. */
 s32 probeSegmentBlocked(SegmentDesc *segmentDesc, u32 probeFlags) {
     Vector4Words direction;
     Vector4Words probeEnd;
@@ -482,7 +492,8 @@ typedef struct ProbeWork {
     s16 *frontier[2];         /* +0x38 */
 } ProbeWork;
 
-typedef struct TrackActorView {
+/* kept apart: +0x70 is cursorIndex here and startKey in TrackActor (both s16) */
+typedef struct TrackActorFloodProbe {
     u8 unk_00[0xC];
     f32 radiusCopy; /* +0x0C */
     u8 unk_10[0x1C - 0x10];
@@ -507,14 +518,14 @@ typedef struct TrackActorView {
     s16 cursorIndex; /* +0x70 */
     u8 unk_72[0x86 - 0x72];
     s16 trackIndex; /* +0x86 */
-} TrackActorView;
+} TrackActorFloodProbe;
 
 /*
  * Flood fill over the probe triangles, starting at actor->triangle and looking
  * for goalIndex. Returns 1.0f when a boundary edge lies within actor->reachSquared
  * of the probe (segmentPointDistanceSquaredXZ), 0.0f when the fill ends first.
  */
-f32 func_00276398(TrackActorView *actor) {
+f32 func_00276398(TrackActorFloodProbe *actor) {
     s32 currentSlot;
     s32 nextSlot;
     s32 found;
@@ -533,7 +544,8 @@ f32 func_00276398(TrackActorView *actor) {
     scratch = &SEF_SCRATCHPAD(ProbeWork, 0x0);
     sysBlock = (SysBlock *) gSysHandle[0];
     oldGeneration = scratch->generation;
-    scratch->vertices = sysBlock->vertices;
+    /* kept: the scratch vertex block is the TrackKey view the probe walk reads */
+    scratch->vertices = (TrackKey *) sysBlock->vertices;
     scratch->probe.pointer = actor->track + actor->cursorIndex;
     scratch->triangles = sysBlock->triangles;
     scratch->frontier[0] = scratch->seedList0;
@@ -566,16 +578,16 @@ f32 func_00276398(TrackActorView *actor) {
             do {
                 triangle = &scratch->triangles[*currentFrontier];
                 if (triangle->neighbor[0] == -1) {
-                    if (segmentPointDistanceSquaredXZ(scratch->probe.pointer, scratch->origin, &scratch->vertices[triangle->vertex[0]],
+                    if (segmentPointDistanceSquaredXZ(scratch->probe.pointer, scratch->origin, (Vector4 *) &scratch->vertices[triangle->vertex[0]],
                                       &closestPoint) < actor->reachSquared) {
                         return 1.0f;
                     }
-                    if (segmentPointDistanceSquaredXZ(scratch->probe.pointer, scratch->origin, &scratch->vertices[triangle->vertex[1]],
+                    if (segmentPointDistanceSquaredXZ(scratch->probe.pointer, scratch->origin, (Vector4 *) &scratch->vertices[triangle->vertex[1]],
                                       &closestPoint) < actor->reachSquared) {
                         return 1.0f;
                     }
-                    if (segmentPointDistanceSquaredXZ(&scratch->vertices[triangle->vertex[0]],
-                                      &scratch->vertices[triangle->vertex[1]], scratch->origin,
+                    if (segmentPointDistanceSquaredXZ((Vector4 *) &scratch->vertices[triangle->vertex[0]],
+                                      (Vector4 *) &scratch->vertices[triangle->vertex[1]], scratch->origin,
                                       &closestPoint) < actor->reachSquared) {
                         return 1.0f;
                     }
@@ -584,16 +596,16 @@ f32 func_00276398(TrackActorView *actor) {
                     scratch->visited[triangle->neighbor[0]] = (u8) scratch->mask;
                 }
                 if (triangle->neighbor[1] == -1) {
-                    if (segmentPointDistanceSquaredXZ(scratch->probe.pointer, scratch->origin, &scratch->vertices[triangle->vertex[1]],
+                    if (segmentPointDistanceSquaredXZ(scratch->probe.pointer, scratch->origin, (Vector4 *) &scratch->vertices[triangle->vertex[1]],
                                       &closestPoint) < actor->reachSquared) {
                         return 1.0f;
                     }
-                    if (segmentPointDistanceSquaredXZ(scratch->probe.pointer, scratch->origin, &scratch->vertices[triangle->vertex[2]],
+                    if (segmentPointDistanceSquaredXZ(scratch->probe.pointer, scratch->origin, (Vector4 *) &scratch->vertices[triangle->vertex[2]],
                                       &closestPoint) < actor->reachSquared) {
                         return 1.0f;
                     }
-                    if (segmentPointDistanceSquaredXZ(&scratch->vertices[triangle->vertex[2]],
-                                      &scratch->vertices[triangle->vertex[2]], scratch->origin,
+                    if (segmentPointDistanceSquaredXZ((Vector4 *) &scratch->vertices[triangle->vertex[2]],
+                                      (Vector4 *) &scratch->vertices[triangle->vertex[2]], scratch->origin,
                                       &closestPoint) < actor->reachSquared) {
                         return 1.0f;
                     }
@@ -602,16 +614,16 @@ f32 func_00276398(TrackActorView *actor) {
                     scratch->visited[triangle->neighbor[1]] = (u8) scratch->mask;
                 }
                 if (triangle->neighbor[2] == -1) {
-                    if (segmentPointDistanceSquaredXZ(scratch->probe.pointer, scratch->origin, &scratch->vertices[triangle->vertex[0]],
+                    if (segmentPointDistanceSquaredXZ(scratch->probe.pointer, scratch->origin, (Vector4 *) &scratch->vertices[triangle->vertex[0]],
                                       &closestPoint) < actor->reachSquared) {
                         return 1.0f;
                     }
-                    if (segmentPointDistanceSquaredXZ(scratch->probe.pointer, scratch->origin, &scratch->vertices[triangle->vertex[2]],
+                    if (segmentPointDistanceSquaredXZ(scratch->probe.pointer, scratch->origin, (Vector4 *) &scratch->vertices[triangle->vertex[2]],
                                       &closestPoint) < actor->reachSquared) {
                         return 1.0f;
                     }
-                    if (segmentPointDistanceSquaredXZ(&scratch->vertices[triangle->vertex[0]],
-                                      &scratch->vertices[triangle->vertex[2]], scratch->origin,
+                    if (segmentPointDistanceSquaredXZ((Vector4 *) &scratch->vertices[triangle->vertex[0]],
+                                      (Vector4 *) &scratch->vertices[triangle->vertex[2]], scratch->origin,
                                       &closestPoint) < actor->reachSquared) {
                         return 1.0f;
                     }
@@ -637,29 +649,6 @@ f32 func_00276398(TrackActorView *actor) {
     return 0.0f;
 }
 
-typedef struct TrackActorAlt {
-    u8 unk_00[0xC];
-    f32 radiusCopy; /* +0x0C */
-    u8 unk_10[0x1C - 0x10];
-    f32 radiusSquared; /* +0x1C */
-    s32 syncedValue;   /* +0x20 */
-    s32 id;            /* +0x24 */
-    u8 unk_28[0x2C - 0x28];
-    s32 actorFlags;    /* +0x2C */
-    TrackOwner *owner; /* +0x30 */
-    u8 unk_34[0x4C - 0x34];
-    TrackKey *track; /* +0x4C: TrackKey array */
-    u8 unk_50[0x6A - 0x50];
-    s16 cursorA;  /* +0x6A */
-    s16 keyCount; /* +0x6C */
-    s16 cursorB;  /* +0x6E */
-    s16 startKey; /* +0x70 */
-    s16 endKey;   /* +0x72 */
-    u8 unk_74[0x84 - 0x74];
-    s16 currentKey; /* +0x84 */
-    s16 trackIndex; /* +0x86 */
-} TrackActorAlt;
-
 void pointScratchSet(f32 x, f32 y);
 
 /*
@@ -667,7 +656,7 @@ void pointScratchSet(f32 x, f32 y);
  * and when the key position is inside the owner bound and probeSegmentBlocked finds
  * the path clear (flag 0x4000000) returns 1 after recording the hit.
  */
-s32 func_00276940(TrackActorAlt *actor) {
+s32 func_00276940(TrackActor *actor) {
     TrackOwner *owner;
     f32 keyPosition;
     f32 boundCenter;
@@ -688,7 +677,7 @@ s32 func_00276940(TrackActorAlt *actor) {
         boundRadius = owner->radius;
         keyPosition = actor->track[actor->currentKey].position;
         if (keyPosition <= boundCenter + boundRadius && boundCenter - boundRadius <= keyPosition) {
-            if (probeSegmentBlocked(actor, actor->currentKey | 0x4000000) == 0) {
+            if (probeSegmentBlocked((SegmentDesc *) actor, actor->currentKey | 0x4000000) == 0) {
                 hit = 1;
                 actor->cursorB = rangeCount;
                 actor->startKey = actor->currentKey;
@@ -709,7 +698,7 @@ s32 func_00276940(TrackActorAlt *actor) {
         boundRadius = owner->radius;
         keyPosition = actor->track[actor->currentKey].position;
         if (keyPosition <= boundCenter + boundRadius && boundCenter - boundRadius <= keyPosition) {
-            if (probeSegmentBlocked(actor, 0x40000000) == 0) {
+            if (probeSegmentBlocked((SegmentDesc *) actor, 0x40000000) == 0) {
                 actor->cursorB = 0;
                 hit = 1;
             } else {
@@ -725,7 +714,7 @@ s32 func_00276940(TrackActorAlt *actor) {
  * Backward track cursor step, the mirror of func_00276940: moves trackIndex down
  * through the range, flag 0x08000000 for the test, 1 when the path is clear.
  */
-s32 func_00276B00(TrackActorAlt *actor) {
+s32 func_00276B00(TrackActor *actor) {
     TrackOwner *owner;
     f32 keyPosition;
     f32 boundCenter;
@@ -746,7 +735,7 @@ s32 func_00276B00(TrackActorAlt *actor) {
         boundRadius = owner->radius;
         keyPosition = actor->track[actor->trackIndex].position;
         if (keyPosition <= boundCenter + boundRadius && boundCenter - boundRadius <= keyPosition) {
-            if (probeSegmentBlocked(actor, actor->trackIndex | 0x08000000) == 0) {
+            if (probeSegmentBlocked((SegmentDesc *) actor, actor->trackIndex | 0x08000000) == 0) {
                 hit = 1;
                 actor->cursorB = rangeCount;
                 actor->endKey = actor->trackIndex;
@@ -767,7 +756,7 @@ s32 func_00276B00(TrackActorAlt *actor) {
         boundRadius = owner->radius;
         keyPosition = actor->track[actor->trackIndex].position;
         if (keyPosition <= boundCenter + boundRadius && boundCenter - boundRadius <= keyPosition) {
-            if (probeSegmentBlocked(actor, 0x20000000) == 0) {
+            if (probeSegmentBlocked((SegmentDesc *) actor, 0x20000000) == 0) {
                 actor->cursorB = 0;
                 hit = 1;
             } else {
@@ -790,44 +779,19 @@ void trackActorResetCursors(TrackActor *actor)
   center = owner->center;
   radius = owner->radius;
   position = actor->track[actor->trackIndex].position;
-  if (((position <= (center + radius)) && ((center - radius) <= position)) && (probeSegmentBlocked(actor, 0x40000000) == 0))
+  if (((position <= (center + radius)) && ((center - radius) <= position)) && (probeSegmentBlocked((SegmentDesc *) actor, 0x40000000) == 0))
   {
     actor->cursorB = 0;
     actor->cursorA = 0;
   }
 }
 
-typedef struct TrackActorLocal {
-    u8 unk_00[0xC];
-    f32 radiusCopy; /* +0x0C */
-    u8 unk_10[0x1C - 0x10];
-    f32 radiusSquared; /* +0x1C */
-    s32 syncedValue;   /* +0x20 */
-    s32 id;            /* +0x24 */
-    u8 unk_28[0x2C - 0x28];
-    s32 actorFlags;    /* +0x2C */
-    TrackOwner *owner; /* +0x30 */
-    u8 unk_34[0x4C - 0x34];
-    TrackKey *track; /* +0x4C: TrackKey array */
-    u8 unk_50[0x6A - 0x50];
-    s16 cursorA;   /* +0x6A */
-    s16 keyCount;  /* +0x6C */
-    s16 cursorB;   /* +0x6E */
-    s16 startKey;  /* +0x70 */
-    s16 endKey;    /* +0x72 */
-    s16 waitTicks; /* +0x74 */
-    u8 unmodeled_76[0x80 - 0x76];
-    s32 trackFlags; /* +0x80 */
-    s16 currentKey; /* +0x84 */
-    s16 trackIndex; /* +0x86 */
-} TrackActorLocal;
-
 /*
  * Track tick. Every 31 ticks it flips the forward/backward phase in trackFlags
  * (0x200000 / 0x400000), steps the cursor for that phase and resets the cursors
  * when cursorB is set. Before that it only counts waitTicks.
  */
-void trackActorTick(TrackActorLocal *actor) {
+void trackActorTick(TrackActor *actor) {
     if (actor->waitTicks >= 31) {
         if (actor->trackFlags & 0x200000) {
             if (func_00276940(actor) != 0) {
@@ -852,7 +816,8 @@ void trackActorTick(TrackActorLocal *actor) {
 
 INCLUDE_ASM("asm/main/nonmatchings/tu297", func_00276E40);
 
-typedef struct TrackActorOther {
+/* kept apart: +0x80 is stateFlags here and trackFlags in TrackActor (both s32) */
+typedef struct TrackActorPhase {
     u8 unk_00[0xC];
     f32 radiusCopy; /* +0x0C */
     u8 unk_10[0x1C - 0x10];
@@ -872,7 +837,7 @@ typedef struct TrackActorOther {
     s32 stateFlags; /* +0x80 */
     u8 unk_84[0x86 - 0x84];
     s16 trackIndex; /* +0x86 */
-} TrackActorOther;
+} TrackActorPhase;
 
 /*
  * One phase step of stateFlags: in phase 0x20000000 it probes with probeSegmentBlocked
@@ -880,14 +845,14 @@ typedef struct TrackActorOther {
  * phase 0x40000000 it probes the other way and moves to 0x20000000 (the probe
  * flag depends on cursorB). With neither phase set it enters phase 0x20000000.
  */
-void func_00277718(TrackActorOther *actor) {
+void func_00277718(TrackActorPhase *actor) {
     pointScratchSet(0.0f, 1.0f);
     if (actor->stateFlags & 0x20000000) {
         s32 mask = 0x01000000;
         if (actor->cursorB == 0) {
             mask = 0x40000000;
         }
-        if (probeSegmentBlocked(actor, 0x80000000 | mask) != 0) {
+        if (probeSegmentBlocked((SegmentDesc *) actor, 0x80000000 | mask) != 0) {
             actor->stateFlags |= 0x20000;
         }
         actor->stateFlags = (actor->stateFlags & ~0x20000000) | 0x40000000;
@@ -896,7 +861,7 @@ void func_00277718(TrackActorOther *actor) {
         if (actor->cursorB == 0) {
             mask = 0x20000000;
         }
-        if (probeSegmentBlocked(actor, 0x80000000 | mask) != 0) {
+        if (probeSegmentBlocked((SegmentDesc *) actor, 0x80000000 | mask) != 0) {
             actor->stateFlags |= 0x20000;
         }
         actor->stateFlags = (actor->stateFlags & ~0x40000000) | 0x20000000;
@@ -912,7 +877,8 @@ typedef struct TrackKeyView {
     f32 w;
 } TrackKeyView;
 
-typedef struct TrackActorSecond {
+/* kept apart: +0x4C track is TrackKeyView * here and TrackKey * in TrackActor */
+typedef struct TrackActorReseed {
     u8 unk_00[0xC];
     f32 radiusCopy; /* +0x0C */
     u8 unk_10[0x1C - 0x10];
@@ -945,7 +911,7 @@ typedef struct TrackActorSecond {
     s16 trackIndex;   /* +0x86 */
     u8 unk_88[0xA4 - 0x88];
     u32 extraFlags; /* +0xA4 */
-} TrackActorSecond;
+} TrackActorReseed;
 
 s32 func_00276E40();
 
@@ -955,7 +921,7 @@ s32 func_00276E40();
  * When the lookup fails (-1) it clears the cursors and sets extraFlags 0x800.
  * Always returns 1.
  */
-s32 trackActorReseed(TrackActorSecond *actor) {
+s32 trackActorReseed(TrackActorReseed *actor) {
     struct {
         TrackKeyView *keys;
         u16 *indices;
@@ -985,9 +951,9 @@ s32 trackActorReseed(TrackActorSecond *actor) {
             actor->cursorC = 0;
             actor->trackIndex = keyCount - 1;
             actor->cursorMirror = 0;
-            trackActorResetCursors(actor);
+            trackActorResetCursors((TrackActor *) actor);
             for (i = 0; i < 6; i++) {
-                trackActorTick(actor);
+                trackActorTick((TrackActor *) actor);
             }
             actor->stateFlags &= ~4;
         }
@@ -1022,9 +988,10 @@ typedef struct TrackOwnerView {
     f32 boundRadius; /* +0x6CC */
 } TrackOwnerView;
 
-typedef struct TrackActorThird TrackActorThird;
+/* kept apart: +0x28 pathKey, the union at +0x10 and +0x30 owner use other types than TrackActor */
+typedef struct TrackActorLinked TrackActorLinked;
 
-struct TrackActorThird {
+struct TrackActorLinked {
     DoublewordAlignedVector4 origin; /* +0x00: w is the owner radius */
     union {
         Vector4 vector;
@@ -1037,7 +1004,7 @@ struct TrackActorThird {
     TrackOwnerView *owner; /* +0x30 */
     union {
         TrackOwnerView *owner;
-        TrackActorThird *actor;
+        TrackActorLinked *actor;
     } link;                   /* +0x34 */
     s32 valueA;               /* +0x38 */
     s32 valueB;               /* +0x3C */
@@ -1068,28 +1035,28 @@ struct TrackActorThird {
 };
 
 static s32 D_005C11C0[7];
-void func_002AA490();
+void UnduCheck();
 void xglMatrixStackUnit(void);
 void xglMatrixStackRotY(f32 angle);
 void xglMatrixStackMulVector(Vector4 *result, Vector4 *vector);
 
 /*
- * Refreshes the value fields of a TrackActorThird from its owner or linked actor.
+ * Refreshes the value fields of a TrackActorLinked from its owner or linked actor.
  * The bound (owner->boundRadius) is copied first; then the stateFlags mode
- * (flags & 0xF0: 0x10..0x50) selects valueA and valueB, using func_002AA490
+ * (flags & 0xF0: 0x10..0x50) selects valueA and valueB, using UnduCheck
  * lookups when 0x400 is set. extraFlags is cleared at the end.
  */
 typedef f32 (*LookupFn)();
 
-void func_002779A8(TrackActorThird *actor) {
+void func_002779A8(TrackActorLinked *actor) {
     DoublewordAlignedVector4 localOrigin;
-    TrackActorThird *linked;
+    TrackActorLinked *linked;
     TrackOwnerView *owner;
     s32 *lookupResult;
     s32 linkedFlags;
     Vector4 *sourcePosition;
     Vector4 *lookupFrom;
-    TrackActorThird *lookupTo;
+    TrackActorLinked *lookupTo;
     u32 flags;
 
     owner = actor->owner;
@@ -1111,7 +1078,7 @@ void func_002779A8(TrackActorThird *actor) {
                 localOrigin = actor->origin;
             }
             actor->point.vector = *actor->source;
-            ((LookupFn) func_002AA490)(&actor->point.vector, &localOrigin, D_005C11C0);
+            ((LookupFn) UnduCheck)(&actor->point.vector, &localOrigin, D_005C11C0);
             actor->valueB = D_005C11C0[0];
         } else if (actor->link.owner != 0) {
             actor->valueB = actor->link.owner->ownerValue;
@@ -1132,7 +1099,7 @@ void func_002779A8(TrackActorThird *actor) {
             sourcePosition = linked->position;
             actor->point.vector = *sourcePosition;
             actor->source = sourcePosition;
-            actor->point.values[1] = ((LookupFn) func_002AA490)(&actor->point.vector, &localOrigin, D_005C11C0);
+            actor->point.values[1] = ((LookupFn) UnduCheck)(&actor->point.vector, &localOrigin, D_005C11C0);
             actor->valueB = D_005C11C0[0];
         } else {
             actor->anchor = linked->position;
@@ -1141,7 +1108,7 @@ void func_002779A8(TrackActorThird *actor) {
     } else if ((flags & 0xF0) == 0x30) {
         lookupResult = D_005C11C0;
         actor->valueA = owner->ownerValue;
-        func_002AA490(actor->position, 0, lookupResult);
+        UnduCheck(actor->position, 0, lookupResult);
         actor->valueA = lookupResult[0];
         if (actor->stateFlags & 0x400) {
             actor->point.vector = *actor->source;
@@ -1151,7 +1118,7 @@ void func_002779A8(TrackActorThird *actor) {
             lookupFrom = actor->anchor;
             lookupTo = 0;
         }
-        ((LookupFn) func_002AA490)(lookupFrom, lookupTo, lookupResult);
+        ((LookupFn) UnduCheck)(lookupFrom, lookupTo, lookupResult);
         actor->valueB = lookupResult[0];
     } else if ((flags & 0xF0) == 0x50) {
         linked = actor->link.actor;
@@ -1167,7 +1134,7 @@ void func_002779A8(TrackActorThird *actor) {
                     localOrigin = actor->origin;
                 }
                 actor->point.vector = *actor->source;
-                ((LookupFn) func_002AA490)(&actor->point.vector, &localOrigin, D_005C11C0);
+                ((LookupFn) UnduCheck)(&actor->point.vector, &localOrigin, D_005C11C0);
                 actor->valueB = D_005C11C0[0];
             } else {
                 actor->valueB = linked->syncedValue;
@@ -1201,7 +1168,7 @@ void trackActorSyncOwnerState(TrackActor *actor) {
             actor->radiusCopy = radiusCopy;
         }
     } else if (actorFlags & 0x100) {
-        func_002AA490(actor->id, 0, D_005C11C0);
+        UnduCheck(actor->id, 0, D_005C11C0);
         lookedUpSyncValue = D_005C11C0[0];
         actor->syncedValue = lookedUpSyncValue;
     }
@@ -1264,7 +1231,8 @@ s32 streamSchedulerTick(void) {
     return 0;
 }
 
-typedef struct TrackActorFourth {
+/* kept apart: +0x4C track is TrackKeyView *, +0x70 cursor is u16 and +0x78 flags is u32 */
+typedef struct TrackActorCursorStep {
     u8 unk_00[0xC];
     f32 radiusCopy; /* +0x0C */
     u8 unk_10[0x1C - 0x10];
@@ -1293,15 +1261,15 @@ typedef struct TrackActorFourth {
     u8 unk_7C[0x84 - 0x7C];
     s16 cursorMirror; /* +0x84 */
     s16 trackIndex;   /* +0x86 */
-} TrackActorFourth;
+} TrackActorCursorStep;
 
 /*
- * Advances the cursor of a TrackActorFourth along its track. With flags 0x20000
+ * Advances the cursor of a TrackActorCursorStep along its track. With flags 0x20000
  * set it clears the flag once the target is within rangeSquared. Otherwise, with
  * cursorB set, it measures the current track key against the position (VU0 sub)
  * and steps cursor, wrapping at trackCount. The cursor step ends at lastCursor.
  */
-void func_00277E48(TrackActorFourth *actor) {
+void func_00277E48(TrackActorCursorStep *actor) {
     Vector4 delta;
     f32 distanceSquared;
     u32 flags;
@@ -1343,40 +1311,20 @@ void func_00277E48(TrackActorFourth *actor) {
     }
 }
 
-typedef struct TrackActorFifth {
-    u8 unk_00[0xC];
-    f32 radiusCopy; /* +0x0C */
-    u8 unk_10[0x1C - 0x10];
-    f32 radiusSquared; /* +0x1C */
-    s32 syncedValue;   /* +0x20 */
-    s32 id;            /* +0x24 */
-    u8 unk_28[0x2C - 0x28];
-    s32 actorFlags;    /* +0x2C */
-    TrackOwner *owner; /* +0x30 */
-    u8 unk_34[0x4C - 0x34];
-    TrackKey *track; /* +0x4C: TrackKey array */
-    u8 unk_50[0x6A - 0x50];
-    s16 cursorA; /* +0x6A */
-    u8 unk_6C[0x6E - 0x6C];
-    s16 cursorB; /* +0x6E */
-    u8 unk_70[0x78 - 0x70];
-    s32 stateFlags; /* +0x78 */
-    u8 unk_7C[0x86 - 0x7C];
-    s16 trackIndex; /* +0x86 */
-} TrackActorFifth;
 
 /*
  * One probe for stateFlags 0x80000: runs func_00276398 once. The result sets
  * 0x20000 (and clears 0x10000) when it returns 0.0f, otherwise 0x40000.
  */
-void func_00277F70(TrackActorFifth *actor) {
+void func_00277F70(TrackActor *actor) {
     s32 stateFlags;
 
     pointScratchSet(0.0f, 1.0f);
     stateFlags = actor->stateFlags;
     if (stateFlags & 0x80000) {
         actor->stateFlags = stateFlags & ~0x80000;
-        if (func_00276398(actor) == 0.0f) {
+        /* kept: the Fifth view of the actor record is the View the flood fill reads */
+        if (func_00276398((TrackActorFloodProbe *) actor) == 0.0f) {
             actor->stateFlags = (actor->stateFlags & ~0x10000) | 0x20000;
         } else {
             actor->stateFlags |= 0x40000;
@@ -1392,7 +1340,8 @@ typedef struct TrackPose {
     DoublewordAlignedVector4 position;
 } TrackPose;
 
-typedef struct TrackActorSixth {
+/* kept apart: +0x6A cursorA is u16 here and +0x70 trackPoint is s16 where TrackActor has startKey */
+typedef struct TrackActorAim {
     u8 unk_00[0xC];
     f32 radiusCopy; /* +0x0C */
     u8 unk_10[0x1C - 0x10];
@@ -1426,7 +1375,7 @@ typedef struct TrackActorSixth {
     DoublewordAlignedVector4 scratch; /* +0x90 */
     Vector4 *selectedVector;          /* +0xA0 */
     s32 cursorFlags;                  /* +0xA4 */
-} TrackActorSixth;
+} TrackActorAim;
 
 static inline void vu0SubVectorXYZ12(Vector4 *difference, const Vector4 *minuend,
                                      const Vector4 *subtrahend) {
@@ -1437,12 +1386,12 @@ static inline void vu0SubVectorXYZ12(Vector4 *difference, const Vector4 *minuend
 }
 
 /*
- * Per-tick aim update of a TrackActorSixth: computes the unit direction in
+ * Per-tick aim update of a TrackActorAim: computes the unit direction in
  * scratch from the from/target/track vectors (VU0 sub, then normalize), zeroes
  * the stored position when stateFlags bit 4 is set, and copies scratch to the
  * position record unless motion (motionFlags 0x4000) asks for a blended step.
  */
-void func_00278DE8(TrackActorSixth *actor) {
+void func_00278DE8(TrackActorAim *actor) {
     f32 dotProduct;
     f32 scratchLengthSquared;
     f32 zeroDot;
@@ -1567,7 +1516,6 @@ void func_00278DE8(TrackActorSixth *actor) {
 
 static PointSegment * gPointSegmentTable;
 static ChannelEntry * gStreamChannelTable;
-void func_002A70E8();
 u8 *auxBufferGet();
 
 /*
@@ -1592,7 +1540,8 @@ void pointSegmentSystemInit(void) {
     D_005C11C0[12] = -1;
     D_005C11C0[14] = i;
     D_005C11C0[15] = i;
-    func_002A70E8(D_005C11C0);
+    /* kept: D_005C11C0 is the static s32[7] block; the callee reads it as the MapCollisionObject it was set up as */
+    func_002A70E8((MapCollisionObject *) D_005C11C0);
     *(s16 *) ((u8 *) D_005C11C0 + 0xA) = 0x4000;
 }
 
@@ -1618,7 +1567,8 @@ ChannelEntry *pointSegmentSystemInitBuffer(u8 *auxBuffer) {
     D_005C11C0[12] = -1;
     D_005C11C0[14] = 0x20;
     D_005C11C0[15] = i;
-    func_002A70E8(D_005C11C0);
+    /* kept: D_005C11C0 is the static s32[7] block; the callee reads it as the MapCollisionObject it was set up as */
+    func_002A70E8((MapCollisionObject *) D_005C11C0);
     *(s16 *) ((u8 *) D_005C11C0 + 0xA) = 0x4000;
     return gStreamChannelTable + 128;
 }
@@ -1853,7 +1803,7 @@ s32 streamChannelClaim(ChannelSource *source, s32 flags) {
                         entry->position.w.f = __builtin_sqrtf(squared);
                     } else {
                         entry->active = flags;
-                        func_002AA490(source, 0, D_005C11C0);
+                        UnduCheck(source, 0, D_005C11C0);
                         entry = (ChannelEntryView *) (offset +
                                                          (int) ((ChannelEntryView *) gStreamChannelTable));
                         entry->position = source->position;
@@ -1887,7 +1837,7 @@ s32 streamChannelClaim(ChannelSource *source, s32 flags) {
                     } else {
                         ChannelEntryView *slot;
 
-                        func_002AA490(source, 0, D_005C11C0);
+                        UnduCheck(source, 0, D_005C11C0);
                         slot = (ChannelEntryView *) (offset +
                                                         (int) ((ChannelEntryView *) gStreamChannelTable));
                         slot->active = flags;

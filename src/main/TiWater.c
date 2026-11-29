@@ -504,7 +504,7 @@ void func_002912B0(void);
 void XenoActorPoolInitDefault(void);
 XenoActor *func_0028D670(void);
 int testLoadFile(int *loadAddr, const char *path);
-void func_0028D760(XenoActor *actor);
+void XenoActorRebuildBuffers(XenoActor *actor);
 void XenoActorSetChannelValue(XenoActor *actor, float value);
 void XenoActorSetMode(XenoActor *actor, int mode);
 void nmlModelSetMulColor(const DoublewordAlignedVector4 *color);
@@ -555,7 +555,7 @@ void tiWaterSceneLoop(void) {
         assertFailed("pKosmos->rsrc[XAct_Rsrc_XAP_Ext2]", "TiWater.euc.c", 591);
     }
     pKosmos->drawFlags |= 0x01000000;
-    func_0028D760(pKosmos);
+    XenoActorRebuildBuffers(pKosmos);
     XenoActorSetChannelValue(pKosmos, 8.0f);
     XenoActorSetMode(pKosmos, 0);
     tiWaterDebugReset();

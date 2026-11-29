@@ -39,4 +39,8 @@ typedef struct XacCurveKeyTable {
     f32 keys[1];
 } XacCurveKeyTable;
 
+/* Joint curve readers (defined in TiXacAnimCurve.c): they fill the channel values and return the next joint header. */
+u8 *xacReadJointCurves24(f32 *channelValues, u8 **ppJointHeader, f32 curveParam);
+u8 *xacReadJointCurvesPadded(f32 *channelValues, u8 **ppJointHeader, f32 curveParam);
+
 #endif

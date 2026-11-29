@@ -1,35 +1,23 @@
 #include "common.h"
 #include "shared.h"
-
+#include "quadword.h"
 #include "main/TiDynamicsColl.h"
 #include "main/TiMRPackage.h"
 /* Address of a table at a byte offset read from the data at runtime (not a constant field). */
 #define BYTE_OFFSET(base, offset) ((u8 *) (base) + (offset))
-
-
-
-
-
-
-
-
-
-
+/* The hierarchy tables sit at byte offsets read from the hierarchy data; the record after a dynamics node
+ * starts after its collision entries (sphereCount, then matrixCount, then capsuleCount). */
+#define HRC_TABLE(hrcData, offsetField, type) ((type *) BYTE_OFFSET(hrcData, (hrcData)->offsetField))
+/* The rotation limits of a dynamics node: a (lower, upper) pair per Euler axis, the pairs at +0xB0 of the node. */
+typedef struct TiDynamicsLimitPair {
+    float lower;
+    float upper;
+} TiDynamicsLimitPair;
+#define DYNAMICS_LIMIT_PAIRS(node) ((TiDynamicsLimitPair *) ((u8 *) (node) + 0xB0))
+#define DYNAMICS_RECORD_NEXT(entries, record) \
+    ((TiHrcDynamics *) ((entries) + ((record)->sphereCount + (record)->matrixCount + (record)->capsuleCount)))
 
 typedef struct TiSolverState TiDynamicsOut;
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 void xglVectorMulMat(Vector4 *destination, Matrix4 matrix, const Vector4 *vector);
 void xglVectorNormal(Vector4 *destination, const Vector4 *source);
@@ -67,12 +55,49 @@ typedef struct TiDynamicsLink {
     unsigned char unmodeled_08[0x8];
 } TiDynamicsLink;
 
-
 void tiDynamicsNodeSubtractBias(TiHrcDynamics *dynamicsNode, TiSolverState *solverBody) {
     solverBody->accumulator.vector.y -= dynamicsNode->biasY;
 }
 
-INCLUDE_ASM("asm/main/nonmatchings/ti_dynamics_node", func_002973F0);
+/* Integrates one solver body: adds the damped motion since its previous position to the accumulator, caps the
+ * step at length 0.6 when it is longer, scales it by scale and damps the accumulator by 0.4. */
+void tiDynamicsNodeIntegrate(TiHrcDynamics *dynamicsNode, TiSolverState *solverBody, float scale) {
+    AlignedVector4 velocity;
+    TiVector3 *previousPosition = (TiVector3 *) solverBody;
+    float lengthSquared;
+    float velocityLength;
+
+    solverBody->accumulator.vector.x += (solverBody->position.vector.x - previousPosition->x) * dynamicsNode->damping;
+    solverBody->accumulator.vector.y += (solverBody->position.vector.y - previousPosition->y) * dynamicsNode->damping;
+    solverBody->accumulator.vector.z += (solverBody->position.vector.z - previousPosition->z) * dynamicsNode->damping;
+    previousPosition->x = solverBody->position.vector.x;
+    previousPosition->y = solverBody->position.vector.y;
+    previousPosition->z = solverBody->position.vector.z;
+
+    QuadwordCopy(&velocity, &solverBody->accumulator.vector);
+    /* kept: the same float holds the squared length, then 1/length (the reuse decides the emitted order). */
+    lengthSquared = velocity.x * velocity.x + velocity.y * velocity.y + velocity.z * velocity.z;
+    if (0.36f <= lengthSquared) {
+        velocityLength = __builtin_sqrtf(lengthSquared);
+        lengthSquared = 1.0f / velocityLength;
+        velocity.x = velocity.x * lengthSquared;
+        velocity.y = velocity.y * lengthSquared;
+        velocity.z = velocity.z * lengthSquared;
+        velocity.x = velocity.x * 0.6f;
+        velocity.y = velocity.y * 0.6f;
+        velocity.z = velocity.z * 0.6f;
+    }
+    velocity.x = velocity.x * scale;
+    velocity.y = velocity.y * scale;
+    velocity.z = velocity.z * scale;
+
+    solverBody->position.vector.x += velocity.x;
+    solverBody->position.vector.y += velocity.y;
+    solverBody->position.vector.z += velocity.z;
+    solverBody->accumulator.vector.x *= 0.4f;
+    solverBody->accumulator.vector.y *= 0.4f;
+    solverBody->accumulator.vector.z *= 0.4f;
+}
 
 /* Collision pass for one node: the dynamics push-outs (sphere list, matrix list, capsule list), the
  * global collision body and, when object flag 0x80 is set, the scale clamp. Called twice per step. */
@@ -99,7 +124,8 @@ void tiDynamicsNodePullToTarget(float (*matrix)[4], TiHrcDynamics *dynamicsNode,
 }
 
 /* Moves the node point onto the matrix origin plus normalScale times the unit direction from the origin. */
-void tiDynamicsNodeConstrainNormal(Matrix4 matrix, TiHrcDynamics *dynamicsNode, TiSolverState *solverBody) {
+void tiDynamicsNodeConstrainNormal(Matrix4 matrix, TiHrcDynamics *dynamicsNode, TiSolverState *solverBody,
+                                   TiSolverState *unusedBody) {
     Vector4 delta;
     Vector4 normalDirection;
     float positionX;
@@ -131,6 +157,7 @@ void tiMatrixNormalizeRows(float (*matrix)[4]) {
         }
         length = 1.0f / length;
         row_z[-2] = row_z[-2] * length;
+        /* kept: the union member is alias set 0; a direct float access emits the scale loads in another order. */
         ((FloatAlias *)row_z)[-1].matrixElement = ((FloatAlias *)row_z)[-1].matrixElement * length;
         ((FloatAlias *)row_z)[0].matrixElement = ((FloatAlias *)row_z)[0].matrixElement * length;
         row_z = row_z + 4;
@@ -138,13 +165,280 @@ void tiMatrixNormalizeRows(float (*matrix)[4]) {
     }
 }
 
-INCLUDE_ASM("asm/main/nonmatchings/ti_dynamics_node", func_00297878);
+/* Writes the rest rotation of node nodeIndex into outVector and returns 1, or returns 0 when the node has none
+ * (index 0 and the skip range). The index runs over the joint, joint2 and dynamics tables in that order. */
+int tiDynamicsNodeRestRotation(TiMRPackage *mrPackage, int nodeIndex, Vector4 *outVector) {
+    TiHrcData *hrcData;
+    TiHrcJoint *joint;
+    TiHrcJoint *secondJoint;
+    TiHrcDynamics *dynamicsRecord;
+    TiCollEntry *recordEntries;
+    unsigned int tableStart;
+    int stepsLeft;
+    unsigned int secondJointEnd;
+    unsigned int skipTableEnd;
 
-INCLUDE_ASM("asm/main/nonmatchings/ti_dynamics_node", func_002979A0);
+    if (nodeIndex <= 0) {
+        return 0;
+    }
+    hrcData = mrPackage->hrcData;
+    if ((unsigned int) nodeIndex < hrcData->jointCount) {
+        joint = &hrcData->joints[nodeIndex - 2];
+        outVector->x = joint->rotationDefault[0];
+        outVector->y = joint->rotationDefault[1];
+        outVector->z = joint->rotationDefault[2];
+        return 1;
+    }
+    tableStart = hrcData->jointCount;
+    if ((unsigned int) nodeIndex < tableStart + hrcData->joint2Count) {
+        secondJoint = HRC_TABLE(hrcData, joint2Offset, TiHrcJoint) + (nodeIndex - tableStart);
+        outVector->x = secondJoint->rotationDefault[0];
+        outVector->y = secondJoint->rotationDefault[1];
+        outVector->z = secondJoint->rotationDefault[2];
+        return 1;
+    }
+    secondJointEnd = tableStart + hrcData->joint2Count;
+    skipTableEnd = secondJointEnd + hrcData->skipCount;
+    if ((unsigned int) nodeIndex < skipTableEnd) {
+        return 0;
+    }
+    if ((unsigned int) nodeIndex < skipTableEnd + hrcData->dynamicsCount) {
+        tableStart = nodeIndex - skipTableEnd;
+        dynamicsRecord = HRC_TABLE(hrcData, dynamicsOffset, TiHrcDynamics);
+        if ((int) tableStart > 0) {
+            stepsLeft = tableStart;
+            do {
+                recordEntries = dynamicsRecord->entries;
+                dynamicsRecord = DYNAMICS_RECORD_NEXT(recordEntries, dynamicsRecord);
+                stepsLeft--;
+            } while (stepsLeft != 0);
+        }
+        QuadwordCopy(outVector, BYTE_OFFSET(dynamicsRecord, 0x50));
+        return 1;
+    }
+    return 0;
+}
 
-INCLUDE_ASM("asm/main/nonmatchings/ti_dynamics_node", func_00297A80);
+/* Returns the parent index of node nodeIndex, looked up in the joint, joint2 and dynamics tables: 0 for index 0,
+ * -1 when it is in the skip range or past the dynamics table. */
+int tiDynamicsNodeParentIndex(TiMRPackage *mrPackage, int nodeIndex) {
+    TiHrcData *hrcData;
+    TiHrcJoint *joint;
+    TiHrcDynamics *dynamicsRecord;
+    TiCollEntry *recordEntries;
+    unsigned int tableStart;
+    int stepsLeft;
+    unsigned int secondJointEnd;
+    unsigned int skipTableEnd;
 
-INCLUDE_ASM("asm/main/nonmatchings/ti_dynamics_node", func_00297BF8);
+    if (nodeIndex <= 0) {
+        return 0;
+    }
+    hrcData = mrPackage->hrcData;
+    if ((unsigned int) nodeIndex < hrcData->jointCount) {
+        joint = &hrcData->joints[nodeIndex - 2];
+        return joint->parent;
+    }
+    tableStart = hrcData->jointCount;
+    if ((unsigned int) nodeIndex < tableStart + hrcData->joint2Count) {
+        joint = HRC_TABLE(hrcData, joint2Offset, TiHrcJoint) + (nodeIndex - tableStart);
+        return joint->parent;
+    }
+    secondJointEnd = tableStart + hrcData->joint2Count;
+    skipTableEnd = secondJointEnd + hrcData->skipCount;
+    if (skipTableEnd > (unsigned int) nodeIndex) {
+        return -1;
+    }
+    if ((unsigned int) nodeIndex < skipTableEnd + hrcData->dynamicsCount) {
+        tableStart = nodeIndex - skipTableEnd;
+        dynamicsRecord = HRC_TABLE(hrcData, dynamicsOffset, TiHrcDynamics);
+        if ((int) tableStart > 0) {
+            stepsLeft = tableStart;
+            do {
+                recordEntries = dynamicsRecord->entries;
+                dynamicsRecord = DYNAMICS_RECORD_NEXT(recordEntries, dynamicsRecord);
+                stepsLeft--;
+            } while (stepsLeft != 0);
+        }
+        return dynamicsRecord->parent;
+    }
+    return -1;
+}
+
+extern const float D_005501DC;
+extern const float D_005501E0;
+extern const float D_005501E4;
+
+/* Writes the orientation of node nodeIndex into outVector and returns 1; returns 0 for index 0, for the skip range
+ * and when the absolute sum of the orientation is below the threshold of its table (D_005501DC, E0, E4). */
+int tiDynamicsNodeOrientation(TiMRPackage *mrPackage, int nodeIndex, Vector4 *outVector) {
+    TiHrcData *hrcData;
+    TiHrcJoint *joint;
+    TiHrcJoint *secondJoint;
+    TiHrcDynamics *dynamicsRecord;
+    TiCollEntry *recordEntries;
+    unsigned int tableStart;
+    int stepsLeft;
+    unsigned int secondJointEnd;
+    unsigned int skipTableEnd;
+
+    if (nodeIndex <= 0) {
+        return 0;
+    }
+    hrcData = mrPackage->hrcData;
+    if ((unsigned int) nodeIndex < hrcData->jointCount) {
+        joint = &hrcData->joints[nodeIndex - 2];
+        if (__builtin_fabsf(joint->orient[0]) + __builtin_fabsf(joint->orient[1]) +
+                __builtin_fabsf(joint->orient[2]) <
+            D_005501DC) {
+            return 0;
+        }
+        outVector->x = joint->orient[0];
+        outVector->y = joint->orient[1];
+        outVector->z = joint->orient[2];
+        return 1;
+    }
+    tableStart = hrcData->jointCount;
+    if ((unsigned int) nodeIndex < tableStart + hrcData->joint2Count) {
+        secondJoint = HRC_TABLE(hrcData, joint2Offset, TiHrcJoint) + (nodeIndex - tableStart);
+        if (__builtin_fabsf(secondJoint->orient[0]) + __builtin_fabsf(secondJoint->orient[1]) +
+                __builtin_fabsf(secondJoint->orient[2]) <
+            D_005501E0) {
+            return 0;
+        }
+        outVector->x = secondJoint->orient[0];
+        outVector->y = secondJoint->orient[1];
+        outVector->z = secondJoint->orient[2];
+        return 1;
+    }
+    secondJointEnd = tableStart + hrcData->joint2Count;
+    skipTableEnd = secondJointEnd + hrcData->skipCount;
+    if (skipTableEnd > (unsigned int) nodeIndex) {
+        return 0;
+    }
+    if ((unsigned int) nodeIndex < skipTableEnd + hrcData->dynamicsCount) {
+        tableStart = nodeIndex - skipTableEnd;
+        dynamicsRecord = HRC_TABLE(hrcData, dynamicsOffset, TiHrcDynamics);
+        if ((int) tableStart > 0) {
+            stepsLeft = tableStart;
+            do {
+                recordEntries = dynamicsRecord->entries;
+                dynamicsRecord = DYNAMICS_RECORD_NEXT(recordEntries, dynamicsRecord);
+                stepsLeft--;
+            } while (stepsLeft != 0);
+        }
+        if (__builtin_fabsf(dynamicsRecord->orient[0]) + __builtin_fabsf(dynamicsRecord->orient[1]) +
+                __builtin_fabsf(dynamicsRecord->orient[2]) <
+            D_005501E4) {
+            return 0;
+        }
+        outVector->x = dynamicsRecord->orient[0];
+        outVector->y = dynamicsRecord->orient[1];
+        outVector->z = dynamicsRecord->orient[2];
+        return 1;
+    }
+    return 0;
+}
+
+
+extern int tiDynamicsNodeLimitFlagMask;
+
+/* Applies the rotation limits of a node: the body position goes into the rest frame of sourceMatrix, the Euler
+ * angles are clamped to the limits enabled in solverFlags, and the solved position is written back. Runs only
+ * when a flag of tiDynamicsNodeLimitFlagMask (1008, 0x3F0) is set in solverFlags. */
+void tiDynamicsNodeApplyLimits(Matrix4 curMatrix, TiMRPackage *mrPackage, Matrix4 sourceMatrix,
+                   TiHrcDynamics *dynamicsNode, TiSolverState *solverBody) {
+    Vector4 quaternion;
+    Vector4 localPosition;
+    Vector4 localDirection;
+    Vector4 restDirection;
+    Matrix4 solvedMatrix;
+    Matrix4 limitRotation;
+    Matrix4 inverseSource;
+    float euler[3];
+    DoublewordAlignedVector4 lowerLimit;
+    int nodeFlags;
+    int hasParentOffset;
+
+    if ((dynamicsNode->solverFlags & tiDynamicsNodeLimitFlagMask) != 0) {
+        xglMatrixInverse(inverseSource, sourceMatrix);
+        xglVectorMulMat(&localPosition, inverseSource, &solverBody->position.vector);
+        xglVectorNormal(&localDirection, &localPosition);
+        xglVectorNormal(&restDirection, (Vector4 *) &dynamicsNode->translationDefault);
+        XrgQuaternionFromVectors(&quaternion, &restDirection, &localDirection);
+
+        {
+            float homogeneousW = 1.0f;
+            lowerLimit = (DoublewordAlignedVector4){DYNAMICS_LIMIT_PAIRS(dynamicsNode)[0].lower,
+                                                    DYNAMICS_LIMIT_PAIRS(dynamicsNode)[1].lower,
+                                                    DYNAMICS_LIMIT_PAIRS(dynamicsNode)[2].lower, homogeneousW};
+        }
+        {
+            DoublewordAlignedVector4 upperLimit;
+
+            upperLimit = (DoublewordAlignedVector4){DYNAMICS_LIMIT_PAIRS(dynamicsNode)[0].upper,
+                                                    DYNAMICS_LIMIT_PAIRS(dynamicsNode)[1].upper,
+                                                    DYNAMICS_LIMIT_PAIRS(dynamicsNode)[2].upper, 1.0f};
+            {
+                DoublewordAlignedVector4 nodeOffset;
+
+                hasParentOffset = tiDynamicsNodeRestRotation(mrPackage, dynamicsNode->parent, &nodeOffset);
+                if (hasParentOffset != 0) {
+                    XrgQuaternionToEuler(euler, &quaternion);
+                    euler[0] += nodeOffset.x;
+                    euler[1] += nodeOffset.y;
+                    euler[2] += nodeOffset.z;
+
+                    nodeFlags = dynamicsNode->solverFlags;
+                    if ((nodeFlags & 0x1) != 0) {
+                        euler[0] = dynamicsNode->rotationDefault[0];
+                    } else {
+                        if ((nodeFlags & 0x10) != 0 && lowerLimit.x > euler[0]) {
+                            euler[0] = lowerLimit.x;
+                        }
+                        if ((nodeFlags & 0x20) != 0 && upperLimit.x < euler[0]) {
+                            euler[0] = upperLimit.x;
+                        }
+                    }
+                    if ((nodeFlags & 0x2) != 0) {
+                        euler[1] = dynamicsNode->rotationDefault[1];
+                    } else {
+                        if ((nodeFlags & 0x40) != 0 && lowerLimit.y > euler[1]) {
+                            euler[1] = lowerLimit.y;
+                        }
+                        if ((nodeFlags & 0x80) != 0 && upperLimit.y < euler[1]) {
+                            euler[1] = upperLimit.y;
+                        }
+                    }
+                    if ((nodeFlags & 0x4) != 0) {
+                        euler[2] = dynamicsNode->rotationDefault[2];
+                    } else {
+                        if ((nodeFlags & 0x100) != 0 && lowerLimit.z > euler[2]) {
+                            euler[2] = lowerLimit.z;
+                        }
+                        if ((nodeFlags & 0x200) != 0 && upperLimit.z < euler[2]) {
+                            euler[2] = upperLimit.z;
+                        }
+                    }
+
+                    euler[0] -= nodeOffset.x;
+                    euler[1] -= nodeOffset.y;
+                    euler[2] -= nodeOffset.z;
+                    XrgEulerToQuaternion(&quaternion, euler);
+                }
+
+                XrgQuaternionToMatrix(limitRotation, &quaternion);
+                xglCurMatrixSet(sourceMatrix);
+                xglCurMatrixMul(limitRotation);
+                xglCurMatrixMul(curMatrix);
+                xglCurMatrixGet(solvedMatrix);
+                solverBody->position.vector.x = solvedMatrix[3][0];
+                solverBody->position.vector.y = solvedMatrix[3][1];
+                solverBody->position.vector.z = solvedMatrix[3][2];
+            }
+        }
+    }
+}
 
 /* Solves one node's palette matrix: the node point in palette space, the rotation that aligns the node's rest
  * direction with it, and the palette multiplied by that rotation, blended by node->weight below 1. */
@@ -175,16 +469,51 @@ void tiDynamicsNodeSolvePalette(TiMRPackage *unused_object, Matrix4 matrix, TiHr
     }
 }
 
-void func_002973F0(TiHrcDynamics *, TiDynamicsOut *, f32);
+void tiDynamicsNodeIntegrate(TiHrcDynamics *, TiDynamicsOut *, f32);
 void tiWindApplyAll(TiHrcDynamics *, TiDynamicsOut *);
 
 void tiDynamicsNodeStep(TiMRPackage *mrPackage, TiHrcDynamics *dynamicsNode, TiDynamicsOut *solverBody) {
     tiWindApplyAll(dynamicsNode, solverBody);
     tiDynamicsNodeSubtractBias(dynamicsNode, solverBody);
-    func_002973F0(dynamicsNode, solverBody, mrPackage->timeScale);
+    tiDynamicsNodeIntegrate(dynamicsNode, solverBody, mrPackage->timeScale);
 }
 
-INCLUDE_ASM("asm/main/nonmatchings/ti_dynamics_node", func_002980A0);
+
+/* Solves one dynamics node for a step: pull to target, integration, collision, rotation limits, normal constraint
+ * and palette matrix. Returns the record that follows the node. */
+TiHrcDynamics *tiDynamicsNodeSolveStep(Matrix4 *localMat, TiMRPackage *mrPackage, TiHrcDynamics *dynamicsNode,
+                             TiSolverState *solverBody) {
+    TiHrcData *hrcData;
+    int firstDynamicsIndex;
+    unsigned int passCount;
+    unsigned int sphereCount;
+    unsigned int matrixCount;
+    unsigned int capsuleCount;
+    TiCollEntry *recordEntries;
+
+    mrPackage->timeScale = 1.0f;
+    hrcData = mrPackage->hrcData;
+    firstDynamicsIndex = (hrcData->jointCount + hrcData->joint3Count) + (hrcData->skipCount + hrcData->joint2Count);
+    passCount = 0;
+    /* kept: the loop runs once; the do-while shape decides the emitted loop notes. */
+    do {
+        passCount++;
+        tiDynamicsNodePullToTarget(mrPackage->globalMat[dynamicsNode->parent], dynamicsNode, solverBody);
+        tiDynamicsNodeStep(mrPackage, dynamicsNode, solverBody);
+        tiDynamicsNodeApplyLimits(*localMat, mrPackage, mrPackage->globalMat[dynamicsNode->parent], dynamicsNode,
+                      solverBody);
+        tiDynamicsCollSolveNode(mrPackage, dynamicsNode, solverBody);
+        tiDynamicsNodeConstrainNormal(mrPackage->globalMat[dynamicsNode->parent], dynamicsNode, solverBody,
+                                      &mrPackage->dynMat[dynamicsNode->parent - firstDynamicsIndex]);
+    } while (passCount == 0);
+    tiDynamicsNodeSolvePalette(mrPackage, mrPackage->globalMat[dynamicsNode->parent], dynamicsNode,
+                               solverBody);
+    sphereCount = dynamicsNode->sphereCount;
+    matrixCount = dynamicsNode->matrixCount;
+    recordEntries = dynamicsNode->entries;
+    capsuleCount = dynamicsNode->capsuleCount;
+    return (TiHrcDynamics *) (recordEntries + (sphereCount + matrixCount + capsuleCount));
+}
 
 TiHrcDynamics *tiDynamicsNodeSolveNext(TiMRPackage *mrPackage, TiHrcDynamics *dynamicsNode, TiSolverState *solverBody) {
     unsigned int stepsRun;
@@ -197,10 +526,29 @@ TiHrcDynamics *tiDynamicsNodeSolveNext(TiMRPackage *mrPackage, TiHrcDynamics *dy
         tiDynamicsNodeStep(mrPackage, dynamicsNode, solverBody);
     } while (stepsRun == 0);
     collisionEntries = dynamicsNode->entries;
-    return (TiHrcDynamics *)(collisionEntries + (dynamicsNode->sphereCount + dynamicsNode->matrixCount + dynamicsNode->capsuleCount));
+    return DYNAMICS_RECORD_NEXT(collisionEntries, dynamicsNode);
 }
 
-INCLUDE_ASM("asm/main/nonmatchings/ti_dynamics_node", func_00298290);
+/* Solves one dynamics node without the integration step: pull to target, normal constraint and palette matrix.
+ * Returns the record that follows the node. */
+TiCollEntry *tiDynamicsNodeSolveNoStep(TiMRPackage *unused_object, TiMRPackage *mrPackage, TiHrcDynamics *dynamicsNode,
+                           TiSolverState *solverBody) {
+    TiHrcData *hrcData;
+    TiCollEntry *recordEntries;
+    int firstDynamicsIndex;
+    int entryCount;
+
+    tiDynamicsNodePullToTarget(mrPackage->globalMat[dynamicsNode->parent], dynamicsNode, solverBody);
+    hrcData = mrPackage->hrcData;
+    firstDynamicsIndex = hrcData->jointCount + hrcData->joint2Count + hrcData->joint3Count + hrcData->skipCount;
+    tiDynamicsNodeConstrainNormal(mrPackage->globalMat[dynamicsNode->parent], dynamicsNode, solverBody,
+                                  &mrPackage->dynMat[dynamicsNode->parent - firstDynamicsIndex]);
+    tiDynamicsNodeSolvePalette(mrPackage, mrPackage->globalMat[dynamicsNode->parent], dynamicsNode,
+                               solverBody);
+    entryCount = dynamicsNode->sphereCount + dynamicsNode->matrixCount + dynamicsNode->capsuleCount;
+    recordEntries = dynamicsNode->entries;
+    return recordEntries + entryCount;
+}
 
 /* Moves the solver body toward the rest length of its link to the matrix other (its translation row). */
 void tiDynamicsSolveLink(TiSolverState *solverBody, Matrix4 linkedMatrix, const float *restLength) {
@@ -234,10 +582,11 @@ void tiDynamicsSolveCellPairs(TiMRPackage *world) {
     rightStart = world->hrcData->joint3Count + world->hrcData->joint2Count;
     dynamicsNodeBase = leftStart + rightStart;
     /* the link table sits at a byte offset read from the hrc data at runtime */
-    cell = (TiLinkCell *)BYTE_OFFSET(world->hrcData, world->hrcData->linkCellOffset);
+    cell = HRC_TABLE(world->hrcData, linkCellOffset, TiLinkCell);
     cellIndex = 0;
     if (world->hrcData->linkCellCount != 0) {
         do {
+            /* kept: the cell header and the link are two views of one 16-byte table entry. */
             restLink = (TiDynamicsLink *)(cell + 1);
             linksDone = 0;
             if (cell->linkedNodeCount != 0) {
@@ -254,3 +603,7 @@ void tiDynamicsSolveCellPairs(TiMRPackage *world) {
         } while (++cellIndex < world->hrcData->linkCellCount);
     }
 }
+
+int tiDynamicsNodeLimitFlagMask = 1008;
+
+int D_005512E0 = 1015;

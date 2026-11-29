@@ -3,6 +3,7 @@
 #include "vu0_macro.h"
 #include "main/sound_driver.h"
 #include "shared.h"
+#include "main/tu350.h"
 
 typedef unsigned char u8;
 
@@ -308,9 +309,7 @@ void func_001C7C48(EffectActor *self) {
     progress->effectObject = func_001BF848(0x1006402C, &self->position);
 }
 
-void mapProbeFlagOn(void *source, void *id, void *value);
-
-float func_002AA490(void *a0, void *a1, void *a2);
+float UnduCheck(void *a0, void *a1, void *a2);
 
 void sefLinkedObjectSetPosition(void *a0, void *a1);
 
@@ -332,8 +331,9 @@ void func_001C7CE8(EffectActor *self) {
     EffectState *state = self->state;
 
     __asm__ __volatile__("sqc2 vf0, 0(%0)" : : "r"(&probe) : "memory");
-    mapProbeFlagOn(&probe, &probe, state->probeRecord);
-    state->probePoint.y = func_002AA490(&state->probePoint, &probe, state->probeRecord);
+    /* kept: probeRecord is declared as 0x10 bytes, but the probe takes the 0x2C MapProbeTransform of tu350.c, which is not visible here */
+    mapProbeFlagOn(&probe, &probe, (struct MapProbeTransform *) state->probeRecord);
+    state->probePoint.y = UnduCheck(&state->probePoint, &probe, state->probeRecord);
     sefLinkedObjectSetPosition(progress->effectObject, &state->probePoint);
     flags = self->flags;
     if (!(flags & 0x20)) {

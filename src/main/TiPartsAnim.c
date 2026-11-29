@@ -1,5 +1,10 @@
 #include "common.h"
 #include "shared.h"
+#include "main/TiMRPackage.h"
+
+void assertFailed(const char *message, const char *file, int line);
+/* kept: the definition is src/main/TiXacAnimCurve.c:773 (returns u8 *); the void return keeps the call's v0 free (a pointer result changes xrgPartsAdvance's registers, NOTSTRICT). */
+void xacReadJointCurves24(f32 *channelValues, u8 **ppJointHeader, f32 curveParam);
 
 float XrgInnerVector(Vector4 *first, Vector4 *second);
 void XrgOuterVector(Vector4 *destination, Vector4 *first, Vector4 *second);
@@ -8,32 +13,172 @@ f32 sinf(f32);
 f32 acosf(f32);
 /* Row-major 4x4 float matrix. */
 void XrgQuaternionToMatrix(Matrix4 matrix, const Vector4 *quaternion);
+void xglCurMatrixGet(Matrix4 matrix);
+void xglCurMulTranslate(f32 *translate);
+void xglCurMulRotateX(f32 angle);
+void xglCurMulRotateY(f32 angle);
+void xglCurMulRotateZ(f32 angle);
+void xglCurMulScaleXYZ(f32 *scale);
+void tiVu0LoadIdentityMatrix(void);
+void tiVu0CurMatrixLoadVec3Mul(f32 *vec);
 
 const char D_00542B48[16] = "pPack->pPamData";
 const char D_00542B58[24] = "TiPartsAnim.euc.c";
 const char D_00542B70[32] = "not found parts anim id %d\n";
 
-INCLUDE_ASM("asm/main/nonmatchings/TiPartsAnim", func_0029F548);
-
-INCLUDE_ASM("asm/main/nonmatchings/TiPartsAnim", func_0029F9A0);
-
 typedef int s32;
 
 #include "quadword.h"
 
-/* Parts state returned by func_0029F9A0: flagBits at 0, a float at 4 and a float at 8 (set by XrgPartsSetTime and XrgPartsSetWeight). */
+/* Parts state returned by xrgPartsFindState: flagBits at 0, a float at 4 and a float at 8 (set by XrgPartsSetTime and XrgPartsSetWeight). */
 typedef struct XrgPartsState {
     s32 flagBits;
     f32 time;
     f32 weight;
 } XrgPartsState;
 
-XrgPartsState *func_0029F9A0();
+/* kept: the callers below call xrgPartsFindState() with no arguments; the id and package arrive in a0 and a1 from the
+ * wrapper's own parameters, so the definition below keeps its prototype-free declaration. */
+XrgPartsState *xrgPartsFindState();
+
+/* Advances every parts record of the package by its weight and wraps or restarts its time, and rebuilds the joint
+ * matrix of each record whose matrix is not yet set (bit 0 of its [3][3] word clear). */
+void xrgPartsAdvance(Matrix4 *matrices, TiMRPackage *pPack) {
+    /* One curve sample per record: 0..2 translate, 3..5 rotate X/Y/Z, 6..8 pivot, 9..11 translate, 12..14 scale,
+     * 15..17 pivot B, 18..20 translate, 21..23 vector multiply. */
+    f32 jointValues[24];
+    f32 negatedOffset[3];
+    u8 *curveCursor;
+    u8 **curveCursorRef;
+    u8 *recordHead;
+    u8 *endTimeSlot;
+    f32 *startTimeSlot;
+    Matrix4 *jointMatrix;
+    s32 animPartIndex;
+    s32 recordId;
+
+    if (pPack->pamData == 0) {
+        assertFailed(D_00542B48, D_00542B58, 122);
+    }
+    recordHead = pPack->pamData->curves;
+    startTimeSlot = (f32 *) (pPack->pamData->curves + 4);
+    endTimeSlot = pPack->pamData->curves + 8;
+    for (animPartIndex = 0; animPartIndex < pPack->pamData->animPartCount; animPartIndex++) {
+        recordId = *(s32 *) recordHead;
+        /* kept: the 64-byte matrix stride is a shift plus a u32 base; the scaled-index form changes the code. */
+        jointMatrix = (Matrix4 *) ((recordId << 6) + (u32) matrices);
+        curveCursor = endTimeSlot + 4;
+        curveCursorRef = &curveCursor;
+        xacReadJointCurves24(jointValues, curveCursorRef, pPack->partsStates[animPartIndex].time);
+        /* The rebuild runs while bit 0 of the [3][3] word is clear (meaning of the bit not proven). */
+        if ((*(s32 *) &(*jointMatrix)[3][3] & 1) == 0) {
+            tiVu0LoadIdentityMatrix();
+            if (jointValues[0] != 0.0f || jointValues[1] != 0.0f || jointValues[2] != 0.0f) {
+                xglCurMulTranslate(jointValues);
+            }
+            xglCurMulTranslate(&jointValues[9]);
+            if (jointValues[6] != 0.0f || jointValues[7] != 0.0f || jointValues[8] != 0.0f) {
+                /* kept: the negated pivot is stored here although this branch never reads it; dropping the stores changes the code. */
+                negatedOffset[0] = -jointValues[6];
+                negatedOffset[1] = -jointValues[7];
+                negatedOffset[2] = -jointValues[8];
+                xglCurMulTranslate(&jointValues[6]);
+                if (jointValues[5] != 0.0f) {
+                    xglCurMulRotateZ(jointValues[5]);
+                }
+                if (jointValues[4] != 0.0f) {
+                    xglCurMulRotateY(jointValues[4]);
+                }
+                if (jointValues[3] != 0.0f) {
+                    xglCurMulRotateX(jointValues[3]);
+                }
+            } else {
+                if (jointValues[5] != 0.0f) {
+                    xglCurMulRotateZ(jointValues[5]);
+                }
+                if (jointValues[4] != 0.0f) {
+                    xglCurMulRotateY(jointValues[4]);
+                }
+                if (jointValues[3] != 0.0f) {
+                    xglCurMulRotateX(jointValues[3]);
+                }
+            }
+            xglCurMulTranslate(&jointValues[18]);
+            if (jointValues[15] != 0.0f || jointValues[16] != 0.0f || jointValues[17] != 0.0f) {
+                negatedOffset[0] = -jointValues[15];
+                negatedOffset[1] = -jointValues[16];
+                negatedOffset[2] = -jointValues[17];
+                xglCurMulTranslate(&jointValues[15]);
+                if (jointValues[21] + jointValues[22] + jointValues[23] != 0.0f) {
+                    tiVu0CurMatrixLoadVec3Mul(&jointValues[21]);
+                }
+                if (jointValues[14] != 1.0f || jointValues[13] != 1.0f || jointValues[12] != 1.0f) {
+                    xglCurMulScaleXYZ(&jointValues[12]);
+                }
+                xglCurMulTranslate(negatedOffset);
+            } else {
+                if (jointValues[21] + jointValues[22] + jointValues[23] != 0.0f) {
+                    tiVu0CurMatrixLoadVec3Mul(&jointValues[21]);
+                }
+                if (jointValues[14] != 1.0f || jointValues[13] != 1.0f || jointValues[12] != 1.0f) {
+                    xglCurMulScaleXYZ(&jointValues[12]);
+                }
+            }
+            xglCurMatrixGet(*jointMatrix);
+        }
+        pPack->partsStates[animPartIndex].time =
+            pPack->partsStates[animPartIndex].time +
+            pPack->partsStates[animPartIndex].weight;
+        if (pPack->partsStates[animPartIndex].flagBits & 1) {
+            if (*(f32 *) endTimeSlot <= pPack->partsStates[animPartIndex].time) {
+                pPack->partsStates[animPartIndex].time = *(f32 *) endTimeSlot;
+            }
+        } else {
+            if (*(f32 *) endTimeSlot <= pPack->partsStates[animPartIndex].time) {
+                pPack->partsStates[animPartIndex].time = *startTimeSlot;
+            }
+        }
+        recordHead = curveCursor;
+        startTimeSlot = (f32 *) (curveCursor + 4);
+        endTimeSlot = curveCursor + 8;
+    }
+}
+
+/* kept: K&R definition (the callers pass no arguments; an ANSI definition makes them errors, see xrgPartsFindState() above). */
+/* Returns the parts state of the record whose id is partId (the first argument), or 0 after printing "not found" when
+ * no record has that id. */
+XrgPartsState *xrgPartsFindState(partId, pack)
+s32 partId;
+TiMRPackage *pack;
+{
+    f32 jointValues[24];
+    u8 *curveCursor;
+    u8 *recordHead;
+    u8 *endTimeSlot;
+    s32 animPartIndex;
+
+    if (pack->pamData == 0) {
+        assertFailed(D_00542B48, D_00542B58, 173);
+    }
+    recordHead = pack->pamData->curves;
+    endTimeSlot = pack->pamData->curves + 8;
+    for (animPartIndex = 0; animPartIndex < pack->pamData->animPartCount; animPartIndex++) {
+        curveCursor = endTimeSlot + 4;
+        if (partId == *(s32 *) recordHead) {
+            return &pack->partsStates[animPartIndex];
+        }
+        xacReadJointCurves24(jointValues, &curveCursor, 0.0f);
+        recordHead = curveCursor;
+        endTimeSlot = curveCursor + 8;
+    }
+    printf(D_00542B70, partId);
+    return 0;
+}
 
 void XrgPartsSetFlags(s32 unused_arg0, s32 unused_arg1, s32 bitsToSet) {
     XrgPartsState *animPartsState;
 
-    animPartsState = func_0029F9A0();
+    animPartsState = xrgPartsFindState();
     if (animPartsState != 0) {
         animPartsState->flagBits |= bitsToSet;
     }
@@ -42,7 +187,7 @@ void XrgPartsSetFlags(s32 unused_arg0, s32 unused_arg1, s32 bitsToSet) {
 void XrgPartsClearFlags(s32 unused_arg0, s32 unused_arg1, s32 bitsToClear) {
     XrgPartsState *animPartsState;
 
-    animPartsState = func_0029F9A0();
+    animPartsState = xrgPartsFindState();
     if (animPartsState != 0) {
         animPartsState->flagBits &= ~bitsToClear;
     }
@@ -51,7 +196,7 @@ void XrgPartsClearFlags(s32 unused_arg0, s32 unused_arg1, s32 bitsToClear) {
 void XrgPartsResetFlags(void) {
     XrgPartsState *animPartsState;
 
-    animPartsState = func_0029F9A0();
+    animPartsState = xrgPartsFindState();
     if (animPartsState != 0) {
         animPartsState->flagBits = 0;
     }
@@ -60,7 +205,7 @@ void XrgPartsResetFlags(void) {
 void XrgPartsSetWeight(f32 newWeight) {
     XrgPartsState *animPartsState;
 
-    animPartsState = func_0029F9A0();
+    animPartsState = xrgPartsFindState();
     if (animPartsState != 0) {
         animPartsState->weight = newWeight;
     }
@@ -69,22 +214,110 @@ void XrgPartsSetWeight(f32 newWeight) {
 void XrgPartsSetTime(f32 newTime) {
     XrgPartsState *animPartsState;
 
-    animPartsState = func_0029F9A0();
+    animPartsState = xrgPartsFindState();
     if (animPartsState != 0) {
         animPartsState->time = newTime;
     }
 }
 
-INCLUDE_ASM("asm/main/nonmatchings/TiPartsAnim", func_0029FB88);
+/* Resets every parts state of the package: flags cleared, time set to the record's start time, weight 1. */
+void xrgPartsResetStates(TiMRPackage *pPack)
+{
+    f32 jointValues[24];
+    u8 *curveCursor;
+    f32 *startTimeSlot;
+    u8 *endTimeSlot;
+    f32 startTime;
+    s32 animPartIndex;
 
-INCLUDE_ASM("asm/main/nonmatchings/TiPartsAnim", func_0029FC60);
+    if (pPack->pamData == 0) {
+        assertFailed(D_00542B48, D_00542B58, 280);
+    }
+    startTimeSlot = (f32 *) (pPack->pamData->curves + 4);
+    endTimeSlot = pPack->pamData->curves + 8;
+    for (animPartIndex = 0; animPartIndex < pPack->pamData->animPartCount; animPartIndex++) {
+        pPack->partsStates[animPartIndex].flagBits = 0;
+        startTime = *startTimeSlot;
+        pPack->partsStates[animPartIndex].time = startTime;
+        pPack->partsStates[animPartIndex].weight = 1.0f;
+        curveCursor = endTimeSlot + 4;
+        xacReadJointCurves24(jointValues, &curveCursor, startTime);
+        startTimeSlot = (f32 *) (curveCursor + 4);
+        endTimeSlot = curveCursor + 8;
+    }
+}
 
-s32 xacReadJointCurves24(s32 *, s32, f32);
+/* Reads one curve sample and builds the joint matrix into matrix, returning 1; returns 0 without building when bit 0 of
+ * the [3][3] word is already set. Same steps as the rebuild in xrgPartsAdvance. */
+s32 xrgPartsBuildMatrix(Matrix4 matrix, u8 **ppJointHeader, f32 curveParam)
+{
+    f32 jointValues[24];
+    f32 negatedOffset[3];
 
-void XrgReadJointCurves(s32 curveSetIndex) {
-    s32 jointCurveWords[0x18];
+    xacReadJointCurves24(jointValues, ppJointHeader, curveParam);
+    if (*(s32 *) &matrix[3][3] & 1) {
+        return 0;
+    }
+    tiVu0LoadIdentityMatrix();
+    if (jointValues[0] != 0.0f || jointValues[1] != 0.0f || jointValues[2] != 0.0f) {
+        xglCurMulTranslate(jointValues);
+    }
+    xglCurMulTranslate(&jointValues[9]);
+    if (jointValues[6] != 0.0f || jointValues[7] != 0.0f || jointValues[8] != 0.0f) {
+        /* kept: the negated pivot is stored here although this branch never reads it; dropping the stores changes the code. */
+        negatedOffset[0] = -jointValues[6];
+        negatedOffset[1] = -jointValues[7];
+        negatedOffset[2] = -jointValues[8];
+        xglCurMulTranslate(&jointValues[6]);
+        if (jointValues[5] != 0.0f) {
+            xglCurMulRotateZ(jointValues[5]);
+        }
+        if (jointValues[4] != 0.0f) {
+            xglCurMulRotateY(jointValues[4]);
+        }
+        if (jointValues[3] != 0.0f) {
+            xglCurMulRotateX(jointValues[3]);
+        }
+    } else {
+        if (jointValues[5] != 0.0f) {
+            xglCurMulRotateZ(jointValues[5]);
+        }
+        if (jointValues[4] != 0.0f) {
+            xglCurMulRotateY(jointValues[4]);
+        }
+        if (jointValues[3] != 0.0f) {
+            xglCurMulRotateX(jointValues[3]);
+        }
+    }
+    xglCurMulTranslate(&jointValues[18]);
+    if (jointValues[15] != 0.0f || jointValues[16] != 0.0f || jointValues[17] != 0.0f) {
+        negatedOffset[0] = -jointValues[15];
+        negatedOffset[1] = -jointValues[16];
+        negatedOffset[2] = -jointValues[17];
+        xglCurMulTranslate(&jointValues[15]);
+        if (jointValues[21] + jointValues[22] + jointValues[23] != 0.0f) {
+            tiVu0CurMatrixLoadVec3Mul(&jointValues[21]);
+        }
+        if (jointValues[14] != 1.0f || jointValues[13] != 1.0f || jointValues[12] != 1.0f) {
+            xglCurMulScaleXYZ(&jointValues[12]);
+        }
+        xglCurMulTranslate(negatedOffset);
+    } else {
+        if (jointValues[21] + jointValues[22] + jointValues[23] != 0.0f) {
+            tiVu0CurMatrixLoadVec3Mul(&jointValues[21]);
+        }
+        if (jointValues[14] != 1.0f || jointValues[13] != 1.0f || jointValues[12] != 1.0f) {
+            xglCurMulScaleXYZ(&jointValues[12]);
+        }
+    }
+    xglCurMatrixGet(matrix);
+    return 1;
+}
 
-    xacReadJointCurves24(&jointCurveWords[0], curveSetIndex, 0.0f);
+void XrgReadJointCurves(u8 **curveCursorRef) {
+    f32 jointCurveValues[0x18];
+
+    xacReadJointCurves24(jointCurveValues, curveCursorRef, 0.0f);
 }
 
 /* Four-component scale: dst = src * scale (same body as XrgScaleVector in X1 ov12). */

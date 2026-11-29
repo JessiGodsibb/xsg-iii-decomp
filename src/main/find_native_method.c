@@ -361,9 +361,9 @@ typedef struct DispParamBlock {
     f32 scale[4];
 } DispParamBlock;
 
-void func_00293AB8(s32 object, DispParamBlock *block, s32 *flag);
+void xenoActorLightSetSlotPosition(s32 object, DispParamBlock *block, s32 *flag);
 
-/* Script native: 8 arguments: object id (arg 1), colour (args 2-4, 0..255), flag 1, four scales (args 5-8, hundredths) passed to func_00293AB8. */
+/* Script native: 8 arguments: object id (arg 1), colour (args 2-4, 0..255), flag 1, four scales (args 5-8, hundredths) passed to xenoActorLightSetSlotPosition. */
 s32 func_001C85C8(s32 thread) {
     DispParamBlock block;
     s32 object;
@@ -383,7 +383,7 @@ s32 func_001C85C8(s32 thread) {
     block.scale[1] = vmArgGet(thread, 6) * scaleUnit;
     block.scale[2] = vmArgGet(thread, 7) * scaleUnit;
     block.scale[3] = vmArgGet(thread, 8) * scaleUnit;
-    func_00293AB8(object, &block, &block.flag);
+    xenoActorLightSetSlotPosition(object, &block, &block.flag);
     return 1;
 }
 

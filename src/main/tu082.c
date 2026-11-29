@@ -2,6 +2,7 @@
 
 #include "quadword.h"
 #include "shared.h"
+#include "main/undulate.h"
 typedef signed char s8;
 
 typedef short s16;
@@ -54,7 +55,7 @@ typedef struct SpawnedModel {
     u8 unmodeled_6AC[0x6B3 - 0x6AC];
     s8 collisionProbeMode;
     u8 unmodeled_6B4[0x6BC - 0x6B4];
-    s32 collisionBlock; /* +0x6BC */
+    MapRecordGroup *collisionBlock; /* +0x6BC */
     u8 unmodeled_6C0[0x6CC - 0x6C0];
     f32 savedScale; /* +0x6CC: copy of the scale at +0x1C */
 } SpawnedModel;
@@ -289,7 +290,7 @@ const SpawnCallbackTable gDescriptorSlotCallbacks = {
 extern u32 gLoadedResourceTable[];
 void slotSetValueSelector();
 void func_0027AB00();
-s32 func_0028D760();
+s32 XenoActorRebuildBuffers();
 s32 payloadSectionsLoad();
 s32 payloadSectionsLocate();
 SpawnDescriptor *actorScanEntryFind();
@@ -360,7 +361,7 @@ int descriptorSlotSpawn(SpawnRequest *spawnRequest) {
         } else {
             model->loadedResource = 0;
         }
-        func_0028D760(model);
+        XenoActorRebuildBuffers(model);
         model->stateFlags |= 3;
         objectSetChildId(spawnSlot, -1);
         spawnSlot->childHandle = slotBindingClaim(model);
@@ -380,12 +381,10 @@ int descriptorSlotSpawn(SpawnRequest *spawnRequest) {
     }
 }
 
-s32 func_002A6FA8(s32 resourceKind, s32 ownerId);
-void func_002A70E8(u8 *block);
 
 void objectSetChildId(SpawnSlot *spawnSlot, s32 newId) {
     f32 scale;
-    s32 collisionBlock;
+    MapRecordGroup *collisionBlock;
     s32 storedOwnerId;
     SpawnedModel *model;
 
@@ -393,7 +392,8 @@ void objectSetChildId(SpawnSlot *spawnSlot, s32 newId) {
     spawnSlot->objectId = storedOwnerId;
     model = spawnSlot->model;
     if (model != 0) {
-        func_002A70E8(model->collisionObjectHead);
+    /* kept: collisionObjectHead is the 10-byte head of the 0x30-byte MapCollisionObject the callee writes */
+        func_002A70E8((MapCollisionObject *) model->collisionObjectHead);
         model->collisionProbeMode = 3;
         model->collisionBits = 0;
         collisionBlock = func_002A6FA8(0x100, spawnSlot->objectId);

@@ -33,7 +33,7 @@ typedef struct BlendTestPathTable {
 extern const BlendTestPathTable scisTestActorPathTable;
 extern PadRecord PadData[2];
 XenoActor *func_0028D670(void);
-int func_0028D760(XenoActor *actor);
+int XenoActorRebuildBuffers(XenoActor *actor);
 void func_002911C0(void);
 void func_002912B0(void);
 void XenoActorPoolInitDefault(void);
@@ -127,7 +127,7 @@ void scisTestRun(void) {
         }
         ((DoublewordVector4 *) &actors[i]->position)->vector.x += (float) i;
         ((DoublewordVector4 *) &actors[i]->position)->vector.z -= 1.0f;
-        func_0028D760(actors[i]);
+        XenoActorRebuildBuffers(actors[i]);
     }
 
     if ((PadData[0].heldAndPressed & (0x0100 | (0x0800 << 16))) != (0x0100 | (0x0800 << 16))) {

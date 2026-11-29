@@ -96,7 +96,7 @@ typedef struct CdRegisteredEntry {
 } CdRegisteredEntry;
 
 CdRegisteredEntry *xglCdRegisterEntry();
-s32 func_0028D760(void *);
+s32 XenoActorRebuildBuffers(void *);
 
 typedef struct CdLoadCursor {
     s32 position;
@@ -199,7 +199,7 @@ s32 xenoActorLoadItemResources(s32 position, u8 *baseName, s32 linkEntryCount) {
             resourceEntry->resolvedThirdLink = (void *) resourceLinks[2];
             resourceEntry->unk_514 = (void *) resourceLinks[4];
             resourceEntry->resolvedFourthLink = (void *) resourceLinks[11];
-            func_0028D760(resourceEntry);
+            XenoActorRebuildBuffers(resourceEntry);
             resourceEntry->unk_9C = 0;
         } while (entriesRemaining != 0);
     }
@@ -256,7 +256,7 @@ s32 itemSourceResolveEntries(u8 *relativeBase, struct RelativeOffsetRecord *rela
                 registeredEntry->resolvedFourthLink = 0;
             }
             entriesRemaining -= 1;
-            func_0028D760(registeredEntry);
+            XenoActorRebuildBuffers(registeredEntry);
             registeredEntry->unk_9C = 0;
         } while (entriesRemaining != 0);
     }
@@ -592,7 +592,7 @@ s32 itemSourceResolveIndex(s32 selectorMode, ItemSourceTable *sourceTable) {
                     for (registerIndex = 0; registerIndex < *registerCountField; registerIndex++) {
                         registeredEntry = ((CdRegisteredEntryView * (*) ()) xglCdRegisterEntry)();
                         itemLinksLoadFromChr(registeredEntry, replacementDest);
-                        func_0028D760(registeredEntry);
+                        XenoActorRebuildBuffers(registeredEntry);
                         registeredEntry->unk_9C = 0;
                     }
                 }
@@ -734,7 +734,7 @@ u8 *xenoActorLoadItemFile(u8 *cursor, char *path, s32 linkEntryCount) {
         for (i = 0; i < linkEntryCount; i++) {
             resourceEntry = xglCdRegisterEntry();
             itemLinksLoadFromChr(resourceEntry, loadedBlocks.chrBlock);
-            func_0028D760(resourceEntry);
+            XenoActorRebuildBuffers(resourceEntry);
             resourceEntry->unk_9C = 0;
         }
     } else if (linkEntryCount > 0) {
@@ -747,7 +747,7 @@ u8 *xenoActorLoadItemFile(u8 *cursor, char *path, s32 linkEntryCount) {
             resourceEntry->resolvedThirdLink = loadedBlocks.unk_08;
             resourceEntry->resolvedFifthLink = loadedBlocks.unk_10;
             resourceEntry->resolvedFourthLink = loadedBlocks.unk_2C;
-            func_0028D760(resourceEntry);
+            XenoActorRebuildBuffers(resourceEntry);
             resourceEntry->unk_9C = 0;
         } while (i != 0);
     }

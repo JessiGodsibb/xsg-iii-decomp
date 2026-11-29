@@ -26,7 +26,7 @@ typedef struct CullingTestPathTable {
 
 extern PadRecord PadData[2];
 XenoActor *func_0028D670(void);
-int func_0028D760(XenoActor *actor);
+int XenoActorRebuildBuffers(XenoActor *actor);
 void func_0019C538(int rsrc);
 void func_002911C0(void);
 void func_002912B0(void);
@@ -88,7 +88,7 @@ void cullingTestMain(void) {
     if (mapActor->rsrc[XAct_Rsrc_TEX] == 0) {
         assertFailed("pMap->rsrc[XAct_Rsrc_TEX]", "CullingTest.euc.c", 69);
     }
-    func_0028D760(mapActor);
+    XenoActorRebuildBuffers(mapActor);
 
     actorPaths = actorPathTable.actor;
     actorSlot = actors;
@@ -111,7 +111,7 @@ void cullingTestMain(void) {
             assertFailed("pAct[i]->rsrc[XAct_Rsrc_XAP] != NULL", "CullingTest.euc.c", 84);
         }
         ((DoublewordVector4 *) &(*actorSlot)->position)->vector.x += (float) i;
-        func_0028D760(*actorSlot);
+        XenoActorRebuildBuffers(*actorSlot);
         actorSlot++;
         actorPaths++;
     }

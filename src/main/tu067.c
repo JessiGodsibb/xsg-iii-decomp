@@ -6,6 +6,7 @@
 
 #include "quadword.h"
 #include "shared.h"
+#include "main/undulate.h"
 typedef unsigned char u8;
 
 typedef int s32;
@@ -314,14 +315,13 @@ static inline void ZeroOut4(Vector4 *destination) {
     __asm__ __volatile__("sqc2 $vf0, 0(%4)" : "=m"(destination->x), "=m"(destination->y), "=m"(destination->z), "=m"(destination->w) : "r"(destination));
 }
 
-void func_00293A08();
+void xenoActorLightResetBlocks();
 void xglLightPrepare();
 void pxyModelRenderStateLoadLight();
 void func_0019C538();
 void func_0028F2C8(f32);
-u8 *func_002A6FA8();
 StageModel *func_0028D670();
-void func_0028D760();
+void XenoActorRebuildBuffers();
 void func_0028F8B8();
 void func_0028F8C0();
 
@@ -334,7 +334,7 @@ static inline void *archiveEntryGet(ArchiveHeader *archive, s32 entryIndex) {
 int stageSetup() {
     s32 i;
     ArchiveHeader *archive;
-    u8 *markerBlock;
+    MapRecordGroup *markerBlock;
     StageModel *model;
     GameStateBlock *state = &gGameStateBlock;
     archive = (ArchiveHeader *) func_001B6918(0, 1, 0xCF080000, -1);
@@ -348,7 +348,7 @@ int stageSetup() {
     state->cameraFar = 3.0f;
     state->cameraClipFar = 10000.0f;
     SetOne(&state->vector850);
-    func_00293A08();
+    xenoActorLightResetBlocks();
     xglLightPrepare(state->light);
     pxyModelRenderStateLoadLight(state->light);
     func_001BEF78();
@@ -361,10 +361,11 @@ int stageSetup() {
     func_0028F2C8(1.0f);
     mapCollisionInit(state->collisionData);
     markerBlock = func_002A6FA8(0x300, -1);
-    state->markerTable = markerBlock;
+    /* kept: markerTable is the byte view of the marker table (u8 *) */
+    state->markerTable = (u8 *) markerBlock;
     state->markerEntries = 0;
     if (markerBlock) {
-        state->markerEntries = (VecEntry *) (markerBlock + sizeof(MarkerTableHeader));
+        state->markerEntries = (VecEntry *) ((u8 *) markerBlock + sizeof(MarkerTableHeader));
     }
     state->sceneRecordCount = 0;
     state->sceneRecords = 0;
@@ -390,9 +391,10 @@ int stageSetup() {
     SetOne(&model->scale);
     memset(model->visibility, 0, 0x20);
     memset(state->stageModel->subVisibility, 0, 0x20);
-    state->stageModel->extraData = state->extraData;
+    /* kept: the extraData field stays s32; a void * field changes the emitted order of stageSetup */
+    state->stageModel->extraData = (s32) state->extraData;
     state->stageModel->sceneData = state->sceneData;
-    func_0028D760(state->stageModel, state->extraData);
+    XenoActorRebuildBuffers(state->stageModel, state->extraData);
     memset(state->partFlags, 0, 0x100);
     func_0028F8B8(state->stageModel, state->partFlags);
     for (i = 0; i < 256; i++) {
@@ -856,7 +858,7 @@ void func_001BF688(void) {
     camera->unk_D0 = 0;
 }
 
-f32 func_002AA490();
+f32 UnduCheck();
 
 typedef struct CollisionContext {
     s32 first;
@@ -865,7 +867,7 @@ typedef struct CollisionContext {
     s32 mode;
 } CollisionContext;
 
-/* Sets p->y from func_002AA490 and leaves the first, second and mode words of the context unchanged. */
+/* Sets p->y from UnduCheck and leaves the first, second and mode words of the context unchanged. */
 void func_001BF6F8(Vector4 *position, Vector4 *probe, CollisionContext *collisionContext) {
     s32 savedFirst;
     s32 savedSecond;
@@ -873,7 +875,7 @@ void func_001BF6F8(Vector4 *position, Vector4 *probe, CollisionContext *collisio
     savedFirst = collisionContext->first;
     savedSecond = collisionContext->second;
     savedMode = collisionContext->mode;
-    position->y = func_002AA490(position, probe, collisionContext);
+    position->y = UnduCheck(position, probe, collisionContext);
     collisionContext->first = savedFirst;
     collisionContext->second = savedSecond;
     collisionContext->mode = savedMode;

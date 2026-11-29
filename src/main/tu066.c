@@ -599,7 +599,7 @@ void sceneRecordUpdate(void);
 void studioCameraInit();
 void func_001BF688();
 void xglCullingMapClear();
-void func_00296528();
+void tiGlobalCollClearHandle();
 void sceneInitSubsystems();
 void mapFlagTableReset();
 void func_0027A4D0();
@@ -624,7 +624,7 @@ void func_001BCCA0(void) {
     xglCullingMapClear();
     Vibration_Stop();
     XenoActorPoolInitDefault();
-    func_00296528();
+    tiGlobalCollClearHandle();
     sceneInitSubsystems();
     sefSetSceneMode(1);
     mapFlagTableReset();

@@ -48,7 +48,7 @@ void func_001BB348(void);
 int gameRuntimeFullReset(void);
 int slotSetupMode0(int slotIndex, int setupValue, int valueCount);
 void pxySetTexMapDropAll(void);
-void func_00291118(float a, float b);
+void XenoActorSetShadowPlanes(float a, float b);
 void pxySetHeaderScanEnabled(int mode);
 void pxySetSyncMode(int mode);
 void pxySetColorScale(Vector4 *color);
@@ -66,7 +66,7 @@ void gifStateSetTimings(int first, int second, int third);
 void gifStateResetTimings(void);
 void func_001BF8F0(void);
 void sbRunThreads(void);
-void func_002A56B8(void);
+void mapFlagStepAll(void);
 void func_0027A8C0(void);
 void RgDispModelReleaseAll(void);
 void func_002911C0(void);
@@ -160,7 +160,7 @@ void func_001BB0B8(void) {
     if (timings->loopFlags & LOOP_FLAG_RUN_SCRIPTS) {
         sbRunThreads();
     }
-    func_002A56B8();
+    mapFlagStepAll();
     pxyProfileBegin(D_0055096C);
     func_0027A8C0();
     timings->aiMs = pxyProfileEndMs(D_0055096C);
@@ -194,7 +194,7 @@ void func_001BB348(void) {
     if (loopFlags & LOOP_FLAG_DROP_TEX_MAPS) {
         pxySetTexMapDropAll();
     }
-    func_00291118(runtime->unk_1E8, runtime->unk_1EC);
+    XenoActorSetShadowPlanes(runtime->unk_1E8, runtime->unk_1EC);
     pxySetHeaderScanEnabled(1);
     pxySetSyncMode(2);
     pxySetColorScale(&stateBlockGet()->vector850);

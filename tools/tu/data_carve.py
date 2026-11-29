@@ -5067,9 +5067,13 @@ def original_literal_coordinates(elf, original, csec, functions):
     if csec.name != '.lit4' or csec.type != 1:
         return {}
     gps = [s for s in original.symbols if s.name == '_gp' and s.shndx != 0]
-    if len(gps) != 1:
-        return {}
-    gp = gps[0].value
+    if len(gps) == 1:
+        gp = gps[0].value
+    else:
+        # A stripped retail ELF (X3 SLUS_213.89) has no _gp symbol; its .reginfo ri_gp_value is the same GP.
+        gp = gp0(original)
+        if not gp:
+            return {}
     coordinates = {}
     for ref in section_references(elf, csec):
         if ref['type'] != 8 or ref['target'] % 4 or not 0 <= ref['target'] <= csec.size - 4:

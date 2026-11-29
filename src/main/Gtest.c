@@ -8,6 +8,7 @@
 #include "main/gifState.h"
 #include "main/xgl_2.h"
 #include "main/assert_fail.h"
+#include "main/undulate.h"
 typedef signed char s8;
 
 typedef int s32;
@@ -334,132 +335,14 @@ void XenoActorEnableAndSetModeGroup(s32 *actorGroup, s32 actorMode) {
     }
 }
 
-typedef struct GtestRecord {
-    s32 words[6]; /* 0x00-0x17 */
-    unsigned char unmodeled_18[0x08];
-    Vector4 destination; /* 0x20 */
-    Vector4 rotation; /* 0x30 */
-    Vector4 scale; /* 0x40 */
-    Vector4 vector50; /* 0x50 */
-    Vector4 vector60; /* 0x60 */
-    float scalar70;     /* 0x70 */
-    unsigned char unmodeled_74[0x0C];
-    Vector4 vector80; /* 0x80 */
-    Vector4 vector90; /* 0x90 */
-    unsigned char unmodeledA0[0x10];
-    float scalarB0;  /* 0xB0 */
-    float scalarB4;  /* 0xB4 */
-    s32 tail; /* 0xB8 */
-} GtestRecord;
-
-/* Clears the record for the first test actor: zero vectors, w = 1, scalars 6.0, 1.7 and 0.0015, words cleared. */
-void GtestActorBlockInitFirst(GtestRecord *actorBlock) {
-    f32 zeroComponent = 0.0f;
-    f32 oneComponent = 1.0f;
-    f32 initScalarFirst = 6.0f;
-    f32 initScalarSecond = 1.7f;
-    f32 initScalarThird = 0.0015f;
-    s32 *wordCursor = &actorBlock->words[4];
-    s32 i = 3;
-
-    actorBlock->words[5] = 0;
-    actorBlock->destination.x = zeroComponent;
-    actorBlock->vector60.x = zeroComponent;
-    actorBlock->destination.y = zeroComponent;
-    actorBlock->vector60.y = zeroComponent;
-    actorBlock->destination.z = zeroComponent;
-    actorBlock->vector60.z = zeroComponent;
-    actorBlock->destination.w = oneComponent;
-    actorBlock->vector60.w = oneComponent;
-    actorBlock->rotation.x = zeroComponent;
-    actorBlock->scale.x = zeroComponent;
-    actorBlock->rotation.y = zeroComponent;
-    actorBlock->scale.y = zeroComponent;
-    actorBlock->rotation.z = zeroComponent;
-    actorBlock->scale.z = zeroComponent;
-    actorBlock->rotation.w = oneComponent;
-    actorBlock->scale.w = oneComponent;
-    actorBlock->vector50.x = zeroComponent;
-    actorBlock->vector50.y = zeroComponent;
-    actorBlock->vector50.z = zeroComponent;
-    actorBlock->vector50.w = oneComponent;
-    actorBlock->vector80.x = zeroComponent;
-    actorBlock->vector80.y = zeroComponent;
-    actorBlock->vector80.z = zeroComponent;
-    actorBlock->vector80.w = oneComponent;
-    actorBlock->vector90.x = zeroComponent;
-    actorBlock->vector90.y = zeroComponent;
-    actorBlock->vector90.z = zeroComponent;
-    actorBlock->vector90.w = oneComponent;
-    actorBlock->scalarB0 = initScalarFirst;
-    actorBlock->scalarB4 = initScalarSecond;
-    actorBlock->scalar70 = initScalarThird;
-    actorBlock->tail = 0;
-    actorBlock->words[0] = 0;
-    for (; i >= 0; i--) {
-        *wordCursor = 0;
-        wordCursor -= 1;
-    }
-}
-
-/* Same as GtestActorBlockInitFirst with scalars 4.0, 2.0 and 0.0015 (the second test actor). */
-void GtestActorBlockInitSecond(GtestRecord *actorBlock) {
-    f32 zeroComponent = 0.0f;
-    f32 oneComponent = 1.0f;
-    f32 initScalarFirst = 4.0f;
-    f32 initScalarSecond = 2.0f;
-    f32 initScalarThird = 0.0015f;
-    s32 *wordCursor = &actorBlock->words[4];
-    s32 i = 3;
-
-    actorBlock->words[5] = 0;
-    actorBlock->destination.x = zeroComponent;
-    actorBlock->vector60.x = zeroComponent;
-    actorBlock->destination.y = zeroComponent;
-    actorBlock->vector60.y = zeroComponent;
-    actorBlock->destination.z = zeroComponent;
-    actorBlock->vector60.z = zeroComponent;
-    actorBlock->destination.w = oneComponent;
-    actorBlock->vector60.w = oneComponent;
-    actorBlock->rotation.x = zeroComponent;
-    actorBlock->scale.x = zeroComponent;
-    actorBlock->rotation.y = zeroComponent;
-    actorBlock->scale.y = zeroComponent;
-    actorBlock->rotation.z = zeroComponent;
-    actorBlock->scale.z = zeroComponent;
-    actorBlock->rotation.w = oneComponent;
-    actorBlock->scale.w = oneComponent;
-    actorBlock->vector50.x = zeroComponent;
-    actorBlock->vector50.y = zeroComponent;
-    actorBlock->vector50.z = zeroComponent;
-    actorBlock->vector50.w = oneComponent;
-    actorBlock->vector80.x = zeroComponent;
-    actorBlock->vector80.y = zeroComponent;
-    actorBlock->vector80.z = zeroComponent;
-    actorBlock->vector80.w = oneComponent;
-    actorBlock->vector90.x = zeroComponent;
-    actorBlock->vector90.y = zeroComponent;
-    actorBlock->vector90.z = zeroComponent;
-    actorBlock->vector90.w = oneComponent;
-    actorBlock->scalarB0 = initScalarFirst;
-    actorBlock->scalarB4 = initScalarSecond;
-    actorBlock->scalar70 = initScalarThird;
-    actorBlock->tail = 0;
-    actorBlock->words[0] = 0;
-    for (; i >= 0; i--) {
-        *wordCursor = 0;
-        wordCursor -= 1;
-    }
-}
-
 typedef struct GtestTransform {
-    s32 kind;       /* +0x00 */
+    XenoActor *actor; /* +0x00: the test actor (the kind word of the record) */
     s32 cleared[4]; /* +0x04: cleared by a loop */
     s32 mode;       /* +0x14 */
     unsigned char unmodeled_18[8];
     Vector4 destination; /* +0x20 */
     Vector4 rotation;    /* +0x30: radians, w = 1 */
-    Vector4 scale;       /* +0x40 */
+    DoublewordVector4 scale; /* +0x40 */
     Vector4 vector50;    /* +0x50 */
     Vector4 vector60;    /* +0x60 */
     float scalar70;      /* +0x70 */
@@ -472,6 +355,107 @@ typedef struct GtestTransform {
     s32 tail;       /* +0xB8 */
     unsigned char unmodeled_BC[4];
 } GtestTransform;
+
+/* Clears the record for the first test actor: zero vectors, w = 1, scalars 6.0, 1.7 and 0.0015, words cleared. */
+void GtestActorBlockInitFirst(GtestTransform *actorBlock) {
+    f32 zeroComponent = 0.0f;
+    f32 oneComponent = 1.0f;
+    f32 initScalarFirst = 6.0f;
+    f32 initScalarSecond = 1.7f;
+    f32 initScalarThird = 0.0015f;
+    s32 *wordCursor = &actorBlock->cleared[3];
+    s32 i = 3;
+
+    actorBlock->mode = 0;
+    actorBlock->destination.x = zeroComponent;
+    actorBlock->vector60.x = zeroComponent;
+    actorBlock->destination.y = zeroComponent;
+    actorBlock->vector60.y = zeroComponent;
+    actorBlock->destination.z = zeroComponent;
+    actorBlock->vector60.z = zeroComponent;
+    actorBlock->destination.w = oneComponent;
+    actorBlock->vector60.w = oneComponent;
+    actorBlock->rotation.x = zeroComponent;
+    actorBlock->scale.vector.x = zeroComponent;
+    actorBlock->rotation.y = zeroComponent;
+    actorBlock->scale.vector.y = zeroComponent;
+    actorBlock->rotation.z = zeroComponent;
+    actorBlock->scale.vector.z = zeroComponent;
+    actorBlock->rotation.w = oneComponent;
+    actorBlock->scale.vector.w = oneComponent;
+    actorBlock->vector50.x = zeroComponent;
+    actorBlock->vector50.y = zeroComponent;
+    actorBlock->vector50.z = zeroComponent;
+    actorBlock->vector50.w = oneComponent;
+    actorBlock->vector80.x = zeroComponent;
+    actorBlock->vector80.y = zeroComponent;
+    actorBlock->vector80.z = zeroComponent;
+    actorBlock->vector80.w = oneComponent;
+    actorBlock->vector90.x = zeroComponent;
+    actorBlock->vector90.y = zeroComponent;
+    actorBlock->vector90.z = zeroComponent;
+    actorBlock->vector90.w = oneComponent;
+    actorBlock->scalarB0 = initScalarFirst;
+    actorBlock->scalarB4 = initScalarSecond;
+    actorBlock->scalar70 = initScalarThird;
+    actorBlock->tail = 0;
+    actorBlock->actor = 0;
+    for (; i >= 0; i--) {
+        *wordCursor = 0;
+        wordCursor -= 1;
+    }
+}
+
+/* Same as GtestActorBlockInitFirst with scalars 4.0, 2.0 and 0.0015 (the second test actor). */
+void GtestActorBlockInitSecond(GtestTransform *actorBlock) {
+    f32 zeroComponent = 0.0f;
+    f32 oneComponent = 1.0f;
+    f32 initScalarFirst = 4.0f;
+    f32 initScalarSecond = 2.0f;
+    f32 initScalarThird = 0.0015f;
+    s32 *wordCursor = &actorBlock->cleared[3];
+    s32 i = 3;
+
+    actorBlock->mode = 0;
+    actorBlock->destination.x = zeroComponent;
+    actorBlock->vector60.x = zeroComponent;
+    actorBlock->destination.y = zeroComponent;
+    actorBlock->vector60.y = zeroComponent;
+    actorBlock->destination.z = zeroComponent;
+    actorBlock->vector60.z = zeroComponent;
+    actorBlock->destination.w = oneComponent;
+    actorBlock->vector60.w = oneComponent;
+    actorBlock->rotation.x = zeroComponent;
+    actorBlock->scale.vector.x = zeroComponent;
+    actorBlock->rotation.y = zeroComponent;
+    actorBlock->scale.vector.y = zeroComponent;
+    actorBlock->rotation.z = zeroComponent;
+    actorBlock->scale.vector.z = zeroComponent;
+    actorBlock->rotation.w = oneComponent;
+    actorBlock->scale.vector.w = oneComponent;
+    actorBlock->vector50.x = zeroComponent;
+    actorBlock->vector50.y = zeroComponent;
+    actorBlock->vector50.z = zeroComponent;
+    actorBlock->vector50.w = oneComponent;
+    actorBlock->vector80.x = zeroComponent;
+    actorBlock->vector80.y = zeroComponent;
+    actorBlock->vector80.z = zeroComponent;
+    actorBlock->vector80.w = oneComponent;
+    actorBlock->vector90.x = zeroComponent;
+    actorBlock->vector90.y = zeroComponent;
+    actorBlock->vector90.z = zeroComponent;
+    actorBlock->vector90.w = oneComponent;
+    actorBlock->scalarB0 = initScalarFirst;
+    actorBlock->scalarB4 = initScalarSecond;
+    actorBlock->scalar70 = initScalarThird;
+    actorBlock->tail = 0;
+    actorBlock->actor = 0;
+    for (; i >= 0; i--) {
+        *wordCursor = 0;
+        wordCursor -= 1;
+    }
+}
+
 
 /* Initialises the transform of the test actor: default destination, rotation and scale, the mode and a cleared word table.
  * kept: the empty do/while(0) blocks between the stores are the scheduling barriers the match needs (removing them is NOTSTRICT). */
@@ -529,13 +513,13 @@ void GtestTransformInit(GtestTransform *transform) {
     do {
     } while (0);
     transform->rotation.x = zeroComponent;
-    transform->scale.x = zeroComponent;
+    transform->scale.vector.x = zeroComponent;
     transform->rotation.y = zeroComponent;
-    transform->scale.y = zeroComponent;
+    transform->scale.vector.y = zeroComponent;
     transform->rotation.z = zeroComponent;
-    transform->scale.z = zeroComponent;
+    transform->scale.vector.z = zeroComponent;
     transform->rotation.w = oneComponent;
-    transform->scale.w = oneComponent;
+    transform->scale.vector.w = oneComponent;
     do {
     } while (0);
     transform->vector50.x = zeroComponent;
@@ -557,7 +541,7 @@ void GtestTransformInit(GtestTransform *transform) {
     do {
     } while (0);
     transform->tail = 0;
-    transform->kind = 0;
+    transform->actor = 0;
     do {
     } while (0);
     transform->scalar70 = defaultScalarThird;
@@ -606,33 +590,13 @@ void AngleStateBlendShortestWay(AngleState *angleState, const AngleState *target
 extern PadRecord PadData[2];
 float xglSin(float angle);
 float xglCos(float angle);
-float func_002AA490(Vector4 *destination, Vector4 *stick, Vector4 *limit);
-s32 XenoActorIsDone(s32 actor);
+float UnduCheck(Vector4 *destination, Vector4 *stick, Vector4 *limit);
+s32 XenoActorIsDone(XenoActor *actor);
 
-typedef struct GtestTransformView {
-    s32 kind;       /* +0x00 */
-    s32 cleared[4]; /* +0x04: cleared by a loop */
-    s32 mode;       /* +0x14 */
-    unsigned char unmodeled_18[8];
-    Vector4 destination;     /* +0x20 */
-    Vector4 rotation;        /* +0x30: radians, w = 1 */
-    DoublewordVector4 scale; /* +0x40 */
-    Vector4 vector50;        /* +0x50 */
-    Vector4 vector60;        /* +0x60 */
-    float scalar70;          /* +0x70 */
-    unsigned char unmodeled_74[0xC];
-    Vector4 vector80; /* +0x80 */
-    Vector4 vector90; /* +0x90 */
-    unsigned char unmodeled_A0[0x10];
-    float scalarB0; /* +0xB0 */
-    float scalarB4; /* +0xB4 */
-    s32 tail;       /* +0xB8 */
-    unsigned char unmodeled_BC[4];
-} GtestTransformView;
 
 /* Per-frame pad update of the test actor: the right stick turns the yaw, the left stick moves the destination,
  * and the tail word selects the motion state (0, 1 or 2). The result is copied to the actor. */
-void GtestTransformUpdateFromPad(GtestTransformView *transform) {
+void GtestTransformUpdateFromPad(GtestTransform *transform) {
     XenoActor *actor;
     float savedY[2];
     DoublewordVector4 stick;
@@ -660,7 +624,7 @@ void GtestTransformUpdateFromPad(GtestTransformView *transform) {
         transform->destination.y = transform->destination.y + stick.vector.y;
         transform->destination.z = transform->destination.z + stick.vector.z;
     } else {
-        length = func_002AA490(&transform->destination, &stick.vector, (Vector4 *) (transform + 1));
+        length = UnduCheck(&transform->destination, &stick.vector, (Vector4 *) (transform + 1));
         if (-1000.0f >= length) {
             length = zeroLength;
         }
@@ -675,15 +639,15 @@ void GtestTransformUpdateFromPad(GtestTransformView *transform) {
         transform->destination.y = length;
         if (dirY != 0.0f || dirX != 0.0f) {
             transform->scale.vector.y = tiWaterVectorAngle(dirX, dirY);
-            actor = (XenoActor *) transform->kind;
+            actor = transform->actor;
             if (actor->currentMotionSlot != 1) {
                 XenoActorEnableAndSetModeGroup((s32 *) transform, 1);
-                ((XenoActor *) transform->kind)->resetFlags &= ~2;
+                (transform->actor)->resetFlags &= ~2;
             }
         } else {
-            if (((XenoActor *) transform->kind)->currentMotionSlot != 0) {
+            if ((transform->actor)->currentMotionSlot != 0) {
                 XenoActorEnableAndSetModeGroup((s32 *) transform, 0);
-                ((XenoActor *) transform->kind)->resetFlags &= ~2;
+                (transform->actor)->resetFlags &= ~2;
             }
         }
         if ((PadData[0].pressed & 0x20) && transform->mode == 1) {
@@ -695,11 +659,11 @@ void GtestTransformUpdateFromPad(GtestTransformView *transform) {
         }
         break;
     case 2:
-        if (XenoActorIsDone(transform->kind)) {
+        if (XenoActorIsDone(transform->actor)) {
             transform->tail = 0;
         }
         transform->destination.y = length;
-        if (20.0f < ((XenoActor *) transform->kind)->frame) {
+        if (20.0f < (transform->actor)->frame) {
             if (dirY > 0.1f || dirX > 0.1f) {
                 transform->tail = 1;
             }
@@ -709,8 +673,8 @@ void GtestTransformUpdateFromPad(GtestTransformView *transform) {
         break;
     }
     AngleStateBlendShortestWay((AngleState *) &transform->rotation, (AngleState *) &transform->scale, 0.2f);
-    QuadwordCopy(&((XenoActor *) transform->kind)->position, &transform->destination);
-    QuadwordCopy(&((XenoActor *) transform->kind)->rotation, &transform->rotation);
+    QuadwordCopy(&(transform->actor)->position, &transform->destination);
+    QuadwordCopy(&(transform->actor)->rotation, &transform->rotation);
 }
 
 unsigned short xglSRand(void);
@@ -743,7 +707,7 @@ void xglStudioMove();
 /* Updates the studio record from the transform: clamps the pitch in vector90.y to [-0.26, 1.22], computes the offset in
  * vector80 from scalarB0 and scalarB4, writes the position to fieldD0-fieldD8 and the angles to fieldA0/fieldA4, then
  * calls xglStudioMove. */
-void GtestStudioUpdate(GtestTransform *transform, GtestStudioRecord *record) {
+void GtestStudioUpdate(GtestTransform *transform, XglCamera *camera) {
     float sinX;
     float cosY;
     float sinY;
@@ -761,7 +725,8 @@ void GtestStudioUpdate(GtestTransform *transform, GtestStudioRecord *record) {
     if (1.2217306f < pitch) {
         transform->vector90.y = 1.2217306f;
     }
-    studioOut = record;
+    /* kept: the studio writes its fields (0x94-0xD8) into the camera object; XglCamera does not name them, so this one view cast stays (a GtestStudioRecord camera local needs about six casts at the xgl calls) */
+    studioOut = (GtestStudioRecord *) camera;
     sinX = xglSin(transform->vector90.x);
     cosY = xglCos(transform->vector90.y);
     transform->vector80.x = sinX * transform->scalarB0 * cosY;
@@ -781,7 +746,7 @@ void GtestStudioUpdate(GtestTransform *transform, GtestStudioRecord *record) {
 extern int D_00550D48;
 extern unsigned char gtestEmptyName[];
 s32 strcmp(s8 *name, unsigned char *table);
-void func_0028D760(XenoActor *actor);
+void XenoActorRebuildBuffers(XenoActor *actor);
 void XenoActorSetChannelValue(XenoActor *actor, float channelValue);
 
 typedef struct GtestNameTable {
@@ -851,38 +816,45 @@ const char D_0053AD60[32] = "\245\336\245\303\245\327\000\000\150\157\163\164\06
 
 /* Loads the four files named in paths into the buffer at bufferCursor (each when strcmp accepts its name),
  * asserts each load and returns the advanced cursor. */
-s32 GtestLoadActorFiles(XenoActor *actor, s8 **paths, s32 bufferCursor) {
+typedef struct GtestPaths {
+    const char *pxy;
+    const char *txy;
+    const char *xhr;
+    const char *xap;
+} GtestPaths;
+
+s32 GtestLoadActorFiles(XenoActor *actor, const GtestPaths *paths, s32 bufferCursor) {
     s32 loadedAddress;
 
-    if (strcmp(paths[0], gtestEmptyName) != 0) {
-        loadedAddress = xglCdReadFileAtCursor(&bufferCursor, paths[0]);
+    if (strcmp(paths->pxy, gtestEmptyName) != 0) {
+        loadedAddress = xglCdReadFileAtCursor(&bufferCursor, paths->pxy);
         actor->rsrc[0] = loadedAddress;
         if (loadedAddress == 0) {
             assertFailed((s8 *) D_0053A590, (s8 *) D_0053A5B8, 890);
         }
     }
-    if (strcmp(paths[1], gtestEmptyName) != 0) {
-        loadedAddress = xglCdReadFileAtCursor(&bufferCursor, paths[1]);
+    if (strcmp(paths->txy, gtestEmptyName) != 0) {
+        loadedAddress = xglCdReadFileAtCursor(&bufferCursor, paths->txy);
         actor->rsrc[1] = loadedAddress;
         if (loadedAddress == 0) {
             assertFailed((s8 *) D_0053A5C8, (s8 *) D_0053A5B8, 894);
         }
     }
-    if (strcmp(paths[2], gtestEmptyName) != 0) {
-        loadedAddress = xglCdReadFileAtCursor(&bufferCursor, paths[2]);
+    if (strcmp(paths->xhr, gtestEmptyName) != 0) {
+        loadedAddress = xglCdReadFileAtCursor(&bufferCursor, paths->xhr);
         actor->rsrc[2] = loadedAddress;
         if (loadedAddress == 0) {
             assertFailed((s8 *) D_0053A5F0, (s8 *) D_0053A5B8, 898);
         }
     }
-    if (strcmp(paths[3], gtestEmptyName) != 0) {
-        loadedAddress = xglCdReadFileAtCursor(&bufferCursor, paths[3]);
+    if (strcmp(paths->xap, gtestEmptyName) != 0) {
+        loadedAddress = xglCdReadFileAtCursor(&bufferCursor, paths->xap);
         actor->rsrc[4] = loadedAddress;
         if (loadedAddress == 0) {
             assertFailed((s8 *) D_0053A618, (s8 *) D_0053A5B8, 902);
         }
     }
-    func_0028D760(actor);
+    XenoActorRebuildBuffers(actor);
     XenoActorSetChannelValue(actor, 5.0f);
     return bufferCursor;
 }
@@ -890,16 +862,8 @@ s32 GtestLoadActorFiles(XenoActor *actor, s8 **paths, s32 bufferCursor) {
 extern unsigned char D_004C83F0[];
 extern GifStatusBlock gifStatus;
 
-typedef struct GtestTransformAlt {
-    s32 kind; /* +0x00 */
-    unsigned char unmodeled_04[0x30 - 0x04];
-    Vector4 rotation; /* +0x30: y at +0x34 */
-    unsigned char unmodeled_40[0xC0 - 0x40];
-} GtestTransformAlt;
-
 XenoActor *func_0028D670(void);
 void mapCollisionInit(s32 loaded);
-void func_002A70E8(unsigned char *setup);
 void func_002911C0(void);
 void func_002912B0(void);
 void pxyEnableFlag8(void);
@@ -927,14 +891,14 @@ void nmlModelSetMulColor(Vector4 *color);
 /* Gtest main: loads the map and the test actor files, then runs the pad loop until the 0x08000100 buttons are all held. */
 void GtestMainMapAndPad(void) {
     GtestNameTable pathTable = gtestAmuroNameTable;
-    GtestTransformAlt transformRecord;
+    GtestTransform transformRecord;
     unsigned char mapSetup[48];
     DoublewordAlignedVector4 mulColor;
     s32 fileCursor;
     XglCamera *camera;
     XenoActor *actor;
     s32 holdState;
-    GtestTransformAlt *transformRecordPtr;
+    GtestTransform *transformRecordPtr;
     fileCursor = 0x00E00000;
     XenoActorPoolInitDefault();
     holdState = 0;
@@ -966,24 +930,27 @@ void GtestMainMapAndPad(void) {
         mapObject->scale.x = 1.0f;
         mapObject->scale.y = 1.0f;
         mapObject->scale.z = 1.0f;
-        func_0028D760(mapObject);
+        XenoActorRebuildBuffers(mapObject);
         mapCollisionInit(collisionLoaded);
     }
+    /* kept: camera (XglCamera) is read as the GtestStudioRecord view that GtestStudioUpdate writes */
     transformRecordPtr = &transformRecord;
-    func_002A70E8(mapSetup);
+    /* kept: mapSetup is the 48-byte MapCollisionObject layout (mode at +0x0A, written after the call) */
+    func_002A70E8((MapCollisionObject *) mapSetup);
     *(s16 *) (mapSetup + 10) = 2;
     GtestActorBlockInitFirst(transformRecordPtr);
     actor = func_0028D670();
-    transformRecord.kind = (s32) actor;
-    fileCursor = GtestLoadActorFiles(actor, pathTable.name, fileCursor);
+    transformRecord.actor = actor;
+    /* kept: pathTable is the GtestNameTable copy of a const global (data cannot change type); a GtestPaths literal initializer was tested NOTSTRICT */
+    fileCursor = GtestLoadActorFiles(actor, (GtestPaths *) &pathTable, fileCursor);
     /* kept: the union and raw float stores below are the spelling the match needs (plain Vector4 stores are NOTSTRICT). */
     {
-        u8 *actorBytes = (u8 *) transformRecord.kind;
+        u8 *actorBytes = (u8 *) transformRecord.actor;
         ((union { float v; } *) (actorBytes + 128))->v = 1.0f;
         *(s16 *) (actorBytes + 156) = 9;
     }
-    ((union { float v; } *) ((u8 *) transformRecord.kind + 132))->v = 1.0f;
-    *(float *) ((u8 *) transformRecord.kind + 136) = 1.0f;
+    ((union { float v; } *) ((u8 *) transformRecord.actor + 132))->v = 1.0f;
+    *(float *) ((u8 *) transformRecord.actor + 136) = 1.0f;
     while ((PadData[0].heldAndPressed & 0x08000100) != 0x08000100) {
         pxyEnableFlag8();
         pxySetHeaderScanEnabled(1);
@@ -1032,13 +999,6 @@ void GtestMainMapAndPad(void) {
     xglRenderClearFrame();
 }
 
-typedef struct GtestPaths {
-    const char *pxy;
-    const char *txy;
-    const char *xhr;
-    const char *xap;
-} GtestPaths;
-
 typedef struct GtestMapSetup {
     unsigned char unmodeled_00[0x0A];
     short mode; /* +0x0A: 2 */
@@ -1061,16 +1021,9 @@ typedef struct GtestActorRecord {
     unsigned char unmodeled_8c[0x90 - 0x8C];
 } GtestActorRecord;
 
-typedef struct GtestSceneInfo {
-    XenoActor *actor; /* +0x00 */
-    s32 children[4];  /* +0x04 */
-    unsigned char unmodeled_14[0x34 - 0x14];
-    float rotationY; /* +0x34 */
-    unsigned char unmodeled_38[0xC0 - 0x38];
-} GtestSceneInfo;
 
 void quadVertexSlotReset(GtestActorRecord *rec);
-int func_00245C70(GtestActorRecord *rec, GtestSceneInfo *info);
+int func_00245C70(GtestActorRecord *rec, GtestTransform *info);
 int XenoActorAttachChildToJoint(XenoActor *parent, XenoActor *child, int joint);
 
 #define GTEST_ACTOR(handle) ((XenoActor *) (handle))
@@ -1091,7 +1044,7 @@ void GtestMultiActorMain(void) {
                                    {-19.37f, 3.0f, 4.0f, 1.0f},
                                    {-19.37f, 3.0f, 4.0f, 1.0f}};
     GtestActorRecord actorRecords[4];
-    GtestSceneInfo sceneInfo;
+    GtestTransform sceneInfo;
     GtestMapSetup mapSetup;
     int loadCursor;
     XglCamera *camera;
@@ -1139,9 +1092,9 @@ void GtestMultiActorMain(void) {
     mapActor->scale.x = 1.0f;
     mapActor->scale.y = 1.0f;
     mapActor->scale.z = 1.0f;
-    func_0028D760(mapActor);
+    XenoActorRebuildBuffers(mapActor);
     mapCollisionInit(unduLoaded);
-    func_002A70E8(&mapSetup);
+    func_002A70E8((MapCollisionObject *) &mapSetup);
     mapSetup.mode = 2;
 
     GtestActorBlockInitSecond(&sceneInfo);
@@ -1166,7 +1119,7 @@ void GtestMultiActorMain(void) {
         actorRecords[i].actor->scale.z = 1.8f;
         loadCursor = GtestLoadActorFiles(actorRecords[i].actor, actorPath, loadCursor);
         GtestRandomYawVector(&actorRecords[i].vectorB, &actorRecords[i].vectorA, 0.2f);
-        func_002A70E8(&actorRecords[i].setup);
+        func_002A70E8((MapCollisionObject *) &actorRecords[i].setup);
         actorRecords[i].setup.mode = 2;
         QuadwordCopy(&recordCursor->position, positionCursor);
         childPath = mgPaths;
@@ -1213,7 +1166,7 @@ void GtestMultiActorMain(void) {
         if (PadData[0].pressed & 1) {
             DoublewordAlignedVector4 mulColor = {0.0f, 0.0f, -1.0f, 1.0f};
             gifStateClearModeHook();
-            xglCurSetRotateY(sceneInfo.rotationY);
+            xglCurSetRotateY(sceneInfo.rotation.y);
             xglCurApplyVector(&mulColor, &mulColor);
             nmlModelSetMulColor(&mulColor);
             gifStateSetEffectAlpha(0, 64);

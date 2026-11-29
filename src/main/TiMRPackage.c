@@ -22,7 +22,7 @@ void tiMRPackageSetEntryTableC(TiMRPackage *pMRPackage, TiNodeTable *value);
 void tiMRStateSetSpeed(TiMRState *motionState, float value);
 void tiMRStateSetPosition(TiMRState *motionState, float value);
 void tiMRStateSetValue(TiMRState *motionState, float value);
-void tiMRPackageSetFirstWord(TiMRPackage *pMRPackage, int value);
+void tiMRPackageSetFirstWord(TiMRPackage *pMRPackage, int packageWord);
 void tiMRPackageSetLocalMat(TiMRPackage *pMRPackage, Matrix4 *value);
 void tiMRPackageSetGlobalMat(TiMRPackage *pMRPackage, Matrix4 *value);
 void tiMRPackageSetBlendMat(TiMRPackage *pMRPackage, Matrix4 *value);
@@ -47,16 +47,9 @@ TiXglCameraView *xglStudioGetCamera2(int cameraIndex);
 
 #define TI_MR_STATE_FLAG_ENTRY_BOUND 0x40  /* set when an entry is bound to the state */
 
-/* Scaffold strings of the TU's .rodata: "pMRPackage" and "TiMRPackage.euc.c" (splat names). */
-extern const char tiPackageArgName[];
-extern const char tiSourceFileName[];
-extern const char tiStateArgName[];
-extern const char tiFirstWordAssertText[];
-extern const char D_00542850[];
-extern const char D_00542868[];
-extern const char D_00542880[];
-extern const char D_005428D8[];
-extern const char D_00542930[];
+/* Strings of the TU's .rodata: the argument and source names (the assert literals of the setters follow them). */
+const char tiPackageArgName[16] = "pMRPackage";
+const char tiSourceFileName[24] = "TiMRPackage.euc.c";
 void XenoActorConvertSourceRecord(XenoMotionState *record);
 
 /* Sets the bits of a flag word. */
@@ -248,7 +241,7 @@ void tiMRPackageSetEntryTableC(TiMRPackage *pMRPackage, TiNodeTable *nodePointTa
 /* Stores the rate of a state (speed, +4). */
 void tiMRStateSetSpeed(TiMRState *motionState, float speed) {
     if (motionState == 0) {
-        assertFailed(tiStateArgName, tiSourceFileName, 276);
+        assertFailed("pState", tiSourceFileName, 276);
     }
     motionState->speed = speed;
 }
@@ -256,7 +249,7 @@ void tiMRStateSetSpeed(TiMRState *motionState, float speed) {
 /* Stores the position of a state (+8), the value the advance functions accumulate. */
 void tiMRStateSetPosition(TiMRState *motionState, float position) {
     if (motionState == 0) {
-        assertFailed(tiStateArgName, tiSourceFileName, 288);
+        assertFailed("pState", tiSourceFileName, 288);
     }
     motionState->position = position;
 }
@@ -264,18 +257,25 @@ void tiMRStateSetPosition(TiMRState *motionState, float position) {
 /* Stores the value of a state (+0xC). */
 void tiMRStateSetValue(TiMRState *motionState, float channelValue) {
     if (motionState == 0) {
-        assertFailed(tiStateArgName, tiSourceFileName, 300);
+        assertFailed("pState", tiSourceFileName, 300);
     }
     motionState->channelValue = channelValue;
 }
 
 /* Stores the first word of the package (set to 1 by the initializer and by the per-frame update). */
-void tiMRPackageSetFirstWord(TiMRPackage *pMRPackage, int firstWord) {
+void tiMRPackageSetFirstWord(TiMRPackage *pMRPackage, int packageWord) {
     if (pMRPackage == 0) {
-        assertFailed(tiFirstWordAssertText, tiSourceFileName, 312);
+        assertFailed("pMRPack", tiSourceFileName, 312);
     }
-    pMRPackage->first_word = firstWord;
+    pMRPackage->solverPassCount = packageWord;
 }
+
+/* Assert messages of tiMRPackageAdvanceFrame, the advance of the package. */
+const char D_00542850[24] = "pMRPackage->pGlobalMat";
+const char D_00542868[24] = "pMRPackage->pLocalMat";
+const char D_00542880[88] = "pMRPackage->pHrcData->fileVersion >= CURRENT_XHR_VERSION && \"illegal xhr version\"";
+const char D_005428D8[88] = "pMRPackage->pAnimData->fileVersion >= CURRENT_XAC_VERSION && \"illegal xac version\"";
+const char D_00542930[88] = "pMRPackage->pFaceAnimData->fileVersion >= CURRENT_XAC_VERSION && \"illegal fac version\"";
 
 /* Sets the package scale vector to one value. */
 void tiMRPackageSetVectorUniform(TiMRPackage *pMRPackage, float scaleValue) {
@@ -431,13 +431,67 @@ extern float D_005500B8;
 extern float D_005500BC;
 extern float D_005500C0;
 extern float D_005500C4;
-void tiMotionSolveLocalMatrices(TiMRPackage *pMRPackage, Matrix4 *globalMat);
-void func_0029AD70(TiMRPackage *pMRPackage);
-void func_0029C9A8(TiMRPackage *pMRPackage, Matrix4 *globalMat);
-void func_0029B8C0(TiMRPackage *pMRPackage);
+void tiMotionSolveLocalMatrices(TiMRPackage *pMRPackage);
+void tiMotionSolveFaceNodes(TiMRPackage *pMRPackage);
+void tiMotionSolvePoseRecord(TiMRPackage *pMRPackage, Matrix4 *globalMat);
+void tiMotionSolveGlobalMatrices(TiMRPackage *pMRPackage);
+void tiMRPackageSelectXstElement(TiMRPackage *pMRPackage);
 void tiMtnBlendUpdateLocal(TiMRPackage *pMRPackage);
 
-INCLUDE_ASM("asm/main/nonmatchings/TiMRPackage", func_00299350);
+/* Advances the package one frame: checks the version of every attached data block, runs the solve passes (the xst
+ * playback when xstRecord is bound, else the local and face solves), then the blend, and sets the first word to 1. */
+void tiMRPackageAdvanceFrame(TiMRPackage *pMRPackage) {
+    if (pMRPackage == 0) {
+        assertFailed(tiPackageArgName, tiSourceFileName, 567);
+    }
+    if (pMRPackage->globalMat == 0) {
+        assertFailed(D_00542850, tiSourceFileName, 568);
+    }
+    if (pMRPackage->localMat == 0) {
+        assertFailed(D_00542868, tiSourceFileName, 569);
+    }
+    tiWordClearBits(&pMRPackage->bodyAnimBlend.motionFlags, 32);
+    tiWordClearBits(&pMRPackage->faceAnimBlend.motionFlags, 32);
+    if (!(2.3f <= pMRPackage->hrcData->version)) {
+        assertFailed(D_00542880, tiSourceFileName, 575);
+    }
+    if (pMRPackage->bodyAnimEntry != 0) {
+        if (!(1.2f <= pMRPackage->bodyAnimEntry->version)) {
+            assertFailed(D_005428D8, tiSourceFileName, 576);
+        }
+    }
+    if (pMRPackage->faceAnimEntry != 0) {
+        if (!(1.2f <= pMRPackage->faceAnimEntry->version)) {
+            assertFailed(D_00542930, tiSourceFileName, 577);
+        }
+    }
+    tiMRPackageSelectXstElement(pMRPackage);
+    if (pMRPackage->xstRecord != 0) {
+        tiMotionSolvePoseRecord(pMRPackage, pMRPackage->xstRecord);
+    } else {
+        if (pMRPackage->bodyAnimEntry != 0) {
+            if (1.4f <= pMRPackage->bodyAnimEntry->version) {
+                tiMotionSolveLocalMatrices(pMRPackage);
+            }
+        } else {
+            tiMotionSolveLocalMatrices(pMRPackage);
+        }
+        if (pMRPackage->faceAnimEntry != 0) {
+            if (1.4f <= pMRPackage->faceAnimEntry->version) {
+                tiMotionSolveFaceNodes(pMRPackage);
+            }
+        } else {
+            tiMotionSolveFaceNodes(pMRPackage);
+        }
+    }
+    if (pMRPackage->xstRecord != 0) {
+        tiMotionSolveGlobalMatrices(pMRPackage);
+    } else {
+        tiMtnBlendUpdateLocal(pMRPackage);
+        tiMotionSolveGlobalMatrices(pMRPackage);
+    }
+    tiMRPackageSetFirstWord(pMRPackage, 1);
+}
 
 /* Binds entry `index` of table A to state A and sets flag 0x40 of state A. */
 void tiMRPackageSelectEntryA(TiMRPackage *pMRPackage, unsigned int animEntryIndex) {
@@ -573,14 +627,64 @@ typedef struct TiXstElement {
     TiFourCC tag;
 } TiXstElement;
 
-extern unsigned char D_00542988[];
-extern unsigned char D_005429A0[];
-extern unsigned char D_005429C0[];
-extern unsigned char D_005429E8[];
+/* Assert and log messages of tiMRPackageSelectXstElement. */
+const char D_00542988[24] = "*** Xst is not \"XST \"\n";
+const char D_005429A0[32] = "*** Cluster is not \"CLST\"\n";
+const char D_005429C0[40] = "*** Xst has illegal character %d\n";
+const char D_005429E8[40] = "*** Element is not \"ECHR\" %c%c%c%c\n";
 int printf(const char *format, ...);
 
 /*
- * Finds the cluster whose range holds the state A position, binds its element to globalMat and stores
- * the offset of the position in it at +0xE8. Each failed tag check prints its message and returns.
+ * Finds the cluster whose range holds the state A position and binds its element to xstRecord (0 when none); the
+ * offset of the position inside that cluster goes to unmodeled_e8. A failed tag check prints its message and stops.
  */
-INCLUDE_ASM("asm/main/nonmatchings/TiMRPackage", func_00299770);
+void tiMRPackageSelectXstElement(TiMRPackage *pMRPackage) {
+    TiXstHeader *xstHeader;
+    TiXstCluster *cluster;
+    TiXstElement *xstElement;
+    unsigned int i;
+
+    xstHeader = pMRPackage->xstData;
+    if (xstHeader != 0) {
+        if (xstHeader->tag.fourCC != 0x20545358) {
+            printf(D_00542988);
+        } else {
+            unsigned int clusterTotal = xstHeader->clusterCount;
+            /* kept: the record pointer is cleared as one word; the word store decides the emitted code. */
+            *(unsigned int *) &pMRPackage->xstRecord = 0;
+            /* kept: the first cluster is computed at +0x40, not read from firstCluster; a pointer load changes the code. */
+            cluster = BYTE_OFFSET(xstHeader, 0x40);
+            i = 0;
+            if (clusterTotal != 0) {
+                do {
+                    if (cluster->tag.fourCC != 0x54534C43) {
+                        printf(D_005429A0);
+                        break;
+                    }
+                    if (cluster->validFlag != 1) {
+                        printf(D_005429C0, cluster->validFlag);
+                        break;
+                    }
+                    if ((float) cluster->clusterRangeMin <= pMRPackage->bodyAnimBlend.position &&
+                        pMRPackage->bodyAnimBlend.position <= (float) cluster->clusterRangeMax) {
+                        if (cluster->echrOffset != 0) {
+                            xstElement = BYTE_OFFSET(xstHeader, cluster->echrOffset);
+                            pMRPackage->xstRecord = xstElement;
+                            pMRPackage->unmodeled_e8 =
+                                (int) (pMRPackage->bodyAnimBlend.position - (float) cluster->clusterRangeMin);
+                            if (xstElement->tag.fourCC != 0x52484345) {
+                                printf(D_005429E8, xstElement->tag.fourCCChars[0], xstElement->tag.fourCCChars[1],
+                                       xstElement->tag.fourCCChars[2], xstElement->tag.fourCCChars[3]);
+                                pMRPackage->xstRecord = 0;
+                            }
+                        }
+                        break;
+                    }
+                    cluster = BYTE_OFFSET(cluster, cluster->clusterSize + 0xB0);
+                    i++;
+                } while (i < xstHeader->clusterCount);
+            }
+        }
+    }
+}
+

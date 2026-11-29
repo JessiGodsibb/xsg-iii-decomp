@@ -2,6 +2,7 @@
 #include "shared.h"
 #include "vu0_macro.h"
 #include "quadword.h"
+#include "main/undulate.h"
 
 typedef int s32;
 
@@ -107,7 +108,7 @@ typedef struct {
     u8 unk_6AC[0x6b3 - 0x6ac];
     s8 playbackMode;                 /* +0x6B3 */
     u8 unk_6B4[0x6bc - 0x6b4];
-    s32 playerHandle;                /* +0x6BC */
+    MapRecordGroup *playerHandle;    /* +0x6BC */
     u8 unk_6C0[0x6cc - 0x6c0];
     f32 playRate;                    /* +0x6CC */
 } SpawnedModel;
@@ -364,13 +365,11 @@ int slotEntryDoorCreate(TableSlotRequest *request) {
     return 1;
 }
 
-s32 func_002A6FA8();
-void func_002A70E8(unsigned char *);
 
 /* Sets the model of a slot to the "without flags" playback: mode 3, rate from the radius slot, handle from func_002A6FA8. */
 void playbackSetupWithoutFlags(SpawnerSlot *slot, s32 newResourceId) {
     f32 playRate;
-    s32 playerHandle;
+    MapRecordGroup *playerHandle;
     s32 resourceId;
     SpawnedModel *model;
 
@@ -378,7 +377,8 @@ void playbackSetupWithoutFlags(SpawnerSlot *slot, s32 newResourceId) {
     slot->resourceId = resourceId;
     model = slot->model;
     if (model != 0) {
-        func_002A70E8(model->restartBlock);
+        /* kept: restartBlock is the 10-byte head of the 0x30-byte MapCollisionObject the callee writes */
+        func_002A70E8((MapCollisionObject *) model->restartBlock);
         model->playbackMode = 3;
         model->playbackFlags = 0;
         playerHandle = func_002A6FA8(0x100, slot->resourceId);
@@ -739,7 +739,7 @@ void playbackSetLocalIfIdle(SpawnerSlot *slot) {
 }
 
 void slotUpdateNoOp(void);
-void func_002A5A30(s32 resourceId, s32 variant, SpawnerSlot *slot);
+void mapFlagBindSlot(s32 resourceId, s32 variant, SpawnerSlot *slot);
 
 /* Kept as its own helper: merging it with vectorCopy renumbers the compiler's labels. */
 static inline void vectorCopyToSlot(Vector4 *destination, const Vector4 *source) {
@@ -794,7 +794,7 @@ s32 func_001C27C0(TableSlotRequest *request) {
     vectorCopyToSlot(&slot->rotation, &model->rotation);
     MMathRotateMatrixY(matrix, matrix, -model->rotation.y);
     MMathRotateMatrixX(matrix, matrix, -model->rotation.x);
-    func_002A5A30(request->resourceId, request->variant, slot);
+    mapFlagBindSlot(request->resourceId, request->variant, slot);
     return 1;
 }
 
@@ -820,7 +820,7 @@ s32 requestNameMappedPathGet(s32 value);
 s32 func_001D0258(s32 value);
 s32 payloadSectionsLoad(SpawnedModel *model, s32 value);
 s32 func_001C0A48(SpawnedModel *model, s32 value, s32 flags);
-s32 func_0028D760(SpawnedModel *model);
+s32 XenoActorRebuildBuffers(SpawnedModel *model);
 s32 XenoActorSetChannelValue(SpawnedModel *model, f32 value);
 s32 XenoActorSetMode(SpawnedModel *model, s32 mode);
 s32 slotBindingClaimFirst(SpawnedModel *model);
@@ -939,7 +939,7 @@ int kindFourSlotCreate(KindFourSlotRequest *request) {
         vectorSetOneScale(&model->scale);
         payloadSectionsLoad(model, channel->resourceA);
         func_001C0A48(model, channel->resourceB, 0);
-        func_0028D760(model);
+        XenoActorRebuildBuffers(model);
         XenoActorSetChannelValue(model, 12.0f);
         XenoActorSetMode(model, 0);
         playbackSetupWithFlags(slot, -1);
@@ -959,7 +959,7 @@ int kindFourSlotCreate(KindFourSlotRequest *request) {
 /* Sets the model of a slot to the "with flags" playback: mode 2, flags 0x2112, rate from the extents. */
 void playbackSetupWithFlags(SpawnerSlot *slot, s32 newResourceId) {
     f32 playRate;
-    s32 playerHandle;
+    MapRecordGroup *playerHandle;
     s32 resourceId;
     SpawnedModel *model;
 
@@ -967,7 +967,8 @@ void playbackSetupWithFlags(SpawnerSlot *slot, s32 newResourceId) {
     slot->resourceId = resourceId;
     model = slot->model;
     if (model != 0) {
-        func_002A70E8(model->restartBlock);
+        /* kept: restartBlock is the 10-byte head of the 0x30-byte MapCollisionObject the callee writes */
+        func_002A70E8((MapCollisionObject *) model->restartBlock);
         model->playbackFlags = 0x2112;
         model->playbackMode = 2;
         playerHandle = func_002A6FA8(0x100, slot->resourceId);

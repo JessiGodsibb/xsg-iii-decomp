@@ -1,6 +1,7 @@
 #include "common.h"
 
 #include "shared.h"
+#include "main/undulate.h"
 #include "quadword.h"
 typedef signed char s8;
 
@@ -39,7 +40,7 @@ typedef struct EmitterState {
     unsigned char unmodeled_6AC[0x7];
     s8 emitterMode;
     unsigned char unmodeled_6B4[0x8];
-    s32 effectHandle;
+    MapRecordGroup *effectHandle;
     unsigned char unmodeled_6C0[0xC];
     f32 currentScale;
 } EmitterState;
@@ -62,18 +63,17 @@ typedef struct EmitterOwner {
     EmitterParams params; /* +0x150 */
 } EmitterOwner;
 
-s32 func_002A6FA8();
-void func_002A70E8();
 
 /* Restarts the emitter's effect with a new kind: resets its collision state, mode and scale. */
 void emitterRestartWithKind(EmitterOwner *owner, s32 newEffectKind) {
-    s32 newEffectHandle;
+    MapRecordGroup *newEffectHandle;
     EmitterState *emitterState;
 
     owner->effectKind = newEffectKind;
     emitterState = owner->emitterState;
     if (emitterState != 0) {
-        func_002A70E8(&emitterState->collisionState);
+    /* kept: collisionState is the 10-byte head of the 0x30-byte MapCollisionObject the callee writes */
+        func_002A70E8((MapCollisionObject *) &emitterState->collisionState);
         emitterState->emitterMode = 3;
         emitterState->emitterFlags = 0;
         newEffectHandle = func_002A6FA8(0x100, owner->effectKind);

@@ -171,7 +171,7 @@ CflLightTestView *func_0028D670(void);
 
 void XenoActorRelease(CflLightTestView *viewer);
 
-void func_0028D760(CflLightTestView *viewer);
+void XenoActorRebuildBuffers(CflLightTestView *viewer);
 
 /* Loads the .pxy and .txy files of fileName into a new view in viewerSlot; a failed load releases the view. */
 void cflLightTestViewLoadPxyTxy(CflLightTestView **viewerSlot, char *fileName) {
@@ -210,7 +210,7 @@ void cflLightTestViewLoadPxyTxy(CflLightTestView **viewerSlot, char *fileName) {
         *viewerSlot = 0;
         return;
     }
-    func_0028D760(*viewerSlot);
+    XenoActorRebuildBuffers(*viewerSlot);
 }
 
 
@@ -270,7 +270,7 @@ void cflLightTestViewLoadAll(CflLightTestView **viewerSlot, char *fileName, char
                     extension--;
                 } while (*extension != '/');
                 strcpy(baseName, extension + 1);
-                func_0028D760(*viewerSlot);
+                XenoActorRebuildBuffers(*viewerSlot);
                 return;
             }
         }
@@ -306,7 +306,7 @@ void cflLightTestViewReloadXap(CflLightTestView **viewerSlot, char *fileName) {
     extension[2] = 'a';
     extension[3] = 'p';
     (*viewerSlot)->xapFile = cflLightTestLoadFile(2, fileName);
-    func_0028D760(*viewerSlot);
+    XenoActorRebuildBuffers(*viewerSlot);
     XenoActorSetMode(*viewerSlot, 0);
 }
 

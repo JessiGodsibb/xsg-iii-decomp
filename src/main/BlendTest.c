@@ -43,7 +43,7 @@ extern const char gTestSourceFileName[];
 extern const BlendTestPathTable D_00539F48;
 extern PadRecord PadData[2];
 XenoActor *func_0028D670(void);
-int func_0028D760(XenoActor *actor);
+int XenoActorRebuildBuffers(XenoActor *actor);
 void func_002911C0(void);
 void func_002912B0(void);
 void XenoActorPoolInitDefault(void);
@@ -126,7 +126,7 @@ void blendTestMain(void) {
             assertFailed("pAct[i]->rsrc[XAct_Rsrc_XAP] != NULL", "BlendTest.euc.c", 80);
         }
         ((DoublewordVector4 *) &actors[i]->position)->vector.x += (float) i;
-        func_0028D760(actors[i]);
+        XenoActorRebuildBuffers(actors[i]);
     }
 
     if ((PadData[0].heldAndPressed & (PAD_SELECT | (PAD_START << 16))) != (PAD_SELECT | (PAD_START << 16))) {

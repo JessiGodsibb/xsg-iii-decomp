@@ -2,15 +2,15 @@
 #include "shared.h"
 
 #include "main/xgl_2.h"
-
-/* Row-major 4x4 float matrix. */
+#include "main/xenoActor.h"
+#include "main/TiXacAnimCurve.h"
+#include "quadword.h"
 
 /* GIFtag EOP bit (bit 15 of the NLOOP/EOP word). */
 #define GIF_TAG_EOP 0x8000
 /* GIFtag REGS values (one nibble per register) of the packets game code builds: RGBAQ/ST/XYZ2
  * as in the TiDrawJoint tags, RGBAQ + four XYZ2 and RGBAQ + four ST/XYZ2 pairs as in the shadows. */
 #define GIF_REGS_RGBAQ_ST_XYZ2 0x521
-
 
 void tiDrawJointScreenPoints(unsigned int pointCount, const Vector4 *inputPoints, ScreenVector4 *screenPoints);
 void tiDrawJointTransformPoints(unsigned int pointCount, Matrix4 matrix, const Vector4 *inputPoints, Vector4 *outputPoints);
@@ -23,6 +23,27 @@ void XrgQuaternionToMatrix(Matrix4 matrix, const Vector4 *quaternion);
 int XrgQuaternionFromVectors(Vector4 *destination, const Vector4 *left, const Vector4 *right);
 struct XglCamera;
 struct XglCamera *xglStudioGetActiveCamera(void);
+void xglMatrixMul(Matrix4 destination, Matrix4 left, Matrix4 right);
+void xglMatrixStackUnit(void);
+void *xglPacketGetCurrent(void);
+void sceVif1PkCnt(void *packet, unsigned int count);
+void sceVif1PkOpenDirectHLCode(void *packet, unsigned int count);
+void sceVif1PkCloseDirectHLCode(void *packet);
+void gifStateReset(void);
+void gifStateAddReg(int gifAddress, u64 gifData);
+void gifStateFlush(void);
+extern u16 movieFramebufferBasePage[];
+extern const char D_005427E8[16];
+extern unsigned int D_004C99C0[8];
+extern unsigned int D_004C99E0[8];
+
+/* The point extent and point value the draw loops read (the globals object at 0xABA3C0). */
+typedef struct TiDrawJointGlobals {
+    unsigned char unmodeled_0000[0xFA0];
+    float pointExtent; /* +0xFA0 */
+    float pointValue;  /* +0xFA4 */
+} TiDrawJointGlobals;
+extern TiDrawJointGlobals D_ABA3C0;
 
 /* Four-word GIF tag quadword written to the scratchpad packet. */
 typedef struct TiDrawJointGifTag {
@@ -54,12 +75,8 @@ typedef struct TiDrawJointGifState {
 
 
 
-
-
-
-extern Vector4 tiDrawJointMeshPoints[16];
-extern Vector4 tiDrawJointMeshBase[];
-extern Vector4 tiDrawJointRefAxis[];
+/* Points of the 16-point mesh after orientation (filled by tiDrawJointOrientMesh). */
+static Vector4 tiDrawJointMeshPoints[16];
 /* Base of the 16-point mesh, before orientation. */
 extern Vector4 tiDrawJointMeshBase[16];
 extern Vector4 tiDrawJointRefAxis[1];
@@ -122,9 +139,7 @@ void tiDrawJointTransformPoints(unsigned int pointCount, Matrix4 matrix, const V
 }
 
 void assertFailed(const char *message, const char *file, int line);
-extern const char tiDrawJointAssertSourceText[];
 extern const char tiDrawJointAssertFile[];
-extern const char tiDrawJointAssertColourText[];
 
 /* Packs count points for the VIF1 direct packet: both pointers are asserted (lines 86 and 87). The original body
  * leaves no store or call after the asserts, so only the index loop over count remains in the object. */
@@ -133,10 +148,10 @@ void tiDrawJointPackPoints(unsigned int pointCount, const Vector4 *inputPoints, 
     unsigned int pointIndex;
 
     if (inputPoints == 0) {
-        assertFailed(tiDrawJointAssertSourceText, tiDrawJointAssertFile, 86);
+        assertFailed("pSrc", tiDrawJointAssertFile, 86);
     }
     if (colour == 0) {
-        assertFailed(tiDrawJointAssertColourText, tiDrawJointAssertFile, 87);
+        assertFailed("pCol", tiDrawJointAssertFile, 87);
     }
     pointIndex = 0;
     if (pointCount != 0) {
@@ -146,7 +161,6 @@ void tiDrawJointPackPoints(unsigned int pointCount, const Vector4 *inputPoints, 
     }
 }
 
-extern const char tiDrawJointAssertMatrixText[];
 extern Vector4 tiDrawJointAxisXPoints[2];
 extern Vector4 tiDrawJointAxisYPoints[2];
 extern Vector4 tiDrawJointAxisZPoints[2];
@@ -162,7 +176,7 @@ void tiDrawJointDrawAxes(Matrix4 matrix, float axisScale)
     Vector4 localPoints[2];
 
     if (matrix == 0) {
-        assertFailed(tiDrawJointAssertMatrixText, tiDrawJointAssertFile, 121);
+        assertFailed("pTransMat", tiDrawJointAssertFile, 121);
     }
     tiDrawJointAxisXPoints[1].x = axisScale;
     tiDrawJointAxisYPoints[1].y = axisScale;
@@ -178,18 +192,18 @@ void tiDrawJointDrawAxes(Matrix4 matrix, float axisScale)
     tiDrawJointPackPoints(2, localPoints, tiDrawJointAxisZColour, 1);
 }
 
-extern const char tiDrawJointAssertMeshMatrixText[];
-extern Vector4 tiDrawJointMeshTransformed[16];
-extern ScreenVector4 tiDrawJointMeshScreen[16];
+/* Transformed and screened copies of the mesh, filled by tiDrawJointDrawMesh. */
+static Vector4 tiDrawJointMeshTransformed[16];
+static ScreenVector4 tiDrawJointMeshScreen[16];
 
-/* Draws the 16-point mesh tiDrawJointMeshPoints through current_matrix (asserted at line 146). Its points are
+/* Draws the 16-point mesh tiDrawJointMeshPoints through currentMatrix (asserted at line 146). Its points are
  * transformed into tiDrawJointMeshTransformed, screened into tiDrawJointMeshScreen, then packed with colour and flag 0. */
-void tiDrawJointDrawMesh(Matrix4 current_matrix, const unsigned int *colour)
+void tiDrawJointDrawMesh(Matrix4 currentMatrix, const unsigned int *colour)
 {
-    if (current_matrix == 0) {
-        assertFailed(tiDrawJointAssertMeshMatrixText, tiDrawJointAssertFile, 146);
+    if (currentMatrix == 0) {
+        assertFailed("pCurrMat", tiDrawJointAssertFile, 146);
     }
-    tiDrawJointTransformPoints(16, current_matrix, tiDrawJointMeshPoints, tiDrawJointMeshTransformed);
+    tiDrawJointTransformPoints(16, currentMatrix, tiDrawJointMeshPoints, tiDrawJointMeshTransformed);
     tiDrawJointScreenPoints(16, tiDrawJointMeshTransformed, tiDrawJointMeshScreen);
     tiDrawJointPackPoints(16, tiDrawJointMeshTransformed, colour, 0);
 }
@@ -239,4 +253,243 @@ void tiDrawJointOrientMesh(const float *axis)
     }
 }
 
-INCLUDE_ASM("asm/main/nonmatchings/TiDrawJoint", func_00294D10);
+/* The hierarchy data of the actor (pHrcData, +0x630), read through the actor at each use. */
+static inline TiHrcData *tiDrawJointHrc(XenoActor *actor) {
+    /* kept: pHrcData is struct XenoHrc * (include/main/xenoActor.h); TiHrcData is the view of it. */
+    return (TiHrcData *) actor->pHrcData;
+}
+
+/* Byte offset from a base: the hierarchy's table offsets are bytes from the hierarchy data. */
+#define TI_DRAW_JOINT_BYTES_AT(base, offset) ((char *) (base) + (offset))
+
+/* Draws one actor's hierarchy: the root locator's axes, then every joint, second joint, third joint, skip, dynamics
+ * node and static locator as a mesh, with its axes when D_ABA3C0.pointValue is set. The point table is first rebuilt
+ * from pointExtent. */
+void tiDrawJointDrawActor(XenoActor *actor, float (*pGlobalMat)[4][4], float (*currentMatrix)[4][4]) {
+    float jointMatrix[4][4];
+    TiHrcData *hrcData;
+    TiHrcLocator *locators;
+    TiHrcJoint *joints;
+    TiHrcJoint *secondJoints;
+    TiHrcJoint *thirdJoints;
+    TiHrcSkip *skips;
+    TiHrcDynamics *dynamicNodes;
+    TiHrcLocator *staticLocators;
+    void *packet;
+    unsigned int drawCount;
+    unsigned int i;
+    char *collisionEntries;
+    unsigned int collisionStride;
+
+    hrcData = (TiHrcData *) actor->pHrcData;
+    locators = hrcData->locators;
+    joints = (TiHrcJoint *) &hrcData->locators[1];
+    secondJoints = (TiHrcJoint *) TI_DRAW_JOINT_BYTES_AT(hrcData, hrcData->joint2Offset);
+    thirdJoints = (TiHrcJoint *) TI_DRAW_JOINT_BYTES_AT(hrcData, hrcData->joint3Offset);
+    skips = (TiHrcSkip *) TI_DRAW_JOINT_BYTES_AT(hrcData, hrcData->skipOffset);
+    dynamicNodes = (TiHrcDynamics *) TI_DRAW_JOINT_BYTES_AT(hrcData, hrcData->dynamicsOffset);
+    staticLocators = (TiHrcLocator *) TI_DRAW_JOINT_BYTES_AT(hrcData, hrcData->staticOffset);
+    if (pGlobalMat == 0) {
+        assertFailed(D_005427E8, tiDrawJointAssertFile, 245);
+    }
+    drawCount = 0;
+    /* The box corners of the 16-point mesh, set from the point extent. */
+    tiDrawJointMeshBase[1].x = D_ABA3C0.pointExtent;
+    tiDrawJointMeshBase[1].y = D_ABA3C0.pointExtent;
+    tiDrawJointMeshBase[3].x = D_ABA3C0.pointExtent;
+    tiDrawJointMeshBase[3].y = -D_ABA3C0.pointExtent;
+    tiDrawJointMeshBase[5].x = D_ABA3C0.pointExtent;
+    tiDrawJointMeshBase[5].z = D_ABA3C0.pointExtent;
+    tiDrawJointMeshBase[7].x = D_ABA3C0.pointExtent;
+    tiDrawJointMeshBase[7].z = -D_ABA3C0.pointExtent;
+    tiDrawJointMeshBase[8].x = D_ABA3C0.pointExtent;
+    tiDrawJointMeshBase[8].y = D_ABA3C0.pointExtent;
+    tiDrawJointMeshBase[10].x = D_ABA3C0.pointExtent;
+    tiDrawJointMeshBase[10].y = -D_ABA3C0.pointExtent;
+    tiDrawJointMeshBase[12].x = D_ABA3C0.pointExtent;
+    tiDrawJointMeshBase[12].z = D_ABA3C0.pointExtent;
+    tiDrawJointMeshBase[14].x = D_ABA3C0.pointExtent;
+    tiDrawJointMeshBase[14].z = -D_ABA3C0.pointExtent;
+    /* The GS setup packet: TEXFLUSH (0x3F), TEST_1 (0x47), FRAME_1 (0x4C) and ZBUF_1 (0x4E) through the GIF. */
+    xglMatrixStackUnit();
+    packet = xglPacketGetCurrent();
+    sceVif1PkCnt(packet, 0);
+    sceVif1PkOpenDirectHLCode(packet, 0);
+    gifStateReset();
+    gifStateAddReg(63, 0);
+    gifStateAddReg(78, 0x31000000);
+    gifStateAddReg(71, 0x30000);
+    gifStateAddReg(76, movieFramebufferBasePage[0] | 0x80000);
+    gifStateFlush();
+    sceVif1PkCloseDirectHLCode(packet);
+
+    /* Root locator: its axes only. */
+    for (i = 0; i < 1; i++) {
+        if (locators[i].parent >= 0) {
+            xglMatrixMul(jointMatrix, *currentMatrix, pGlobalMat[locators[i].parent]);
+        } else {
+            QuadwordCopyMatrix(jointMatrix, currentMatrix);
+        }
+        if (D_ABA3C0.pointValue != 0.0f) {
+            xglMatrixMul(jointMatrix, *currentMatrix, pGlobalMat[drawCount++]);
+            tiDrawJointDrawAxes(jointMatrix, D_ABA3C0.pointValue);
+        }
+    }
+
+    for (i = 0; i < tiDrawJointHrc(actor)->jointCount - 1; i += 1) {
+        if (joints[i].parent >= 0) {
+            tiDrawJointOrientMesh(joints[i].translationDefault);
+            xglMatrixMul(jointMatrix, *currentMatrix, pGlobalMat[joints[i].parent]);
+            tiDrawJointDrawMesh(jointMatrix, D_004C99C0);
+            if (D_ABA3C0.pointValue != 0.0f) {
+                xglMatrixMul(jointMatrix, *currentMatrix, pGlobalMat[drawCount++]);
+                tiDrawJointDrawAxes(jointMatrix, D_ABA3C0.pointValue);
+            }
+        }
+    }
+
+    if (tiDrawJointHrc(actor)->joint2Offset != 0) {
+        i = 0;
+        if (tiDrawJointHrc(actor)->joint2Count != 0) {
+            do {
+                if (secondJoints[i].parent >= 0) {
+                    tiDrawJointOrientMesh(secondJoints[i].translationDefault);
+                    xglMatrixMul(jointMatrix, *currentMatrix, pGlobalMat[secondJoints[i].parent]);
+                    tiDrawJointDrawMesh(jointMatrix, D_004C99C0);
+                    if (D_ABA3C0.pointValue != 0.0f) {
+                        xglMatrixMul(jointMatrix, *currentMatrix, pGlobalMat[drawCount++]);
+                        tiDrawJointDrawAxes(jointMatrix, D_ABA3C0.pointValue);
+                    }
+                }
+                i += 1;
+            } while (i < tiDrawJointHrc(actor)->joint2Count);
+        }
+    }
+
+    if (tiDrawJointHrc(actor)->joint3Offset != 0) {
+        i = 0;
+        if (tiDrawJointHrc(actor)->joint3Count != 0) {
+            do {
+                if (thirdJoints[i].parent >= 0) {
+                    tiDrawJointOrientMesh(thirdJoints[i].translationDefault);
+                    xglMatrixMul(jointMatrix, *currentMatrix, pGlobalMat[thirdJoints[i].parent]);
+                    tiDrawJointDrawMesh(jointMatrix, D_004C99C0);
+                    if (D_ABA3C0.pointValue != 0.0f) {
+                        xglMatrixMul(jointMatrix, *currentMatrix, pGlobalMat[drawCount++]);
+                        tiDrawJointDrawAxes(jointMatrix, D_ABA3C0.pointValue);
+                    }
+                }
+                i += 1;
+            } while (i < tiDrawJointHrc(actor)->joint3Count);
+        }
+    }
+
+    if (tiDrawJointHrc(actor)->skipOffset != 0) {
+        i = 0;
+        if (tiDrawJointHrc(actor)->skipCount != 0) {
+            do {
+                if (skips[i].parent >= 0) {
+                    tiDrawJointOrientMesh(skips[i].translationDefault);
+                    xglMatrixMul(jointMatrix, *currentMatrix, pGlobalMat[skips[i].parent]);
+                    tiDrawJointDrawMesh(jointMatrix, D_004C99C0);
+                    if (D_ABA3C0.pointValue != 0.0f) {
+                        xglMatrixMul(jointMatrix, *currentMatrix, pGlobalMat[drawCount++]);
+                        tiDrawJointDrawAxes(jointMatrix, D_ABA3C0.pointValue);
+                    }
+                }
+                i += 1;
+            } while (i < tiDrawJointHrc(actor)->skipCount);
+        }
+    }
+
+    i = 0;
+    if (tiDrawJointHrc(actor)->dynamicsCount != 0) {
+        do {
+            collisionStride = (dynamicNodes->sphereCount + dynamicNodes->matrixCount + dynamicNodes->capsuleCount) << 4;
+            if (dynamicNodes->parent >= 0) {
+                tiDrawJointOrientMesh(&dynamicNodes->translationDefault.x);
+                xglMatrixMul(jointMatrix, *currentMatrix, pGlobalMat[dynamicNodes->parent]);
+                tiDrawJointDrawMesh(jointMatrix, D_004C99E0);
+                if (D_ABA3C0.pointValue != 0.0f) {
+                    xglMatrixMul(jointMatrix, *currentMatrix, pGlobalMat[drawCount++]);
+                    tiDrawJointDrawAxes(jointMatrix, D_ABA3C0.pointValue);
+                }
+            }
+            collisionEntries = (char *) (dynamicNodes + 1);
+            dynamicNodes = (TiHrcDynamics *) (collisionEntries + collisionStride);
+            i += 1;
+        } while (i < tiDrawJointHrc(actor)->dynamicsCount);
+    }
+
+    if (tiDrawJointHrc(actor)->staticOffset != 0) {
+        i = 0;
+        if (tiDrawJointHrc(actor)->staticCount != 0) {
+            do {
+                if (staticLocators[i].parent >= 0) {
+                    xglMatrixMul(jointMatrix, *currentMatrix, pGlobalMat[staticLocators[i].parent]);
+                } else {
+                    QuadwordCopyMatrix(jointMatrix, currentMatrix);
+                }
+                if (D_ABA3C0.pointValue != 0.0f) {
+                    xglMatrixMul(jointMatrix, *currentMatrix, pGlobalMat[drawCount++]);
+                    tiDrawJointDrawAxes(jointMatrix, D_ABA3C0.pointValue);
+                }
+                i += 1;
+            } while (i < tiDrawJointHrc(actor)->staticCount);
+        }
+    }
+}
+
+/* .data: the axis and mesh tables, in address order. */
+Vector4 tiDrawJointAxisXPoints[2] = {
+    { 0.0f, 0.0f, 0.0f, 1.0f },
+    { 0.0f, 0.0f, 0.0f, 1.0f }
+};
+unsigned int tiDrawJointAxisXColour[4] = {
+    0xFF, 0, 0, 0xFF
+};
+Vector4 tiDrawJointAxisYPoints[2] = {
+    { 0.0f, 0.0f, 0.0f, 1.0f },
+    { 0.0f, 0.0f, 0.0f, 1.0f }
+};
+unsigned int tiDrawJointAxisYColour[4] = {
+    0, 0xFF, 0, 0xFF
+};
+Vector4 tiDrawJointAxisZPoints[2] = {
+    { 0.0f, 0.0f, 0.0f, 1.0f },
+    { 0.0f, 0.0f, 0.0f, 1.0f }
+};
+unsigned int tiDrawJointAxisZColour[4] = {
+    0, 0, 0xFF, 0xFF
+};
+Vector4 tiDrawJointMeshBase[16] = {
+    { 0.0f, 0.0f, 0.0f, 1.0f },
+    { 0.0f, 0.0f, 0.0f, 1.0f },
+    { 0.0f, 0.0f, 0.0f, 1.0f },
+    { 0.0f, -0.0f, 0.0f, 1.0f },
+    { 0.0f, 0.0f, 0.0f, 1.0f },
+    { 0.0f, 0.0f, 0.0f, 1.0f },
+    { 0.0f, 0.0f, 0.0f, 1.0f },
+    { 0.0f, 0.0f, -0.0f, 1.0f },
+    { 0.0f, 0.0f, 0.0f, 1.0f },
+    { 0.0f, 0.0f, 0.0f, 1.0f },
+    { 0.0f, -0.0f, 0.0f, 1.0f },
+    { 0.0f, 0.0f, 0.0f, 1.0f },
+    { 0.0f, 0.0f, 0.0f, 1.0f },
+    { 0.0f, 0.0f, 0.0f, 1.0f },
+    { 0.0f, 0.0f, -0.0f, 1.0f },
+    { 0.0f, 0.0f, 0.0f, 1.0f }
+};
+Vector4 tiDrawJointRefAxis[1] = {
+    { 1.0f, 0.0f, 0.0f, 1.0f }
+};
+unsigned int D_004C99C0[8] = {
+    0x60, 0x60, 0xAA, 0xFF, 0xCC, 0xAA, 0xFF, 0xFF
+};
+unsigned int D_004C99E0[8] = {
+    0xAA, 0x60, 0x60, 0xFF, 0xFF, 0xCC, 0xAA, 0xFF
+};
+
+/* .rodata: the assert file name and the pGlobalMat literal of tiDrawJointDrawActor. */
+const char tiDrawJointAssertFile[24] = "TiDrawJoint.euc.c";
+const char D_005427E8[16] = "pGlobalMat";

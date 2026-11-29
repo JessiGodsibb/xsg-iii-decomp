@@ -5,6 +5,7 @@
 #include "main/runtime.h"
 
 typedef int s32;
+#include "main/tu351.h"
 
 typedef signed char s8;
 
@@ -389,7 +390,6 @@ s32 slotChildStateSelect(SpawnerSlot *slot, s32 useAlternate) {
     }
 }
 
-void *func_002A64D8(void *out, void *src);
 
 static inline void vectorZeroQuad(Vector4 *destination) {
     __asm__ __volatile__("sqc2 $vf0, 0(%0)" : : "r"(destination) : "memory");
@@ -410,10 +410,13 @@ typedef struct {
 
 extern LightSet D_00581390;
 
-typedef struct {
-    s32 unk_00;
-    f32 weights[3];
-} LightBlend;
+/* Point slot of tu067.c: the key and the three weights of the blend. */
+typedef struct PointSlot {
+    s32 key;
+    f32 x;
+    f32 y;
+    f32 z;
+} PointSlot;
 
 typedef struct {
     u8 unmodeled_00[0x20];
@@ -422,8 +425,8 @@ typedef struct {
     Vector4 lightColor2;             /* +0x90 */
 } ActorLight;
 
-LightBlend *pointSlotFind(void *in);
-ActorLight *func_00293DA0(SpawnedModel *model);
+PointSlot *pointSlotFind(s32 key);
+ActorLight *slotLightFindNearest(SpawnedModel *model);
 
 /* Kept as its own helper: merging it with QuadwordCopyT0 renumbers the compiler's labels. */
 static inline void quadwordCopyVector(Vector4 *destination, Vector4 *source) {
@@ -458,7 +461,7 @@ s32 slotLightSetBuild(SpawnerSlot *slot) {
     Vector4 modelPoint;
     Vector4 contribution;
     SpawnedModel *model;
-    LightBlend *blend;
+    PointSlot *blend;
     ActorLight *light;
     StateBlock *stateBlock;
     if (slot == 0) {
@@ -470,19 +473,20 @@ s32 slotLightSetBuild(SpawnerSlot *slot) {
     stateBlock = ((StateBlock * (*) ()) stateBlockGet)();
     model = slot->model;
     bcopy(stateBlock->lightSet, &D_00581390, 0x180);
-    blend = pointSlotFind(func_002A64D8(&modelPoint, &model->position));
+    /* kept: model->position is the Vector4Words of the spawner model; func_002A64D8 reads it as a SegmentPoint (x, y, z at +0, +4, +8) */
+    blend = pointSlotFind(func_002A64D8(&modelPoint, (struct SegmentPoint *) &model->position));
     if (blend != 0) {
-        vectorScaleXyz(&contribution, &modelPoint, blend->weights[0]);
+        vectorScaleXyz(&contribution, &modelPoint, blend->x);
         vectorAddXyz(&D_00581390.lightColor0, &D_00581390.lightColor0, &contribution);
         vectorClampUnit(&D_00581390.lightColor0, &D_00581390.lightColor0);
-        vectorScaleXyz(&contribution, &modelPoint, blend->weights[1]);
+        vectorScaleXyz(&contribution, &modelPoint, blend->y);
         vectorAddXyz(&D_00581390.lightColor1, &D_00581390.lightColor1, &contribution);
         vectorClampUnit(&D_00581390.lightColor1, &D_00581390.lightColor1);
-        vectorScaleXyz(&contribution, &modelPoint, blend->weights[2]);
+        vectorScaleXyz(&contribution, &modelPoint, blend->z);
         vectorAddXyz(&D_00581390.ambientColor, &D_00581390.ambientColor, &contribution);
         vectorClampUnit(&D_00581390.ambientColor, &D_00581390.ambientColor);
     }
-    light = func_00293DA0(model);
+    light = slotLightFindNearest(model);
     if (light == 0) {
         vectorZeroQuad(&D_00581390.lightColor2);
     } else {

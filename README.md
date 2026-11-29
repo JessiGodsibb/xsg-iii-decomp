@@ -13,11 +13,11 @@ The Sony SDK and public libraries do not need to be recovered.
 
 ## Progress
 
-Recovered 5,663 of 7,288 in-scope game function(s) (77.703%).
+Recovered 5,963 of 7,289 in-scope game function(s) (81.808%).
 
 | Version | Target | Functions | Progress |
 | --- | --- | ---: | ---: |
-| NTSC-U | `SLUS_213.89` | 4,691 / 5,596 | 83.828% |
+| NTSC-U | `SLUS_213.89` | 4,991 / 5,597 | 89.173% |
 | NTSC-U | `OV01.OVL` | 13 / 21 | 61.905% |
 | NTSC-U | `OV02.OVL` | 761 / 1,364 | 55.792% |
 | NTSC-U | `OV04.OVL` | 198 / 307 | 64.495% |

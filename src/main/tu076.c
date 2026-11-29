@@ -1,6 +1,7 @@
 #include "common.h"
 
 #include "shared.h"
+#include "main/undulate.h"
 #include "quadword.h"
 #include "vu0_macro.h"
 typedef int s32;
@@ -204,7 +205,7 @@ typedef struct DispModelState {
     unsigned char unmodeled_6AC[0x6B3 - 0x6AC];
     s8 mode6B3; /* +0x6B3: set to 3 by dispModelBindValue */
     unsigned char unmodeled_6B4[0x6BC - 0x6B4];
-    s32 allocatedHandle; /* +0x6BC: the allocatedHandle allocated by func_002A6FA8 */
+    MapRecordGroup *allocatedHandle; /* +0x6BC: the allocatedHandle allocated by func_002A6FA8 */
     unsigned char unmodeled_6C0[0x6CC - 0x6C0];
     f32 savedScale; /* +0x6CC: a copy of scale */
 } DispModelState;
@@ -252,7 +253,8 @@ void spawnMotionActorUpdate(SpawnActor *spawnActor) {
 
     displayModel = 0;
     motionState = &spawnActor->state.spawned.motion;
-    ownerModel = RgDispModelFindByKey(0);
+    /* kept: the lookup returns the entry view; ownerModel is compared with DispModel pointers */
+    ownerModel = (DispModel *) RgDispModelFindByKey(0);
     storeValueWithSceneBit(motionState);
     if ((*(GameLoopState *) gGameLoopRuntimeStorage).loopFlags & 0x800) {
         return;
@@ -330,7 +332,7 @@ void RgDispModelSetLocal(void *);
 void MMathCalcAngleMatrixZ(void *, void *);
 void MMathRotateMatrixY(void *, void *, f32);
 void MMathRotateMatrixX(void *, void *, f32);
-s32 slotBindingClaim(DispModelState *);
+s32 slotBindingClaim(s32 channelId);
 void slotSetValueSelector(s32, s32);
 void func_0027AB00(s32);
 void func_0027B1C8(s32);
@@ -418,8 +420,10 @@ int spawnDisplayRecordBind(SpawnSlotRequest *bindRequest) {
         MMathRotateMatrixY(&boundState->matrix, &boundState->matrix, -model->rotation.y);
         MMathRotateMatrixX(&boundState->matrix, &boundState->matrix, -model->rotation.x);
         stateBlock->bitTable->bits[boundState->displayIndex >> 5] &= ~(1 << (boundState->displayIndex & 0x1f));
-        dispModelBindValue(spawnActor, -1);
-        spawnActor->actorHandle = slotBindingClaim(model);
+        /* kept: spawnActor is the DispModel that RgDispModelAlloc returns, viewed as SpawnActor here */
+        dispModelBindValue((DispModel *) spawnActor, -1);
+        /* kept: slotBindingClaim takes the channel id (tu298.c); the model pointer is passed as its word */
+        spawnActor->actorHandle = slotBindingClaim((s32) model);
         slotSetValueSelector(spawnActor->actorHandle, 0);
         func_0027AB00(spawnActor->actorHandle);
         if (decoded.unk_2C == 0) {
@@ -430,15 +434,13 @@ int spawnDisplayRecordBind(SpawnSlotRequest *bindRequest) {
 }
 
 extern f32 gDispModelProbeDelta[];
-s32 func_002A6FA8();
-void func_002A70E8();
-void func_002AA490();
+void UnduCheck();
 
 void dispModelBindValue(DispModel *dispModel, s32 bindValue) {
     s32 probePosition[4];
     f32 scale;
     void *collision;
-    s32 allocatedHandle;
+    MapRecordGroup *allocatedHandle;
     DispModelState *modelState;
 
     dispModel->bindValue = bindValue;
@@ -452,7 +454,7 @@ void dispModelBindValue(DispModel *dispModel, s32 bindValue) {
         scale = modelState->scale;
         modelState->allocatedHandle = allocatedHandle;
         modelState->savedScale = scale;
-        func_002AA490(&probePosition[0], gDispModelProbeDelta, collision);
+        UnduCheck(&probePosition[0], gDispModelProbeDelta, collision);
     }
 }
 

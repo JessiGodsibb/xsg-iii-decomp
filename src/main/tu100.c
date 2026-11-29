@@ -2,6 +2,7 @@
 #include "shared.h"
 #include "main/sound_driver.h"
 #include "main/tu100.h"
+#include "main/undulate.h"
 
 /* Kept as its own helper: merging it with the QuadwordCopy macro renumbers the compiler's labels. */
 static inline void QuadwordCopyT0(Vector4 *destination, Vector4 *source) {
@@ -853,7 +854,6 @@ typedef struct CueList {
     CueListItem cueItems[1];
 } CueList;
 
-CueList *func_002A6FA8();
 void *memset(void*,int,unsigned);
 void soundCueReset();
 
@@ -908,7 +908,8 @@ void soundCueReset() {
     gSoundCue.cues.selectedBank = -1;
     groupKeys[0] = 0;
     keyEnd = groupKeys;
-    cueList = func_002A6FA8(0x700, -1);
+    /* kept: the sound view of the same resource: cueItems and keyTable are read as a CueList */
+    cueList = (CueList *) func_002A6FA8(0x700, -1);
     if (cueList) {
         cueItem = cueList->cueItems;
         keyTable = cueList->keyTable;

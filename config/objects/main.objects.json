@@ -111218,9 +111218,9 @@
     },
     {
      "binding": "GLOBAL",
-     "name": "func_0028D760",
+     "name": "XenoActorRebuildBuffers",
      "size": 900,
-     "splat_name": "func_0028D760",
+     "splat_name": "XenoActorRebuildBuffers",
      "va": "0x0028d760",
      "name_basis": "address",
      "provenance": "estimated"
@@ -111677,9 +111677,9 @@
     },
     {
      "binding": "GLOBAL",
-     "name": "func_00291118",
+     "name": "XenoActorSetShadowPlanes",
      "size": 68,
-     "splat_name": "func_00291118",
+     "splat_name": "XenoActorSetShadowPlanes",
      "va": "0x00291118",
      "name_basis": "address",
      "provenance": "estimated"
@@ -111758,9 +111758,9 @@
     },
     {
      "binding": "GLOBAL",
-     "name": "func_002918C8",
+     "name": "XenoActorResetSolverBodies",
      "size": 240,
-     "splat_name": "func_002918C8",
+     "splat_name": "XenoActorResetSolverBodies",
      "va": "0x002918c8",
      "name_basis": "address",
      "provenance": "estimated"
@@ -112386,9 +112386,9 @@
     },
     {
      "binding": "GLOBAL",
-     "name": "func_00292068",
+     "name": "xrgObjectUpdateParts",
      "size": 564,
-     "splat_name": "func_00292068",
+     "splat_name": "xrgObjectUpdateParts",
      "va": "0x00292068",
      "name_basis": "address",
      "provenance": "estimated"
@@ -112517,9 +112517,9 @@
     },
     {
      "binding": "GLOBAL",
-     "name": "func_002922B0",
+     "name": "xenoActorLightSetDefaults",
      "size": 268,
-     "splat_name": "func_002922B0",
+     "splat_name": "xenoActorLightSetDefaults",
      "va": "0x002922b0",
      "name_basis": "address",
      "provenance": "estimated"
@@ -112535,9 +112535,9 @@
     },
     {
      "binding": "GLOBAL",
-     "name": "func_002923C8",
+     "name": "xenoActorLightLoadElement",
      "size": 1700,
-     "splat_name": "func_002923C8",
+     "splat_name": "xenoActorLightLoadElement",
      "va": "0x002923c8",
      "name_basis": "address",
      "provenance": "estimated"
@@ -112589,9 +112589,9 @@
     },
     {
      "binding": "GLOBAL",
-     "name": "func_002931E0",
+     "name": "xenoActorLightLookupIndex",
      "size": 60,
-     "splat_name": "func_002931E0",
+     "splat_name": "xenoActorLightLookupIndex",
      "va": "0x002931e0",
      "name_basis": "address",
      "provenance": "estimated"
@@ -112616,18 +112616,18 @@
     },
     {
      "binding": "GLOBAL",
-     "name": "func_00293240",
+     "name": "xenoActorLightLoadFrame",
      "size": 408,
-     "splat_name": "func_00293240",
+     "splat_name": "xenoActorLightLoadFrame",
      "va": "0x00293240",
      "name_basis": "address",
      "provenance": "estimated"
     },
     {
      "binding": "GLOBAL",
-     "name": "func_002933D8",
+     "name": "xenoActorLightBindActor",
      "size": 836,
-     "splat_name": "func_002933D8",
+     "splat_name": "xenoActorLightBindActor",
      "va": "0x002933d8",
      "name_basis": "address",
      "provenance": "estimated"
@@ -112661,9 +112661,9 @@
     },
     {
      "binding": "GLOBAL",
-     "name": "func_002937C8",
+     "name": "xenoActorLightApplySecondaryFrame",
      "size": 456,
-     "splat_name": "func_002937C8",
+     "splat_name": "xenoActorLightApplySecondaryFrame",
      "va": "0x002937c8",
      "name_basis": "address",
      "provenance": "estimated"
@@ -112697,18 +112697,18 @@
     },
     {
      "binding": "GLOBAL",
-     "name": "func_00293A08",
+     "name": "xenoActorLightResetBlocks",
      "size": 172,
-     "splat_name": "func_00293A08",
+     "splat_name": "xenoActorLightResetBlocks",
      "va": "0x00293a08",
      "name_basis": "address",
      "provenance": "estimated"
     },
     {
      "binding": "GLOBAL",
-     "name": "func_00293AB8",
+     "name": "xenoActorLightSetSlotPosition",
      "size": 172,
-     "splat_name": "func_00293AB8",
+     "splat_name": "xenoActorLightSetSlotPosition",
      "va": "0x00293ab8",
      "name_basis": "address",
      "provenance": "estimated"
@@ -112826,7 +112826,7 @@
    "path": "src/main/tu330.c",
    "scaffold_path": "scaffold/src/main/tu330.c",
    "kind": "gcc",
-   "mode": "asm",
+   "mode": "c",
    "category": "game",
    "map_class": "game",
    "domain": null,
@@ -112878,34 +112878,34 @@
    "functions": [
     {
      "binding": "GLOBAL",
-     "name": "func_00293B68",
+     "name": "slotLightDistance",
      "size": 160,
-     "splat_name": "func_00293B68",
+     "splat_name": "slotLightDistance",
      "va": "0x00293b68",
      "name_basis": "address",
      "provenance": "estimated"
     },
     {
      "binding": "GLOBAL",
-     "name": "func_00293C08",
+     "name": "slotLightOutputCompute",
      "size": 404,
-     "splat_name": "func_00293C08",
+     "splat_name": "slotLightOutputCompute",
      "va": "0x00293c08",
      "name_basis": "address",
      "provenance": "estimated"
     },
     {
      "binding": "GLOBAL",
-     "name": "func_00293DA0",
+     "name": "slotLightFindNearest",
      "size": 320,
-     "splat_name": "func_00293DA0",
+     "splat_name": "slotLightFindNearest",
      "va": "0x00293da0",
      "name_basis": "address",
      "provenance": "estimated"
     }
    ],
    "owners": {
-    ".text": "asm",
+    ".text": "c",
     ".lit4": "asm",
     ".bss": "asm"
    },
@@ -112970,6 +112970,17 @@
      "0x00293ee0"
     ],
     "note": null
+   },
+   "import": {
+    "mode": "c",
+    "note": "express 2026-11-29: Haz la integraci\u00f3n de las 102 funciones, haz los cortes que sean necesarios / 110 funciones* me referia",
+    "source": {
+     "include_dirs": [
+      "include"
+     ],
+     "kind": "file",
+     "path": "src/main/tu330.c"
+    }
    }
   },
   {
@@ -113079,9 +113090,9 @@
     },
     {
      "binding": "GLOBAL",
-     "name": "func_002941D0",
+     "name": "tiCameraReadXstTrack",
      "size": 456,
-     "splat_name": "func_002941D0",
+     "splat_name": "tiCameraReadXstTrack",
      "va": "0x002941d0",
      "name_basis": "address",
      "provenance": "estimated"
@@ -113494,9 +113505,9 @@
     },
     {
      "binding": "GLOBAL",
-     "name": "func_00294D10",
+     "name": "tiDrawJointDrawActor",
      "size": 1764,
-     "splat_name": "func_00294D10",
+     "splat_name": "tiDrawJointDrawActor",
      "va": "0x00294d10",
      "name_basis": "address",
      "provenance": "estimated"
@@ -113819,10 +113830,19 @@
     },
     {
      "binding": "GLOBAL",
-     "name": "func_00296528",
-     "size": 32,
-     "splat_name": "func_00296528",
+     "name": "tiGlobalCollClearHandle",
+     "size": 24,
+     "splat_name": "tiGlobalCollClearHandle",
      "va": "0x00296528",
+     "name_basis": "address",
+     "provenance": "estimated"
+    },
+    {
+     "binding": "GLOBAL",
+     "name": "tiGlobalCollSetHandle",
+     "size": 8,
+     "splat_name": "tiGlobalCollSetHandle",
+     "va": "0x00296540",
      "name_basis": "address",
      "provenance": "estimated"
     },
@@ -114020,27 +114040,27 @@
     },
     {
      "binding": "GLOBAL",
-     "name": "func_00296B80",
+     "name": "tiGlobalCollPushOutSpheres",
      "size": 212,
-     "splat_name": "func_00296B80",
+     "splat_name": "tiGlobalCollPushOutSpheres",
      "va": "0x00296b80",
      "name_basis": "address",
      "provenance": "estimated"
     },
     {
      "binding": "GLOBAL",
-     "name": "func_00296C58",
+     "name": "tiGlobalCollPushOutPlane",
      "size": 208,
-     "splat_name": "func_00296C58",
+     "splat_name": "tiGlobalCollPushOutPlane",
      "va": "0x00296c58",
      "name_basis": "address",
      "provenance": "estimated"
     },
     {
      "binding": "GLOBAL",
-     "name": "func_00296D28",
+     "name": "tiGlobalCollPushOutPlanes",
      "size": 212,
-     "splat_name": "func_00296D28",
+     "splat_name": "tiGlobalCollPushOutPlanes",
      "va": "0x00296d28",
      "name_basis": "address",
      "provenance": "estimated"
@@ -114056,9 +114076,9 @@
     },
     {
      "binding": "GLOBAL",
-     "name": "func_00296F48",
+     "name": "tiGlobalCollPushOutCylinders",
      "size": 212,
-     "splat_name": "func_00296F48",
+     "splat_name": "tiGlobalCollPushOutCylinders",
      "va": "0x00296f48",
      "name_basis": "address",
      "provenance": "estimated"
@@ -114074,18 +114094,18 @@
     },
     {
      "binding": "GLOBAL",
-     "name": "func_002970A8",
+     "name": "tiGlobalCollSampleSphere",
      "size": 88,
-     "splat_name": "func_002970A8",
+     "splat_name": "tiGlobalCollSampleSphere",
      "va": "0x002970a8",
      "name_basis": "address",
      "provenance": "estimated"
     },
     {
      "binding": "GLOBAL",
-     "name": "func_00297100",
+     "name": "tiGlobalCollSamplePlane",
      "size": 108,
-     "splat_name": "func_00297100",
+     "splat_name": "tiGlobalCollSamplePlane",
      "va": "0x00297100",
      "name_basis": "address",
      "provenance": "estimated"
@@ -114101,9 +114121,9 @@
     },
     {
      "binding": "GLOBAL",
-     "name": "func_00297240",
+     "name": "tiGlobalCollBuildTables",
      "size": 404,
-     "splat_name": "func_00297240",
+     "splat_name": "tiGlobalCollBuildTables",
      "va": "0x00297240",
      "name_basis": "address",
      "provenance": "estimated"
@@ -114307,9 +114327,9 @@
     },
     {
      "binding": "GLOBAL",
-     "name": "func_002973F0",
+     "name": "tiDynamicsNodeIntegrate",
      "size": 416,
-     "splat_name": "func_002973F0",
+     "splat_name": "tiDynamicsNodeIntegrate",
      "va": "0x002973f0",
      "name_basis": "address",
      "provenance": "estimated"
@@ -114352,36 +114372,36 @@
     },
     {
      "binding": "GLOBAL",
-     "name": "func_00297878",
+     "name": "tiDynamicsNodeRestRotation",
      "size": 296,
-     "splat_name": "func_00297878",
+     "splat_name": "tiDynamicsNodeRestRotation",
      "va": "0x00297878",
      "name_basis": "address",
      "provenance": "estimated"
     },
     {
      "binding": "GLOBAL",
-     "name": "func_002979A0",
+     "name": "tiDynamicsNodeParentIndex",
      "size": 224,
-     "splat_name": "func_002979A0",
+     "splat_name": "tiDynamicsNodeParentIndex",
      "va": "0x002979a0",
      "name_basis": "address",
      "provenance": "estimated"
     },
     {
      "binding": "GLOBAL",
-     "name": "func_00297A80",
+     "name": "tiDynamicsNodeOrientation",
      "size": 376,
-     "splat_name": "func_00297A80",
+     "splat_name": "tiDynamicsNodeOrientation",
      "va": "0x00297a80",
      "name_basis": "address",
      "provenance": "estimated"
     },
     {
      "binding": "GLOBAL",
-     "name": "func_00297BF8",
+     "name": "tiDynamicsNodeApplyLimits",
      "size": 808,
-     "splat_name": "func_00297BF8",
+     "splat_name": "tiDynamicsNodeApplyLimits",
      "va": "0x00297bf8",
      "name_basis": "address",
      "provenance": "estimated"
@@ -114406,9 +114426,9 @@
     },
     {
      "binding": "GLOBAL",
-     "name": "func_002980A0",
+     "name": "tiDynamicsNodeSolveStep",
      "size": 352,
-     "splat_name": "func_002980A0",
+     "splat_name": "tiDynamicsNodeSolveStep",
      "va": "0x002980a0",
      "name_basis": "address",
      "provenance": "estimated"
@@ -114424,9 +114444,9 @@
     },
     {
      "binding": "GLOBAL",
-     "name": "func_00298290",
+     "name": "tiDynamicsNodeSolveNoStep",
      "size": 224,
-     "splat_name": "func_00298290",
+     "splat_name": "tiDynamicsNodeSolveNoStep",
      "va": "0x00298290",
      "name_basis": "address",
      "provenance": "estimated"
@@ -114833,9 +114853,9 @@
     },
     {
      "binding": "GLOBAL",
-     "name": "func_00299350",
+     "name": "tiMRPackageAdvanceFrame",
      "size": 536,
-     "splat_name": "func_00299350",
+     "splat_name": "tiMRPackageAdvanceFrame",
      "va": "0x00299350",
      "name_basis": "address",
      "provenance": "estimated"
@@ -114896,9 +114916,9 @@
     },
     {
      "binding": "GLOBAL",
-     "name": "func_00299770",
+     "name": "tiMRPackageSelectXstElement",
      "size": 336,
-     "splat_name": "func_00299770",
+     "splat_name": "tiMRPackageSelectXstElement",
      "va": "0x00299770",
      "name_basis": "address",
      "provenance": "estimated"
@@ -115044,18 +115064,18 @@
    "functions": [
     {
      "binding": "GLOBAL",
-     "name": "func_002998C0",
+     "name": "tiMotionSolveAim",
      "size": 944,
-     "splat_name": "func_002998C0",
+     "splat_name": "tiMotionSolveAim",
      "va": "0x002998c0",
      "name_basis": "address",
      "provenance": "estimated"
     },
     {
      "binding": "GLOBAL",
-     "name": "func_00299C70",
+     "name": "tiMotionFindJointRecord",
      "size": 160,
-     "splat_name": "func_00299C70",
+     "splat_name": "tiMotionFindJointRecord",
      "va": "0x00299c70",
      "name_basis": "address",
      "provenance": "estimated"
@@ -115080,9 +115100,9 @@
     },
     {
      "binding": "GLOBAL",
-     "name": "func_0029AD70",
+     "name": "tiMotionSolveFaceNodes",
      "size": 1092,
-     "splat_name": "func_0029AD70",
+     "splat_name": "tiMotionSolveFaceNodes",
      "va": "0x0029ad70",
      "name_basis": "address",
      "provenance": "estimated"
@@ -115098,18 +115118,18 @@
     },
     {
      "binding": "GLOBAL",
-     "name": "func_0029B2C0",
+     "name": "tiMotionSolveDynamicsChain",
      "size": 456,
-     "splat_name": "func_0029B2C0",
+     "splat_name": "tiMotionSolveDynamicsChain",
      "va": "0x0029b2c0",
      "name_basis": "address",
      "provenance": "estimated"
     },
     {
      "binding": "GLOBAL",
-     "name": "func_0029B488",
+     "name": "tiMotionSolveDynamicsWorld",
      "size": 344,
-     "splat_name": "func_0029B488",
+     "splat_name": "tiMotionSolveDynamicsWorld",
      "va": "0x0029b488",
      "name_basis": "address",
      "provenance": "estimated"
@@ -115125,36 +115145,36 @@
     },
     {
      "binding": "GLOBAL",
-     "name": "func_0029B650",
+     "name": "tiMotionApplyCopyHeight",
      "size": 388,
-     "splat_name": "func_0029B650",
+     "splat_name": "tiMotionApplyCopyHeight",
      "va": "0x0029b650",
      "name_basis": "address",
      "provenance": "estimated"
     },
     {
      "binding": "GLOBAL",
-     "name": "func_0029B7D8",
+     "name": "tiMotionAddNodeOffset",
      "size": 84,
-     "splat_name": "func_0029B7D8",
+     "splat_name": "tiMotionAddNodeOffset",
      "va": "0x0029b7d8",
      "name_basis": "address",
      "provenance": "estimated"
     },
     {
      "binding": "GLOBAL",
-     "name": "func_0029B830",
+     "name": "tiMotionApplyRootTranslation",
      "size": 144,
-     "splat_name": "func_0029B830",
+     "splat_name": "tiMotionApplyRootTranslation",
      "va": "0x0029b830",
      "name_basis": "address",
      "provenance": "estimated"
     },
     {
      "binding": "GLOBAL",
-     "name": "func_0029B8C0",
+     "name": "tiMotionSolveGlobalMatrices",
      "size": 1240,
-     "splat_name": "func_0029B8C0",
+     "splat_name": "tiMotionSolveGlobalMatrices",
      "va": "0x0029b8c0",
      "name_basis": "address",
      "provenance": "estimated"
@@ -115179,9 +115199,9 @@
     },
     {
      "binding": "GLOBAL",
-     "name": "func_0029BEE0",
+     "name": "tiMotionReadAnimatedValues",
      "size": 104,
-     "splat_name": "func_0029BEE0",
+     "splat_name": "tiMotionReadAnimatedValues",
      "va": "0x0029bee0",
      "name_basis": "address",
      "provenance": "estimated"
@@ -115197,81 +115217,81 @@
     },
     {
      "binding": "GLOBAL",
-     "name": "func_0029C0C0",
+     "name": "tiMotionSolveLocatorDefault",
      "size": 420,
-     "splat_name": "func_0029C0C0",
+     "splat_name": "tiMotionSolveLocatorDefault",
      "va": "0x0029c0c0",
      "name_basis": "address",
      "provenance": "estimated"
     },
     {
      "binding": "GLOBAL",
-     "name": "func_0029C268",
+     "name": "tiMotionSolveJointValues",
      "size": 456,
-     "splat_name": "func_0029C268",
+     "splat_name": "tiMotionSolveJointValues",
      "va": "0x0029c268",
      "name_basis": "address",
      "provenance": "estimated"
     },
     {
      "binding": "GLOBAL",
-     "name": "func_0029C430",
+     "name": "tiMotionSolveJointDefault",
      "size": 504,
-     "splat_name": "func_0029C430",
+     "splat_name": "tiMotionSolveJointDefault",
      "va": "0x0029c430",
      "name_basis": "address",
      "provenance": "estimated"
     },
     {
      "binding": "GLOBAL",
-     "name": "func_0029C628",
+     "name": "tiMotionSolveFaceDefault",
      "size": 504,
-     "splat_name": "func_0029C628",
+     "splat_name": "tiMotionSolveFaceDefault",
      "va": "0x0029c628",
      "name_basis": "address",
      "provenance": "estimated"
     },
     {
      "binding": "GLOBAL",
-     "name": "func_0029C820",
+     "name": "tiMotionSolveDynamicsDefault",
      "size": 392,
-     "splat_name": "func_0029C820",
+     "splat_name": "tiMotionSolveDynamicsDefault",
      "va": "0x0029c820",
      "name_basis": "address",
      "provenance": "estimated"
     },
     {
      "binding": "GLOBAL",
-     "name": "func_0029C9A8",
+     "name": "tiMotionSolvePoseRecord",
      "size": 3600,
-     "splat_name": "func_0029C9A8",
+     "splat_name": "tiMotionSolvePoseRecord",
      "va": "0x0029c9a8",
      "name_basis": "address",
      "provenance": "estimated"
     },
     {
      "binding": "GLOBAL",
-     "name": "func_0029D7B8",
+     "name": "tiMotionSolveLocatorFromCursor",
      "size": 536,
-     "splat_name": "func_0029D7B8",
+     "splat_name": "tiMotionSolveLocatorFromCursor",
      "va": "0x0029d7b8",
      "name_basis": "address",
      "provenance": "estimated"
     },
     {
      "binding": "GLOBAL",
-     "name": "func_0029D9D0",
+     "name": "tiMotionSolveJointFromCursor",
      "size": 620,
-     "splat_name": "func_0029D9D0",
+     "splat_name": "tiMotionSolveJointFromCursor",
      "va": "0x0029d9d0",
      "name_basis": "address",
      "provenance": "estimated"
     },
     {
      "binding": "GLOBAL",
-     "name": "func_0029DC40",
+     "name": "tiMotionSolveFaceFromAnimation",
      "size": 824,
-     "splat_name": "func_0029DC40",
+     "splat_name": "tiMotionSolveFaceFromAnimation",
      "va": "0x0029dc40",
      "name_basis": "address",
      "provenance": "estimated"
@@ -115305,18 +115325,18 @@
     },
     {
      "binding": "GLOBAL",
-     "name": "func_0029E2C8",
+     "name": "tiMotionSolveFaceValues",
      "size": 676,
-     "splat_name": "func_0029E2C8",
+     "splat_name": "tiMotionSolveFaceValues",
      "va": "0x0029e2c8",
      "name_basis": "address",
      "provenance": "estimated"
     },
     {
      "binding": "GLOBAL",
-     "name": "func_0029E570",
+     "name": "tiMotionSolveDynamicsValues",
      "size": 400,
-     "splat_name": "func_0029E570",
+     "splat_name": "tiMotionSolveDynamicsValues",
      "va": "0x0029e570",
      "name_basis": "address",
      "provenance": "estimated"
@@ -115480,9 +115500,9 @@
     },
     {
      "binding": "GLOBAL",
-     "name": "func_0029E870",
+     "name": "tiMtnBlendNormalizeRows",
      "size": 208,
-     "splat_name": "func_0029E870",
+     "splat_name": "tiMtnBlendNormalizeRows",
      "va": "0x0029e870",
      "name_basis": "address",
      "provenance": "estimated"
@@ -115663,18 +115683,18 @@
    "functions": [
     {
      "binding": "GLOBAL",
-     "name": "func_0029F548",
+     "name": "xrgPartsAdvance",
      "size": 1112,
-     "splat_name": "func_0029F548",
+     "splat_name": "xrgPartsAdvance",
      "va": "0x0029f548",
      "name_basis": "address",
      "provenance": "estimated"
     },
     {
      "binding": "GLOBAL",
-     "name": "func_0029F9A0",
+     "name": "xrgPartsFindState",
      "size": 224,
-     "splat_name": "func_0029F9A0",
+     "splat_name": "xrgPartsFindState",
      "va": "0x0029f9a0",
      "name_basis": "address",
      "provenance": "estimated"
@@ -115726,18 +115746,18 @@
     },
     {
      "binding": "GLOBAL",
-     "name": "func_0029FB88",
+     "name": "xrgPartsResetStates",
      "size": 216,
-     "splat_name": "func_0029FB88",
+     "splat_name": "xrgPartsResetStates",
      "va": "0x0029fb88",
      "name_basis": "address",
      "provenance": "estimated"
     },
     {
      "binding": "GLOBAL",
-     "name": "func_0029FC60",
+     "name": "xrgPartsBuildMatrix",
      "size": 800,
-     "splat_name": "func_0029FC60",
+     "splat_name": "xrgPartsBuildMatrix",
      "va": "0x0029fc60",
      "name_basis": "address",
      "provenance": "estimated"
@@ -116642,18 +116662,18 @@
     },
     {
      "binding": "GLOBAL",
-     "name": "func_002A1928",
+     "name": "tiWindDirReadAndApply",
      "size": 292,
-     "splat_name": "func_002A1928",
+     "splat_name": "tiWindDirReadAndApply",
      "va": "0x002a1928",
      "name_basis": "address",
      "provenance": "estimated"
     },
     {
      "binding": "GLOBAL",
-     "name": "func_002A1A50",
+     "name": "tiWindPointReadAndApply",
      "size": 224,
-     "splat_name": "func_002A1A50",
+     "splat_name": "tiWindPointReadAndApply",
      "va": "0x002a1a50",
      "name_basis": "address",
      "provenance": "estimated"
@@ -117281,9 +117301,9 @@
     },
     {
      "binding": "GLOBAL",
-     "name": "xacReadJointCurves12Padded",
+     "name": "xacReadJointCurvesPadded",
      "size": 284,
-     "splat_name": "xacReadJointCurves12Padded",
+     "splat_name": "xacReadJointCurvesPadded",
      "va": "0x002a4658",
      "name_basis": "address",
      "provenance": "estimated"
@@ -117456,9 +117476,9 @@
    "functions": [
     {
      "binding": "GLOBAL",
-     "name": "func_002A49F0",
+     "name": "xacBuildCubicSegment",
      "size": 232,
-     "splat_name": "func_002A49F0",
+     "splat_name": "xacBuildCubicSegment",
      "va": "0x002a49f0",
      "name_basis": "address",
      "provenance": "estimated"
@@ -117650,9 +117670,9 @@
     },
     {
      "binding": "GLOBAL",
-     "name": "func_002A4E10",
+     "name": "undulateMaskSetBit",
      "size": 80,
-     "splat_name": "func_002A4E10",
+     "splat_name": "undulateMaskSetBit",
      "va": "0x002a4e10",
      "name_basis": "address",
      "provenance": "estimated"
@@ -117778,18 +117798,18 @@
     },
     {
      "binding": "GLOBAL",
-     "name": "func_002A4EB0",
+     "name": "undulateVectorSetInScale",
      "size": 216,
-     "splat_name": "func_002A4EB0",
+     "splat_name": "undulateVectorSetInScale",
      "va": "0x002a4eb0",
      "name_basis": "address",
      "provenance": "estimated"
     },
     {
      "binding": "GLOBAL",
-     "name": "func_002A4F88",
+     "name": "undulateVectorSetPointScale",
      "size": 236,
-     "splat_name": "func_002A4F88",
+     "splat_name": "undulateVectorSetPointScale",
      "va": "0x002a4f88",
      "name_basis": "address",
      "provenance": "estimated"
@@ -117805,18 +117825,18 @@
     },
     {
      "binding": "GLOBAL",
-     "name": "func_002A50C0",
+     "name": "undulatePointTransform",
      "size": 320,
-     "splat_name": "func_002A50C0",
+     "splat_name": "undulatePointTransform",
      "va": "0x002a50c0",
      "name_basis": "address",
      "provenance": "estimated"
     },
     {
      "binding": "GLOBAL",
-     "name": "func_002A5200",
+     "name": "undulatePointOffsetGet",
      "size": 52,
-     "splat_name": "func_002A5200",
+     "splat_name": "undulatePointOffsetGet",
      "va": "0x002a5200",
      "name_basis": "address",
      "provenance": "estimated"
@@ -117988,18 +118008,18 @@
     },
     {
      "binding": "GLOBAL",
-     "name": "func_002A5308",
+     "name": "mapFlagSetupRow",
      "size": 524,
-     "splat_name": "func_002A5308",
+     "splat_name": "mapFlagSetupRow",
      "va": "0x002a5308",
      "name_basis": "address",
      "provenance": "estimated"
     },
     {
      "binding": "GLOBAL",
-     "name": "func_002A5518",
+     "name": "mapFlagSetBits",
      "size": 160,
-     "splat_name": "func_002A5518",
+     "splat_name": "mapFlagSetBits",
      "va": "0x002a5518",
      "name_basis": "address",
      "provenance": "estimated"
@@ -118042,73 +118062,73 @@
     },
     {
      "binding": "GLOBAL",
-     "name": "func_002A5618",
+     "name": "mapFlagEntryWords",
      "size": 80,
-     "splat_name": "func_002A5618",
+     "splat_name": "mapFlagEntryWords",
      "va": "0x002a5618",
      "name_basis": "address",
      "provenance": "estimated"
     },
     {
      "binding": "GLOBAL",
-     "name": "func_002A5668",
+     "name": "mapFlagRowWords",
      "size": 80,
-     "splat_name": "func_002A5668",
+     "splat_name": "mapFlagRowWords",
      "va": "0x002a5668",
      "name_basis": "address",
      "provenance": "estimated"
     },
     {
      "binding": "GLOBAL",
-     "name": "func_002A56B8",
+     "name": "mapFlagStepAll",
      "size": 456,
-     "splat_name": "func_002A56B8",
+     "splat_name": "mapFlagStepAll",
      "va": "0x002a56b8",
      "name_basis": "address",
      "provenance": "estimated"
     },
     {
      "binding": "GLOBAL",
-     "name": "func_002A5880",
+     "name": "mapFlagStepSlot",
      "size": 428,
-     "splat_name": "func_002A5880",
+     "splat_name": "mapFlagStepSlot",
      "va": "0x002a5880",
      "name_basis": "address",
      "provenance": "estimated"
     },
     {
      "binding": "GLOBAL",
-     "name": "func_002A5A30",
+     "name": "mapFlagBindSlot",
      "size": 200,
-     "splat_name": "func_002A5A30",
+     "splat_name": "mapFlagBindSlot",
      "va": "0x002a5a30",
      "name_basis": "address",
      "provenance": "estimated"
     },
     {
      "binding": "GLOBAL",
-     "name": "func_002A5AF8",
+     "name": "mapFlagFindValue",
      "size": 72,
-     "splat_name": "func_002A5AF8",
+     "splat_name": "mapFlagFindValue",
      "va": "0x002a5af8",
      "name_basis": "address",
      "provenance": "estimated"
     },
     {
      "binding": "GLOBAL",
-     "name": "func_002A5B40",
+     "name": "mapSegmentDistanceSq",
      "size": 328,
-     "splat_name": "func_002A5B40",
+     "splat_name": "mapSegmentDistanceSq",
      "va": "0x002a5b40",
      "name_basis": "address",
      "provenance": "estimated"
     },
     {
      "binding": "GLOBAL",
-     "name": "func_002A5C90",
-     "size": 176,
-     "splat_name": "func_002A5C90",
-     "va": "0x002a5c90",
+     "name": "mapPointStepOut",
+     "size": 184,
+     "splat_name": "mapPointStepOut",
+     "va": "0x002a5c88",
      "name_basis": "address",
      "provenance": "estimated"
     },
@@ -118611,9 +118631,9 @@
     },
     {
      "binding": "GLOBAL",
-     "name": "func_002A69D0",
+     "name": "mapStaticHitKind",
      "size": 32,
-     "splat_name": "func_002A69D0",
+     "splat_name": "mapStaticHitKind",
      "va": "0x002a69d0",
      "name_basis": "address",
      "provenance": "estimated"
@@ -118719,9 +118739,9 @@
     },
     {
      "binding": "GLOBAL",
-     "name": "func_002A7158",
+     "name": "mapEdgeClosestPoint",
      "size": 328,
-     "splat_name": "func_002A7158",
+     "splat_name": "mapEdgeClosestPoint",
      "va": "0x002a7158",
      "name_basis": "address",
      "provenance": "estimated"
@@ -118854,9 +118874,9 @@
     },
     {
      "binding": "GLOBAL",
-     "name": "func_002A8898",
+     "name": "UnduCheckSubCrossCheck",
      "size": 1860,
-     "splat_name": "func_002A8898",
+     "splat_name": "UnduCheckSubCrossCheck",
      "va": "0x002a8898",
      "name_basis": "address",
      "provenance": "estimated"
@@ -118899,18 +118919,18 @@
     },
     {
      "binding": "GLOBAL",
-     "name": "func_002A9F70",
+     "name": "mapSetKeepOffMoved",
      "size": 96,
-     "splat_name": "func_002A9F70",
+     "splat_name": "mapSetKeepOffMoved",
      "va": "0x002a9f70",
      "name_basis": "address",
      "provenance": "estimated"
     },
     {
      "binding": "GLOBAL",
-     "name": "func_002A9FD0",
+     "name": "mapKeepOffProbe",
      "size": 1116,
-     "splat_name": "func_002A9FD0",
+     "splat_name": "mapKeepOffProbe",
      "va": "0x002a9fd0",
      "name_basis": "address",
      "provenance": "estimated"
@@ -118926,9 +118946,9 @@
     },
     {
      "binding": "GLOBAL",
-     "name": "func_002AA490",
+     "name": "UnduCheck",
      "size": 968,
-     "splat_name": "func_002AA490",
+     "splat_name": "UnduCheck",
      "va": "0x002aa490",
      "name_basis": "address",
      "provenance": "estimated"
@@ -118962,9 +118982,9 @@
     },
     {
      "binding": "GLOBAL",
-     "name": "func_002AA8B0",
+     "name": "mapCheckGridCells",
      "size": 780,
-     "splat_name": "func_002AA8B0",
+     "splat_name": "mapCheckGridCells",
      "va": "0x002aa8b0",
      "name_basis": "address",
      "provenance": "estimated"
@@ -119193,18 +119213,18 @@
     },
     {
      "binding": "GLOBAL",
-     "name": "func_002AABC8",
+     "name": "mapFlagBitSetLowNative",
      "size": 148,
-     "splat_name": "func_002AABC8",
+     "splat_name": "mapFlagBitSetLowNative",
      "va": "0x002aabc8",
      "name_basis": "address",
      "provenance": "estimated"
     },
     {
      "binding": "GLOBAL",
-     "name": "func_002AAC60",
+     "name": "mapFlagBitSetHighNative",
      "size": 148,
-     "splat_name": "func_002AAC60",
+     "splat_name": "mapFlagBitSetHighNative",
      "va": "0x002aac60",
      "name_basis": "address",
      "provenance": "estimated"
@@ -119220,54 +119240,54 @@
     },
     {
      "binding": "GLOBAL",
-     "name": "func_002AAE38",
+     "name": "mapFlagPairSetNative",
      "size": 168,
-     "splat_name": "func_002AAE38",
+     "splat_name": "mapFlagPairSetNative",
      "va": "0x002aae38",
      "name_basis": "address",
      "provenance": "estimated"
     },
     {
      "binding": "GLOBAL",
-     "name": "func_002AAEE0",
+     "name": "undulateVectorSetInScaleNative",
      "size": 176,
-     "splat_name": "func_002AAEE0",
+     "splat_name": "undulateVectorSetInScaleNative",
      "va": "0x002aaee0",
      "name_basis": "address",
      "provenance": "estimated"
     },
     {
      "binding": "GLOBAL",
-     "name": "func_002AAF90",
+     "name": "undulateVectorSetPointScaleNative",
      "size": 176,
-     "splat_name": "func_002AAF90",
+     "splat_name": "undulateVectorSetPointScaleNative",
      "va": "0x002aaf90",
      "name_basis": "address",
      "provenance": "estimated"
     },
     {
      "binding": "GLOBAL",
-     "name": "func_002AB040",
+     "name": "undulateVectorEnableNative",
      "size": 140,
-     "splat_name": "func_002AB040",
+     "splat_name": "undulateVectorEnableNative",
      "va": "0x002ab040",
      "name_basis": "address",
      "provenance": "estimated"
     },
     {
      "binding": "GLOBAL",
-     "name": "func_002AB0D0",
+     "name": "undulateFlagSetNative",
      "size": 148,
-     "splat_name": "func_002AB0D0",
+     "splat_name": "undulateFlagSetNative",
      "va": "0x002ab0d0",
      "name_basis": "address",
      "provenance": "estimated"
     },
     {
      "binding": "GLOBAL",
-     "name": "func_002AB168",
+     "name": "undulateFlagByteSetNative",
      "size": 148,
-     "splat_name": "func_002AB168",
+     "splat_name": "undulateFlagByteSetNative",
      "va": "0x002ab168",
      "name_basis": "address",
      "provenance": "estimated"
@@ -119379,9 +119399,9 @@
     },
     {
      "binding": "GLOBAL",
-     "name": "func_002AB288",
+     "name": "saveProgressTierGet",
      "size": 76,
-     "splat_name": "func_002AB288",
+     "splat_name": "saveProgressTierGet",
      "va": "0x002ab288",
      "name_basis": "address",
      "provenance": "estimated"
@@ -119587,36 +119607,36 @@
     },
     {
      "binding": "GLOBAL",
-     "name": "func_002AB418",
+     "name": "debugPadMenuUpdate",
      "size": 304,
-     "splat_name": "func_002AB418",
+     "splat_name": "debugPadMenuUpdate",
      "va": "0x002ab418",
      "name_basis": "address",
      "provenance": "estimated"
     },
     {
      "binding": "GLOBAL",
-     "name": "func_002AB548",
+     "name": "debugTextMenuDraw",
      "size": 208,
-     "splat_name": "func_002AB548",
+     "splat_name": "debugTextMenuDraw",
      "va": "0x002ab548",
      "name_basis": "address",
      "provenance": "estimated"
     },
     {
      "binding": "GLOBAL",
-     "name": "func_002AB618",
+     "name": "debugDrawableMenuDraw",
      "size": 224,
-     "splat_name": "func_002AB618",
+     "splat_name": "debugDrawableMenuDraw",
      "va": "0x002ab618",
      "name_basis": "address",
      "provenance": "estimated"
     },
     {
      "binding": "GLOBAL",
-     "name": "func_002AB6F8",
+     "name": "debugPadItemMenuUpdate",
      "size": 472,
-     "splat_name": "func_002AB6F8",
+     "splat_name": "debugPadItemMenuUpdate",
      "va": "0x002ab6f8",
      "name_basis": "address",
      "provenance": "estimated"
@@ -119933,9 +119953,9 @@
     },
     {
      "binding": "GLOBAL",
-     "name": "func_002ABBF0",
+     "name": "sceneLevelStep",
      "size": 556,
-     "splat_name": "func_002ABBF0",
+     "splat_name": "sceneLevelStep",
      "va": "0x002abbf0",
      "name_basis": "address",
      "provenance": "estimated"
@@ -119951,9 +119971,9 @@
     },
     {
      "binding": "GLOBAL",
-     "name": "func_002ABF18",
+     "name": "sceneDrawLayers",
      "size": 972,
-     "splat_name": "func_002ABF18",
+     "splat_name": "sceneDrawLayers",
      "va": "0x002abf18",
      "name_basis": "address",
      "provenance": "estimated"
@@ -119987,9 +120007,9 @@
     },
     {
      "binding": "GLOBAL",
-     "name": "func_002AC3B0",
+     "name": "scenePlaneSelect",
      "size": 188,
-     "splat_name": "func_002AC3B0",
+     "splat_name": "scenePlaneSelect",
      "va": "0x002ac3b0",
      "name_basis": "address",
      "provenance": "estimated"
@@ -120050,18 +120070,18 @@
     },
     {
      "binding": "GLOBAL",
-     "name": "func_002AC5F8",
+     "name": "mrPackDispatchMode",
      "size": 148,
-     "splat_name": "func_002AC5F8",
+     "splat_name": "mrPackDispatchMode",
      "va": "0x002ac5f8",
      "name_basis": "address",
      "provenance": "estimated"
     },
     {
      "binding": "GLOBAL",
-     "name": "func_002AC690",
+     "name": "sceneSlotParamApply",
      "size": 908,
-     "splat_name": "func_002AC690",
+     "splat_name": "sceneSlotParamApply",
      "va": "0x002ac690",
      "name_basis": "address",
      "provenance": "estimated"
@@ -120203,9 +120223,9 @@
     },
     {
      "binding": "GLOBAL",
-     "name": "func_002ACDD0",
+     "name": "sceneFlagsClearSlots",
      "size": 84,
-     "splat_name": "func_002ACDD0",
+     "splat_name": "sceneFlagsClearSlots",
      "va": "0x002acdd0",
      "name_basis": "address",
      "provenance": "estimated"
@@ -120221,9 +120241,9 @@
     },
     {
      "binding": "GLOBAL",
-     "name": "func_002ACE40",
+     "name": "sceneQuadPairSet",
      "size": 144,
-     "splat_name": "func_002ACE40",
+     "splat_name": "sceneQuadPairSet",
      "va": "0x002ace40",
      "name_basis": "address",
      "provenance": "estimated"

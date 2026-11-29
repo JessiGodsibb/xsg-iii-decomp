@@ -9,7 +9,7 @@ typedef unsigned char u8;
 typedef short s16;
 typedef int s32;
 extern s8 D_00ABF8C8[];
-s32 func_002AC3B0();
+s32 scenePlaneSelect();
 s32 func_002AC498();
 s32 sceneStateDispatch();
 s32 entryCostGet();
@@ -66,7 +66,7 @@ void buildActiveSlotTable(BattleUnit *battleUnit)
   }
   while (previousSlot < 0x58);
   func_002AC498(battleSlotRecords, activeSlotCount);
-  func_002AC3B0(2);
+  scenePlaneSelect(2);
   sceneStateTable = func_00A88F60(battleUnit, 1);
   sceneStateDispatch(*sceneStateTable);
 }
@@ -155,7 +155,7 @@ void buildSmallSlotTable(BattleUnit *battleUnit)
   }
   while (battleSlotIndex < 7);
   func_002AC498(battleSlotRecords, smallSlotCount);
-  func_002AC3B0(4);
+  scenePlaneSelect(4);
 }
 
 extern BattleSlotRecord D_00ABD4D4[];

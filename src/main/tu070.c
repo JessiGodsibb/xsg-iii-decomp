@@ -1,4 +1,5 @@
 #include "common.h"
+#include "main/undulate.h"
 
 typedef unsigned char u8;
 
@@ -20,7 +21,7 @@ typedef struct ActorChild {
     u8 unk_6AC[0x6B3 - 0x6AC];
     s8 collisionMode;                        /* 0x6B3 */
     u8 unk_6B4[0x6BC - 0x6B4];
-    s32 collisionHandle;                     /* 0x6BC */
+    MapRecordGroup *collisionHandle;         /* 0x6BC */
     u8 unk_6C0[0x6CC - 0x6C0];
     f32 copiedScale;                /* 0x6CC */
 } ActorChild;
@@ -33,13 +34,11 @@ typedef struct ActorOwner {
     s32 handleId;
 } ActorOwner;
 
-s32 func_002A6FA8();
-void func_002A70E8();
 
 /* Stores the handle id and, when the slot has a child actor, rebuilds its collision handle with the child base scale. */
 void actorChildBindMode(ActorOwner *self, s32 handleId) {
     f32 baseScale;
-    s32 collisionHandle;
+    MapRecordGroup *collisionHandle;
     s32 storedHandleId;
     ActorChild *child;
 
@@ -47,7 +46,8 @@ void actorChildBindMode(ActorOwner *self, s32 handleId) {
     self->handleId = storedHandleId;
     child = self->child;
     if (child != 0) {
-        func_002A70E8(child->collisionBlock);
+    /* kept: child->collisionBlock is the 10-byte head of the 0x30-byte MapCollisionObject the callee writes */
+        func_002A70E8((MapCollisionObject *) child->collisionBlock);
         child->collisionFlags = 0x103;
         child->collisionMode = 3;
         collisionHandle = func_002A6FA8(0x100, self->handleId);
@@ -75,7 +75,7 @@ typedef struct SectionOwner {
 void *func_001B6918(void *fromBlock, s32 fieldNumber, s32 wantedValue, s32 fieldMask);
 s32 poolBlockTagWordGet(void *payloadAddr, s32 fieldNumber);
 /* Fills the four section pointers from the payload block offsets that are marked present. */
-s32 payloadSectionsLocate(SectionOwner *self, s32 handle);
+s32 payloadSectionsLocate(SectionOwner *self, void *handle);
 
 /* Locates the pool block of a value (tried as tag 1, then 0) and loads its four payload sections. */
 s32 payloadSectionsLoad(SectionOwner *self, s32 blockValue) {
@@ -110,9 +110,9 @@ typedef struct PayloadBlock {
     PayloadSection section[4];
 } PayloadBlock;
 
-s32 xcLocatePayload(PayloadBlock **out, s32 handle);
+s32 xcLocatePayload(PayloadBlock **out, void *handle);
 
-s32 payloadSectionsLocate(SectionOwner *self, s32 handle) {
+s32 payloadSectionsLocate(SectionOwner *self, void *handle) {
     PayloadBlock *sectionTable;
 
     self->sectionA = 0;

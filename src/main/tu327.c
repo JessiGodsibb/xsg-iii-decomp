@@ -40,8 +40,8 @@ void xenoActorSetAttrBit8(s32 bitIsSet) {
     }
 }
 
-void func_0029FB88(Vector4 *vector);
+void xrgPartsResetStates(Vector4 *vector);
 
 void xenoActorUpdateShadowB(XenoActor *actor) {
-    func_0029FB88(&actor->shadowB);
+    xrgPartsResetStates(&actor->shadowB);
 }

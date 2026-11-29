@@ -55860,7 +55860,7 @@
      2
     ],
     [
-     "func_0028D760",
+     "XenoActorRebuildBuffers",
      2676576,
      900,
      2
@@ -56166,7 +56166,7 @@
      2
     ],
     [
-     "func_00291118",
+     "XenoActorSetShadowPlanes",
      2691352,
      68,
      2
@@ -56220,7 +56220,7 @@
      2
     ],
     [
-     "func_002918C8",
+     "XenoActorResetSolverBodies",
      2693320,
      240,
      2
@@ -56346,7 +56346,7 @@
      2
     ],
     [
-     "func_00292068",
+     "xrgObjectUpdateParts",
      2695272,
      564,
      2
@@ -56358,7 +56358,7 @@
      2
     ],
     [
-     "func_002922B0",
+     "xenoActorLightSetDefaults",
      2695856,
      268,
      2
@@ -56370,7 +56370,7 @@
      2
     ],
     [
-     "func_002923C8",
+     "xenoActorLightLoadElement",
      2696136,
      1700,
      2
@@ -56406,7 +56406,7 @@
      2
     ],
     [
-     "func_002931E0",
+     "xenoActorLightLookupIndex",
      2699744,
      60,
      2
@@ -56424,13 +56424,13 @@
      2
     ],
     [
-     "func_00293240",
+     "xenoActorLightLoadFrame",
      2699840,
      408,
      2
     ],
     [
-     "func_002933D8",
+     "xenoActorLightBindActor",
      2700248,
      836,
      2
@@ -56454,7 +56454,7 @@
      2
     ],
     [
-     "func_002937C8",
+     "xenoActorLightApplySecondaryFrame",
      2701256,
      456,
      2
@@ -56478,31 +56478,31 @@
      2
     ],
     [
-     "func_00293A08",
+     "xenoActorLightResetBlocks",
      2701832,
      172,
      2
     ],
     [
-     "func_00293AB8",
+     "xenoActorLightSetSlotPosition",
      2702008,
      172,
      2
     ],
     [
-     "func_00293B68",
+     "slotLightDistance",
      2702184,
      160,
      2
     ],
     [
-     "func_00293C08",
+     "slotLightOutputCompute",
      2702344,
      404,
      2
     ],
     [
-     "func_00293DA0",
+     "slotLightFindNearest",
      2702752,
      320,
      2
@@ -56538,7 +56538,7 @@
      2
     ],
     [
-     "func_002941D0",
+     "tiCameraReadXstTrack",
      2703824,
      456,
      2
@@ -56610,7 +56610,7 @@
      2
     ],
     [
-     "func_00294D10",
+     "tiDrawJointDrawActor",
      2706704,
      1764,
      2
@@ -56700,9 +56700,15 @@
      2
     ],
     [
-     "func_00296528",
+     "tiGlobalCollClearHandle",
      2712872,
-     32,
+     24,
+     2
+    ],
+    [
+     "tiGlobalCollSetHandle",
+     2712896,
+     8,
      2
     ],
     [
@@ -56742,19 +56748,19 @@
      2
     ],
     [
-     "func_00296B80",
+     "tiGlobalCollPushOutSpheres",
      2714496,
      212,
      2
     ],
     [
-     "func_00296C58",
+     "tiGlobalCollPushOutPlane",
      2714712,
      208,
      2
     ],
     [
-     "func_00296D28",
+     "tiGlobalCollPushOutPlanes",
      2714920,
      212,
      2
@@ -56766,7 +56772,7 @@
      2
     ],
     [
-     "func_00296F48",
+     "tiGlobalCollPushOutCylinders",
      2715464,
      212,
      2
@@ -56778,13 +56784,13 @@
      2
     ],
     [
-     "func_002970A8",
+     "tiGlobalCollSampleSphere",
      2715816,
      88,
      2
     ],
     [
-     "func_00297100",
+     "tiGlobalCollSamplePlane",
      2715904,
      108,
      2
@@ -56796,7 +56802,7 @@
      2
     ],
     [
-     "func_00297240",
+     "tiGlobalCollBuildTables",
      2716224,
      404,
      2
@@ -56808,7 +56814,7 @@
      2
     ],
     [
-     "func_002973F0",
+     "tiDynamicsNodeIntegrate",
      2716656,
      416,
      2
@@ -56838,25 +56844,25 @@
      2
     ],
     [
-     "func_00297878",
+     "tiDynamicsNodeRestRotation",
      2717816,
      296,
      2
     ],
     [
-     "func_002979A0",
+     "tiDynamicsNodeParentIndex",
      2718112,
      224,
      2
     ],
     [
-     "func_00297A80",
+     "tiDynamicsNodeOrientation",
      2718336,
      376,
      2
     ],
     [
-     "func_00297BF8",
+     "tiDynamicsNodeApplyLimits",
      2718712,
      808,
      2
@@ -56874,7 +56880,7 @@
      2
     ],
     [
-     "func_002980A0",
+     "tiDynamicsNodeSolveStep",
      2719904,
      352,
      2
@@ -56886,7 +56892,7 @@
      2
     ],
     [
-     "func_00298290",
+     "tiDynamicsNodeSolveNoStep",
      2720400,
      224,
      2
@@ -57066,7 +57072,7 @@
      2
     ],
     [
-     "func_00299350",
+     "tiMRPackageAdvanceFrame",
      2724688,
      536,
      2
@@ -57108,19 +57114,19 @@
      2
     ],
     [
-     "func_00299770",
+     "tiMRPackageSelectXstElement",
      2725744,
      336,
      2
     ],
     [
-     "func_002998C0",
+     "tiMotionSolveAim",
      2726080,
      944,
      2
     ],
     [
-     "func_00299C70",
+     "tiMotionFindJointRecord",
      2727024,
      160,
      2
@@ -57138,7 +57144,7 @@
      2
     ],
     [
-     "func_0029AD70",
+     "tiMotionSolveFaceNodes",
      2731376,
      1092,
      2
@@ -57150,13 +57156,13 @@
      2
     ],
     [
-     "func_0029B2C0",
+     "tiMotionSolveDynamicsChain",
      2732736,
      456,
      2
     ],
     [
-     "func_0029B488",
+     "tiMotionSolveDynamicsWorld",
      2733192,
      344,
      2
@@ -57168,25 +57174,25 @@
      2
     ],
     [
-     "func_0029B650",
+     "tiMotionApplyCopyHeight",
      2733648,
      388,
      2
     ],
     [
-     "func_0029B7D8",
+     "tiMotionAddNodeOffset",
      2734040,
      84,
      2
     ],
     [
-     "func_0029B830",
+     "tiMotionApplyRootTranslation",
      2734128,
      144,
      2
     ],
     [
-     "func_0029B8C0",
+     "tiMotionSolveGlobalMatrices",
      2734272,
      1240,
      2
@@ -57204,7 +57210,7 @@
      2
     ],
     [
-     "func_0029BEE0",
+     "tiMotionReadAnimatedValues",
      2735840,
      104,
      2
@@ -57216,55 +57222,55 @@
      2
     ],
     [
-     "func_0029C0C0",
+     "tiMotionSolveLocatorDefault",
      2736320,
      420,
      2
     ],
     [
-     "func_0029C268",
+     "tiMotionSolveJointValues",
      2736744,
      456,
      2
     ],
     [
-     "func_0029C430",
+     "tiMotionSolveJointDefault",
      2737200,
      504,
      2
     ],
     [
-     "func_0029C628",
+     "tiMotionSolveFaceDefault",
      2737704,
      504,
      2
     ],
     [
-     "func_0029C820",
+     "tiMotionSolveDynamicsDefault",
      2738208,
      392,
      2
     ],
     [
-     "func_0029C9A8",
+     "tiMotionSolvePoseRecord",
      2738600,
      3600,
      2
     ],
     [
-     "func_0029D7B8",
+     "tiMotionSolveLocatorFromCursor",
      2742200,
      536,
      2
     ],
     [
-     "func_0029D9D0",
+     "tiMotionSolveJointFromCursor",
      2742736,
      620,
      2
     ],
     [
-     "func_0029DC40",
+     "tiMotionSolveFaceFromAnimation",
      2743360,
      824,
      2
@@ -57288,13 +57294,13 @@
      2
     ],
     [
-     "func_0029E2C8",
+     "tiMotionSolveFaceValues",
      2745032,
      676,
      2
     ],
     [
-     "func_0029E570",
+     "tiMotionSolveDynamicsValues",
      2745712,
      400,
      2
@@ -57312,7 +57318,7 @@
      2
     ],
     [
-     "func_0029E870",
+     "tiMtnBlendNormalizeRows",
      2746480,
      208,
      2
@@ -57342,13 +57348,13 @@
      2
     ],
     [
-     "func_0029F548",
+     "xrgPartsAdvance",
      2749768,
      1112,
      2
     ],
     [
-     "func_0029F9A0",
+     "xrgPartsFindState",
      2750880,
      224,
      2
@@ -57384,13 +57390,13 @@
      2
     ],
     [
-     "func_0029FB88",
+     "xrgPartsResetStates",
      2751368,
      216,
      2
     ],
     [
-     "func_0029FC60",
+     "xrgPartsBuildMatrix",
      2751584,
      800,
      2
@@ -57702,13 +57708,13 @@
      2
     ],
     [
-     "func_002A1928",
+     "tiWindDirReadAndApply",
      2758952,
      292,
      2
     ],
     [
-     "func_002A1A50",
+     "tiWindPointReadAndApply",
      2759248,
      224,
      2
@@ -57942,7 +57948,7 @@
      2
     ],
     [
-     "xacReadJointCurves12Padded",
+     "xacReadJointCurvesPadded",
      2770520,
      284,
      2
@@ -57966,7 +57972,7 @@
      2
     ],
     [
-     "func_002A49F0",
+     "xacBuildCubicSegment",
      2771440,
      232,
      2
@@ -58020,7 +58026,7 @@
      2
     ],
     [
-     "func_002A4E10",
+     "undulateMaskSetBit",
      2772496,
      80,
      2
@@ -58032,13 +58038,13 @@
      2
     ],
     [
-     "func_002A4EB0",
+     "undulateVectorSetInScale",
      2772656,
      216,
      2
     ],
     [
-     "func_002A4F88",
+     "undulateVectorSetPointScale",
      2772872,
      236,
      2
@@ -58050,13 +58056,13 @@
      2
     ],
     [
-     "func_002A50C0",
+     "undulatePointTransform",
      2773184,
      320,
      2
     ],
     [
-     "func_002A5200",
+     "undulatePointOffsetGet",
      2773504,
      52,
      2
@@ -58080,13 +58086,13 @@
      2
     ],
     [
-     "func_002A5308",
+     "mapFlagSetupRow",
      2773768,
      524,
      2
     ],
     [
-     "func_002A5518",
+     "mapFlagSetBits",
      2774296,
      160,
      2
@@ -58116,51 +58122,51 @@
      2
     ],
     [
-     "func_002A5618",
+     "mapFlagEntryWords",
      2774552,
      80,
      2
     ],
     [
-     "func_002A5668",
+     "mapFlagRowWords",
      2774632,
      80,
      2
     ],
     [
-     "func_002A56B8",
+     "mapFlagStepAll",
      2774712,
      456,
      2
     ],
     [
-     "func_002A5880",
+     "mapFlagStepSlot",
      2775168,
      428,
      2
     ],
     [
-     "func_002A5A30",
+     "mapFlagBindSlot",
      2775600,
      200,
      2
     ],
     [
-     "func_002A5AF8",
+     "mapFlagFindValue",
      2775800,
      72,
      2
     ],
     [
-     "func_002A5B40",
+     "mapSegmentDistanceSq",
      2775872,
      328,
      2
     ],
     [
-     "func_002A5C90",
-     2776208,
-     176,
+     "mapPointStepOut",
+     2776200,
+     184,
      2
     ],
     [
@@ -58236,7 +58242,7 @@
      2
     ],
     [
-     "func_002A69D0",
+     "mapStaticHitKind",
      2779600,
      32,
      2
@@ -58308,7 +58314,7 @@
      2
     ],
     [
-     "func_002A7158",
+     "mapEdgeClosestPoint",
      2781528,
      328,
      2
@@ -58398,7 +58404,7 @@
      2
     ],
     [
-     "func_002A8898",
+     "UnduCheckSubCrossCheck",
      2787480,
      1860,
      2
@@ -58428,13 +58434,13 @@
      2
     ],
     [
-     "func_002A9F70",
+     "mapSetKeepOffMoved",
      2793328,
      96,
      2
     ],
     [
-     "func_002A9FD0",
+     "mapKeepOffProbe",
      2793424,
      1116,
      2
@@ -58446,7 +58452,7 @@
      2
     ],
     [
-     "func_002AA490",
+     "UnduCheck",
      2794640,
      968,
      2
@@ -58470,7 +58476,7 @@
      2
     ],
     [
-     "func_002AA8B0",
+     "mapCheckGridCells",
      2795696,
      780,
      2
@@ -58482,13 +58488,13 @@
      2
     ],
     [
-     "func_002AABC8",
+     "mapFlagBitSetLowNative",
      2796488,
      148,
      2
     ],
     [
-     "func_002AAC60",
+     "mapFlagBitSetHighNative",
      2796640,
      148,
      2
@@ -58500,37 +58506,37 @@
      2
     ],
     [
-     "func_002AAE38",
+     "mapFlagPairSetNative",
      2797112,
      168,
      2
     ],
     [
-     "func_002AAEE0",
+     "undulateVectorSetInScaleNative",
      2797280,
      176,
      2
     ],
     [
-     "func_002AAF90",
+     "undulateVectorSetPointScaleNative",
      2797456,
      176,
      2
     ],
     [
-     "func_002AB040",
+     "undulateVectorEnableNative",
      2797632,
      140,
      2
     ],
     [
-     "func_002AB0D0",
+     "undulateFlagSetNative",
      2797776,
      148,
      2
     ],
     [
-     "func_002AB168",
+     "undulateFlagByteSetNative",
      2797928,
      148,
      2
@@ -58548,7 +58554,7 @@
      2
     ],
     [
-     "func_002AB288",
+     "saveProgressTierGet",
      2798216,
      76,
      2
@@ -58578,25 +58584,25 @@
      2
     ],
     [
-     "func_002AB418",
+     "debugPadMenuUpdate",
      2798616,
      304,
      2
     ],
     [
-     "func_002AB548",
+     "debugTextMenuDraw",
      2798920,
      208,
      2
     ],
     [
-     "func_002AB618",
+     "debugDrawableMenuDraw",
      2799128,
      224,
      2
     ],
     [
-     "func_002AB6F8",
+     "debugPadItemMenuUpdate",
      2799352,
      472,
      2
@@ -58674,7 +58680,7 @@
      2
     ],
     [
-     "func_002ABBF0",
+     "sceneLevelStep",
      2800624,
      556,
      2
@@ -58686,7 +58692,7 @@
      2
     ],
     [
-     "func_002ABF18",
+     "sceneDrawLayers",
      2801432,
      972,
      2
@@ -58710,7 +58716,7 @@
      2
     ],
     [
-     "func_002AC3B0",
+     "scenePlaneSelect",
      2802608,
      188,
      2
@@ -58752,13 +58758,13 @@
      2
     ],
     [
-     "func_002AC5F8",
+     "mrPackDispatchMode",
      2803192,
      148,
      2
     ],
     [
-     "func_002AC690",
+     "sceneSlotParamApply",
      2803344,
      908,
      2
@@ -58854,7 +58860,7 @@
      2
     ],
     [
-     "func_002ACDD0",
+     "sceneFlagsClearSlots",
      2805200,
      84,
      2
@@ -58866,7 +58872,7 @@
      2
     ],
     [
-     "func_002ACE40",
+     "sceneQuadPairSet",
      2805312,
      144,
      2

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "main/undulate.h"
 
 typedef signed char s8;
 typedef short s16;
@@ -6,8 +7,6 @@ typedef int s32;
 typedef float f32;
 typedef unsigned char u8;
 typedef unsigned short u16;
-s32 func_002A6FA8();
-void func_002A70E8(u8 *collisionObject);
 
 /* Sub-block at ActorObject.displayState (+0x24): the 0x6A0 state block, the 0x6AA flag, the 0x6B3 mode
  * byte, the stored result at 0x6BC and the scale copied from baseScale at 0x6CC. */
@@ -27,7 +26,7 @@ typedef struct DisplayModelState {
     unsigned char unmodeled_6AC[0x6B3 - 0x6AC];
     s8 mode; /* 0x6B3 */
     unsigned char unmodeled_6B4[0x6BC - 0x6B4];
-    s32 resultId; /* 0x6BC */
+    MapRecordGroup *resultId; /* 0x6BC */
     unsigned char unmodeled_6C0[0x6CC - 0x6C0];
     f32 scale; /* 0x6CC */
 } DisplayModelState;
@@ -189,13 +188,14 @@ s32 actorScanLookupStart(ActorScanRequest *lookupRequest) {
 
 void actorSetId(ActorObject *actor, s32 id) {
     f32 baseScale;
-    s32 resultId;
+    MapRecordGroup *resultId;
     DisplayModelState *displayState;
 
     actor->id = id;
     displayState = actor->displayState;
     if (displayState != 0) {
-        func_002A70E8(displayState->collisionObject);
+    /* kept: displayState->collisionObject is the 0xA-byte head of the 0x30-byte MapCollisionObject the callee writes */
+        func_002A70E8((MapCollisionObject *) displayState->collisionObject);
         displayState->mode = 3;
         displayState->stateFlag = 0;
         resultId = func_002A6FA8(0x100, actor->id);

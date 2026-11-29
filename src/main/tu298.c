@@ -3,6 +3,8 @@
 #include "shared.h"
 #include "vu0_macro.h"
 #include "main/tu307.h"
+#include "main/tu350.h"
+#include "main/undulate.h"
 typedef signed char s8;
 
 typedef int s32;
@@ -142,7 +144,7 @@ typedef struct ActorSlot {
     u8 unk_30[0x24];
     f32 motionValue;
     u8 unk_58[0x648];
-    u8 probe[0xC];
+    u8 probe[0xC]; /* kept: the probe calls read this block as MapProbeTransform (tu350.c) or as MapCollisionObject (undulate.c); the casts sit at each call */
     s32 probeCount;
 } ActorSlot;
 
@@ -152,7 +154,7 @@ typedef struct ActorBinding {
     u8 unk_20[0xC];
     ActorParams *motionParams;
     u8 unk_30[0x2C];
-    u8 unk_5C[4];
+    s32 unk_5C;
 } ActorBinding;
 
 typedef struct ActorRuntime {
@@ -185,17 +187,16 @@ typedef struct ActorRuntime {
 extern ActorRuntime *gActorRuntime[];
 extern ActorCommand *gActorCommand[];
 extern s32 gSysHandle[];
-s32 func_002A6FA8();
 
 void sysHandleSetOrCreate(s32 requestedHandle) {
-    s32 createdHandle;
+    MapRecordGroup *createdHandle;
 
     if (requestedHandle != 0) {
         gSysHandle[0] = requestedHandle;
         return;
     }
     createdHandle = func_002A6FA8(0x100, -1);
-    gSysHandle[0] = createdHandle;
+    gSysHandle[0] = (s32) createdHandle; /* kept: the handle word stores the record address */
 }
 
 void slotBindNoop(s16 slotId) {
@@ -368,7 +369,6 @@ typedef struct StreamDevice {
 } StreamDevice;
 
 void func_00279370(void);
-void func_002A70E8(void *target);
 
 /* Binds the stream writer to the actor runtime block: sets the system handle from the channel, then records the channel id and the 2051 status word. */
 void func_0027A328(void) {
@@ -379,7 +379,7 @@ void func_0027A328(void) {
         ((StreamDevice *) gStreamWriter[0].channelId)->requestedHandle);
     func_00279370();
     runtime->unk_9C = gStreamWriter[0].channelId;
-    func_002A70E8(&runtime->unk_C0);
+    func_002A70E8((MapCollisionObject *) &runtime->unk_C0); /* kept: unk_C0 is the head of the collision object */
     runtime->unk_CA = 2051;
 }
 
@@ -461,7 +461,7 @@ s32 slotBindingClaimFirst(s32 channelId) {
                 SlotBindingChannel *record = ((SlotBindingChannel **) gSlotBindingTable)[i];
                 record->bindingBits = 0x10000000;
                 record->channelId = channelId;
-                slotStateReset(record);
+                slotStateReset((SlotBinding *) record); /* kept: record is the SlotBindingChannel view of this binding */
             }
             slotSectionRecordsReset(((SlotBindingChannel **) gSlotBindingTable)[i]);
             return i;
@@ -510,7 +510,7 @@ void slotFlagsNotify(s32 slotNumber) {
         if (slotBinding->runtime != 0) {
             pointSegmentReset(slotBinding->channelHandle);
             slotStateReset(gSlotBindingTable[slotNumber]);
-            slotSectionRecordsReset(gSlotBindingTable[slotNumber]);
+            slotSectionRecordsReset((SlotBindingChannel *) gSlotBindingTable[slotNumber]); /* kept: the SlotBindingChannel view, as in slotSectionRecordsReset's definition */
         }
     }
 }
@@ -1142,7 +1142,7 @@ void slotBindNoop(s16 slotId);
 void slotRecordSetScale(s16, f32);
 
 void actorEffectRequestBindA(void) {
-    extern void func_00279590(s16, ActorSlot *, void *, s32, f32);
+    extern void func_00279590(s16, ActorSlot *, Vector4 *, s32, f32);
     u16 issuedBits;
     ActorRuntime *actorRuntime;
     ActorCommand *actorCommand;
@@ -1152,7 +1152,7 @@ void actorEffectRequestBindA(void) {
     issuedBits = actorCommand->issuedBits;
     if (!(issuedBits & 1 & 0xFFFF)) {
         actorCommand->issuedBits = issuedBits | 1;
-        func_00279590(actorRuntime->actorRef->slotId, actorRuntime->actorSlot, (s32) &actorCommand->vec10, 0x10105011, actorCommand->unk_20);
+        func_00279590(actorRuntime->actorRef->slotId, actorRuntime->actorSlot, &actorCommand->vec10.vector, 0x10105011, actorCommand->unk_20);
         slotRecordSetScale(actorRuntime->actorRef->slotId, 0.2f);
     }
     slotBindNoop(actorRuntime->actorRef->slotId);
@@ -1219,7 +1219,7 @@ void func_0027BA90(void) {
 
     actorRuntime = actorStateGet();
     if ((actorRuntime->effectCommand->issuedBits & 1) == 0) {
-        binding = slotBindingFetch(ACTOR_EFFECT_ALT(actorRuntime)->slotNumber);
+        binding = (SlotBindingChannel *) slotBindingFetch(ACTOR_EFFECT_ALT(actorRuntime)->slotNumber); /* kept: the SlotBindingChannel view of the binding */
         handle = binding->channelHandle;
         actorRuntime->effectCommand->issuedBits |= 1;
         func_00279590(actorRuntime->actorRef->slotId, actorRuntime->actorSlot, &handle, 0x10105041,
@@ -1232,8 +1232,8 @@ void func_0027BA90(void) {
         vectorA = vectorB;
         xglMatrixStackUnit();
         xglMatrixStackRotY((f32) ACTOR_EFFECT_ALT(actorRuntime)->rotationAngle * 0.1f * 3.1415927f / 180.0f);
-        xglMatrixStackMulVector(&vectorA, &vectorA);
-        func_00279DD8(actorRuntime->actorRef->slotId, &vectorA);
+        xglMatrixStackMulVector(&vectorA.vector, &vectorA.vector);
+        func_00279DD8(actorRuntime->actorRef->slotId, &vectorA.vector);
         if (ACTOR_EFFECT_ALT(actorRuntime)->setFlag800 != 0) {
             slotRecordSetFlag800(actorRuntime->actorRef->slotId, 1);
         } else {
@@ -1248,8 +1248,8 @@ void func_0027BA90(void) {
         ACTOR_EFFECT_ALT(actorRuntime)->rotationAngle = (u16) ACTOR_EFFECT_ALT(actorRuntime)->rotationAngle + (u16) ACTOR_EFFECT_ALT(actorRuntime)->rotationStep;
         xglMatrixStackUnit();
         xglMatrixStackRotY((f32) ACTOR_EFFECT_ALT(actorRuntime)->rotationAngle * 0.1f * 3.1415927f / 180.0f);
-        xglMatrixStackMulVector(&vectorB, &vectorB);
-        pointSegmentStorePending(actorRuntime->actorRef->slotId, &vectorB);
+        xglMatrixStackMulVector(&vectorB.vector, &vectorB.vector);
+        pointSegmentStorePending(actorRuntime->actorRef->slotId, &vectorB.vector);
         angle = ACTOR_EFFECT_ALT(actorRuntime)->rotationAngle;
         if (angle >= 3600) {
             ACTOR_EFFECT_ALT(actorRuntime)->rotationAngle = (s16) (ACTOR_EFFECT_ALT(actorRuntime)->rotationAngle - 3600);
@@ -1325,7 +1325,7 @@ void func_0027BCE0(void) {
 }
 
 void actorEffectRequestBindC(void) {
-    extern void func_00279590(s16, ActorSlot *, void *, s32, f32);
+    extern void func_00279590(s16, ActorSlot *, Vector4 *, s32, f32);
     u16 issuedBits;
     ActorRuntime *actorRuntime;
     ActorCommand *actorCommand;
@@ -1335,7 +1335,8 @@ void actorEffectRequestBindC(void) {
     issuedBits = actorCommand->issuedBits;
     if (!(issuedBits & 1 & 0xFFFF)) {
         actorCommand->issuedBits = issuedBits | 1;
-        func_00279590(actorRuntime->actorRef->slotId, actorRuntime->actorSlot, (s32) &actorCommand->vec10 + 0x14, 0x10105021, actorCommand->unk_20);
+        /* kept: the raw +0x14 offset from vec10 is the command word at +0x24, not a vector field */
+        func_00279590(actorRuntime->actorRef->slotId, actorRuntime->actorSlot, (Vector4 *) ((u8 *) &actorCommand->vec10 + 0x14), 0x10105021, actorCommand->unk_20);
         slotRecordSetScale(actorRuntime->actorRef->slotId, 0.2f);
     }
     slotBindNoop(actorRuntime->actorRef->slotId);
@@ -1420,7 +1421,7 @@ void valueStepUpClamped(f32 *value, s32 *pendingFlag) {
     *pendingFlag = 0;
 }
 
-extern f32 func_002AA490(void *, s32, void *);
+extern f32 UnduCheck(Vector4 *position, const Vector4 *delta, MapCollisionObject *object);
 
 /* Resets the actor's active motion link to the current request command (zero vector, motion value stepped to 1.0), copying the slot scale into the effect command when the slot has one. */
 void func_0027C130(void) {
@@ -1443,11 +1444,11 @@ void func_0027C130(void) {
     actorCommand->vec10.vector.y = zero;
     actorCommand->vec10.vector.z = zero;
     slot = ((ActorSlotWordUnion *) &actorRuntime->actorSlot)->slot;
-    scale = func_002AA490(&((ActorSlot *) slot)->position, 0, ((ActorSlot *) slot)->probe);
+    scale = UnduCheck(&((ActorSlot *) slot)->position, 0, (MapCollisionObject *) ((ActorSlot *) slot)->probe);
     if (scale != -1000.0f) {
         ((ActorCommand *) actorRuntime->effectCommand)->unk_30 = scale;
     }
-    valueStepUpClamped(&((ActorCommand *) actorRuntime->activeMotionLink)->vec10.vector.w, (u8 *) actorRuntime->binding_AC + 0x5C);
+    valueStepUpClamped(&((ActorCommand *) actorRuntime->activeMotionLink)->vec10.vector.w, &actorRuntime->binding_AC->unk_5C);
 }
 
 typedef ActorCommand ActorLinkView;
@@ -1478,7 +1479,6 @@ typedef struct ActorProbeMotionRuntime {
     ActorBinding *binding_AC;
 } ActorProbeMotionRuntime;
 
-extern void mapProbeFlagOff(f32 *destination, f32 *source, u8 *probe);
 extern f32 MMathCalcLength(f32 *vector);
 extern f32 xglSin(f32 angle);
 extern f32 xglCos(f32 angle);
@@ -1500,14 +1500,14 @@ void func_0027C1C0(void) {
     state->vec30.vector.x = state->vec30.vector.z = state->vec30.vector.w = zero;
     state->vec30.vector.y = zero;
     probeScale = zero;
-    mapProbeFlagOff(&state->vec30.vector.x, &state->vec30.vector.x, state->actorSlot->probe);
+    mapProbeFlagOff(&state->vec30.vector, &state->vec30.vector, (struct MapProbeTransform *) state->actorSlot->probe);
     state->vec30.vector.x += state->activeMotionLink->vec10.vector.x;
     state->vec30.vector.z += state->activeMotionLink->vec10.vector.z;
     func_0027E0F8(&state->vec30.vector.x, state, &state->vec30.vector.x);
     streamSweepPosition(state);
     if (state->unk_00 == probeScale && state->unk_08 == probeScale) {
-        probeScale = func_002AA490(
-            &state->actorSlot->position, (f32 *) 0, state->actorSlot->probe);
+        probeScale = UnduCheck(
+            &state->actorSlot->position, 0, (MapCollisionObject *) state->actorSlot->probe);
         state->unk_08 = zero;
         state->unk_00 = zero;
         state->vec30.vector.x = xglSin(state->actorSlot->motionValue);
@@ -1515,8 +1515,8 @@ void func_0027C1C0(void) {
     } else {
         slot = state->actorSlot;
         state->unk_10 = slot->position;
-        probeScale = func_002AA490(
-            &slot->position, (f32 *) state, slot->probe);
+        probeScale = UnduCheck(
+            &slot->position, (const Vector4 *) state, (MapCollisionObject *) slot->probe);
         Vu0SubVectorXYZ12(state, &state->unk_10, &state->actorSlot->position);
     }
     if (probeScale != -1000.0f) {
@@ -1596,7 +1596,7 @@ void func_0027C380(void) {
     ActorMotionRequest *request;
 
     state = ((ActorProbeFlagRuntime * (*) (void) ) actorStateGet)();
-    state->activeMotionLink = ((ActorCommand * (*) (void) ) actorRequestGet)();
+    state->activeMotionLink = (ActorLink *) ((ActorCommand * (*) (void) ) actorRequestGet)();
     binding = state->binding_A4;
     if (*(s32 *) &binding->unk_00[0x14] & 0x800) {
         func_00279FB8(state->actorRef->slotId, binding);
@@ -1607,16 +1607,16 @@ void func_0027C380(void) {
         ((ActorMotionVector *) &state->unk_30)->vector.x = 0;
         ((ActorMotionVector *) &state->unk_30)->vector.z = 0;
         ((ActorMotionVector *) &state->unk_30)->vector.w = 0;
-        mapProbeFlagOff(&state->unk_30, &state->unk_30, state->actorSlot->probe);
+        mapProbeFlagOff((Vector4 *) &state->unk_30, (Vector4 *) &state->unk_30, (struct MapProbeTransform *) state->actorSlot->probe);
         ((ActorMotionVector *) &state->unk_30)->vector.x +=
             ((ActorMotionRequest *) state->activeMotionLink)->offset[0];
         ((ActorMotionVector *) &state->unk_30)->vector.z +=
             ((ActorMotionRequest *) state->activeMotionLink)->offset[2];
-        func_0027E0F8(&state->unk_30, state, &state->unk_30);
-        streamSweepPosition(state);
+        func_0027E0F8(&state->unk_30, (ActorProbeMotionRuntime *) state, &state->unk_30);
+        streamSweepPosition((ActorProbeMotionRuntime *) state);
         if (state->unk_00 == 0.0f && state->unk_08 == 0.0f) {
-            probeScale = func_002AA490(
-                &((ActorSlot *) state->actorSlot)->position, (f32 *) 0, state->actorSlot->probe);
+            probeScale = UnduCheck(
+                &((ActorSlot *) state->actorSlot)->position, 0, (MapCollisionObject *) state->actorSlot->probe);
             state->unk_08 = 0;
             state->unk_00 = 0;
             ((ActorMotionVector *) &state->unk_30)->vector.x =
@@ -1626,8 +1626,8 @@ void func_0027C380(void) {
         } else {
             *(long long *) &state->unk_10[0] = *(long long *) &((ActorSlot *) state->actorSlot)->position;
             *(long long *) &state->unk_10[2] = *(long long *) &state->actorSlot->unk_00[0x28];
-            probeScale = func_002AA490(
-                &((ActorSlot *) state->actorSlot)->position, (f32 *) state, state->actorSlot->probe);
+            probeScale = UnduCheck(
+                &((ActorSlot *) state->actorSlot)->position, (const Vector4 *) state, (MapCollisionObject *) state->actorSlot->probe);
             __asm__ __volatile__("lqc2 vf1, 0(%0)\n\t"
                                  "lqc2 vf2, 0(%1)\n\t"
                                  "vsub.xyz vf1, vf1, vf2\n\t"
@@ -1646,7 +1646,7 @@ void func_0027C380(void) {
         probeScale = ((ActorMotionRequest *) state->activeMotionLink)->unk_30;
         xglVectorScaleXYZ(&state->unk_30, probeScale);
         ((ActorMotionVector *) &state->unk_30)->vector.w = probeScale;
-        mapProbeFlagOff(&state->unk_30, &state->unk_30, state->actorSlot->probe);
+        mapProbeFlagOff((Vector4 *) &state->unk_30, (Vector4 *) &state->unk_30, (struct MapProbeTransform *) state->actorSlot->probe);
         if (sceneBit8Get()) {
             *(long long *) &state->unk_10[0] = ((ActorMotionVector *) &state->unk_30)->words[0];
             *(long long *) &state->unk_10[2] = ((ActorMotionVector *) &state->unk_30)->words[1];
@@ -1655,8 +1655,8 @@ void func_0027C380(void) {
             ((ActorMotionRequest *) state->activeMotionLink)->offset[0];
         ((ActorMotionVector *) &state->unk_30)->vector.z +=
             ((ActorMotionRequest *) state->activeMotionLink)->offset[2];
-        func_0027E0F8(&state->unk_30, state, &state->unk_30);
-        streamSweepPosition(state);
+        func_0027E0F8(&state->unk_30, (ActorProbeMotionRuntime *) state, &state->unk_30);
+        streamSweepPosition((ActorProbeMotionRuntime *) state);
         if (sceneBit8Get()) {
             ((ActorMotionVector *) &state->unk_30)->words[0] = *(long long *) &state->unk_10[0];
             ((ActorMotionVector *) &state->unk_30)->words[1] = *(long long *) &state->unk_10[2];
@@ -1664,8 +1664,8 @@ void func_0027C380(void) {
         slot = state->actorSlot;
         *(long long *) &state->unk_10[0] = *(long long *) &((ActorSlot *) slot)->position;
         *(long long *) &state->unk_10[2] = *(long long *) &slot->unk_00[0x28];
-        probeScale = func_002AA490(&((ActorSlot *) slot)->position,
-                                                                                (f32 *) state, slot->probe);
+        probeScale = UnduCheck(&((ActorSlot *) slot)->position,
+                                                                                (const Vector4 *) state, (MapCollisionObject *) slot->probe);
         __asm__ __volatile__("lqc2 vf1, 0(%0)\n\t"
                              "lqc2 vf2, 0(%1)\n\t"
                              "vsub.xyz vf1, vf1, vf2\n\t"
@@ -1679,7 +1679,7 @@ void func_0027C380(void) {
     }
     state->unk_04 = 0;
     length = MMathCalcLength((f32 *) state);
-    request = state->activeMotionLink;
+    request = (ActorMotionRequest *) state->activeMotionLink;
     zero = 0.0f;
     ((ActorMotionVector *) request->offset)->vector.z = zero;
     ((ActorMotionVector *) request->offset)->vector.y = zero;
@@ -1752,9 +1752,9 @@ void func_0027CB60(void) {
     state->vec30.vector.y = 0;
     xglVectorScaleXYZ(&state->vec30.vector.x, state->unk_50);
     state->vec30.vector.w = state->unk_50;
-    mapProbeFlagOff(&state->vec30.vector.x, &state->vec30.vector.x, state->actorSlot->probe);
-    probeScale = func_002AA490(
-        &state->actorSlot->position, &state->vec30.vector.x, state->actorSlot->probe);
+    mapProbeFlagOff(&state->vec30.vector, &state->vec30.vector, (struct MapProbeTransform *) state->actorSlot->probe);
+    probeScale = UnduCheck(
+        &state->actorSlot->position, &state->vec30.vector, (MapCollisionObject *) state->actorSlot->probe);
     if (probeScale != -1000.0f) {
         state->effectCommand->unk_30 = probeScale;
     }
@@ -1780,7 +1780,7 @@ typedef struct ActorMoveRequest {
     f32 unk_10;
     f32 unk_14;
     f32 unk_18;
-    u8 unk_1C[4];
+    f32 unk_1C;
     f32 unk_20;
     f32 unk_24;
     f32 unk_28;
@@ -1887,13 +1887,13 @@ void func_0027CCB0(void) {
     ((void (*)(Vector4 *destination, const Vector4 *source, f32 scale)) xglVectorScaleXYZ)(
         (Vector4 *) &actorRuntime->unk_30, &actorRuntime->direction, actorRuntime->request->unk_30);
     actorRuntime->unk_3C = actorRuntime->request->unk_30;
-    mapProbeFlagOff(&actorRuntime->unk_30, &actorRuntime->unk_30, actorRuntime->actorSlot->probe);
+    mapProbeFlagOff((Vector4 *) &actorRuntime->unk_30, (Vector4 *) &actorRuntime->unk_30, (struct MapProbeTransform *) actorRuntime->actorSlot->probe);
     ((ActorFloatWord *) &actorRuntime->unk_30)->value = actorRuntime->unk_30 + actorRuntime->request->unk_10;
     actorRuntime->unk_38 = actorRuntime->unk_38 + actorRuntime->request->unk_18;
-    func_0027E0F8(&actorRuntime->unk_30, actorRuntime, &actorRuntime->unk_30);
-    streamSweepPosition(actorRuntime);
-    angle = func_002AA490(
-        &actorRuntime->actorSlot->position, &actorRuntime->unk_30, actorRuntime->actorSlot->probe);
+    func_0027E0F8(&actorRuntime->unk_30, (ActorProbeMotionRuntime *) actorRuntime, &actorRuntime->unk_30);
+    streamSweepPosition((ActorProbeMotionRuntime *) actorRuntime);
+    angle = UnduCheck(
+        &actorRuntime->actorSlot->position, (Vector4 *) &actorRuntime->unk_30, (MapCollisionObject *) actorRuntime->actorSlot->probe);
     if (angle != -1000.0f) {
         actorRuntime->effectCommand->unk_30 = angle;
     }
@@ -1905,7 +1905,7 @@ void func_0027CCB0(void) {
     ((ActorFloatWord *) &moveRequest->unk_14)->value = zero;
     ((ActorFloatWord *) &moveRequest->unk_10)->value = zero;
     moveRequest->unk_3C = length;
-    valueStepDownUp(actorRuntime->request->unk_1C, (u8 *) actorRuntime->binding_AC + 0x5C);
+    valueStepDownUp(&actorRuntime->request->unk_1C, &actorRuntime->binding_AC->unk_5C);
 }
 
 /* kept apart: the position is a union of Vector4 and two words here (func_002861C8 reads the vector), a plain Vector4 in ActorSlot */
@@ -2572,7 +2572,7 @@ void slotProximityAction(void) {
         if (slotNumber == 0) {
             sourceSlot = (ProximitySlot *) actorRuntime->unk_9C;
         } else {
-            sourceSlot = slotBindingFetch(slotNumber)->actorSlot;
+            sourceSlot = (ProximitySlot *) slotBindingFetch(slotNumber)->actorSlot;
         }
         if (MMathCalcDistSquared(&sourceSlot->pos, &actorRuntime->actorSlot->pos) < proximity->thresholdSquared) {
             switch (proximity->action) {

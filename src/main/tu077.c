@@ -1,4 +1,5 @@
 #include "common.h"
+#include "main/undulate.h"
 
 typedef signed char s8;
 
@@ -77,7 +78,7 @@ typedef struct SpawnModel {
     u8 unmodeled_6AC[0x7];
     s8 startModeId;         /* +0x6B3 */
     u8 unmodeled_6B4[0x8];
-    s32 emitterEffectHandle; /* +0x6BC */
+    MapRecordGroup *emitterEffectHandle; /* +0x6BC */
     u8 unmodeled_6C0[0xC];
     f32 emitterScale;       /* +0x6CC */
 } SpawnModel;
@@ -198,7 +199,7 @@ StateBlock *stateBlockGet(void);
 void payloadSectionsLoad(SpawnModel *node, s32 value);
 s32 func_001C0A48(SpawnModel *node, s32 value, s32 flag);
 void RgDispModelSetLocal(SpawnActor *owner);
-void func_0028D760(SpawnModel *node);
+void XenoActorRebuildBuffers(SpawnModel *node);
 void XenoActorSetChannelValue(SpawnModel *node, f32 value);
 void XenoActorSetMode(SpawnModel *node, s32 mode);
 void XenoActorSetChannelValueB(SpawnModel *node, f32 value);
@@ -291,7 +292,7 @@ s32 func_001C3FD0(SpawnParams *spawnParams) {
     payloadSectionsLoad(actorModel, spawnState->value);
     func_001C0A48(actorModel, spawnState->valueAux, 0);
     actorModel->unk_528 = gEmitterModelTable;
-    func_0028D760(actorModel);
+    XenoActorRebuildBuffers(actorModel);
     XenoActorSetChannelValue(actorModel, 12.0f);
     XenoActorSetMode(actorModel, 0);
     XenoActorSetChannelValueB(actorModel, 12.0f);
@@ -308,19 +309,18 @@ s32 func_001C3FD0(SpawnParams *spawnParams) {
     return 1;
 }
 
-s32 func_002A6FA8();
-void func_002A70E8(unsigned char *block);
 
 /* Starts the actor model effect in mode 2 (flags 0x2112) and records the owner emitter kind. */
 void emitterStartMode2(SpawnActor *spawnActor, s32 emitterKind) {
     f32 startScale;
-    s32 effectHandle;
+    MapRecordGroup *effectHandle;
     SpawnModel *emitterModel;
 
     spawnActor->emitterKind = emitterKind;
     emitterModel = spawnActor->actor;
     if (emitterModel != 0) {
-        func_002A70E8(emitterModel->setupBlock);
+    /* kept: setupBlock is the 10-byte head of the 0x30-byte MapCollisionObject the callee writes */
+        func_002A70E8((MapCollisionObject *) emitterModel->setupBlock);
         emitterModel->emitterStartFlags = 0x2112;
         emitterModel->startModeId = 2;
         effectHandle = func_002A6FA8(0x100, spawnActor->emitterKind);
@@ -445,7 +445,7 @@ int func_001C4410(SpawnParams *spawnParams) {
     spawnRecordSetOne(&actorModel->scale);
     payloadSectionsLoad(actorModel, spawnState->value);
     func_001C0A48(actorModel, spawnState->valueAux, 0);
-    func_0028D760(actorModel);
+    XenoActorRebuildBuffers(actorModel);
     XenoActorSetChannelValue(actorModel, 12.0f);
     XenoActorSetMode(actorModel, 0);
     emitterStartMode3(spawnActor, -1);
@@ -455,28 +455,28 @@ int func_001C4410(SpawnParams *spawnParams) {
 }
 
 extern unsigned char gEmitterStartDelta[];
-void func_002AA490();
+void UnduCheck();
 
 /* Starts the actor model effect in mode 3 and probes its setup block. */
 void emitterStartMode3(SpawnActor *spawnActor, s32 emitterKind) {
     s32 probePosition[4];
     f32 startScale;
     unsigned char *setupBlock;
-    s32 effectHandle;
+    MapRecordGroup *effectHandle;
     SpawnModel *emitterModel;
 
     spawnActor->emitterKind = emitterKind;
     emitterModel = spawnActor->actor;
     setupBlock = emitterModel->setupBlock;
     if (emitterModel != 0) {
-        func_002A70E8(setupBlock);
+        func_002A70E8((MapCollisionObject *) setupBlock);
         emitterModel->startModeId = 3;
         emitterModel->emitterStartFlags = 0;
         effectHandle = func_002A6FA8(0x100, spawnActor->emitterKind);
         startScale = emitterModel->extents.w;
         emitterModel->emitterEffectHandle = effectHandle;
         emitterModel->emitterScale = startScale;
-        func_002AA490(&probePosition[0], gEmitterStartDelta, setupBlock);
+        UnduCheck(&probePosition[0], gEmitterStartDelta, setupBlock);
     }
 }
 
@@ -620,7 +620,7 @@ SpawnActor *func_001C4778(void) {
     func_001C0A48(actorModel, 0xCF010300, 1);
     spawnState = &spawnActor->state.full;
     actorModel->unk_528 = gEmitterModelTable;
-    func_0028D760(actorModel);
+    XenoActorRebuildBuffers(actorModel);
     XenoActorSetChannelValue(actorModel, 12.0f);
     XenoActorSetMode(actorModel, 0);
     XenoActorSetChannelValueB(actorModel, 12.0f);
@@ -640,13 +640,14 @@ SpawnActor *func_001C4778(void) {
 /* Starts the actor model effect in mode 1 (flags 0x2132). */
 void emitterStartMode1(SpawnActor *spawnActor, s32 emitterKind) {
     f32 startScale;
-    s32 effectHandle;
+    MapRecordGroup *effectHandle;
     SpawnModel *emitterModel;
 
     spawnActor->emitterKind = emitterKind;
     emitterModel = spawnActor->actor;
     if (emitterModel != 0) {
-        func_002A70E8(emitterModel->setupBlock);
+    /* kept: setupBlock is the 10-byte head of the 0x30-byte MapCollisionObject the callee writes */
+        func_002A70E8((MapCollisionObject *) emitterModel->setupBlock);
         emitterModel->emitterStartFlags = 0x2132;
         emitterModel->startModeId = 1;
         effectHandle = func_002A6FA8(0x100, spawnActor->emitterKind);
@@ -721,7 +722,7 @@ s32 func_001C4A80(SpawnActor *spawnActor) {
     payloadSectionsLoad(actorModel, variant + 0xCF010100);
     func_001C0A48(actorModel, 0xCF010300, 1);
     actorModel->unk_528 = gEmitterModelTable;
-    func_0028D760(actorModel);
+    XenoActorRebuildBuffers(actorModel);
     XenoActorSetChannelValue(actorModel, 12.0f);
     XenoActorSetMode(actorModel, 0);
     XenoActorSetChannelValueB(actorModel, 1.0f);
@@ -812,7 +813,7 @@ s32 emitterActorAttachChild(SpawnModel *parentModel, s32 resourceKey, s32 jointI
     childModel->child514 = parentModel->child514;
     XenoActorAttachChildToJoint(parentModel, childModel, jointId);
     if (mode != 4 && mode != 6) {
-        func_0028D760(childModel);
+        XenoActorRebuildBuffers(childModel);
     }
     childModel->drawFlags |= 4;
     return (s32) childModel;

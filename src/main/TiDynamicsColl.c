@@ -4,6 +4,7 @@
 #include "main/TiDynamicsColl.h"
 #include "main/TiGlobalColl.h"
 #include "main/TiMRPackage.h"
+#include "main/TiXacAnimCurve.h"
 /* Address of a table at a byte displacement read from the data at runtime (not a constant field). */
 #define BYTE_OFFSET(base, displacement) ((u8 *) (base) + (displacement))
 /* The same address typed as `type *`, so each table pointer needs no cast at its use. */
@@ -47,7 +48,7 @@ void tiDynamicsCollTransformVectors(TiMRPackage *mrPackage)
 }
 
 TiGlobalCollSet *tiGlobalCollGetHandle(void);
-void xacReadJointCurves12Padded(f32 *jointCurveValues, u8 **ppJointHeader, f32 curveParam);
+/* kept: xacReadJointCurves15 is not in main/TiXacAnimCurve.h; its definition is src/main/TiXacAnimCurve.c. */
 u8 *xacReadJointCurves15(f32 *jointCurveValues, u8 **ppJointHeader, f32 curveParam);
 
 /* Level from which tiGlobalCollEvalSubobject takes the second sub-object routine. */
@@ -64,11 +65,9 @@ typedef struct TiGlobalCollObject {
 /* The current collision handle: set by tiGlobalCollSetHandle, cleared by tiGlobalCollClearHandle
  * and read by tiGlobalCollGetHandle. Zero means that no collision set is active. */
 extern TiGlobalCollSet *tiGlobalCollHandle;
-/* Scaffold-owned float at 0x005501B4 (small data, gp-relative): the accumulate fraction of tiDynamicsCollClampAbovePlane. */
-extern f32 gTiDynCollPlaneFraction;
 /* Scaffold-owned float at 0x005501B8 (small data): the length used when the displacement of tiDynamicsCollPushPointOutOfSphere
  * is zero. */
-extern f32 D_005501B8;
+extern f32 tiDynamicsCollPushPointDefaultLength;
 void xglMatrixInverse(Matrix4 destination, Matrix4 source);
 void xglCurMatrixGet(Matrix4 matrix);
 void tiVu0LoadIdentityMatrix(void);
@@ -193,7 +192,7 @@ void tiDynamicsCollPushOutSphere(Vector4 *position, Vector4 *accumulator, const 
     accumulator->z += (position->z - original.z) * 0.7f;
 }
 
-/* Clamps the point above the record's plane (flags bit 0x1 skips the record). When the transformed point is below
+/* Clamps the point above the record's plane (disableBits bit 0x1 skips the record). When the transformed point is below
  * the plane, the accumulator moves by 0.2f of the change and the position takes the clamped point. */
 void tiDynamicsCollClampAbovePlane(Vector4 *position, Vector4 *accumulator, TiCollMatrix *matrixRecord, TiMRPackage *mrPackage) {
     Vector4 point;
@@ -211,9 +210,9 @@ void tiDynamicsCollClampAbovePlane(Vector4 *position, Vector4 *accumulator, TiCo
         point.y = 0.0f;
         xglVectorMulMat(&point, matrixRecord->matrix10, &point);
         xglVectorMulMat(&point, mrPackage->globalMat[matrixRecord->placedMatrixIndex], &point);
-        accumulator->x += (point.x - position->x) * gTiDynCollPlaneFraction;
-        accumulator->y += (point.y - position->y) * gTiDynCollPlaneFraction;
-        accumulator->z += (point.z - position->z) * gTiDynCollPlaneFraction;
+        accumulator->x += (point.x - position->x) * 0.7f;
+        accumulator->y += (point.y - position->y) * 0.7f;
+        accumulator->z += (point.z - position->z) * 0.7f;
         position->x = point.x;
         position->y = point.y;
         position->z = point.z;
@@ -518,8 +517,19 @@ void tiGlobalCollClampScale(TiSolverState *solverState)
     }
 }
 
-INCLUDE_ASM("asm/main/nonmatchings/TiDynamicsColl", func_00296528);
+void tiGlobalCollSetHandle(TiGlobalCollSet *collSet);
 
+/* Clears the collision handle: it sets the handle to zero, as tiGlobalCollSetHandle does for a set. */
+void tiGlobalCollClearHandle(void) {
+    tiGlobalCollSetHandle(0);
+}
+
+/* Makes collSet the active collision set (zero for none). */
+void tiGlobalCollSetHandle(TiGlobalCollSet *collSet) {
+    tiGlobalCollHandle = collSet;
+}
+
+/* Returns the active collision set, or zero when none is active. */
 TiGlobalCollSet *tiGlobalCollGetHandle(void) {
     return tiGlobalCollHandle;
 }
@@ -530,7 +540,7 @@ void tiGlobalCollEvalSubobject(f32 *jointCurveValues, TiGlobalCollObject *collOb
 
     subobjectPtr = &collObject->subobject;
     if (collObject->level < TI_GLOBAL_COLL_LEVEL_LIMIT) {
-        xacReadJointCurves12Padded(jointCurveValues, &subobjectPtr, amount);
+        xacReadJointCurvesPadded(jointCurveValues, &subobjectPtr, amount);
         return;
     }
     xacReadJointCurves15(jointCurveValues, &subobjectPtr, amount);

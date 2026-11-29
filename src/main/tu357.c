@@ -1,17 +1,57 @@
 #include "common.h"
 
-INCLUDE_ASM("asm/main/nonmatchings/tu357", func_002AB950);
+void func_002DB120(void);
+
+typedef int s32;
+#include "main/tu362.h"
+
+s32 seReturnFalse(void);
+void seNoop(void);
+void xglSleep(void);
+extern void (*D_00550F84)(void);
+
+/* Installs func_002DB120 as the pending-step hook and runs it until it returns non-zero,
+   calling seReturnFalse/seNoop and xglSleep between tries. */
+void func_002AB950(void) {
+    s32 hookResult;
+
+    D_00550F84 = func_002DB120;
+    do {
+        /* kept: the slot is declared void (*)(void) but the hook returns s32 */
+        hookResult = ((s32 (*)(void)) D_00550F84)();
+        if (seReturnFalse()) {
+            seNoop();
+        }
+        xglSleep();
+    } while (hookResult == 0);
+}
 
 typedef signed char s8;
+
 typedef unsigned char u8;
-typedef int s32;
+
 typedef float f32;
+
+typedef struct SceneWordQuad {
+    s32 word0;
+    s32 word1;
+    s32 word2;
+    s32 word3;
+} SceneWordQuad;
 
 typedef struct SceneState {
     s32 headWord;                 /* 0x0000, cleared by sceneSystemsInit */
-    u8 unmodeled_0004[0xF50];
+    u8 unmodeled_0004[0xE2C];
+    f32 sceneFloatE30;
+    f32 sceneFloatE34;
+    f32 sceneFloatE38;
+    SceneWordQuad quadPair[2];    /* 0xE3C, written by sceneQuadPairSet */
+    u8 unmodeled_0E5C[0xF4];
+    s32 sceneWordF50;
     s32 counterA;                 /* 0xF54, cleared by sceneStateCountersClear */
-    u8 unmodeled_0F58[0x0C];
+    s32 sceneWordF58;
+    s32 sceneWordF5C;
+    s32 sceneWordF60;
     s32 counterB;                 /* 0xF64, cleared by sceneStateCountersClear */
     u8 unmodeled_0F68[0x04];
     s32 mask;                     /* 0xF6C, set to 0xFFFF by sceneSystemsInit */
@@ -26,9 +66,10 @@ typedef struct SceneLinkPairs {
 } SceneLinkPairs;
 
 extern void (*D_004C83D4[])(void);
-extern unsigned char sceneLinkPairBlock[];
+static unsigned char sceneLinkPairBlock[16];
 extern unsigned char D_005C1240[];
 extern f32 sceneTimer;
+
 #define gSceneState (*(SceneState *) D_005C1240)
 #define gSceneLinkPairs (*(SceneLinkPairs *) sceneLinkPairBlock)
 
@@ -39,8 +80,8 @@ void func_00220B90(s32 selector, s32 value);
 void mcClearSetupStatus(void);
 void func_00220D28(void);
 void func_002ABB48(void);
-void func_002ABF18(void);
-void func_002ACDD0(void);
+void sceneDrawLayers(void);
+void sceneFlagsClearSlots(void);
 void func_002AD598(void);
 void func_002ADD48(void);
 void func_002AEBE8(void);
@@ -102,14 +143,14 @@ void sceneSystemsInit(void)
     sceneLinkStateClear();
     sceneLinkSetFlag45(0);
     sceneTimer = 0.0f;
-    func_002ACDD0();
+    sceneFlagsClearSlots();
     gSceneState.mask = 0xFFFF;
     gSceneState.sceneFlags = 0x4100;
     sceneSharedModeSet(0);
     sineWavesReset();
     sceneFrameUpdate();
     func_002ABB48();
-    D_004C83D4[0] = func_002ABF18;
+    D_004C83D4[0] = sceneDrawLayers;
 }
 
 void sceneHookClear(void) {
@@ -122,7 +163,18 @@ void sceneHookRunStep(void) {
     effectPoolClearTails();
 }
 
-INCLUDE_ASM("asm/main/nonmatchings/tu357", func_002ABB48);
+/* Resets the scene word block at 0xF50..0xF70 to its start-of-scene values. */
+void func_002ABB48(void) {
+    gSceneState.sceneWordF5C = 1;
+    gSceneState.counterB = 0;
+    gSceneState.sceneWordF50 = 0;
+    gSceneState.sceneWordF60 = 0;
+    gSceneState.sceneWordF58 = 0;
+    /* kept: the empty do/while(0) is a scheduling barrier; removing it changes the emitted order */
+    do {
+    } while (0);
+    gSceneState.counterA = 0;
+}
 
 extern s32 D_005C21A0[];
 
@@ -142,22 +194,96 @@ s32 sceneSecondWordGet(void) {
     return D_005C21A4[0];
 }
 
-INCLUDE_ASM("asm/main/nonmatchings/tu357", func_002ABBA8);
+s32 counterGetValue(void);
+void mrPackUpdateModes(void);
+void func_002ABBA8(void);
 
-INCLUDE_ASM("asm/main/nonmatchings/tu357", func_002ABBF0);
+/* When counterGetValue is non-zero, resets both scene counters and updates the pack modes. */
+void func_002ABBA8(void) {
+    if (counterGetValue() != 0) {
+        gSceneState.counterA = 0;
+        gSceneState.counterB = 0;
+        func_002AF118(0);
+        mrPackUpdateModes();
+    }
+}
 
-extern f32 sceneTimerStep;
-extern f32 sceneTimerLimit;
+void slotLayoutUpdate(s32 slot, s32 value);
+void entryStoreClamped(s32 index, f32 value);
+extern f32 gSlotLevelMinimum[];
+void sceneLevelStep(void);
+
+/* Advances the level counters by one step: the level (sceneWordF50) rises while the
+   layout is open, three floats are clamped to 0..128, and the slots take clamped levels. */
+void sceneLevelStep(void) {
+    SceneState *scene = &gSceneState;
+    f32 level;
+    f32 levelMinusTwo;
+    s32 raise = 0;
+    f32 levelScale;
+
+    if (scene->sceneWordF5C != 0) {
+        scene->sceneWordF50 += 1;
+    }
+    scene->counterA += 1;
+    if (scene->counterA >= 101) {
+        scene->counterA = 100;
+    }
+    slotLayoutUpdate(scene->sceneWordF50, 0);
+    scene->counterB = func_002AF118(scene->counterA);
+
+    level = (f32) scene->sceneWordF50;
+    if (6.0f < level) {
+        scene->sceneWordF58 = (s32) ((level - 6.0f) * 19.166666f);
+    }
+    if (scene->sceneWordF58 >= 129) {
+        scene->sceneWordF58 = 128;
+        raise = 1;
+    }
+
+    levelScale = 19.166666f;
+    scene->sceneFloatE30 = level * levelScale;
+    if (128.0f < scene->sceneFloatE30) {
+        scene->sceneFloatE30 = 128.0f;
+    }
+    if (scene->sceneFloatE30 < 0.0f) {
+        scene->sceneFloatE30 = 0.0f;
+    }
+    levelMinusTwo = level - 2.0f;
+    scene->sceneFloatE34 = levelMinusTwo * levelScale;
+    if (128.0f < scene->sceneFloatE34) {
+        scene->sceneFloatE34 = 128.0f;
+    }
+    if (scene->sceneFloatE34 < 0.0f) {
+        scene->sceneFloatE34 = 0.0f;
+    }
+    scene->sceneFloatE38 = (level - 4.0f) * levelScale;
+    if (128.0f < scene->sceneFloatE38) {
+        scene->sceneFloatE38 = 128.0f;
+    }
+    if (scene->sceneFloatE38 < 0.0f) {
+        scene->sceneFloatE38 = 0.0f;
+    }
+
+    entryStoreClamped(0, gSlotLevelMinimum[0] - levelMinusTwo * 10.0f);
+    entryStoreClamped(1, gSlotLevelMinimum[0] - ((f32) scene->sceneWordF50 - 4.0f) * 10.0f);
+    entryStoreClamped(2, gSlotLevelMinimum[0] - ((f32) scene->sceneWordF50 - 6.0f) * 10.0f);
+
+    if (raise != 0) {
+        if (128.0f <= scene->sceneFloatE38) {
+            scene->sceneWordF5C = 0;
+            scene->sceneWordF60 = 1;
+        }
+    }
+}
+
 void sheetSetIndex(s32 index);
 void func_002209C0(void);
 void func_00220E00(void);
-void func_002ABBA8(void);
-void func_002ABBF0(void);
 void func_002AD640(void);
 void func_002AE030(void);
 void func_002AEC38(void);
 void func_002AF830(s32 mode);
-void mrPackUpdateModes(void);
 s32 mrPackCurrentValue(void);
 void func_002BA858(s32 mode);
 void func_002BB4E8(void);
@@ -173,18 +299,19 @@ void func_002C61E8(void);
 void func_002C6B50(void);
 void sineWavesAdvance(void);
 
+/* Advances the scene timer (wrapping at 2*pi) and runs the per-frame update chain. */
 void sceneFrameUpdate(void) {
     f32 timer;
     s32 currentSheetIndex;
 
-    timer = sceneTimer + sceneTimerStep;
-    if (sceneTimerLimit < timer) {
+    timer = sceneTimer + 0.2f;
+    if (6.2831855f < timer) {
         sceneTimer = 0.0f;
     } else {
         sceneTimer = timer;
     }
     sineWavesAdvance();
-    func_002ABBF0();
+    sceneLevelStep();
     mrPackUpdateModes();
     func_002BB4E8();
     func_002AF830(0);
@@ -209,7 +336,126 @@ void sceneFrameUpdate(void) {
     func_002ABBA8();
 }
 
-INCLUDE_ASM("asm/main/nonmatchings/tu357", func_002ABF18);
+void xglFontFreeBuffer(void);
+void xglFontFlush(void);
+void xglFontDrawMaskedDefault(void);
+void xglFontDrawMaskedWith(s32 value);
+s32 xglFontGetAlphaScale(void);
+void xglFontSetAlphaScale(s32 value);
+void slotSetWordA(s32 slot, s32 value);
+s32 slotGetWordA(s32 slot);
+void func_002BB1C8(void);
+void wavePlaneDraw(void);
+void func_002AE530(void);
+void func_002BB5A0(void);
+void func_002B0720(s32 mode);
+void effectPoolClearHeads(void);
+void mrPackTickModeBOff(void);
+void func_002AFA68(s32 mode);
+void func_002ADAC0(void);
+void func_002ACED0(s32 slot);
+void func_002B6A80(void);
+void sceneCellUpdateIfEnabled(void);
+void func_002C0000(void);
+void func_002BCA30(void);
+void func_002BE2E0(void);
+void func_002BCF78(void);
+void func_002C2630(void);
+void seVoiceSlotsRelease(void);
+void seVoiceCursorDrawStatusPanel(s32 mode);
+void seVoiceUpdate(void);
+void seVoiceBankRelease(void);
+void func_002C6C00(void);
+void sceneHookRunStep(void);
+
+/* Runs the per-frame scene layers; most are gated by a sceneFlags bit and a non-zero mask. */
+void sceneDrawLayers(void) {
+    xglFontFreeBuffer();
+    if ((gSceneState.sceneFlags & 0x200) != 0 && gSceneState.mask != 0) {
+        slotSetWordA(0, 1);
+    } else {
+        slotSetWordA(0, 0);
+    }
+    if ((gSceneState.sceneFlags & 0x400) != 0 && gSceneState.mask != 0) {
+        slotSetWordA(1, 1);
+    } else {
+        slotSetWordA(1, 0);
+    }
+    if ((gSceneState.sceneFlags & 0x800) != 0 && gSceneState.mask != 0) {
+        slotSetWordA(2, 1);
+    } else {
+        slotSetWordA(2, 0);
+    }
+    if ((gSceneState.sceneFlags & 0x1000) != 0 && gSceneState.mask != 0) {
+        slotSetWordA(3, 1);
+    } else {
+        slotSetWordA(3, 0);
+    }
+    xglFontFreeBuffer();
+    if ((gSceneState.sceneFlags & 0x8) != 0 && gSceneState.mask != 0) {
+        func_002BB1C8();
+        wavePlaneDraw();
+    }
+    if ((gSceneState.sceneFlags & 0x20) != 0 && gSceneState.mask != 0) {
+        func_002AE530();
+    }
+    if ((gSceneState.sceneFlags & 0x40) != 0 && gSceneState.mask != 0) {
+        func_002BB5A0();
+        func_002B0720(0);
+    } else {
+        effectPoolClearHeads();
+    }
+    if ((gSceneState.sceneFlags & 0x1) != 0 && gSceneState.mask != 0) {
+        mrPackTickModeBOff();
+    }
+    func_002AFA68(0);
+    if ((gSceneState.sceneFlags & 0x2000) != 0 && gSceneState.mask != 0) {
+        func_002ADAC0();
+    }
+    if (slotGetWordA(0) != 0) {
+        func_002ACED0(0);
+    }
+    if (slotGetWordA(1) != 0) {
+        func_002ACED0(1);
+    }
+    if (slotGetWordA(2) != 0) {
+        func_002ACED0(2);
+    }
+    if (slotGetWordA(3) != 0) {
+        func_002ACED0(3);
+    }
+    if ((gSceneState.sceneFlags & 0x2) != 0 && gSceneState.mask != 0) {
+        func_002B6A80();
+        xglFontDrawMaskedDefault();
+    } else if ((gSceneState.sceneFlags & 0x1) != 0 && gSceneState.mask != 0) {
+        sceneCellUpdateIfEnabled();
+    }
+    if ((gSceneState.sceneFlags & 0x4000) != 0 && gSceneState.mask != 0) {
+        func_002C0000();
+    }
+    if ((gSceneState.sceneFlags & 0x100) != 0 && gSceneState.mask != 0) {
+        func_002BCA30();
+        func_002BE2E0();
+        func_002BCF78();
+    }
+    func_002C2630();
+    if ((gSceneState.sceneFlags & 0x10) != 0 && gSceneState.mask != 0) {
+        s32 savedAlpha = xglFontGetAlphaScale();
+        xglFontSetAlphaScale((u8) gSceneState.sceneWordF58);
+        xglFontDrawMaskedWith(0xB);
+        xglFontSetAlphaScale(savedAlpha & 0xFF);
+    }
+    if ((gSceneState.sceneFlags & 0x80) != 0 && gSceneState.mask != 0) {
+        xglFontDrawMaskedDefault();
+    }
+    seVoiceSlotsRelease();
+    seVoiceCursorDrawStatusPanel(0);
+    seVoiceUpdate();
+    seVoiceBankRelease();
+    func_002C6C00();
+    sceneHookRunStep();
+    xglFontFlush();
+}
 
 extern s32 sceneMaskBits[];
 
@@ -227,9 +473,73 @@ void sceneStateTick(void) {
     mrPackGetCurrentField();
 }
 
-INCLUDE_ASM("asm/main/nonmatchings/tu357", func_002AC328);
+typedef struct PackQuad {
+    s32 w0;
+    s32 w4;
+    s32 w8;
+    s32 w12;
+} PackQuad;
 
-INCLUDE_ASM("asm/main/nonmatchings/tu357", func_002AC3B0);
+typedef struct PackCall {
+    s32 w0;
+    s32 w4;
+    s32 w8;
+    u8 unmodeled_0C[4];
+    s32 w16;
+    s32 index;
+} PackCall;
+
+void mrPackClearPendingFlag(void);
+void func_002B3E70(PackCall *call);
+
+/* Calls func_002B3E70 for each PackQuad record, passing a PackCall built from it. */
+void func_002AC328(PackQuad *records, s32 count) {
+    PackCall call;
+    s32 i;
+
+    mrPackClearPendingFlag();
+    for (i = 0; i < count; i++) {
+        call.index = i;
+        call.w0 = records[i].w0;
+        call.w4 = records[i].w4;
+        call.w8 = records[i].w8;
+        call.w16 = records[i].w12;
+        func_002B3E70(&call);
+    }
+}
+
+void njPlanePendingSet(s32 plane);
+void func_002B4010(void);
+
+/* Sets scene flag 0x2; modes 2..5 and 7 pick a plane through njPlanePendingSet and call func_002B4010, modes 1 and 6 only set the flag. */
+void scenePlaneSelect(s32 mode) {
+    gSceneState.sceneFlags |= 2;
+    switch (mode - 1) {
+    case 0:
+    case 5:
+        break;
+    case 1:
+        njPlanePendingSet(4);
+        func_002B4010();
+        return;
+    case 2:
+        njPlanePendingSet(3);
+        func_002B4010();
+        return;
+    case 4:
+        njPlanePendingSet(2);
+        func_002B4010();
+        return;
+    case 3:
+        njPlanePendingSet(6);
+        func_002B4010();
+        return;
+    case 6:
+        njPlanePendingSet(5);
+        func_002B4010();
+        break;
+    }
+}
 
 void mrPackArmModeA(void);
 
@@ -239,9 +549,75 @@ void stateFlag0002ClearAndReset(void)
     mrPackArmModeA();
 }
 
-INCLUDE_ASM("asm/main/nonmatchings/tu357", func_002AC498);
+typedef struct PackLatchRecord {
+    void *w0;
+    s32 w4;
+    s32 w8;
+    void *w12;
+} PackLatchRecord;
 
-INCLUDE_ASM("asm/main/nonmatchings/tu357", func_002AC520);
+typedef struct PackCallLatch {
+    void *w0;
+    s32 w4;
+    s32 w8;
+    s32 statusLatch;
+    void *w16;
+    s32 index;
+} PackCallLatch;
+
+void mrPackClearStatusLatch(void);
+void func_002B3F28(void *call);
+
+/* Calls func_002B3F28 for each record, passing a PackCallLatch built from it with a cleared status latch. */
+void func_002AC498(PackLatchRecord *records, s32 count) {
+    PackCallLatch call;
+    s32 i;
+
+    mrPackClearStatusLatch();
+    for (i = 0; i < count; i++) {
+        call.index = i;
+        call.w0 = records[i].w0;
+        call.w4 = records[i].w4;
+        call.w8 = records[i].w8;
+        call.w16 = records[i].w12;
+        call.statusLatch = 0;
+        func_002B3F28(&call);
+    }
+}
+
+typedef struct PackRecord5 {
+    void *w0;
+    s32 w4;
+    s32 w8;
+    s32 w12;
+    void *w16;
+} PackRecord5;
+
+typedef struct PackCallWide {
+    void *w0;
+    s32 w4;
+    s32 w8;
+    s32 w12;
+    void *w16;
+    s32 index;
+} PackCallWide;
+
+/* Calls func_002B3F28 for each PackRecord5, passing a PackCallWide built from it. */
+void func_002AC520(PackRecord5 *records, s32 count) {
+    PackCallWide call;
+    s32 i;
+
+    mrPackClearStatusLatch();
+    for (i = 0; i < count; i++) {
+        call.index = i;
+        call.w0 = records[i].w0;
+        call.w4 = records[i].w4;
+        call.w8 = records[i].w8;
+        call.w12 = records[i].w12;
+        call.w16 = records[i].w16;
+        func_002B3F28(&call);
+    }
+}
 
 void mrPackClearStates(void);
 
@@ -261,9 +637,148 @@ void sceneStateDispatch(void) {
     mrPackStepCurrent();
 }
 
-INCLUDE_ASM("asm/main/nonmatchings/tu357", func_002AC5F8);
+void mrPackUpdateByState(void);
+void func_002B4468(void);
+void mrPackRefreshModeB(void);
+void mrPackUpdateModeB(void);
+void mrPackFinishCurrent(void);
+void mrPackFlushCurrent(void);
 
-INCLUDE_ASM("asm/main/nonmatchings/tu357", func_002AC690);
+/* Dispatches the pack update for mode 1..6. */
+void mrPackDispatchMode(s32 mode) {
+    switch (mode) {
+    case 1:
+        mrPackUpdateByState();
+        return;
+    case 2:
+        func_002B4468();
+        return;
+    case 4:
+        mrPackRefreshModeB();
+        return;
+    case 3:
+        mrPackUpdateModeB();
+        return;
+    case 5:
+        mrPackFinishCurrent();
+        return;
+    case 6:
+        mrPackFlushCurrent();
+        break;
+    }
+}
+
+typedef struct SlotTail {
+    s32 field2C;
+    s32 field30;
+} SlotTail;
+
+typedef struct SlotParam {
+    s32 field00;
+    s32 field04;
+    s32 field08;
+    s32 field0C;
+    s32 field10;
+    s32 field14;
+    s32 field18;
+    s32 field1C;
+    s32 field20;
+    s32 field24;
+    s32 field28;
+    SlotTail tail;
+} SlotParam;
+
+void slotSetWordB(s32 slot, s32 value);
+void slotSetPairA(s32 slot, s32 a, s32 b);
+void func_002AF3A8(s32 slot, s32 a, s32 b);
+void slotSetPairB(s32 slot, s32 a, s32 b);
+void slotSetWordE(s32 slot, s32 value);
+void slotSetWordH(s32 slot, s32 value);
+void slotSetWordMaskedF(s32 slot, s32 value);
+void slotSetWordG(s32 slot, s32 value);
+void func_002AF528(s32 slot, SlotTail *tail);
+void func_002C0B68(s32 slot, s32 value);
+void drawTableASetPairB(s32 slot, s32 a, s32 b);
+void drawTableBSetPairA(s32 slot, s32 a, s32 b);
+void drawTableBSetPairB(s32 slot, s32 a, s32 b);
+
+void sceneSlotParamApply(s32 slotIndex, SlotParam *params) {
+    SlotParam slotParams;
+    SlotParam *rec;
+
+    slotParams = *params;
+    rec = &slotParams;
+    switch (slotIndex) {
+    case 1:
+        slotSetWordB(0, rec->field00);
+        slotSetPairA(0, rec->field04, rec->field08);
+        func_002AF3A8(0, rec->field0C, rec->field10);
+        slotSetPairB(0, rec->field14, rec->field18);
+        slotSetWordE(0, rec->field1C);
+        slotSetWordMaskedF(0, rec->field24);
+        slotSetWordG(0, rec->field28);
+        func_002AF528(0, &rec->tail);
+        slotSetWordH(0, rec->field20);
+        break;
+    case 2:
+        slotSetWordB(1, rec->field00);
+        slotSetPairA(1, rec->field04, rec->field08);
+        func_002AF3A8(1, rec->field0C, rec->field10);
+        slotSetPairB(1, rec->field14, rec->field18);
+        slotSetWordE(1, rec->field1C);
+        slotSetWordMaskedF(1, rec->field24);
+        slotSetWordG(1, rec->field28);
+        func_002AF528(1, &rec->tail);
+        slotSetWordH(1, rec->field20);
+        break;
+    case 3:
+        slotSetWordB(2, rec->field00);
+        slotSetPairA(2, rec->field04, rec->field08);
+        func_002AF3A8(2, rec->field0C, rec->field10);
+        slotSetPairB(2, rec->field14, rec->field18);
+        slotSetWordE(2, rec->field1C);
+        slotSetWordMaskedF(2, rec->field24);
+        slotSetWordG(2, rec->field28);
+        func_002AF528(2, &rec->tail);
+        slotSetWordH(2, rec->field20);
+        break;
+    case 5:
+        slotSetWordB(3, rec->field00);
+        slotSetPairA(3, rec->field04, rec->field08);
+        func_002AF3A8(3, rec->field0C, rec->field10);
+        slotSetPairB(3, rec->field14, rec->field18);
+        slotSetWordE(3, rec->field1C);
+        slotSetWordMaskedF(3, rec->field24);
+        slotSetWordG(3, rec->field28);
+        func_002AF528(3, &rec->tail);
+        slotSetWordH(3, rec->field20);
+        break;
+    case 6:
+        func_002C0B68(0, rec->field00);
+        drawTableASetPairB(0, rec->field04, rec->field08);
+        drawTableBSetPairA(0, rec->field0C, rec->field10);
+        drawTableBSetPairB(0, rec->field14, rec->field18);
+        break;
+    case 7:
+        func_002C0B68(1, rec->field00);
+        drawTableASetPairB(1, rec->field04, rec->field08);
+        drawTableBSetPairA(1, rec->field0C, rec->field10);
+        drawTableBSetPairB(1, rec->field14, rec->field18);
+        break;
+    case 8:
+        func_002C0B68(2, rec->field00);
+        drawTableASetPairB(2, rec->field04, rec->field08);
+        drawTableBSetPairA(2, rec->field0C, rec->field10);
+        drawTableBSetPairB(2, rec->field14, rec->field18);
+        break;
+    case 9:
+        func_002C0B68(3, rec->field00);
+        drawTableASetPairB(3, rec->field04, rec->field08);
+        drawTableBSetPairA(3, rec->field0C, rec->field10);
+        drawTableBSetPairB(3, rec->field14, rec->field18);
+        break;
+    }
+}
 
 void playbackModeSet(s8 value);
 
@@ -283,11 +798,61 @@ void counterSetNonNegative(s32 counterAmount) {
     counterSet((counterAmount < 0) ? 0 : counterAmount);
 }
 
-INCLUDE_ASM("asm/main/nonmatchings/tu357", func_002ACA80);
+/* Sets or clears flag 0x2000 and stores bitOn in headWord. */
+void func_002ACA80(s32 bitOn) {
+    if (bitOn != 0) {
+        gSceneState.sceneFlags |= 0x2000;
+    } else {
+        gSceneState.sceneFlags &= 0xDFFF;
+    }
+    gSceneState.headWord = bitOn;
+}
 
-INCLUDE_ASM("asm/main/nonmatchings/tu357", func_002ACAB0);
+/* Sets or clears flag 0x1. */
+void func_002ACAB0(s32 bitOn) {
+    if (bitOn != 0) {
+        gSceneState.sceneFlags |= 0x1;
+        return;
+    }
+    gSceneState.sceneFlags &= 0xFFFE;
+}
 
-INCLUDE_ASM("asm/main/nonmatchings/tu357", func_002ACAE8);
+
+
+/* Sets or clears the 0x200/0x400/0x800 slot flag for mode 1..3; mode 4 sets or clears all three. */
+void func_002ACAE8(s32 mode, s32 bitOn) {
+    if (mode == 4) {
+        if (bitOn != 0) {
+            gSceneState.sceneFlags |= 0xE00;
+            return;
+        }
+        gSceneState.sceneFlags &= 0xF1FF;
+        return;
+    }
+    if (mode == 1) {
+        if (bitOn != 0) {
+            gSceneState.sceneFlags |= 0x200;
+            return;
+        }
+        gSceneState.sceneFlags &= 0xFDFF;
+        return;
+    }
+    if (mode == 2) {
+        if (bitOn != 0) {
+            gSceneState.sceneFlags |= 0x400;
+            return;
+        }
+        gSceneState.sceneFlags &= 0xFBFF;
+        return;
+    }
+    if (mode == 3) {
+        if (bitOn != 0) {
+            gSceneState.sceneFlags |= 0x800;
+            return;
+        }
+        gSceneState.sceneFlags &= 0xF7FF;
+    }
+}
 
 void stateFlag1000Set(s32 bitOn)
 {
@@ -352,7 +917,15 @@ void stateFlag0080Set(s32 bitOn)
     gSceneState.sceneFlags &= 0xFF7F;
 }
 
-INCLUDE_ASM("asm/main/nonmatchings/tu357", func_002ACD50);
+/* Sets flag 0x100; clearing it also runs func_002BD230. */
+void func_002ACD50(s32 bitOn) {
+    if (bitOn != 0) {
+        gSceneState.sceneFlags |= 0x100;
+        return;
+    }
+    gSceneState.sceneFlags &= 0xFEFF;
+    func_002BD230();
+}
 
 void slotUsedFlagSet(s32 index, s32 value);
 
@@ -366,7 +939,16 @@ void sceneRecordFlagSet(s32 recordNumber) {
     sceneRecordFlagWordSet(recordNumber, 1);
 }
 
-INCLUDE_ASM("asm/main/nonmatchings/tu357", func_002ACDD0);
+/* Clears the 32 slot-used flags and the two record flag words. */
+void sceneFlagsClearSlots(void) {
+    s32 i;
+
+    for (i = 0; i < 32; i++) {
+        slotUsedFlagSet(i, 0);
+    }
+    sceneRecordFlagWordSet(0, 0);
+    sceneRecordFlagWordSet(1, 0);
+}
 
 void sceneStatusFlagIsOne(void);
 
@@ -374,4 +956,30 @@ void scenePollStatus(void) {
     sceneStatusFlagIsOne();
 }
 
-INCLUDE_ASM("asm/main/nonmatchings/tu357", func_002ACE40);
+/* Copies a SceneWordQuad from source into quadPair[0] (mode 0) or quadPair[1] (mode 1). */
+void sceneQuadPairSet(s32 mode, SceneWordQuad *source) {
+    SceneWordQuad srcQuad;
+
+    srcQuad = *source;
+    if (mode == 0) {
+        gSceneState.quadPair[0].word0 = srcQuad.word0;
+        gSceneState.quadPair[0].word1 = srcQuad.word1;
+        gSceneState.quadPair[0].word2 = srcQuad.word2;
+        gSceneState.quadPair[0].word3 = srcQuad.word3;
+    } else if (mode == 1) {
+        gSceneState.quadPair[1].word0 = srcQuad.word0;
+        gSceneState.quadPair[1].word1 = srcQuad.word1;
+        gSceneState.quadPair[1].word2 = srcQuad.word2;
+        gSceneState.quadPair[1].word3 = srcQuad.word3;
+    }
+}
+
+unsigned char D_005C1240[288];
+
+const s32 D_0053D408[18] = {
+    -2, 0, -1, -1,
+    0, -2, 1, -1,
+    2, 0, 1, 1,
+    0, 2, -1, 1,
+    0, 0,
+};

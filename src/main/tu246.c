@@ -1,6 +1,7 @@
 #include "common.h"
 
 #include "shared.h"
+#include "main/undulate.h"
 
 /* One value of the scratchpad block at 0x70000000 (the effect work area). */
 #define SEF_SCRATCHPAD(type, offset) (*(type *) (0x70000000 + (offset)))
@@ -71,26 +72,24 @@ typedef struct MapProbeObject {
     unsigned char unmodeled_0C[0x14 - 0xC];
     float heightTolerance;              /* +0x14 */
     unsigned char unmodeled_18[0x1C - 0x18];
-    s32 probeBlocks[(48 - 0x1C) / 4];    /* +0x1C: the block slots that follow the probe object */
+    MapRecordGroup *probeBlocks[(48 - 0x1C) / 4];    /* +0x1C: the block slots that follow the probe object */
 } MapProbeObject;
 
 #define gMapProbeObject (*(MapProbeObject *) gMapProbeObjectStorage)
 
-s32 func_002A70E8();
 
 void mapProbeObjectInit(void) {
-    func_002A70E8(gMapProbeObjectStorage);
+    /* kept: gMapProbeObjectStorage is the 48-byte MapProbeObject view of the MapCollisionObject layout */
+    func_002A70E8((MapCollisionObject *) gMapProbeObjectStorage);
     gMapProbeObject.previousRecord = 0;
     gMapProbeObject.bits = 0x803;
     gMapProbeObject.heightTolerance = 1000.0f;
     gMapProbeObject.hitRecord = 0;
 }
 
-s32 func_002A6FA8();
-
 /* Allocates the 512-byte probe block for recordId through func_002A6FA8 and stores it in gMapProbeObject.probeBlocks[0]; returns 0 when none is granted. */
-s32 mapProbeAllocBlock(void *recordId) {
-    s32 probeBlock = func_002A6FA8(512, recordId);
+s32 mapProbeAllocBlock(s32 recordId) {
+    MapRecordGroup *probeBlock = func_002A6FA8(512, recordId);
 
     if (probeBlock == 0) {
         return 0;
@@ -128,9 +127,9 @@ typedef struct PointRange {
 f32 sinf(f32);
 
 /* Copies into nearestPoint the point of the record's point list whose x is closest to the centre-based line at angle. Returns 0 when the record is not loaded or the list is empty. */
-s32 mapProbeNearestPoint(Vector4 *nearestPoint, void *recordId, Vector4 *centre, f32 angle) {
+s32 mapProbeNearestPoint(Vector4 *nearestPoint, s32 recordId, Vector4 *centre, f32 angle) {
     PointRange *pointRange;
-    s32 pointBlock;
+    MapRecordGroup *pointBlock;
     Vector4 *firstPoint;
     Vector4 *pointCursor;
     s32 pointCount;
@@ -189,7 +188,7 @@ void mapProbeObjectReset(void) {
     mapProbeObjectInit();
 }
 
-s32 mapProbeSegmentTest(Vector4 *pickedPoint, void *recordId, f32 radius, Vector4 *probeSegment, Vector4 *origin, f32 angle);
+s32 mapProbeSegmentTest(Vector4 *pickedPoint, s32 recordId, f32 radius, Vector4 *probeSegment, Vector4 *origin, f32 angle);
 void xglPointScaleOffsetAlongSegment(Vector4 *pickedPoint, Vector4 *pointsBegin, Vector4 *dir, Vector4 *origin);
 void *memset();
 extern Vector4 gMapProbeForwardAxis;
@@ -200,7 +199,7 @@ typedef struct ProbeSpan {
 } ProbeSpan;
 
 /* Span hit test: tests the picked point along the span angle (mapProbeSegmentTest) and, when the first test misses, again from the centre at angle 0 with the origin moved along gMapProbeForwardAxis. Returns 1 on a hit, 0 otherwise. */
-s32 mapProbeSpanHit(Vector4 *centre, void *recordId, Vector4 *origin, ProbeSpan *probeSpan, f32 radius) {
+s32 mapProbeSpanHit(Vector4 *centre, s32 recordId, Vector4 *origin, ProbeSpan *probeSpan, f32 radius) {
     Vector4 points[2];
     s32 hitResults[2];
     Vector4 scaledOrigin;
@@ -247,7 +246,7 @@ s32 xglPointListFindDistance(Vector4 *pickedPoint, Vector4 *hitBuffer, s32 hits,
 s32 xglPointListFindAxisExtreme(Vector4 *pickedPoint, Vector4 *hitBuffer, s32 hits);
 
 /* Probe test of one segment against the record. Returns 2 for a sphere hit, 1 for a distance or axis-extreme hit, -1 when the probe finds no hit and -2 when the record cannot be loaded. */
-s32 mapProbeSegmentTest(Vector4 *pickedPoint, void *recordId, f32 radius, Vector4 *probeSegment, Vector4 *origin,
+s32 mapProbeSegmentTest(Vector4 *pickedPoint, s32 recordId, f32 radius, Vector4 *probeSegment, Vector4 *origin,
                   f32 angle) {
     s32 hitCount;
     s32 sphereHit;

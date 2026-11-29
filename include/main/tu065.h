@@ -75,7 +75,7 @@ typedef struct GameLoopBlock {
     float talkMs;                           /* 0x1DC: "Talk" */
     float objMs;                            /* 0x1E0: "Obj" */
     float pxyFlushMs;                       /* 0x1E4: "pxyFlush" */
-    float unk_1E8;                          /* 0x1E8: unk_1E8 and unk_1EC are passed to func_00291118 */
+    float unk_1E8;                          /* 0x1E8: unk_1E8 and unk_1EC are passed to XenoActorSetShadowPlanes */
     float unk_1EC;                          /* 0x1EC */
     int displayFlags;                       /* 0x1F0: GAME_LOOP_DISPLAY_FLAG_* (tu064) */
 } GameLoopBlock;

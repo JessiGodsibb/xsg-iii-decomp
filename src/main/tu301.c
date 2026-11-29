@@ -141,7 +141,7 @@ typedef struct RgDispModelHeader {
 } RgDispModelHeader;
 
 f32 MMathCalcLength(Vector4 *vector);
-f32 func_002AA490(Vector4 *position, Vector4 *direction, void *table);
+f32 UnduCheck(Vector4 *position, Vector4 *direction, void *table);
 void func_00279590(s16 slot, XenoActor *actor, Vector4 *target, u32 flags, f32 scale);
 f32 pointSegmentRingLength(s16 slot);
 void slotRecordSetScale(s16 slot, f32 scale);
@@ -215,7 +215,7 @@ void actorPathAdvance(void) {
                 actorScaleXYZ(&pathState->offset, &pathState->offset, pathValue);
                 pathState->pathLength = MMathCalcLength(&pathState->offset);
             }
-            pathValue = func_002AA490(&pathState->actor->position, &pathState->offset, pathState->actor->collision);
+            pathValue = UnduCheck(&pathState->actor->position, &pathState->offset, pathState->actor->collision);
             if (pathValue != -1000.0f) {
                 pathState->pathBlock->pathResult = pathValue;
             }
@@ -239,7 +239,7 @@ void actorPathAdvance(void) {
                 pathState->pathLength = stepLength;
                 actorScaleXYZ(&pathState->offset, pathState->direction, stepLength);
             }
-            pathValue = func_002AA490(&pathState->actor->position, &pathState->offset, pathState->actor->collision);
+            pathValue = UnduCheck(&pathState->actor->position, &pathState->offset, pathState->actor->collision);
             if (pathValue != -1000.0f) {
                 pathState->pathBlock->pathResult = pathValue;
             }
@@ -269,7 +269,7 @@ void actorPathAdvance(void) {
             pathRecord->stepIndex++;
         }
     } else {
-        pathValue = func_002AA490(&pathState->actor->position, 0, pathState->actor->collision);
+        pathValue = UnduCheck(&pathState->actor->position, 0, pathState->actor->collision);
         if (pathValue != -1000.0f) {
             pathState->pathBlock->pathResult = pathValue;
         }
@@ -379,7 +379,7 @@ void actorPathAdvanceNoOrigin(void) {
                 actorScaleXYZ(&pathState->offset, &pathState->offset, pathValue);
                 pathState->pathLength = MMathCalcLength(&pathState->offset);
             }
-            pathValue = func_002AA490(&pathState->actor->position, &pathState->offset, pathState->actor->collision);
+            pathValue = UnduCheck(&pathState->actor->position, &pathState->offset, pathState->actor->collision);
             if (pathValue != -1000.0f) {
                 slotFollowTargetHeight(RgDispModelFindByKey(0), pathValue);
             }
@@ -403,7 +403,7 @@ void actorPathAdvanceNoOrigin(void) {
                 pathState->pathLength = stepLength;
                 actorScaleXYZ(&pathState->offset, pathState->direction, stepLength);
             }
-            func_002AA490(&pathState->actor->position, &pathState->offset, pathState->actor->collision);
+            UnduCheck(&pathState->actor->position, &pathState->offset, pathState->actor->collision);
             if (pathRecord->stepIndex == pathRecord->stepCount) {
                 func_00279590(pathState->slot, pathState->actor, 0, 0x1021, 0.0f);
                 arrived = 1;
@@ -430,7 +430,7 @@ void actorPathAdvanceNoOrigin(void) {
             pathRecord->stepIndex++;
         }
     } else {
-        func_002AA490(&pathState->actor->position, 0, pathState->actor->collision);
+        UnduCheck(&pathState->actor->position, 0, pathState->actor->collision);
     }
     if (pathRecord->moveFlags & 0x20) {
         sceneBytes = sceneFlagWordGet();

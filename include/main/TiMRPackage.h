@@ -16,7 +16,7 @@ typedef struct TiHrcData TiHrcData;
  * +0xD0, sphere entries first. */
 typedef struct TiHrcDynamics TiHrcDynamics;
 
-/* The package: the first word, the state blocks at +0x10 and +0x60, the entry of state A at +0xC0, the hierarchy
+/* The package: the solver pass count, the state blocks at +0x10 and +0x60, the entry of state A at +0xC0, the hierarchy
  * data at +0xD0 and the matrix and solver arrays at +0xEC, +0xF0 and +0xFC. */
 typedef struct TiMRPackage TiMRPackage;
 
@@ -151,8 +151,13 @@ struct TiHrcDynamics {
  * position to aim at, the smoothing bounds and the current rotations.
  */
 struct TiMRState {
-    int motionFlags;      /* +0x0: flag word (tiWordSetBits/tiWordClearBits) */
-    float speed;
+    union {
+        long long flagsAndSpeed; /* +0x0: the doubleword of the two, tested whole by tiMtnBlend */
+        struct {
+            int motionFlags;  /* +0x0: flag word (tiWordSetBits/tiWordClearBits) */
+            float speed;      /* +4 */
+        };
+    };
     float position;
     float channelValue;
     int rangeMin;   /* +0x10: the range of the advance (tiMRStateSetRange) */
@@ -167,12 +172,12 @@ struct TiMRState {
 };
 
 /*
- * The package (0x140 bytes: the initializer memsets 0x140). The first word, the target node of the aim at +0x04,
+ * The package (0x140 bytes: the initializer memsets 0x140). The solver pass count, the target node of the aim at +0x04,
  * the two state blocks, the scale vector, the entry and table pointers of each state, the hierarchy pointer and
  * the matrix and solver arrays at +0xEC, +0xF0, +0xF4 and +0xFC are evidenced.
  */
 struct TiMRPackage {
-    int first_word;
+    int solverPassCount;      /* +0x00: dynamics solve passes per frame (tiMRPackageSetFirstWord; 1 after the initializer) */
     int targetNode;           /* +0x04: node index that the aim solver targets (0x1D after the initializer) */
     unsigned char unmodeled_08[8];
     TiMRState bodyAnimBlend;        /* +0x10 */
@@ -187,7 +192,7 @@ struct TiMRPackage {
     struct TiPamData *pamData;       /* +0xD4: parts animation data, its two shorts at +8 and +A bound state A */
     struct TiNodeTable *nodeTable;   /* +0xD8: pStatus, the node point table (tiMRPackageSetEntryTableC) */
     void *xstData;            /* +0xDC: header tagged "XST ": its ints at +0xC and +0x10 are the range of state A (tiMRPackageSetXstHeader) */
-    void *xstRecord;          /* +0xE0: the record of xstData that func_00299770 selected for the playback position, 0 when none */
+    void *xstRecord;          /* +0xE0: the record of xstData that tiMRPackageSelectXstElement selected for the playback position, 0 when none */
     unsigned char unmodeled_e4[4];
     int unmodeled_e8;         /* +0xE8 */
     Matrix4 *localMat;        /* +0xEC: pLocalMat, one matrix per node (stored by tiMRPackageSetLocalMat) */
@@ -198,12 +203,14 @@ struct TiMRPackage {
     unsigned char unmodeled_100[0x10];
     float copyDst110;         /* +0x110: receives copySrc114 when TiMtnBlend swaps a matrix array with blendMat */
     float copySrc114;         /* +0x114 */
-    unsigned char unmodeled_118[8];
+    unsigned char unmodeled_118[4];
+    float blendHeight;        /* +0x11C: added to the global matrix heights by tiMotionApplyCopyHeight */
     float copyDst120;         /* +0x120: receives copySrc124 likewise */
     float copySrc124;         /* +0x124 */
     unsigned char unmodeled_128[8];
     float timeScale;          /* +0x130: stored as 1.0f by tiDynamicsNodeSolveNext (name provisional) */
-    unsigned char unmodeled_134[0xC];
+    struct XrgPartsState *partsStates; /* +0x134: one parts state per record of pamData (TiPartsAnim.c) */
+    unsigned char unmodeled_138[0x8];
 };
 
 /* One entry of the indexed node table (0x1C bytes): its matrix index and transform. */
@@ -252,7 +259,7 @@ typedef struct TiXacTables2 {
     unsigned int visibilityCount;
     int joint3Count;
     int skipOffset;
-    int unmodeled_1C;
+    unsigned int flags;     /* +0x2C: flag word of the entry, tested by the joint key update (xenoActor.c) */
     int jointOffset;
     int joint2Offset;
     int unmodeled_28;
@@ -275,6 +282,8 @@ struct TiOffsetEntry {
         TiXacTables1 first;
         TiXacTables2 second;
     } tables;        /* +0x10 */
+    unsigned char unmodeled_48[4];
+    int keyTableOffset;  /* +0x4C: offset of the joint key table (count, then key records) from the entry */
 };
 
 /* The parts animation data at +0xD4 of the package: two shorts bound state A (lower at +8, upper at +A), the joint
@@ -283,7 +292,8 @@ struct TiPamData {
     unsigned char unmodeled_00[8];
     short lowerLimit;  /* +8 */
     short upperLimit;  /* +A */
-    unsigned char curves[0]; /* +0xC */
+    int animPartCount; /* +0xC: records of the parts table */
+    unsigned char curves[0]; /* +0x10: the records follow */
 };
 
 /* One solver body (the pDynMat entry of a dynamics node, 0x40 bytes): the point, the accumulated correction and
