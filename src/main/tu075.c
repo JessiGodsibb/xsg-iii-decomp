@@ -71,7 +71,7 @@ void movieDecoderReset(s32, s32);
 void movieSetFlagByte(s32, s32, s32);
 void sbNativeHandlerMessagePost(s32, s32, s32);
 void seVoiceStartDefault(unsigned int handle);
-f32 func_0027DEF0(s32);
+f32 streamGroundHeightGet(s32);
 f32 MMathCalcDist(void *, void *);
 f32 MMathCalcDistXZ(void *, void *);
 s32 RgDispModelSetLocal(void *);
@@ -116,7 +116,7 @@ void func_001C33D8(RgDispModel *model) {
     actorId = model->actorId;
     reference = RgDispModelFindByKey(0);
     RgDispModelCopyActorValue(model);
-    if (slotFollowTargetHeight(model, func_0027DEF0(actorId)) != 0) {
+    if (slotFollowTargetHeight(model, streamGroundHeightGet(actorId)) != 0) {
         SpawnSlotSetPosition(model, actorId + 0x20);
     }
     if (!(model->range < MMathCalcDist(reference->position, model->position))) {
@@ -198,7 +198,7 @@ void RgDispModelUpdateProximity(RgDispModel *model)
   actorId = model->actorId;
   reference = RgDispModelFindByKey(0);
   RgDispModelCopyActorValue(model);
-  if (slotFollowTargetHeight(model, func_0027DEF0(actorId)) != 0)
+  if (slotFollowTargetHeight(model, streamGroundHeightGet(actorId)) != 0)
   {
     SpawnSlotSetPosition(model, actorId + 0x20);
   }
@@ -238,7 +238,7 @@ void func_001C3780(RgDispModel *model) {
     actorId = model->actorId;
     reference = RgDispModelFindByKey(0);
     RgDispModelCopyActorValue(model);
-    if (slotFollowTargetHeight(model, func_0027DEF0(actorId)) != 0) {
+    if (slotFollowTargetHeight(model, streamGroundHeightGet(actorId)) != 0) {
         SpawnSlotSetPosition(model, actorId + 0x20);
     }
     if (!(model->range < MMathCalcDist(reference->position, model->position))) {

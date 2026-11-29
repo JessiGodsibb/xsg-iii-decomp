@@ -284,7 +284,7 @@ void func_001C1FE0(SpawnerSlot *slot);
 
 
 void playbackSetupWithoutFlags(SpawnerSlot *slot, s32 newResourceId);
-s32 func_0027A7E8();
+s32 slotBindingClaim();
 
 static inline void vectorScaleAll(Vector4 *destination, Vector4 *source, f32 factor) {
     __asm__ __volatile__(
@@ -358,7 +358,7 @@ int slotEntryDoorCreate(TableSlotRequest *request) {
     MMathRotateMatrixY(&entry->localMatrix, &entry->localMatrix, -model->rotation.y);
     MMathRotateMatrixX(&entry->localMatrix, &entry->localMatrix, -model->rotation.x);
     playbackSetupWithoutFlags(slot, -1);
-    slot->handle = func_0027A7E8(model);
+    slot->handle = slotBindingClaim(model);
     slotSetValueSelector(slot->handle, 0);
     func_0027AB00(slot->handle);
     return 1;
@@ -823,7 +823,7 @@ s32 func_001C0A48(SpawnedModel *model, s32 value, s32 flags);
 s32 func_0028D760(SpawnedModel *model);
 s32 XenoActorSetChannelValue(SpawnedModel *model, f32 value);
 s32 XenoActorSetMode(SpawnedModel *model, s32 mode);
-s32 func_0027A728(SpawnedModel *model);
+s32 slotBindingClaimFirst(SpawnedModel *model);
 void streamBeginRecord(s32 handle, s32 a1, s32 a2, s32 a3);
 void streamFlushNoop(void);
 s32 func_0027B450(s32 handle, s32 a1, s32 a2, s32 a3);
@@ -943,7 +943,7 @@ int kindFourSlotCreate(KindFourSlotRequest *request) {
         XenoActorSetChannelValue(model, 12.0f);
         XenoActorSetMode(model, 0);
         playbackSetupWithFlags(slot, -1);
-        slot->handle = func_0027A728(model);
+        slot->handle = slotBindingClaimFirst(model);
         streamBeginRecord(slot->handle, 0, 0, 1);
         streamFlushNoop();
         func_0027B450(slot->handle, 0, 7, 0x28);

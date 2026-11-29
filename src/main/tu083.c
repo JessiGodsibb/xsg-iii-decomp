@@ -197,7 +197,7 @@ s32 modeSlotTriggerCheck(ModeSlot *slot) {
 }
 
 s32 XenoActorIsDone(ModeModel *model);
-f32 func_0027DEF0(ModeModel *model);
+f32 streamGroundHeightGet(ModeModel *model);
 s32 slotFollowTargetHeight(ModeSlot *slot, f32 arg);
 
 void modeSlotWaitHandler(ModeSlot *slot) {
@@ -206,7 +206,7 @@ void modeSlotWaitHandler(ModeSlot *slot) {
 
     modeTimer = &slot->modeTimer;
     model = slot->model;
-    if (slotFollowTargetHeight(slot, func_0027DEF0(model)) != 0) {
+    if (slotFollowTargetHeight(slot, streamGroundHeightGet(model)) != 0) {
         SpawnSlotSetPosition(slot, &model->position);
     }
     /* The do/while(0) block keeps the join before the epilogue: without it the call below becomes a tail call. */
@@ -254,7 +254,7 @@ void XenoActorStepModeTimer(ModeSlot *slot) {
 
     modeTimer = &slot->modeTimer;
     model = slot->model;
-    if (slotFollowTargetHeight(slot, func_0027DEF0(model)) != 0) {
+    if (slotFollowTargetHeight(slot, streamGroundHeightGet(model)) != 0) {
         SpawnSlotSetPosition(slot, &model->position);
     }
     framesLeft = modeTimer->timer;
@@ -296,7 +296,7 @@ void modeSlotSwitchedHandler(ModeSlot *slot) {
     modeTimer = &slot->modeTimer;
     model = slot->model;
     if (slot->flags & 0x10000) {
-        if (slotFollowTargetHeight(slot, func_0027DEF0(model)) != 0) {
+        if (slotFollowTargetHeight(slot, streamGroundHeightGet(model)) != 0) {
             SpawnSlotSetPosition(slot, &model->position);
         }
     }

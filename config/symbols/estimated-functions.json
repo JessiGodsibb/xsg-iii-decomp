@@ -53358,19 +53358,19 @@
      2
     ],
     [
-     "func_00275830",
+     "probeCrossesEdgeXZ",
      2578480,
      476,
      2
     ],
     [
-     "func_00275A10",
+     "segmentPointDistanceSquaredXZ",
      2578960,
      320,
      2
     ],
     [
-     "func_00275B50",
+     "probeSegmentBlocked",
      2579280,
      2120,
      2
@@ -53400,7 +53400,7 @@
      2
     ],
     [
-     "func_00276D58",
+     "trackActorTick",
      2583896,
      228,
      2
@@ -53418,7 +53418,7 @@
      2
     ],
     [
-     "func_00277810",
+     "trackActorReseed",
      2586640,
      404,
      2
@@ -53436,7 +53436,7 @@
      2
     ],
     [
-     "func_00277D60",
+     "streamSchedulerTick",
      2588000,
      232,
      2
@@ -53472,25 +53472,25 @@
      2
     ],
     [
-     "func_00279098",
+     "pointSegmentSystemInit",
      2592920,
      168,
      2
     ],
     [
-     "func_00279140",
+     "pointSegmentSystemInitBuffer",
      2593088,
      172,
      2
     ],
     [
-     "func_002791F0",
+     "pointSegmentAllocate",
      2593264,
      220,
      2
     ],
     [
-     "func_002792D0",
+     "pointSegmentReset",
      2593488,
      120,
      2
@@ -53514,7 +53514,7 @@
      2
     ],
     [
-     "func_00279928",
+     "pointSegmentRingLength",
      2595112,
      316,
      2
@@ -53526,7 +53526,7 @@
      2
     ],
     [
-     "func_00279AC0",
+     "streamChannelClaim",
      2595520,
      728,
      2
@@ -53562,7 +53562,7 @@
      2
     ],
     [
-     "func_00279F20",
+     "pointSegmentStorePending",
      2596640,
      84,
      2
@@ -53622,7 +53622,7 @@
      2
     ],
     [
-     "func_0027A138",
+     "slotSectionRecordsReset",
      2597176,
      152,
      2
@@ -53640,7 +53640,7 @@
      2
     ],
     [
-     "func_0027A2A0",
+     "streamWriterFrameUpdate",
      2597536,
      136,
      2
@@ -53652,7 +53652,7 @@
      2
     ],
     [
-     "func_0027A388",
+     "slotCacheFill",
      2597768,
      216,
      2
@@ -53670,13 +53670,13 @@
      2
     ],
     [
-     "func_0027A728",
+     "slotBindingClaimFirst",
      2598696,
      192,
      2
     ],
     [
-     "func_0027A7E8",
+     "slotBindingClaim",
      2598888,
      216,
      2
@@ -53700,7 +53700,7 @@
      2
     ],
     [
-     "func_0027AB98",
+     "slotBindingApplyAll",
      2599832,
      92,
      2
@@ -53862,7 +53862,7 @@
      2
     ],
     [
-     "func_0027B4A8",
+     "streamAppendRecordHeader",
      2602152,
      68,
      2
@@ -53892,7 +53892,7 @@
      2
     ],
     [
-     "func_0027B590",
+     "streamAppendSubBlock",
      2602384,
      72,
      2
@@ -53910,7 +53910,7 @@
      2
     ],
     [
-     "func_0027B638",
+     "slotFindActorBinding",
      2602552,
      72,
      2
@@ -54060,19 +54060,19 @@
      2
     ],
     [
-     "func_0027BF98",
+     "slotSelectActorRequest",
      2604952,
      280,
      2
     ],
     [
-     "func_0027C0B0",
+     "valueStepDownUp",
      2605232,
      76,
      2
     ],
     [
-     "func_0027C100",
+     "valueStepUpClamped",
      2605312,
      48,
      2
@@ -54186,25 +54186,25 @@
      2
     ],
     [
-     "func_0027D9E0",
+     "slotProximityAction",
      2611680,
      388,
      2
     ],
     [
-     "func_0027DB68",
+     "streamSubjectBuildHandlers",
      2612072,
      640,
      2
     ],
     [
-     "func_0027DDE8",
+     "slotBindingScanNext",
      2612712,
      264,
      2
     ],
     [
-     "func_0027DEF0",
+     "streamGroundHeightGet",
      2612976,
      516,
      2
@@ -54216,19 +54216,19 @@
      2
     ],
     [
-     "func_0027E4F0",
+     "streamPositionClear",
      2614512,
      272,
      2
     ],
     [
-     "func_0027E600",
+     "streamSweepPosition",
      2614784,
      212,
      2
     ],
     [
-     "func_0027E6D8",
+     "streamSlideDisplacementGet",
      2615000,
      348,
      2
@@ -54240,7 +54240,7 @@
      2
     ],
     [
-     "func_0027ED88",
+     "streamPendingLoadState",
      2616712,
      148,
      2
@@ -54252,7 +54252,7 @@
      2
     ],
     [
-     "func_0027EE40",
+     "streamSubjectPickRange",
      2616896,
      164,
      2
@@ -54264,7 +54264,7 @@
      2
     ],
     [
-     "func_0027EF38",
+     "streamProbeAndWriteRecord",
      2617144,
      596,
      2
@@ -54390,7 +54390,7 @@
      2
     ],
     [
-     "func_00281C20",
+     "streamSlotHandlerInstall",
      2628640,
      228,
      2
@@ -54444,7 +54444,7 @@
      2
     ],
     [
-     "func_00282A68",
+     "actorPathAdvance",
      2632296,
      1636,
      2
@@ -54456,7 +54456,7 @@
      2
     ],
     [
-     "func_00283118",
+     "actorPathAdvanceNoOrigin",
      2634008,
      1468,
      2
@@ -54468,13 +54468,13 @@
      2
     ],
     [
-     "func_00283710",
+     "actorSlotBindingUpdate",
      2635536,
      556,
      2
     ],
     [
-     "func_00283940",
+     "actorChaseRuleApply",
      2636096,
      704,
      2
@@ -54486,7 +54486,7 @@
      2
     ],
     [
-     "func_00283C30",
+     "slotRecordClearVector",
      2636848,
      76,
      2
@@ -54498,73 +54498,73 @@
      2
     ],
     [
-     "func_00283C98",
+     "enepcSetAlgoType",
      2636952,
      308,
      2
     ],
     [
-     "func_00283DD0",
+     "enepcSetParams",
      2637264,
      324,
      2
     ],
     [
-     "func_00283F18",
+     "enepcTalkAlgoType",
      2637592,
      184,
      2
     ],
     [
-     "func_00283FD0",
+     "enepcTalkStart",
      2637776,
      176,
      2
     ],
     [
-     "func_00284080",
+     "enepcTalkEnd",
      2637952,
      176,
      2
     ],
     [
-     "func_00284130",
+     "enepcPause",
      2638128,
      200,
      2
     ],
     [
-     "func_002841F8",
+     "enepcAction",
      2638328,
      316,
      2
     ],
     [
-     "func_00284338",
+     "enepcMotion",
      2638648,
      460,
      2
     ],
     [
-     "func_00284508",
+     "enepcLookAt",
      2639112,
      296,
      2
     ],
     [
-     "func_00284630",
+     "enepcMove",
      2639408,
      496,
      2
     ],
     [
-     "func_00284820",
+     "enepcExMotion",
      2639904,
      272,
      2
     ],
     [
-     "func_00284930",
+     "enepcDefaultMotion",
      2640176,
      264,
      2
@@ -54594,13 +54594,13 @@
      2
     ],
     [
-     "func_00284B58",
+     "isPointNearMirroredSegment",
      2640728,
      260,
      2
     ],
     [
-     "func_00284C60",
+     "isPointNearMirroredSegmentOnly",
      2640992,
      376,
      2
@@ -54618,7 +54618,7 @@
      2
     ],
     [
-     "func_00284E30",
+     "positionOffsetPairSet",
      2641456,
      72,
      2
@@ -54666,13 +54666,13 @@
      2
     ],
     [
-     "func_00285508",
+     "segmentsCrossXZ",
      2643208,
      536,
      2
     ],
     [
-     "func_00285720",
+     "isPointNearSegmentXZ",
      2643744,
      192,
      2
@@ -54684,7 +54684,7 @@
      2
     ],
     [
-     "func_00285860",
+     "sampleRowRandomAverage",
      2644064,
      208,
      2
@@ -54702,19 +54702,19 @@
      2
     ],
     [
-     "func_002859E0",
+     "isPointInsideRotatedEllipse",
      2644448,
      292,
      2
     ],
     [
-     "func_00285B08",
+     "isOtherCenterInRotatedBox",
      2644744,
      240,
      2
     ],
     [
-     "func_00285BF8",
+     "positionOnRotatedEllipse",
      2644984,
      296,
      2
@@ -54726,25 +54726,25 @@
      2
     ],
     [
-     "func_00285D50",
+     "angleTurnTowardHeading",
      2645328,
      332,
      2
     ],
     [
-     "func_00285EA0",
+     "angleStepTowardTarget",
      2645664,
      260,
      2
     ],
     [
-     "func_00285FA8",
+     "vectorRandomOffsetXZ",
      2645928,
      208,
      2
     ],
     [
-     "func_00286078",
+     "vectorSetPickRandomPoint",
      2646136,
      336,
      2
@@ -54762,31 +54762,31 @@
      2
     ],
     [
-     "func_00286820",
+     "slotPlaybackPositionGet",
      2648096,
      96,
      2
     ],
     [
-     "func_00286880",
+     "slotPlaybackRangeEnd",
      2648192,
      88,
      2
     ],
     [
-     "func_002868D8",
+     "slotPlaybackFocusValue",
      2648280,
      232,
      2
     ],
     [
-     "func_002869C0",
+     "XenoActorSetMotion",
      2648512,
      156,
      2
     ],
     [
-     "func_00286A60",
+     "XenoActorIsMotion",
      2648672,
      68,
      2
@@ -54804,13 +54804,13 @@
      2
     ],
     [
-     "func_00286B28",
+     "xzBoxSegmentPush",
      2648872,
      800,
      2
     ],
     [
-     "func_00286E48",
+     "xzClampVectorLength",
      2649672,
      176,
      2
@@ -54822,13 +54822,13 @@
      2
     ],
     [
-     "func_00286F40",
+     "xzDebugPrintMatrix4",
      2649920,
      192,
      2
     ],
     [
-     "func_00287000",
+     "xzDebugPrintLabeledVector",
      2650112,
      152,
      2
@@ -55044,13 +55044,13 @@
      2
     ],
     [
-     "func_00287848",
+     "envCameraSetFullWindow",
      2652232,
      52,
      2
     ],
     [
-     "func_00287880",
+     "movieChannelSeed00",
      2652288,
      48,
      2
@@ -55074,7 +55074,7 @@
      2
     ],
     [
-     "func_00287938",
+     "movieChannelSeed01",
      2652472,
      56,
      2
@@ -55098,7 +55098,7 @@
      2
     ],
     [
-     "func_002879F8",
+     "movieChannelSeed02",
      2652664,
      84,
      2
@@ -55110,7 +55110,7 @@
      2
     ],
     [
-     "func_00287A58",
+     "movieChannelSeed03",
      2652760,
      56,
      2
@@ -55122,7 +55122,7 @@
      2
     ],
     [
-     "func_00287A98",
+     "movieChannelSeed04",
      2652824,
      64,
      2
@@ -55134,7 +55134,7 @@
      2
     ],
     [
-     "func_00287AE0",
+     "movieChannelSeed05",
      2652896,
      64,
      2
@@ -55146,7 +55146,7 @@
      2
     ],
     [
-     "func_00287B28",
+     "movieChannelSeed06",
      2652968,
      72,
      2
@@ -55158,7 +55158,7 @@
      2
     ],
     [
-     "func_00287B78",
+     "movieChannelSeed07",
      2653048,
      76,
      2
@@ -55200,7 +55200,7 @@
      2
     ],
     [
-     "func_00287CC0",
+     "movieChannelSeed10",
      2653376,
      64,
      2
@@ -55230,7 +55230,7 @@
      2
     ],
     [
-     "func_00287DA8",
+     "movieChannelSeed11",
      2653608,
      84,
      2
@@ -55272,7 +55272,7 @@
      2
     ],
     [
-     "func_00287EE8",
+     "movieChannelSeed13",
      2653928,
      80,
      2
@@ -55284,7 +55284,7 @@
      2
     ],
     [
-     "func_00287F40",
+     "movieChannelSeed14",
      2654016,
      60,
      2
@@ -55296,7 +55296,7 @@
      2
     ],
     [
-     "func_00287F88",
+     "movieChannelSeed15",
      2654088,
      104,
      2
@@ -55326,7 +55326,7 @@
      2
     ],
     [
-     "func_00288098",
+     "movieChannelSeed16",
      2654360,
      76,
      2
@@ -55338,7 +55338,7 @@
      2
     ],
     [
-     "func_002880F0",
+     "movieChannelSeed17",
      2654448,
      60,
      2
@@ -55362,7 +55362,7 @@
      2
     ],
     [
-     "func_00288168",
+     "movieChannelSeed19",
      2654568,
      36,
      2
@@ -55428,7 +55428,7 @@
      2
     ],
     [
-     "func_00288278",
+     "movieChannelSeed23",
      2654840,
      148,
      2
@@ -55440,7 +55440,7 @@
      2
     ],
     [
-     "func_00288318",
+     "movieChannelSeed24",
      2655000,
      148,
      2
@@ -55452,7 +55452,7 @@
      2
     ],
     [
-     "func_002883B8",
+     "movieChannelSeed25",
      2655160,
      148,
      2
@@ -55464,7 +55464,7 @@
      2
     ],
     [
-     "func_00288458",
+     "movieChannelSeed26",
      2655320,
      148,
      2
@@ -55476,7 +55476,7 @@
      2
     ],
     [
-     "func_002884F8",
+     "movieChannelSeed27",
      2655480,
      148,
      2
@@ -55578,19 +55578,19 @@
      2
     ],
     [
-     "func_00288988",
+     "movieChannelsInit",
      2656648,
      312,
      2
     ],
     [
-     "func_00288AC0",
+     "movieTestInit",
      2656960,
      696,
      2
     ],
     [
-     "func_00288D78",
+     "movieTestUpdate",
      2657656,
      144,
      2
@@ -55602,7 +55602,7 @@
      2
     ],
     [
-     "func_00288E30",
+     "movieTestCameraMove",
      2657840,
      820,
      2
@@ -55620,19 +55620,19 @@
      2
     ],
     [
-     "func_0028A840",
+     "channelTableDebugPrintf",
      2664512,
      224,
      2
     ],
     [
-     "func_0028A920",
+     "channelTableDebugPrintfPrefixed",
      2664736,
      180,
      2
     ],
     [
-     "func_0028A9D8",
+     "channelTableDebugPrintfUnconditional",
      2664920,
      212,
      2
@@ -55674,7 +55674,7 @@
      2
     ],
     [
-     "func_0028AB38",
+     "channelTableResetRecords",
      2665272,
      180,
      2
@@ -55686,31 +55686,31 @@
      2
     ],
     [
-     "func_0028AC48",
+     "channelTableEnterChild",
      2665544,
      104,
      2
     ],
     [
-     "func_0028ACB0",
+     "channelTableMenuUpdate",
      2665648,
      1336,
      2
     ],
     [
-     "func_0028B1E8",
+     "channelTableToggleTerminator",
      2666984,
      64,
      2
     ],
     [
-     "func_0028B228",
+     "cyclicValueStepUp",
      2667048,
      64,
      2
     ],
     [
-     "func_0028B268",
+     "cyclicValueStepDown",
      2667112,
      64,
      2
@@ -55728,13 +55728,13 @@
      2
     ],
     [
-     "func_0028B368",
+     "itemLinksLoadFromChr",
      2667368,
      244,
      2
     ],
     [
-     "func_0028B460",
+     "DrawCircleShadow",
      2667616,
      1272,
      2

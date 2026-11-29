@@ -3,13 +3,13 @@
 #include "quadword.h"
 #include "vu0_macro.h"
 #include "gs.h"
-
 #include "main/Packet.h"
 #include "main/xgl_2.h"
 #include "main/xgl_render.h"
 
+/* One value of the scratchpad block at 0x70000000 (the effect work area). */
+#define SEF_SCRATCHPAD(type, offset) (*(type *) (0x70000000 + (offset)))
 /* Row-major 4x4 float matrix. */
-
 #define GIF_REGS_RGBAQ_XYZ2_X4 0x055551ee
 #define GIF_REGS_RGBAQ_ST_XYZ2_X4 0x252521ee
 #define GS_SET_FRAME(fbp, fbw, psm, fbmsk) \
@@ -18,19 +18,7 @@
 void ACT_DrawShadowBegin(void);
 void ACT_DrawShadowEnd(void);
 
-
-
-struct XglPacket;
-
-
-
-
-
 extern XglRenderState sRender;
-
-
-
-
 int F2I(float value);
 float I2F(int value);
 void xglRotTransPersN(ScreenVector4 *destination, Matrix4 matrix, const Vector4 *source, int count, int cameraId);
@@ -258,7 +246,6 @@ extern GifAdQuad actShadowBeginQuads[10];
 extern GifAdQuad Tail_10[3];
 extern GifAdQuad gDropShadowSetupQuads[5];
 extern GifAdQuad gDropShadowRestoreQuads[3];
-
 /* The render state; the shadow packets read its display buffer base. */
 extern XglRenderStateBlock D_004C8390;
 
@@ -291,9 +278,233 @@ void ActClampDecrementedFloat(f32 *decrementedValue, f32 decrementAmount, f32 lo
     *decrementedValue = stepped;
 }
 
-INCLUDE_ASM("asm/main/nonmatchings/XenoActorUnpack", func_0028B368);
+/* Literals the asm of itemLinksLoadFromChr reads through their labels. */
+extern const char itemLinksPointName[8];
 
-INCLUDE_ASM("asm/main/nonmatchings/XenoActorUnpack", func_0028B460);
+extern const char xenoActorUnpackFileName[32];
+
+const char itemLinksPointName[8] = "pChr";
+const char xenoActorUnpackFileName[32] = "XenoActorUnpack.euc.c";
+
+typedef struct XcPayloadLinks {
+    int firstOffset;
+    int firstPresent;
+    int secondOffset;
+    int secondPresent;
+    int thirdOffset;
+    int thirdPresent;
+    int fourthOffset;
+    int fourthPresent;
+} XcPayloadLinks;
+
+typedef struct ItemLinkEntry {
+    u8 unmodeled_000[0x504];
+    void *firstLink;
+    void *secondLink;
+    void *thirdLink;
+    u8 unmodeled_510[0x52c - 0x510];
+    XcPayloadLinks *payload;
+    void *fourthLink;
+} ItemLinkEntry;
+
+int xcLocatePayload(XcPayloadLinks **payload, u8 *source);
+void assertFailed(const char *message, const char *file, int line);
+
+/* Finds the payload of the chr file pChr and stores its four optional link pointers (each
+   present one is the payload base plus its offset) in itemLinkEntry. Returns 0 when no payload is found. */
+int itemLinksLoadFromChr(ItemLinkEntry *itemLinkEntry, u8 *pChr) {
+    void *linkTargets[4];
+    XcPayloadLinks *payloadLinks;
+    XcPayloadLinks *payloadHeader;
+
+    memset(linkTargets, 0, 16);
+    if (pChr == 0) {
+        assertFailed(itemLinksPointName, xenoActorUnpackFileName, 16);
+    }
+    if (xcLocatePayload(&payloadLinks, pChr) == 0) {
+        return 0;
+    }
+    /* kept: the payloadHeader copy decides the emitted load order. */
+    payloadHeader = payloadLinks;
+    itemLinkEntry->payload = payloadHeader;
+    if (payloadHeader->firstPresent != 0) {
+        linkTargets[0] = (u8 *) payloadHeader + payloadHeader->firstOffset;
+    }
+    if (payloadHeader->secondPresent != 0) {
+        linkTargets[1] = (u8 *) payloadHeader + payloadHeader->secondOffset;
+    }
+    if (payloadHeader->thirdPresent != 0) {
+        linkTargets[2] = (u8 *) payloadHeader + payloadHeader->thirdOffset;
+    }
+    if (payloadHeader->fourthPresent != 0) {
+        linkTargets[3] = (u8 *) payloadHeader + payloadHeader->fourthOffset;
+    }
+    itemLinkEntry->firstLink = linkTargets[0];
+    itemLinkEntry->secondLink = linkTargets[1];
+    itemLinkEntry->thirdLink = linkTargets[2];
+    itemLinkEntry->fourthLink = linkTargets[3];
+    return 1;
+}
+
+void xglMatrixRotY(Matrix4 destination, Matrix4 source, float angle);
+
+typedef struct {
+    u8 unmodeled_000[0x10];
+    float shadow_radius;
+    u8 unmodeled_014[0x20 - 0x14];
+    float position[3];
+    u8 unmodeled_02c[0x54 - 0x2c];
+    float yaw;
+    u8 unmodeled_058[0x70 - 0x58];
+    Vector4 shadow_center_offset;
+    u8 unmodeled_080[0x9c - 0x80];
+    s16 shadow_type;
+    u8 unmodeled_09e[0xa0 - 0x9e];
+    float shadow_alpha;
+    u8 unmodeled_a4[0xb0 - 0xa4];
+    ActShadowMatrix shadow_matrix;
+    u8 unmodeled_f0[0x140 - 0xf0];
+    Vector4 light_direction;
+    u8 unmodeled_150[0x230 - 0x150];
+    Vector4 alternate_light;
+    u8 unmodeled_240[0x504 - 0x240];
+    ActDropCircleLink *dropCircleLink;
+    u8 unmodeled_508[0x544 - 0x508];
+    void *ground_link;
+    u8 unmodeled_548[0x650 - 0x548];
+    ActShadowMatrixSet *shadow_matrices;
+    u8 unmodeled_654[0x6b8 - 0x654];
+    float height_override;
+} ActShadowActorView;
+
+typedef struct {
+    u64 command_words[4];
+    ActZeldaShadowVertex vertices[8];
+} ActCircleShadowPacket;
+
+typedef struct {
+    u8 unmodeled_000[0x10];
+    ActShadowMatrix transform;
+    ActShadowMatrix model;
+    Vector4 vertices[16];
+    ActZeldaShadowPoint projected[16];
+    u32 camera_index : 32;
+    u8 unmodeled_294[0x0c];
+    ActCircleShadowPacket packet;
+} ActCircleShadowScratchpad;
+
+extern u8 circleShadowPointFlags[16];
+
+extern GifAdQuad circleShadowSetupQuads[5];
+
+extern GifAdQuad circleShadowRestoreQuads[3];
+
+/* Circle shadow of an actor: 16 template points on the xz plane (radius and corner), moved to the
+   actor position, projected and sent as two packets of eight vertices plus the setup and restore quads.
+   Skipped when a point is clipped or behind the camera. */
+void DrawCircleShadow(ActShadowActorView *actor) {
+    ActCircleShadowScratchpad *scratchpad = &SEF_SCRATCHPAD(ActCircleShadowScratchpad, 0x0);
+    float radius;
+    float corner;
+    int cameraIndex;
+    int vertexIndex;
+    int batchIndex;
+    ActZeldaShadowPoint *projectedPoint;
+    ActZeldaShadowVertex *outputVertex;
+    u8 *pointFlags;
+
+    xglMatrixUnit(scratchpad->model.rows);
+    scratchpad->model.rows[3][0] = actor->position[0];
+    scratchpad->model.rows[3][2] = actor->position[2];
+    if (actor->height_override == -1000.0f) {
+        scratchpad->model.rows[3][1] = actor->position[1] + 0.02f;
+    } else {
+        scratchpad->model.rows[3][1] = actor->height_override + 0.02f;
+    }
+    xglMatrixRotY(scratchpad->transform.rows, scratchpad->model.rows, actor->yaw);
+    cameraIndex = 0;
+    while (cameraIndex < 2 && xglStudioGetCamera2(cameraIndex)->active != 1) {
+        cameraIndex++;
+    }
+    scratchpad->camera_index = cameraIndex;
+    radius = actor->shadow_radius;
+    corner = radius * 0.7f;
+    /* kept: the chained template assignments below set the point order and the codegen. */
+    scratchpad->vertices[0].x = scratchpad->vertices[1].x = scratchpad->vertices[5].x =
+        scratchpad->vertices[14].x = scratchpad->vertices[15].x = 0.0f;
+    scratchpad->vertices[6].x = scratchpad->vertices[7].x = scratchpad->vertices[8].x =
+        scratchpad->vertices[9].x = scratchpad->vertices[13].x = -scratchpad->vertices[0].x;
+    scratchpad->vertices[2].x = scratchpad->vertices[4].x = radius - (radius - corner);
+    scratchpad->vertices[10].x = scratchpad->vertices[12].x = -scratchpad->vertices[2].x;
+    scratchpad->vertices[3].x = radius;
+    scratchpad->vertices[11].x = -radius;
+    scratchpad->vertices[1].y = scratchpad->vertices[2].y = scratchpad->vertices[3].y =
+        scratchpad->vertices[4].y = scratchpad->vertices[5].y = scratchpad->vertices[6].y =
+            scratchpad->vertices[7].y = scratchpad->vertices[8].y = scratchpad->vertices[9].y =
+                scratchpad->vertices[10].y = scratchpad->vertices[11].y = scratchpad->vertices[12].y =
+                    scratchpad->vertices[13].y = scratchpad->vertices[14].y = scratchpad->vertices[15].y =
+                        scratchpad->vertices[0].x;
+    scratchpad->vertices[0].y = scratchpad->vertices[0].x;
+    scratchpad->vertices[3].z = scratchpad->vertices[7].z = scratchpad->vertices[8].z =
+        scratchpad->vertices[11].z = scratchpad->vertices[15].z = scratchpad->vertices[0].x;
+    scratchpad->vertices[0].z = scratchpad->vertices[0].x;
+    scratchpad->vertices[2].z = scratchpad->vertices[12].z = corner;
+    scratchpad->vertices[4].z = scratchpad->vertices[10].z = -corner;
+    scratchpad->vertices[1].z = scratchpad->vertices[13].z = scratchpad->vertices[14].z = radius;
+    scratchpad->vertices[5].z = scratchpad->vertices[6].z = scratchpad->vertices[9].z = -radius;
+    scratchpad->vertices[0].w = scratchpad->vertices[1].w = scratchpad->vertices[2].w =
+        scratchpad->vertices[3].w = scratchpad->vertices[4].w = scratchpad->vertices[5].w =
+            scratchpad->vertices[6].w = scratchpad->vertices[7].w = scratchpad->vertices[8].w =
+                scratchpad->vertices[9].w = scratchpad->vertices[10].w = scratchpad->vertices[11].w =
+                    scratchpad->vertices[12].w = scratchpad->vertices[13].w = scratchpad->vertices[14].w =
+                        scratchpad->vertices[15].w = 1.0f;
+    xglRotTransPersN(&scratchpad->projected[0].screen, scratchpad->transform.rows, scratchpad->vertices, 16,
+                     cameraIndex);
+    {
+        ActZeldaShadowPoint *clipPoint = scratchpad->projected;
+        int clipIndex;
+
+        for (clipIndex = 0; clipIndex < 16; clipIndex++, clipPoint++) {
+            if (clipPoint->screen.x & SCREEN_CLIP_MASK) {
+                return;
+            }
+            if (clipPoint->screen.y & SCREEN_CLIP_MASK) {
+                return;
+            }
+            if (clipPoint->screen.z < 0) {
+                return;
+            }
+        }
+    }
+    nmlModelDirectSend(8, circleShadowSetupQuads, 5);
+    pointFlags = circleShadowPointFlags;
+    /* GIF tag and register words of the circle packet. */
+    scratchpad->packet.command_words[1] = 0x5100001100000000ULL;
+    scratchpad->packet.command_words[2] = 0x0026c00000008001ULL;
+    scratchpad->packet.command_words[3] = 0x5151515151515151ULL;
+    projectedPoint = scratchpad->projected;
+    scratchpad->packet.command_words[0] = 0;
+    for (batchIndex = 0; batchIndex < 2; batchIndex++) {
+        outputVertex = scratchpad->packet.vertices;
+        for (vertexIndex = 7; vertexIndex >= 0;
+             vertexIndex--, outputVertex++, projectedPoint++, pointFlags++) {
+            outputVertex->color.rgba.red = 0;
+            outputVertex->color.rgba.green = 0;
+            outputVertex->color.rgba.blue = 0;
+            if ((*pointFlags & 1) == 0) {
+                outputVertex->color.rgba.alpha = (u32) (int) (actor->shadow_alpha * 90.0f);
+            } else {
+                outputVertex->color.rgba.alpha = 0;
+            }
+            outputVertex->point.packetPoint.x = projectedPoint->screen.x;
+            outputVertex->point.packetPoint.y = projectedPoint->screen.y;
+            outputVertex->point.packetPoint.z = projectedPoint->screen.z;
+            outputVertex->point.packetPoint.w = (*pointFlags & 2) ? 0x8000 : 0;
+        }
+        nmlModelDirectSend(8, &scratchpad->packet, 18);
+    }
+    nmlModelDirectSend(8, circleShadowRestoreQuads, 3);
+}
 
 /* Projects the five points of one Zelda shadow contact and sends them as one
  * packet. The shadow is skipped when a point is outside the GS window or behind
@@ -405,7 +616,7 @@ void DrawZeldaShadowSub(ActShadowScratchpad *scratchpad, ActShadowMatrix *matrix
 
 void DrawZeldaShadow(ActShadowActor *actor)
 {
-    ActShadowScratchpad *scratchpad = (ActShadowScratchpad *)0x70000000;
+    ActShadowScratchpad *scratchpad = &SEF_SCRATCHPAD(ActShadowScratchpad, 0x0);
     int camera_index;
     float *direction;
 
@@ -845,7 +1056,7 @@ DropShadowContactRecord *DrawDropShadowSub(ActShadowActor *actor, ActDropShadowW
 
 void DrawDropShadow(ActShadowActor *actor)
 {
-    ActDropShadowWorkspace *shadowWork = (ActDropShadowWorkspace *)0x70000000;
+    ActDropShadowWorkspace *shadowWork = &SEF_SCRATCHPAD(ActDropShadowWorkspace, 0x0);
     Vector4 *light;
     int camera_index;
 
@@ -898,7 +1109,7 @@ void DrawDropShadow(ActShadowActor *actor)
 
 void DrawDropCircle(ActShadowActor *actor)
 {
-    ActDropShadowWorkspace *shadowScratch = (ActDropShadowWorkspace *)0x70000000;
+    ActDropShadowWorkspace *shadowScratch = &SEF_SCRATCHPAD(ActDropShadowWorkspace, 0x0);
     Vector4 *vertices = shadowScratch->vertices;
     float *center = shadowScratch->temporary.component;
     float radius;
@@ -1043,3 +1254,98 @@ INCLUDE_ASM("asm/main/nonmatchings/XenoActorUnpack", func_0028D2C8);
 void tiCameraSolverDummy(void)
 {
 }
+
+u8 circleShadowPointFlags[16] = {
+    2, 3, 1, 1, 1, 1, 1, 0,
+    2, 3, 1, 1, 1, 1, 1, 0
+};
+
+GifAdQuad circleShadowSetupQuads[5] = {
+    {0x0ULL, 0x5100000400000000ULL},
+    {0x3000000000008001ULL, 0xeeeULL},
+    {0x131000000ULL, 0x4eULL},
+    {0x53001ULL, 0x47ULL},
+    {0x44ULL, 0x42ULL},
+};
+
+GifAdQuad circleShadowRestoreQuads[3] = {
+    {0x0ULL, 0x5100000200000000ULL},
+    {0x1000000000008001ULL, 0xeULL},
+    {0x31000000ULL, 0x4eULL},
+};
+
+GifAdQuad gDropShadowPassSwitchQuads[3] = {
+    {0x0ULL, 0x5100000200000000ULL},
+    {0x1000000000008001ULL, 0xeULL},
+    {0x0ULL, 0x3fULL},
+};
+
+GifAdQuad gDropShadowSetupQuads[5] = {
+    {0x0ULL, 0x5100000400000000ULL},
+    {0x3000000000008001ULL, 0xeeeULL},
+    {0x0ULL, 0x42ULL},
+    {0x0ULL, 0x6ULL},
+    {0x0ULL, 0x14ULL},
+};
+
+GifAdQuad gDropShadowRestoreQuads[3] = {
+    {0x0ULL, 0x5100000200000000ULL},
+    {0x1000000000008001ULL, 0xeULL},
+    {0x0ULL, 0x4cULL},
+};
+
+GifAdQuad gDropCircleSetupQuads[5] = {
+    {0x0ULL, 0x5100000400000000ULL},
+    {0x3000000000008001ULL, 0xeeeULL},
+    {0x0ULL, 0x42ULL},
+    {0x0ULL, 0x6ULL},
+    {0x0ULL, 0x14ULL},
+};
+
+GifAdQuad gDropCirclePassSwitchQuads[3] = {
+    {0x0ULL, 0x5100000200000000ULL},
+    {0x1000000000008001ULL, 0xeULL},
+    {0x0ULL, 0x3fULL},
+};
+
+GifAdQuad gDropCircleRestoreQuads[3] = {
+    {0x0ULL, 0x5100000200000000ULL},
+    {0x1000000000008001ULL, 0xeULL},
+    {0x0ULL, 0x4cULL},
+};
+
+GifAdQuad actShadowBeginQuads[10] = {
+    {0x0ULL, 0x5100000900000000ULL},
+    {0x8003400000008001ULL, 0xe551eeeeULL},
+    {0x131000000ULL, 0x4eULL},
+    {0x71001ULL, 0x47ULL},
+    {0x6fc007fc00aULL, 0x8ULL},
+    {0x0ULL, 0x4cULL},
+    {0x0ULL, 0x8000000000ULL},
+    {0x71f700006ff8ULL, 0xf00000ULL},
+    {0x8df700008ff8ULL, 0xf00000ULL},
+    {0x0ULL, 0x4cULL},
+};
+
+GifAdQuad Tail_10[3] = {
+    {0x0ULL, 0x5100000200000000ULL},
+    {0x1000000000008001ULL, 0xeULL},
+    {0x31000000ULL, 0x4eULL},
+};
+
+u8 D_004B1E20[112] = {
+    0, 0, 0, 0, 0, 0, 0, 0,
+    0, 0, 0, 0, 6, 1, 0, 81,
+    4, 0, 0, 0, 0, 0, 0, 16,
+    14, 0, 0, 0, 0, 0, 0, 0,
+    0, 0, 0, 0, 192, 63, 5, 0,
+    80, 0, 0, 0, 0, 0, 0, 0,
+    0, 0, 0, 0, 0, 0, 0, 0,
+    81, 0, 0, 0, 0, 0, 0, 0,
+    32, 0, 0, 0, 32, 0, 0, 0,
+    82, 0, 0, 0, 0, 0, 0, 0,
+    0, 0, 0, 0, 0, 0, 0, 0,
+    83, 0, 0, 0, 0, 0, 0, 0,
+    0, 129, 0, 0, 0, 0, 0, 8,
+    0, 0, 0, 0, 0, 0, 0, 0
+};

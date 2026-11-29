@@ -1,6 +1,8 @@
 #include "common.h"
 
 #include "shared.h"
+#include "main/tu306.h"
+#include "main/tu307.h"
 typedef int s32;
 
 /* One slot instance block: emitter presets, read and written as the fields below. */
@@ -40,11 +42,11 @@ void slotInstancePresetsReset(s32 slotNumber) {
 
 void *slotBindingFetch(s32 slotNumber, s32 kind, s32 scalePercent, u32 flags);
 void slotStateReset(void *binding);
-void func_0027A138(void *binding);
+void slotSectionRecordsReset(void *binding);
 void streamBeginRecord(s32 slotNumber, s32 unused1, s32 unused2, s32 mode);
 void streamFlushNoop(void);
 void func_0027B450(s32 slotNumber, s32 unused1, s32 unused2, s32 value);
-void func_0027B590(void *stream20);
+void streamAppendSubBlock(void *stream20);
 void streamPutFloat(f32 value);
 
 typedef struct SlotStream {
@@ -91,7 +93,7 @@ s32 slotStreamEmitInitial(s32 slotNumber, u32 kind, s32 scalePercent, u32 flags)
     presetFlagB = 0;
     binding = slotBindingFetch(slotNumber, kind, scalePercent, flags);
     slotStateReset(binding);
-    func_0027A138(binding);
+    slotSectionRecordsReset(binding);
     emitRecord = 0;
     if (flags & 1) {
         binding->bindingFlags |= 0x02000000;
@@ -183,7 +185,7 @@ s32 slotStreamEmitInitial(s32 slotNumber, u32 kind, s32 scalePercent, u32 flags)
         streamBeginRecord(slotNumber, 0, 0, streamMode);
         streamFlushNoop();
         func_0027B450(slotNumber, 0, 7, recordId);
-        func_0027B590(binding->stream->unmodeled_20);
+        streamAppendSubBlock(binding->stream->unmodeled_20);
         streamPutFloat(binding->stream->scale54);
         streamPutFloat(scalePercent * 0.01f);
         streamFlushNoop();
@@ -255,7 +257,7 @@ typedef struct SlotPresetEntryList {
 } SlotPresetEntryList;
 
 s32 rgDispModelGetActorId(void);
-s32 func_0027B638(s32 actorId);
+s32 slotFindActorBinding(s32 actorId);
 
 #define PI 3.14159265f
 #define TWO_PI 6.2831855f
@@ -355,7 +357,7 @@ s32 slotPresetApplySetup(s32 slotNumber, s32 kind, SlotSetupParams *setupParams,
             preset->presetKindData.w[2] = 1000;
         } else {
             /* the original call passes the slot number; the definition is src/main/tu103.c:64 */
-            s32 actorId = func_0027B638(((s32 (*)(s32 slotNumber)) rgDispModelGetActorId)(setupParams->unk_00));
+            s32 actorId = slotFindActorBinding(((s32 (*)(s32 slotNumber)) rgDispModelGetActorId)(setupParams->unk_00));
 
             if (actorId == -1) {
                 /* Kept: an unknown actor halts here (the original loops forever). */
@@ -458,9 +460,6 @@ s32 slotSetupRecordSize(s32 reserved, s32 kind) {
     }
 }
 
-s32 func_00286880(void *obj, s32 value);
-s32 func_002869C0(void *obj, f32 scale, s32 value);
-
 typedef struct SlotPlaybackRecord {
     s32 recordSlotNo;
     s32 level;
@@ -475,7 +474,7 @@ typedef struct SlotPlayback {
     f32 position;
     u8 unmodeled_4F4[0x570 - 0x4F4];
     u8 motionState[4];
-    f32 rate;
+    f32 rate; /* kept: tu306 reads the same +0x574 float as SlotScaleBlock.scale; the meaning is not proven identical, so the name stays as set from level. */
     u8 unmodeled_578[0x580 - 0x578];
     s32 phaseCount;
     s32 phaseSpan;
@@ -489,7 +488,7 @@ void slotPlaybackApplyRecord(SlotPlayback *playback, u8 *slotBytes, SlotPlayback
     u32 flags;
 
     if (playbackRecord->enabled != 0) {
-        scale = func_00286880(playback, slotBytes[playbackRecord->recordSlotNo]);
+        scale = slotPlaybackRangeEnd(playback, slotBytes[playbackRecord->recordSlotNo]);
         if (10.0f < scale) {
             scale = 10.0f;
         }
@@ -497,9 +496,9 @@ void slotPlaybackApplyRecord(SlotPlayback *playback, u8 *slotBytes, SlotPlayback
         scale = 0.0f;
     }
     if (playbackRecord->recordSlotNo >= 50) {
-        func_002869C0(playback, scale, playbackRecord->recordSlotNo);
+        XenoActorSetMotion((XenoActor *) playback, scale, playbackRecord->recordSlotNo);
     } else {
-        func_002869C0(playback, scale, slotBytes[playbackRecord->recordSlotNo]);
+        XenoActorSetMotion((XenoActor *) playback, scale, slotBytes[playbackRecord->recordSlotNo]);
     }
     playback->rate = playbackRecord->level * 0.01f;
     if (playbackRecord->count != 0) {
@@ -524,19 +523,17 @@ typedef struct SlotIndexedByte {
     u8 updatedByte;
 } SlotIndexedByte;
 
-s32 func_00286A60(void *obj, s32 value);
-
-/* Stores the new byte at recordSlotNo (below 32). When func_00286A60 accepts the old byte, calls func_002869C0 with 0.0f and the new byte. */
+/* Stores the new byte at recordSlotNo (below 32). When XenoActorIsMotion accepts the old byte, calls XenoActorSetMotion with 0.0f and the new byte. */
 void slotPlaybackApplyIndexedByte(SlotPlayback *playback, u8 *slotBytes, SlotIndexedByte *indexedByte) {
     u8 oldValue;
 
     if (indexedByte->recordSlotNo < 32) {
         oldValue = slotBytes[indexedByte->recordSlotNo];
         slotBytes[indexedByte->recordSlotNo] = indexedByte->updatedByte;
-        if (func_00286A60(playback, oldValue)) {
+        if (XenoActorIsMotion((XenoActor *) playback, oldValue)) {
             /* kept: the do/while(0) decides the emitted order. */
             do {
-                func_002869C0(playback, 0.0f, slotBytes[indexedByte->recordSlotNo]);
+                XenoActorSetMotion((XenoActor *) playback, 0.0f, slotBytes[indexedByte->recordSlotNo]);
             } while (0);
         }
     }
@@ -594,7 +591,7 @@ void slotDrawStateFromSpec(SlotDrawState *drawState, SlotDrawSpec *spec) {
             drawState->actor = 1000;
         } else {
             /* the original call passes the key; the definition is src/main/tu103.c:64 */
-            drawState->actor = func_0027B638(((s32 (*)(s32 key)) rgDispModelGetActorId)(key));
+            drawState->actor = slotFindActorBinding(((s32 (*)(s32 key)) rgDispModelGetActorId)(key));
         }
         vec->v[0] = spec->unk_08 * 0.01f;
         vec->v[1] = spec->unk_0C * 0.01f;

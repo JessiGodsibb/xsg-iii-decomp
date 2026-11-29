@@ -1,5 +1,8 @@
 # Xenosaga Episode III
 
+[![Code](https://bytematch.dev/OpokXeno/xsg-iii-decomp.svg?mode=shield&label=Code&measure=matched_code_percent)](https://bytematch.dev/OpokXeno/xsg-iii-decomp)
+[![Functions](https://bytematch.dev/OpokXeno/xsg-iii-decomp.svg?mode=shield&label=Functions&measure=matched_functions)](https://bytematch.dev/OpokXeno/xsg-iii-decomp)
+
 > This project is developed with AI assistance.
 
 A matching decompilation of **Xenosaga Episode III: Also sprach Zarathustra**
@@ -10,14 +13,14 @@ The Sony SDK and public libraries do not need to be recovered.
 
 ## Progress
 
-Recovered 5,396 of 7,288 in-scope game function(s) (74.040%).
+Recovered 5,663 of 7,288 in-scope game function(s) (77.703%).
 
 | Version | Target | Functions | Progress |
 | --- | --- | ---: | ---: |
-| NTSC-U | `SLUS_213.89` | 4,526 / 5,596 | 80.879% |
+| NTSC-U | `SLUS_213.89` | 4,691 / 5,596 | 83.828% |
 | NTSC-U | `OV01.OVL` | 13 / 21 | 61.905% |
 | NTSC-U | `OV02.OVL` | 761 / 1,364 | 55.792% |
-| NTSC-U | `OV04.OVL` | 96 / 307 | 31.270% |
+| NTSC-U | `OV04.OVL` | 198 / 307 | 64.495% |
 
 ## Building
 

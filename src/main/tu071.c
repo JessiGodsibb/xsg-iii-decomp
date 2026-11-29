@@ -52,7 +52,7 @@ typedef struct SpawnSlot {
 } SpawnSlot;
 
 void sefLinkedObjectSetPosition(void *effect);
-void func_00284E30(void *spawnerState, AlignedVector4 *source, AlignedVector4 *sum);
+void positionOffsetPairSet(void *spawnerState, AlignedVector4 *source, AlignedVector4 *sum);
 void sefLinkedObjectSetRotation(void *effect, AlignedVector4 *source);
 void func_001EAA98(void *effect, AlignedVector4 *source);
 
@@ -108,7 +108,7 @@ void SpawnSlotSetPosition(SpawnSlot *slot, AlignedVector4 *newPosition) {
                              :
                              : "r"(newPosition), "r"(&slot->effectOffset), "r"(&shiftedPosition)
                              : "memory");
-        func_00284E30(spawnerState, newPosition, &shiftedPosition);
+        positionOffsetPairSet(spawnerState, newPosition, &shiftedPosition);
     }
         return;
     case 16384:

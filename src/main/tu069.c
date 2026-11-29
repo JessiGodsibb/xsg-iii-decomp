@@ -36,7 +36,7 @@ void actorChildBindMode(ActorOwner *self, s32 handleId);
 void RgDispModelSetLocal(ActorOwner *owner);
 ActorOwner *RgDispModelAlloc(s32 value);
 ActorBlock *func_0028D670(void);
-s32 func_0027A7E8(ActorBlock *actorBlock);
+s32 slotBindingClaim(ActorBlock *actorBlock);
 void slotSetValueSelector(s32 value, s32 mode);
 void func_0027AB00(s32 value);
 
@@ -81,7 +81,7 @@ s32 actorChildSlotCreate(s32 *slotRequest) {
         handleId = -1;
         actorChildBindMode(owner, handleId);
     } while (0);
-    owner->selector = func_0027A7E8(actorBlock);
+    owner->selector = slotBindingClaim(actorBlock);
     slotSetValueSelector(owner->selector, 0);
     func_0027AB00(owner->selector);
     return 1;

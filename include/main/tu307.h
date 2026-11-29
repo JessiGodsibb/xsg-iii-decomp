@@ -1,0 +1,10 @@
+#ifndef INCLUDE_MAIN_TU307_H
+#define INCLUDE_MAIN_TU307_H
+
+#include "main/xenoActor.h"
+
+/* Motion ids from 50 up select table 1, lower ids table 0 (defined in tu307.c). */
+void XenoActorSetMotion(XenoActor *actor, float scale, int motion);
+int XenoActorIsMotion(XenoActor *actor, int motion);
+
+#endif /* INCLUDE_MAIN_TU307_H */

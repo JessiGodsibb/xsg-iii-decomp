@@ -512,7 +512,7 @@ void xenoActorMatrixTableLoad(void *entry, s32 index);
 s32 xenoActorEventRegisterEffect(u8 *cursor, struct RelativeOffsetRecordView *record, ItemSourceEntry *entry);
 s32 xenoActorEventGetStatus45C(void);
 s32 rndRollKind(s32 kind);
-s32 func_0028B368(void *entry, u8 *src);
+s32 itemLinksLoadFromChr(void *entry, u8 *src);
 s32 xglCdGetFileSize(u8 *path);
 void *memcpy(void *dst, const void *src, unsigned int size);
 char *strcpy(char *dst, const char *src);
@@ -591,7 +591,7 @@ s32 itemSourceResolveIndex(s32 selectorMode, ItemSourceTable *sourceTable) {
                     memcpy(replacementDest, ITEM_SCRATCH_BUFFER, replacementSize);
                     for (registerIndex = 0; registerIndex < *registerCountField; registerIndex++) {
                         registeredEntry = ((CdRegisteredEntryView * (*) ()) xglCdRegisterEntry)();
-                        func_0028B368(registeredEntry, replacementDest);
+                        itemLinksLoadFromChr(registeredEntry, replacementDest);
                         func_0028D760(registeredEntry);
                         registeredEntry->unk_9C = 0;
                     }
@@ -733,7 +733,7 @@ u8 *xenoActorLoadItemFile(u8 *cursor, char *path, s32 linkEntryCount) {
     if (loadedBlocks.chrBlock != 0) {
         for (i = 0; i < linkEntryCount; i++) {
             resourceEntry = xglCdRegisterEntry();
-            func_0028B368(resourceEntry, loadedBlocks.chrBlock);
+            itemLinksLoadFromChr(resourceEntry, loadedBlocks.chrBlock);
             func_0028D760(resourceEntry);
             resourceEntry->unk_9C = 0;
         }

@@ -1,8 +1,12 @@
 #include "common.h"
 
-INCLUDE_ASM("asm/main/nonmatchings/tu308", func_00286E48);
+#include "shared.h"
+const char xzDebugNameFormat[8] = "%s \n";
 
-typedef int s32;
+const char xzDebugRowFormat[16] = " %f %f %f %f \n";
+
+const char xzDebugVectorFormat[32] = " %s %f %f %f %f \n";
+
 typedef float f32;
 
 typedef struct XzPoint {
@@ -11,10 +15,38 @@ typedef struct XzPoint {
     f32 z;
 } XzPoint;
 
+/* Shortens the xz part of point to maxLength when it is longer, keeping its direction.
+   kept: lengthSquared is reused as the inverse length; a separate local changes the order. */
+void xzClampVectorLength(XzPoint *point, f32 maxLength) {
+    f32 lengthSquared = point->x * point->x + point->z * point->z;
+
+    if (maxLength * maxLength < lengthSquared) {
+        lengthSquared = 1.0f / __builtin_sqrtf(lengthSquared);
+
+        point->x = point->x * lengthSquared * maxLength;
+        point->z = point->z * lengthSquared * maxLength;
+    }
+}
+
+typedef int s32;
+
 s32 xzDotWithinLimit(XzPoint *firstDirection, XzPoint *secondDirection, f32 threshold) {
     return threshold <= (firstDirection->x * secondDirection->x) + (firstDirection->z * secondDirection->z) + 1.0f;
 }
 
-INCLUDE_ASM("asm/main/nonmatchings/tu308", func_00286F40);
+int printf(const char *format, ...);
+/* Debug print: a name line, then the four rows of a 4x4 float matrix. */
+void xzDebugPrintMatrix4(const char *name, const f32 (*rows)[4]) {
+    unsigned int row;
+    const f32 *rowLast;
 
-INCLUDE_ASM("asm/main/nonmatchings/tu308", func_00287000);
+    printf(xzDebugNameFormat, name);
+    for (row = 0, rowLast = &rows[0][3]; row < 4; row++, rowLast += 4) {
+        printf(xzDebugRowFormat, rowLast[-3], rowLast[-2], rowLast[-1], rowLast[0]);
+    }
+}
+
+/* Debug print: a name followed by the four components of a Vector4. */
+void xzDebugPrintLabeledVector(const char *name, const Vector4 *vector) {
+    printf(xzDebugVectorFormat, name, vector->x, vector->y, vector->z, vector->w);
+}

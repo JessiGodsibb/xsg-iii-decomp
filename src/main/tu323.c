@@ -1,8 +1,42 @@
 #include "common.h"
+#include "main/tu323.h"
 
-INCLUDE_ASM("asm/main/nonmatchings/tu323", func_0028B228);
+/* Adds increment to *cyclicValue within [minimum, maximum]. Past maximum it stops at maximum, or
+   wraps to minimum when it already sat on maximum; below minimum the mirror rule applies. */
+void cyclicValueStepUp(int *cyclicValue, int increment, int minimum, int maximum) {
+    int valueBeforeStep;
+    int valueAfterStep;
+    int steppedValue;
 
-INCLUDE_ASM("asm/main/nonmatchings/tu323", func_0028B268);
+    valueBeforeStep = *cyclicValue;
+    valueAfterStep = valueBeforeStep + increment;
+    if (maximum < valueAfterStep) {
+        steppedValue = (valueBeforeStep == maximum) ? minimum : maximum;
+    } else if (valueAfterStep < minimum) {
+        steppedValue = (valueBeforeStep == minimum) ? maximum : minimum;
+    } else {
+        steppedValue = valueAfterStep;
+    }
+    *cyclicValue = steppedValue;
+}
+
+/* Subtracts decrement from *cyclicValue, with the same wrap rule as cyclicValueStepUp. */
+void cyclicValueStepDown(int *cyclicValue, int decrement, int minimum, int maximum) {
+    int valueBeforeStep;
+    int valueAfterStep;
+    int steppedValue;
+
+    valueBeforeStep = *cyclicValue;
+    valueAfterStep = valueBeforeStep - decrement;
+    if (maximum < valueAfterStep) {
+        steppedValue = (valueBeforeStep == maximum) ? minimum : maximum;
+    } else if (valueAfterStep < minimum) {
+        steppedValue = (valueBeforeStep == minimum) ? maximum : minimum;
+    } else {
+        steppedValue = valueAfterStep;
+    }
+    *cyclicValue = steppedValue;
+}
 
 typedef float f32;
 

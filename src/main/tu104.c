@@ -158,14 +158,14 @@ s32 distanceModelTestEvent(DistanceModel *owner, DistanceModel *model) {
 }
 
 s32 func_002861C8(Vector4 *a, Vector4 *b, void *c, void *d);
-s32 func_00285720(Vector4 *a, Vector4 *b, Vector4 *c, f32 scale);
+s32 isPointNearSegmentXZ(Vector4 *a, Vector4 *b, Vector4 *c, f32 scale);
 
 static inline f32 distanceTop(DistanceModel *distanceModel) {
     return distanceModel->position.y + distanceModel->pose->scaleAt14 * 0.95f;
 }
 
 /* Occlusion test: func_002861C8 must pass for the pair, then each other kind-0xD0 model must clear it in height
-   or pass func_00285720. Returns 1 when clear. */
+   or pass isPointNearSegmentXZ. Returns 1 when clear. */
 s32 distanceModelOcclusionClear(DistanceModel *owner, DistanceModel *model) {
     s32 ok;
     DistanceModel *otherModel;
@@ -183,7 +183,7 @@ s32 distanceModelOcclusionClear(DistanceModel *owner, DistanceModel *model) {
         while ((otherModel = RgDispModelNextByKind(0xD0, otherModel)) != 0) {
             if (otherModel != model && !(otherModel->modelFlags & 0x0C) && otherModel->pose != 0 &&
                 (otherModel->displayKind != 16 || (otherModel->modelFlags & 0x200000))) {
-                ok = func_00285720(&owner->position, &model->position, &otherModel->position,
+                ok = isPointNearSegmentXZ(&owner->position, &model->position, &otherModel->position,
                                    otherModel->pose->scaleAt1C) == 0;
                 if (!ok) {
                     if (distanceTop(otherModel) <= bottom) {

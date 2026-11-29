@@ -294,7 +294,7 @@ s32 payloadSectionsLoad();
 s32 payloadSectionsLocate();
 SpawnDescriptor *actorScanEntryFind();
 s32 func_001B93C0();
-s32 func_0027A7E8();
+s32 slotBindingClaim();
 s32 XenoActorAdvanceLookup();
 void objectSetChildId(SpawnSlot *spawnSlot, s32 newId);
 void slotChildStateSelect(SpawnSlot *spawnSlot, s32 mode);
@@ -363,7 +363,7 @@ int descriptorSlotSpawn(SpawnRequest *spawnRequest) {
         func_0028D760(model);
         model->stateFlags |= 3;
         objectSetChildId(spawnSlot, -1);
-        spawnSlot->childHandle = func_0027A7E8(model);
+        spawnSlot->childHandle = slotBindingClaim(model);
         slotSetValueSelector(spawnSlot->childHandle, 0);
         func_0027AB00(spawnSlot->childHandle);
         switch (descriptorState->callbackIndex) {

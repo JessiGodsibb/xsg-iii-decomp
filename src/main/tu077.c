@@ -204,7 +204,7 @@ void XenoActorSetMode(SpawnModel *node, s32 mode);
 void XenoActorSetChannelValueB(SpawnModel *node, f32 value);
 void XenoActorEnableChannelB(SpawnModel *node);
 void XenoActorSetSelector(SpawnModel *node, s32 value);
-s32 func_0027A728(SpawnModel *node);
+s32 slotBindingClaimFirst(SpawnModel *node);
 void slotSetValueSelector(s32 value, s32 which);
 
 static inline void spawnVectorSetOne(SpawnVector4 *destination) {
@@ -298,7 +298,7 @@ s32 func_001C3FD0(SpawnParams *spawnParams) {
     XenoActorEnableChannelB(actorModel);
     XenoActorSetSelector(actorModel, 0);
     emitterStartMode2(spawnActor, -1);
-    spawnActor->actorHandle = func_0027A728(actorModel);
+    spawnActor->actorHandle = slotBindingClaimFirst(actorModel);
     streamBeginRecord(spawnActor->actorHandle, 0, 0, 1);
     streamFlushNoop();
     func_0027B450(spawnActor->actorHandle, 0, 7, 40);
@@ -449,7 +449,7 @@ int func_001C4410(SpawnParams *spawnParams) {
     XenoActorSetChannelValue(actorModel, 12.0f);
     XenoActorSetMode(actorModel, 0);
     emitterStartMode3(spawnActor, -1);
-    spawnActor->actorHandle = func_0027A728(actorModel);
+    spawnActor->actorHandle = slotBindingClaimFirst(actorModel);
     slotSetValueSelector(spawnActor->actorHandle, 0);
     return 1;
 }
@@ -480,7 +480,7 @@ void emitterStartMode3(SpawnActor *spawnActor, s32 emitterKind) {
     }
 }
 
-f32 func_0027DEF0(SpawnModel *emitter);
+f32 streamGroundHeightGet(SpawnModel *emitter);
 void SpawnSlotSetPosition(SpawnActor *owner, SpawnVector4 *position);
 void sbNativeHandlerMessagePost(s32 a, s32 b, s32 c);
 s32 func_001C1890(SpawnActor *owner);
@@ -503,7 +503,7 @@ void func_001C4620(SpawnActor *spawnActor) {
     if (spawnActor->ownerModel != 0) {
         return;
     }
-    slotScale = func_0027DEF0(emitterModel);
+    slotScale = streamGroundHeightGet(emitterModel);
     if (slotFollowTargetHeight(spawnActor, slotScale) != 0) {
         SpawnSlotSetPosition(spawnActor, &emitterModel->position);
     }

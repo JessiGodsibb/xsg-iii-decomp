@@ -114,7 +114,7 @@ typedef struct SpawnActor {
     SpawnModel *actor; /* +0x24 */
     s32 key;           /* +0x28 */
     unsigned char unmodeled_2C[0x30 - 0x2C];
-    s32 actorHandle; /* +0x30: result of func_0027A7E8 on the actor */
+    s32 actorHandle; /* +0x30: result of slotBindingClaim on the actor */
     s32 drawHandle; /* +0x34 */
     unsigned char unmodeled_38[0x40 - 0x38];
     SpawnVector4 position; /* +0x40 */
@@ -133,7 +133,7 @@ typedef struct SpawnActor {
     } state; /* +0x150: kept as a union, the two spawners lay it out differently */
 } SpawnActor;
 void spawnMotionActorUpdate(SpawnActor *object);
-void func_00284E30();
+void positionOffsetPairSet();
 void motionRecordSetState(void *, s32);
 void motionRecordSetFlags(void *, s32);
 void motionRecordSetExtent(void *, f32);
@@ -168,7 +168,7 @@ s32 spawnMotionActorCreate(SpawnRequest *spawnRequest) {
     motionState = &spawnActor->state.spawned;
     spawnVectorSubtract(&spawnActor->state.spawned.delta, &spawnRequest->offset, &spawnRequest->position);
     memset(motionState, 0, 0x40);
-    func_00284E30(motionState, &spawnRequest->position, &spawnRequest->offset);
+    positionOffsetPairSet(motionState, &spawnRequest->position, &spawnRequest->offset);
     motionRecordSetState(motionState, spawnRequest->state);
     motionRecordSetFlags(motionState, 0x20);
     setRotationAngle(motionState, spawnRequest->angle);
@@ -330,7 +330,7 @@ void RgDispModelSetLocal(void *);
 void MMathCalcAngleMatrixZ(void *, void *);
 void MMathRotateMatrixY(void *, void *, f32);
 void MMathRotateMatrixX(void *, void *, f32);
-s32 func_0027A7E8(DispModelState *);
+s32 slotBindingClaim(DispModelState *);
 void slotSetValueSelector(s32, s32);
 void func_0027AB00(s32);
 void func_0027B1C8(s32);
@@ -419,7 +419,7 @@ int spawnDisplayRecordBind(SpawnSlotRequest *bindRequest) {
         MMathRotateMatrixX(&boundState->matrix, &boundState->matrix, -model->rotation.x);
         stateBlock->bitTable->bits[boundState->displayIndex >> 5] &= ~(1 << (boundState->displayIndex & 0x1f));
         dispModelBindValue(spawnActor, -1);
-        spawnActor->actorHandle = func_0027A7E8(model);
+        spawnActor->actorHandle = slotBindingClaim(model);
         slotSetValueSelector(spawnActor->actorHandle, 0);
         func_0027AB00(spawnActor->actorHandle);
         if (decoded.unk_2C == 0) {
@@ -487,7 +487,7 @@ void spawnDisplayRecordRelease(BitIndexedObject *bitIndexedActor) {
     stateBlock->bitTable->bits[index >> 5] |= 1 << (index & 0x1f);
 }
 
-f32 func_0027DEF0(SpawnModel *actor);
+f32 streamGroundHeightGet(SpawnModel *actor);
 s32 slotFollowTargetHeight(SpawnActor *object, f32 scale);
 void SpawnSlotSetPosition(void *owner, void *block);
 s32 func_001C1890(SpawnActor *object);
@@ -509,7 +509,7 @@ void spawnDisplayRecordUpdate(SpawnActor *spawnActor) {
     if (spawnActor->ownerModel != 0) {
         return;
     }
-    modelScale = func_0027DEF0(actor);
+    modelScale = streamGroundHeightGet(actor);
     if (slotFollowTargetHeight(spawnActor, modelScale) != 0) {
         SpawnSlotSetPosition(spawnActor, &actor->position);
     }

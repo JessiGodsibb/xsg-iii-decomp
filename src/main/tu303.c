@@ -6,10 +6,11 @@ typedef float f32;
 
 typedef unsigned short u16;
 
-s32 func_00285508();
+/* Returns 1 when the XZ segments start..end and otherStart..otherEnd cross, with the crossing inside both. */
+s32 segmentsCrossXZ();
 
 s32 hasMotionSolverWork(void) {
-    return func_00285508() != 0;
+    return segmentsCrossXZ() != 0;
 }
 
 typedef struct Vector4 {
@@ -65,9 +66,97 @@ s32 isSquaredDistanceAtLeast(Vector4 *origin, Vector4 *pointA, Vector4 *pointB)
   return 0;
 }
 
-INCLUDE_ASM("asm/main/nonmatchings/tu303", func_00284B58);
+/* Returns 1 when point projects inside the segment from the mirror of target (about origin) to target, and lies
+   closer to that segment than the distance from origin to target. */
+s32 isPointNearMirroredSegment(Vector4 *origin, Vector4 *target, Vector4 *point) {
+    Vector4 mirrorTarget;
+    f32 segX;
+    f32 segZ;
+    f32 negSegZ;
+    f32 segmentT;
+    f32 offsetSquared;
+    f32 radiusSquared;
 
-INCLUDE_ASM("asm/main/nonmatchings/tu303", func_00284C60);
+    __asm__ __volatile__("lqc2 vf1, 0(%0)" : : "r"(origin) : "memory");
+    __asm__ __volatile__("lqc2 vf2, 0(%0)" : : "r"(target) : "memory");
+    __asm__ __volatile__("vsub.xyz vf12, vf1, vf2" : : : "memory");
+    __asm__ __volatile__("vadd.xyz vf12, vf1, vf12" : : : "memory");
+    __asm__ __volatile__("sqc2 vf12, 0(%0)" : : "r"(&mirrorTarget) : "memory");
+
+    segX = target->x - mirrorTarget.x;
+    segZ = target->z - mirrorTarget.z;
+    negSegZ = -segZ;
+    segmentT = (negSegZ * ((mirrorTarget.z - point->z) - segX) - segX * ((mirrorTarget.x - point->x) - negSegZ)) /
+        (segX * segX - segZ * negSegZ);
+    if (0.0f <= segmentT) {
+        if (segmentT <= 1.0f) {
+            segX = point->x - (mirrorTarget.x + segX * segmentT);
+            segZ = point->z - (mirrorTarget.z + segZ * segmentT);
+            offsetSquared = segX * segX + segZ * segZ;
+            /* kept: the mirror slot holds the origin-to-target vector too; a separate local changes the register order */
+            mirrorTarget.x = origin->x - target->x;
+            mirrorTarget.z = origin->z - target->z;
+            radiusSquared = mirrorTarget.x * mirrorTarget.x + mirrorTarget.z * mirrorTarget.z;
+            if (offsetSquared < radiusSquared) {
+                return 1;
+            }
+        }
+    }
+    return 0;
+}
+
+/* Returns 1 when point is within the reach of the mirrored segment of isPointNearMirroredSegment and otherPoint is not. */
+s32 isPointNearMirroredSegmentOnly(Vector4 *origin, Vector4 *target, Vector4 *point, Vector4 *otherPoint) {
+    Vector4 mirrorTarget;
+    Vector4 radiusVector;
+    f32 segX;
+    f32 segZ;
+    f32 negSegZ;
+    f32 segmentT;
+    f32 offsetSquared;
+    f32 radiusSquared;
+    f32 invDenom;
+    f32 nearestX;
+    f32 distZ;
+
+    __asm__ __volatile__("lqc2 vf1, 0(%0)" : : "r"(origin) : "memory");
+    __asm__ __volatile__("lqc2 vf2, 0(%0)" : : "r"(target) : "memory");
+    __asm__ __volatile__("vsub.xyz vf12, vf1, vf2" : : : "memory");
+    __asm__ __volatile__("vadd.xyz vf12, vf1, vf12" : : : "memory");
+    __asm__ __volatile__("sqc2 vf12, 0(%0)" : : "r"(&mirrorTarget) : "memory");
+
+    segX = target->x - mirrorTarget.x;
+    segZ = target->z - mirrorTarget.z;
+    negSegZ = -segZ;
+    invDenom = 1.0f / (segX * segX - segZ * negSegZ);
+    segmentT = (negSegZ * ((mirrorTarget.z - point->z) - segX) - segX * ((mirrorTarget.x - point->x) - negSegZ)) * invDenom;
+    if (0.0f <= segmentT) {
+        if (segmentT <= 1.0f) {
+            nearestX = mirrorTarget.x + segX * segmentT;
+            distZ = point->z - (mirrorTarget.z + segZ * segmentT);
+            offsetSquared = (point->x - nearestX) * (point->x - nearestX) + distZ * distZ;
+            radiusVector.x = origin->x - target->x;
+            radiusVector.z = origin->z - target->z;
+            radiusSquared = radiusVector.x * radiusVector.x + radiusVector.z * radiusVector.z;
+            if (offsetSquared < radiusSquared) {
+                segmentT = (negSegZ * ((mirrorTarget.z - otherPoint->z) - segX) - segX * ((mirrorTarget.x - otherPoint->x) - negSegZ)) *
+                    invDenom;
+                if (0.0f <= segmentT) {
+                    if (segmentT <= 1.0f) {
+                        nearestX = mirrorTarget.x + segX * segmentT;
+                        distZ = otherPoint->z - (mirrorTarget.z + segZ * segmentT);
+                        offsetSquared = (otherPoint->x - nearestX) * (otherPoint->x - nearestX) + distZ * distZ;
+                        if (offsetSquared < radiusSquared) {
+                            return 0;
+                        }
+                    }
+                }
+                return 1;
+            }
+        }
+    }
+    return 0;
+}
 
 extern u16 gObjectFlagMask[];
 
@@ -109,7 +198,16 @@ s32 isCoordinateInRange(MotionRecord *motionRecord, Vector4 *point)
   return 0;
 }
 
-INCLUDE_ASM("asm/main/nonmatchings/tu303", func_00284E30);
+typedef struct Vector4Pair {
+    Vector4 position;
+    Vector4 offset;
+} Vector4Pair;
+
+/* Copies position and offset into the pair (the spawn callers pass a spawn position and its offset). */
+void positionOffsetPairSet(Vector4Pair *positionPair, Vector4 *sourcePosition, Vector4 *sourceOffset) {
+    positionPair->position = *sourcePosition;
+    positionPair->offset = *sourceOffset;
+}
 
 void motionRecordSetState(MotionRecord *motionRecord, s32 motionState) {
     motionRecord->cleared = 0;
@@ -139,7 +237,6 @@ void motionRecordSetExtent(MotionRecord *motionRecord, f32 extent) {
 }
 
 extern s32 gScenePair[];
-
 s32 sceneBit1Get();
 
 void storeValueWithSceneBit(s32 sceneValue) {
@@ -154,9 +251,81 @@ void storeValueWithSceneBit(s32 sceneValue) {
 
 INCLUDE_ASM("asm/main/nonmatchings/tu303", func_00284F50);
 
-INCLUDE_ASM("asm/main/nonmatchings/tu303", func_00285508);
+s32 segmentsCrossXZ(Vector4 *start, Vector4 *end, Vector4 *otherStart, Vector4 *otherEnd) {
+    Vector4 dir1;
+    Vector4 dir2;
+    f32 denominator;
+    f32 t;
+    double absX;
+    double absZ;
 
-INCLUDE_ASM("asm/main/nonmatchings/tu303", func_00285720);
+    dir1.x = end->x - start->x;
+    dir1.z = end->z - start->z;
+    dir2.x = otherEnd->x - otherStart->x;
+    dir2.z = otherEnd->z - otherStart->z;
+    denominator = (dir2.x * dir1.z) - (dir2.z * dir1.x);
+    if (denominator == 0.0f) {
+        return 0;
+    }
+    t = ((dir1.x * (otherStart->z - start->z)) - (dir1.z * (otherStart->x - start->x))) / denominator;
+    if (!(0.0f <= t)) {
+        return 0;
+    }
+    if (!(t <= 1.0f)) {
+        return 0;
+    }
+    absX = dir1.x;
+    if (absX < 0.0) {
+        absX = 0.0 - absX;
+    }
+    absZ = dir1.z;
+    if (absZ < 0.0) {
+        absZ = 0.0 - absZ;
+    }
+    if (absX > absZ) {
+        t = ((otherStart->x + (dir2.x * t)) - start->x) / dir1.x;
+    } else {
+        t = ((otherStart->z + (dir2.z * t)) - start->z) / dir1.z;
+    }
+    if (!(0.0f <= t)) {
+        return 0;
+    }
+    if (t <= 1.0f) {
+        return 1;
+    }
+    return 0;
+}
+
+/* Returns 1 when point is closer than radius to the XZ segment segmentStart..segmentEnd (tu104 uses it as the clear test). */
+s32 isPointNearSegmentXZ(Vector4 *segmentStart, Vector4 *segmentEnd, Vector4 *point, f32 radius) {
+    f32 startX;
+    f32 startZ;
+    f32 segmentDx;
+    f32 segmentDz;
+    f32 offsetX;
+    f32 offsetZ;
+    f32 segmentRatio;
+
+    startX = segmentStart->x;
+    startZ = segmentStart->z;
+    segmentDx = segmentEnd->x - startX;
+    segmentDz = segmentEnd->z - startZ;
+    offsetX = point->x - startX;
+    offsetZ = point->z - startZ;
+    segmentRatio = ((segmentDx * offsetX) + (segmentDz * offsetZ)) / ((segmentDx * segmentDx) + (segmentDz * segmentDz));
+    if (segmentRatio < 0.0f) {
+        segmentRatio = 0.0f;
+    }
+    if (segmentRatio > 1.0f) {
+        segmentRatio = 1.0f;
+    }
+    offsetX = point->x - ((segmentDx * segmentRatio) + startX);
+    offsetZ = point->z - ((segmentDz * segmentRatio) + startZ);
+    if (((offsetX * offsetX) + (offsetZ * offsetZ)) < (radius * radius)) {
+        return 1;
+    }
+    return 0;
+}
 
 void projectPointOntoSegment(Vector4 *projected, Vector4 *segmentEndpointA, Vector4 *segmentEndpointB, Vector4 *point)
 {
@@ -182,7 +351,56 @@ void projectPointOntoSegment(Vector4 *projected, Vector4 *segmentEndpointA, Vect
   projected->y = point_y;
 }
 
-INCLUDE_ASM("asm/main/nonmatchings/tu303", func_00285860);
+typedef unsigned char u8;
+
+typedef unsigned int u32;
+
+typedef struct SampleRow {
+    u8 unmodeled_00[8];
+    u16 vertexA;
+    u16 vertexB;
+    u16 vertexC;
+    u8 unmodeled_0E[2];
+} SampleRow;
+
+typedef struct SampleTable {
+    u16 count;
+    u8 unmodeled_02[2];
+    Vector4 *vertices;
+    u8 unmodeled_08[8];
+    SampleRow rows[0];
+} SampleTable;
+
+u32 xglSRand(void);
+void xglVectorScale(Vector4 *destination, const Vector4 *source, float scale);
+
+/* Writes the average of the three vertices of a random row of table to destination (the sum scaled by 1/3). */
+void sampleRowRandomAverage(Vector4 *destination, SampleTable *sampleTable) {
+    Vector4 vertexSum;
+    SampleRow *sampleRow;
+    Vector4 *vertices;
+    Vector4 *vertexB;
+    Vector4 *vertexC;
+
+    if (sampleTable == 0) {
+        return;
+    }
+    sampleRow = &sampleTable->rows[xglSRand() % sampleTable->count];
+    vertices = sampleTable->vertices;
+    /* kept: the 16-byte stride is written as a shift and u32 vertexSum; the pointer form changes the code */
+    vertexB = (Vector4 *) (((u32) sampleRow->vertexB << 4) + (u32) vertices);
+    vertexSum = vertices[sampleRow->vertexA];
+    __asm__ __volatile__("lqc2 vf1, 0(%0)" : : "r"(&vertexSum) : "memory");
+    __asm__ __volatile__("lqc2 vf2, 0(%0)" : : "r"(vertexB) : "memory");
+    __asm__ __volatile__("vadd.xyz vf1, vf1, vf2" : : : "memory");
+    __asm__ __volatile__("sqc2 vf1, 0(%0)" : : "r"(&vertexSum) : "memory");
+    vertexC = (Vector4 *) (((u32) sampleRow->vertexC << 4) + (u32) vertices);
+    __asm__ __volatile__("lqc2 vf1, 0(%0)" : : "r"(&vertexSum) : "memory");
+    __asm__ __volatile__("lqc2 vf2, 0(%0)" : : "r"(vertexC) : "memory");
+    __asm__ __volatile__("vadd.xyz vf1, vf1, vf2" : : : "memory");
+    __asm__ __volatile__("sqc2 vf1, 0(%0)" : : "r"(&vertexSum) : "memory");
+    xglVectorScale(destination, &vertexSum, 0.33333334f);
+}
 
 /* Returns 1 when the squared XZ distance between the two vectors exceeds radius squared (radius > 0). */
 s32 isOutsideRadiusXZ(void *targetPosition, void *objectPosition, f32 radius) {
@@ -223,13 +441,126 @@ s32 isOutsideRadius3D(void *targetPosition, void *objectPosition, f32 radius) {
     return 0;
 }
 
-INCLUDE_ASM("asm/main/nonmatchings/tu303", func_002859E0);
+typedef struct PlanarFactors {
+    f32 x;
+    f32 z;
+    f32 scale;
+    f32 aspect;
+} PlanarFactors;
 
-INCLUDE_ASM("asm/main/nonmatchings/tu303", func_00285B08);
-
-INCLUDE_ASM("asm/main/nonmatchings/tu303", func_00285BF8);
-
+void xglMatrixStackUnit(void);
+void xglMatrixStackRotY(float angle);
+void xglMatrixStackMulVector(Vector4 *transformedVector, const Vector4 *vector);
 f32 atan2f(f32, f32);
+
+/* Returns 1 when point lies inside the ellipse centred at factors->x/z, turned by angle, with radii scale and
+   aspect * scale. */
+s32 isPointInsideRotatedEllipse(Vector4 *point, PlanarFactors *factors, f32 angle) {
+    Vector4 pointOffset;
+    Vector4 rotatedOffset;
+    f32 heading;
+    f32 offsetSquared;
+    f32 rotatedSquared;
+
+    pointOffset.x = factors->x;
+    pointOffset.z = factors->z;
+    __asm__ __volatile__("lqc2 vf1, 0(%0)" : : "r"(point) : "memory");
+    __asm__ __volatile__("lqc2 vf2, 0(%0)" : : "r"(&pointOffset) : "memory");
+    __asm__ __volatile__("vsub.xyz vf1, vf1, vf2" : : : "memory");
+    __asm__ __volatile__("sqc2 vf1, 0(%0)" : : "r"(&pointOffset) : "memory");
+
+    xglMatrixStackUnit();
+    xglMatrixStackRotY(-angle);
+    xglMatrixStackMulVector(&rotatedOffset, &pointOffset);
+    rotatedOffset.x = rotatedOffset.x * factors->aspect;
+    heading = atan2f(rotatedOffset.z, rotatedOffset.x);
+    rotatedOffset.x = factors->scale * xglCos(heading);
+    rotatedOffset.z = factors->aspect * factors->scale * ((f32 (*)(f32 angle)) xglSin)(heading);
+    rotatedOffset.y = 0.0f;
+    xglMatrixStackUnit();
+    xglMatrixStackRotY(angle);
+    xglMatrixStackMulVector(&rotatedOffset, &rotatedOffset);
+
+    rotatedSquared = (rotatedOffset.x * rotatedOffset.x) + (rotatedOffset.z * rotatedOffset.z);
+    offsetSquared = (pointOffset.x * pointOffset.x) + (pointOffset.z * pointOffset.z);
+    if (offsetSquared < rotatedSquared) {
+        return 1;
+    }
+    return 0;
+}
+
+/* Returns 1 when the XZ distance between selfCenter and otherCenter is at most box->w, and otherCenter lies in the
+   box (box->x by box->z, turned by box->y). */
+s32 isOtherCenterInRotatedBox(Vector4 *selfCenter, Vector4 *otherCenter, Vector4 *box) {
+    Vector4 localOffset;
+    Vector4 halfExtents;
+
+    __asm__ __volatile__("lqc2 vf20, 0(%0)" : : "r"(box) : "memory");
+    __asm__ __volatile__("lqc2 vf1, 0(%0)" : : "r"(selfCenter) : "memory");
+    __asm__ __volatile__("lqc2 vf2, 0(%0)" : : "r"(otherCenter) : "memory");
+    __asm__ __volatile__("vmul.xyzw vf21, vf20, vf20" : : : "memory");
+    __asm__ __volatile__("vsub.xyz vf11, vf1, vf2" : : : "memory");
+    __asm__ __volatile__("vmul.xyz vf12, vf11, vf11" : : : "memory");
+    __asm__ __volatile__("vaddz.x vf12, vf12, vf12z" : : : "memory");
+    __asm__ __volatile__("vaddx.x vf21, vf0, vf12x" : : : "memory");
+    __asm__ __volatile__("sqc2 vf21, 0(%0)" : : "r"(&localOffset) : "memory");
+    if (localOffset.w < localOffset.x) {
+        return 0;
+    }
+    __asm__ __volatile__("sqc2 vf11, 0(%0)" : : "r"(&localOffset) : "memory");
+    xglMatrixStackUnit();
+    xglMatrixStackRotY(-box->y);
+    xglMatrixStackMulVector(&localOffset, &localOffset);
+    halfExtents.x = box->x * 0.5f;
+    halfExtents.z = box->z * 0.5f;
+    if (localOffset.x < -halfExtents.x) {
+        return 0;
+    }
+    if (halfExtents.x < localOffset.x) {
+        return 0;
+    }
+    if (localOffset.z < -halfExtents.z) {
+        return 0;
+    }
+    if (halfExtents.z < localOffset.z) {
+        return 0;
+    }
+    return 1;
+}
+
+/* Writes into out the point on the ellipse with radii param->z and param->z * param->w, centred at (param->x, param->y)
+   and turned by angle, in the direction of base; out->y is base->y. */
+void positionOnRotatedEllipse(Vector4 *outPosition, Vector4 *basePosition, Vector4 *ellipseParam, f32 angle) {
+    Vector4 paramOffset;
+    Vector4 rotatedOffset;
+    f32 heading;
+    f32 sinHeading;
+
+    paramOffset.x = ellipseParam->x;
+    paramOffset.z = ellipseParam->y;
+    __asm__ __volatile__("lqc2 vf1, 0(%0)"
+                         :
+                         : "r"(basePosition), "m"(basePosition->x), "m"(basePosition->y), "m"(basePosition->z), "m"(basePosition->w)
+                         : "memory");
+    __asm__ __volatile__("lqc2 vf2, 0(%0)" : : "r"(&paramOffset) : "memory");
+    __asm__ __volatile__("vsub.xyz vf1, vf1, vf2" : : : "memory");
+    __asm__ __volatile__("sqc2 vf1, 0(%0)" : : "r"(&paramOffset) : "memory");
+    xglMatrixStackUnit();
+    xglMatrixStackRotY(-angle);
+    xglMatrixStackMulVector(&rotatedOffset, &paramOffset);
+    rotatedOffset.x = rotatedOffset.x * ellipseParam->w;
+    heading = atan2f(rotatedOffset.z, rotatedOffset.x);
+    rotatedOffset.x = ellipseParam->z * xglCos(heading);
+    sinHeading = ((f32 (*)(f32)) xglSin)(heading);
+    rotatedOffset.y = 0.0f;
+    rotatedOffset.z = ellipseParam->w * ellipseParam->z * sinHeading;
+    xglMatrixStackUnit();
+    xglMatrixStackRotY(angle);
+    xglMatrixStackMulVector(outPosition, &rotatedOffset);
+    outPosition->x = outPosition->x + ellipseParam->x;
+    outPosition->z = outPosition->z + ellipseParam->y;
+    outPosition->y = basePosition->y;
+}
 
 void vecDiffAngleXZ(void *vecA, void *vecB) {
     f32 deltaVec[4];
@@ -240,3 +571,5 @@ void vecDiffAngleXZ(void *vecA, void *vecB) {
     __asm__ __volatile__("sqc2 vf1, 0(%0)" : : "r"(deltaVec) : "memory");
     atan2f(deltaVec[2], deltaVec[0]);
 }
+
+s32 gScenePair[2] = { 0 };
