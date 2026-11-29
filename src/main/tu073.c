@@ -2,6 +2,7 @@
 #include "shared.h"
 #include "vu0_macro.h"
 #include "quadword.h"
+#include "main/runtime.h"
 
 typedef int s32;
 
@@ -388,7 +389,6 @@ s32 slotChildStateSelect(SpawnerSlot *slot, s32 useAlternate) {
     }
 }
 
-void func_0030C130();
 void *func_002A64D8(void *out, void *src);
 
 static inline void vectorZeroQuad(Vector4 *destination) {
@@ -469,7 +469,7 @@ s32 slotLightSetBuild(SpawnerSlot *slot) {
     }
     stateBlock = ((StateBlock * (*) ()) stateBlockGet)();
     model = slot->model;
-    func_0030C130(stateBlock->lightSet, &D_00581390, 0x180);
+    bcopy(stateBlock->lightSet, &D_00581390, 0x180);
     blend = pointSlotFind(func_002A64D8(&modelPoint, &model->position));
     if (blend != 0) {
         vectorScaleXyz(&contribution, &modelPoint, blend->weights[0]);
@@ -489,7 +489,7 @@ s32 slotLightSetBuild(SpawnerSlot *slot) {
         quadwordCopyVector(&D_00581390.directionRow2, &light->lightDirection2);
         quadwordCopyVector(&D_00581390.lightColor2, &light->lightColor2);
     }
-    func_0030C130(&D_00581390, model->lightSet, 0x180);
+    bcopy(&D_00581390, model->lightSet, 0x180);
     return 1;
 }
 

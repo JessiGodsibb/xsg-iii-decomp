@@ -1,4 +1,5 @@
 #include "common.h"
+#include "main/sound_driver.h"
 #include "main/xgl_font.h"
 
 #include "main/xgl_2.h"
@@ -626,7 +627,7 @@ void gifStateAddReg(int gifAddress, u64 gifData);
 void gifStateFlush(void);
 void gameClearRuntimeFlag(void);
 void func_002D3890(s32 flag);
-void func_001B3120(s32 status, s32 flag);
+void captionStepText(s32 status, s32 flag);
 void xglFontFlush(void);
 extern s32 gEventViewerPaused;
 void eventViewerFrameCallback(void *packet);
@@ -645,7 +646,7 @@ void eventViewerFrameCallback(void *packet) {
     } else {
         gameClearRuntimeFlag();
     }
-    func_001B3120(xenoActorEventGetStatus224(), gEventViewerExchangeSuspended != 2);
+    captionStepText(xenoActorEventGetStatus224(), gEventViewerExchangeSuspended != 2);
     xglFontFlush();
 }
 
@@ -925,7 +926,6 @@ void eventViewerResetStart(s32 mode) {
 s32 sefResetEffectSystem();
 s32 sefSetSceneMode();
 s32 sefResetEffectWorld();
-s32 soundSlotSetVolume();
 
 /* Event viewer start: disables func_0019AC80, installs eventViewerFrameCallback as the frame callback,
  * resets the effect world and system, sets scene mode 2 and the sound slot 1 volume. */

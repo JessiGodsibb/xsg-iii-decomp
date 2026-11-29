@@ -49887,18 +49887,18 @@
     },
     {
      "binding": "GLOBAL",
-     "name": "func_001B1D28",
+     "name": "monitorSetupRun",
      "size": 1240,
-     "splat_name": "func_001B1D28",
+     "splat_name": "monitorSetupRun",
      "va": "0x001b1d28",
      "name_basis": "address",
      "provenance": "estimated"
     },
     {
      "binding": "GLOBAL",
-     "name": "func_001B2200",
+     "name": "monitorApplyOffset",
      "size": 168,
-     "splat_name": "func_001B2200",
+     "splat_name": "monitorApplyOffset",
      "va": "0x001b2200",
      "name_basis": "address",
      "provenance": "estimated"
@@ -50062,9 +50062,9 @@
     },
     {
      "binding": "GLOBAL",
-     "name": "func_001B2368",
+     "name": "captionParseTime",
      "size": 384,
-     "splat_name": "func_001B2368",
+     "splat_name": "captionParseTime",
      "va": "0x001b2368",
      "name_basis": "address",
      "provenance": "estimated"
@@ -50143,27 +50143,27 @@
     },
     {
      "binding": "GLOBAL",
-     "name": "func_001B3120",
+     "name": "captionStepText",
      "size": 220,
-     "splat_name": "func_001B3120",
+     "splat_name": "captionStepText",
      "va": "0x001b3120",
      "name_basis": "address",
      "provenance": "estimated"
     },
     {
      "binding": "GLOBAL",
-     "name": "func_001B3200",
+     "name": "captionDrawImage",
      "size": 248,
-     "splat_name": "func_001B3200",
+     "splat_name": "captionDrawImage",
      "va": "0x001b3200",
      "name_basis": "address",
      "provenance": "estimated"
     },
     {
      "binding": "GLOBAL",
-     "name": "func_001B32F8",
+     "name": "captionDrawCues",
      "size": 536,
-     "splat_name": "func_001B32F8",
+     "splat_name": "captionDrawCues",
      "va": "0x001b32f8",
      "name_basis": "address",
      "provenance": "estimated"
@@ -50206,9 +50206,9 @@
     },
     {
      "binding": "GLOBAL",
-     "name": "func_001B3D50",
+     "name": "movieCopyDisplayPage",
      "size": 268,
-     "splat_name": "func_001B3D50",
+     "splat_name": "movieCopyDisplayPage",
      "va": "0x001b3d50",
      "name_basis": "address",
      "provenance": "estimated"
@@ -50260,9 +50260,9 @@
     },
     {
      "binding": "GLOBAL",
-     "name": "func_001B43C8",
+     "name": "captionTableRelocate",
      "size": 496,
-     "splat_name": "func_001B43C8",
+     "splat_name": "captionTableRelocate",
      "va": "0x001b43c8",
      "name_basis": "address",
      "provenance": "estimated"
@@ -50278,9 +50278,9 @@
     },
     {
      "binding": "GLOBAL",
-     "name": "func_001B4618",
+     "name": "gameOverScreen",
      "size": 420,
-     "splat_name": "func_001B4618",
+     "splat_name": "gameOverScreen",
      "va": "0x001b4618",
      "name_basis": "address",
      "provenance": "estimated"
@@ -50296,9 +50296,9 @@
     },
     {
      "binding": "GLOBAL",
-     "name": "func_001B4810",
+     "name": "movieIntermissionScreen",
      "size": 888,
-     "splat_name": "func_001B4810",
+     "splat_name": "movieIntermissionScreen",
      "va": "0x001b4810",
      "name_basis": "address",
      "provenance": "estimated"
@@ -50341,18 +50341,18 @@
     },
     {
      "binding": "GLOBAL",
-     "name": "func_001B50D8",
+     "name": "synopsisLoad",
      "size": 1340,
-     "splat_name": "func_001B50D8",
+     "splat_name": "synopsisLoad",
      "va": "0x001b50d8",
      "name_basis": "address",
      "provenance": "estimated"
     },
     {
      "binding": "GLOBAL",
-     "name": "func_001B5618",
+     "name": "synopsisShow",
      "size": 424,
-     "splat_name": "func_001B5618",
+     "splat_name": "synopsisShow",
      "va": "0x001b5618",
      "name_basis": "address",
      "provenance": "estimated"
@@ -50368,9 +50368,9 @@
     },
     {
      "binding": "GLOBAL",
-     "name": "func_001B5970",
+     "name": "synopsisViewer",
      "size": 480,
-     "splat_name": "func_001B5970",
+     "splat_name": "synopsisViewer",
      "va": "0x001b5970",
      "name_basis": "address",
      "provenance": "estimated"
@@ -51717,9 +51717,9 @@
    "functions": [
     {
      "binding": "GLOBAL",
-     "name": "func_001B77A8",
+     "name": "soundCommandPush",
      "size": 132,
-     "splat_name": "func_001B77A8",
+     "splat_name": "soundCommandPush",
      "va": "0x001b77a8",
      "name_basis": "address",
      "provenance": "estimated"
@@ -51753,27 +51753,27 @@
     },
     {
      "binding": "GLOBAL",
-     "name": "func_001B78B0",
+     "name": "soundDriverUpdate",
      "size": 428,
-     "splat_name": "func_001B78B0",
+     "splat_name": "soundDriverUpdate",
      "va": "0x001b78b0",
      "name_basis": "address",
      "provenance": "estimated"
     },
     {
      "binding": "GLOBAL",
-     "name": "func_001B7A60",
+     "name": "soundDriverPlay",
      "size": 308,
-     "splat_name": "func_001B7A60",
+     "splat_name": "soundDriverPlay",
      "va": "0x001b7a60",
      "name_basis": "address",
      "provenance": "estimated"
     },
     {
      "binding": "GLOBAL",
-     "name": "func_001B7B98",
+     "name": "soundDriverFadeStop",
      "size": 80,
-     "splat_name": "func_001B7B98",
+     "splat_name": "soundDriverFadeStop",
      "va": "0x001b7b98",
      "name_basis": "address",
      "provenance": "estimated"
@@ -51970,9 +51970,9 @@
     },
     {
      "binding": "GLOBAL",
-     "name": "func_001B7CA8",
+     "name": "effectScriptParse",
      "size": 308,
-     "splat_name": "func_001B7CA8",
+     "splat_name": "effectScriptParse",
      "va": "0x001b7ca8",
      "name_basis": "address",
      "provenance": "estimated"
@@ -51988,27 +51988,27 @@
     },
     {
      "binding": "GLOBAL",
-     "name": "func_001B7EC8",
+     "name": "effectListsAddPair",
      "size": 496,
-     "splat_name": "func_001B7EC8",
+     "splat_name": "effectListsAddPair",
      "va": "0x001b7ec8",
      "name_basis": "address",
      "provenance": "estimated"
     },
     {
      "binding": "GLOBAL",
-     "name": "func_001B80B8",
+     "name": "effectListsAddTriple",
      "size": 332,
-     "splat_name": "func_001B80B8",
+     "splat_name": "effectListsAddTriple",
      "va": "0x001b80b8",
      "name_basis": "address",
      "provenance": "estimated"
     },
     {
      "binding": "GLOBAL",
-     "name": "func_001B8208",
+     "name": "effectListsAddKeyA",
      "size": 172,
-     "splat_name": "func_001B8208",
+     "splat_name": "effectListsAddKeyA",
      "va": "0x001b8208",
      "name_basis": "address",
      "provenance": "estimated"
@@ -52042,9 +52042,9 @@
     },
     {
      "binding": "GLOBAL",
-     "name": "func_001B8438",
+     "name": "effectListsAddKindRecord",
      "size": 208,
-     "splat_name": "func_001B8438",
+     "splat_name": "effectListsAddKindRecord",
      "va": "0x001b8438",
      "name_basis": "address",
      "provenance": "estimated"
@@ -52959,72 +52959,72 @@
    "functions": [
     {
      "binding": "GLOBAL",
-     "name": "func_001B9E50",
+     "name": "debugHexDump",
      "size": 392,
-     "splat_name": "func_001B9E50",
+     "splat_name": "debugHexDump",
      "va": "0x001b9e50",
      "name_basis": "address",
      "provenance": "estimated"
     },
     {
      "binding": "GLOBAL",
-     "name": "func_001B9FD8",
+     "name": "debugPrintVector",
      "size": 152,
-     "splat_name": "func_001B9FD8",
+     "splat_name": "debugPrintVector",
      "va": "0x001b9fd8",
      "name_basis": "address",
      "provenance": "estimated"
     },
     {
      "binding": "GLOBAL",
-     "name": "func_001BA070",
+     "name": "debugPrintMatrix",
      "size": 356,
-     "splat_name": "func_001BA070",
+     "splat_name": "debugPrintMatrix",
      "va": "0x001ba070",
      "name_basis": "address",
      "provenance": "estimated"
     },
     {
      "binding": "GLOBAL",
-     "name": "func_001BA1D8",
+     "name": "debugMenuLoop",
      "size": 312,
-     "splat_name": "func_001BA1D8",
+     "splat_name": "debugMenuLoop",
      "va": "0x001ba1d8",
      "name_basis": "address",
      "provenance": "estimated"
     },
     {
      "binding": "GLOBAL",
-     "name": "func_001BA310",
+     "name": "debugLoopFlagMenu",
      "size": 368,
-     "splat_name": "func_001BA310",
+     "splat_name": "debugLoopFlagMenu",
      "va": "0x001ba310",
      "name_basis": "address",
      "provenance": "estimated"
     },
     {
      "binding": "GLOBAL",
-     "name": "func_001BA480",
+     "name": "debugStateIndexEditor",
      "size": 276,
-     "splat_name": "func_001BA480",
+     "splat_name": "debugStateIndexEditor",
      "va": "0x001ba480",
      "name_basis": "address",
      "provenance": "estimated"
     },
     {
      "binding": "GLOBAL",
-     "name": "func_001BA598",
+     "name": "debugBitmapEditor",
      "size": 224,
-     "splat_name": "func_001BA598",
+     "splat_name": "debugBitmapEditor",
      "va": "0x001ba598",
      "name_basis": "address",
      "provenance": "estimated"
     },
     {
      "binding": "GLOBAL",
-     "name": "func_001BA678",
+     "name": "debugSaveByteEditor",
      "size": 232,
-     "splat_name": "func_001BA678",
+     "splat_name": "debugSaveByteEditor",
      "va": "0x001ba678",
      "name_basis": "address",
      "provenance": "estimated"
@@ -53040,36 +53040,36 @@
     },
     {
      "binding": "GLOBAL",
-     "name": "func_001BA908",
+     "name": "debugBitmapSecondEditor",
      "size": 224,
-     "splat_name": "func_001BA908",
+     "splat_name": "debugBitmapSecondEditor",
      "va": "0x001ba908",
      "name_basis": "address",
      "provenance": "estimated"
     },
     {
      "binding": "GLOBAL",
-     "name": "func_001BA9E8",
+     "name": "debugRandomTableEditor",
      "size": 724,
-     "splat_name": "func_001BA9E8",
+     "splat_name": "debugRandomTableEditor",
      "va": "0x001ba9e8",
      "name_basis": "address",
      "provenance": "estimated"
     },
     {
      "binding": "GLOBAL",
-     "name": "func_001BACC0",
+     "name": "debugSeTester",
      "size": 408,
-     "splat_name": "func_001BACC0",
+     "splat_name": "debugSeTester",
      "va": "0x001bacc0",
      "name_basis": "address",
      "provenance": "estimated"
     },
     {
      "binding": "GLOBAL",
-     "name": "func_001BAE58",
+     "name": "debugFootSeTester",
      "size": 352,
-     "splat_name": "func_001BAE58",
+     "splat_name": "debugFootSeTester",
      "va": "0x001bae58",
      "name_basis": "address",
      "provenance": "estimated"
@@ -53187,7 +53187,7 @@
    "path": "src/main/tu064.c",
    "scaffold_path": "scaffold/src/main/tu064.c",
    "kind": "gcc",
-   "mode": "asm",
+   "mode": "c",
    "category": "game",
    "map_class": "game",
    "domain": null,
@@ -53276,7 +53276,7 @@
     }
    ],
    "owners": {
-    ".text": "asm",
+    ".text": "c",
     ".rodata": "asm",
     ".sdata": "asm"
    },
@@ -53341,6 +53341,17 @@
      "0x001bb5b0"
     ],
     "note": "text cut moved 2026-11-20 (cut_audit.py: one .lit4/.rodata run per object)"
+   },
+   "import": {
+    "mode": "c",
+    "note": "X3 integration of the new TU tu064",
+    "source": {
+     "include_dirs": [
+      "include"
+     ],
+     "kind": "file",
+     "path": "src/main/tu064.c"
+    }
    }
   },
   {
@@ -142127,9 +142138,9 @@
     },
     {
      "binding": "GLOBAL",
-     "name": "func_0030C130",
+     "name": "bcopy",
      "size": 32,
-     "splat_name": "func_0030C130",
+     "splat_name": "bcopy",
      "va": "0x0030c130",
      "name_basis": "address",
      "provenance": "estimated"
@@ -142433,18 +142444,18 @@
     },
     {
      "binding": "GLOBAL",
-     "name": "func_0030E250",
+     "name": "sscanf",
      "size": 168,
-     "splat_name": "func_0030E250",
+     "splat_name": "sscanf",
      "va": "0x0030e250",
      "name_basis": "address",
      "provenance": "estimated"
     },
     {
      "binding": "GLOBAL",
-     "name": "func_0030E2F8",
+     "name": "strcasecmp",
      "size": 216,
-     "splat_name": "func_0030E2F8",
+     "splat_name": "strcasecmp",
      "va": "0x0030e2f8",
      "name_basis": "address",
      "provenance": "estimated"
@@ -142514,9 +142525,9 @@
     },
     {
      "binding": "GLOBAL",
-     "name": "func_0030ED88",
+     "name": "strncpy",
      "size": 444,
-     "splat_name": "func_0030ED88",
+     "splat_name": "strncpy",
      "va": "0x0030ed88",
      "name_basis": "address",
      "provenance": "estimated"

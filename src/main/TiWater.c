@@ -63,11 +63,6 @@ void xglPacketModeReset(void);
 void xglPacketInitVuStateArg(int value);
 void pxyRequestTextureCopyPass(void);
 
-#define PAD_TRIANGLE 0x0010
-#define PAD_CROSS 0x0040
-#define PAD_SELECT 0x0100
-#define PAD_UP 0x1000
-#define PAD_DOWN 0x4000
 
 extern PadRecord PadData[2];
 void tiWatSimStepRain(TiWatSimItem *waterItem);
@@ -481,8 +476,6 @@ void tiWaterStepSub(TiWaterSub *waterSub)
     }
 }
 
-#define PAD_L2 0x0001
-#define PAD_START 0x0800
 #define TI_WATER_EXIT (PAD_SELECT | (PAD_START << 16))
 #define TI_WATER_FRAMES 120.0f
 

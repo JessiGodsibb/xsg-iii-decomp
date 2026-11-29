@@ -106,7 +106,7 @@ void monsColorStore(s64 *color) {
     gMonsColor[1] = color[1];
 }
 
-s32 pxySetColorScale(void *);
+void pxySetColorScale(void *);
 
 void monsColorApply(void) {
     pxySetColorScale(gMonsColor);

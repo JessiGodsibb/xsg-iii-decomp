@@ -386,7 +386,7 @@ void distanceModelFrameDriver(void) {
     eventKeyApplyToRecord(modelBlock->lookupKey);
 }
 
-s32 func_001BAFB8();
+void func_001BAFB8();
 
 /* Forwards to func_001BAFB8 (the caller of this refresh is not yet identified). */
 void globalCounterRefresh(void) {

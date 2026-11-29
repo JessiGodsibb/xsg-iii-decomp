@@ -1,4 +1,5 @@
 #include "common.h"
+#include "main/xc_decode.h"
 
 INCLUDE_ASM("asm/main/nonmatchings/tu398", func_002DFE48);
 
@@ -107,22 +108,21 @@ void decodeShutdown(void) {
 
 extern DecodeState gDecodeStateBlock[];
 extern unsigned char gDecodeObjectBlock[];
-s32 func_001B5F28();
+void func_001B5F28();
 void xcBlockClear(void *block);
-s32 func_001B70F0();
 
 void decodeOpenStream(void)
 {
     extern s32 func_001B6520();
-    s32 commandBuffer[8];
+    XcLoadCommand commandBuffer;
     s32 newStreamHandle;
 
     newStreamHandle = func_001B6520(0xC800);
     gDecodeState.streamHandle = newStreamHandle;
-    xcBlockClear(&commandBuffer[0]);
-    commandBuffer[2] = gDecodeState.streamHandle;
-    commandBuffer[1] = 0x0900000B;
-    func_001B70F0(&commandBuffer[0]);
+    xcBlockClear(&commandBuffer);
+    commandBuffer.buffer = (void *) gDecodeState.streamHandle;
+    commandBuffer.key = 0x0900000B;
+    func_001B70F0(&commandBuffer);
     func_001B5F28(0, 0, 0);
 }
 

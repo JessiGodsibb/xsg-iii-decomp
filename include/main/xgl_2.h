@@ -107,6 +107,7 @@ struct XglCamera {
 
 void xglRotTransPersN(ScreenVector4 *destination, Matrix4 matrix, const Vector4 *source, int count, int cameraId);
 void xglMatrixUnit(Matrix4 destination);
+void xglVectorScaleXYZ(Vector4 *scaledVector, const Vector4 *vector, float scale);
 struct XglCamera *xglStudioGetCamera2(int camera_index);
 
 #endif

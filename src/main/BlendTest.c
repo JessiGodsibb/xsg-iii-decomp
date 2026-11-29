@@ -18,8 +18,6 @@ void blendNoopStart(void) {
 void blendNoopStop(void) {
 }
 
-#define PAD_SELECT 0x0100
-#define PAD_START 0x0800
 
 enum BlendTestRsrc {
     XAct_Rsrc_MDL,

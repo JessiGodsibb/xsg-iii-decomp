@@ -25,14 +25,6 @@ void padStatusMasksClear(void) {
 
 extern PadRecord PadData[];
 
-typedef struct PadGroupHalves {
-    unsigned char unmodeled_00[0x6A];
-    unsigned short unk_6A;
-    unsigned short unk_6C;
-} PadGroupHalves;
-
-#define gPadGroup (*(PadGroupHalves *) &PadData[0])
-
 /* Per-frame pad update: the previous frame's pressed bits move to previousPressed, then the direction bits of
  * PadData[0] and the two group words are masked into the status record. */
 void padStatusSampleGroups(void) {
@@ -40,8 +32,8 @@ void padStatusSampleGroups(void) {
     gPadStatus.held = PadData[0].directionHeld & gStatusBitsLow;
     gPadStatus.pressed = PadData[0].directionPressed & gStatusBitsLow;
     gPadStatus.repeated = PadData[0].directionRepeated & gStatusBitsLow;
-    gPadStatus.unk_08 = gPadGroup.unk_6A & gStatusBitsHigh;
-    gPadStatus.unk_0A = gPadGroup.unk_6C & gStatusBitsHigh;
+    gPadStatus.unk_08 = PadData[0].groupPressed & gStatusBitsHigh;
+    gPadStatus.unk_0A = PadData[0].groupRepeated & gStatusBitsHigh;
 }
 
 void clearStatusBits(s32 clearLowBits, s32 clearHighBits)
@@ -96,9 +88,9 @@ s32 statusHeaderTestFlags(void)
     s32 isBit11Set;
 
     isBit11Set = 0;
-    if ((gPadStatus.held & 0x10C) == 0x10C)
+    if ((gPadStatus.held & PAD_SOFT_RESET_HELD) == PAD_SOFT_RESET_HELD)
     {
-        isBit11Set = (gPadStatus.pressed & 0x800) != isBit11Set;
+        isBit11Set = (gPadStatus.pressed & PAD_START) != isBit11Set;
     }
     return isBit11Set;
 }

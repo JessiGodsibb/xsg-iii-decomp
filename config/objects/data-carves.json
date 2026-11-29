@@ -75566,6 +75566,378 @@
      }
     }
    ]
+  },
+  "main/tu052": {
+   ".sdata": [
+    {
+     "range": [
+      "0x00551120",
+      "0x00551124"
+     ],
+     "generated": [
+      "0x00551120",
+      "0x00551124"
+     ],
+     "generated_by": [
+      "func_001B41E8"
+     ],
+     "c_owned_symbols": [
+      "D_00551120"
+     ],
+     "also_referenced_by_c": [
+      "D_00551114",
+      "D_00551124"
+     ],
+     "basis": {
+      "kind": "derived",
+      "tool": "tools/tu/data_carve.py derive",
+      "object": "build/main/build/c/game_movie.o",
+      "note": "constants and tables of the C functions of src/main/game_movie.c"
+     }
+    }
+   ]
+  },
+  "main/tu046": {
+   ".lit4": [
+    {
+     "range": [
+      "0x00550060",
+      "0x00550088"
+     ],
+     "generated": [
+      "0x00550060",
+      "0x00550088"
+     ],
+     "generated_by": [
+      "func_001AAD00",
+      "func_001AAE70",
+      "func_001AEFD0",
+      "xglPacketInitVuState"
+     ],
+     "c_owned_symbols": [
+      "D_00550060",
+      "D_00550064",
+      "D_00550068",
+      "D_0055006C",
+      "D_00550070",
+      "D_00550074",
+      "D_00550078",
+      "D_0055007C",
+      "D_00550080",
+      "D_00550084"
+     ],
+     "also_referenced_by_c": [],
+     "basis": {
+      "kind": "derived",
+      "tool": "tools/tu/data_carve.py derive",
+      "object": "build/main/build/c/pxy_packet_state.o",
+      "note": "constants and tables of the C functions of src/main/pxy_packet_state.c"
+     }
+    }
+   ],
+   ".rodata": [
+    {
+     "range": [
+      "0x00542110",
+      "0x00542160"
+     ],
+     "generated": [
+      "0x00542110",
+      "0x00542160"
+     ],
+     "generated_by": [
+      "func_001AAA00",
+      "func_001AAE70",
+      "func_001AEFD0",
+      "xglPacketInitVuState"
+     ],
+     "c_owned_symbols": [
+      "jtbl_00542110",
+      "D_00542130",
+      "D_00542140",
+      "D_00542150"
+     ],
+     "also_referenced_by_c": [
+      "pxyLightColorTableMain",
+      "pxyLightColorTableAlternate",
+      "pxyLightParamTableMain",
+      "pxyLightParamTableAlternate",
+      "pxyLightExtraTable",
+      "pxyMarkerZSigns"
+     ],
+     "basis": {
+      "kind": "derived",
+      "tool": "tools/tu/data_carve.py derive",
+      "object": "build/main/build/c/pxy_packet_state.o",
+      "note": "constants and tables of the C functions of src/main/pxy_packet_state.c"
+     }
+    }
+   ]
+  },
+  "main/tu051": {
+   ".rodata": [
+    {
+     "range": [
+      "0x0053f578",
+      "0x0053f588"
+     ],
+     "generated": [
+      "0x0053f578",
+      "0x0053f588"
+     ],
+     "generated_by": [
+      "monitorSetupRun"
+     ],
+     "c_owned_symbols": [
+      "D_0053F578"
+     ],
+     "also_referenced_by_c": [
+      "gHeapOverviewTitle"
+     ],
+     "basis": {
+      "kind": "derived",
+      "tool": "tools/tu/data_carve.py derive",
+      "object": "build/main/build/c/tu051.o",
+      "note": "constants and tables of the C functions of src/main/tu051.c"
+     }
+    }
+   ]
+  },
+  "main/tu057": {
+   ".rodata": [
+    {
+     "range": [
+      "0x00537310",
+      "0x00537328"
+     ],
+     "generated": [
+      "0x00537310",
+      "0x00537324"
+     ],
+     "generated_by": [
+      "soundDriverUpdate"
+     ],
+     "c_owned_symbols": [
+      "jtbl_00537310"
+     ],
+     "also_referenced_by_c": [],
+     "basis": {
+      "kind": "derived",
+      "tool": "tools/tu/data_carve.py derive",
+      "object": "build/main/build/c/tu057.o",
+      "note": "constants and tables of the C functions of src/main/tu057.c"
+     }
+    }
+   ]
+  },
+  "main/tu063": {
+   ".rodata": [
+    {
+     "range": [
+      "0x005373f8",
+      "0x00537448"
+     ],
+     "generated": [
+      "0x005373f8",
+      "0x00537448"
+     ],
+     "generated_by": [
+      "debugHexDump",
+      "debugPrintMatrix",
+      "debugPrintVector"
+     ],
+     "c_owned_symbols": [
+      "D_005373F8",
+      "D_00537400",
+      "D_00537408",
+      "D_00537410",
+      "D_00537420",
+      "D_00537438"
+     ],
+     "also_referenced_by_c": [],
+     "basis": {
+      "kind": "derived",
+      "tool": "tools/tu/data_carve.py derive",
+      "object": "build/main/build/c/tu063.o",
+      "note": "constants and tables of the C functions of src/main/tu063.c"
+     }
+    },
+    {
+     "range": [
+      "0x00537498",
+      "0x005374c8"
+     ],
+     "generated": [
+      "0x00537498",
+      "0x005374c8"
+     ],
+     "generated_by": [
+      "debugMenuLoop"
+     ],
+     "c_owned_symbols": [
+      "D_00537498",
+      "D_005374C0"
+     ],
+     "also_referenced_by_c": [
+      "gDebugCursorString"
+     ],
+     "basis": {
+      "kind": "derived",
+      "tool": "tools/tu/data_carve.py derive",
+      "object": "build/main/build/c/tu063.o",
+      "note": "constants and tables of the C functions of src/main/tu063.c"
+     }
+    },
+    {
+     "range": [
+      "0x005375a0",
+      "0x005375c0"
+     ],
+     "generated": [
+      "0x005375a0",
+      "0x005375c0"
+     ],
+     "generated_by": [
+      "debugLoopFlagMenu",
+      "debugStateIndexEditor"
+     ],
+     "c_owned_symbols": [
+      "D_005375A0",
+      "D_005375B0",
+      "D_005375B8"
+     ],
+     "also_referenced_by_c": [
+      "gDebugAngleFormat"
+     ],
+     "basis": {
+      "kind": "derived",
+      "tool": "tools/tu/data_carve.py derive",
+      "object": "build/main/build/c/tu063.o",
+      "note": "constants and tables of the C functions of src/main/tu063.c"
+     }
+    },
+    {
+     "range": [
+      "0x005375d0",
+      "0x005375e0"
+     ],
+     "generated": [
+      "0x005375d0",
+      "0x005375e0"
+     ],
+     "generated_by": [
+      "debugSaveByteEditor"
+     ],
+     "c_owned_symbols": [
+      "D_005375D0"
+     ],
+     "also_referenced_by_c": [
+      "gDebugFlagFormat"
+     ],
+     "basis": {
+      "kind": "derived",
+      "tool": "tools/tu/data_carve.py derive",
+      "object": "build/main/build/c/tu063.o",
+      "note": "constants and tables of the C functions of src/main/tu063.c"
+     }
+    },
+    {
+     "range": [
+      "0x00537648",
+      "0x00537670"
+     ],
+     "generated": [
+      "0x00537648",
+      "0x00537670"
+     ],
+     "generated_by": [
+      "debugRandomTableEditor"
+     ],
+     "c_owned_symbols": [
+      "D_00537648",
+      "D_00537660"
+     ],
+     "also_referenced_by_c": [],
+     "basis": {
+      "kind": "derived",
+      "tool": "tools/tu/data_carve.py derive",
+      "object": "build/main/build/c/tu063.o",
+      "note": "constants and tables of the C functions of src/main/tu063.c"
+     }
+    },
+    {
+     "range": [
+      "0x005376d0",
+      "0x00537710"
+     ],
+     "generated": [
+      "0x005376d0",
+      "0x0053770b"
+     ],
+     "generated_by": [
+      "debugFootSeTester",
+      "debugSeTester"
+     ],
+     "c_owned_symbols": [
+      "D_005376D0",
+      "D_005376E0",
+      "D_005376F0",
+      "D_00537700"
+     ],
+     "also_referenced_by_c": [],
+     "basis": {
+      "kind": "derived",
+      "tool": "tools/tu/data_carve.py derive",
+      "object": "build/main/build/c/tu063.o",
+      "note": "constants and tables of the C functions of src/main/tu063.c"
+     }
+    }
+   ],
+   ".sdata": [
+    {
+     "range": [
+      "0x00550ab8",
+      "0x00550ad8"
+     ],
+     "generated": [
+      "0x00550ab8",
+      "0x00550ad2"
+     ],
+     "generated_by": [
+      "debugHexDump"
+     ],
+     "c_owned_symbols": [
+      "D_00550AB8",
+      "D_00550AC0",
+      "D_00550AC8",
+      "D_00550AD0"
+     ],
+     "also_referenced_by_c": [
+      "D_00550ADC",
+      "D_00550AE0",
+      "D_00550AE4",
+      "D_00550AE8",
+      "D_00550AEC",
+      "gDebugMenuPage",
+      "gDebugAngleFlag",
+      "gDebugAngle",
+      "D_00550B04",
+      "D_00550B08",
+      "D_00550B0C",
+      "D_00550B10",
+      "D_00550B14",
+      "D_00550B18",
+      "D_00550B1C",
+      "D_00550B20"
+     ],
+     "basis": {
+      "kind": "derived",
+      "tool": "tools/tu/data_carve.py derive",
+      "object": "build/main/build/c/tu063.o",
+      "note": "constants and tables of the C functions of src/main/tu063.c"
+     }
+    }
+   ]
   }
  }
 }

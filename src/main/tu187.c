@@ -864,7 +864,7 @@ void seVoiceStartEntry(s32 entryId) {
 }
 
 extern s8 gVsyncsPerFrame;
-s32 func_001B9228();
+void func_001B9228();
 s32 memPoolInit(s32, s32);
 s32 memPoolReset();
 s32 pagedTablePoolShutdown();
@@ -2298,7 +2298,7 @@ void seVoiceScreenUpdate(void) {
 }
 
 s32 statusHeaderTestFlags();
-void sefFlagSetBit26();
+void sefFlagSetBit26(void);
 void swapWordsSendCommand();
 void completionCallbackAdd();
 void swapWordsRestore();

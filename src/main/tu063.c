@@ -1,35 +1,16 @@
 #include "common.h"
+#include "shared.h"
+#include "main/tu065.h"
+#include "main/runtime.h"
+#include "main/sound_driver.h"
+#include "main/tu007.h"
+#include "main/control_entry.h"
+#include "main/xgl_font.h"
+#include "main/tu060.h"
+#include "main/tu100.h"
 
-INCLUDE_ASM("asm/main/nonmatchings/tu063", func_001B9E50);
+/* No header owns the C library prototypes used here. */
 
-INCLUDE_ASM("asm/main/nonmatchings/tu063", func_001B9FD8);
-
-INCLUDE_ASM("asm/main/nonmatchings/tu063", func_001BA070);
-
-INCLUDE_ASM("asm/main/nonmatchings/tu063", func_001BA1D8);
-
-INCLUDE_ASM("asm/main/nonmatchings/tu063", func_001BA310);
-
-INCLUDE_ASM("asm/main/nonmatchings/tu063", func_001BA480);
-
-INCLUDE_ASM("asm/main/nonmatchings/tu063", func_001BA598);
-
-INCLUDE_ASM("asm/main/nonmatchings/tu063", func_001BA678);
-
-typedef unsigned char u8;
-typedef unsigned short u16;
-typedef int s32;
-
-/* The pad port the debug menu reads: the held and repeated button halfwords at +0x28 and +0x2C, and a third
- * halfword at +0x6C that the menu ORs into the repeated buttons (its role is not modeled yet). */
-typedef struct DebugPadState {
-    unsigned char unmodeled_00[0x28];
-    u16 held;                       /* +0x28 */
-    unsigned char unmodeled_2A[2];
-    u16 repeated;                   /* +0x2C */
-    unsigned char unmodeled_2E[0x3E];
-    u16 unk6C;                      /* +0x6C */
-} DebugPadState;
 
 extern s32 D_003E63A0[];
 extern char gDebugCursorString[];
@@ -38,64 +19,352 @@ extern char gDebugFlagFormat[];
 extern s32 gDebugMenuPage;
 extern s32 gDebugAngleFlag;
 extern s32 gDebugAngle;
-int sprintf();
-extern DebugPadState PadData[];
-s32 func_001B8B58();
-void func_001B8BA0();
-void xglFontDebugPrintf();
+extern PadRecord PadData[];
+/* Callees and scaffold symbols used by the debug menus (defined elsewhere). */
+void xglPacketSetSendMode(s32 sendMode);
+extern s32 D_00550AE8;
+extern s32 D_00550B04;
+extern s32 D_00550AE0;
+extern s32 D_00550B18;
+extern s32 D_00550B1C;
+extern s32 D_00550B20;
+extern Vector4 D_003E6440; /* (0, 0, 0, 1) */
+extern s32 D_00550B0C;
+extern s32 D_00550B10;
+extern s32 D_00550B14;
+extern short D_003E63F8[];
+extern const char *D_003E6410[];
+extern s32 D_00550AEC;
 
-/* Debug menu over the pad: page 0 toggles the mode and the table entry, page 1 steers the angle
- * and applies it through func_001B8BA0; the strings print the mode name, the angle and the flag. */
+/* Control codes in front of every debug menu line. */
+#define DEBUG_FONT_PREFIX "\x12\x08\x10"
+/* Pages of the top-level debug menu. */
+#define DEBUG_MENU_PAGE_COUNT 9
+/* The loop flag menu edits bits 16..28 of the loop flags word 1. */
+#define DEBUG_LOOP_FLAG_COUNT 13
+#define DEBUG_LOOP_FLAG_FIRST_MASK 0x10000
+#define DEBUG_LOOP_FLAG_SEND_MODE_BIT 28
+/* Index ranges of the bit, byte and mode-bit editors (all powers of two, used as wrap masks). */
+#define DEBUG_BITMAP_INDEX_MASK 0x3FF
+#define SAVE_FLAG_BYTE_INDEX_MASK 0x1F
+#define DEBUG_MODE_BIT_INDEX_MASK 0x7FF
+/* Random table editor: one row per random kind, followed by the GOLD row. */
+#define DEBUG_RANDOM_KIND_COUNT 9
+#define DEBUG_RANDOM_VALUE_LIMIT 100
+#define DEBUG_GOLD_LIMIT 100000000
+
+/* Hex dump: an optional title line, then 16 bytes per line as hex (with a gap after bytes 7 and 15) and the
+ * same bytes as text ('.' for non-printable). A line count <= 0 dumps 16 lines. */
+
+void debugHexDump(const u8 *addr, s32 lineCount, const char *title)
+{
+    s32 line;
+    s32 i;
+    const u8 *cur;
+    const u8 *text;
+
+    if (lineCount <= 0) {
+        lineCount = 16;
+    }
+    if (title != 0) {
+        printf("%s\n", title);
+    }
+    if (addr == 0) {
+        printf("[NULL]\n");
+        return;
+    }
+    for (line = 0; line < lineCount; line++) {
+        printf("$%08X: ", addr);
+        cur = addr;
+        text = addr;
+        for (i = 0; i < 16; i++) {
+            printf("%02X ", *cur++);
+            if (i == 7 || i == 15) {
+                printf(" ");
+            }
+        }
+        for (i = 15; i >= 0; i--) {
+            /* the byte is read twice (test, then value), as in the original */
+            printf("%c", (*text >= 0x20 && *text < 0x7F) ? *text : '.');
+            text++;
+        }
+        printf("\n");
+        addr += 16;
+    }
+}
+
+/* Prints a vector: its address, then its four components as text. */
+void debugPrintVector(const float *v)
+{
+    printf("Vector [$%08X]\n", v);
+    printf("%.2f/%.2f/%.2f/%.2f\n", v[0], v[1], v[2], v[3]);
+}
+
+/* Prints a 4x4 matrix: its address, then one line per row. */
+void debugPrintMatrix(const float *m)
+{
+    printf("Matrix [$%08X]\n", m);
+    printf("%.2f/%.2f/%.2f/%.2f\n", m[0], m[1], m[2], m[3]);
+    printf("%.2f/%.2f/%.2f/%.2f\n", m[4], m[5], m[6], m[7]);
+    printf("%.2f/%.2f/%.2f/%.2f\n", m[8], m[9], m[10], m[11]);
+    printf("%.2f/%.2f/%.2f/%.2f\n", m[12], m[13], m[14], m[15]);
+}
+
+extern s32 D_00550ADC;
+extern const char *D_003E6340[];
+void debugAngleMenuUpdate(void);
+void debugLoopFlagMenu(void);
+void debugStateIndexEditor(void);
+void debugBitmapEditor(void);
+void debugSaveByteEditor(void);
+void debugBitmapSecondEditor(void);
+void debugRandomTableEditor(void);
+void debugSeTester(void);
+void debugFootSeTester(void);
+/* Top-level debug menu loop: L1/R1 select the page (wrapping), the page title is shown and the page
+ * handler runs every frame; holding L2 and pressing L3 leaves the menu. */
+void debugMenuLoop(void)
+{
+    void (*menu[DEBUG_MENU_PAGE_COUNT])(void) = {
+        debugLoopFlagMenu, debugStateIndexEditor, debugBitmapEditor, debugSaveByteEditor, debugAngleMenuUpdate,
+        debugBitmapSecondEditor, debugRandomTableEditor, debugSeTester, debugFootSeTester
+    };
+    char textBuffer[32];
+    /* Pad halfwords are read once per frame into unsigned locals (matches the original register use). */
+    unsigned held, pressed;
+    while (1) {
+        xglSleep();
+        held = PadData[0].held;
+        pressed = PadData[0].pressed;
+        if ((held & PAD_L2) && (pressed & PAD_L3)) {
+            break;
+        }
+        if (pressed & PAD_L1) {
+            D_00550ADC = (D_00550ADC != 0) ? D_00550ADC - 1 : DEBUG_MENU_PAGE_COUNT - 1;
+        }
+        if (pressed & PAD_R1) {
+            D_00550ADC = (D_00550ADC == DEBUG_MENU_PAGE_COUNT - 1) ? 0 : D_00550ADC + 1;
+        }
+        sprintf(textBuffer, DEBUG_FONT_PREFIX "%s", D_003E6340[D_00550ADC]);
+        xglFontDebugPrintf(0x10, 0x8, textBuffer);
+        menu[D_00550ADC]();
+    }
+    xglSleep();
+}
+
+extern const char *D_003E6368[];
+/* Debug flag menu: UP/DOWN move the cursor over the 13 flags (wrapping), TRIANGLE/CROSS toggle the selected
+ * flag, which lives in bits 16..28 of the loop flags word 1. The flags are listed with their state, and bit
+ * 28 of the word drives the packet send mode. */
+void debugLoopFlagMenu(void)
+{
+    s32 buttons;
+    s32 i;
+    s32 mask; /* one flag-bit mask variable shared by the toggle and the listing (its register follows) */
+    char textBuffer[32];
+
+    buttons = PadData[0].repeated | PadData[0].groupRepeated;
+    if (buttons & PAD_UP) {
+        /* 64-bit limits: the original compares against long variables (codegen-forcing: gives the xori/li+xor
+         * compare). The other menus below limit their cursors the same way. */
+        long lo = 0, hi = DEBUG_LOOP_FLAG_COUNT - 1;
+        D_00550AE0 = (D_00550AE0 != lo) ? D_00550AE0 - 1 : hi;
+    }
+    if (buttons & PAD_DOWN) {
+        long lo = 0, hi = DEBUG_LOOP_FLAG_COUNT - 1;
+        D_00550AE0 = (D_00550AE0 == hi) ? lo : D_00550AE0 + 1;
+    }
+    if (buttons & (PAD_TRIANGLE | PAD_CROSS)) {
+        mask = DEBUG_LOOP_FLAG_FIRST_MASK << D_00550AE0;
+        GAME_LOOP_BLOCK->subFlags ^= mask;
+    }
+    sprintf(textBuffer, gDebugCursorString);
+    xglFontDebugPrintf(0x8, D_00550AE0 * 8 + 0x18, textBuffer);
+    for (i = 0; i < DEBUG_LOOP_FLAG_COUNT; i++) {
+        mask = DEBUG_LOOP_FLAG_FIRST_MASK << i;
+        sprintf(textBuffer, DEBUG_FONT_PREFIX "%s %d", D_003E6368[i],
+                      (GAME_LOOP_BLOCK->subFlags & mask) != 0);
+        xglFontDebugPrintf(0x10, i * 8 + 0x18, textBuffer);
+    }
+    xglPacketSetSendMode((GAME_LOOP_BLOCK->subFlags >> DEBUG_LOOP_FLAG_SEND_MODE_BIT) & 1);
+}
+
+#define SAVE_STATE_DIGIT_COUNT 8 /* the state index as hex digits */
+#define HEX_DIGIT_BITS 4
+#define HEX_DIGIT_MASK 0xF
+extern s32 D_00550AE4;
+/* Save state index editor: the index is shown as 8 hex digits. LEFT/RIGHT move the digit cursor (wrapping over
+ * the 8 digits, counted from the lowest), TRIANGLE/CROSS step the selected digit by +1/-1 (wrapping within the
+ * digit) and store the index back. */
+void debugStateIndexEditor(void)
+{
+    s32 buttons;
+    s32 hit; /* one test variable shared by the LEFT and the edit tests (required to match) */
+    s32 state;
+    s32 shift;
+    s32 digit;
+    s32 keep;
+    char textBuffer[32];
+
+    buttons = PadData[0].repeated | PadData[0].groupRepeated;
+    hit = buttons & PAD_LEFT;
+    if (hit) {
+        D_00550AE4++;
+        D_00550AE4 &= SAVE_STATE_DIGIT_COUNT - 1;
+    }
+    if (buttons & PAD_RIGHT) {
+        D_00550AE4--;
+        D_00550AE4 &= SAVE_STATE_DIGIT_COUNT - 1;
+    }
+    state = saveStateIndexGet();
+    shift = D_00550AE4 * HEX_DIGIT_BITS;
+    digit = (state >> shift) & HEX_DIGIT_MASK;
+    if (buttons & PAD_TRIANGLE) {
+        digit++;
+    } else {
+        digit--;
+    }
+    digit &= HEX_DIGIT_MASK;
+    keep = state & ~(HEX_DIGIT_MASK << shift);
+    hit = buttons & (PAD_TRIANGLE | PAD_CROSS);
+    if (hit) {
+        digit <<= shift;
+        state = keep | digit;
+        saveStateIndexSet(state);
+    }
+    sprintf(textBuffer, DEBUG_FONT_PREFIX "%08X", state);
+    xglFontDebugPrintf(0x10, 0x18, textBuffer);
+    sprintf(textBuffer, DEBUG_FONT_PREFIX "^");
+    xglFontDebugPrintf(0x10 + (SAVE_STATE_DIGIT_COUNT - 1 - D_00550AE4) * 4, 0x20, textBuffer);
+}
+
+/* One-bit flag editor over the first bitmap: LEFT/RIGHT move the bit index (SQUARE held: steps of ten),
+ * TRIANGLE/CROSS toggle the bit, and the index and the bit value are shown. */
+void debugBitmapEditor(void)
+{
+    PadRecord *pad = PadData;
+    s32 buttons;
+    s32 groupRepeated;
+    s32 held;
+    s32 step;
+    s32 bit;
+    char textBuffer[32];
+
+    /* separate load: groupRepeated goes through its own local, unlike the byte editor below (required to match) */
+    groupRepeated = pad->groupRepeated;
+    buttons = pad->repeated | groupRepeated;
+    held = pad->held;
+    step = 0;
+    if (buttons & (PAD_LEFT | PAD_RIGHT)) {
+        if (buttons & PAD_LEFT) {
+            step = (held & PAD_SQUARE) ? -10 : -1;
+        }
+        if (buttons & PAD_RIGHT) {
+            step = (held & PAD_SQUARE) ? 10 : 1;
+        }
+        D_00550AE8 = (D_00550AE8 + step) & DEBUG_BITMAP_INDEX_MASK;
+    }
+    bit = bitmapTestBit(D_00550AE8);
+    if (buttons & (PAD_TRIANGLE | PAD_CROSS)) {
+        bit = 1 - bit;
+        bitmapSetBit(D_00550AE8, bit);
+    }
+    sprintf(textBuffer, gDebugAngleFormat, D_00550AE8, bit);
+    xglFontDebugPrintf(0x10, 0x18, textBuffer);
+}
+
+/* Byte-flag editor over the save flag bytes: LEFT/RIGHT move the byte index (0..0x1F), CROSS/TRIANGLE
+ * step the value by -1/+1, SQUARE/CIRCLE by -10/+10, and the value is stored back every frame. */
+void debugSaveByteEditor(void)
+{
+    PadRecord *pad = PadData;
+    s32 buttons;
+    s32 value;
+    char textBuffer[32];
+
+    buttons = pad->repeated | pad->groupRepeated;
+    if (buttons & PAD_LEFT) {
+        D_00550AEC--;
+        D_00550AEC &= SAVE_FLAG_BYTE_INDEX_MASK;
+    }
+    if (buttons & PAD_RIGHT) {
+        D_00550AEC++;
+        D_00550AEC &= SAVE_FLAG_BYTE_INDEX_MASK;
+    }
+    value = saveFlagByteGet(D_00550AEC);
+    if (buttons & PAD_TRIANGLE) {
+        value++;
+        value &= 0xFF;
+    }
+    if (buttons & PAD_CROSS) {
+        value--;
+        value &= 0xFF;
+    }
+    if (buttons & PAD_SQUARE) {
+        value = (value - 10) & 0xFF;
+    }
+    if (buttons & PAD_CIRCLE) {
+        value = (value + 10) & 0xFF;
+    }
+    saveFlagByteSet(D_00550AEC, value);
+    sprintf(textBuffer, DEBUG_FONT_PREFIX "#%02d: %03d", D_00550AEC, value);
+    xglFontDebugPrintf(0x10, 0x18, textBuffer);
+}
+
+/* Debug menu over the pad: row 0 toggles the flag half, row 1 steps the bit index and sets or clears
+ * the bit through func_001B8BA0; the strings print the half name, the bit index and the bit. */
 void debugAngleMenuUpdate(void)
 {
-  unsigned int angleStep;
-  DebugPadState *pad = PadData;
-  s32 menuTextBuffer[8];
+  unsigned int unitStep;
+  PadRecord *pad = PadData;
+  char menuTextBuffer[32];
   s32 menuButtons;
   s32 heldButtons;
-  s32 angleDelta;
-  s32 angleValid;
-  s32 newMenuPage;
-  s32 newAngleFlag;
-  s32 angle;
+  s32 indexDelta;
+  s32 bit;
+  s32 newRow;
+  s32 newHalf;
+  s32 newBitIndex;
   heldButtons = pad->held;
-  menuButtons = pad->repeated | pad->unk6C;
-  angleDelta = 0;
-  if (menuButtons & 0x5000)
+  menuButtons = pad->repeated | pad->groupRepeated;
+  indexDelta = 0;
+  if (menuButtons & (PAD_UP | PAD_DOWN))
   {
-    newMenuPage = 1 - gDebugMenuPage;
-    gDebugMenuPage = newMenuPage;
+    newRow = 1 - gDebugMenuPage;
+    gDebugMenuPage = newRow;
   }
-  angleValid = func_001B8B58(gDebugAngle, gDebugAngleFlag);
+  bit = func_001B8B58(gDebugAngle, gDebugAngleFlag);
   switch (gDebugMenuPage)
   {
     case 0:
-      if (menuButtons & 0xA050)
+      if (menuButtons & (PAD_LEFT | PAD_RIGHT | PAD_TRIANGLE | PAD_CROSS))
     {
-      newAngleFlag = 1 - gDebugAngleFlag;
-      gDebugAngleFlag = newAngleFlag;
+      newHalf = 1 - gDebugAngleFlag;
+      gDebugAngleFlag = newHalf;
     }
       break;
 
     case 1:
-      if (menuButtons & 0xA000)
+      if (menuButtons & (PAD_LEFT | PAD_RIGHT))
     {
-      if (menuButtons & 0x8000)
+      if (menuButtons & PAD_LEFT)
       {
-        angleStep = 1;
-        angleDelta = (!(heldButtons & 0x80)) ? (-angleStep) : (-0xA);
+        /* Codegen-forcing: a literal -1 here, and a literal 1 in the PAD_RIGHT branch below, do not match;
+         * gDebugMenuPage is 1 in this case, so it supplies the step of one. */
+        unitStep = 1;
+        indexDelta = (!(heldButtons & PAD_SQUARE)) ? (-unitStep) : (-10);
       }
-      if (menuButtons & 0x2000)
+      if (menuButtons & PAD_RIGHT)
       {
-        angleDelta = (!(heldButtons & 0x80)) ? (gDebugMenuPage) : (0xA);
+        indexDelta = (!(heldButtons & PAD_SQUARE)) ? (gDebugMenuPage) : (10);
       }
-      angle = (gDebugAngle + angleDelta) & 0x7FF;
-      gDebugAngle = angle;
+      newBitIndex = (gDebugAngle + indexDelta) & DEBUG_MODE_BIT_INDEX_MASK;
+      gDebugAngle = newBitIndex;
     }
-      if (menuButtons & 0x50)
+      if (menuButtons & (PAD_TRIANGLE | PAD_CROSS))
     {
-      angleValid = 1 - func_001B8B58(gDebugAngle, gDebugAngleFlag);
-      func_001B8BA0(gDebugAngle, gDebugAngleFlag, angleValid);
+      bit = 1 - func_001B8B58(gDebugAngle, gDebugAngleFlag);
+      func_001B8BA0(gDebugAngle, gDebugAngleFlag, bit);
     }
       break;
 
@@ -105,14 +374,227 @@ void debugAngleMenuUpdate(void)
   xglFontDebugPrintf(8, (gDebugMenuPage * 8) + 0x18, &menuTextBuffer[0]);
   sprintf(&menuTextBuffer[0], gDebugFlagFormat, D_003E63A0[gDebugAngleFlag]);
   xglFontDebugPrintf(0x10, 0x18, &menuTextBuffer[0]);
-  sprintf(&menuTextBuffer[0], gDebugAngleFormat, gDebugAngle, angleValid);
+  sprintf(&menuTextBuffer[0], gDebugAngleFormat, gDebugAngle, bit);
   xglFontDebugPrintf(0x10, 0x20, &menuTextBuffer[0]);
 }
 
-INCLUDE_ASM("asm/main/nonmatchings/tu063", func_001BA908);
+/* Same editor over the second bitmap: LEFT/RIGHT move the bit index (SQUARE held: steps of ten),
+ * TRIANGLE/CROSS toggle the bit, and the index and the bit value are shown. */
+void debugBitmapSecondEditor(void)
+{
+    PadRecord *pad = PadData;
+    s32 buttons;
+    s32 groupRepeated;
+    s32 held;
+    s32 step;
+    s32 bit;
+    char textBuffer[32];
 
-INCLUDE_ASM("asm/main/nonmatchings/tu063", func_001BA9E8);
+    /* separate load: groupRepeated goes through its own local, unlike the byte editor below (required to match) */
+    groupRepeated = pad->groupRepeated;
+    buttons = pad->repeated | groupRepeated;
+    held = pad->held;
+    step = 0;
+    if (buttons & (PAD_LEFT | PAD_RIGHT)) {
+        if (buttons & PAD_LEFT) {
+            step = (held & PAD_SQUARE) ? -10 : -1;
+        }
+        if (buttons & PAD_RIGHT) {
+            step = (held & PAD_SQUARE) ? 10 : 1;
+        }
+        D_00550B04 = (D_00550B04 + step) & DEBUG_BITMAP_INDEX_MASK;
+    }
+    bit = bitmapSecondTestBit(D_00550B04);
+    if (buttons & (PAD_TRIANGLE | PAD_CROSS)) {
+        bit = 1 - bit;
+        bitmapSecondSetBit(D_00550B04, bit);
+    }
+    sprintf(textBuffer, gDebugAngleFormat, D_00550B04, bit);
+    xglFontDebugPrintf(0x10, 0x18, textBuffer);
+}
 
-INCLUDE_ASM("asm/main/nonmatchings/tu063", func_001BACC0);
+extern s32 D_00550B08;
+extern s32 D_003E63D0[];
+extern const char *D_003E63A8[];
+/* Random table editor: UP/DOWN pick a row (9 random kinds and GOLD), LEFT/RIGHT step the row's index (wrapping at
+ * 192), and TRIANGLE/CROSS/SQUARE/CIRCLE change the value by +1/-1/-10/+10 (GOLD: +-1 and +-1000). */
+void debugRandomTableEditor(void)
+{
+    s32 buttons;
+    s32 index;
+    s32 step;
+    s32 value;
+    s32 i;
+    char textBuffer[32];
 
-INCLUDE_ASM("asm/main/nonmatchings/tu063", func_001BAE58);
+    buttons = PadData[0].repeated | PadData[0].groupRepeated;
+    if (buttons & PAD_UP) {
+        long lo = 0, hi = DEBUG_RANDOM_KIND_COUNT;
+        D_00550B08 = (D_00550B08 != lo) ? D_00550B08 - 1 : hi;
+    }
+    if (buttons & PAD_DOWN) {
+        long lo = 0, hi = DEBUG_RANDOM_KIND_COUNT;
+        D_00550B08 = (D_00550B08 == hi) ? lo : D_00550B08 + 1;
+    }
+    index = D_003E63D0[D_00550B08];
+    if (buttons & (PAD_LEFT | PAD_RIGHT)) {
+        step = (buttons & PAD_LEFT) ? -1 : 0;
+        if (buttons & PAD_RIGHT) {
+            step = 1;
+        }
+        index += step;
+        if (index < 0) {
+            index += RND_TABLE_STRIDE;
+        }
+        if (index >= RND_TABLE_STRIDE) {
+            index -= RND_TABLE_STRIDE;
+        }
+        D_003E63D0[D_00550B08] = index;
+    }
+    if (D_00550B08 < DEBUG_RANDOM_KIND_COUNT) {
+        value = Get_Rnd_001B8CD0(D_00550B08, index);
+        step = 0;
+        if (buttons & PAD_TRIANGLE) {
+            step = 1;
+        }
+        if (buttons & PAD_CROSS) {
+            step = -1;
+        }
+        if (buttons & PAD_SQUARE) {
+            step = -10;
+        }
+        if (buttons & PAD_CIRCLE) {
+            step = 10;
+        }
+        value += step;
+        if (value < 0) {
+            value += DEBUG_RANDOM_VALUE_LIMIT;
+        }
+        if (value >= DEBUG_RANDOM_VALUE_LIMIT) {
+            value -= DEBUG_RANDOM_VALUE_LIMIT;
+        }
+        if (step != 0) {
+            func_001B8D08(D_00550B08, index, value);
+        }
+    } else {
+        value = Get_Rnd_001B8CD0(RND_KIND_STATE, 0);
+        step = 0;
+        if (buttons & PAD_TRIANGLE) {
+            step = 1;
+        }
+        if (buttons & PAD_CROSS) {
+            step = -1;
+        }
+        if (buttons & PAD_SQUARE) {
+            step = -1000;
+        }
+        if (buttons & PAD_CIRCLE) {
+            step = 1000;
+        }
+        value += step;
+        if (value < 0) {
+            value += DEBUG_GOLD_LIMIT;
+        }
+        if (value > DEBUG_GOLD_LIMIT - 1) {
+            value -= DEBUG_GOLD_LIMIT;
+        }
+        if (step != 0) {
+            func_001B8D08(RND_KIND_STATE, 0, value);
+        }
+    }
+    sprintf(textBuffer, gDebugCursorString);
+    xglFontDebugPrintf(0x8, D_00550B08 * 8 + 0x18, textBuffer);
+    for (i = 0; i < DEBUG_RANDOM_KIND_COUNT; i++) {
+        sprintf(textBuffer, DEBUG_FONT_PREFIX "%s #%03d: %2d", D_003E63A8[i], D_003E63D0[i],
+                      Get_Rnd_001B8CD0(i, D_003E63D0[i]));
+        xglFontDebugPrintf(0x10, i * 8 + 0x18, textBuffer);
+    }
+    /* i is now DEBUG_RANDOM_KIND_COUNT: the name entry of the GOLD row. */
+    sprintf(textBuffer, DEBUG_FONT_PREFIX "%s:  %8d", D_003E63A8[i], Get_Rnd_001B8CD0(RND_KIND_STATE, 0));
+    xglFontDebugPrintf(0x10, 0x60, textBuffer);
+}
+
+/* Sound effect tester: UP/DOWN pick the page (bank or index), LEFT/RIGHT step the selected value, CIRCLE plays
+ * the voice for the bank base plus index, and CROSS runs the sound reset. */
+void debugSeTester(void)
+{
+    s32 buttons;
+    char textBuffer[32];
+
+    buttons = PadData[0].repeated | PadData[0].groupRepeated;
+    if (buttons & (PAD_UP | PAD_DOWN)) {
+        D_00550B0C = (D_00550B0C + 1) & 1;
+    }
+    if (buttons & PAD_LEFT) {
+        if (D_00550B0C == 0) {
+            /* 64-bit limits: the original compares against long variables (gives the original compare/select code) */
+            long lo = 0, hi = 9;
+            D_00550B10 = (lo < D_00550B10) ? D_00550B10 - 1 : hi;
+        } else {
+            long lo = 0, hi = 99;
+            D_00550B14 = (lo < D_00550B14) ? D_00550B14 - 1 : hi;
+        }
+    }
+    if (buttons & PAD_RIGHT) {
+        if (D_00550B0C == 0) {
+            long lo = 0, hi = 9;
+            D_00550B10 = (D_00550B10 < hi) ? D_00550B10 + 1 : lo;
+        } else {
+            long lo = 0, hi = 99;
+            D_00550B14 = (D_00550B14 < hi) ? D_00550B14 + 1 : lo;
+        }
+    }
+    if (buttons & PAD_CIRCLE) {
+        seVoiceStartDefault(D_003E63F8[D_00550B10] + D_00550B14);
+    }
+    if (buttons & PAD_CROSS) {
+        func_0018F1D0();
+    }
+    sprintf(textBuffer, gDebugCursorString);
+    xglFontDebugPrintf(0x8, D_00550B0C * 8 + 0x18, textBuffer);
+    sprintf(textBuffer, DEBUG_FONT_PREFIX "BANK: %s", D_003E6410[D_00550B10]);
+    xglFontDebugPrintf(0x10, 0x18, textBuffer);
+    sprintf(textBuffer, DEBUG_FONT_PREFIX "INDEX: %d", D_00550B14);
+    xglFontDebugPrintf(0x10, 0x20, textBuffer);
+}
+
+/* Foot SE tester: UP/DOWN pick the page (bank or number), LEFT/RIGHT step the selected value and CIRCLE plays
+ * the sound with that bank and number. */
+void debugFootSeTester(void)
+{
+    s32 buttons;
+    char textBuffer[32];
+
+    buttons = PadData[0].repeated | PadData[0].groupRepeated;
+    if (buttons & (PAD_UP | PAD_DOWN)) {
+        D_00550B18 = (D_00550B18 + 1) & 1;
+    }
+    if (buttons & PAD_LEFT) {
+        if (D_00550B18 == 0) {
+            /* 64-bit limits: the original compares against long variables (gives the original compare/select code) */
+            long lo = 0, hi = 4;
+            D_00550B1C = (lo < D_00550B1C) ? D_00550B1C - 1 : hi;
+        } else {
+            long lo = 0, hi = 3;
+            D_00550B20 = (lo < D_00550B20) ? D_00550B20 - 1 : hi;
+        }
+    }
+    if (buttons & PAD_RIGHT) {
+        if (D_00550B18 == 0) {
+            long lo = 0, hi = 4;
+            D_00550B1C = (D_00550B1C < hi) ? D_00550B1C + 1 : lo;
+        } else {
+            long lo = 0, hi = 3;
+            D_00550B20 = (D_00550B20 < hi) ? D_00550B20 + 1 : lo;
+        }
+    }
+    if (buttons & PAD_CIRCLE) {
+        soundCueSeCommand(D_00550B1C, D_00550B20, 0, &D_003E6440);
+    }
+    sprintf(textBuffer, gDebugCursorString);
+    xglFontDebugPrintf(0x8, D_00550B18 * 8 + 0x18, textBuffer);
+    sprintf(textBuffer, DEBUG_FONT_PREFIX "BANK: %d", D_00550B1C);
+    xglFontDebugPrintf(0x10, 0x18, textBuffer);
+    sprintf(textBuffer, DEBUG_FONT_PREFIX "NUM: %d", D_00550B20);
+    xglFontDebugPrintf(0x10, 0x20, textBuffer);
+}

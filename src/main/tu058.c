@@ -1,106 +1,307 @@
 #include "common.h"
-
-typedef int s32;
-typedef signed char s8;
-typedef unsigned char u8;
+#include "shared.h"
+#include "main/tu059.h"
+#include "main/tu065.h"
+#include "main/xc_decode.h"
+#include "main/runtime.h"
+#include "main/tu060.h"
 
 /* The second scratch buffer starts this many bytes after the base address held in gEffectScratchBase. */
 #define EFFECT_RECORD_BUFFER_OFFSET 0x100
 
-/* One 16-byte record of the list at +0x2D4; byte 0x0F is cleared when a record is appended. */
-typedef struct EffectRecordHead {
-    u8 assetName[0xF];
-    s8 nameTerminator;
-} EffectRecordHead;
-
-/* The lists the three append helpers below fill (struct size 0x304, the memset in effectListsClear). */
-typedef struct EffectLookupLists {
-    u8 unk_000[0x1C8];
-    s32 matchIdCount;             /* +0x1C8 */
-    s32 matchIds[0x20];          /* +0x1CC */
-    s32 effectIndexCount;             /* +0x24C */
-    s32 effectIndexes[0x20];           /* +0x250 */
-    s32 effectRecordCount;            /* +0x2D0 */
-    EffectRecordHead effectRecords[3];    /* +0x2D4 */
-} EffectLookupLists;
+void *memset(void *s, int c, unsigned int n);
 
 void effectListsClear(EffectLookupLists *effectLists) {
-    memset(effectLists, 0, 0x304);
+    memset(effectLists, 0, sizeof(EffectLookupLists));
 }
 
-INCLUDE_ASM("asm/main/nonmatchings/tu058", func_001B7CA8);
+/* The format string "%s %s". */
+extern char gEffectRecordTable[];
+/* Scratch buffer of the script parser: the first word of a line at offset 0, its arguments further on. */
+extern char *gEffectScratchBase;
+/* newlib sscanf (identified from its code: it wraps the line in a read-only string FILE and calls __svfscanf_r). */
+s32 sscanf(const char *line, const char *format, ...);
 
-INCLUDE_ASM("asm/main/nonmatchings/tu058", func_001B7DE0);
+/* A key table id is a table number (high halfword) plus an entry index (low halfword); func_001B6CA8 looks a
+ * name up in the table with the given number. */
+#define EFFECT_KEY_TABLE(group, number) (((group) << 24) | ((number) << 16))
+/* When either bit is set in the loop flags words, effectListsAddPair remaps its key through func_001B9590:
+ * LOOP_SUBFLAG_ROLL_BYPASS in the high word and LOOP_FLAG_RANDOM_ROLL in the low word. */
+#define EFFECT_KEY_REMAP_FLAGS (((unsigned long long) LOOP_SUBFLAG_ROLL_BYPASS << 32) | LOOP_FLAG_RANDOM_ROLL)
 
-INCLUDE_ASM("asm/main/nonmatchings/tu058", func_001B7EC8);
+/* One entry of the effect command dispatch table: a command name and the routine that parses its line. */
+typedef struct EffectCommandEntry {
+    const char *name;
+    void (*handler)(EffectLookupLists *effectLists, char *text);
+} EffectCommandEntry;
+extern EffectCommandEntry D_00537328[]; /* the command table, ended by a null name */
+extern char D_00550AA8[];               /* the format string "%s" */
 
-INCLUDE_ASM("asm/main/nonmatchings/tu058", func_001B80B8);
+/* Parses an effect command script: clears the lists, then splits text into lines (CR, LF or NUL terminated),
+ * skipping empty lines and '#' comments, until a line starting with '$'. The first word of each line is read into
+ * the scratch buffer and looked up in the command table; the matching handler gets the whole line. */
+s32 effectScriptParse(EffectLookupLists *effectLists, s32 key, char *text) {
+    char *cursor;
+    EffectCommandEntry *entry;
 
-INCLUDE_ASM("asm/main/nonmatchings/tu058", func_001B8208);
+    memset(effectLists, 0, sizeof(EffectLookupLists));
+    effectLists->effectKey = key;
+    cursor = text;
+    for (;;) {
+        /* The terminator store inside the loop (not after it) keeps GCC from peeling the first scan iteration. */
+        for (;; cursor++) {
+            if (*cursor == '\r' || *cursor == '\n' || *cursor == '\0') {
+                *cursor = '\0';
+                break;
+            }
+        }
+        cursor++;
+        if (*text == '\0' || *text == '#') {
+            text = cursor;
+            continue;
+        }
+        if (*text == '$') {
+            break;
+        }
+        sscanf(text, D_00550AA8, gEffectScratchBase);
+        for (entry = D_00537328; entry->name != 0; entry++) {
+            if (strcmp(gEffectScratchBase, entry->name) == 0) {
+                if (entry->handler != 0) {
+                    entry->handler(effectLists, text);
+                }
+                break;
+            }
+        }
+        text = cursor;
+    }
+    return 1;
+}
 
-extern unsigned char gEffectRecordTable[];
-extern u8 *gEffectScratchBase;
-s32 func_001B6CA8(void *table, s32 key);
-s32 func_0030E250(s32 id, void *table, u8 *base, u8 *dest);
+/* "%s %c %s", the line shape of the mode line and of the effect kind line. */
+extern char D_00537390[];
+/* The seven mode characters; a digit '0'..'6' gives the mode index directly. */
+extern s8 D_00537388[];
+#define EFFECT_MODE_COUNT 7
+/* The scratch buffer as the mode line and the effect kind line use it. */
+typedef struct EffectScratchLine {
+    char word[0x200];           /* 0x000: the first word of the line */
+    char recordName[0x300];     /* 0x200 */
+    s32 index;                  /* 0x500: the parsed mode or kind index, -1 when unknown */
+} EffectScratchLine;
 
-void lookupListsAddMatch(EffectLookupLists *effectLists, s32 id)
-{
-  s32 *matchCountSlot;
-  s32 matchIndex;
-  s32 nextMatchCount;
-  s32 matchId;
+/* Parse an effect mode line ("<name> <mode> <record name>"): store the mode index (0 when the character is
+ * unknown) and look the record name up in key table 1. */
+void func_001B7DE0(EffectLookupLists *effectLists, char *line) {
+    u8 modeChar;
+    char **scratchSlot;
+    char *scratch;
+    s32 i;
 
-  func_0030E250(id, gEffectRecordTable, gEffectScratchBase, gEffectScratchBase + EFFECT_RECORD_BUFFER_OFFSET);
-  if ((effectLists->matchIdCount < 0x20) && (((matchId = func_001B6CA8(gEffectScratchBase + EFFECT_RECORD_BUFFER_OFFSET, 0x03000000)), matchId != 0) || ((matchId = func_001B6CA8(gEffectScratchBase + EFFECT_RECORD_BUFFER_OFFSET, 0x03010000)), matchId != 0)))
-  {
-    matchCountSlot = &effectLists->matchIdCount;
-    matchIndex = *matchCountSlot;
-    nextMatchCount = matchIndex + 1;
-    effectLists->matchIds[matchIndex] = matchId;
-    *matchCountSlot = nextMatchCount;
-  }
+    /* The base is re-read through scratchSlot, as in effectListsAddKindRecord (the original's base reloads). */
+    scratchSlot = &gEffectScratchBase;
+    scratch = *scratchSlot;
+    ((EffectScratchLine *) scratch)->index = -1;
+    sscanf(line, D_00537390, scratch, &modeChar, ((EffectScratchLine *) scratch)->recordName);
+    if ((u32)(modeChar - '0') < EFFECT_MODE_COUNT) {
+        ((EffectScratchLine *) *scratchSlot)->index = (s8)modeChar - '0';
+    } else {
+        for (i = 0; i < EFFECT_MODE_COUNT; i++) {
+            /* A fresh copy of the character per iteration: the original sign-extends it again in the loop. */
+            u8 ch = modeChar;
+
+            if ((s8)ch == D_00537388[i]) {
+                ((EffectScratchLine *) *scratchSlot)->index = i;
+                break;
+            }
+        }
+    }
+    scratch = *scratchSlot;
+    if (((EffectScratchLine *) scratch)->index < 0) {
+        ((EffectScratchLine *) scratch)->index = 0;
+    }
+    effectLists->mode = ((EffectScratchLine *) *scratchSlot)->index;
+    effectLists->modeRecordKey = func_001B6CA8(((EffectScratchLine *) scratch)->recordName, EFFECT_KEY_TABLE(1, 0));
+}
+
+char *nameMapLookup(char *name);
+
+/* Adds a key to pairKeysA/pairKeysB of a EffectLookupLists after nine lookups (the first nonzero wins),
+   then to pairKeysB[count - 1] from one more lookup on the resolved buffer. */
+void effectListsAddPair(EffectLookupLists *table, char *line) {
+    char *buffer;
+    s32 matchId;
+
+    sscanf(line, gEffectRecordTable, gEffectScratchBase, gEffectScratchBase + EFFECT_RECORD_BUFFER_OFFSET);
+    buffer = gEffectScratchBase + EFFECT_RECORD_BUFFER_OFFSET;
+    if (table->pairCount >= COMMAND_KEY_PAIR_MAX) {
+        return;
+    }
+    if ((matchId = func_001B6CA8(buffer, EFFECT_KEY_TABLE(2, 0))) == 0 &&
+        (matchId = func_001B6CA8(buffer, EFFECT_KEY_TABLE(2, 1))) == 0 &&
+        (matchId = func_001B6CA8(buffer, EFFECT_KEY_TABLE(2, 2))) == 0 &&
+        (matchId = func_001B6CA8(buffer, EFFECT_KEY_TABLE(2, 3))) == 0 &&
+        (matchId = func_001B6CA8(buffer, EFFECT_KEY_TABLE(2, 4))) == 0 &&
+        (matchId = func_001B6CA8(buffer, EFFECT_KEY_TABLE(2, 5))) == 0 &&
+        (matchId = func_001B6CA8(buffer, EFFECT_KEY_TABLE(2, 6))) == 0 &&
+        (matchId = func_001B6CA8(buffer, EFFECT_KEY_TABLE(2, 7))) == 0) {
+        matchId = func_001B6CA8(buffer, EFFECT_KEY_TABLE(2, 8));
+    }
+    /* Both flag words as one 64-bit load. A union member in GameLoopBlock would put every flag access in the alias set
+     * that conflicts with everything, which changes the code of tu065.c and tu066.c. */
+    if (*(unsigned long long *) &GAME_LOOP_BLOCK->loopFlags & EFFECT_KEY_REMAP_FLAGS) {
+        matchId = func_001B9590(matchId);
+        buffer = (char *)func_001B6DA0(matchId);
+    }
+    if (matchId == 0) {
+        return;
+    }
+    table->pairKeysA[table->pairCount] = matchId;
+    table->pairKeysB[table->pairCount++] = 0;
+    buffer = nameMapLookup(buffer);
+    if (buffer == 0) {
+        return;
+    }
+    matchId = func_001B6CA8(buffer, EFFECT_KEY_TABLE(3, 0));
+    if (matchId == 0) {
+        matchId = func_001B6CA8(buffer, EFFECT_KEY_TABLE(3, 1));
+    }
+    if (matchId == 0) {
+        return;
+    }
+    table->pairKeysB[table->pairCount - 1] = matchId;
+}
+
+extern char D_005373A8[]; /* the string "NULL" */
+
+/* Appends one (key, B, C) triple to the effect table, then resolves the follow-up keys of key tables 3/0
+ * and 3/1. */
+void effectListsAddTriple(EffectLookupLists *effectLists, char *line) {
+    s32 key;
+    char *buffer;
+
+    sscanf(line, gEffectRecordTable, gEffectScratchBase, gEffectScratchBase + EFFECT_RECORD_BUFFER_OFFSET);
+    if (effectLists->tripleCount >= COMMAND_KEY_TRIPLE_MAX) {
+        return;
+    }
+    key = 0;
+    if (strcasecmp(gEffectScratchBase + EFFECT_RECORD_BUFFER_OFFSET, D_005373A8) != 0) {
+        key = func_001B6CA8(gEffectScratchBase + EFFECT_RECORD_BUFFER_OFFSET, EFFECT_KEY_TABLE(2, 5));
+        if (key == 0) {
+            return;
+        }
+    }
+    effectLists->tripleKeysA[effectLists->tripleCount] = key;
+    effectLists->tripleKeysB[effectLists->tripleCount] = 0;
+    effectLists->tripleKeysC[effectLists->tripleCount++] = 0;
+    if (key == 0) {
+        return;
+    }
+    buffer = nameMapLookup(gEffectScratchBase + EFFECT_RECORD_BUFFER_OFFSET);
+    if (buffer == 0) {
+        return;
+    }
+    key = func_001B6CA8(buffer, EFFECT_KEY_TABLE(3, 0));
+    if (key == 0) {
+        return;
+    }
+    effectLists->tripleKeysB[effectLists->tripleCount - 1] = key;
+    buffer = nameMapLookup(gEffectScratchBase + EFFECT_RECORD_BUFFER_OFFSET);
+    if (buffer == 0) {
+        return;
+    }
+    key = func_001B6CA8(buffer, EFFECT_KEY_TABLE(3, 1));
+    if (key == 0) {
+        return;
+    }
+    effectLists->tripleKeysC[effectLists->tripleCount - 1] = key;
+}
+
+/* Appends to listKeysA the first match of the line's second word in key tables 2/4, 2/8 or 2/0xB. */
+void effectListsAddKeyA(EffectLookupLists *table, char *line) {
+    s32 matchId;
+
+    sscanf(line, gEffectRecordTable, gEffectScratchBase, gEffectScratchBase + EFFECT_RECORD_BUFFER_OFFSET);
+    if (table->listCountA < COMMAND_KEY_LIST_MAX) {
+        if ((matchId = func_001B6CA8(gEffectScratchBase + EFFECT_RECORD_BUFFER_OFFSET, EFFECT_KEY_TABLE(2, 4))) != 0 ||
+            (matchId = func_001B6CA8(gEffectScratchBase + EFFECT_RECORD_BUFFER_OFFSET, EFFECT_KEY_TABLE(2, 8))) != 0 ||
+            (matchId = func_001B6CA8(gEffectScratchBase + EFFECT_RECORD_BUFFER_OFFSET, EFFECT_KEY_TABLE(2, 0xB))) != 0) {
+            table->listKeysA[table->listCountA++] = matchId;
+        }
+    }
+}
+
+/* Appends to matchIds the first match of the line's second word in key tables 3/0 or 3/1. */
+void lookupListsAddMatch(EffectLookupLists *effectLists, char *line) {
+    s32 matchId;
+
+    sscanf(line, gEffectRecordTable, gEffectScratchBase, gEffectScratchBase + EFFECT_RECORD_BUFFER_OFFSET);
+    if (effectLists->matchIdCount < COMMAND_KEY_LIST_MAX &&
+        ((matchId = func_001B6CA8(gEffectScratchBase + EFFECT_RECORD_BUFFER_OFFSET, EFFECT_KEY_TABLE(3, 0))) != 0 ||
+         (matchId = func_001B6CA8(gEffectScratchBase + EFFECT_RECORD_BUFFER_OFFSET, EFFECT_KEY_TABLE(3, 1))) != 0)) {
+        effectLists->matchIds[effectLists->matchIdCount++] = matchId;
+    }
 }
 
 s32 srsParseEffectFileName(void *dest);
 
-void effectListsAddEffectIndex(EffectLookupLists *effectLists, s32 id)
-{
-  s32 *effectIndexCountSlot;
-  s32 effectIndex;
-  s32 appendIndex;
-  s32 nextEffectIndexCount;
+/* Appends the effect index srsParseEffectFileName gives for the line's second word to effectIndexes. */
+void effectListsAddEffectIndex(EffectLookupLists *effectLists, char *line) {
+    s32 effectIndex;
 
-  func_0030E250(id, gEffectRecordTable, gEffectScratchBase, gEffectScratchBase + EFFECT_RECORD_BUFFER_OFFSET);
-  if (effectLists->effectIndexCount < 0x20)
-  {
-    effectIndex = srsParseEffectFileName(gEffectScratchBase + EFFECT_RECORD_BUFFER_OFFSET);
-    appendIndex = *(effectIndexCountSlot = &effectLists->effectIndexCount);
-    nextEffectIndexCount = appendIndex + 1;
-    effectLists->effectIndexes[appendIndex] = effectIndex;
-    *effectIndexCountSlot = nextEffectIndexCount;
-  }
+    sscanf(line, gEffectRecordTable, gEffectScratchBase, gEffectScratchBase + EFFECT_RECORD_BUFFER_OFFSET);
+    if (effectLists->effectIndexCount < COMMAND_KEY_LIST_MAX) {
+        effectIndex = srsParseEffectFileName(gEffectScratchBase + EFFECT_RECORD_BUFFER_OFFSET);
+        effectLists->effectIndexes[effectLists->effectIndexCount++] = effectIndex;
+    }
 }
 
-void func_0030ED88(void *dest, void *source, s32 size);
+/* strncpy (identified from its code). */
+char *strncpy(char *destination, const char *source, s32 count);
 
-void effectListsAddRecord(EffectLookupLists *effectLists, s32 id)
-{
-  s32 *effectRecordCountSlot;
-  s32 currentEffectRecordCount;
-  s32 appendIndex;
-  s32 nextEffectRecordCount;
+/* Copies the line's second word into effect record 0; nothing happens once a record is counted. */
+void effectListsAddRecord(EffectLookupLists *effectLists, char *line) {
+    s32 recordCount;
 
-  func_0030E250(id, gEffectRecordTable, gEffectScratchBase, gEffectScratchBase + EFFECT_RECORD_BUFFER_OFFSET);
-  currentEffectRecordCount = effectLists->effectRecordCount;
-  if (currentEffectRecordCount <= 0)
-  {
-    func_0030ED88(&effectLists->effectRecords[currentEffectRecordCount], gEffectScratchBase + EFFECT_RECORD_BUFFER_OFFSET, 0x10);
-    effectRecordCountSlot = &effectLists->effectRecordCount;
-    appendIndex = *effectRecordCountSlot;
-    nextEffectRecordCount = appendIndex + 1;
-    effectLists->effectRecords[appendIndex].nameTerminator = 0;
-    *effectRecordCountSlot = nextEffectRecordCount;
-  }
+    sscanf(line, gEffectRecordTable, gEffectScratchBase, gEffectScratchBase + EFFECT_RECORD_BUFFER_OFFSET);
+    recordCount = effectLists->effectRecordCount;
+    if (recordCount <= 0) {
+        strncpy((char *)&effectLists->effectRecords[recordCount],
+                      gEffectScratchBase + EFFECT_RECORD_BUFFER_OFFSET, sizeof(EffectRecordHead));
+        effectLists->effectRecords[effectLists->effectRecordCount++].nameTerminator = 0;
+    }
 }
 
-INCLUDE_ASM("asm/main/nonmatchings/tu058", func_001B8438);
+/* The kind characters; the index of the one read is stored in EffectScratchLine.index. */
+extern s8 D_00550AB0[2]; /* "CL" */
+
+#define EFFECT_KIND_COUNT 2
+
+/* Parse an effect kind line and copy its record name into effectLists->effectRecords[kind + 1]. */
+void effectListsAddKindRecord(EffectLookupLists *effectLists, char *line) {
+    s8 kindChar;
+    char **scratchSlot;
+    char *scratch;
+    s32 i;
+    s32 kind;
+
+    /* The base is re-read through scratchSlot rather than from gEffectScratchBase directly: only this form gives the
+       index store and the read after the loop the original's shared base register (a direct read reloads it at the
+       loop exit). */
+    scratchSlot = &gEffectScratchBase;
+    scratch = *scratchSlot;
+    ((EffectScratchLine *) scratch)->index = -1;
+    sscanf(line, D_00537390, scratch, &kindChar, ((EffectScratchLine *) scratch)->recordName);
+    for (i = 0; i < EFFECT_KIND_COUNT; i++) {
+        if (kindChar == D_00550AB0[i]) {
+            ((EffectScratchLine *) *scratchSlot)->index = i;
+            break;
+        }
+    }
+    scratch = *scratchSlot;
+    kind = ((EffectScratchLine *) scratch)->index;
+    if (kind >= 0) {
+        strncpy((char *)&effectLists->effectRecords[kind + 1], ((EffectScratchLine *) scratch)->recordName,
+                      sizeof(EffectRecordHead));
+        effectLists->effectRecords[((EffectScratchLine *) gEffectScratchBase)->index + 1].nameTerminator = 0;
+    }
+}

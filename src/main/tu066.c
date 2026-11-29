@@ -1,4 +1,9 @@
 #include "common.h"
+#include "main/xgl_font.h"
+#include "main/tu057.h"
+#include "main/sound_driver.h"
+#include "main/runtime.h"
+#include "main/tu065.h"
 #include "main/tu007.h"
 
 #include "main/xgl_render.h"
@@ -7,49 +12,6 @@
 #include "main/tu176.h"
 
 typedef long long s64;
-
-/* Game loop runtime block at .data 0x3E46B0 (addressed absolutely; the object is larger than the small-data limit).
-   Only the fields used by this TU are named; the rest is padding. */
-typedef struct GameLoopRuntime {
-    s32 loopFlags;                   /* +0x00 */
-    s32 loopFlagsHigh;               /* +0x04: upper halfword only is touched by the state setups */
-    s64 resetCombo;                  /* +0x08: held-button bits compared by padCheckResetCombo */
-    s16 unk_10;                      /* +0x10: cleared by the scene setup */
-    s16 unk_12;                      /* +0x12: set to -1 by the scene setup */
-    u8 colorRed;                     /* +0x14: sent to the scratchpad color command, then cleared */
-    u8 colorGreen;                   /* +0x15 */
-    u8 colorBlue;                    /* +0x16 */
-    u8 unk_17[0x100 - 0x17];
-    s32 unk_100;                     /* +0x100: cleared by func_001BC918 */
-    u8 unk_104[0x10C - 0x104];
-    s16 unk_10C;                     /* +0x10C: set from the reset combo's second halfword */
-    u8 unk_10E[0x110 - 0x10E];
-    s16 unk_110;                     /* +0x110: copied into the thread block */
-    u8 unk_112[0x114 - 0x112];
-    u8 unk_114[0x124 - 0x114];       /* +0x114: 16 bytes copied into the thread block */
-    s32 unk_124;                     /* +0x124 */
-    s32 activeHandle;                /* +0x128 */
-    s32 pendingHandle;               /* +0x12C */
-    u8 unk_130[0x15C - 0x130];
-    s16 unk_15C;                     /* +0x15C */
-    s16 unk_15E;                     /* +0x15E */
-    s32 unk_160;                     /* +0x160 */
-    s32 unk_164;                     /* +0x164 */
-    s32 unk_168;                     /* +0x168 */
-    f32 unk_16C;                     /* +0x16C: 5.0 or 1.0 by the scene setup */
-    s16 unk_170;                     /* +0x170 */
-    u8 unk_172[0x174 - 0x172];
-    u8 unk_174[20];                  /* +0x174: cleared by the scene setup */
-    u8 unk_188[0x1B0 - 0x188];
-    s32 comboState;                  /* +0x1B0: passed to func_001B7A60 */
-    u8 unk_1B4[0x1B8 - 0x1B4];
-    s32 unk_1B8;                     /* +0x1B8: set to 15 by func_001BC918 */
-    u8 unk_1BC[0x1C0 - 0x1BC];
-    s32 waitFrames;                  /* +0x1C0: set to 30 by gameStartWaitFrames */
-    s32 unk_1C4;                     /* +0x1C4: passed to stateBlockSetHead */
-    u8 unk_1C8[0x1F0 - 0x1C8];
-    s32 unk_1F0;                     /* +0x1F0: cleared by func_001BC918 */
-} GameLoopRuntime;
 
 /* Record reached through stateBlockGet() + 0x310 in sceneRecordUpdate. */
 typedef struct SceneStateRecord {
@@ -99,12 +61,10 @@ typedef struct ActorSlotRecord {
     ActorStatusRecord threadStatus;   /* +0x200 */
 } ActorSlotRecord;
 
-extern unsigned char gGameLoopRuntimeStorage[];
-extern u16 gPadDataPressed[];
 extern unsigned char PadData[];
 
 /* Typed views of the unsized objects: the extern stays unsized, so the symbols and their addressing are unchanged. */
-#define gGameLoopRuntime (*(GameLoopRuntime *) gGameLoopRuntimeStorage)
+#define gGameLoopRuntime (*GAME_LOOP_BLOCK)
 #define gPadData (*(PadRecord *) PadData)
 
 s32 Vibration_Stop();
@@ -143,13 +103,13 @@ void gameResetRuntimeState(void) {
     sbNativeValueSlotPop(0);
 }
 
-s32 func_001B4618();
+s32 gameOverScreen();
 
-/* Shuts the task queue down: clears the state twice, then runs func_001B4618. */
+/* Shuts the task queue down: clears the state twice, then runs gameOverScreen. */
 void gameStopTasks(void) {
     sbNativeValueSlotPop(0);
     sbNativeValueSlotPop(0);
-    func_001B4618();
+    gameOverScreen();
 }
 
 /* Button masks of the pad halfwords (PadRecord.held/pressed/repeated, SDK bit layout). */
@@ -253,7 +213,6 @@ void gameStartSelectedMap(ResetComboBits *combo);
 void sbNativeValueSlotPush();
 s32 saveScreenRun();
 s32 sprintf();
-s32 xglFontDebugPrintf();
 
 /* Debug stage menu: four rows (mode, map number, table entry, restore). Circle on the number row hands the map to gameStartSelectedMap. */
 void debugStageMenuStep(DebugSelection *selection) {
@@ -344,7 +303,7 @@ void gameStartSelectedMap(ResetComboBits *combo) {
     gGameLoopResetComboBits.combo.half.pressed = -1;
     pressed = combo->half.pressed;
     if (pressed >= 0) {
-        gGameLoopRuntime.unk_10C = pressed;
+        gGameLoopRuntime.cursorEntryId = pressed;
         memberIndex = 0;
         battleRosterPairReset();
         battleRosterEntryIdAdd(pressed);
@@ -483,13 +442,13 @@ const char gDebugValueFormat[24] = "NO MAP [%4d]";
 /* Prints the value at the debug position; start or circle returns to the loop. */
 void debugPrintValue(s16 *printedValue) {
     xglFontDebugPrintf(8, 0x20, gDebugValueFormat, *printedValue);
-    if (gPadDataPressed[0] & (PAD_BUTTON_START | PAD_BUTTON_CIRCLE)) {
+    if (gPadData.pressed & (PAD_BUTTON_START | PAD_BUTTON_CIRCLE)) {
         sbNativeValueSlotPop(0);
     }
 }
 
 void xglClockSampleDayTime();
-void func_001B4810();
+void movieIntermissionScreen();
 s32 func_001BE470();
 void func_001BC9B0(void);
 
@@ -497,17 +456,17 @@ void func_001BC9B0(void);
 void func_001BC918(s16 *mapIdOut) {
     sbNativeValueSlotSet(func_001BC9B0, 0);
     xglClockSampleDayTime();
-    func_001B4810();
-    gGameLoopRuntime.unk_1B8 = 15;
+    movieIntermissionScreen();
+    gGameLoopRuntime.frameCountdown = 15;
     gGameLoopRuntime.waitFrames = 15;
-    gGameLoopRuntime.unk_100 = 0;
+    gGameLoopRuntime.scaleObject = 0;
     Vibration_Stop();
     sefResetResourceTable();
     if (func_001BE470(gGameLoopResetComboHalves.resetComboHalves[0], 0) == 0) {
         *mapIdOut = gGameLoopResetComboHalves.resetComboHalves[0];
         sbNativeValueSlotSet(debugPrintValue, 0);
     }
-    gGameLoopRuntime.unk_1F0 = 0;
+    gGameLoopRuntime.displayFlags = 0;
 }
 
 /* Kept apart: the unsigned sceneState field type decides the emitted compare (sltiu). */
@@ -525,7 +484,6 @@ typedef struct UnsignedRuntimeStateBlock {
 
 void func_001BCAD0(void);
 s32 func_001B60B8();
-s32 func_001B7B98();
 RuntimeStateBlock *stateBlockGet();
 void soundStateClearCounters();
 void stateBlockCommit();
@@ -554,7 +512,7 @@ void func_001BC9B0(void) {
         case 5:
         case 6:
             gGameLoopRuntime.loopFlags |= 0x20000000;
-            func_001B7B98(8);
+            soundDriverFadeStop(8);
             break;
         }
         break;
@@ -673,15 +631,15 @@ void func_001BCCA0(void) {
     func_0027A4D0(20);
     func_001B8DB8();
     func_001B8EB0();
-    gGameLoopRuntime.unk_10 = 0;
-    gGameLoopRuntime.unk_12 = -1;
-    gGameLoopRuntime.unk_124 = 0;
+    gGameLoopRuntime.slotId = 0;
+    gGameLoopRuntime.slotIndex = -1;
+    gGameLoopRuntime.effectHandle = 0;
     gGameLoopRuntime.activeHandle = 0;
     gGameLoopRuntime.pendingHandle = 0;
-    gGameLoopRuntime.unk_16C =
-        func_001B5D70(gGameLoopRuntime.unk_10C) ? 5.0f : 1.0f;
+    gGameLoopRuntime.scale16C =
+        func_001B5D70(gGameLoopRuntime.cursorEntryId) ? 5.0f : 1.0f;
     gGameLoopRuntime.unk_170 = 0;
-    memset(gGameLoopRuntime.unk_174, 0, 20);
+    memset(gGameLoopRuntime.scriptParamSlots, 0, sizeof(gGameLoopRuntime.scriptParamSlots));
     hwStatusReady();
     func_001B9438(0);
     if (sceneRecord->sceneState != 4) {
@@ -761,7 +719,6 @@ typedef struct BcfState {
 #define gBcfState (*(BcfState *) gGameLoopRuntimeStorage)
 
 s32 soundStateGetCounter();
-s32 soundSlotSetVolume();
 void xglCdSetDriveStatus(s32 driveStatus);
 void eventViewerResetStart();
 s32 eventViewerCdPoll();
@@ -904,7 +861,6 @@ void func_001BD1F8(void) {
 }
 
 s32 func_001B6AB0();
-s32 func_001B7A60();
 void func_001BD450();
 s32 sbNativeBlockLoad();
 
@@ -912,9 +868,9 @@ s32 sbNativeBlockLoad();
 void padCheckResetCombo(void) {
     func_001B6AB0();
     if (gGameLoopRuntime.loopFlags & 0x20000000) {
-        func_001B7A60(gGameLoopRuntime.comboState, -1, 8, 0x20);
+        soundDriverPlay(gGameLoopRuntime.comboState, -1, 8, 0x20);
     } else {
-        func_001B7A60(gGameLoopRuntime.comboState, -1, 0, 0x20);
+        soundDriverPlay(gGameLoopRuntime.comboState, -1, 0, 0x20);
     }
     if (gGameLoopRuntime.pendingHandle != 0) {
         sbNativeBlockLoad(gGameLoopRuntime.pendingHandle, 1);
@@ -978,7 +934,6 @@ s32 padStartAndSoftResetHeld();
 s32 Get_Rnd_001B8CD0();
 s32 slotModelStateIsFour();
 s32 MMathRandomNext();
-void sefFlagSetBit26();
 void njPlaneSetRange();
 void func_001BBBB8();
 void cameraCaptureOrRestoreSlots();
@@ -1004,7 +959,7 @@ const s32 D_00531340[2] = { 0x14, 0x01 };
 
 void func_001BD450() {
     SlotEnumView *slot = (SlotEnumView *) RgDispModelFindByKey(0);
-    u16 pressedButtons = gPadDataPressed[0];
+    u16 pressedButtons = gPadData.pressed;
     s32 planeHookActive;
     if (padStartAndSoftResetHeld()) {
         sefFlagSetBit26();
@@ -1113,7 +1068,6 @@ void func_001BD7B8(AlignedVector4 *restoredVector) {
 
 
 
-void func_0030C130();
 void gameSuspendSoundThreads(void);
 void *RgDispModelFindByActor();
 
@@ -1143,8 +1097,8 @@ void func_001BD830(void) {
         return;
     }
     threadBlock->unk_00 = headEntry->entryWord4;
-    threadBlock->unk_04 = gGameLoopRuntime.unk_110;
-    func_0030C130(gGameLoopRuntime.unk_114, threadBlock->unk_08, 16);
+    threadBlock->unk_04 = (s16) gGameLoopRuntime.queueCount;
+    bcopy(gGameLoopRuntime.queue, threadBlock->unk_08, 16);
     threadBlock->threadFlags = 0;
     if (threadStatus->float04 < 0.0f) {
         threadMode = (threadStatus->float08 < 0.0f) ? 2 : 3;
@@ -1198,22 +1152,22 @@ void func_001BDA58() {
         threadBlock->threadFlags |= 0x10;
     }
     if (runtimeFlags & 0x20000) {
-        threadBlock->unk_00 = gGameLoopRuntime.unk_160;
-        threadBlock->unk_04 = gGameLoopRuntime.unk_15C;
-        threadBlock->unk_08[0] = gGameLoopRuntime.unk_160;
-        threadBlock->unk_08[1] = gGameLoopRuntime.unk_164;
-        threadBlock->unk_08[2] = gGameLoopRuntime.unk_168;
+        threadBlock->unk_00 = gGameLoopRuntime.param160;
+        threadBlock->unk_04 = gGameLoopRuntime.effectMode;
+        threadBlock->unk_08[0] = gGameLoopRuntime.param160;
+        threadBlock->unk_08[1] = gGameLoopRuntime.param164;
+        threadBlock->unk_08[2] = gGameLoopRuntime.param168;
         threadBlock->threadFlags |= 2;
     } else {
-        slot = (SlotEnumView *) RgDispModelFindByKey(gGameLoopRuntime.unk_160);
+        slot = (SlotEnumView *) RgDispModelFindByKey(gGameLoopRuntime.param160);
         if (!slot) {
             gGameLoopRuntime.loopFlags &= 0x7ffeffff;
             sbNativeValueSlotPop(0);
             return;
         }
         threadBlock->unk_00 = slot->unk_154;
-        threadBlock->unk_04 = gGameLoopRuntime.unk_110;
-        func_0030C130(gGameLoopRuntime.unk_114, threadBlock->unk_08, 16);
+        threadBlock->unk_04 = (s16) gGameLoopRuntime.queueCount;
+        bcopy(gGameLoopRuntime.queue, threadBlock->unk_08, 16);
         threadBlock->threadEntryTable = (SbThreadEntryTable *) slot;
         if (slot->flags & 0x20000000) {
             threadBlock->threadFlags |= 2;
@@ -1246,7 +1200,7 @@ void gameSuspendSoundThreads(void) {
     }
     suspendHandle = sbNativeBufferGet(0);
     sbThreadsSuspend(suspendHandle);
-    func_001B7B98(0);
+    soundDriverFadeStop(0);
     soundCueSnapshotSave();
     seVoiceStartDefault(0x1F);
     sceneCallbackReset();
@@ -1302,7 +1256,7 @@ s32 gameEnterPlayState(void) {
         func_001B9B88(1);
         func_001B9BF0();
         soundCueSnapshotRestore();
-        func_001B7A60(gGameLoopRuntime.comboState, -1, 0, 0x20);
+        soundDriverPlay(gGameLoopRuntime.comboState, -1, 0, 0x20);
         return sbNativeValueSlotSet(func_001BDDD8, 0);
     }
     return playStateResult;
@@ -1337,7 +1291,7 @@ void func_001BDDD8(void) {
     sbThreadsResume(sbNativeBufferGet(0));
     gGameLoopRuntime.loopFlags &= 0x7FFFFFFF;
     if (gGameLoopRuntime.loopFlags & 0x10000) {
-        sbNativeHandlerMessagePost(3, threadBlock->resumeAction, gGameLoopRuntime.unk_160);
+        sbNativeHandlerMessagePost(3, threadBlock->resumeAction, gGameLoopRuntime.param160);
     } else {
         sbNativeHandlerMessagePost(3, threadBlock->resumeAction, threadBlock->threadEntryTable->unk_28);
     }
@@ -1412,7 +1366,6 @@ void gameStartWaitFrames(void) {
 extern const s32 D_00531378[];
 
 void xglRenderClearDepth();
-void soundSlotStop();
 void scQueueDefaultRequest();
 void gameResetFlagsAndAdvance(void);
 
@@ -1452,9 +1405,9 @@ void gameResetFlagsAndAdvance(void) {
     s32 newLoopFlagsHigh;
 
     newLoopFlags = gGameLoopRuntime.loopFlags & (~0xB10);
-    newLoopFlagsHigh = gGameLoopRuntime.loopFlagsHigh & 0xFFFF0000;
+    newLoopFlagsHigh = gGameLoopRuntime.subFlags & 0xFFFF0000;
     gGameLoopRuntime.loopFlags = newLoopFlags;
-    gGameLoopRuntime.loopFlagsHigh = newLoopFlagsHigh;
+    gGameLoopRuntime.subFlags = newLoopFlagsHigh;
     sefResetSceneEffects();
     njPlaneSetHook(0);
     soundCueReset();
@@ -1495,9 +1448,9 @@ void gameResetFlagsAndWait(void) {
     s32 newLoopFlagsHigh;
 
     newLoopFlags = gGameLoopRuntime.loopFlags & 0xFCFFF4EF;
-    newLoopFlagsHigh = gGameLoopRuntime.loopFlagsHigh & 0xFFFF0000;
+    newLoopFlagsHigh = gGameLoopRuntime.subFlags & 0xFFFF0000;
     gGameLoopRuntime.loopFlags = newLoopFlags;
-    gGameLoopRuntime.loopFlagsHigh = newLoopFlagsHigh;
+    gGameLoopRuntime.subFlags = newLoopFlagsHigh;
     sefResetEffectWorld();
     njPlaneSetHook(0);
     sbNativeValueSlotSet(gameWaitSceneDone, 1);
@@ -1540,9 +1493,9 @@ void gameResetFlagsAndFinish(void) {
     s32 newLoopFlagsHigh;
 
     newLoopFlags = gGameLoopRuntime.loopFlags & 0xF8FFF4EF;
-    newLoopFlagsHigh = gGameLoopRuntime.loopFlagsHigh & 0xFFFF0000;
+    newLoopFlagsHigh = gGameLoopRuntime.subFlags & 0xFFFF0000;
     gGameLoopRuntime.loopFlags = newLoopFlags;
-    gGameLoopRuntime.loopFlagsHigh = newLoopFlagsHigh;
+    gGameLoopRuntime.subFlags = newLoopFlagsHigh;
     sefResetEffectWorld();
     njPlaneSetHook(0);
     sbNativeValueSlotSet(gameFinishSceneReset, 1);

@@ -61,5 +61,10 @@ typedef struct SoundRecordBlock {
 extern SoundRecordBlock gSoundRecordBlock;
 /* The slot record of soundSlotNumber when it is in range and has a work buffer, else 0. */
 SoundSlot *func_0018E490(int soundSlotNumber);
+void soundSlotsReset(void);
+void soundSlotStop(int soundSlotNumber);
+void soundSlotStartNumbered(int soundSlotNumber, const char *fileNumber);
+void soundSlotSetPause(int soundSlotNumber, int level);
+int soundSlotSetVolume(int soundSlotNumber, int level, int rampStep);
 
 #endif /* INCLUDE_MAIN_SOUND_DRIVER_H */

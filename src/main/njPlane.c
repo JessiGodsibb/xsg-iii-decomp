@@ -1,4 +1,7 @@
 #include "common.h"
+#include "main/xgl_render.h"
+
+extern XglRenderStateBlock D_004C8390;
 
 typedef unsigned char u8;
 typedef int s32;
@@ -161,24 +164,20 @@ INCLUDE_ASM("asm/main/nonmatchings/njPlane", func_002D2920);
 
 INCLUDE_ASM("asm/main/nonmatchings/njPlane", func_002D2AB8);
 
-extern u8 *D_004C8390[];
-extern s32 D_004C83D4[];
 extern unsigned char func_002D2FA8[];
 
 void njPlaneSetHook(s32 installHook)
 {
-  u8 **hookTable;
   if (installHook != 0)
   {
-    hookTable = D_004C8390;
-    if (hookTable[0x44 / 4] != func_002D2FA8)
+    if (D_004C8390.finalPacketCallbacks[10] != func_002D2FA8)
     {
-      hookTable[0x44 / 4] = func_002D2FA8;
+      D_004C8390.finalPacketCallbacks[10] = func_002D2FA8;
     }
   }
   else
   {
-    D_004C83D4[0] = 0;
+    D_004C8390.finalPacketCallbacks[10] = 0;
   }
 }
 

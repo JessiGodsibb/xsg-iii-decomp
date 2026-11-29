@@ -1,6 +1,7 @@
 #include "common.h"
 #include "shared.h"
 #include "main/sound_driver.h"
+#include "main/tu100.h"
 
 /* Kept as its own helper: merging it with the QuadwordCopy macro renumbers the compiler's labels. */
 static inline void QuadwordCopyT0(Vector4 *destination, Vector4 *source) {
@@ -653,8 +654,6 @@ void soundCueSnapshotSave(void) {
 }
 
 void xglSleep(void);
-int soundSlotSetVolume(int, int, int);
-void soundSlotStartNumbered(int, int);
 void soundSlotClearLoopFlag(int);
 
 /* Re-enables the cue list and starts again every voice and sound slot that soundCueSnapshotSave saved. */
@@ -672,7 +671,8 @@ void soundCueSnapshotRestore(void) {
                 int restoredSlot = gSoundCue.cues.savedVoices.voices[i].soundNumber - 1;
 
                 soundSlotSetVolume(restoredSlot, -1, 0);
-                soundSlotStartNumbered(restoredSlot, gSoundCue.cues.savedSlotStartArgs[restoredSlot]);
+                /* The saved argument is held as an int; the owner's prototype takes const char *. */
+                soundSlotStartNumbered(restoredSlot, (const char *) gSoundCue.cues.savedSlotStartArgs[restoredSlot]);
                 soundSlotClearLoopFlag(restoredSlot);
             } else {
                 func_0018EDD8(

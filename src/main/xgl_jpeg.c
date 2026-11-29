@@ -1,14 +1,10 @@
 #include "common.h"
 #include "shared.h"
+#include "main/xgl_jpeg.h"
 /* The EE scratchpad (16 KB), where the GS queue and talk packets are built before they are sent. */
 #define SCRATCHPAD_BASE 0x70000000
 /* Pixel storage modes. */
 #define GS_PSMCT32 0x00
-
-typedef struct JpegImageDimensions {
-    short width;
-    short height;
-} JpegImageDimensions;
 
 /* Chroma subsampling of the first component (JPEG SOF sampling factors, H << 4 | V). */
 typedef enum JpegSamplingMode {
@@ -17,29 +13,6 @@ typedef enum JpegSamplingMode {
     JPEG_SAMPLING_420
 } JpegSamplingMode;
 
-/* The 32-byte decode request. With destination 0 the image is uploaded to
- * the GS frame buffer at frameBufferBase / frameBufferWidth, origin
- * originX / originY; otherwise it is written to destination. */
-typedef struct JpegDecodeControl {
-    u8 *jpegBytes;
-    u8 *decodedBuffer;
-    int consumedSize; /* +0x08: bytes of source parsed up to the RST0/EOI marker */
-    short frameBufferBase;
-    short frameBufferWidth;
-    u16 originX;
-    u16 originY;
-    JpegImageDimensions imageLimits; /* +0x14 */
-    u8 luminancePercent;
-    u8 chrominancePercent;
-    u8 scaleMode; /* +0x1a */
-    u8 pixelFormat;
-    u8 redPercent;
-    u8 greenPercent;
-    u8 bluePercent;
-    u8 unmodeled_1f;
-} JpegDecodeControl;
-
-int xglJpegDecode(JpegDecodeControl *decodeControl);
 int F2I(float value);
 float I2F(int value);
 extern u8 *bitstream;
@@ -188,7 +161,6 @@ u8 *DefineQuantizeTable(u8 *marker);
 #define JPEG_RGBA_BYTES 4
 #define JPEG_RGB555_BYTES 2
 
-void sceGsSetDefLoadImage(void *image, short fbp, short fbw, short psm, short x, short y, short w, short h);
 void sceGsExecLoadImage(void *image, void *data);
 void *memcpy(void *destination, const void *source, unsigned int size);
 /* VU0 constants of the IDCT: imm0_3 holds the eight basis rows (vf1-vf8) and the two butterfly

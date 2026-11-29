@@ -1,4 +1,5 @@
 #include "common.h"
+#include "main/xc_decode.h"
 
 typedef unsigned char u8;
 typedef int s32;
@@ -38,18 +39,16 @@ INCLUDE_ASM("asm/main/nonmatchings/tu380", func_002C7C98);
 INCLUDE_ASM("asm/main/nonmatchings/tu380", func_002C7CE8);
 
 extern unsigned char gSeIopCommandBuffer[];
-s32 func_001B5F28();
-s32 func_001B70F0();
+void func_001B5F28();
 
 void seSendBufferInit(void) {
-    extern void xcBlockClear();
-    s32 commandBlock[8];
+    XcLoadCommand commandBlock;
 
     memset(gSeIopCommandBuffer, 0, 0x800);
-    xcBlockClear(&commandBlock[0]);
-    commandBlock[2] = (s32) gSeIopCommandBuffer;
-    commandBlock[1] = 0x09000006;
-    func_001B70F0(&commandBlock[0]);
+    xcBlockClear(&commandBlock);
+    commandBlock.buffer = gSeIopCommandBuffer;
+    commandBlock.key = 0x09000006;
+    func_001B70F0(&commandBlock);
     func_001B5F28(0, 0, 0);
 }
 
@@ -70,18 +69,17 @@ void seIopTransferBufferAlloc(void) {
 }
 
 void seSendWorkAreaInit(SeChannelBank *channelBank) {
-    extern s32 xcBlockClear();
-    s32 commandBlock[8];
+    XcLoadCommand commandBlock;
 
     memset((void *) gSeIopTransferBuffer, 0, 0x80000);
-    xcBlockClear(&commandBlock[0]);
+    xcBlockClear(&commandBlock);
     if (channelBank->workAreaSelector == 0) {
-        commandBlock[1] = 0x09000007;
+        commandBlock.key = 0x09000007;
     } else {
-        commandBlock[1] = 0x09000008;
+        commandBlock.key = 0x09000008;
     }
-    commandBlock[2] = gSeIopTransferBuffer;
-    func_001B70F0(&commandBlock[0]);
+    commandBlock.buffer = (void *) gSeIopTransferBuffer;
+    func_001B70F0(&commandBlock);
     func_001B5F28(0, 0, 0);
 }
 

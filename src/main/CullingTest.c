@@ -4,8 +4,6 @@
 #include "main/tu007.h"
 #include "main/xenoActor.h"
 #include "main/xgl_2.h"
-#define PAD_SELECT 0x0100
-#define PAD_START 0x0800
 
 enum CullingTestRsrc {
     XAct_Rsrc_MDL,

@@ -58,90 +58,6 @@ INCLUDE_ASM("asm/main/nonmatchings/xgl_render", func_00199BE0);
 void soundApplySettings(void);
 
 
-/* GS PMODE register: display circuit enables and the alpha blend value. */
-typedef struct GsPmode {
-    unsigned int firstCircuitEnable : 1;
-    unsigned int secondCircuitEnable : 1;
-    unsigned int crtmd : 3;
-    unsigned int mmod : 1;
-    unsigned int amod : 1;
-    unsigned int slbg : 1;
-    unsigned int alp : 8;
-    unsigned int unmodeled_16 : 16;
-    unsigned int unmodeled_32 : 32;
-} GsPmode;
-
-typedef struct GsDispfb {
-    unsigned int fbp : 9;
-    unsigned int fbw : 6;
-    unsigned int psm : 5;
-    unsigned int unmodeled_20 : 12;
-    unsigned int dbx : 11;
-    unsigned int dby : 11;
-    unsigned int unmodeled_54 : 10;
-} GsDispfb;
-
-typedef struct GsDisplay {
-    unsigned int dx : 12;
-    unsigned int dy : 11;
-    unsigned int magh : 4;
-    unsigned int magv : 2;
-    unsigned int unmodeled_29 : 3;
-    unsigned int dw : 12;
-    unsigned int dh : 11;
-    unsigned int unmodeled_55 : 9;
-} GsDisplay;
-
-typedef union GsDispfbRegister {
-    u64 packed;
-    GsDispfb dispfbFields;
-} GsDispfbRegister;
-
-typedef union GsDisplayRegister {
-    u64 packed;
-    GsDisplay displayFields;
-} GsDisplayRegister;
-
-/* GS EXTDATA register: the sampling window of the external video input (EXTBUF is a plain 64-bit word). */
-typedef struct GsExtdata {
-    unsigned int sx : 12;
-    unsigned int sy : 11;
-    unsigned int smph : 4;
-    unsigned int smpv : 2;
-    unsigned int unmodeled_29 : 3;
-    unsigned int ww : 12;
-    unsigned int wh : 11;
-    unsigned int unmodeled_55 : 9;
-} GsExtdata;
-
-typedef union GsExtdataRegister {
-    u64 packed;
-    GsExtdata extdataFields;
-} GsExtdataRegister;
-
-/*
- * GS display-environment block (0x004A9000, size 0x50). xglRenderDispOff/On
- * only touch the 8-byte flag word at +0x00 (bit 0x2 gates display output).
- */
-typedef struct GsDispEnv {
-    union {
-        u64 pmodeWord;
-        GsPmode pmode;
-    };
-    unsigned char unmodeled_08[8];
-    GsDispfbRegister firstDispfb;          /* +0x10 */
-    GsDisplayRegister firstDisplay;        /* +0x18 */
-    unsigned char unmodeled_20[8];
-    GsDispfbRegister secondDispfb;          /* +0x28 */
-    GsDisplayRegister secondDisplay;        /* +0x30 */
-    u64 extbuf;                        /* +0x38 */
-    GsExtdataRegister extdata;         /* +0x40 */
-    u64 extwrite;                      /* +0x48 */
-    /* +0x50: the first circuit's DISPLAY as set up, the base the display offset works from
-     * (X2 keeps it in dispEnvTailWork[0], right after the block). */
-    GsDisplayRegister baseDisplay;
-} GsDispEnv;
-
 extern GsDispEnv DispEnv;
 
 /* Small-data scalars of xgl_render.c (.sdata): the pxy tick scale (1 doubles the tick), the VSync interval, the render loop count and
@@ -605,11 +521,6 @@ void xglRenderDrawEnvMove(void)
     func_002E7348(&gXglRenderDrawPacket, &gXglRenderDrawPacket + 1);
     func_002F3808(&gXglRenderDrawPacket.env);
 }
-
-/* The display environment block (0x004c81c0). */
-extern GsDispEnv xglRenderDispEnvBlock;
-
-void sceGsSetDefDispEnv(GsDispEnv *env, short psm, short width, short height, int dx, int dy);
 
 /* The movie display mode: 640x448 (NTSC) or 640x512 (PAL) in PSMCT16. */
 #define RENDER_MOVIE_DISPLAY_PSM 2

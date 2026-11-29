@@ -1,4 +1,5 @@
 #include "common.h"
+#include "main/xc_decode.h"
 
 typedef signed char s8;
 typedef int s32;
@@ -60,17 +61,16 @@ INCLUDE_ASM("asm/main/nonmatchings/tu375", func_002C6B50);
 INCLUDE_ASM("asm/main/nonmatchings/tu375", func_002C6C00);
 
 extern unsigned char sceneLinkTable[];
-s32 func_001B5F28();
+void func_001B5F28();
 void xcBlockClear(void *block);
-s32 func_001B70F0();
 
 void sceneLinkSubmitPacket(void) {
-    s32 packet[8];
+    XcLoadCommand packet;
 
-    xcBlockClear(&packet[0]);
-    packet[1] = 0x09000005;
-    packet[2] = (s32) sceneLinkTable;
-    func_001B70F0(&packet[0]);
+    xcBlockClear(&packet);
+    packet.key = 0x09000005;
+    packet.buffer = sceneLinkTable;
+    func_001B70F0(&packet);
     func_001B5F28(0, 0, 0);
 }
 

@@ -1,4 +1,5 @@
 #include "common.h"
+#include "main/xc_decode.h"
 #include "shared.h"
 
 #include "main/tu105.h"
@@ -464,17 +465,16 @@ INCLUDE_ASM("asm/main/nonmatchings/tu392", func_002D6180);
 INCLUDE_ASM("asm/main/nonmatchings/tu392", func_002D6270);
 
 extern unsigned char gSoundTableData[];
-s32 func_001B5F28();
+void func_001B5F28();
 void xcBlockClear(void *block);
-s32 func_001B70F0();
 
 void stateSendTablePacket(void) {
-    s32 packet[8];
+    XcLoadCommand packet;
 
-    xcBlockClear(&packet[0]);
-    packet[1] = 0x09000009;
-    packet[2] = (s32) gSoundTableData;
-    func_001B70F0(&packet[0]);
+    xcBlockClear(&packet);
+    packet.key = 0x09000009;
+    packet.buffer = gSoundTableData;
+    func_001B70F0(&packet);
     func_001B5F28(0, 0, 0);
 }
 

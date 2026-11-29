@@ -1,9 +1,5 @@
 #include "common.h"
 #include "shared.h"
-#define PAD_UP 0x1000
-#define PAD_DOWN 0x4000
-#define PAD_SELECT 0x0100
-#define PAD_START 0x0800
 
 enum GlowRsrc {
     XAct_Rsrc_MDL,

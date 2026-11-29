@@ -500,7 +500,7 @@ extern unsigned char gSeAdxFileExt[];
 extern unsigned char gSeAdxDirName[];
 
 /* Formats the file key from the number and starts it on the slot index. */
-void soundSlotStartNumbered(s32 soundSlotNumber, const char *fileNumber) {
+void soundSlotStartNumbered(int soundSlotNumber, const char *fileNumber) {
     s8 fileKey[0x100];
 
     func_0018E4C0(fileKey, gSeAdxDirName, fileNumber, gSeAdxFileExt);

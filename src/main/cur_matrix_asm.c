@@ -1,6 +1,11 @@
 #include "common.h"
 #include "shared.h"
 #include "main/xgl_2.h"
+#include "main/xgl_render.h"
+#include "main/pxy_packet_state.h"
+#include "gs.h"
+#include "main/tu007.h"
+#include "main/cur_matrix_asm.h"
 
 void _CurSetViewScaleTrans(Vector4 *scale, Vector4 *translation);
 void _CurMatrixScale(Vector4 *scale);
@@ -24,7 +29,8 @@ void sceVif1PkRef(XglPacket *packet, const void *data, unsigned int qwc, unsigne
 void sceVif1PkOpenDirectCode(XglPacket *packet, unsigned int mode);
 void sceVif1PkCloseDirectCode(XglPacket *packet);
 void sceGsSetDefLoadImage(u64 *image, short dbp, unsigned int dbw, unsigned int psm, unsigned int x, unsigned int y, unsigned int w, unsigned int h);
-extern u16 D_004C8390[];
+extern XglRenderStateBlock D_004C8390;
+extern PadRecord PadData[];
 
 /* Uploads the 64x64 PSMT8 circle texture and its 16x16 PSMCT32 palette through two GIF direct blocks. */
 void nmlPacketSendCircleTexture(const void *indices, void *palette)
@@ -35,14 +41,14 @@ void nmlPacketSendCircleTexture(const void *indices, void *palette)
     packet = xglPacketGetCurrent();
     sceVif1PkCnt(packet, 0);
     sceVif1PkAddCode(packet, 0x11000000);
-    sceGsSetDefLoadImage(image, (D_004C8390[9] << 5), 1, 19, 0, 0, 64, 64);
+    sceGsSetDefLoadImage(image, (D_004C8390.texture_base << 5), 1, 19, 0, 0, 64, 64);
     image[0] |= 0x8000;
     sceVif1PkOpenDirectCode(packet, 0);
     sceVif1PkAddDirectDataN(packet, image, 5);
     sceVif1PkCloseDirectCode(packet);
     sceVif1PkRef(packet, indices, 258, 0, 0, 0);
     sceVif1PkCnt(packet, 0);
-    sceGsSetDefLoadImage(image, ((D_004C8390[9] << 5) + 128), 1, 0, 0, 0, 16, 16);
+    sceGsSetDefLoadImage(image, ((D_004C8390.texture_base << 5) + 128), 1, 0, 0, 0, 16, 16);
     image[0] |= 0x8000;
     sceVif1PkOpenDirectCode(packet, 0);
     sceVif1PkAddDirectDataN(packet, image, 5);
@@ -50,9 +56,103 @@ void nmlPacketSendCircleTexture(const void *indices, void *palette)
     sceVif1PkRef(packet, xglPacketCopy16(palette, 66), 66, 0, 0, 0);
 }
 
-INCLUDE_ASM("asm/main/nonmatchings/cur_matrix_asm", func_001AF648);
+/* Builds the render-target state packet for the movie frame: a GIF tag, six A+D writes (texture flush, TEX0,
+ * CLAMP chosen by CROSS being held on pad 0, TEX1, TEST, ZBUF) and three float vector quadwords, then uploads the
+ * ten quadwords to VIF address 0x348. The writes after TEX0 go through a quadword cursor. */
+void func_001AF648(void)
+{
+    GifQword packet[12];
+    GifQword *q;
 
-INCLUDE_ASM("asm/main/nonmatchings/cur_matrix_asm", func_001AF828);
+    packet[0].tagWords[0] = 0x8006;
+    packet[0].tagWords[1] = 0x10000000;
+    packet[0].tagWords[2] = GIF_AD;
+    packet[0].tagWords[3] = 0;
+    packet[1].reg[0] = 0;
+    packet[1].reg[1] = GS_TEXFLUSH;
+    packet[2].reg[0] = GS_SET_TEX0(D_004C8390.flip_base << 5, 8, 0, 9, 9, 1, 0, 0, 0, 0, 0, 1);
+    packet[2].reg[1] = GS_TEX0_1;
+    q = &packet[3];
+    /* Each arm writes the whole CLAMP pair and advances the cursor (the original's form: the identical arm
+     * tails are cross-jumped into the join). */
+    if (PadData[0].held & PAD_CROSS) {
+        q->reg[0] = GS_SET_CLAMP(0, 1, 511, 0, 447, 0); /* REPEAT u, CLAMP v */
+        q->reg[1] = GS_CLAMP_1;
+        q++;
+    } else {
+        q->reg[0] = GS_SET_CLAMP(0, 0, 511, 0, 447, 0); /* REPEAT u and v */
+        q->reg[1] = GS_CLAMP_1;
+        q++;
+    }
+    q->reg[0] = GS_SET_TEX1(0, 0, 1, 1, 0, 0, 0); /* bilinear MMAG/MMIN */
+    q->reg[1] = GS_TEX1_1;
+    q++;
+    q->reg[0] = GS_SET_TEST(0, 0, 0, 0, 0, 0, 1, 2); /* depth test GEQUAL */
+    q->reg[1] = GS_TEST_1;
+    q++;
+    q->reg[0] = GS_SET_ZBUF(D_004C8390.zbuf_base, 1, 0); /* PSMZ24 */
+    q->reg[1] = GS_ZBUF_1;
+    q++;
+    q->floats[0] = (float)D_004C8390.frame_width * 0.5f - 2048.0f;
+    q->floats[1] = (float)D_004C8390.frame_height * 0.5f - 2048.0f;
+    q->tagWords[2] = 0;
+    q->tagWords[3] = 0;
+    q++;
+    q->floats[0] = 512.0f / (float)D_004C8390.frame_width * (1.0f / 512.0f);
+    q->floats[1] = 448.0f / (float)D_004C8390.frame_height * (1.0f / 512.0f);
+    q->tagWords[2] = 0;
+    q->tagWords[3] = 0;
+    q++;
+    q->floats[0] = 1.0f;
+    q->floats[1] = 1.0f;
+    q->tagWords[2] = 0;
+    q->tagWords[3] = 0;
+
+    pxyPacketUploadUnpack(packet, 10, 0x348);
+}
+
+/* Builds the render-target upload packet: a GIF tag, six A+D writes (texture flush, TEX0, CLAMP, TEX1, TEST,
+ * ZBUF) and three float vector quadwords, then uploads the ten quadwords to VIF address 0x348. */
+void func_001AF828(void)
+{
+    /* Written as A+D doublewords, floats and tag words, so the packet is a union of the three views. */
+    union {
+        u64 quad[24];
+        float f[48];
+        u32 w[48];
+    } packet;
+
+    packet.w[0] = 0x8006;
+    packet.w[1] = 0x10000000;
+    packet.w[2] = GIF_AD;
+    packet.w[3] = 0;
+    packet.quad[2] = 0;
+    packet.quad[3] = GS_TEXFLUSH;
+    packet.quad[4] = GS_SET_TEX0((D_004C8390.texture_base << 5) + 0x80, 8, 0, 9, 9, 1, 0, 0, 0, 0, 0, 1);
+    packet.quad[5] = GS_TEX0_1;
+    packet.quad[6] = GS_SET_CLAMP(2, 2, 1, 127, 129, 255); /* REGION_CLAMP u and v on the 128x128 strip */
+    packet.quad[7] = GS_CLAMP_1;
+    packet.quad[8] = GS_SET_TEX1(0, 0, 1, 1, 0, 0, 0); /* bilinear MMAG/MMIN */
+    packet.quad[9] = GS_TEX1_1;
+    packet.quad[10] = GS_SET_TEST(0, 0, 0, 0, 0, 0, 1, 2); /* depth test GEQUAL */
+    packet.quad[11] = GS_TEST_1;
+    packet.quad[12] = GS_SET_ZBUF(D_004C8390.zbuf_base, 1, 1); /* PSMZ24, no Z write */
+    packet.quad[13] = GS_ZBUF_1;
+    packet.f[28] = (float)D_004C8390.frame_width * 0.5f - 2048.0f;
+    packet.f[29] = (float)D_004C8390.frame_height * 0.5f - 2048.0f;
+    packet.w[30] = 0;
+    packet.w[31] = 0;
+    packet.f[32] = 128.0f / (float)D_004C8390.frame_width * (1.0f / 512.0f);
+    packet.f[33] = 128.0f / (float)D_004C8390.frame_height * (1.0f / 512.0f);
+    packet.w[34] = 0;
+    packet.w[35] = 0;
+    packet.w[36] = 0;
+    packet.f[37] = 0.25f;
+    packet.w[38] = 0;
+    packet.w[39] = 0;
+
+    pxyPacketUploadUnpack(packet.quad, 10, 0x348);
+}
 
 typedef int s32;
 
