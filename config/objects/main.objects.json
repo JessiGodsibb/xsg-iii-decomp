@@ -53187,7 +53187,7 @@
    "path": "src/main/tu064.c",
    "scaffold_path": "scaffold/src/main/tu064.c",
    "kind": "gcc",
-   "mode": "asm",
+   "mode": "c",
    "category": "game",
    "map_class": "game",
    "domain": null,
@@ -53276,7 +53276,7 @@
     }
    ],
    "owners": {
-    ".text": "asm",
+    ".text": "c",
     ".rodata": "asm",
     ".sdata": "asm"
    },
@@ -53341,6 +53341,17 @@
      "0x001bb5b0"
     ],
     "note": "text cut moved 2026-11-20 (cut_audit.py: one .lit4/.rodata run per object)"
+   },
+   "import": {
+    "mode": "c",
+    "note": "X3 integration of the new TU tu064",
+    "source": {
+     "include_dirs": [
+      "include"
+     ],
+     "kind": "file",
+     "path": "src/main/tu064.c"
+    }
    }
   },
   {
