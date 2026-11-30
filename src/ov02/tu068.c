@@ -2,6 +2,7 @@
  * OV02 original TU 68: 0x00a9ff28..0x00aa00f8 (3 functions)
  */
 #include "common.h"
+#include "ov02/robo_battle_table.h"
 
 typedef int s32;
 s32 func_001B60B8();
@@ -33,7 +34,6 @@ void ov02SendCommandAndWait(void) {
     }
 }
 
-extern unsigned char gRoboBattleTable[];
 void battleResultReset();
 void gifStateResetTimings();
 void advanceInit();
@@ -65,7 +65,7 @@ void battleResetCallbacksAndTables();
 void unitInit();
 
 void ov02BattleStateReset(void) {
-    memset(gRoboBattleTable, 0, 0x2860);
+    memset(&gRoboBattleTable, 0, sizeof(RoboBattleTable));
     func_00A9D8E0();
     battleResetCallbacksAndTables();
     monsReadyCountReset();

@@ -215,6 +215,7 @@ void soundSlotRelease(s32 soundSlotNumber) {
     soundSlot->inUse = 0;
 }
 
+/* Returns inUse (+0x50), not the tag member (+0x5C) that soundSlotSetTag writes. */
 s32 soundSlotGetTag(s32 soundSlotNumber) {
     return gSoundSlots[soundSlotNumber].inUse;
 }

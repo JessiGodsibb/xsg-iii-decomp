@@ -4,6 +4,7 @@
 #include "common.h"
 #include "ov02/tu002.h"
 #include "ov02/tu071.h"
+#include "ov02/tu081.h"
 
 INCLUDE_ASM("asm/nonmatchings/ov02/tu078", func_00AA7890);
 
@@ -85,7 +86,6 @@ void roboCommandSubmitQueued(BattleActor *commandUnit) {
     extern s32 roboBattleUnitGet();
     extern void func_00AAAAA0();
     extern void func_00AAAF48();
-    extern void queueAdvance();
     s32 commandWords[8];
     s32 commandHandle;
     s32 commandIndex;
@@ -115,7 +115,6 @@ s32 roboKeyRecordStat(BattleActor *, s32);
 void roboCommandSubmitLookup(BattleActor *commandUnit, s32 paramIndex) {
     extern s32 roboBattleUnitGet(s32, const char *, s32);
     extern s32 func_00AAAAA0(s32, void *, s32, s32, s32, s32, s32, s32, s32);
-    extern s32 queueAdvance(void *);
     s32 submitExtra;
     s32 unitResource;
     s32 paramObject;
@@ -139,7 +138,6 @@ void roboCommandSubmitSlot(BattleActor *commandUnit) {
     extern s32 roboBattleUnitGet(s32, const char *, s32);
     extern s32 func_00AAAAA0(s32, void *, s32, void *, s32, s32, s32, s32, s32);
     extern s32 func_00AAAF48();
-    extern s32 queueAdvance(void *);
     u8 *statEntry;
     s32 submitExtra;
     s32 unitResource;

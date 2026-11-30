@@ -236,69 +236,71 @@ INCLUDE_ASM("asm/nonmatchings/ov02/tu094", func_00AB44D8);
 s32 func_00AA6A58(void *, s16);
 s32 roboModeIsActive(void *, s16);
 
+/* Despite the name, this reads the unit's mode fields (BattleStats unk_8A and activeMode): while activeMode is 0 it
+ * may queue command unk_8A + 0xB (chance percent), otherwise, if roboModeIsActive accepts activeMode, activeMode + 0xE. */
 void roboUnitTickStatusEffects(BattleActor *roboActor, s32 chance)
 {
-    BattleUnitSide *hitBattle;
-    BattleUnitSide *statusBBattle;
-    BattleUnitSide *battle;
-    BattleStats *battleStats;
-    BattleStats *checkedBattleStats;
-    BattleStats *battleStatsA;
-    BattleStats *battleStatsB;
-    BattleStats *hitStatsA;
-    BattleStats *hitStatsB;
+    BattleUnitSide *startSide;
+    BattleUnitSide *runningSide;
+    BattleUnitSide *unitSide;
+    BattleStats *modeStats;
+    BattleStats *runningCheckStats;
+    BattleStats *startCheckStats;
+    BattleStats *runningStats;
+    BattleStats *startStats;
+    BattleStats *runningRestartStats;
 
     if (!(queueIsEmpty() != 0))
     {
         return;
     }
-    battle = roboActor->battleUnit;
-    battleStats = 0;
-    if (battle != 0)
+    unitSide = roboActor->battleUnit;
+    modeStats = 0;
+    if (unitSide != 0)
     {
-        battleStats = battle->stats;
+        modeStats = unitSide->stats;
     }
-    if ((battleStats->unk_8A) != 0)
+    if ((modeStats->unk_8A) != 0)
     {
-        checkedBattleStats = 0;
-        if (battle != 0)
+        runningCheckStats = 0;
+        if (unitSide != 0)
         {
-            checkedBattleStats = battle->stats;
+            runningCheckStats = unitSide->stats;
         }
-        if ((checkedBattleStats->activeMode) == 0)
+        if ((runningCheckStats->activeMode) == 0)
         {
-            battleStatsA = 0;
-            if (battle != 0)
+            startCheckStats = 0;
+            if (unitSide != 0)
             {
-                battleStatsA = battle->stats;
+                startCheckStats = unitSide->stats;
             }
-            if ((func_00AA6A58(roboActor, battleStatsA->unk_8A) != 0) && (((s32) (xglSRand() % 100U)) < chance))
+            if ((func_00AA6A58(roboActor, startCheckStats->unk_8A) != 0) && (((s32) (xglSRand() % 100U)) < chance))
             {
-                hitBattle = roboActor->battleUnit;
-                hitStatsA = 0;
-                if (hitBattle != 0)
+                startSide = roboActor->battleUnit;
+                startStats = 0;
+                if (startSide != 0)
                 {
-                    hitStatsA = hitBattle->stats;
+                    startStats = startSide->stats;
                 }
-                queueRestartWithValue(roboActor, (hitStatsA->unk_8A) + 0xB);
+                queueRestartWithValue(roboActor, (startStats->unk_8A) + 0xB);
             }
         }
         else
         {
-            battleStatsB = 0;
-            if (battle != 0)
+            runningStats = 0;
+            if (unitSide != 0)
             {
-                battleStatsB = battle->stats;
+                runningStats = unitSide->stats;
             }
-            if (roboModeIsActive(roboActor, battleStatsB->activeMode) != 0)
+            if (roboModeIsActive(roboActor, runningStats->activeMode) != 0)
             {
-                statusBBattle = roboActor->battleUnit;
-                hitStatsB = 0;
-                if (statusBBattle != 0)
+                runningSide = roboActor->battleUnit;
+                runningRestartStats = 0;
+                if (runningSide != 0)
                 {
-                    hitStatsB = statusBBattle->stats;
+                    runningRestartStats = runningSide->stats;
                 }
-                queueRestartWithValue(roboActor, (hitStatsB->activeMode) + 0xE);
+                queueRestartWithValue(roboActor, (runningRestartStats->activeMode) + 0xE);
             }
         }
     }
