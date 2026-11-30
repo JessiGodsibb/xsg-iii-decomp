@@ -6,8 +6,8 @@
 
 #include "ov02/robo_battle_table.h"
 
-/* The request volume of roboAttackSeqSetupFlags for a far or unlevel attack (else 0). */
-#define ROBO_ATTACK_REQUEST_VOLUME 80.0f
+/* The move script distance of roboAttackSeqSetupFlags for a far or unlevel attack (else 0). */
+#define ROBO_ATTACK_MOVE_DISTANCE 80.0f
 /* Entries of the state table gRoboAttackSeqStates. */
 #define ROBO_ATTACK_SEQ_STATE_COUNT 7
 
@@ -35,7 +35,7 @@ typedef struct RoboAttackSeq {
     RoboAttackSeqHandler handler;       /* 0x04 */
     int idleFrames;                     /* 0x0C: counts up to 0x14 before the start poll */
     signed char *unk_10;                /* 0x10: func_00AAB628 tests its byte at +7 */
-    int unk_14;                         /* 0x14: printed by roboAttackSeqStartMoveScript when the request fails */
+    int unk_14;                         /* 0x14: printed by roboAttackSeqStartMoveScript when the start fails */
     int unk_18;                         /* 0x18: set to 1 when a record state is posted */
     unsigned int unk_1C;                /* 0x1C: 0..2, selects the result of func_00AAB628 */
     unsigned char pad_20[0x4];
@@ -50,13 +50,13 @@ typedef struct RoboAttackSeq {
     unsigned char pad_48[0x4];
     BattleActor *attackActor;           /* 0x4C */
     int attackFlags;                    /* 0x50: ROBO_ATTACK_FLAG_*, set by roboAttackSeqSetupFlags */
-    BattleActor *requestTarget;         /* 0x54: the actor roboAttackSeqApplyParams sends the request for */
-    int categoryBit;                    /* 0x58: moveScriptCategoryGet turns it into the request's playbackMode */
+    BattleActor *requestTarget;         /* 0x54: the actor whose move script roboAttackSeqApplyParams starts */
+    int categoryBit;                    /* 0x58: moveScriptCategoryGet turns it into MoveScriptParam.category */
     BattleActor *targetActor;           /* 0x5C */
     unsigned char pad_60[0x10];
     int unk_70;                         /* 0x70: func_00AAB628 returns 2 for 1 and 3 for 2 */
     unsigned char pad_74[0x4];
-    float requestVolume;                /* 0x78: the volume of the sound request, 0 or 80 */
+    float moveDistance;                 /* 0x78: MoveScriptParam.distance, 0 or 80 */
     int hasSavedStats;                  /* 0x7C: set by roboAttackSeqSaveStats, cleared by roboAttackSeqRestoreStats */
     RoboAttackSavedStats savedStats[ROBO_BATTLE_UNIT_COUNT]; /* 0x80: one per battle slot */
 } RoboAttackSeq;

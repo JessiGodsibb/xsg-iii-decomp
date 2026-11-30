@@ -280,17 +280,17 @@ void func_00AA8180(void) {
 }
 
 s32 moveScriptCategoryGet(s32);
-void roboAttackSeqStartMoveScript(BattleActor *targetActor, s32 playbackMode);
+void roboAttackSeqStartMoveScript(BattleActor *targetActor, s32 category);
 
 void roboAttackSeqApplyParams(void) {
     RoboAttackSeq *attackSeq;
     BattleActor *requestTarget;
-    s32 playbackMode;
+    s32 category;
 
     attackSeq = roboAttackSeqGetState();
     requestTarget = attackSeq->requestTarget;
-    playbackMode = moveScriptCategoryGet(attackSeq->categoryBit);
-    roboAttackSeqStartMoveScript(requestTarget, playbackMode);
+    category = moveScriptCategoryGet(attackSeq->categoryBit);
+    roboAttackSeqStartMoveScript(requestTarget, category);
 }
 
 INCLUDE_ASM("asm/nonmatchings/ov02/tu078", func_00AA8210);
@@ -513,11 +513,11 @@ extern const char gRoboRequestAssertFormat[];
 s32 roboOrderGetCurrentUnit(void);
 void func_00193730(const char *condition, const char *file, int line, const char *format, ...);
 
-/* Builds the sound request for the attack on targetActor (from the attacking actor's position to the target's) and
- * hands it to the target's sound record; a failed request is reported with the assert printer. */
-void roboAttackSeqStartMoveScript(BattleActor *targetActor, s32 playbackMode) {
+/* Builds the move script parameters for the attack on targetActor (from the target's position to the attacking
+ * actor's) and starts the target's move script; a failed start is reported with the assert printer. */
+void roboAttackSeqStartMoveScript(BattleActor *targetActor, s32 category) {
     RoboAttackSeq *attackSeq;
-    MoveScriptParam request;
+    MoveScriptParam param;
 
     attackSeq = roboAttackSeqGetState();
     if (attackSeq->attackActor == 0) {
@@ -527,10 +527,10 @@ void roboAttackSeqStartMoveScript(BattleActor *targetActor, s32 playbackMode) {
         assertFailed(gRoboDefenderAssert, gRoboSourceFile, 0x83C);
     }
     battleActorStateReset(targetActor, &attackSeq->attackActor->position);
-    moveScriptParamInit(&request, playbackMode, roboOrderGetCurrentUnit() & 1, &targetActor->position,
-                    &attackSeq->attackActor->position, attackSeq->requestVolume);
-    if (moveScriptStart(&targetActor->stateBlock, &request) == 0) {
-        func_00193730(gRoboRequestAssert, gRoboSourceFile, 0x850, gRoboRequestAssertFormat, attackSeq->unk_14, request.playbackMode,
+    moveScriptParamInit(&param, category, roboOrderGetCurrentUnit() & 1, &targetActor->position,
+                    &attackSeq->attackActor->position, attackSeq->moveDistance);
+    if (moveScriptStart(&targetActor->moveScript, &param) == 0) {
+        func_00193730(gRoboRequestAssert, gRoboSourceFile, 0x850, gRoboRequestAssertFormat, attackSeq->unk_14, param.category,
                       attackSeq->categoryBit);
     }
 }
@@ -545,9 +545,8 @@ void roboAttackSeqStart(BattleActor *targetActor) {
 
 s32 moveScriptDiffHeightGet(f32 deviation);
 
-/* Sets up the attack flags from the two actors (range, which is higher) and the slot record, and from them the request
- * volume: 0 for a near attack with REFRESH_ON_DONE, or near and level without it, else ROBO_ATTACK_REQUEST_VOLUME. categoryBit gets 3 or 2.
- * The early returns are a codegen device: one combined condition with an if/else around the volume differs by 13
+/* Sets up the attack flags from the two actors (range, which is higher) and the slot record, and from them the move distance: 0 for a near attack with REFRESH_ON_DONE, or near and level without it, else ROBO_ATTACK_MOVE_DISTANCE. categoryBit gets 3 or 2.
+ * The early returns are a codegen device: one combined condition with an if/else around the distance differs by 13
  * words. */
 void roboAttackSeqSetupFlags(BattleActor *first, BattleActor *second, Ov02BattleSlot *slotRecord) {
     RoboAttackSeq *attackSeq;
@@ -558,10 +557,10 @@ void roboAttackSeqSetupFlags(BattleActor *first, BattleActor *second, Ov02Battle
     flags = roboActorsAreNear(first, second) != 0 ? ROBO_ATTACK_FLAG_NEAR : 0;
     mode = 2;
     switch (moveScriptDiffHeightGet(second->position.y - first->position.y)) {
-    case -1:
+    case MVS_DIFFHEIGHT_DOWN:
         flags |= ROBO_ATTACK_FLAG_TARGET_BELOW;
         break;
-    case 1:
+    case MVS_DIFFHEIGHT_UP:
         flags |= ROBO_ATTACK_FLAG_TARGET_ABOVE;
         break;
     }
@@ -573,14 +572,14 @@ void roboAttackSeqSetupFlags(BattleActor *first, BattleActor *second, Ov02Battle
     attackSeq->attackFlags = flags;
     if ((flags & ROBO_ATTACK_FLAG_REFRESH_ON_DONE) != 0) {
         if ((flags & ROBO_ATTACK_FLAG_NEAR) != 0) {
-            attackSeq->requestVolume = 0.0f;
+            attackSeq->moveDistance = 0.0f;
             return;
         }
     } else if ((flags & (ROBO_ATTACK_FLAG_NEAR | ROBO_ATTACK_FLAG_TARGET_ABOVE | ROBO_ATTACK_FLAG_TARGET_BELOW)) == ROBO_ATTACK_FLAG_NEAR) {
-        attackSeq->requestVolume = 0.0f;
+        attackSeq->moveDistance = 0.0f;
         return;
     }
-    attackSeq->requestVolume = ROBO_ATTACK_REQUEST_VOLUME;
+    attackSeq->moveDistance = ROBO_ATTACK_MOVE_DISTANCE;
 }
 
 INCLUDE_ASM("asm/nonmatchings/ov02/tu078", func_00AAB400);

@@ -18,7 +18,7 @@ void func_00AA6348(BattleActor *actor) {
     if (owner->motionActor == 0) {
         return;
     }
-    moveScriptAdvance(&actor->stateBlock, xglCameraGetDefaultScale());
+    moveScriptAdvance(&actor->moveScript, xglCameraGetDefaultScale());
 }
 
 void unitSetCommandUnitIndex();

@@ -104,7 +104,7 @@ typedef struct BattleActor {
     int unitIndex;                      /* +0xE4: slot handed to roboBattleUnitGet; also written by battleActorStoreAndRefresh */
     int updateFrameCount;               /* +0xE8 */
     unsigned char unk_EC[0x04];
-    MoveScriptPlayer stateBlock;             /* +0xF0 */
+    MoveScriptPlayer moveScript;        /* +0xF0 */
     int unk_220;
     int unk_224;
     const Vector4 *stateTarget;         /* +0x228: the position battleActorStateReset stores, or 0 */

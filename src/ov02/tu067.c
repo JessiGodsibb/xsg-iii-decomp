@@ -16,72 +16,74 @@ typedef unsigned short u16;
 
 s32 sbBaseBlockIdGet(void);
 void *memset(void *dest, s32 value, s32 size);
-s32 moveScriptIsEnable(MoveScriptPlayer *soundRecord);
+s32 moveScriptIsEnable(MoveScriptPlayer *pPl);
 extern const char gMoveScriptSourceFile[];
 extern const char gMoveScriptEnableAssert[];
 void assertFailed(const char *message, const char *file, int line);
 
-/* Clears one sound record, then loads the four vectors from +0xB0 on from gDefaultSpringOffset. */
-void moveScriptPlayerReset(MoveScriptPlayer *soundRecord) {
-    memset(soundRecord, 0, sizeof(MoveScriptPlayer));
-    soundRecord->averageLevel = 0;
-    soundRecord->remaining = 0;
-    QuadwordCopy(&soundRecord->vectors[0], &gDefaultSpringOffset);
-    QuadwordCopy(&soundRecord->vectors[1], &gDefaultSpringOffset);
-    QuadwordCopy(&soundRecord->vectors[2], &gDefaultSpringOffset);
-    QuadwordCopy(&soundRecord->vectors[3], &gDefaultSpringOffset);
+/* Clears the player, then loads the four vectors from +0xB0 on from gDefaultSpringOffset. */
+void moveScriptPlayerReset(MoveScriptPlayer *pPl) {
+    memset(pPl, 0, sizeof(MoveScriptPlayer));
+    pPl->enabled = 0;
+    pPl->pMVS = 0;
+    QuadwordCopy(&pPl->vectors[0], &gDefaultSpringOffset);
+    QuadwordCopy(&pPl->vectors[1], &gDefaultSpringOffset);
+    QuadwordCopy(&pPl->vectors[2], &gDefaultSpringOffset);
+    QuadwordCopy(&pPl->vectors[3], &gDefaultSpringOffset);
 }
 
-void moveScriptParamInit(MoveScriptParam *request, s32 playbackMode, s32 gain, const Vector4 *from, const Vector4 *to, f32 volume) {
-    s32 baseBlockId;
+void moveScriptParamInit(MoveScriptParam *pParam, s32 category, s32 selectFlags, const Vector4 *pPos,
+                         const Vector4 *pTargetPos, f32 distance) {
+    s32 header;
 
-    memset(request, 0, sizeof(MoveScriptParam));
-    baseBlockId = sbBaseBlockIdGet();
-    request->volume = volume;
-    request->gain = gain;
-    request->playbackMode = playbackMode;
-    request->from = from;
-    request->to = to;
-    request->baseBlockId = baseBlockId;
+    memset(pParam, 0, sizeof(MoveScriptParam));
+    header = sbBaseBlockIdGet();
+    pParam->distance = distance;
+    pParam->selectFlags = selectFlags;
+    pParam->category = category;
+    pParam->pPos = pPos;
+    pParam->pTargetPos = pTargetPos;
+    pParam->header = header;
 }
 
 INCLUDE_ASM("asm/nonmatchings/ov02/tu067", moveScriptStart);
 
-s32 moveScriptIsAttackEnded(MoveScriptPlayer *soundRecord);
+s32 moveScriptIsAttackEnded(MoveScriptPlayer *pPl);
 extern const char gMoveScriptPlayerAssert[];
-/* True when the record has a level, is not active and its remaining[1] is non-zero and within the threshold. */
-s32 moveScriptIsAttackEndDue(MoveScriptPlayer *soundRecord) {
-    if (soundRecord == 0) {
+
+/* True when the script is enabled, its attack has not ended yet and its attack end frame has been reached. */
+s32 moveScriptIsAttackEndDue(MoveScriptPlayer *pPl) {
+    if (pPl == 0) {
         assertFailed(gMoveScriptPlayerAssert, gMoveScriptSourceFile, 0xE7);
     }
-    if (moveScriptIsEnable(soundRecord) != 0) {
-        if (moveScriptIsAttackEnded(soundRecord) != 0) {
+    if (moveScriptIsEnable(pPl) != 0) {
+        if (moveScriptIsAttackEnded(pPl) != 0) {
             return 0;
         }
-        if (soundRecord->remaining[1] != 0 && (f32) soundRecord->remaining[1] <= soundRecord->threshold) {
+        if (pPl->pMVS->attackEndFrame != 0 && (f32) pPl->pMVS->attackEndFrame <= pPl->currentFrame) {
             return 1;
         }
     }
     return 0;
 }
 
-s32 moveScriptIsAttackEnded(MoveScriptPlayer *soundRecord) {
-    return soundRecord->active;
+s32 moveScriptIsAttackEnded(MoveScriptPlayer *pPl) {
+    return pPl->attackEnded;
 }
 
-void moveScriptEndAttack(MoveScriptPlayer *soundRecord) {
-    soundRecord->active = 1;
-    soundRecord->playbackState = 7;
+void moveScriptEndAttack(MoveScriptPlayer *pPl) {
+    pPl->attackEnded = 1;
+    pPl->motion = MVS_MOTION_ATTACKEND;
 }
 
 void xglVectorMulMat(Vector4 *destination, Matrix4 matrix, const Vector4 *vector);
 
-void moveScriptUpdateVectors(MoveScriptPlayer *soundRecord, const Vector4 *vector1, const Vector4 *vector2,
-                              const Vector4 *vector3) {
-    QuadwordCopy(&soundRecord->vectors[3], &soundRecord->vectors[0]);
-    xglVectorMulMat(&soundRecord->vectors[0], soundRecord->unk_70, vector1);
-    xglVectorMulMat(&soundRecord->vectors[1], soundRecord->unk_70, vector3);
-    Vu0SubVectorXYZ(&soundRecord->vectors[2], vector2, &soundRecord->unk_20);
+void moveScriptUpdateVectors(MoveScriptPlayer *pPl, const Vector4 *position, const Vector4 *rotation,
+                             const Vector4 *targetPosition) {
+    QuadwordCopy(&pPl->vectors[3], &pPl->vectors[0]);
+    xglVectorMulMat(&pPl->vectors[0], pPl->inverseMatrix, position);
+    xglVectorMulMat(&pPl->vectors[1], pPl->inverseMatrix, targetPosition);
+    Vu0SubVectorXYZ(&pPl->vectors[2], rotation, &pPl->lookRotation);
 }
 
 INCLUDE_ASM("asm/nonmatchings/ov02/tu067", func_00A9ED00);
@@ -94,50 +96,37 @@ INCLUDE_ASM("asm/nonmatchings/ov02/tu067", func_00A9F3D8);
 
 INCLUDE_ASM("asm/nonmatchings/ov02/tu067", func_00A9F4F0);
 
-void moveScriptSetMotion(MoveScriptPlayer *soundRecord, s32 playbackState) {
-    soundRecord->playbackState = playbackState;
+void moveScriptSetMotion(MoveScriptPlayer *pPl, s32 motion) {
+    pPl->motion = motion;
 }
 
 extern const char gMoveScriptTotalFrameAssert[];
 
-void moveScriptAdvance(MoveScriptPlayer *soundRecord, f32 delta) {
-    if (moveScriptIsEnable(soundRecord) != 0) {
-        soundRecord->threshold += delta;
-        if (*soundRecord->remaining == 0) {
+void moveScriptAdvance(MoveScriptPlayer *pPl, f32 frames) {
+    if (moveScriptIsEnable(pPl) != 0) {
+        pPl->currentFrame += frames;
+        if (pPl->pMVS->nTotalFrame == 0) {
             assertFailed(gMoveScriptTotalFrameAssert, gMoveScriptSourceFile, 0x22C);
         }
-        if ((f32) *soundRecord->remaining < soundRecord->threshold) {
-            soundRecord->threshold = (f32) *soundRecord->remaining;
+        if ((f32) pPl->pMVS->nTotalFrame < pPl->currentFrame) {
+            pPl->currentFrame = (f32) pPl->pMVS->nTotalFrame;
         }
     }
 }
 
-s32 moveScriptIsEnable(MoveScriptPlayer *soundRecord) {
-    return soundRecord->averageLevel;
+s32 moveScriptIsEnable(MoveScriptPlayer *pPl) {
+    return pPl->enabled;
 }
 
-s32 moveScriptIsFinished(MoveScriptPlayer *soundRecord) {
-    if (moveScriptIsEnable(soundRecord) == 0) {
+s32 moveScriptIsFinished(MoveScriptPlayer *pPl) {
+    if (moveScriptIsEnable(pPl) == 0) {
         assertFailed(gMoveScriptEnableAssert, gMoveScriptSourceFile, 0x23D);
     }
-    if (!(!(*soundRecord->remaining <= soundRecord->threshold))) {
+    if (!(!(pPl->pMVS->nTotalFrame <= pPl->currentFrame))) {
         return 1;
     }
     return 0;
 }
-
-/* The move script motions, in the order of gMoveScriptMotionNames. */
-typedef enum MoveScriptMotion {
-    MVS_MOTION_STAND,
-    MVS_MOTION_FRONT,
-    MVS_MOTION_BACK,
-    MVS_MOTION_RIGHT,
-    MVS_MOTION_LEFT,
-    MVS_MOTION_UP,
-    MVS_MOTION_DOWN,
-    MVS_MOTION_ATTACKEND,
-    MVS_MOTION_COUNT
-} MoveScriptMotion;
 
 extern const char *gMoveScriptMotionNames[];    /* s_aszMotionName in the assert text, MVS_MOTION_COUNT names */
 extern const char gMoveScriptMotionNameAssert[];
@@ -149,38 +138,44 @@ const char *moveScriptMotionNameGet(unsigned int motion) {
     return gMoveScriptMotionNames[motion];
 }
 
-s32 moveScriptClampHeight(MoveScriptPlayer *soundRecord) {
-    f32 gain;
+/* The height range moveScriptClampHeight keeps a position in. */
+#define MVS_HEIGHT_MAX 45.0f
 
-    gain = soundRecord->gainOrIndex.gain;
-    if (gain > 45.0f) {
-        soundRecord->gainOrIndex.gain = 45.0f;
+s32 moveScriptClampHeight(Vector4 *position) {
+    f32 height;
+
+    height = position->y;
+    if (height > MVS_HEIGHT_MAX) {
+        position->y = MVS_HEIGHT_MAX;
         return 1;
     }
-    if (gain < 0.0f) {
-        soundRecord->gainOrIndex.gain = 0.0f;
+    if (height < 0.0f) {
+        position->y = 0.0f;
         return -1;
     }
     return 0;
 }
 
-/* The table is a run of 4-byte entries: the byte two before the entry at (index * 4). */
-f32 moveScriptLastKeyHeight(s8 *sampleTable, MoveScriptPlayer *soundRecord) {
-    return (sampleTable + (soundRecord->gainOrIndex.halves[1] + soundRecord->head.headerByteArray[3]) * 4)[-2];
+/* The y of the script's last position key; keys are four bytes (frame, x, y, z). */
+f32 moveScriptLastKeyHeight(s8 *positionKeys, const MoveScript *pMVS) {
+    return (positionKeys + (pMVS->positionKeyIndex + pMVS->positionKeyCount) * 4)[-2];
 }
 
 INCLUDE_ASM("asm/nonmatchings/ov02/tu067", func_00A9F8B8);
 
 INCLUDE_ASM("asm/nonmatchings/ov02/tu067", func_00A9FC88);
 
-s32 moveScriptDiffHeightGet(f32 deviation) {
-    if (!(!(deviation < -3.0f))) {
-        return -1;
+/* Height differences within this either way count as none. */
+#define MVS_DIFFHEIGHT_LIMIT 3.0f
+
+s32 moveScriptDiffHeightGet(f32 difference) {
+    if (!(!(difference < -MVS_DIFFHEIGHT_LIMIT))) {
+        return MVS_DIFFHEIGHT_DOWN;
     }
-    if (!(!(deviation > 3.0f))) {
-        return 1;
+    if (!(!(difference > MVS_DIFFHEIGHT_LIMIT))) {
+        return MVS_DIFFHEIGHT_UP;
     }
-    return 0;
+    return MVS_DIFFHEIGHT_NONE;
 }
 
 #define MVS_CATEGORY_BIT_COUNT 0x20
