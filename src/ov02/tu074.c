@@ -8,8 +8,8 @@ INCLUDE_ASM("asm/nonmatchings/ov02/tu074", func_00AA52F8);
 
 typedef int s32;
 
-extern char gStatusBitsAssertFile[];
-extern char gStatusBitsAssertMessage[];
+extern const char gStatusBitsAssertFile[];
+extern const char gStatusBitsAssertMessage[];
 void assertFailed(const char *message, const char *file, int line);
 
 void unitClearStatusBits(BattleActor *actor, s32 mask)

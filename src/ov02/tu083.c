@@ -3,6 +3,7 @@
  */
 #include "common.h"
 #include "quadword.h"
+#include "main/xgl_camera.h"
 #include "ov02/tu083.h"
 
 typedef int s32;
@@ -11,15 +12,14 @@ typedef unsigned int u32;
 typedef unsigned char u8;
 
 void func_00AACF58(RoboBattleState *state);
-extern const Vector4 gDefaultSpringOffset[]; /* main: (0, 0, 0, 1) */
 
 void *memset(void *destination, s32 value, s32 size);
 
 void monsRecordInit(RoboBattleState *state, const char *modelName) {
     memset(state, 0, sizeof(RoboBattleState));
     state->modelName = modelName;
-    QuadwordCopy(&state->position, gDefaultSpringOffset);
-    QuadwordCopy(&state->rotation, gDefaultSpringOffset);
+    QuadwordCopy(&state->position, &gDefaultSpringOffset);
+    QuadwordCopy(&state->rotation, &gDefaultSpringOffset);
     func_00AACF58(state);
 }
 
@@ -28,7 +28,7 @@ void actorSetMode(RoboBattleState *actor, s32 battleMode) {
 }
 
 /* Copies a 16-byte value into the actor's block at +0x10. */
-void actorSetPosition(RoboBattleState *actor, void *src) {
+void actorSetPosition(RoboBattleState *actor, const Vector4 *src) {
     QuadwordCopy(&actor->position, src);
 }
 

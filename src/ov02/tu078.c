@@ -76,10 +76,10 @@ s32 func_00AAC730();
 void func_00AAC848();
 RoboAttackSeq *roboAttackSeqGetState(void);
 
-extern char gRoboSourceFile[];
-extern char gRoboActionMissingMessage[];
-extern char gRoboStatMissingMessage[];
-extern char gRoboAttackTargetMessage[];
+extern const char gRoboSourceFile[];
+extern const char gRoboActionMissingMessage[];
+extern const char gRoboStatMissingMessage[];
+extern const char gRoboAttackTargetMessage[];
 
 void roboCommandSubmitQueued(BattleActor *commandUnit) {
     extern s32 roboBattleUnitGet();

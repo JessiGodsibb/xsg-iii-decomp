@@ -114,7 +114,7 @@ s32 roboOrderGetFlag(void) {
 
 INCLUDE_ASM("asm/nonmatchings/ov02/robo_order", func_00AA1DE0);
 
-extern s32 gRoboOrderCallerFile;
+extern const char gRoboOrderCallerFile[];
 #include "ov02/robo_battle.h"
 s32 func_00AA1300(BattleActor *);
 s32 roboParamRollScore(BattleActor *);
@@ -125,8 +125,8 @@ s32 roboOrderCompare(s32 *firstUnitId, s32 *secondUnitId) {
     s32 firstRank;
     s32 secondRank;
 
-    firstActor = roboBattleUnitGet(*firstUnitId, &gRoboOrderCallerFile, 0xFB);
-    secondActor = roboBattleUnitGet(*secondUnitId, &gRoboOrderCallerFile, 0xFC);
+    firstActor = roboBattleUnitGet(*firstUnitId, gRoboOrderCallerFile, 0xFB);
+    secondActor = roboBattleUnitGet(*secondUnitId, gRoboOrderCallerFile, 0xFC);
     firstRank = roboParamRollScore(firstActor);
     secondRank = roboParamRollScore(secondActor);
     if (firstRank == secondRank) {

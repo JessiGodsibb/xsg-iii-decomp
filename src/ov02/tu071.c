@@ -4,6 +4,8 @@
 #include "common.h"
 #include "quadword.h"
 #include "shared.h"
+#include "main/assert_fail.h"
+#include "main/runtime.h"
 #include "ov02/tu071.h"
 
 typedef signed char s8;
@@ -39,12 +41,12 @@ s32 battleActorHasUnitHandle(BattleActor *actor) {
     return hasUnitActor;
 }
 
-extern s32 gBattleSourceFile;
+extern const char gBattleSourceFile[];
 void *roboBattleUnitGet(u32 battleSlotIndex, const char *caller_file, s32 caller_line);
 
 s32 battleSlotHasUnitHandle(s32 battleSlotIndex) {
     /* One combined guard: an early return for -1 followed by returning the comparison differs by 7 words, nested ifs by 1. */
-    if (battleSlotIndex == -1 || battleActorHasUnitHandle(roboBattleUnitGet(battleSlotIndex, &gBattleSourceFile, 0x31)) == 0) {
+    if (battleSlotIndex == -1 || battleActorHasUnitHandle(roboBattleUnitGet(battleSlotIndex, gBattleSourceFile, 0x31)) == 0) {
         return 0;
     }
     return 1;
@@ -54,8 +56,8 @@ INCLUDE_ASM("asm/nonmatchings/ov02/tu071", func_00AA22D0);
 
 INCLUDE_ASM("asm/nonmatchings/ov02/tu071", func_00AA2420);
 
-extern s32 gBattleAssertUnitSideNull;
-extern s32 gBattleAssertEntryNull;
+extern const char gBattleAssertUnitSideNull[];
+extern const char gBattleAssertEntryNull[];
 BattleStats *battleEntryAcquire(void *, s32);
 s32 battleEntryFindByKey(s32);
 s32 commandQueueInit(void *, void *, s32);
@@ -64,7 +66,6 @@ s32 roboActorModeClear(void *, void *);
 void *unitSideClaim();
 
 void battleActorAttachUnitSide(BattleActor *actor) {
-    extern s32 assertFailed(s32 *, s32 *, s32);
     s32 hasEntryForKey;
     BattleStats *acquiredEntry;
     BattleUnitSide *unitSide;
@@ -74,7 +75,7 @@ void battleActorAttachUnitSide(BattleActor *actor) {
     unitSide = unitSideClaim();
     actor->battleUnit = unitSide;
     if (unitSide == 0) {
-        assertFailed(&gBattleAssertUnitSideNull, &gBattleSourceFile, 0xB5);
+        assertFailed(gBattleAssertUnitSideNull, gBattleSourceFile, 0xB5);
     }
     unitSide->targetingFlags = 0;
     commandQueueInit(unitSide->commandQueueHeader, unitSide->commandQueueStorage, 0x20);
@@ -82,7 +83,7 @@ void battleActorAttachUnitSide(BattleActor *actor) {
     acquiredEntry = battleEntryAcquire(actor->battleUnit, actor->battle_key);
     actor->battleUnit->stats = acquiredEntry;
     if (acquiredEntry == 0) {
-        assertFailed(&gBattleAssertEntryNull, &gBattleSourceFile, 0xBD);
+        assertFailed(gBattleAssertEntryNull, gBattleSourceFile, 0xBD);
     }
     if (hasEntryForKey == 0) {
         unitSideInitEntry(actor->battleUnit, actor->battle_key);
@@ -168,9 +169,9 @@ void func_00AA2D88(BattleActor *actor) {
     battleActorRequestSlotState(actor);
 }
 
-extern s32 gBattleStatusSetArgument;
-extern s32 gBattleStatusClearArgument;
-s32 func_001936F0(s32 *, s32, s32 *, s32);
+extern const char gBattleStatusSetArgument[];
+extern const char gBattleStatusClearArgument[];
+void func_001936F0(const char *file, s32 line, const char *message, s32 value);
 s64 sefActorFlagsGet(struct XenoActor *);
 s32 unitClearStatusBits(void *, s32);
 s32 unitSetStatusBits(void *, s32);
@@ -194,12 +195,12 @@ void battleActorApplyEntryFlags(BattleActor *actor)
     if (unitSefFlags & 0x10)
     {
       unitSetStatusBits(actor, 1);
-      func_001936F0(&gBattleSourceFile, 0x1D7, &gBattleStatusSetArgument, actor->messageParam);
+      func_001936F0(gBattleSourceFile, 0x1D7, gBattleStatusSetArgument, actor->messageParam);
     }
     if (unitSefFlags & 8)
     {
       unitClearStatusBits(actor, -2);
-      func_001936F0(&gBattleSourceFile, 0x1DB, &gBattleStatusClearArgument, actor->messageParam);
+      func_001936F0(gBattleSourceFile, 0x1DB, gBattleStatusClearArgument, actor->messageParam);
     }
     if (unitSefFlags & 0x10000000)
     {
@@ -230,16 +231,15 @@ void func_00AA3380(BattleActor *actor)
 
 INCLUDE_ASM("asm/nonmatchings/ov02/tu071", func_00AA33D0);
 
-extern s32 gBattleActorLabelFormat;
-extern s32 gBattleMoviePlayer;
-s32 sprintf(s32 *, s32 *, s32, s32);
+extern const char gBattleActorLabelFormat[];
+extern char gBattleMoviePlayer[];
 s32 func_00AA1300();
 
-s32 *battleActorPlayMovie(BattleActor *actor) {
+char *battleActorPlayMovie(BattleActor *actor) {
     s32 movieId;
     movieId = func_00AA1300();
-    sprintf(&gBattleMoviePlayer, &gBattleActorLabelFormat, movieId, actor->battle_key);
-    return &gBattleMoviePlayer;
+    sprintf(gBattleMoviePlayer, gBattleActorLabelFormat, movieId, actor->battle_key);
+    return gBattleMoviePlayer;
 }
 
 s32 XenoActorSetFirstWord(struct XenoActor *, s32);
@@ -256,21 +256,21 @@ void battleActorRequestSlotState(BattleActor *actor) {
     XenoActorSetFirstWord(unitActor, 0x1E);
 }
 
-void battleActorSetPosition(BattleActor *actor, void *src) {
+void battleActorSetPosition(BattleActor *actor, const Vector4 *src) {
     QuadwordCopy(&actor->position, src);
     QuadwordCopy(&actor->targetPosition, src);
 }
 
-void battleActorSetTargetPosition(BattleActor *actor, void *src) {
+void battleActorSetTargetPosition(BattleActor *actor, const Vector4 *src) {
     QuadwordCopy(&actor->targetPosition, src);
 }
 
-void battleActorSetRotation(BattleActor *actor, void *src) {
+void battleActorSetRotation(BattleActor *actor, const Vector4 *src) {
     QuadwordCopy(&actor->rotation, src);
     QuadwordCopy(&actor->targetRotation, src);
 }
 
-void battleActorSetTargetRotation(BattleActor *actor, void *src) {
+void battleActorSetTargetRotation(BattleActor *actor, const Vector4 *src) {
     QuadwordCopy(&actor->targetRotation, src);
 }
 
@@ -284,7 +284,7 @@ void battleActorFaceTargetUnit(BattleActor *actor, s32 startFlag)
 
     actor->actorFlags |= 4;
     if (startFlag != 0) {
-        target = roboBattleUnitGet(actor->unitIndex, &gBattleSourceFile, 0x2E2);
+        target = roboBattleUnitGet(actor->unitIndex, gBattleSourceFile, 0x2E2);
         xglVectorLookRotation(&rotation, &actor->position, &target->position);
         QuadwordCopy(&vector, &actor->targetRotation);
         vector.y = rotation.y;
@@ -295,10 +295,10 @@ void battleActorFaceTargetUnit(BattleActor *actor, s32 startFlag)
 void battleActorSetDispatchMode(BattleActor *actor, s32 isStarting) {
     actor->actorFlags &= ~4;
     if (isStarting != 0) {
-        battleActorSetRotation(actor, &actor->homeRotation);
+        battleActorSetRotation(actor, &actor->homeRotation.vector);
         return;
     }
-    battleActorSetTargetRotation(actor, &actor->homeRotation);
+    battleActorSetTargetRotation(actor, &actor->homeRotation.vector);
 }
 
 INCLUDE_ASM("asm/nonmatchings/ov02/tu071", func_00AA3738);
@@ -373,14 +373,13 @@ void battleActorBeginEntry(BattleActor *actor) {
 }
 
 void battleActorSetDispatchMode(BattleActor *actor, s32 mode);
-extern s32 gBattleAssertActorNull;
+extern const char gBattleAssertActorNull[];
 void soundSlotReleaseCurrent();
 void func_00AA4278(void *, s32);
 void roboActorModeEnd(void *);
 void func_00AAE158(void *);
 
 void battleActorUpdate(BattleActor *actor) {
-    extern void assertFailed(s32 *, s32 *, s32);
     extern void battleActorSetDispatchMode();
     extern void publishEntryRecords();
     s32 waitCount;
@@ -390,7 +389,7 @@ void battleActorUpdate(BattleActor *actor) {
     BattleStats *battleEntry;
 
     if (actor == 0) {
-        assertFailed(&gBattleAssertActorNull, &gBattleSourceFile, 0x3BF);
+        assertFailed(gBattleAssertActorNull, gBattleSourceFile, 0x3BF);
     }
     unitSide = actor->battleUnit;
     battleEntry = 0;
@@ -428,7 +427,7 @@ s32 calcStatGet(void *, s32, s32);
 s32 func_00A81868(void *, s32);
 s32 func_00A94218(void *);
 s32 roboSetActive(s32);
-s32 func_00AAB820(s32, void *, void *, s32 *, s32);
+s32 func_00AAB820(s32, void *, void *, const char *, s32);
 s32 entryTeardown();
 s32 battleEntryStartDefault(s32);
 s32 battleUnitSubmitQueuedValue(void *, s32, s32);
@@ -454,8 +453,8 @@ s32 battleActorTryStart(BattleActor *actor) {
         battleActorApplyModeFlags(actor, 3);
         battleActorSetPosition(actor, &actor->homePosition);
         battleActorSetDispatchMode(actor, 1);
-        targetRoboUnit = roboBattleUnitGet(actor->unitIndex, &gBattleSourceFile, 0x3F6);
-        func_00AAB820(0x10, actor, targetRoboUnit, &gBattleSourceFile, 0x3F6);
+        targetRoboUnit = roboBattleUnitGet(actor->unitIndex, gBattleSourceFile, 0x3F6);
+        func_00AAB820(0x10, actor, targetRoboUnit, gBattleSourceFile, 0x3F6);
         startEntryId = stringTableEntryGet(startAction + 0x32);
         battleEntryStartDefault(startEntryId);
         if (startAction == 1) {
@@ -560,9 +559,9 @@ void battleActorReset(BattleActor *actor) {
 
 INCLUDE_ASM("asm/nonmatchings/ov02/tu071", func_00AA4488);
 
-extern s32 gBattleResultEventOwner;
-extern s32 gBattleResultEventArgument;
-s32 func_00193730(s32 *, s32 *, s32, s32 *, s32);
+extern const char gBattleResultEventOwner[];
+extern const char gBattleResultEventArgument[];
+s32 func_00193730(const char *, const char *, s32, const char *, s32);
 s32 battleResultActivate(s32);
 
 void battleActorFinishEntry(BattleActor *actor) {
@@ -586,7 +585,7 @@ void battleActorFinishEntry(BattleActor *actor) {
         childActorB->drawFlags |= 4;
     }
     if (actor->resultCode == 0) {
-        func_00193730(&gBattleResultEventOwner, &gBattleSourceFile, 0x4DB, &gBattleResultEventArgument, actor->messageParam);
+        func_00193730(gBattleResultEventOwner, gBattleSourceFile, 0x4DB, gBattleResultEventArgument, actor->messageParam);
     }
     battleResultActivate(actor->resultCode);
 }

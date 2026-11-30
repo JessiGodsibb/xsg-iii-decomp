@@ -84,13 +84,13 @@ void queuePop(BattleActor *commandUnit) {
 }
 
 s32 queueIsEmpty(BattleActor *commandUnit);
-extern s32 queueSourceFile;
-extern s32 queueNotEmptyAssertText;
-s32 func_001936F0(s32 *, s32, s32 *);
+extern const char queueSourceFile[];
+extern const char queueNotEmptyAssertText[];
+s32 func_001936F0(const char *, s32, const char *);
 
 void queueAssertNotEmptyAndFlag(BattleActor *commandUnit) {
     if (queueIsEmpty(commandUnit) != 0) {
-        func_001936F0(&queueSourceFile, 0xD3, &queueNotEmptyAssertText);
+        func_001936F0(queueSourceFile, 0xD3, queueNotEmptyAssertText);
     }
     commandUnit->notEmptyAsserted = 1;
 }
@@ -117,43 +117,43 @@ s32 queueIsExhausted(BattleActor *commandUnit)
 s32 roboCommandSubmitQueued();
 
 void queueRunPrimaryAction(void) {
-    extern s32 func_00AB5B08(s32, s32 *, s32);
+    extern s32 func_00AB5B08(s32, const char *, s32);
     roboCommandSubmitQueued();
-    func_00AB5B08(2, &queueSourceFile, 0xF2);
+    func_00AB5B08(2, queueSourceFile, 0xF2);
 }
 
 s32 roboCommandSubmitLookup();
 
 void queueRunSecondaryAction(void) {
-    extern s32 func_00AB5B08(s32, s32 *, s32);
+    extern s32 func_00AB5B08(s32, const char *, s32);
     roboCommandSubmitLookup();
-    func_00AB5B08(2, &queueSourceFile, 0xFA);
+    func_00AB5B08(2, queueSourceFile, 0xFA);
 }
 
 void queueAdvance(BattleActor *commandUnit);
 void *roboBattleUnitGet(u32 battleSlotIndex, const char *caller_file, s32 caller_line);
 void roboActorModeStart(void *, s32);
-void func_00AAB820(s32, void *, void *, s32 *, s32);
+void func_00AAB820(s32, void *, void *, const char *, s32);
 void publishEntryRecords(void);
 void seStartDefaultVoice(s32);
 
 void queueCommitWithMode(BattleActor *commandUnit, s32 commitMode) {
-    extern void func_00AB5B08(s32, s32 *, s32);
+    extern void func_00AB5B08(s32, const char *, s32);
     void *primaryUnit;
-    primaryUnit = roboBattleUnitGet(commandUnit->unitIndex, &queueSourceFile, 0x100);
-    func_00AAB820(0x16, commandUnit, primaryUnit, &queueSourceFile, 0x100);
+    primaryUnit = roboBattleUnitGet(commandUnit->unitIndex, queueSourceFile, 0x100);
+    func_00AAB820(0x16, commandUnit, primaryUnit, queueSourceFile, 0x100);
     seStartDefaultVoice(0x24);
     roboActorModeStart(commandUnit, commitMode);
     publishEntryRecords();
-    func_00AB5B08(3, &queueSourceFile, 0x108);
+    func_00AB5B08(3, queueSourceFile, 0x108);
     queueAdvance(commandUnit);
 }
 
 INCLUDE_ASM("asm/nonmatchings/ov02/tu081", func_00AAC500);
 
 void queueSkipCurrent(BattleActor *commandUnit) {
-    extern s32 func_00AB5B08(s32, s32 *, s32);
-    func_00AB5B08(5, &queueSourceFile, 0x123);
+    extern s32 func_00AB5B08(s32, const char *, s32);
+    func_00AB5B08(5, queueSourceFile, 0x123);
     queueAdvance(commandUnit);
 }
 
@@ -161,21 +161,21 @@ s32 ov02AdjustRollDown(s32, s32);
 s32 roboCommandSubmitSlot(void *);
 
 void queueRunTertiaryAction(BattleActor *commandUnit) {
-    extern s32 func_00AB5B08(s32, s32 *, s32);
+    extern s32 func_00AB5B08(s32, const char *, s32);
     ov02AdjustRollDown(1, commandUnit->commandTargetIndex);
     roboCommandSubmitSlot(commandUnit);
-    func_00AB5B08(2, &queueSourceFile, 0x131);
+    func_00AB5B08(2, queueSourceFile, 0x131);
 }
 
 void battleActorSetDispatchMode(void *, s32);
 
 void queueCommitAndActivate(BattleActor *commandUnit) {
-    extern void func_00AB5B08(s32, s32 *, s32);
+    extern void func_00AB5B08(s32, const char *, s32);
     void *primaryUnit;
-    primaryUnit = roboBattleUnitGet(commandUnit->unitIndex, &queueSourceFile, 0x137);
-    func_00AAB820(0x1B, commandUnit, primaryUnit, &queueSourceFile, 0x137);
+    primaryUnit = roboBattleUnitGet(commandUnit->unitIndex, queueSourceFile, 0x137);
+    func_00AAB820(0x1B, commandUnit, primaryUnit, queueSourceFile, 0x137);
     battleActorSetDispatchMode(commandUnit, 1);
-    func_00AB5B08(0xC, &queueSourceFile, 0x13B);
+    func_00AB5B08(0xC, queueSourceFile, 0x13B);
     queueAdvance(commandUnit);
 }
 

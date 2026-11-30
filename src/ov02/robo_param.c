@@ -260,9 +260,9 @@ typedef struct RoboModeInitial {
 } RoboModeInitial;
 
 extern RoboModeInitial gRoboModeInitialTable[];
-extern unsigned char gRoboParamSourceFile[];
-extern unsigned char gRoboModeNumberAssert[];
-extern unsigned char gRoboModeNumberAssertFormat[];
+extern const char gRoboParamSourceFile[];
+extern const char gRoboModeNumberAssert[];
+extern const char gRoboModeNumberAssertFormat[];
 s32 func_001936A8();
 s32 func_00A940E8();
 s32 func_00AA1300();

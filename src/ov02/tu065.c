@@ -2,6 +2,7 @@
  * OV02 original TU 65: 0x00a9d888..0x00a9e668 (31 functions)
  */
 #include "common.h"
+#include "main/runtime.h"
 #include "main/sound_driver.h"
 #include "main/tu054.h"
 #include "main/xgl_jpeg.h"
@@ -148,14 +149,13 @@ INCLUDE_ASM("asm/nonmatchings/ov02/tu065", func_00A9DD70);
 
 INCLUDE_ASM("asm/nonmatchings/ov02/tu065", func_00A9DFB0);
 
-extern s32 gMoviePlayFormat;
-extern s32 gMoviePlayBuffer;
-s32 sprintf(s32 *destination, s32 *format, s32 trackNumber);
+extern const char gMoviePlayFormat[];   /* "bat_voice\\%s" */
+extern char gMoviePlayBuffer[];
 
-void soundPlayMovieTrack(s32 *trackNumber) {
-    if (trackNumber != 0) {
-        sprintf(&gMoviePlayBuffer, &gMoviePlayFormat, *trackNumber);
-        soundSlotStartNumbered(1, (const char *) &gMoviePlayBuffer);
+void soundPlayMovieTrack(const char **voiceName) {
+    if (voiceName != 0) {
+        sprintf(gMoviePlayBuffer, gMoviePlayFormat, *voiceName);
+        soundSlotStartNumbered(1, gMoviePlayBuffer);
     }
 }
 

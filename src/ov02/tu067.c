@@ -4,6 +4,7 @@
 #include "common.h"
 #include "quadword.h"
 #include "shared.h"
+#include "main/xgl_camera.h"
 
 typedef signed char s8;
 typedef int s32;
@@ -46,21 +47,19 @@ typedef struct SoundRecord {
 s32 sbBaseBlockIdGet(void);
 void *memset(void *dest, s32 value, s32 size);
 s32 soundRecordGetLevel(SoundRecord *soundRecord);
-extern char gSoundRecordAssertFile[];
-extern char gSoundRecordAssertMessage[];
+extern const char gSoundRecordAssertFile[];
+extern const char gSoundRecordAssertMessage[];
 void assertFailed(const char *message, const char *file, int line);
-
-extern const Vector4 gDefaultSpringOffset[];
 
 /* Clears one sound record, then loads the four vectors from +0xB0 on from gDefaultSpringOffset. */
 void soundRecordReset(SoundRecord *soundRecord) {
     memset(soundRecord, 0, sizeof(SoundRecord));
     soundRecord->averageLevel = 0;
     soundRecord->remaining = 0;
-    QuadwordCopy(&soundRecord->vectors[0], gDefaultSpringOffset);
-    QuadwordCopy(&soundRecord->vectors[1], gDefaultSpringOffset);
-    QuadwordCopy(&soundRecord->vectors[2], gDefaultSpringOffset);
-    QuadwordCopy(&soundRecord->vectors[3], gDefaultSpringOffset);
+    QuadwordCopy(&soundRecord->vectors[0], &gDefaultSpringOffset);
+    QuadwordCopy(&soundRecord->vectors[1], &gDefaultSpringOffset);
+    QuadwordCopy(&soundRecord->vectors[2], &gDefaultSpringOffset);
+    QuadwordCopy(&soundRecord->vectors[3], &gDefaultSpringOffset);
 }
 
 void soundRecordInit(SoundRecord *soundRecord, s32 playbackMode, s32 gain, s32 playbackFlags, s32 priority, f32 volume) {
