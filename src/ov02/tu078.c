@@ -3,32 +3,14 @@
  */
 #include "common.h"
 #include "ov02/tu002.h"
+#include "ov02/tu071.h"
 
 INCLUDE_ASM("asm/nonmatchings/ov02/tu078", func_00AA7890);
 
 typedef signed char s8;
 typedef unsigned char u8;
 
-/* Unit slot block passed to the robo command submitters (fields at their original offsets). */
-typedef struct RoboCommandUnit {
-    u8 pad_00[0xE4];
-    s32 primarySlot;                    /* 0xE4: slot handed to roboBattleUnitGet */
-    u8 pad_E8[0x1DC];
-    s32 statIndex;                    /* 0x2C4 */
-    s32 secondarySlot;                  /* 0x2C8 */
-} RoboCommandUnit;
-
 /* Attack sequence state (the global block behind roboAttackSeqGetState). */
-typedef struct RoboAttackOwner {
-    u8 pad_00[0x2B4];
-    s32 soundEffectHandle;                       /* 0x2B4: sound effect entry handed to sefActorFlagsGet */
-} RoboAttackOwner;
-
-typedef struct RoboAttackLink {
-    u8 pad_00[0xA0];
-    RoboAttackOwner *owner;             /* 0xA0 */
-} RoboAttackLink;
-
 typedef struct RoboAttackSeq {
     u8 pad_00[0x0C];
     s32 idleFrames;                     /* 0x0C: counts up to 0x14 before the start poll */
@@ -43,11 +25,11 @@ typedef struct RoboAttackSeq {
     s32 pendingHandle;                  /* 0x40 */
     s32 pendingCount;                   /* 0x44 */
     u8 pad_48[0x4];
-    RoboAttackLink *attackLink;               /* 0x4C */
+    BattleActor *attackActor;           /* 0x4C */
     u8 pad_50[0x4];
     s32 timingValue;                     /* 0x54 */
     s32 timingLimit;                     /* 0x58 */
-    s32 targetId;                       /* 0x5C */
+    BattleActor *targetActor;           /* 0x5C */
 } RoboAttackSeq;
 
 /* The two words ahead of the pending command, cleared together. The do/while is a codegen device: written as plain
@@ -61,7 +43,7 @@ typedef struct RoboAttackSeq {
 
 /* Object returned by battleRecordBlockGet (fields at their original offsets). */
 typedef struct RoboRecordEntry {
-    s32 actorHandle;                    /* 0x00 */
+    BattleUnitSide *unit;               /* 0x00 */
     u8 pad_04[0x4];
     s32 unk_08;                         /* 0x08 */
     s32 unk_0C;                         /* 0x0C */
@@ -69,7 +51,7 @@ typedef struct RoboRecordEntry {
 } RoboRecordEntry;
 
 typedef struct RoboActorSlot {
-    s32 actorHandle;                    /* 0x00 */
+    BattleUnitSide *unit;               /* 0x00 */
     u8 pad_04[0xC];
     s32 flags;                          /* 0x10 */
     s32 unk_14;                         /* 0x14 */
@@ -80,7 +62,7 @@ typedef struct RoboActorTable {
     s32 state;                          /* 0x00 */
     s32 entryCount;                     /* 0x04 */
     u8 pad_08[0x8];
-    RoboRecordEntry entries[8];         /* 0x10: entries[0].actorHandle is the main actor */
+    RoboRecordEntry entries[8];         /* 0x10: entries[0].unit is the main actor's unit */
     s32 actorCount;                     /* 0x190 */
     u8 pad_194[0xC];
     RoboActorSlot actors[0];               /* 0x1A0: stride 0x50, read through a pointer walk */
@@ -99,7 +81,7 @@ extern char gRoboActionMissingMessage[];
 extern char gRoboStatMissingMessage[];
 extern char gRoboAttackTargetMessage[];
 
-void roboCommandSubmitQueued(RoboCommandUnit *commandUnit) {
+void roboCommandSubmitQueued(BattleActor *commandUnit) {
     extern s32 roboBattleUnitGet();
     extern void func_00AAAAA0();
     extern void func_00AAAF48();
@@ -112,7 +94,7 @@ void roboCommandSubmitQueued(RoboCommandUnit *commandUnit) {
     s32 queueIndex;
     s32 queueIndexAgain;
 
-    unitResource = roboBattleUnitGet(commandUnit->primarySlot, gRoboSourceFile, 0xA7);
+    unitResource = roboBattleUnitGet(commandUnit->unitIndex, gRoboSourceFile, 0xA7);
     queueIndex = queueGetCurrent(commandUnit);
     commandHandle = func_00AAC730(commandUnit, queueIndex);
     queueAtStart = queueIsAtStart(commandUnit);
@@ -128,9 +110,9 @@ void roboCommandSubmitQueued(RoboCommandUnit *commandUnit) {
 void assertFailed(const char *message, const char *file, int line);
 s32 ov02ActionEntryGet(s32);
 s32 func_00A84B78(s32, s32);
-s32 roboKeyRecordStat(void *, s32);
+s32 roboKeyRecordStat(BattleActor *, s32);
 
-void roboCommandSubmitLookup(RoboCommandUnit *commandUnit, s32 paramIndex) {
+void roboCommandSubmitLookup(BattleActor *commandUnit, s32 paramIndex) {
     extern s32 roboBattleUnitGet(s32, const char *, s32);
     extern s32 func_00AAAAA0(s32, void *, s32, s32, s32, s32, s32, s32, s32);
     extern s32 queueAdvance(void *);
@@ -139,7 +121,7 @@ void roboCommandSubmitLookup(RoboCommandUnit *commandUnit, s32 paramIndex) {
     s32 paramObject;
     s32 actionHandle;
 
-    unitResource = roboBattleUnitGet(commandUnit->primarySlot, gRoboSourceFile, 0xBC);
+    unitResource = roboBattleUnitGet(commandUnit->unitIndex, gRoboSourceFile, 0xBC);
     paramObject = roboKeyRecordStat(commandUnit, paramIndex);
     submitExtra = func_00A84B78(paramObject, 0);
     actionHandle = ov02ActionEntryGet(paramObject);
@@ -153,7 +135,7 @@ void roboCommandSubmitLookup(RoboCommandUnit *commandUnit, s32 paramIndex) {
 u8 *ov02BattleSlotGet(s32 index);
 s32 func_00A84BF0(s32, s32);
 
-void roboCommandSubmitSlot(RoboCommandUnit *commandUnit) {
+void roboCommandSubmitSlot(BattleActor *commandUnit) {
     extern s32 roboBattleUnitGet(s32, const char *, s32);
     extern s32 func_00AAAAA0(s32, void *, s32, void *, s32, s32, s32, s32, s32);
     extern s32 func_00AAAF48();
@@ -163,13 +145,13 @@ void roboCommandSubmitSlot(RoboCommandUnit *commandUnit) {
     s32 unitResource;
 
     unitResource = roboBattleUnitGet(commandUnit->secondarySlot, gRoboSourceFile, 0xCB);
-    statEntry = ov02BattleSlotGet(commandUnit->statIndex);
-    submitExtra = func_00A84BF0(commandUnit->statIndex, 0);
+    statEntry = ov02BattleSlotGet(commandUnit->commandTargetIndex);
+    submitExtra = func_00A84BF0(commandUnit->commandTargetIndex, 0);
     if (statEntry == 0) {
         assertFailed(gRoboStatMissingMessage, gRoboSourceFile, 0xCF);
     }
     queueAdvance(commandUnit);
-    func_00AAAAA0(3, commandUnit, unitResource, statEntry, submitExtra, commandUnit->statIndex, 0, 0, 0);
+    func_00AAAAA0(3, commandUnit, unitResource, statEntry, submitExtra, commandUnit->commandTargetIndex, 0, 0, 0);
     func_00AAAF48();
 }
 
@@ -273,39 +255,39 @@ void roboAttackSeqResetPending(void) {
     RoboAttackSeq *attackSeq;
 
     attackSeq = roboAttackSeqGetState();
-    queueClearCommands(attackSeq->targetId);
+    queueClearCommands(attackSeq->targetActor);
     attackSeq->pendingCount = 0;
     attackSeq->pendingHandle = 0;
 }
 
 INCLUDE_ASM("asm/nonmatchings/ov02/tu078", func_00AA8E30);
 
-void *roboBattleActorFindByUnit();
+BattleActor *roboBattleActorFindByUnit(BattleUnitSide *);
 void battleActorRequestSlotState();
 s32 func_00AA5B20(void *, s32, s32, s32);
 
 s32 roboActorTableRelease(void) {
     RoboActorTable *actorTable;
-    void *mainActor;
+    BattleActor *mainActor;
     RoboActorSlot *actorSlot;
-    void *actor;
-    s32 slotActorHandle;
+    BattleActor *actor;
+    BattleUnitSide *slotUnit;
     s32 loopCount;
     s32 actorCount;
 
     loopCount = 0;
     actorTable = (RoboActorTable *) battleRecordBlockGet();
-    mainActor = roboBattleActorFindByUnit(actorTable->entries[0].actorHandle);
+    mainActor = roboBattleActorFindByUnit(actorTable->entries[0].unit);
     func_00AA5B20(mainActor, 1, 0, 0);
     battleActorRequestSlotState(mainActor);
     actorCount = actorTable->actorCount;
     if (actorCount > 0) {
         actorSlot = actorTable->actors;
         do {
-            slotActorHandle = actorSlot->actorHandle;
+            slotUnit = actorSlot->unit;
             actorSlot += 1;
             loopCount += 1;
-            actor = roboBattleActorFindByUnit(slotActorHandle);
+            actor = roboBattleActorFindByUnit(slotUnit);
             func_00AA5B20(actor, 1, 0, 0);
             battleActorRequestSlotState(actor);
             actorCount = actorTable->actorCount;
@@ -340,27 +322,27 @@ s32 roboAttackSeqIsStartReady(void) {
 
 s32 padGetPortData(s32);
 s32 padPressedAll(s32, s32);
-s32 sefActorFlagsGet(s32);
+s32 sefActorFlagsGet(struct XenoActor *);
 void seVoiceCursorSetEnable(s32);
-void roboAttackSeqSetState(s32, s32);
+void roboAttackSeqSetState(BattleActor *, s32);
 void func_00AAAA00(s32, s32, const char *, s32);
 
 void roboAttackSeqUpdateIdle(void) {
     s32 padPort;
     s32 idleFrame;
-    s32 soundEffectHandle;
+    struct XenoActor *motionActor;
     RoboAttackSeq *attackSeq;
-    RoboAttackOwner *attackOwner;
+    BattleUnitSide *attackUnit;
 
     attackSeq = roboAttackSeqGetState();
     idleFrame = attackSeq->idleFrames;
     if (idleFrame == 0) {
-        attackOwner = attackSeq->attackLink->owner;
-        soundEffectHandle = 0;
-        if (attackOwner != 0) {
-            soundEffectHandle = attackOwner->soundEffectHandle;
+        attackUnit = attackSeq->attackActor->battleUnit;
+        motionActor = 0;
+        if (attackUnit != 0) {
+            motionActor = attackUnit->motionActor;
         }
-        if (sefActorFlagsGet(soundEffectHandle) & 2) {
+        if (sefActorFlagsGet(motionActor) & 2) {
             seVoiceCursorSetEnable(1);
             attackSeq->idleFrames += 1;
         }
@@ -376,7 +358,7 @@ void roboAttackSeqUpdateIdle(void) {
         return;
     }
     seVoiceCursorSetEnable(0);
-    roboAttackSeqSetState(attackSeq->targetId, 1);
+    roboAttackSeqSetState(attackSeq->targetActor, 1);
     func_00AAAA00(0, 0, gRoboSourceFile, 0x6E4);
 }
 
@@ -392,15 +374,15 @@ INCLUDE_ASM("asm/nonmatchings/ov02/tu078", func_00AAB060);
 
 INCLUDE_ASM("asm/nonmatchings/ov02/tu078", func_00AAB1C0);
 
-s32 battleActorReset(s32);
-s32 battleActorStateReset(s32, s32);
+s32 battleActorReset(BattleActor *);
+s32 battleActorStateReset(BattleActor *, s32);
 
-void roboAttackSeqStart(s32 targetId) {
-    if (targetId == 0) {
+void roboAttackSeqStart(BattleActor *targetActor) {
+    if (targetActor == 0) {
         assertFailed(gRoboAttackTargetMessage, gRoboSourceFile, 0x856);
     }
-    battleActorReset(targetId);
-    battleActorStateReset(targetId, 0);
+    battleActorReset(targetActor);
+    battleActorStateReset(targetActor, 0);
 }
 
 INCLUDE_ASM("asm/nonmatchings/ov02/tu078", func_00AAB308);

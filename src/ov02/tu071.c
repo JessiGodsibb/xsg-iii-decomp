@@ -56,7 +56,7 @@ INCLUDE_ASM("asm/nonmatchings/ov02/tu071", func_00AA2420);
 
 extern s32 gBattleAssertUnitSideNull;
 extern s32 gBattleAssertEntryNull;
-struct BattleStats *battleEntryAcquire(void *, s32);
+BattleStats *battleEntryAcquire(void *, s32);
 s32 battleEntryFindByKey(s32);
 s32 commandQueueInit(void *, void *, s32);
 s32 unitSideInitEntry(void *, s32);
@@ -66,10 +66,10 @@ void *unitSideClaim();
 void battleActorAttachUnitSide(BattleActor *actor) {
     extern s32 assertFailed(s32 *, s32 *, s32);
     s32 hasEntryForKey;
-    struct BattleStats *acquiredEntry;
+    BattleStats *acquiredEntry;
     BattleUnitSide *unitSide;
-    struct BattleStats *battleEntry;
-    struct BattleStats *resetBattleEntry;
+    BattleStats *battleEntry;
+    BattleStats *resetBattleEntry;
 
     unitSide = unitSideClaim();
     actor->battleUnit = unitSide;
@@ -162,8 +162,8 @@ void func_00AA2D88(BattleActor *actor) {
     roboActorModeEnd(actor);
     queueClearCommands(actor);
     actor->updateFrameCount = 1;
-    actor->unk_C4 = 1.0f;
-    actor->unk_C0 = 1.0f;
+    actor->ratioShadow = 1.0f;
+    actor->ratio = 1.0f;
     func_00AA5B20(actor, 1, 0, 0);
     battleActorRequestSlotState(actor);
 }
@@ -353,11 +353,11 @@ void battleActorBeginEntry(BattleActor *actor) {
     extern s32 publishEntryRecords();
     s32 unitFlagsCleared;
     BattleUnitSide *unitSide;
-    struct BattleStats *battleEntry;
+    BattleStats *battleEntry;
 
     battleActorFaceTargetUnit(actor, 0);
     unitSide = actor->battleUnit;
-    actor->unk_E0 = 1;
+    actor->gauge = 1;
     battleEntry = 0;
     unitFlagsCleared = unitSide->targetingFlags & ~0x2000;
     unitSide->targetingFlags = unitFlagsCleared;
@@ -387,7 +387,7 @@ void battleActorUpdate(BattleActor *actor) {
     BattleUnitSide *unitSide;
     struct XenoActor *childActorA;
     struct XenoActor *childActorB;
-    struct BattleStats *battleEntry;
+    BattleStats *battleEntry;
 
     if (actor == 0) {
         assertFailed(&gBattleAssertActorNull, &gBattleSourceFile, 0x3BF);
@@ -438,7 +438,7 @@ s32 battleActorTryStart(BattleActor *actor) {
     extern s32 func_00AA4780(void *, void *, s32, s32);
     extern s32 publishEntryRecords();
     extern s32 seStartDefaultVoice(s32);
-    struct BattleStats *battleEntry;
+    BattleStats *battleEntry;
     s32 startAction;
     s32 scaledAmount;
     s32 started;
@@ -535,8 +535,8 @@ void battleActorApplyModeFlags(BattleActor *actor, s32 actionFlags)
         }
         unitActorAgain = 0;
         unitSideAgain = actor->battleUnit;
-        actor->unk_C4 = 1.0f;
-        actor->unk_C0 = 1.0f;
+        actor->ratioShadow = 1.0f;
+        actor->ratio = 1.0f;
         if (unitSideAgain != 0)
         {
             unitActorAgain = unitSideAgain->motionActor;
@@ -553,7 +553,7 @@ void battleActorApplyModeFlags(BattleActor *actor, s32 actionFlags)
 void battleActorPostResetEvents(BattleActor *actor);
 
 void battleActorReset(BattleActor *actor) {
-    actor->unk_C4 = 0;
+    actor->ratioShadow = 0;
     roboModeEffectRelease();
     battleActorPostResetEvents(actor);
 }

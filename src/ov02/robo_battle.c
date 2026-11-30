@@ -3,7 +3,7 @@
  */
 #include "common.h"
 #include "main/battle_shared.h"
-#include "ov02/robo_param.h"
+#include "ov02/tu071.h"
 
 INCLUDE_ASM("asm/nonmatchings/ov02/robo_battle", func_00AA00F8);
 
@@ -21,23 +21,14 @@ typedef float f32;
 
 #define ROBO_BATTLE_UNIT_COUNT 0xD
 
-/* The robo battle table at gRoboBattleTable: one 0x2F0-byte block per slot, then the battle unit list and counters. */
+/* The robo battle table at gRoboBattleTable: one battle actor per slot, then the battle unit list and counters. */
 typedef struct RoboBattleTable {
-    u8 units[ROBO_BATTLE_UNIT_COUNT][0x2F0];           /* +0x0000 */
-    void *battleUnits[ROBO_BATTLE_UNIT_COUNT];           /* +0x2630: filled by roboBattleUnitRegister */
+    BattleActor units[ROBO_BATTLE_UNIT_COUNT];   /* +0x0000 */
+    BattleActor *battleUnits[ROBO_BATTLE_UNIT_COUNT];   /* +0x2630: filled by roboBattleUnitRegister */
     s32 battleUnitCount;                 /* +0x2664 */
     u8 unk_2668[0x2850 - 0x2668];
     s32 serial;                     /* +0x2850: bumped by roboUnitTableSerialBump */
 } RoboBattleTable;
-
-typedef struct RoboBattleActor {
-    u8 unk_00[0xA0];
-    RoboBattleUnit *battleUnit;              /* +0xA0 */
-    u8 unk_A4[0xAC - 0xA4];
-    void *link;                     /* +0xAC */
-    u8 unk_B0[0xB8 - 0xB0];
-    s32 debugValue;                 /* +0xB8: the value argument printed by roboBattleUnitRegister */
-} RoboBattleActor;
 
 extern RoboBattleTable gRoboBattleTable;
 extern const char gRoboBattleSourceFile[];
@@ -50,9 +41,9 @@ void assertFailed(const char *message, const char *file, int line);
 void func_001936F0(const char *file, s32 line, const char *message, s32 value);
 void func_001936A8();
 void func_00A9DD70(void);
-void *roboBattleActorFindByUnit(RoboBattleUnit *entry);
+void *roboBattleActorFindByUnit(BattleUnitSide *entry);
 /* Unprototyped: it takes a unit index, which roboCurrentBattleUnitGet leaves in $a0 from its own caller. */
-RoboBattleUnit *unitTblEntryGet();
+BattleUnitSide *unitTblEntryGet();
 u32 func_00AA1300(void);
 s32 roboCurrentIsPlayer(void);
 s32 battleActorHasUnitHandle(void *unit);
@@ -101,7 +92,7 @@ void roboBattleEndedClear(void) {
 
 INCLUDE_ASM("asm/nonmatchings/ov02/robo_battle", func_00AA0C30);
 
-void roboBattleUnitRegister(RoboBattleActor *battleUnit)
+void roboBattleUnitRegister(BattleActor *battleUnit)
 {
     RoboBattleTable *battleTable = &gRoboBattleTable;
     s32 *battleUnitCounter;
@@ -109,7 +100,7 @@ void roboBattleUnitRegister(RoboBattleActor *battleUnit)
     if (battleTable->battleUnitCount >= ROBO_BATTLE_UNIT_COUNT) {
         assertFailed(gRoboUnitListFullMessage, gRoboBattleSourceFile, 0x2C7);
     }
-    func_001936F0(gRoboBattleSourceFile, 0x2C9, gRoboUnitAddMessage, battleUnit->debugValue);
+    func_001936F0(gRoboBattleSourceFile, 0x2C9, gRoboUnitAddMessage, battleUnit->messageParam);
     battleUnitCounter = &battleTable->battleUnitCount;
     battleTable->battleUnits[*battleUnitCounter] = battleUnit;
     *battleUnitCounter += 1;
@@ -127,14 +118,14 @@ void *roboBattleUnitGet(u32 battleSlotIndex, const char *caller_file, s32 caller
     if (battleSlotIndex >= 0xDU) {
         func_001936A8(gRoboUnitIndexAssert, gRoboBattleSourceFile, 0x393, gRoboUnitIndexAssertFormat, caller_file, caller_line, battleSlotIndex);
     }
-    return gRoboBattleTable.units[battleSlotIndex];
+    return &gRoboBattleTable.units[battleSlotIndex];
 }
 
 INCLUDE_ASM("asm/nonmatchings/ov02/robo_battle", func_00AA1300);
 
-void *roboBattleActorFindByUnit(RoboBattleUnit *entry) {
+void *roboBattleActorFindByUnit(BattleUnitSide *entry) {
     s32 index;
-    RoboBattleActor *unit;
+    BattleActor *unit;
 
     for (index = 0; index < ROBO_BATTLE_UNIT_COUNT; index++) {
         unit = roboBattleUnitGet(index, gRoboBattleSourceFile, 0x3A8);
@@ -146,14 +137,14 @@ void *roboBattleActorFindByUnit(RoboBattleUnit *entry) {
 }
 
 void *roboCurrentBattleUnitGet(void) {
-    RoboBattleUnit *entry;
+    BattleUnitSide *entry;
     entry = unitTblEntryGet();
     return roboBattleActorFindByUnit(entry);
 }
 
 s32 unitTblGet(s32 side, void ***table);
 
-s32 roboUnitTblIndexFind(RoboBattleActor *unit) {
+s32 roboUnitTblIndexFind(BattleActor *unit) {
     void **table;
     s32 count;
     s32 index;
@@ -273,7 +264,7 @@ s32 roboEnemyAliveScan(s32 *aliveCount) {
 }
 
 void *roboCurrentMotionActorGet(void) {
-    RoboBattleActor *currentBattleActor;
+    BattleActor *currentBattleActor;
 
     currentBattleActor = roboCurrentBattleUnitGet();
     if (currentBattleActor != 0) {
@@ -283,23 +274,23 @@ void *roboCurrentMotionActorGet(void) {
     return 0;
 }
 
-void *roboCurrentBattleUnitLinkGet(void)
+s32 roboCurrentBattleUnitLinkGet(void)
 {
-    RoboBattleActor *currentBattleActor;
+    BattleActor *currentBattleActor;
 
     currentBattleActor = roboCurrentBattleUnitGet();
     if (currentBattleActor != 0) {
-        return currentBattleActor->link;
+        return currentBattleActor->battle_key;
     }
 }
 
 void roboCurrentPercentRatio(s32 unused_arg0, f32 *ratio, f32 *limit) {
-    RoboBattleActor *currentBattleActor;
-    RoboBattleUnit *battleUnit;
-    RoboBattleStats *battleStats;
+    BattleActor *currentBattleActor;
+    BattleUnitSide *battleUnit;
+    BattleStats *battleStats;
 
     currentBattleActor = roboCurrentBattleUnitGet();
-    if ((currentBattleActor != 0) && (battleUnit = currentBattleActor->battleUnit, (battleUnit != 0)) && (battleStats = battleUnit->battleStats, (battleStats != 0))) {
+    if ((currentBattleActor != 0) && (battleUnit = currentBattleActor->battleUnit, (battleUnit != 0)) && (battleStats = battleUnit->stats, (battleStats != 0))) {
         if (ratio != 0) {
             *ratio = battleStats->percent / 100.0f;
         }

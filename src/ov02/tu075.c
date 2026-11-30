@@ -6,8 +6,6 @@
 
 typedef int s32;
 
-typedef struct BattleStats BattleStats;
-
 float xglCameraGetDefaultScale(void);
 void func_00A9F6D0(void *record, float scale);
 

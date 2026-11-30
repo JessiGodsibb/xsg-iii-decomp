@@ -121,22 +121,23 @@ INCLUDE_ASM("asm/nonmatchings/ov02/robo_order", func_00AA1DE0);
 
 extern s32 gRoboOrderCallerFile;
 #include "ov02/robo_battle.h"
-s32 func_00AA1300(s32);
-s32 roboParamRollScore(s32);
+#include "ov02/tu071.h"
+s32 func_00AA1300(BattleActor *);
+s32 roboParamRollScore(BattleActor *);
 
 s32 roboOrderCompare(s32 *firstUnitId, s32 *secondUnitId) {
-    s32 firstKey;
-    s32 secondKey;
+    BattleActor *firstActor;
+    BattleActor *secondActor;
     s32 firstRank;
     s32 secondRank;
 
-    firstKey = roboBattleUnitGet(*firstUnitId, &gRoboOrderCallerFile, 0xFB);
-    secondKey = roboBattleUnitGet(*secondUnitId, &gRoboOrderCallerFile, 0xFC);
-    firstRank = roboParamRollScore(firstKey);
-    secondRank = roboParamRollScore(secondKey);
+    firstActor = roboBattleUnitGet(*firstUnitId, &gRoboOrderCallerFile, 0xFB);
+    secondActor = roboBattleUnitGet(*secondUnitId, &gRoboOrderCallerFile, 0xFC);
+    firstRank = roboParamRollScore(firstActor);
+    secondRank = roboParamRollScore(secondActor);
     if (firstRank == secondRank) {
-        firstRank = func_00AA1300(firstKey);
-        secondRank = func_00AA1300(secondKey);
+        firstRank = func_00AA1300(firstActor);
+        secondRank = func_00AA1300(secondActor);
     }
     return firstRank - secondRank;
 }

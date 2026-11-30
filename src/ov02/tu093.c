@@ -3,24 +3,18 @@
  */
 #include "common.h"
 #include "main/battle_shared.h"
+#include "ov02/tu071.h"
 
 typedef int s32;
 typedef float f32;
 typedef unsigned char u8;
 
-/* The unit fields this file writes: a ratio pair at +0xC0 and +0xC4. */
-typedef struct RoboUnitRatios {
-    u8 unk_00[0xC0];
-    f32 ratio;
-    f32 ratioShadow;
-} RoboUnitRatios;
-
-void *roboCurrentBattleUnitGet(s32 unitId);
+BattleActor *roboCurrentBattleUnitGet(s32 unitId);
 void func_00AADDA0(void *battleUnit, s32 value);
 s32 vmArgGet();
 
 s32 roboUnitSetValue(s32 vm) {
-    void *battleUnit;
+    BattleActor *battleUnit;
     s32 unit_id;
     s32 value;
 
@@ -76,7 +70,7 @@ s32 func_00AA6F08();
 
 s32 roboUnitIsActive(s32 vm) {
     s32 unit_id;
-    void *battleUnit;
+    BattleActor *battleUnit;
     unit_id = vmArgGet(vm, 1);
     battleUnit = roboCurrentBattleUnitGet(unit_id);
     return func_00AA6F08(battleUnit) != 0;
@@ -88,15 +82,15 @@ s32 roboUnitSetRatio(s32 vm) {
     f32 level;
     s32 unit_id;
     s32 percent;
-    RoboUnitRatios *unitRatios;
+    BattleActor *actor;
 
     unit_id = vmArgGet(vm, 1);
     percent = vmArgGet(vm, 2);
-    unitRatios = roboCurrentBattleUnitGet(unit_id);
-    if (battleActorHasUnitHandle(unitRatios) != 0) {
+    actor = roboCurrentBattleUnitGet(unit_id);
+    if (battleActorHasUnitHandle(actor) != 0) {
         level = percent / 100.0f;
-        unitRatios->ratioShadow = level;
-        unitRatios->ratio = level;
+        actor->ratioShadow = level;
+        actor->ratio = level;
     }
     return 1;
 }
