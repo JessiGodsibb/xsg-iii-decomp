@@ -9,6 +9,7 @@
 #include "ov02/tu012.h"
 #include "ov02/tu009.h"
 #include "ov02/tu060.h"
+#include "ov02/tu061.h"
 #include "ov02/tu062.h"
 
 struct XenoActor;
@@ -113,9 +114,6 @@ int unitTblRemove(BattleUnit *battleUnit);
 s32 scKeyRangeSample(XenoActor *actor, s16 lookupKey);
 void XenoActorWrapRotation(XenoActor *actor);
 s32 unitCommandQueueRun(BattleUnit *battleUnit);
-s32 commandQueuePush(s32 queue);
-void commandQueueReset(CommandQueue *queue);
-int commandQueueDone(void *p);
 void func_00A8AD20(BattleUnit *battleUnit, s32 command);
 s32 unitIsActorDone(BattleUnit *battleUnit);
 void unitSoundSlotStart(BattleUnit *battleUnit, s32 value);
@@ -328,16 +326,14 @@ s32 unitUpdateShortStep(BattleUnit *battleUnit) {
     return 0;
 }
 
-/* The command queue is the block at +0x10 of the unit. */
-void unitCommandQueuePush(s32 battleUnitAddress) {
-    commandQueuePush(battleUnitAddress + 0x10);
+void unitCommandQueuePush(BattleUnit *battleUnit, BattleUnitCommand *command) {
+    commandQueuePush(&battleUnit->commandQueue, command);
 }
 
 void unitCommandQueueReset(BattleUnit *battleUnit) {
     commandQueueReset(&battleUnit->commandQueue);
 }
 
-/* Tail-calls commandQueueDone on the command queue at +0x10 of the unit. */
 int unitCommandQueueDone(BattleUnit *battleUnit)
 {
     return commandQueueDone(&battleUnit->commandQueue);
@@ -347,7 +343,7 @@ int unitCommandQueueDone(BattleUnit *battleUnit)
 #define UNIT_COMMAND_COUNT 0x1D
 extern s32 (*gUnitCommandHandlers[])(BattleUnit *battleUnit, BattleUnitCommand *command);
 
-/* Runs the command queue at +0x10 of the unit. An unfinished handler counts the frame and returns 1; a finished one
+/* Runs the command queue of the unit. An unfinished handler counts the frame and returns 1; a finished one
  * advances the queue. A command number past the table also advances it and returns 0, as does an empty queue. The number
  * is held in a local: indexing with command->command directly differs by 22 words. */
 s32 unitCommandQueueRun(BattleUnit *battleUnit) {

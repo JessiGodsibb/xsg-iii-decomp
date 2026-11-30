@@ -7,6 +7,7 @@
 
 #include "shared.h"
 #include "main/xenoActor.h"
+#include "ov02/tu006.h"
 #include "ov02/tu063.h"
 #include "ov02/tu067.h"
 
@@ -59,7 +60,8 @@ typedef struct BattleStats {
 struct BattleUnitSide {
     unsigned char unk_00[0x0C];
     int targetingFlags;                 /* +0x0C */
-    unsigned char commandQueueHeader[0x20];  /* +0x10 */
+    CommandQueue commandQueue;          /* +0x10 */
+    unsigned char unmodeled_28[0x30 - 0x28];
     unsigned char commandQueueStorage[0x20]; /* +0x30 */
     unsigned char unk_50[0x2B0 - 0x50];
     BattleStats *stats;                 /* +0x2B0 */

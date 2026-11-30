@@ -7,8 +7,6 @@
 typedef signed char s8;
 typedef int s32;
 
-void commandQueueReset(CommandQueue *queue);
-
 void commandQueueInit(CommandQueue *queue, void *entryStorage, s32 entryCapacity) {
     commandQueueReset(queue);
     queue->entryStorage = entryStorage;
@@ -30,8 +28,6 @@ s32 commandQueueDone(CommandQueue *queue)
 }
 
 INCLUDE_ASM("asm/nonmatchings/ov02/tu006", commandQueuePush);
-
-s32 commandQueueDone(CommandQueue *queue);
 
 void *commandQueueNext(CommandQueue *queue) {
     if (commandQueueDone(queue) != 0) {

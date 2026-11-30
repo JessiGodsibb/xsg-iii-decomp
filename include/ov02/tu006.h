@@ -16,6 +16,13 @@ typedef struct CommandQueue {
     int commandWaitFrames;              /* +0x14: frames the running command has waited */
 } CommandQueue;
 
+void commandQueueInit(CommandQueue *queue, void *entryStorage, int entryCapacity);
+void commandQueueReset(CommandQueue *queue);
+/* True once the cursor has passed the limit. */
+int commandQueueDone(CommandQueue *queue);
+/* Takes the next entry and copies COMMAND_QUEUE_ENTRY_BYTES of command into it; a full queue or no command copies
+ * nothing. */
+void commandQueuePush(CommandQueue *queue, const void *command);
 void *commandQueueNext(CommandQueue *queue);
 void *commandQueueAdvance(CommandQueue *queue);
 

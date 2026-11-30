@@ -3,13 +3,10 @@
  */
 #include "common.h"
 
-struct BattleUnit;
-
-typedef struct BattleUnit BattleUnit;
+#include "ov02/tu061.h"
 
 int unitTblGet(int side, BattleUnit ***table);
 int calcStatGet(BattleUnit *unit, int row, int flag);
-int unitCommandQueueDone(BattleUnit *unit);
 void battleUnitsApplyStatDelta(void);
 
 typedef signed char s8;

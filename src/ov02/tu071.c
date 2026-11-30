@@ -60,7 +60,6 @@ extern const char gBattleAssertUnitSideNull[];
 extern const char gBattleAssertEntryNull[];
 BattleStats *battleEntryAcquire(void *, s32);
 s32 battleEntryFindByKey(s32);
-s32 commandQueueInit(void *, void *, s32);
 s32 unitSideInitEntry(void *, s32);
 s32 roboActorModeClear(void *, void *);
 void *unitSideClaim();
@@ -78,7 +77,7 @@ void battleActorAttachUnitSide(BattleActor *actor) {
         assertFailed(gBattleAssertUnitSideNull, gBattleSourceFile, 0xB5);
     }
     unitSide->targetingFlags = 0;
-    commandQueueInit(unitSide->commandQueueHeader, unitSide->commandQueueStorage, 0x20);
+    commandQueueInit(&unitSide->commandQueue, unitSide->commandQueueStorage, 0x20);
     hasEntryForKey = battleEntryFindByKey(actor->battle_key);
     acquiredEntry = battleEntryAcquire(actor->battleUnit, actor->battle_key);
     actor->battleUnit->stats = acquiredEntry;
