@@ -4,9 +4,6 @@
 #include "common.h"
 #include "ov04/tu022.h"
 
-typedef short s16;
-typedef int s32;
-
 void xglCdReadFileTableClear(void) {
     CdFileReadSlot *fileReadSlot;
     s32 slotNumber;
@@ -67,7 +64,7 @@ void cdReadSlotsUpdate(void)
     }
 }
 
-void cdReadSlotStart(s16 slotNumber, s32 fileNumber, void *buffer)
+void cdReadSlotStart(s16 slotNumber, int fileNumber, void *buffer)
 {
     CdFileReadSlot *slot;
 
@@ -79,7 +76,7 @@ void cdReadSlotStart(s16 slotNumber, s32 fileNumber, void *buffer)
         slot->load.completionCallback = 0;
     } else {
         xglCdFileRequestClear(&slot->fileReadRecord);
-        slot->fileReadRecord.path = D_00AA9258[fileNumber];
+        slot->fileReadRecord.path = gOv04FileNames[fileNumber];
     }
     slot->result = 0;
     slot->state = 1;

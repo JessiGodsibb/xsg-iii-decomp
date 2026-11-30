@@ -9,8 +9,16 @@ void transformSlotSetup(s16 slot, s16 kind, const Vector4 *position, f32 scale);
 void transformParticleSpawn(s16 kind, Vector4 *position, f32 x, f32 y, f32 z, f32 scale);
 void actorTableStartChannelValue(s16 actorIndex, s16 actorSelector, f32 channelValue);
 
-void actorTableStartChannelValue(s16 actorIndex, s16 actorSelector, f32 channelValue);
-
 void textTemplatesInit(void);
+
+/* The texts textTemplatesInit builds from entries 0x376..0x379 of the text table, and where their digits start. */
+extern char gBoardStatusText[];
+extern char gBoardCursorText[];
+extern char gBestTimesText[];                    /* the best times of a stage */
+extern char gBestScoresText[];                    /* the best scores of a stage */
+extern s16 gBestTimesDigitOffsets[15];
+extern s16 gBestScoresDigitOffsets[5];
+extern s16 gBoardStatusDigitOffsets[6];
+extern s16 gBoardCursorDigitOffsets[3];
 
 #endif

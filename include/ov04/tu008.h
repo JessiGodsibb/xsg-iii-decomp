@@ -20,5 +20,6 @@ void hudShowComboCount(s16 count, Vector4 *position, signed char showScore);
 void hudChangeDisplayCount(s16 change);
 void globalVec3SetPreset(s16 index);
 void hudDrawCounters(void);
+void hudAddProgress(s16 change);
 
 #endif

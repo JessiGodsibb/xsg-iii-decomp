@@ -51,7 +51,7 @@ void resetHalfwordTables(void)
 
 
 /* Plays a sound through func_00A9D770; banks 0 and 1 stay silent while modeBits 0x200 is set. */
-s32 soundPlay(s16 actorIndex, s16 bank, s32 track)
+int soundPlay(s16 actorIndex, s16 bank, int track)
 {
     if ((gScreenModeControlStorage.modeBits & 0x200) && (bank == 0 || bank == 1)) {
         return -1;

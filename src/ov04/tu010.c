@@ -7,10 +7,6 @@
 #include "ov04/edge_buffer.h"
 #include "ov04/tu018.h"
 
-typedef short s16;
-typedef int s32;
-typedef float f32;
-
 typedef struct LineSegment {
     f32 startX;
     f32 startY;
@@ -32,7 +28,7 @@ void lightSetApproachTarget(void)
     EdgeVertexBuffer *target;
     s32 i;
 
-    current = D_00AAD0F0;
+    current = gScreenModeControlStorage.edgeBuffers;
     target = current + 1;
     for (i = 0; i < 7; i++) {
         current->lightVectors[i][0] = floatApproach(current->lightVectors[i][0], target->lightVectors[i][0], 4.0f);
@@ -53,7 +49,7 @@ void lightSetTargetDirection(s16 index, f32 x, f32 y, f32 z)
     Vector4 normalized;
     EdgeVertexBuffer *target;
 
-    target = &D_00AAD270;
+    target = &gScreenModeControlStorage.edgeBuffers[1];
 
     input.x = x;
     input.y = y;
@@ -67,10 +63,12 @@ void lightSetTargetDirection(s16 index, f32 x, f32 y, f32 z)
 
 void lightSetTargetColor(s16 index, f32 x, f32 y, f32 z)
 {
-    D_00AAD270.light.colors[index][0] = x;
-    D_00AAD270.light.colors[index][1] = y;
-    D_00AAD270.light.colors[index][2] = z;
-    D_00AAD270.light.colors[index][3] = 1.0f;
+    EdgeVertexBuffer *target = &gScreenModeControlStorage.edgeBuffers[1];
+
+    target->light.colors[index][0] = x;
+    target->light.colors[index][1] = y;
+    target->light.colors[index][2] = z;
+    target->light.colors[index][3] = 1.0f;
 }
 
 void segmentTableLoadPoints(s16 edgeTripleIndex) {
@@ -84,7 +82,7 @@ void segmentTableLoadPoints(s16 edgeTripleIndex) {
     LineSegment *edgeSegment;
     s32 i;
 
-    vertexOut = gEdgeVertexBuffers.vertices;
+    vertexOut = gScreenModeControlStorage.edgeBuffers[2].vertices;
     edgeSegment = gEdgeTripleTable[edgeTripleIndex].lineSegments;
     for (i = 0; i < 3; i++) {
         startX = edgeSegment->startX;

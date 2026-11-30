@@ -12,7 +12,7 @@ typedef struct EdgeVectorBits {
     int w;
 } EdgeVectorBits;
 
-/* Three consecutive 0x180-byte records at 0x00AAD0F0, 0x00AAD270 and 0x00AAD3F0.
+/* A light set (0x180 bytes); ScreenModeControl.edgeBuffers has three: the current one, its target and the actors'.
    tu004 passes the first to nmlModelSetStoredFlag as an XglLightSet. The third
    stores segment starts in vectors 0..2 and ends in 7..9, over light.colors.
    actorTableUpdate copies the third record into each moving actor's model as its light set (actorLight). */
@@ -32,10 +32,5 @@ typedef union EdgeVertexBuffer {
         EdgeVectorBits pointColors[3];     /* 0x150 */
     } clearBits;
 } EdgeVertexBuffer;
-
-/* D_00AAD270 labels the second entry of this adjacent current/target pair. */
-extern EdgeVertexBuffer D_00AAD0F0[2];
-extern EdgeVertexBuffer D_00AAD270;
-extern EdgeVertexBuffer gEdgeVertexBuffers;
 
 #endif

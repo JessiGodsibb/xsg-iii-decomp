@@ -38,7 +38,7 @@ f32 angleApproach(f32 current, f32 target, f32 divisor)
 }
 
 INCLUDE_ASM("asm/nonmatchings/ov04/tu018", func_00A9FC88);
-s32 intMaxCapped(s32 leftValue, s32 rightValue, s32 limit) {
+int intMaxCapped(int leftValue, int rightValue, int limit) {
     s32 larger;
 
     larger = leftValue;

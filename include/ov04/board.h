@@ -18,7 +18,7 @@ typedef struct BoardImage {
     s16 cells[BOARD_CELL_GROUPS * BOARD_ROWS * BOARD_COLUMNS];
     EntryCoord liftCoords[10];     /* 0x1690: the cell of each lift */
     s16 liftTravel[10];            /* 0x16CC: cells each lift travels, -1 no lift */
-    s16 liftDirection[10];         /* 0x16E0: LIFT_DIRECTION_* axis of each lift */
+    s16 liftDirection[10];         /* 0x16E0: direction each lift travels, LIFT_DIRECTION_NONE none */
     s16 counterA;                  /* 0x16F4 */
     s16 counterB;                  /* 0x16F6 */
     u8 unmodeled_16F8[8];
@@ -33,16 +33,24 @@ typedef struct BoardImage {
 } BoardImage;
 
 extern BoardImage *gEntryCellTable;
-extern BoardImage *D_00AA47C0; /* not sure: a spare board buffer (stage file loads, board swaps) */
 
-/* The cell step of each direction: 0..3 along the board, 4 and 5 up and down (LIFT_DIRECTION_* in tu004). */
+/* A cell of the current board. Some functions only match through this function: gEntryCellTable->cells[cellIndex]
+   gives another order of the address instructions. */
+static inline s16 *entryCellAt(s32 cellIndex)
+{
+    return &gEntryCellTable->cells[cellIndex];
+}
+
+extern BoardImage *gSpareBoard; /* not sure: a spare board buffer (stage file loads, board swaps) */
+
+/* The cell step of each direction: 0..3 along the board, 4 and 5 up and down (the same numbers as BoardImage.liftDirection). */
 extern s16 gDirectionCellStepX[6];
 extern s16 gDirectionCellStepY[6];
 extern s16 gDirectionCellStepZ[6];
 extern f32 gDirectionFacingYaw[4]; /* radians, the facing of each of the four board directions */
 
 /* The model and motion file numbers of each character (indexed by gOptionWords.characterIndex), as
-   CHARACTER_FILES(index). D_00AA4540 is declared as words: actorTableStartCharacterSwap (tu002) reads it as pairs
+   CHARACTER_FILES(index). gCharacterFiles is declared as words: actorTableStartCharacterSwap (tu002) reads it as pairs
    of words, and only matches with an int array. */
 typedef struct CharacterFiles {
     int modelFile;
@@ -50,8 +58,8 @@ typedef struct CharacterFiles {
     int unk_08;                    /* not sure; 1 to 15 */
 } CharacterFiles;
 
-extern int D_00AA4540[];
-#define CHARACTER_FILES(index) (((CharacterFiles *) D_00AA4540)[index])
+extern int gCharacterFiles[];
+#define CHARACTER_FILES(index) (((CharacterFiles *) gCharacterFiles)[index])
 
 /* One 0x1C-byte entry of the cell kind table (and of the screen effect table, same layout). */
 typedef struct ScreenEffectEntry {
@@ -69,10 +77,20 @@ typedef struct ScreenEffectEntry {
 
 extern ScreenEffectEntry gBoardCellKindTable[25]; /* by cell value 0..24 */
 
-/* One 0xC0-byte transform of the pool at gTransformPool. */
+/* Entry `kind` of the cell kind table, addressed by a 16-bit word index: the original truncates kind * 7 to a short in
+   the functions that use this; gBoardCellKindTable[kind] does not. */
+static inline ScreenEffectEntry *cellKindEntry(s16 wordIndex)
+{
+    return (ScreenEffectEntry *) ((int *) gBoardCellKindTable + wordIndex);
+}
+#define CELL_KIND_ENTRY(kind) cellKindEntry((kind) * (sizeof(ScreenEffectEntry) / sizeof(int)))
+
 /* TransformSlot.flags bits. */
 #define TRANSFORM_FLAG_FALLING 0x2 /* moves by velocity, which loses 0.02 of y per frame */
+#define TRANSFORM_FLAG_SPINNING 0x4
+#define TRANSFORM_FLAG_SHRINKING 0x8 /* shrinks and disappears after lifetime frames */
 
+/* One 0xC0-byte transform of the pool at gTransformPool. */
 typedef struct TransformSlot {
     s16 kind;                      /* 0x00: model kind, -1 hidden */
     s16 lifetime;                  /* 0x02: not sure; 30 for the effects of transformParticleSpawn */
@@ -92,16 +110,20 @@ typedef struct TransformSlot {
 } TransformSlot;
 
 /* The parts of the transform pool. */
+#define TRANSFORM_POOL_COUNT 277
 #define TRANSFORM_POOL_FIRST_GENERAL 7   /* 7..156: the models of the cells */
 #define LIFT_COUNT 10
 #define LIFT_FIRST_SLOT 157              /* 157..166: the lifts */
 #define LIFT_END_FIRST_SLOT 167          /* 167..176: a second model of each lift, at its far end; not sure what it shows */
+#define SPAWN_POINT_FIRST_SLOT 177       /* 177..180: the models of the start cells (kind C) */
 #define LIFT_RAIL_FIRST_SLOT 181         /* 181..: LIFT_RAIL_SLOTS rail models per lift */
 #define LIFT_RAIL_SLOTS 6
+#define LIFT_DIRECTION_NONE -1           /* BoardImage.liftDirection of a lift that does not move */
 #define MOVING_ACTOR_TRANSFORM_FIRST 241 /* the transforms of the moving actors follow the other pool users */
+#define PARTICLE_FIRST_SLOT 245          /* 245..276: the particles (transformParticleSpawn) */
 
 typedef struct TransformPool {
-    TransformSlot slots[277];
+    TransformSlot slots[TRANSFORM_POOL_COUNT];
 } TransformPool;
 
 extern TransformPool *gTransformPool;
@@ -143,6 +165,7 @@ typedef struct ActorModel {
 #define ACTOR_STATE_FADING_OUT 10
 
 /* MovingActorSlot.eventFlags bits. */
+#define ACTOR_EVENT_SHOWN 0x2          /* the model is drawn */
 #define ACTOR_EVENT_BELOW_SURFACE 0x100
 #define ACTOR_EVENT_LANDING_SOUND 0x80
 
@@ -158,28 +181,25 @@ typedef struct MovingActorSlot {
     TransformPosition scale;       /* 0x050: copied to the model's XenoActor.scale (+0x80) */
     f32 fadeAlpha;                 /* 0x060: 1 -> 0 while fading out */
     u8 unmodeled_064[0xC];
-    Vector4 positionFrom;          /* 0x070: interpolation start */
-    Vector4 positionTo;            /* 0x080: interpolation end */
-    Vector4 rotationFrom;          /* 0x090 */
-    Vector4 rotationTo;            /* 0x0A0 */
-    Vector4 scaleFrom;             /* 0x0B0 */
-    Vector4 scaleTo;               /* 0x0C0 */
+    TransformPosition positionFrom;          /* 0x070: interpolation start */
+    TransformPosition positionTo;            /* 0x080: interpolation end */
+    TransformPosition rotationFrom;          /* 0x090 */
+    TransformPosition rotationTo;            /* 0x0A0 */
+    TransformPosition scaleFrom;             /* 0x0B0 */
+    TransformPosition scaleTo;               /* 0x0C0 */
     f32 alphaFrom;                 /* 0x0D0 */
     f32 alphaTo;                   /* 0x0D4 */
     u8 unmodeled_0D8[8];
-    /* 0x0E0..0x1AF: not sure; unused blend endpoints, analogous to Episode II's light blends.
-       The reset indexes one contiguous bank: four length-four passes start at 0, 3, 6 and 9.
-       Entry 12 is then cleared again and copied to auxiliaryBlendTo. All indices are in bounds. */
-    TransformPosition auxiliaryBlendVectors[13]; /* 0x0E0 */
-    TransformPosition auxiliaryBlendTo; /* 0x1B0: not sure; copy of auxiliaryBlendVectors[12] */
-    /* not sure; the two scalar blend endpoints are only cleared in the OV04 actor code. */
-    union {
-        struct {
-            f32 from;             /* 0x1C0 */
-            f32 to;               /* 0x1C4 */
-        } scalar;
-        u64 bits;                 /* 0x1C0: aligned scalar-pair view */
-    } auxiliaryBlendScalars;       /* 0x1C0: union preserves the reset stores' memory ordering */
+    /* 0x0E0: not sure; the endpoints of the auxiliary blends, only reset in OV04 (Episode II has light blends like
+       these). The reset clears four entries of each three-entry array, so it runs into the next one. */
+    TransformPosition auxiliaryFromA[3];
+    TransformPosition auxiliaryToA[3];
+    TransformPosition auxiliaryFromB[3];
+    TransformPosition auxiliaryToB[3];
+    TransformPosition auxiliaryFromC; /* 0x1A0 */
+    TransformPosition auxiliaryToC;   /* 0x1B0 */
+    f32 auxiliaryScalarFrom;       /* 0x1C0: not sure; only cleared in the OV04 actor code */
+    f32 auxiliaryScalarTo;         /* 0x1C4 */
     u8 unmodeled_1C8[8];
     TransformPosition auxiliaryVectorFrom; /* 0x1D0: not sure; cleared and copied to auxiliaryVectorTo */
     TransformPosition auxiliaryVectorTo; /* 0x1E0: not sure; only reset in the OV04 actor code */
@@ -195,10 +215,17 @@ typedef struct MovingActorSlot {
     s16 scaleDuration;            /* 0x216 */
     s16 alphaStep;                /* 0x218 */
     s16 alphaDuration;            /* 0x21A */
-    /* not sure; unused blend controls, analogous to Episode II's light-blend cursors/counts.
-       Reset uses four length-four passes at indices 0/3/6/9, followed by three step/duration
-       pairs at 12..17. One bank represents every accessed halfword without overlapping fields. */
-    s16 auxiliaryBlendControls[18]; /* 0x21C..0x23E */
+    /* 0x21C: not sure; the controls of the auxiliary blends (two groups of three, then three single ones). */
+    s16 auxiliaryStepA[3];
+    s16 auxiliaryDurationA[3];
+    s16 auxiliaryStepB[3];
+    s16 auxiliaryDurationB[3];
+    s16 auxiliaryStepC;
+    s16 auxiliaryDurationC;
+    s16 auxiliaryStepD;
+    s16 auxiliaryDurationD;
+    s16 auxiliaryStepE;
+    s16 auxiliaryDurationE;
     s16 fallFrames;                /* 0x240: frames spent falling */
     s16 stillFrames;               /* 0x242: frames the actor has not moved while off a lift */
     int auxiliaryBlendState;       /* 0x244: not sure; only cleared in the OV04 actor code */
@@ -215,7 +242,7 @@ typedef struct MovingActorSlot {
     u8 unmodeled_28A[2];
     int voiceHandle;               /* 0x28C */
     int soundHandles[2];           /* 0x290 */
-    int characterWords[2];         /* 0x298: not sure; the CharacterFiles of the actor's character (D_00AA4540) */
+    int characterWords[2];         /* 0x298: not sure; the CharacterFiles of the actor's character (gCharacterFiles) */
 } MovingActorSlot;
 
 /* The pointer to the four moving actors. Reading it through a struct gives it its own alias set: boardLiftsUpdate

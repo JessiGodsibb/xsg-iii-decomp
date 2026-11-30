@@ -8,7 +8,7 @@
 #include "ov04/tu004.h"
 #include "ov04/tu020.h"
 #include "ov04/option_state.h"
-#include "main/tu118.h"
+#include "main/tu065.h"
 
 
 /* Empties board boardIndex of gEntryCellTable, or all 102 boards with -1, and resets the editor cursor. */
@@ -55,7 +55,7 @@ void boardClear(s16 boardIndex)
     gScreenModeControlStorage.cursor.columnIndex = 9;
     gScreenModeControlStorage.target = gScreenModeControlStorage.cursor;
     gScreenModeControlStorage.lastMessage = -1;
-    gScreenModeControlStorage.modeBits &= ~1;
+    gScreenModeControlStorage.modeBits &= ~SCREEN_MODE_PAUSED;
     gScreenModeControlStorage.placedKindAD = 0;
     gScreenModeControlStorage.placedKindC = 0;
     gScreenModeControlStorage.placedKindD = 0;
@@ -95,7 +95,6 @@ void boardModelsCreate(s16 boardIndex)
     s16 step;
     s16 railSlot;
     s16 cell;
-    s16 kindOffset;
 
     gScreenModeControlStorage.placedKindAD = 0;
     gScreenModeControlStorage.placedKindC = 0;
@@ -105,10 +104,7 @@ void boardModelsCreate(s16 boardIndex)
             for (column = 0; column < BOARD_COLUMNS; column++) {
                 cell = board->cells[row * BOARD_COLUMNS + group * (BOARD_ROWS * BOARD_COLUMNS) + column];
                 if (!(cell >= 6 && cell <= 13)) {
-                    /* gBoardCellKindTable[cell].modelKind, read as word cell * 7 of the table through a short
-                       index (the original truncates the word index to 16 bits; a field access does not). */
-                    kindOffset = cell * (sizeof(ScreenEffectEntry) / sizeof(int));
-                    if (((int *) gBoardCellKindTable)[kindOffset] != -1) {
+                    if (CELL_KIND_ENTRY(cell)->modelKind != -1) {
                         coord.cellGroupIndex = group;
                         coord.rowIndex = row;
                         coord.columnIndex = column;
@@ -150,7 +146,7 @@ void boardModelsCreate(s16 boardIndex)
         boardCellTransformSetup(LIFT_END_FIRST_SLOT + lift, &coord, cell);
         gTransformPool->slots[LIFT_END_FIRST_SLOT + lift].opacity = 0.5f;
     }
-    if ((gGameLoopRuntimeStorage.flags & 0x8000000) && board->cells[BOARD_CELL_INDEX(4, 3, 1)] == 6
+    if ((GAME_LOOP_BLOCK->loopFlags & 0x8000000) && board->cells[BOARD_CELL_INDEX(4, 3, 1)] == 6
         && board->cells[BOARD_CELL_INDEX(9, 4, 1)] == 7 && board->cells[BOARD_CELL_INDEX(9, 3, 5)] == 8
         && board->cells[BOARD_CELL_INDEX(5, 3, 6)] == 9
         && board->cells[BOARD_CELL_INDEX(4, 2, 10)] == board->cells[BOARD_CELL_INDEX(4, 3, 1)]
@@ -166,7 +162,7 @@ void boardModelsCreate(s16 boardIndex)
 void boardShift(s16 direction)
 {
     BoardImage *board = gEntryCellTable;
-    BoardImage *spare = D_00AA47C0;
+    BoardImage *spare = gSpareBoard;
     s16 group;
     s16 row;
     s16 column;

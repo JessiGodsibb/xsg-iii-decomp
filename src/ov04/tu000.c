@@ -11,10 +11,6 @@ void actorTableReset(void)
     s16 i;
     s32 j;
     s32 invalidSound;
-    s32 controlOffset;
-    u8 *durationBaseB;
-    u8 *stepBaseB;
-    u8 *durationBaseA;
 
     for (i = 0; i < 4; i++) {
         actor = &base[i];
@@ -25,36 +21,36 @@ void actorTableReset(void)
         actor->scale.vector.x = actor->scale.vector.y = actor->scale.vector.z = 0.0f;
         actor->scale.vector.w = 1.0f;
         actor->eventFlags = 10;
-        *(TransformPosition *) &actor->positionFrom = actor->position;
-        *(TransformPosition *) &actor->rotationFrom = actor->rotation;
-        *(TransformPosition *) &actor->scaleFrom = actor->scale;
+        actor->positionFrom = actor->position;
+        actor->rotationFrom = actor->rotation;
+        actor->scaleFrom = actor->scale;
         actor->id = -1;
         actor->model = 0;
-        *(TransformPosition *) &actor->positionFrom = *(TransformPosition *) &actor->positionTo = actor->position;
-        *(TransformPosition *) &actor->rotationFrom = *(TransformPosition *) &actor->rotationTo = actor->rotation;
-        *(TransformPosition *) &actor->scaleFrom = *(TransformPosition *) &actor->scaleTo = actor->scale;
+        actor->positionFrom = actor->positionTo = actor->position;
+        actor->rotationFrom = actor->rotationTo = actor->rotation;
+        actor->scaleFrom = actor->scaleTo = actor->scale;
         actor->previousPosition.vector.x = actor->previousPosition.vector.y
             = actor->previousPosition.vector.z = 0.0f;
         actor->previousPosition.vector.w = 1.0f;
         actor->fadeAlpha = actor->alphaFrom = actor->alphaTo = 1.0f;
-        /* Narrow the shared counter for these halfword resets; the sound reset uses its full word. */
+        /* Both loops run one past the three-entry arrays, as the original does. */
         for (j = 0; j < 4; j = (s16) (j + 1)) {
-            actor->auxiliaryBlendVectors[j].vector.x = actor->auxiliaryBlendVectors[j].vector.y
-                = actor->auxiliaryBlendVectors[j].vector.z = actor->auxiliaryBlendVectors[j].vector.w = 0.0f;
-            actor->auxiliaryBlendVectors[j + 3].vector.x = actor->auxiliaryBlendVectors[j + 3].vector.y
-                = actor->auxiliaryBlendVectors[j + 3].vector.z = actor->auxiliaryBlendVectors[j + 3].vector.w = 0.0f;
-            actor->auxiliaryBlendVectors[j + 6].vector.x = actor->auxiliaryBlendVectors[j + 6].vector.y
-                = actor->auxiliaryBlendVectors[j + 6].vector.z = actor->auxiliaryBlendVectors[j + 6].vector.w = 0.0f;
-            actor->auxiliaryBlendVectors[j + 9].vector.x = actor->auxiliaryBlendVectors[j + 9].vector.y
-                = actor->auxiliaryBlendVectors[j + 9].vector.z = actor->auxiliaryBlendVectors[j + 9].vector.w = 0.0f;
+            actor->auxiliaryFromA[j].vector.x = actor->auxiliaryFromA[j].vector.y
+                = actor->auxiliaryFromA[j].vector.z = actor->auxiliaryFromA[j].vector.w = 0.0f;
+            actor->auxiliaryToA[j].vector.x = actor->auxiliaryToA[j].vector.y
+                = actor->auxiliaryToA[j].vector.z = actor->auxiliaryToA[j].vector.w = 0.0f;
+            actor->auxiliaryFromB[j].vector.x = actor->auxiliaryFromB[j].vector.y
+                = actor->auxiliaryFromB[j].vector.z = actor->auxiliaryFromB[j].vector.w = 0.0f;
+            actor->auxiliaryToB[j].vector.x = actor->auxiliaryToB[j].vector.y
+                = actor->auxiliaryToB[j].vector.z = actor->auxiliaryToB[j].vector.w = 0.0f;
         }
         actor->auxiliaryVectorFrom.vector.x = actor->auxiliaryVectorFrom.vector.y
             = actor->auxiliaryVectorFrom.vector.z = actor->auxiliaryVectorFrom.vector.w = 0.0f;
-        actor->auxiliaryBlendVectors[12].vector.x = actor->auxiliaryBlendVectors[12].vector.y
-            = actor->auxiliaryBlendVectors[12].vector.z = actor->auxiliaryBlendVectors[12].vector.w = 0.0f;
+        actor->auxiliaryFromC.vector.x = actor->auxiliaryFromC.vector.y
+            = actor->auxiliaryFromC.vector.z = actor->auxiliaryFromC.vector.w = 0.0f;
         actor->auxiliaryVectorTo = actor->auxiliaryVectorFrom;
-        actor->auxiliaryBlendTo = actor->auxiliaryBlendVectors[12];
-        actor->auxiliaryBlendScalars.scalar.from = actor->auxiliaryBlendScalars.scalar.to = 0.0f;
+        actor->auxiliaryToC = actor->auxiliaryFromC;
+        actor->auxiliaryScalarFrom = actor->auxiliaryScalarTo = 0.0f;
         actor->screenPosition.x = actor->screenPosition.y = 0;
         actor->targetPitch = 0.0f;
         actor->targetHeading = 0.0f;
@@ -66,25 +62,18 @@ void actorTableReset(void)
         actor->scaleDuration = 0;
         actor->alphaStep = -1;
         actor->alphaDuration = 0;
-        /* Keep the reset's shared 0x220 byte displacement: the three cursors reach controls
-           [j + 3], [j + 6] and [j + 9]. All addresses stay within auxiliaryBlendControls.
-           Direct array accesses let GCC combine the cursors and change the original scheduling. */
         for (j = 0; j < 4; j = (s16) (j + 1)) {
-            controlOffset = j * sizeof(s16) + 0x220;
-            actor->auxiliaryBlendControls[j] = -1;
-            durationBaseA = (u8 *) actor + (0x222 - 0x220);
-            stepBaseB = (u8 *) actor + (0x228 - 0x220);
-            durationBaseB = (u8 *) actor + (0x22E - 0x220);
-            *(s16 *) (durationBaseA + controlOffset) = 0;
-            *(s16 *) (stepBaseB + controlOffset) = -1;
-            *(s16 *) (durationBaseB + controlOffset) = 0;
+            actor->auxiliaryStepA[j] = -1;
+            actor->auxiliaryDurationA[j] = 0;
+            actor->auxiliaryStepB[j] = -1;
+            actor->auxiliaryDurationB[j] = 0;
         }
-        actor->auxiliaryBlendControls[12] = -1;
-        actor->auxiliaryBlendControls[13] = 0;
-        actor->auxiliaryBlendControls[14] = -1;
-        actor->auxiliaryBlendControls[15] = 0;
-        actor->auxiliaryBlendControls[16] = -1;
-        actor->auxiliaryBlendControls[17] = 0;
+        actor->auxiliaryStepC = -1;
+        actor->auxiliaryDurationC = 0;
+        actor->auxiliaryStepD = -1;
+        actor->auxiliaryDurationD = 0;
+        actor->auxiliaryStepE = -1;
+        actor->auxiliaryDurationE = 0;
         actor->stillFrames = 0;
         actor->extent.vector.x = actor->extent.vector.y = actor->extent.vector.z = actor->extent.vector.w = 0.0f;
         actor->auxiliaryBlendState = 0;

@@ -5,8 +5,8 @@
 #include "ov04/board.h"
 #include "ov04/tu020.h"
 #include "ov04/tu022.h"
+#include "ov04/main_calls.h"
 
-typedef int s32;
 void blendStateResetMode(TextStep *step, s32 mode);
 s32 xglCdReadQueueClear(void);
 s32 func_001B64D8(s32, s32);
@@ -24,14 +24,12 @@ INCLUDE_ASM("asm/nonmatchings/ov04/tu020", func_00AA0C30);
 
 INCLUDE_ASM("asm/nonmatchings/ov04/tu020", func_00AA17B0);
 
-void xglSleep(void);
 void func_0018E940(int id, void *bankAddress);
 int func_0018EBE8(int id);
-void func_001B6798(void *data);
-extern void *D_00ABCD6C;
+extern void *gLoadedSoundBank;
 
 /* Loads sound bank `bank` + 0x100 from OV04 file `fileNumber` (or, when `loaded` is set, from the data already at
-   D_00ABCD6C) and waits until the sound driver has taken it. */
+   gLoadedSoundBank) and waits until the sound driver has taken it. */
 void soundBankLoad(int bank, s16 fileNumber, signed char loaded)
 {
     struct CdFileRequest request;
@@ -39,13 +37,13 @@ void soundBankLoad(int bank, s16 fileNumber, signed char loaded)
 
     if (!loaded) {
         xglCdFileRequestClear(&request);
-        request.path = D_00AA9258[fileNumber];
+        request.path = gOv04FileNames[fileNumber];
         data = xglCdReadRecordAllocate(&request);
         while (func_001B60B8(0) != 0) {
             xglSleep();
         }
     } else {
-        data = D_00ABCD6C;
+        data = gLoadedSoundBank;
     }
     func_0018E940(bank + 0x100, data);
     while (func_0018EBE8(bank + 0x100) > 0) {
@@ -61,24 +59,22 @@ INCLUDE_ASM("asm/nonmatchings/ov04/tu020", func_00AA2B50);
 INCLUDE_ASM("asm/nonmatchings/ov04/tu020", func_00AA2D28);
 
 extern s16 *D_00ABCE94;
-extern s16 *D_00ABCE98;
-extern s16 *D_00ABCE9C;
 
-s32 messageShowEntry(s16 entry, s16 kind, s16 x, s16 y, s16 actor, s16 transform,
-    Vector4 *world, Vector4 *screen, float scale, signed char flag, s32 color)
+int messageShowEntry(s16 entry, s16 kind, s16 x, s16 y, s16 actor, s16 transform,
+    Vector4 *world, Vector4 *screen, f32 scale, signed char flag, int color)
 {
-    s32 offset = D_00ABCE90[entry];
+    s32 offset = gTextOffsets[entry];
     s32 slot;
 
-    if (D_00ABCE98[entry] >= -1022) {
-        x = D_00ABCE98[entry];
+    if (gTextDefaultX[entry] >= -1022) {
+        x = gTextDefaultX[entry];
     }
-    if (D_00ABCE9C[entry] >= -1022) {
-        y = D_00ABCE9C[entry];
+    if (gTextDefaultY[entry] >= -1022) {
+        y = gTextDefaultY[entry];
     }
-    slot = func_00AA2D28(D_00ABCEA0 + offset, kind, x, y, actor, transform,
+    slot = func_00AA2D28(gTextData + offset, kind, x, y, actor, transform,
         world, screen, scale, flag, color);
-    if (D_00ABCE98[entry] == -2048) {
+    if (gTextDefaultX[entry] == -2048) {
         gScreenModeControlStorage.textX[slot] = (512.0f - gScreenModeControlStorage.textWidth[slot]) * 0.5f;
         return slot;
     }
@@ -164,7 +160,7 @@ INCLUDE_ASM("asm/nonmatchings/ov04/tu020", func_00AA3998);
 
 
 void ov04CallEntryRoutine(s16 entryId) {
-    func_00AA3998(D_00ABCEA0 + D_00ABCE90[entryId]);
+    func_00AA3998(OV04_TEXT(entryId));
 }
 
 void screenDefaultsSet(void)

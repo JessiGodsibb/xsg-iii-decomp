@@ -133,8 +133,6 @@ void placedRecordFadeOutRange(s16 first, s16 last)
     }
 }
 
-void func_0030C160(s32 status) __attribute__((noreturn));
-
 /* Shows text as one record per glyph (A-Z, digits and a few signs; a space only advances x), each flying in from a
    random position. */
 void recordTextShow(char *text, s16 record, s16 x, s16 y, s16 width, f32 scale, signed char flags, s16 frames)
@@ -226,15 +224,12 @@ void recordTextShow(char *text, s16 record, s16 x, s16 y, s16 width, f32 scale, 
     }
 }
 
-extern s16 *D_00ABCE98;
-extern s16 *D_00ABCE9C;
-
 /* recordTextShow for entry text of the text table, at the table's own position when it has one (-2048: centred). */
 void recordTextShowEntry(s16 text, s16 record, s16 x, s16 y, s16 width, f32 scale, signed char flags, s16 frames)
 {
-    s16 defaultX = D_00ABCE98[text];
-    s16 defaultY = D_00ABCE9C[text];
-    char *string = (char *) (D_00ABCEA0 + D_00ABCE90[text]);
+    s16 defaultX = gTextDefaultX[text];
+    s16 defaultY = gTextDefaultY[text];
+    char *string = OV04_TEXT(text);
 
     if (defaultX >= -1022) {
         x = defaultX;

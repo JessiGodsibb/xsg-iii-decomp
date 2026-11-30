@@ -4,82 +4,75 @@
 #include "common.h"
 #include "ov04/tu007.h"
 #include "ov04/board.h"
+#include "ov04/main_calls.h"
 #include "ov04/get_019.h"
 #include "ov04/libc.h"
 #include "ov04/tu020.h"
 #include "ov04/tu015.h"
 
-extern char D_00AA4A88[];
-extern char D_00AA4AB8[];
-extern char D_00AA4AE0[];
-extern char D_00AA4B08[];
-extern char gBoardStatusText[];
-extern char gBoardCursorText[];
-extern unsigned char D_00AA4EE8[];
-extern unsigned char D_00AA4FE8[];
-extern s16 D_00AA50E8[];
-extern s16 D_00AA5108[];
-extern s16 gBoardStatusDigitOffsets[];
-extern s16 gBoardCursorDigitOffsets[];
+extern char gRankTextPrefix[];
+extern char gRankTextSuffix[];
+extern char gBoardTextPrefix[];
+extern char gBoardTextSuffix[];
 
 void textTemplatesInit(void)
 {
-    char *timeText = (char *) (D_00ABCEA0 + D_00ABCE90[0x376]);
-    char *scoreText = (char *) (D_00ABCEA0 + D_00ABCE90[0x377]);
-    char *statusText = (char *) (D_00ABCEA0 + D_00ABCE90[0x378]);
-    char *cursorText = (char *) (D_00ABCEA0 + D_00ABCE90[0x379]);
+    char *timeText = OV04_TEXT(0x376);
+    char *scoreText = OV04_TEXT(0x377);
+    char *statusText = OV04_TEXT(0x378);
+    char *cursorText = OV04_TEXT(0x379);
     s16 i = 0;
 
-    D_00AA4EE8[0] = 0;
-    func_0030E3D0((char *) D_00AA4EE8, D_00AA4A88);
-    func_0030E3D0((char *) D_00AA4EE8, timeText);
-    func_0030E3D0((char *) D_00AA4EE8, D_00AA4AB8);
-    D_00AA4FE8[0] = 0;
-    func_0030E3D0((char *) D_00AA4FE8, D_00AA4A88);
-    func_0030E3D0((char *) D_00AA4FE8, scoreText);
-    func_0030E3D0((char *) D_00AA4FE8, D_00AA4AB8);
+    gBestTimesText[0] = 0;
+    strcat(gBestTimesText, gRankTextPrefix);
+    strcat(gBestTimesText, timeText);
+    strcat(gBestTimesText, gRankTextSuffix);
+    gBestScoresText[0] = 0;
+    strcat(gBestScoresText, gRankTextPrefix);
+    strcat(gBestScoresText, scoreText);
+    strcat(gBestScoresText, gRankTextSuffix);
     gBoardStatusText[0] = 0;
-    func_0030E3D0(gBoardStatusText, D_00AA4AE0);
-    func_0030E3D0(gBoardStatusText, statusText);
-    func_0030E3D0(gBoardStatusText, D_00AA4B08);
+    strcat(gBoardStatusText, gBoardTextPrefix);
+    strcat(gBoardStatusText, statusText);
+    strcat(gBoardStatusText, gBoardTextSuffix);
     gBoardCursorText[0] = 0;
-    func_0030E3D0(gBoardCursorText, D_00AA4AE0);
-    func_0030E3D0(gBoardCursorText, cursorText);
-    func_0030E3D0(gBoardCursorText, D_00AA4B08);
-    D_00AA50E8[0] = textFind((signed char *) timeText, (signed char *) "h1");
-    D_00AA50E8[1] = textFind((signed char *) timeText, (signed char *) "m1");
-    D_00AA50E8[2] = textFind((signed char *) timeText, (signed char *) "s1");
-    D_00AA50E8[3] = textFind((signed char *) timeText, (signed char *) "h2");
-    D_00AA50E8[4] = textFind((signed char *) timeText, (signed char *) "m2");
-    D_00AA50E8[5] = textFind((signed char *) timeText, (signed char *) "s2");
-    D_00AA50E8[6] = textFind((signed char *) timeText, (signed char *) "h3");
-    D_00AA50E8[7] = textFind((signed char *) timeText, (signed char *) "m3");
-    D_00AA50E8[8] = textFind((signed char *) timeText, (signed char *) "s3");
-    D_00AA50E8[9] = textFind((signed char *) timeText, (signed char *) "h4");
-    D_00AA50E8[10] = textFind((signed char *) timeText, (signed char *) "m4");
-    D_00AA50E8[11] = textFind((signed char *) timeText, (signed char *) "s4");
-    D_00AA50E8[12] = textFind((signed char *) timeText, (signed char *) "h5");
-    D_00AA50E8[13] = textFind((signed char *) timeText, (signed char *) "m5");
-    D_00AA50E8[14] = textFind((signed char *) timeText, (signed char *) "s5");
+    strcat(gBoardCursorText, gBoardTextPrefix);
+    strcat(gBoardCursorText, cursorText);
+    strcat(gBoardCursorText, gBoardTextSuffix);
+    gBestTimesDigitOffsets[0] = textFind(timeText, "h1");
+    gBestTimesDigitOffsets[1] = textFind(timeText, "m1");
+    gBestTimesDigitOffsets[2] = textFind(timeText, "s1");
+    gBestTimesDigitOffsets[3] = textFind(timeText, "h2");
+    gBestTimesDigitOffsets[4] = textFind(timeText, "m2");
+    gBestTimesDigitOffsets[5] = textFind(timeText, "s2");
+    gBestTimesDigitOffsets[6] = textFind(timeText, "h3");
+    gBestTimesDigitOffsets[7] = textFind(timeText, "m3");
+    gBestTimesDigitOffsets[8] = textFind(timeText, "s3");
+    gBestTimesDigitOffsets[9] = textFind(timeText, "h4");
+    gBestTimesDigitOffsets[10] = textFind(timeText, "m4");
+    gBestTimesDigitOffsets[11] = textFind(timeText, "s4");
+    gBestTimesDigitOffsets[12] = textFind(timeText, "h5");
+    gBestTimesDigitOffsets[13] = textFind(timeText, "m5");
+    gBestTimesDigitOffsets[14] = textFind(timeText, "s5");
     for (i = 0; i < 15; i++) {
-        D_00AA50E8[i] += strlen(D_00AA4A88);
+        gBestTimesDigitOffsets[i] += strlen(gRankTextPrefix);
     }
-    D_00AA5108[0] = textFind((signed char *) scoreText, (signed char *) "num1");
-    D_00AA5108[1] = textFind((signed char *) scoreText, (signed char *) "num2");
-    D_00AA5108[2] = textFind((signed char *) scoreText, (signed char *) "num3");
-    D_00AA5108[3] = textFind((signed char *) scoreText, (signed char *) "num4");
-    D_00AA5108[4] = textFind((signed char *) scoreText, (signed char *) "num5");
+    gBestScoresDigitOffsets[0] = textFind(scoreText, "num1");
+    gBestScoresDigitOffsets[1] = textFind(scoreText, "num2");
+    gBestScoresDigitOffsets[2] = textFind(scoreText, "num3");
+    gBestScoresDigitOffsets[3] = textFind(scoreText, "num4");
+    gBestScoresDigitOffsets[4] = textFind(scoreText, "num5");
     for (i = 0; i < 5; i++) {
-        D_00AA5108[i] += strlen(D_00AA4A88);
+        gBestScoresDigitOffsets[i] += strlen(gRankTextPrefix);
     }
-    gBoardStatusDigitOffsets[0] = textFind((signed char *) statusText, (signed char *) "#l");
-    gBoardStatusDigitOffsets[1] = textFind((signed char *) statusText, (signed char *) "#n");
-    gBoardStatusDigitOffsets[2] = textFind((signed char *) statusText, (signed char *) "#bl");
-    gBoardStatusDigitOffsets[3] = textFind((signed char *) statusText, (signed char *) "#g");
-    gBoardStatusDigitOffsets[4] = textFind((signed char *) statusText, (signed char *) "$");
-    gBoardStatusDigitOffsets[5] = textFind((signed char *) statusText, (signed char *) "#m");
+    gBoardStatusDigitOffsets[0] = textFind(statusText, "#l");
+    gBoardStatusDigitOffsets[1] = textFind(statusText, "#n");
+    gBoardStatusDigitOffsets[2] = textFind(statusText, "#bl");
+    gBoardStatusDigitOffsets[3] = textFind(statusText, "#g");
+    gBoardStatusDigitOffsets[4] = textFind(statusText, "$");
+    gBoardStatusDigitOffsets[5] = textFind(statusText, "#m");
     for (i = 0; i < 6; i++) {
-        gBoardStatusDigitOffsets[i] += strlen(D_00AA4AE0);
+        gBoardStatusDigitOffsets[i] += strlen(gBoardTextPrefix);
     }
     gBoardStatusText[gBoardStatusDigitOffsets[0]] =
         gBoardStatusText[gBoardStatusDigitOffsets[0] + 1] =
@@ -93,11 +86,11 @@ void textTemplatesInit(void)
         gBoardStatusText[gBoardStatusDigitOffsets[4]] =
         gBoardStatusText[gBoardStatusDigitOffsets[5]] =
         gBoardStatusText[gBoardStatusDigitOffsets[5] + 1] = '0';
-    gBoardCursorDigitOffsets[0] = textFind((signed char *) cursorText, (signed char *) "xx");
-    gBoardCursorDigitOffsets[1] = textFind((signed char *) cursorText, (signed char *) "yy");
-    gBoardCursorDigitOffsets[2] = textFind((signed char *) cursorText, (signed char *) "zz");
+    gBoardCursorDigitOffsets[0] = textFind(cursorText, "xx");
+    gBoardCursorDigitOffsets[1] = textFind(cursorText, "yy");
+    gBoardCursorDigitOffsets[2] = textFind(cursorText, "zz");
     for (i = 0; i < 3; i++) {
-        gBoardCursorDigitOffsets[i] += strlen(D_00AA4AE0);
+        gBoardCursorDigitOffsets[i] += strlen(gBoardTextPrefix);
     }
     gBoardCursorText[gBoardCursorDigitOffsets[0]] =
         gBoardCursorText[gBoardCursorDigitOffsets[0] + 1] =
@@ -107,15 +100,8 @@ void textTemplatesInit(void)
         gBoardCursorText[gBoardCursorDigitOffsets[2] + 1] = '0';
 }
 
-typedef signed char s8;
-typedef short s16;
-typedef int s32;
-typedef float f32;
-struct XenoActor;
-
-s32 XenoActorCheckMode();
-s32 XenoActorEnableChannel();
-s32 XenoActorSetChannelValue(struct XenoActor *, f32);
+s32 XenoActorCheckMode(struct XenoActor *actor, int motionSlot);
+s32 XenoActorEnableChannel(struct XenoActor *actor);
 
 void actorTableStartChannelValue(s16 actorIndex, s16 actorSelector, f32 channelValue) {
     MovingActorSlot *actorSlot;
@@ -140,7 +126,7 @@ void XenoActorSetChannelValueB(struct XenoActor *actor, float channelValue);
 void XenoActorEnableChannelB(struct XenoActor *actor);
 void XenoActorSetSelector(struct XenoActor *actor, int actorSelector);
 
-void actorTableStartChannelSelector(short actorIndex, short actorSelector) {
+void actorTableStartChannelSelector(s16 actorIndex, s16 actorSelector) {
     MovingActorSlot *actorSlot;
     ActorModel *model;
     struct XenoActor *actor;
@@ -168,16 +154,13 @@ void actorTableResetChannel(s16 actorIndex) {
     model->stateValue = 1.0f;
 }
 
-void xglMatrixStackUnit(void);
-void xglMatrixStackSave(Matrix4 matrix);
-
 /* Resets all 277 transforms: hidden, at the origin, unrotated, unit scale, at rest, opaque, unit matrix. */
 void transformPoolInit(void)
 {
     s32 i;
     TransformSlot *transform;
 
-    for (i = 0; i < 277; i++) {
+    for (i = 0; i < TRANSFORM_POOL_COUNT; i++) {
         transform = &gTransformPool->slots[i];
         transform->kind = -1;
         transform->flags = 0;
@@ -222,12 +205,12 @@ void transformParticleSpawn(s16 kind, Vector4 *position, f32 x, f32 y, f32 z, f3
     s32 i;
     TransformSlot *transform;
 
-    for (i = 245; i < 277; i++) {
+    for (i = PARTICLE_FIRST_SLOT; i < TRANSFORM_POOL_COUNT; i++) {
         if ((&gTransformPool->slots[i])->kind == -1) {
             break;
         }
     }
-    if (i == 277) {
+    if (i == TRANSFORM_POOL_COUNT) {
         return;
     }
     transform = &gTransformPool->slots[i];

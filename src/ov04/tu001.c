@@ -10,11 +10,9 @@
 #include "ov04/board.h"
 
 extern unsigned char gEmitterModelTable[];
-extern void *D_00AAD580[];
-extern void *D_00AAD594[];
 
-/* Loads the two files of actor `index` (fileA into the buffer D_00AAD580[index], fileB into D_00AAD594[index]),
-   or, when `preloaded` is set, takes them from CD read slots 0 and 1, and records them in D_00AA9078[index]. */
+/* Loads the two files of actor `index` (fileA into the buffer modelBuffers[index], fileB into motionBuffers[index]),
+   or, when `preloaded` is set, takes them from CD read slots 0 and 1, and records them in gActorFiles[index]. */
 void actorFilesLoad(s16 index, int fileA, int fileB, signed char preloaded)
 {
     XcLoadCommand request;
@@ -26,7 +24,7 @@ void actorFilesLoad(s16 index, int fileA, int fileB, signed char preloaded)
     if (!preloaded) {
         request.channel = 0;
         request.key = fileA;
-        request.buffer = D_00AAD580[index];
+        request.buffer = gScreenModeControlStorage.modelBuffers[index];
         request.completionCallback = 0;
         func_001B70F0(&request);
         data = request.buffer;
@@ -40,13 +38,13 @@ void actorFilesLoad(s16 index, int fileA, int fileB, signed char preloaded)
     }
     xcLocatePayload(&payload, data);
     headerA = payload;
-    D_00AA9078[index].headerACopy = *headerA;
-    D_00AA9078[index].headerA = headerA;
-    D_00AA9078[index].dataA = data;
+    gActorFiles[index].headerACopy = *headerA;
+    gActorFiles[index].headerA = headerA;
+    gActorFiles[index].dataA = data;
     if (!preloaded) {
         request.channel = 0;
         request.key = fileB;
-        request.buffer = D_00AAD594[index];
+        request.buffer = gScreenModeControlStorage.motionBuffers[index];
         request.completionCallback = 0;
         func_001B70F0(&request);
         data = request.buffer;
@@ -60,18 +58,18 @@ void actorFilesLoad(s16 index, int fileA, int fileB, signed char preloaded)
     }
     xcLocatePayload(&payload, data);
     headerB = payload;
-    D_00AA9078[index].headerBCopy = *headerB;
-    D_00AA9078[index].dataB = data;
-    D_00AA9078[index].fileNumberB = fileB;
-    D_00AA9078[index].fileNumberA = fileA;
-    D_00AA9078[index].headerB = headerB;
+    gActorFiles[index].headerBCopy = *headerB;
+    gActorFiles[index].dataB = data;
+    gActorFiles[index].fileNumberB = fileB;
+    gActorFiles[index].fileNumberA = fileA;
+    gActorFiles[index].headerB = headerB;
 }
 
 /* Creates an actor model and initializes its transform, motion and interpolation state. */
 void actorTableCreateEntry(s16 actorIndex, s16 character)
 {
     MovingActorSlot *actor = &gMovingActorSlots.slots[actorIndex];
-    ActorFileSet *files = &D_00AA9078[character];
+    ActorFileSet *files = &gActorFiles[character];
     XenoActor *model = func_0028D670();
     int resource;
     int present;
@@ -100,8 +98,7 @@ void actorTableCreateEntry(s16 actorIndex, s16 character)
     model->drawFlags = (model->drawFlags | 0x80020008) & ~1;
     model->unmodeled_12c = 0.0f;
     model->unmodeled_0a0 = 0.0f;
-    /* This word is cleared through its float view in the original. */
-    *(f32 *) &model->unmodeled_0f8 = 0.0f;
+    model->unmodeled_0f8 = 0;
     model->unmodeled_09c = 0;
     actor->position.vector.w = 1.0f;
     actor->rotation.vector.w = 1.0f;
@@ -110,21 +107,12 @@ void actorTableCreateEntry(s16 actorIndex, s16 character)
     actor->rotation.vector.x = actor->rotation.vector.y = actor->rotation.vector.z = 0.0f;
     actor->eventFlags = 0x402;
     /* Copy aligned halves in pairs to retain the original load/store order. */
-    ((u64 *) &actor->positionTo)[0] = ((u64 *) &actor->position)[0];
-    ((u64 *) &actor->positionFrom)[0] = ((u64 *) &actor->position)[0];
-    ((u64 *) &actor->positionTo)[1] = ((u64 *) &actor->position)[1];
-    ((u64 *) &actor->positionFrom)[1] = ((u64 *) &actor->position)[1];
-    ((u64 *) &actor->rotationTo)[0] = ((u64 *) &actor->rotation)[0];
-    ((u64 *) &actor->rotationFrom)[0] = ((u64 *) &actor->rotation)[0];
-    ((u64 *) &actor->rotationTo)[1] = ((u64 *) &actor->rotation)[1];
-    ((u64 *) &actor->rotationFrom)[1] = ((u64 *) &actor->rotation)[1];
+    actor->positionFrom = actor->positionTo = actor->position;
+    actor->rotationFrom = actor->rotationTo = actor->rotation;
     actor->id = character;
     actor->scale.vector.z = 1.0f;
     actor->scale.vector.w = 1.0f;
-    ((u64 *) &actor->scaleTo)[0] = ((u64 *) &actor->scale)[0];
-    ((u64 *) &actor->scaleFrom)[0] = ((u64 *) &actor->scale)[0];
-    ((u64 *) &actor->scaleTo)[1] = ((u64 *) &actor->scale)[1];
-    ((u64 *) &actor->scaleFrom)[1] = ((u64 *) &actor->scale)[1];
+    actor->scaleFrom = actor->scaleTo = actor->scale;
     actor->velocity.w = 1.0f;
     actor->fadeAlpha = 1.0f;
     actor->positionStep = -1;
@@ -146,7 +134,7 @@ void actorTableCreateEntry(s16 actorIndex, s16 character)
     actor->frameCount = 0;
     actorTableStartChannelValue(actorIndex, 1, 1.0f);
     transformSlotSetup(actorIndex + MOVING_ACTOR_TRANSFORM_FIRST, character + 39, &actor->position.vector, 0.0f);
-    (&gTransformPool->slots[actorIndex + MOVING_ACTOR_TRANSFORM_FIRST])->flags |= 4;
+    (&gTransformPool->slots[actorIndex + MOVING_ACTOR_TRANSFORM_FIRST])->flags |= TRANSFORM_FLAG_SPINNING;
 }
 
 /* Removes actor `actorIndex`: three effects burst from its transform (if shown), the transform is hidden and the
@@ -156,16 +144,16 @@ void actorTableRemoveEntry(s16 actorIndex)
     MovingActorSlot *actor = &gMovingActorSlots.slots[actorIndex];
     s32 i;
 
-    if ((&gTransformPool->slots[actorIndex + MOVING_ACTOR_TRANSFORM_FIRST])->kind != -1) {
+    if (gTransformPool->slots[actorIndex + MOVING_ACTOR_TRANSFORM_FIRST].kind != -1) {
         for (i = 0; i < 3; i++) {
             f32 x = Get_Rnd(-250, 250) / 1000.0f;
             f32 z = Get_Rnd(-250, 250) / 1000.0f;
 
             transformParticleSpawn(actor->id + 39,
-                &(&gTransformPool->slots[actorIndex + MOVING_ACTOR_TRANSFORM_FIRST])->position.vector, x, 0.25f, z, 0.3f);
+                &gTransformPool->slots[actorIndex + MOVING_ACTOR_TRANSFORM_FIRST].position.vector, x, 0.25f, z, 0.3f);
         }
     }
-    (&gTransformPool->slots[actorIndex + MOVING_ACTOR_TRANSFORM_FIRST])->kind = -1;
+    gTransformPool->slots[actorIndex + MOVING_ACTOR_TRANSFORM_FIRST].kind = -1;
     XenoActorRelease((struct XenoActor *) actor->model);
     actor->id = -1;
     actor->model = 0;

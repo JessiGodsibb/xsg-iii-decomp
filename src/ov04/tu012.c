@@ -9,11 +9,8 @@
 #include "ov04/board.h"
 #include "ov04/tu012.h"
 
-typedef short s16;
-typedef int s32;
 extern s16 ov04LastFoundIndex;
 extern s32 D_00AA9088;
-extern char *ov04NotFoundFlagPtr;
 extern char D_00AA7618[];
 extern char D_00AA7648[];
 s16 func_00A9AA50(s16, s32);
@@ -188,8 +185,6 @@ s16 textCountLineStartChars(char *text)
 extern char D_00ABE350[];
 extern char D_00ABE360[];
 extern char D_00ABE370[];
-extern char D_00AA7618[];
-extern char D_00AA7648[];
 
 /* Copies source into dest after a fixed prefix, breaking lines (with the two characters \n) after 40 bytes where a line may start, and
    marks the two search strings D_00AA7618 / D_00AA7648 if dest contains them. */

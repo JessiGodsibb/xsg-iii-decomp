@@ -3,15 +3,19 @@
 
 #include "shared.h"
 
-/* The OV04 text table: entry n is the string at D_00ABCEA0 + D_00ABCE90[n]. */
-extern int *D_00ABCE90;
-extern unsigned char *D_00ABCEA0;
+/* The OV04 text table: entry n is the string at gTextData + gTextOffsets[n]. */
+extern int *gTextOffsets;
+extern unsigned char *gTextData;
+/* The default position of each entry; below -1022 there is none (-2048: centred). */
+extern s16 *gTextDefaultX;
+extern s16 *gTextDefaultY;
+#define OV04_TEXT(entry) ((char *) (gTextData + gTextOffsets[entry]))
 
 /* Functions of ov04/tu020.c that other OV04 files call. */
-int func_00AA2D28(unsigned char *text, s16 kind, s16 x, s16 y, s16 actor, s16 transform, Vector4 *world,
+int func_00AA2D28(char *text, s16 kind, s16 x, s16 y, s16 actor, s16 transform, Vector4 *world,
                   Vector4 *screen, f32 scale, signed char flag, int color);
 void messageSlotsReset(s16 selection);
-int func_00AA3998(unsigned char *script);
+int func_00AA3998(char *script);
 void messageCloseKind(s16 kind);
 int messageShowEntry(s16 entry, s16 kind, s16 x, s16 y, s16 actor, s16 transform, Vector4 *world,
                      Vector4 *screen, f32 scale, signed char flag, int color);

@@ -1,11 +1,8 @@
 #include "common.h"
 #include "shared.h"
 #include "ov04/get_017.h"
+#include "ov04/main_calls.h"
 #include "ov04/libc.h"
-
-float Get_Distance3D(const Vector4 *fromPoint, const Vector4 *toPoint);
-
-void Get_Point_By_AngleLength(const Vector4 *startPoint, Vector4 *endPoint, float angle, float length);
 
 
 /* Half and full turn of the angle values used by the Get_/unduCheck angle helpers. */
@@ -70,13 +67,8 @@ float Get_Decimal_Surplus_for_Radius(float angle)
     return angle;
 }
 
-s32 xglMatrixStackRotX(f32);
-s32 xglMatrixStackRotY(f32);
-s32 xglMatrixStackSave();
-s32 xglMatrixStackTrans();
-s32 xglMatrixStackUnit();
-void Get_Point_By_Rotation(s32 *basePosition, Vector4 *rotatedPoint, f32 rotationX, f32 rotationY, f32 offsetZ) {
-    f32 matrix[0x10];
+void Get_Point_By_Rotation(const Vector4 *basePosition, Vector4 *rotatedPoint, f32 rotationX, f32 rotationY, f32 offsetZ) {
+    Matrix4 matrix;
     Vector4 zOffsetVector;
     f32 x;
     f32 y;
@@ -90,11 +82,11 @@ void Get_Point_By_Rotation(s32 *basePosition, Vector4 *rotatedPoint, f32 rotatio
     xglMatrixStackTrans(basePosition);
     xglMatrixStackRotY(rotationY);
     xglMatrixStackRotX(rotationX);
-    xglMatrixStackTrans(&zOffsetVector.x);
-    xglMatrixStackSave(&matrix[0]);
-    x = matrix[0xC];
-    y = matrix[0xD];
-    z = matrix[0xE];
+    xglMatrixStackTrans(&zOffsetVector);
+    xglMatrixStackSave(matrix);
+    x = matrix[3][0];
+    y = matrix[3][1];
+    z = matrix[3][2];
     rotatedPoint->z = z;
     rotatedPoint->y = y;
     rotatedPoint->x = x;

@@ -2,8 +2,6 @@
 #include "shared.h"
 #include "ov04/board.h"
 
-int Check_CrossingOver(const Vector4 *firstLineStart, const Vector4 *firstLineEnd,
-                       const Vector4 *secondLineStart, const Vector4 *secondLineEnd);
 unsigned short xglSRand(void);
 float xglFRand(void);
 void xglVectorInner(float *destination, const Vector4 *left, const Vector4 *right);

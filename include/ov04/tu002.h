@@ -10,6 +10,7 @@ void actorTableRemoveRange(s16 first, s16 last);
 int actorTableSpawn(s16 character, signed char playSound);
 void actorTablePushOut(s16 actorIndex);
 void actorTableExpireLongest(void);
+s16 actorTableCountActive(void);
 void uwamonoProjectToScreen(const Vector4 *query, ScreenVector4 *position);
 
 void actorTableStartAppear(s16 actorIndex);

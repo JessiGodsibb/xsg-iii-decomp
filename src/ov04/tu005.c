@@ -10,18 +10,17 @@
 #include "ov04/tu002.h"
 #include "ov04/tu004.h"
 #include "ov04/tu005.h"
+#include "ov04/tu013.h"
 #include "ov04/main_calls.h"
 #include "ov04/tu006.h"
 #include "ov04/tu008.h"
 #include "ov04/tu015.h"
-#include "ov04/tu013.h"
 #include "ov04/tu014.h"
 #include "ov04/tu018.h"
 #include "ov04/tu020.h"
 #include "ov04/pad.h"
 #include "ov04/tu009.h"
 #include "ov04/tu011.h"
-#include "ov04/tu013.h"
 #include "ov04/tu001.h"
 #include "ov04/tu022.h"
 
@@ -189,13 +188,10 @@ void titleScreenOpen(void)
     func_00AA3C68();
     soundPlay(-1, 2, 3);
     gScreenModeControlStorage.screenMode = 3;
-    gScreenModeControlStorage.modeBits &= ~0x10000000;
+    gScreenModeControlStorage.modeBits &= ~SCREEN_MODE_SOUND_TEST;
     gScreenModeControlStorage.countdownTicks = gScreenModeControlStorage.unlockStep = gScreenModeControlStorage.waveStep = 0;
 }
 
-
-
-#define SCREEN_MODE_SOUND_TEST 0x10000000
 
 #define COUNTDOWN_ENDED -1
 #define COUNTDOWN_FRAMES 60
@@ -209,8 +205,6 @@ void titleScreenOpen(void)
 
 extern s16 gWaveColorPatterns[][3];
 extern s16 gSoundTestTracks[][2];
-extern s8 gCheatCodesEnabled;
-extern s8 gMasterCodeActive;
 
 
 /* One frame of the pad-display screen: runs the countdown, colours and waves the button records, steps the lifts
@@ -553,7 +547,7 @@ void mainMenuUpdate(void)
     }
 }
 
-extern int D_00AA4B50[];
+extern int gCharacterSelectColors[];
 
 void characterSelectOpen(void)
 {
@@ -568,8 +562,8 @@ void characterSelectOpen(void)
     }
     for (j = 0; j < 4; j++) {
         gScreenModeControlStorage.menuTexts[j + 5] = messageShowEntry(gOptionWords.characterIndex[j] + 0x340,
-            19, 64, 100 + j * 80, -1, -1, 0, 0, 2.0f, 0, D_00AA4B50[j]);
-        gScreenModeControlStorage.menuTextColors[j + 5] = D_00AA4B50[j];
+            19, 64, 100 + j * 80, -1, -1, 0, 0, 2.0f, 0, gCharacterSelectColors[j]);
+        gScreenModeControlStorage.menuTextColors[j + 5] = gCharacterSelectColors[j];
     }
     messageShowEntry(0x26D, 13, 200, 368, -1, -1, 0, 0, 2.0f, 0, 0x6C3F3F5F);
     actorTableRemoveRange(-1, -1);
@@ -658,7 +652,7 @@ void characterSelectUpdate(void)
         }
         for (i = 0; i < 5; i++) {
             for (j = 0; j < 4; j++) {
-                if (gScreenModeControlStorage.modelBuffers[i] == D_00AA9078[j].dataA) {
+                if (gScreenModeControlStorage.modelBuffers[i] == gActorFiles[j].dataA) {
                     break;
                 }
             }
@@ -669,7 +663,7 @@ void characterSelectUpdate(void)
         }
         for (i = 0; i < 5; i++) {
             for (j = 0; j < 4; j++) {
-                if (gScreenModeControlStorage.motionBuffers[i] == D_00AA9078[j].dataB) {
+                if (gScreenModeControlStorage.motionBuffers[i] == gActorFiles[j].dataB) {
                     break;
                 }
             }

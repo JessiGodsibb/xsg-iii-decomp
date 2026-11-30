@@ -12,7 +12,6 @@
 #include "ov04/tu009.h"
 
 
-
 void backgroundFadeUpdate(void)
 {
     Vector4 position;
@@ -59,7 +58,7 @@ void backgroundModelSet(short kind)
 }
 
 /* Initializes each 0x180-byte buffer. The colour slots at +0x70 also hold
-   segment ends in gEdgeVertexBuffers. */
+   segment ends in edgeBuffers[2]. */
 void ov04InitEntryDefaults(void)
 {
     EdgeVertexBuffer *vertexBuffer;
@@ -70,20 +69,20 @@ void ov04InitEntryDefaults(void)
     do {
         switch (edgeBufferPass) {
           case 0:
-            vertexBuffer = D_00AAD0F0;
+            vertexBuffer = &gScreenModeControlStorage.edgeBuffers[0];
             break;
 
           case 2:
-            vertexBuffer = &gEdgeVertexBuffers;
+            vertexBuffer = &gScreenModeControlStorage.edgeBuffers[2];
             break;
 
           case 1:
             /* Both branches are needed to preserve the original branch layout. */
             if (vertexBuffer) {
-                vertexBuffer = &D_00AAD270;
+                vertexBuffer = &gScreenModeControlStorage.edgeBuffers[1];
                 break;
             } else {
-                vertexBuffer = &D_00AAD270;
+                vertexBuffer = &gScreenModeControlStorage.edgeBuffers[1];
                 break;
             }
         }

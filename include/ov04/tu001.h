@@ -25,7 +25,7 @@ typedef struct ActorFileSet {
     ActorFileHeaderB headerBCopy;  /* 0x38 */
 } ActorFileSet;
 
-extern ActorFileSet *D_00AA9078;
+extern ActorFileSet *gActorFiles;
 void actorFilesLoad(s16 index, int fileA, int fileB, signed char preloaded);
 
 /* Functions of ov04/tu001.c that other OV04 files call. */

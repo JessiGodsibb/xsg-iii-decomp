@@ -17,6 +17,7 @@
 #include "ov04/tu009.h"
 #include "ov04/tu013.h"
 #include "ov04/tu015.h"
+#include "ov04/tu016.h"
 #include "ov04/tu014.h"
 #include "ov04/tu018.h"
 #include "ov04/tu020.h"
@@ -26,27 +27,14 @@
 #include "main/xgl_cd.h"
 
 
-typedef signed char s8;
-typedef int s32;
-
-
-
-/* Direct indexing changes address instruction order in boardCellModelCreate and boardCheckSpaceAbove. */
-static inline s16 *entryCellAt(s32 cellIndex)
-{
-    return &gEntryCellTable->cells[cellIndex];
-}
-
 s32 boardCheckSpaceAbove(EntryCoord *coord, s16 cellValue);
 s32 boardCheckHeadroomBelow(EntryCoord *coord);
 s32 boardCheckNeighbourFacing(EntryCoord *coord, s16 cellValue);
 s32 boardCheckSlopeExit(EntryCoord *coord, s16 cellValue);
 s16 boardFindFreeLift(void);
 s32 boardPlaceLift(EntryCoord *coord, s16 cellValue);
-void boardCellModelCreate(EntryCoord *coord);
 s32 actorTableOverlapsCell(s16 actorIndex, EntryCoord *coord);
 s16 transformPoolFindAt(EntryCoord *coord);
-void boardEditorShowMessage(s16 message);
 s32 boardRemoveCell(EntryCoord *coord);
 
 /* Message ids passed to boardEditorShowMessage (board editor messages), named after the condition that raises them. */
@@ -264,9 +252,9 @@ void boardCellModelCreate(EntryCoord *coord)
         }
     }
     if (kind >= 14 && kind <= 18) {
-        for (slot = 177; slot < 181 && (slot + gTransformPool->slots)->kind != -1; slot++) {
+        for (slot = SPAWN_POINT_FIRST_SLOT; slot < SPAWN_POINT_FIRST_SLOT + 4 && (slot + gTransformPool->slots)->kind != -1; slot++) {
         }
-        if (slot == 181) {
+        if (slot == SPAWN_POINT_FIRST_SLOT + 4) {
             return;
         }
     }
@@ -315,13 +303,10 @@ void boardCellCenter(EntryCoord *coord, TransformPosition *position) {
 
 void boardPlayStart(void)
 {
-    /* The do/while (0) only gives the code layout of the original. */
-    do {
     EntryCoord coord;
     TransformPosition center;
     char stageText[] = "...WORLD 0-00";
     char customText[] = "EDIT STAGE 00";
-    ScreenModeControl *screen;
     s16 spawn = 0;
     s32 group;
     s32 row;
@@ -338,11 +323,9 @@ void boardPlayStart(void)
             gTransformPool->slots[LIFT_END_FIRST_SLOT + index].kind = -1;
         }
 
-        screen = &gScreenModeControlStorage;
         for (index = 0; index < 4; index++) {
-            (&screen->spawnPoints[index])->columnIndex = -1;
-            (&screen->spawnPoints[index])->rowIndex = -1;
-            (&screen->spawnPoints[index])->cellGroupIndex = -1;
+            gScreenModeControlStorage.spawnPoints[index].cellGroupIndex = gScreenModeControlStorage.spawnPoints[index].rowIndex
+                = gScreenModeControlStorage.spawnPoints[index].columnIndex = -1;
         }
     }
     for (group = 0; group < BOARD_CELL_GROUPS; group++) {
@@ -358,8 +341,7 @@ void boardPlayStart(void)
             }
         }
     }
-    /* Union mode accesses preserve the original load and store ordering. */
-    flags = ((union { int value; } *) &gScreenModeControlStorage.modeBits)->value;
+    flags = gScreenModeControlStorage.modeBits;
     flags &= ~0x10;
     flags &= ~0x400;
     flags &= ~0x1000;
@@ -369,7 +351,7 @@ void boardPlayStart(void)
     flags &= ~4;
     gScreenModeControlStorage.displayLimit = gEntryCellTable->counterA;
     gScreenModeControlStorage.displayCount = gEntryCellTable->counterB;
-    ((TransformPosition *) &((union { int value; } *) &gScreenModeControlStorage.modeBits)->value)->ivector[0] = flags;
+    gScreenModeControlStorage.modeBits = flags;
     gScreenModeControlStorage.progressCount = 0;
     gScreenModeControlStorage.spawnedCount = 0;
     gScreenModeControlStorage.spawnRateIndex = 0;
@@ -397,7 +379,7 @@ void boardPlayStart(void)
     coord.rowIndex = 4;
     coord.columnIndex = coord.cellGroupIndex = 9;
     boardCellCenter(&coord, &center);
-    if (!(((union { int value; } *) &gScreenModeControlStorage.modeBits)->value & 0x10000)) {
+    if (!(gScreenModeControlStorage.modeBits & 0x10000)) {
         gScreenModeControlStorage.cameraFocus = gScreenModeControlStorage.cameraFocusTarget
             = gEntryCellTable->cameraFocus;
         gScreenModeControlStorage.cameraPitchHome = gScreenModeControlStorage.cameraPitchTarget
@@ -412,24 +394,24 @@ void boardPlayStart(void)
         gScreenModeControlStorage.cameraDistanceTarget = gEntryCellTable->cameraDistance;
     }
 
-    playMode = ((union { int value; } *) &gScreenModeControlStorage.modeBits)->value;
+    playMode = gScreenModeControlStorage.modeBits;
     gTransformPool->slots[0].kind = -1;
     gTransformPool->slots[1].kind = -1;
     gTransformPool->slots[3].kind = -1;
     /* One shared else path preserves the mode reload after either test. */
     if (!(playMode & 0x100) &&
-        (messageSlotsReset(-1), !(((union { int value; } *) &gScreenModeControlStorage.modeBits)->value & 0x100))) {
-        ((union { int value; } *) &gScreenModeControlStorage.modeBits)->value |= 0x40;
-        ((union { int value; } *) &gScreenModeControlStorage.modeBits)->value &= ~1;
+        (messageSlotsReset(-1), !(gScreenModeControlStorage.modeBits & 0x100))) {
+        gScreenModeControlStorage.modeBits |= 0x40;
+        gScreenModeControlStorage.modeBits &= ~SCREEN_MODE_PAUSED;
         ov04EnterModeD();
         soundPlay(-1, 2, 1);
     } else {
-        ((union { int value; } *) &gScreenModeControlStorage.modeBits)->value |= 0x10;
+        gScreenModeControlStorage.modeBits |= SCREEN_MODE_DEMO_INPUT;
     }
     actorTableRemoveRange(-1, -1);
-    if (((union { int value; } *) &gScreenModeControlStorage.modeBits)->value & 0x100) {
-        if (((union { int value; } *) &gScreenModeControlStorage.modeBits)->value & 0x200) {
-            ((union { int value; } *) &gScreenModeControlStorage.modeBits)->value |= 0x440;
+    if (gScreenModeControlStorage.modeBits & 0x100) {
+        if (gScreenModeControlStorage.modeBits & 0x200) {
+            gScreenModeControlStorage.modeBits |= 0x440;
             actorTableSpawn(-1, 1);
         } else {
             for (index = 0; index < 4; index++) {
@@ -467,10 +449,10 @@ void boardPlayStart(void)
         }
     }
     globalVec3SetPreset(gScreenModeControlStorage.stageNumber / 10);
-    ((union { int value; } *) &gScreenModeControlStorage.modeBits)->value &= ~0x400000;
-    ((union { int value; } *) &gScreenModeControlStorage.modeBits)->value &= ~0x8000000;
-    if (((union { int value; } *) &gScreenModeControlStorage.modeBits)->value & 0x10000) {
-        ((union { int value; } *) &gScreenModeControlStorage.modeBits)->value &= ~0x40;
+    gScreenModeControlStorage.modeBits &= ~0x400000;
+    gScreenModeControlStorage.modeBits &= ~0x8000000;
+    if (gScreenModeControlStorage.modeBits & 0x10000) {
+        gScreenModeControlStorage.modeBits &= ~0x40;
     }
     if (gScreenModeControlStorage.stageNumber / 10 != 9) {
         if ((u16) (gScreenModeControlStorage.stageNumber / 10) % 2 == 0) {
@@ -486,7 +468,6 @@ void boardPlayStart(void)
     } else {
         gScreenModeControlStorage.liftTravel = 7;
     }
-    } while (0);
 }
 
 
@@ -660,7 +641,7 @@ void boardEditorOpen(s8 resetText)
     gScreenModeControlStorage.modeBits &= ~0x100;
     gScreenModeControlStorage.modeBits &= ~0x200;
     gScreenModeControlStorage.modeBits &= ~0x400;
-    gScreenModeControlStorage.modeBits &= ~1;
+    gScreenModeControlStorage.modeBits &= ~SCREEN_MODE_PAUSED;
     gScreenModeControlStorage.modeBits &= ~0x40;
     gScreenModeControlStorage.modeBits &= ~0x20;
     gScreenModeControlStorage.stageNumber = 80;
@@ -691,10 +672,6 @@ void boardEditorOpen(s8 resetText)
 }
 
 
-#define SCREEN_MODE_DEMO_INPUT 0x10 /* the pads are replaced by demoButtons (script command) */
-#define SCREEN_MODE_PLACING 0x01000000
-#define SCREEN_MODE_LOCKED 0x02000000
-
 /* The pad direction that moves the cursor along each axis, per camera quadrant (indices DIRECTION_KEY_*). */
 #define DIRECTION_KEY_COLUMN_DOWN 0
 #define DIRECTION_KEY_GROUP_UP 1
@@ -706,11 +683,6 @@ typedef struct DirectionKeyTable {
 } DirectionKeyTable;
 
 extern DirectionKeyTable gCursorDirectionKeys;
-extern char gBoardStatusText[];
-extern char gBoardCursorText[];
-extern s16 gBoardStatusDigitOffsets[6];
-extern s16 gBoardCursorDigitOffsets[3];
-extern s8 gMasterCodeActive;
 
 void boardSetLiftPath(EntryCoord *cursor, EntryCoord *target);
 s16 boardCountFreeLifts(void);
@@ -1178,13 +1150,11 @@ void boardEditorUpdate(void)
     }
 }
 
-extern u16 gEffectIdTable[];
-
 void effectRestartFromTable(void) {
     s16 effectId;
 
     messageCloseKind(0x15);
-    effectId = gEffectIdTable[0] + 0x200;
+    effectId = gScreenModeControlStorage.cachedCellEntry + 0x200;
     messageShowEntry(effectId, 0x15, 0x7C, 0x24, -1, -1, 0, 0, 1.0f, 0, 0x602F4F5F);
 }
 
@@ -1231,7 +1201,7 @@ s32 boardCheckHeadroomBelow(EntryCoord *coord)
                                 + (coord->rowIndex - i) * BOARD_COLUMNS + coord->columnIndex);
             if (cell >= 14 && cell <= 23) {
                 boardEditorShowMessage(0x21B);
-                return (gOptionWords.flags & 0x4000) > 0;
+                return (gOptionWords.flags & OPTION_EDIT_UNLIMITED) > 0;
             }
         }
     }
@@ -1306,13 +1276,13 @@ s32 boardPlaceLift(EntryCoord *coord, s16 cellValue)
     }
     gEntryCellTable->liftCoords[lift] = *coord;
     gEntryCellTable->liftTravel[lift] = 0;
-    gEntryCellTable->liftDirection[lift] = -1;
+    gEntryCellTable->liftDirection[lift] = LIFT_DIRECTION_NONE;
     *entryCellAt(coord->cellGroupIndex * (BOARD_ROWS * BOARD_COLUMNS) + coord->rowIndex * BOARD_COLUMNS
                  + coord->columnIndex) = cellValue;
     boardCellTransformSetup(lift + LIFT_FIRST_SLOT, coord, cellValue);
     for (slot = LIFT_RAIL_FIRST_SLOT + lift * LIFT_RAIL_SLOTS; slot < LIFT_RAIL_FIRST_SLOT + (lift + 1) * LIFT_RAIL_SLOTS; slot++) {
         if ((&gTransformPool->slots[slot])->kind != -1) {
-            boardRemoveCell(&(&gTransformPool->slots[slot])->coord);
+            boardRemoveCell(&gTransformPool->slots[slot].coord);
         }
         (&gTransformPool->slots[slot])->kind = -1;
     }
@@ -1359,7 +1329,7 @@ void boardSetLiftPath(EntryCoord *cursor, EntryCoord *target)
             gEntryCellTable->liftDirection[liftIndex] = 5;
             break;
         }
-        gEntryCellTable->liftDirection[liftIndex] = -1;
+        gEntryCellTable->liftDirection[liftIndex] = LIFT_DIRECTION_NONE;
         break;
     }
     dx = cursor->cellGroupIndex - target->cellGroupIndex;
@@ -1382,7 +1352,7 @@ void boardSetLiftPath(EntryCoord *cursor, EntryCoord *target)
     boardCellTransformSetup(firstTrail, &gEntryCellTable->liftCoords[liftIndex], 24);
     boardCellTransformSetup(liftIndex + LIFT_FIRST_SLOT, &gEntryCellTable->liftCoords[liftIndex], kind);
     boardCellTransformSetup(liftIndex + LIFT_END_FIRST_SLOT, target, kind);
-    (&gTransformPool->slots[liftIndex + LIFT_END_FIRST_SLOT])->opacity = 0.5f;
+    gTransformPool->slots[liftIndex + LIFT_END_FIRST_SLOT].opacity = 0.5f;
 }
 
 /* Removes the lift at coord: hides its models and rails, clears the cells it travels over and frees its entry. */
@@ -1414,7 +1384,7 @@ void boardRemoveLift(EntryCoord *coord)
         gEntryCellTable->liftCoords[liftIndex].rowIndex =
         gEntryCellTable->liftCoords[liftIndex].columnIndex = 0;
     gEntryCellTable->liftTravel[liftIndex] = -1;
-    gEntryCellTable->liftDirection[liftIndex] = -1;
+    gEntryCellTable->liftDirection[liftIndex] = LIFT_DIRECTION_NONE;
 }
 
 /* The lifts: LIFT_COUNT moving platforms of the board. Lift j is drawn by transform slot LIFT_FIRST_SLOT + j; its
@@ -1460,9 +1430,6 @@ s16 boardFindLiftAt(EntryCoord *coord)
     return -1;
 }
 
-/* LIFT_DIRECTION_* (the axis a lift pushes an actor along): -z, +x, +z, -x, -y, +y. */
-#define LIFT_DIRECTION_NONE -1
-
 /* Lane states (ScreenModeControl.liftState). */
 #define LIFT_STATE_IDLE 0
 #define LIFT_STATE_RISING 1
@@ -1472,9 +1439,6 @@ s16 boardFindLiftAt(EntryCoord *coord)
 #define LIFT_STATE_HELD 5
 
 /* Actor yaw facing away from each horizontal LIFT_DIRECTION_*: one f32[4], which the scaffold labels entry by entry. */
-extern f32 D_00AA44BC[];
-extern f32 D_00AA44C0[];
-extern f32 D_00AA44C4[];
 
 
 /* Runs the lifts: each lane's button raises its lifts while held, then the lifts move their transforms one step and
@@ -1633,7 +1597,7 @@ void boardLiftsUpdate(void) {
 
                         raised->walkTarget.vector.y = standY + 0.35f;
                         raised->velocity.y += delta.vector.y * 0.35f;
-                        if (raised->motionState == 2) {
+                        if (raised->motionState == ACTOR_STATE_SLOPE) {
                             raised->motionState = ACTOR_STATE_WALKING;
                         }
                     }
@@ -1697,19 +1661,19 @@ void boardLiftsUpdate(void) {
             case 1:
                 actor->position.vector.x = lift->position.vector.x + 0.5f + actor->extent.vector.x * 1.01f;
                 actor->velocity.x += delta.vector.x;
-                actor->targetHeading = D_00AA44BC[0];
+                actor->targetHeading = gDirectionFacingYaw[1];
                 actor->direction = 1;
                 break;
             case 2:
                 actor->position.vector.z = lift->position.vector.z + 0.5f + actor->extent.vector.z * 1.01f;
                 actor->velocity.z += delta.vector.z;
-                actor->targetHeading = D_00AA44C0[0];
+                actor->targetHeading = gDirectionFacingYaw[2];
                 actor->direction = 2;
                 break;
             case 3:
                 actor->position.vector.x = lift->position.vector.x - 0.5f - actor->extent.vector.x * 1.01f;
                 actor->velocity.x += delta.vector.x;
-                actor->targetHeading = D_00AA44C4[0];
+                actor->targetHeading = gDirectionFacingYaw[3];
                 actor->direction = 3;
                 break;
             case 4:
@@ -1808,9 +1772,8 @@ void boardCellTransformSetup(s16 slot, EntryCoord *coord, s16 kind)
     TransformSlot *transform;
     TransformPosition position;
     EntryCoord below;
-    /* The original narrows the table word offset before converting it to bytes. */
-    s16 offset = kind * 7;
-    s16 modelKind = ((ScreenEffectEntry *)((u8 *)gBoardCellKindTable + (offset * 4)))->modelKind;
+    s16 offset = kind * (sizeof(ScreenEffectEntry) / sizeof(int));
+    s16 modelKind = cellKindEntry(offset)->modelKind;
 
     if (kind == 1 && coord->rowIndex + 1 < BOARD_ROWS
         && gEntryCellTable->cells[(coord->rowIndex + 1) * BOARD_COLUMNS + (coord->cellGroupIndex * (BOARD_ROWS * BOARD_COLUMNS)
@@ -1826,7 +1789,7 @@ void boardCellTransformSetup(s16 slot, EntryCoord *coord, s16 kind)
     transform->position.vector.w = 1.0f;
     transform->rotation.vector.x = transform->rotation.vector.z = 0.0f;
     transform->rotation.vector.w = 1.0f;
-    transform->rotation.vector.y = ((ScreenEffectEntry *)((u8 *)gBoardCellKindTable + (offset * 4)))->angle / 180.0f * 3.1415927f;
+    transform->rotation.vector.y = cellKindEntry(offset)->angle / 180.0f * 3.1415927f;
     transform->scale.vector.z = 1.0f;
     transform->scale.vector.y = 1.0f;
     transform->scale.vector.x = 1.0f;
@@ -1844,7 +1807,7 @@ s16 transformPoolFindAt(EntryCoord *coord)
 {
     s32 index;
 
-    for (index = 0; index < 277; index++) {
+    for (index = 0; index < TRANSFORM_POOL_COUNT; index++) {
         if (gTransformPool->slots[index].kind != -1
             && coord->cellGroupIndex == gTransformPool->slots[index].coord.cellGroupIndex
             && coord->rowIndex == gTransformPool->slots[index].coord.rowIndex
@@ -1859,11 +1822,11 @@ s32 actorStepInterpolation(MovingActorSlot *actor)
 {
     s32 changed = 0;
 
-    if ((gScreenModeControlStorage.modeBits & 1) != 0 || gScreenModeControlStorage.inputDelayTicks > 0) {
+    if ((gScreenModeControlStorage.modeBits & SCREEN_MODE_PAUSED) != 0 || gScreenModeControlStorage.inputDelayTicks > 0) {
         return 0;
     }
     if (actor->positionStep != -1) {
-        Get_MiddlePoint(&actor->positionFrom, &actor->positionTo, actor->positionStep,
+        Get_MiddlePoint(&actor->positionFrom.vector, &actor->positionTo.vector, actor->positionStep,
             actor->positionDuration, &actor->position.vector);
         actor->positionStep++;
         if (actor->positionStep > actor->positionDuration) {
@@ -1873,7 +1836,7 @@ s32 actorStepInterpolation(MovingActorSlot *actor)
         changed = 1;
     }
     if (actor->rotationStep != -1) {
-        Get_MiddlePoint(&actor->rotationFrom, &actor->rotationTo, actor->rotationStep,
+        Get_MiddlePoint(&actor->rotationFrom.vector, &actor->rotationTo.vector, actor->rotationStep,
             actor->rotationDuration, &actor->rotation.vector);
         actor->rotationStep++;
         if (actor->rotationStep > actor->rotationDuration) {
@@ -1886,11 +1849,11 @@ s32 actorStepInterpolation(MovingActorSlot *actor)
         changed = 1;
     }
     if (actor->scaleStep != -1) {
-        actor->scale.vector.x = actor->scaleFrom.x + (actor->scaleTo.x - actor->scaleFrom.x)
+        actor->scale.vector.x = actor->scaleFrom.vector.x + (actor->scaleTo.vector.x - actor->scaleFrom.vector.x)
             * actor->scaleStep / actor->scaleDuration;
-        actor->scale.vector.y = actor->scaleFrom.y + (actor->scaleTo.y - actor->scaleFrom.y)
+        actor->scale.vector.y = actor->scaleFrom.vector.y + (actor->scaleTo.vector.y - actor->scaleFrom.vector.y)
             * actor->scaleStep / actor->scaleDuration;
-        actor->scale.vector.z = actor->scaleFrom.z + (actor->scaleTo.z - actor->scaleFrom.z)
+        actor->scale.vector.z = actor->scaleFrom.vector.z + (actor->scaleTo.vector.z - actor->scaleFrom.vector.z)
             * actor->scaleStep / actor->scaleDuration;
         actor->scaleStep++;
         if (actor->scaleStep > actor->scaleDuration) {
@@ -1920,7 +1883,7 @@ void actorTableUpdate(void)
     ActorModel *model;
     TransformPosition point;
 
-    if (!(gScreenModeControlStorage.modeBits & 1) && gScreenModeControlStorage.inputDelayTicks <= 0) {
+    if (!(gScreenModeControlStorage.modeBits & SCREEN_MODE_PAUSED) && gScreenModeControlStorage.inputDelayTicks <= 0) {
         for (i = 0; i < 4; i++) {
             gMovingActorSlots.slots[i].previousPosition = gMovingActorSlots.slots[i].position;
             if (gMovingActorSlots.slots[i].id != -1) {
@@ -1951,7 +1914,7 @@ void actorTableUpdate(void)
             actor = &gMovingActorSlots.slots[i];
         }
     }
-    if ((gScreenModeControlStorage.modeBits & 1) || gScreenModeControlStorage.inputDelayTicks > 0) {
+    if ((gScreenModeControlStorage.modeBits & SCREEN_MODE_PAUSED) || gScreenModeControlStorage.inputDelayTicks > 0) {
         for (i = 0; i < 4; i++) {
             model = gMovingActorSlots.slots[i].model;
             if (gMovingActorSlots.slots[i].id != -1) {
@@ -1969,7 +1932,7 @@ void actorTableUpdate(void)
             continue;
         }
         model->drawFlags = (model->drawFlags & ~0x8000) | 0x8000000;
-        if (actor->eventFlags & 2) {
+        if (actor->eventFlags & ACTOR_EVENT_SHOWN) {
             model->drawFlags &= ~4;
         } else {
             model->drawFlags |= 4;
@@ -2001,12 +1964,12 @@ typedef struct BoardRenderAssets {
     BoardRenderPair pairs[0];
 } BoardRenderAssets;
 
-extern BoardRenderAssets D_00ABCEA8;
+extern BoardRenderAssets gBoardRenderAssets;
 
 /* Keep the asset-list header displacement on the final model and texture loads. */
 static inline BoardRenderAssets *boardRenderAssetsAt(s32 kind)
 {
-    return (BoardRenderAssets *) ((unsigned char *) &D_00ABCEA8 + kind * sizeof(BoardRenderPair));
+    return (BoardRenderAssets *) ((unsigned char *) &gBoardRenderAssets + kind * sizeof(BoardRenderPair));
 }
 
 void transformPoolUpdateDraw(void)
@@ -2016,12 +1979,12 @@ void transformPoolUpdateDraw(void)
     float distance;
 
     pxySetColorScale(&gScreenModeControlStorage.fadeColor);
-    for (index = 0; index < 277; index++) {
+    for (index = 0; index < TRANSFORM_POOL_COUNT; index++) {
         slot = &gTransformPool->slots[index];
         if (slot->kind == -1) {
             continue;
         }
-        if (!(gScreenModeControlStorage.modeBits & 1) && gScreenModeControlStorage.inputDelayTicks <= 0) {
+        if (!(gScreenModeControlStorage.modeBits & SCREEN_MODE_PAUSED) && gScreenModeControlStorage.inputDelayTicks <= 0) {
             if (slot->flags & TRANSFORM_FLAG_FALLING) {
                 slot->velocity.y -= 0.02f;
                 slot->velocity.x *= 0.95f;
@@ -2030,10 +1993,10 @@ void transformPoolUpdateDraw(void)
             slot->position.vector.x += slot->velocity.x;
             slot->position.vector.y += slot->velocity.y;
             slot->position.vector.z += slot->velocity.z;
-            if (slot->flags & 4) {
+            if (slot->flags & TRANSFORM_FLAG_SPINNING) {
                 slot->rotation.vector.y += 0.2f;
             }
-            if (slot->flags & 8) {
+            if (slot->flags & TRANSFORM_FLAG_SHRINKING) {
                 slot->scale.vector.x = slot->scale.vector.y = slot->scale.vector.z
                     = floatApproach(slot->scale.vector.x, 0.0f, 8.0f);
                 if (--slot->lifetime <= 0) {
@@ -2208,7 +2171,7 @@ void boardSaveStageFile(s16 source, s16 stage)
     indexBitClearSecond(stage);
 }
 /* Loads saved stage `stage` into board `destination` of gEntryCellTable (-1: only check that it exists). The
-   stage file is read into the board at D_00AA47C0, its board data moved to the start of that buffer, and kept as
+   stage file is read into the board at gSpareBoard, its board data moved to the start of that buffer, and kept as
    board stage + 2 so the next load needs no CD read. Returns 0 when the file is missing. */
 int boardLoadStageFile(s16 destination, s16 stage)
 {
@@ -2217,12 +2180,12 @@ int boardLoadStageFile(s16 destination, s16 stage)
     char path[] = "mg1\\com\\Stage\\Stage_0000.BMP";
 
     /* Not sure: 0x1B36 is where the board data starts in the stage file. pixels is set in two steps: the original
-       loads D_00AA47C0 again for buffer. */
-    pixels = (unsigned char *) D_00AA47C0;
+       loads gSpareBoard again for buffer. */
+    pixels = (unsigned char *) gSpareBoard;
     pixels += 0x1B36;
-    buffer = D_00AA47C0;
+    buffer = gSpareBoard;
 
-    if ((s8) gScreenModeControlStorage.stageCacheLoaded[stage] == 1) {
+    if (gScreenModeControlStorage.stageCacheLoaded[stage] == 1) {
         if (destination == -1) {
             return 1;
         }
@@ -2238,8 +2201,8 @@ int boardLoadStageFile(s16 destination, s16 stage)
         if (destination == -1) {
             return 1;
         }
-        xglCdReadFile(path, D_00AA47C0, CD_READ_NO_EXTRACT, CD_NOTIFY_DUMMY);
-        func_0030CFA4(D_00AA47C0, pixels, sizeof(BoardImage));
+        xglCdReadFile(path, gSpareBoard, CD_READ_NO_EXTRACT, CD_NOTIFY_DUMMY);
+        func_0030CFA4(gSpareBoard, pixels, sizeof(BoardImage));
         gEntryCellTable[destination] = *buffer;
         gScreenModeControlStorage.stageCacheLoaded[stage] = 1;
         gEntryCellTable[stage + 2] = *buffer;
@@ -2247,10 +2210,10 @@ int boardLoadStageFile(s16 destination, s16 stage)
     return 1;
 }
 
-/* Swaps boards 0 and 1 of gEntryCellTable through the board at D_00AA47C0. */
+/* Swaps boards 0 and 1 of gEntryCellTable through the board at gSpareBoard. */
 void boardSwapFirstTwo(void)
 {
-    BoardImage *spare = D_00AA47C0;
+    BoardImage *spare = gSpareBoard;
 
     *spare = gEntryCellTable[0];
     gEntryCellTable[0] = gEntryCellTable[1];

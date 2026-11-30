@@ -23,6 +23,6 @@ void cdReadSlotStart(s16 slotNumber, int fileNumber, void *buffer);
 int func_001B60B8(int mode);
 
 /* The file names of the OV04 files, by file number. */
-extern const char *D_00AA9258[];
+extern const char *gOv04FileNames[];
 
 #endif

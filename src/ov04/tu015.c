@@ -2,18 +2,15 @@
  * OV04 original TU 15: 0x00a9dd40..0x00a9e368 (10 functions)
  */
 #include "common.h"
+#include "main/sound_driver.h"
 #include "ov04/board.h"
 #include "ov04/libc.h"
 #include "ov04/tu015.h"
 #include "ov04/tu020.h"
 
-typedef int s32;
-s32 soundSlotSetVolume(s32 index, s32 level, s32 extra);
-
 
 extern char D_00ABE3C8[];
 extern char D_00ABE3D0[];
-int soundSlotStartNumbered(int slot, const char *name);
 
 void musicPlay(s16 music)
 {
@@ -40,8 +37,8 @@ void soundDefaultSlotReset(void) {
 
 int textIsNoLineStartChar(const unsigned char *character)
 {
-    const unsigned char *text = D_00ABCEA0 + D_00ABCE90[0x24D];
-    s16 length = strlen((const char *)text);
+    const unsigned char *text = gTextData + gTextOffsets[0x24D];
+    s16 length = strlen(text);
     s32 i;
 
     for (i = 0; i < length; i += 2) {
@@ -65,7 +62,7 @@ s32 textIsFullWidthSpace(const unsigned char *character)
 
 s16 textFindChar(const unsigned char *text, const unsigned char *character)
 {
-    s16 length = strlen((const char *)text);
+    s16 length = strlen(text);
     s32 i;
 
     for (i = 0; i < length; i += 2) {
@@ -107,7 +104,7 @@ void textInsert(char *text, const char *insert, short position, short count)
 
 void textDeleteRange(unsigned char *text, s16 first, s16 last)
 {
-    s16 length = strlen((const char *)text);
+    s16 length = strlen(text);
     s32 i;
 
     if (first < length) {
@@ -118,15 +115,15 @@ void textDeleteRange(unsigned char *text, s16 first, s16 last)
     }
 }
 
-s16 textFind(const signed char *text, const signed char *pattern)
+s16 textFind(const char *text, const char *pattern)
 {
     s32 i;
     s32 j;
 
-    for (i = 0; i < strlen((const char *) text); i++) {
-        for (j = 0; j < strlen((const char *) pattern) && text[i + j] == pattern[j]; j++) {
+    for (i = 0; i < strlen(text); i++) {
+        for (j = 0; j < strlen(pattern) && text[i + j] == pattern[j]; j++) {
         }
-        if (j == strlen((const char *) pattern)) {
+        if (j == strlen(pattern)) {
             return i;
         }
     }
@@ -141,15 +138,15 @@ s16 textFindSkippingAscii(const unsigned char *text, const unsigned char *patter
     s16 matched;
     int success;
 
-    for (first = 0; first < strlen((const char *)text); first++) {
+    for (first = 0; first < strlen(text); first++) {
         matched = 0;
         scan = first;
         success = 1;
         if (text[scan] < 0x7F) {
             continue;
         }
-        for (; matched < strlen((const char *)pattern); scan++) {
-            if (scan >= strlen((const char *)text)) {
+        for (; matched < strlen(pattern); scan++) {
+            if (scan >= strlen(text)) {
                 success = 0;
                 break;
             }

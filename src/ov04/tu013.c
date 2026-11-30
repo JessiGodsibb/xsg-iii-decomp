@@ -2,10 +2,10 @@
  * OV04 original TU 13: 0x00a9c918..0x00a9d408 (12 functions)
  */
 #include "common.h"
+#include "main/tu060.h"
 #include "ov04/tu013.h"
 #include "ov04/option_state.h"
 #include "ov04/board.h"
-#include "ov04/tu013.h"
 
 /* Gives board `board` of gEntryCellTable the default camera. */
 void boardSetDefaultCamera(s16 board)
@@ -139,14 +139,11 @@ void indexBitRangeSetSecond(s16 firstBit, s16 lastBit)
     }
 }
 
-int saveStateIndexGet(void);
-extern signed char gCheatCodesEnabled;
-
 void optionUnlocksUpdate(signed char unlockAll)
 {
     int progress = saveStateIndexGet();
 
-    if (gOptionWords.flags & 0x8000) {
+    if (gOptionWords.flags & OPTION_MASTER_CODE) {
         gCheatCodesEnabled = 1;
     }
     if (unlockAll == 1) {

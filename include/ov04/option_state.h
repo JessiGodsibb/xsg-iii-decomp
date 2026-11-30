@@ -27,5 +27,7 @@ typedef struct OptionState {
 } OptionState;
 
 extern OptionState gOptionWords;
+extern s8 gCheatCodesEnabled;
+extern s8 gMasterCodeActive;
 
 #endif

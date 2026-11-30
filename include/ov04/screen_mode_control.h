@@ -59,7 +59,7 @@ typedef struct ScreenModeControl {
     s16 unlockStep;                /* 0x0094: next unlock announcement, 26 when done */
     u8 unmodeled_0096[2];
     s16 menuColumn;                /* 0x0098 */
-    s16 queuedRecordCount;         /* 0x009A: not sure; entries of D_00AA5270 in use, at most 8 */
+    s16 queuedRecordCount;         /* 0x009A: not sure; entries of gTitleInputCharacters in use, at most 8 */
     u8 unmodeled_009C[2];
     s16 menuCursor;                /* 0x009E: the selected entry of the open menu (menuCursorUpdate) */
     u8 unmodeled_00A0[4];
@@ -146,10 +146,17 @@ typedef struct ScreenModeControl {
     Vector4 fadeColor;             /* 0x4250 */
     void *modelBuffers[5];         /* 0x4260: the model file buffers of the character select (characterSelectUpdate) */
     void *motionBuffers[5];        /* 0x4274: the motion file buffers, as modelBuffers */
-    u8 stageCacheLoaded[100];      /* 0x4288: not sure; one flag per stage, read through D_00AA9328 */
+    s8 stageCacheLoaded[100];      /* 0x4288: not sure; one flag per stage */
     u8 unmodeled_42EC[4];
 } ScreenModeControl;                /* 0x42F0: gEffectRecordBase follows */
 
 extern ScreenModeControl gScreenModeControlStorage;
+
+/* Bits of ScreenModeControl.modeBits whose meaning the code shows; the others stay literal. */
+#define SCREEN_MODE_PAUSED 0x1               /* the actors, lifts and transforms stand still */
+#define SCREEN_MODE_DEMO_INPUT 0x10          /* the pads are replaced by demoButtons (script command) */
+#define SCREEN_MODE_PLACING 0x01000000
+#define SCREEN_MODE_LOCKED 0x02000000
+#define SCREEN_MODE_SOUND_TEST 0x10000000
 
 #endif

@@ -4,6 +4,7 @@
 #include "common.h"
 #include "ov04/board.h"
 #include "ov04/get_019.h"
+#include "ov04/libc.h"
 #include "ov04/tu002.h"
 #include "ov04/tu004.h"
 #include "ov04/tu008.h"
@@ -12,11 +13,6 @@
 #include "ov04/pad.h"
 #include "ov04/main_calls.h"
 #include "ov04/tu016.h"
-
-typedef int s32;
-
-/* Bit of ScreenModeControl.modeBits: SCREEN_MODE_DEMO_INPUT replays demoButtons instead of the pads. */
-#define SCREEN_MODE_DEMO_INPUT 0x10
 
 /* Operand value that turns a script switch off (commands that set or clear one mode flag). */
 #define SCRIPT_OPERAND_OFF 0xC
@@ -28,7 +24,6 @@ extern s16 D_00AA9052;
 extern s16 D_00AA9054;
 extern s16 gOv04ScriptOperandCounts[]; /* the number of operands of each script command */
 extern s16 gOv04Script[];               /* the board script: commands, each followed by its operands */
-void func_0030C160(int status) __attribute__((noreturn));
 
 extern s16 gOv04ScriptCursor;
 extern s16 gOv04ScriptStepPhase;
@@ -56,6 +51,7 @@ void ov04ScriptShowLiftMessage(void);
 void ov04ScriptShowCellMessage(void);
 void ov04ScriptShowScreenMessage(void);
 void ov04ScriptCloseMessages(void);
+s32 ov04ScriptApplyNextEntry(void);
 void ov04ScriptNoop(void);
 
 /* Runs the board script while modeBits 0x08 is set: executes commands until one waits, then counts down the wait or
@@ -319,9 +315,9 @@ void ov04ScriptSetStateBit01(void)
 {
 
     if (gOv04Script[gOv04ScriptCursor + 1] == 1) {
-        gScreenModeControlStorage.modeBits |= 1;
+        gScreenModeControlStorage.modeBits |= SCREEN_MODE_PAUSED;
     } else {
-        gScreenModeControlStorage.modeBits &= ~1;
+        gScreenModeControlStorage.modeBits &= ~SCREEN_MODE_PAUSED;
     }
     gOv04ScriptCursor += 2;
 }

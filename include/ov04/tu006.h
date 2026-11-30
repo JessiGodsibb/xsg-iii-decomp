@@ -19,10 +19,10 @@ void stageGroupMenuOpen(s16 screenMode);
 void optionMenuOpen(s16 screenMode);
 void ov04EnterModeD(void);
 
-extern unsigned char D_00ABDD08[4];
-extern unsigned char D_00ABDD10[];
-extern unsigned char D_00AA5130[10][32];
+extern char D_00ABDD08[4];
+extern char D_00ABDD10[];
+extern char gStageMenuTexts[10][32];
 
-void stageMenuOpen(s32 screenModeArg, s32 groupArg);
+void stageMenuOpen(s16 screenMode, s16 group);
 
 #endif

@@ -15,7 +15,7 @@ void boardPlayStart(void);
 void boardRemoveLift(EntryCoord *coord);
 void boardSaveStageFile(s16 source, s16 stage);
 
-void boardEditorOpen(signed char resetText);
+void boardEditorOpen(s8 resetText);
 
 void boardCellModelCreate(EntryCoord *coord);
 void boardCellTransformSetup(s16 slot, EntryCoord *coord, s16 kind);
@@ -44,7 +44,7 @@ typedef struct BoardBitmapHeader {
 } BoardBitmapHeader;
 
 /* Not sure: the two texts boardPlayStart shows. */
-extern unsigned char D_00ABD930[];
-extern unsigned char D_00ABD960[];
+extern char D_00ABD930[];
+extern char D_00ABD960[];
 
 #endif

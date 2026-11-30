@@ -4,6 +4,7 @@
 #include "ov04/option_state.h"
 
 #include "main/xgl_2.h"
+#include "main/cur_matrix_asm.h"
 #include "ov04/get_017.h"
 #include "ov04/get_019.h"
 #include "ov04/libc.h"
@@ -23,14 +24,6 @@
 
 struct XglCamera;
 struct XglCamera *xglStudioSelectGetActiveCamera(int studio_index);
-
-void _CurMatrixSet(Matrix4 *matrix);
-
-void _CurSetViewScaleTrans(Vector4 *scale, Vector4 *translation);
-
-int _CurRotTransPersClipScreen(ScreenVector4 *screenOut, const Vector4 *point);
-
-
 
 /* The magnitude of a coordinate change, compared in double precision as the original does. */
 static inline double actorDeltaMagnitude(f32 value)
@@ -107,7 +100,7 @@ void boardCameraUpdate(void)
     if (gScreenModeControlStorage.cameraFocus.vector.y > 16.0f) {
         gScreenModeControlStorage.cameraFocus.vector.y = 16.0f;
     }
-    if (!(gScreenModeControlStorage.modeBits & 0x20) && (D_4B3470[0].pressed & 0x200)) {
+    if (!(gScreenModeControlStorage.modeBits & 0x20) && (D_4B3470[0].pressed & PAD_L3)) {
         gScreenModeControlStorage.cameraFocus = gScreenModeControlStorage.cameraFocusTarget;
         gScreenModeControlStorage.cameraPitchHome = gScreenModeControlStorage.cameraPitchTarget;
         gScreenModeControlStorage.cameraYawHome = gScreenModeControlStorage.cameraYawTarget;
@@ -247,7 +240,7 @@ void boardCameraUpdate(void)
             gScreenModeControlStorage.cameraDistanceHome = -1.0f;
         }
     }
-    Get_Point_By_Rotation(gScreenModeControlStorage.cameraSmoothedFocus.ivector, &orbitPoint,
+    Get_Point_By_Rotation(&gScreenModeControlStorage.cameraSmoothedFocus.vector, &orbitPoint,
         gScreenModeControlStorage.cameraPitch, gScreenModeControlStorage.cameraYaw,
         gScreenModeControlStorage.cameraDistance);
     gScreenModeControlStorage.cameraPosition.x = floatApproach(gScreenModeControlStorage.cameraPosition.x,
@@ -364,7 +357,6 @@ s32 actorTableStepFade(s16 actorIndex) {
     return 1;
 }
 
-s16 actorTableCountActive(void);
 
 s32 actorTableStepFellOff(s16 actorIndex)
 {
@@ -410,11 +402,11 @@ s32 actorTableStepCharacterSwap(s16 actorIndex)
         }
         character = actor->id;
         actorTableRemoveEntry(actorIndex);
-        resource = func_001B6918(0, 0, D_00AA9078[character].fileNumberA, -1);
+        resource = func_001B6918(0, 0, gActorFiles[character].fileNumberA, -1);
         if (resource != 0) {
             func_001B6798(resource);
         }
-        resource = func_001B6918(0, 0, D_00AA9078[character].fileNumberB, -1);
+        resource = func_001B6918(0, 0, gActorFiles[character].fileNumberB, -1);
         if (resource != 0) {
             func_001B6798(resource);
         }
@@ -594,26 +586,11 @@ void actorTableStepEnterGoal(s16 actorIndex)
     }
 }
 
-s32 actorTableStepCrushed(s16 actorIndex);
-void actorTableStepAppear(s16 actorIndex);
-void actorTableStepEnterGoal(s16 actorIndex);
 f32 actorTableCeilingHeight(s16 actorIndex);
 f32 liftTopAtPoint(Vector4 *point, s16 liftIndex);
 s32 actorTableCanWalk(s16 actorIndex, s16 direction);
 
 /* Cell step of each direction, its facing angle, and the walking speed and sound of each speed level. */
-
-/* This accessor preserves the original load scheduling. */
-static inline s16 *entryCellAt(s32 cellIndex)
-{
-    return &gEntryCellTable->cells[cellIndex];
-}
-
-/* The address of the halfword at a byte offset from a coordinate field or cell. */
-static inline s16 *cellFieldAtByteOffset(s16 *coordField, s32 tableByteDistance)
-{
-    return &coordField[tableByteDistance / sizeof(s16)];
-}
 
 /* One frame of a moving actor: the special states run their own handler; otherwise it falls, lands, slows
  * down, picks the next cell in its direction (turning when the cell is closed) and walks there. */
@@ -625,7 +602,6 @@ s32 actorTableStepMotion(s16 actorIndex)
     EntryCoord destinationCell;
     s32 blocked;
     MovingActorSlot *actor;
-    TransformSlot *transform;
     f32 floorHeight;
     f32 ceilingHeight;
     double absVelocityX;
@@ -698,8 +674,7 @@ s32 actorTableStepMotion(s16 actorIndex)
         actor->extent.ivector[0] = 0;
         actor->scale.ivector[1] = 0;
         actor->timer = 0;
-        /* The original clears it as a word here (sw $zero, scheduled with the other int stores); tu004 stores 0.0f. */
-        *(int *) &actor->model->stateValue = 0;
+        actor->model->stateValue = 0.0f;
         actorVoicePlay(actorIndex, 10);
         return 1;
     }
@@ -791,17 +766,9 @@ s32 actorTableStepMotion(s16 actorIndex)
     if (gScreenModeControlStorage.modeBits & 0x400) {
         gScreenModeControlStorage.demoButtons = 0;
         if (actor->liftIndex != -1) {
-            s32 liftCoordOffset;
-
-            /* Flat halfword reads of liftCoords[liftIndex] (byte 0x1690 + liftIndex * 6) preserve address
-               arithmetic that typed lift indexing changes. */
-            liftCoordOffset = 0x1690 + actor->liftIndex * 6;
-            cellValue = *cellFieldAtByteOffset(&gEntryCellTable->cells[2], liftCoordOffset);
-            liftCoordOffset = (*cellFieldAtByteOffset(&gEntryCellTable->cells[1], liftCoordOffset) * BOARD_COLUMNS
-                               + *cellFieldAtByteOffset(gEntryCellTable->cells,
-                                                        liftCoordOffset) * (BOARD_ROWS * BOARD_COLUMNS)
-                                                            + cellValue) * 2;
-            cellValue = *cellFieldAtByteOffset(gEntryCellTable->cells, liftCoordOffset) - 6;
+            cellValue = gEntryCellTable->cells[BOARD_CELL_INDEX(gEntryCellTable->liftCoords[actor->liftIndex].cellGroupIndex,
+                gEntryCellTable->liftCoords[actor->liftIndex].rowIndex,
+                gEntryCellTable->liftCoords[actor->liftIndex].columnIndex)] - 6;
             switch (cellValue) {
             case 0:
                 gScreenModeControlStorage.demoButtons = PAD_CIRCLE;
@@ -962,8 +929,8 @@ void actorTableStartCharacterSwap(s16 actorIndex)
     actor->timer = 0;
     /* Pairs of words (8 bytes per character), although the records are 12 bytes (CharacterFiles); not sure why. */
     entry = gOptionWords.characterIndex[actor->id] * 2;
-    actor->characterWords[0] = D_00AA4540[entry];
-    actor->characterWords[1] = D_00AA4540[entry + 1];
+    actor->characterWords[0] = gCharacterFiles[entry];
+    actor->characterWords[1] = gCharacterFiles[entry + 1];
     actorTableStartChannelValue(actorIndex, 2, 2.0f);
     actorTableStartChannelSelector(actorIndex, 8);
 }
@@ -979,7 +946,8 @@ void actorTableRemoveRange(s16 first, s16 last)
     if (last == -1) last = 3;
     for (i = first; i <= last; i++) {
         if (gMovingActorSlots.slots[i].id != -1) {
-            if (gMovingActorSlots.slots[i].motionState != 3 && gMovingActorSlots.slots[i].motionState != 4) {
+            if (gMovingActorSlots.slots[i].motionState != ACTOR_STATE_SPAWNING
+                && gMovingActorSlots.slots[i].motionState != ACTOR_STATE_SPAWN_HURRIED) {
                 for (j = 0; j < 6; j++) {
                     x = Get_Rnd(-250, 250) / 1000.0f;
                     z = Get_Rnd(-250, 250) / 1000.0f;
@@ -1036,7 +1004,7 @@ int actorTableSpawn(s16 character, signed char playSound)
         boardCellCenter(start, &gMovingActorSlots.slots[i].position);
         /* The model is read before the union store of y, which conflicts with every later access. */
         model = gMovingActorSlots.slots[i].model;
-        gMovingActorSlots.slots[i].eventFlags &= ~2;
+        gMovingActorSlots.slots[i].eventFlags &= ~ACTOR_EVENT_SHOWN;
         gMovingActorSlots.slots[i].position.vector.y += 0.5f;
         model->drawFlags |= 4;
         if (!(control->modeBits & 0x100)) {
@@ -1089,7 +1057,7 @@ void actorTableStartAppear(s16 actorIndex)
     }
     actor->motionState = ACTOR_STATE_APPEARING;
     actor->timer = 0;
-    actor->eventFlags |= 2;
+    actor->eventFlags |= ACTOR_EVENT_SHOWN;
     actor->scale.ivector[1] = 0;
     if (actorTableCanWalk(actorIndex, 0) == 1) directions[directionCount++] = 0;
     if (actorTableCanWalk(actorIndex, 1) == 1) directions[directionCount++] = 1;
@@ -1132,7 +1100,7 @@ void actorTableEnterGoal(s16 actorIndex, EntryCoord *cell)
     MovingActorSlot *actor = &gMovingActorSlots.slots[actorIndex];
     char text[256] = "0";
 
-    func_0030E3D0(text, (char *) (D_00ABCEA0 + D_00ABCE90[0x1BE]));
+    strcat(text, OV04_TEXT(0x1BE));
     actor->motionState = ACTOR_STATE_ENTERING_GOAL;
     actor->timer = 0;
     actor->walkTarget.vector.x = cell->cellGroupIndex + 0.5f;
@@ -1150,7 +1118,7 @@ void actorTableEnterGoal(s16 actorIndex, EntryCoord *cell)
     }
     if (gScreenModeControlStorage.comboCount >= 2) {
         text[0] = gScreenModeControlStorage.comboCount + '0';
-        func_00AA3998((unsigned char *) text);
+        func_00AA3998(text);
     }
     hudShowComboCount(gScreenModeControlStorage.comboCount, &actor->position.vector,
         gScreenModeControlStorage.screenMode == 9);
@@ -1184,7 +1152,7 @@ s16 actorTableCountActive(void)
 }
 
 /* Not sure: the text buffer of the end-of-game message. */
-extern char D_00AA4640[];
+extern char gGameOverText[];
 
 /* Opens the game over screen (17) when no actor is left to spawn or on the board; 1 when the game is over. */
 s32 stageCheckGameOver(void)
@@ -1219,29 +1187,28 @@ s32 stageCheckGameOver(void)
                     }
                     break;
                 }
-                message = D_00AA4640;
+                message = gGameOverText;
                 message[0] = 0;
-                func_0030E3D0(message, (char *) (D_00ABCEA0 + D_00ABCE90[0x23C]));
-                func_0030E3D0(message, " ");
+                strcat(message, OV04_TEXT(0x23C));
+                strcat(message, " ");
                 remaining = gScreenModeControlStorage.displayLimit - gScreenModeControlStorage.progressCount;
                 if (remaining < 0) {
-                    goto done;
+                    break;
                 }
                 if (remaining < 10) {
                     digit[0] = remaining + '0';
-                    func_0030E3D0(message, digit);
+                    strcat(message, digit);
                 } else {
                     digit[0] = remaining / divisor + '0';
-                    func_0030E3D0(message, digit);
+                    strcat(message, digit);
                     digit[0] = remaining % divisor + '0';
-                    func_0030E3D0(message, digit);
+                    strcat(message, digit);
                 }
-                func_0030E3D0(D_00AA4640, (char *) (D_00ABCEA0 + D_00ABCE90[0x23D]));
-                func_00AA3998((unsigned char *) D_00AA4640);
+                strcat(gGameOverText, OV04_TEXT(0x23D));
+                func_00AA3998(gGameOverText);
                 break;
             }
         }
-done:
         gScreenModeControlStorage.screenMode = 17;
         gScreenModeControlStorage.countdownTicks = 0;
         soundDefaultSlotReset();
@@ -1400,7 +1367,7 @@ f32 actorTableFloorHeight(s16 actorIndex, EntryCoord *floorCell)
         boardCellAtPosition(&corner, &cell);
         height = -1000.0f;
         scanRow = cell.rowIndex < BOARD_ROWS ? cell.rowIndex : BOARD_ROWS - 1;
-        if ((u16) cell.cellGroupIndex < BOARD_COLUMNS && (u16) cell.columnIndex < BOARD_COLUMNS) {
+        if ((u16) cell.cellGroupIndex < BOARD_CELL_GROUPS && (u16) cell.columnIndex < BOARD_COLUMNS) {
             for (row = scanRow; row >= 0; row--) {
                 kind = gEntryCellTable->cells[BOARD_CELL_INDEX(cell.cellGroupIndex, row, cell.columnIndex)];
                 if (kind == 0 || kind == 24 || (kind >= 6 && kind <= 13)) {
@@ -1537,13 +1504,13 @@ f32 actorTableCeilingHeight(s16 actorIndex)
     f32 lowest = 1000.0f;
 
     actorTableQueryPosition(actorIndex, &cell, 0.0f, gMovingActorSlots.slots[actorIndex].extent.vector.y, 0.0f);
-    if ((u16) cell.cellGroupIndex >= BOARD_CELL_GROUPS) {
+    if (cell.cellGroupIndex < 0 || cell.cellGroupIndex >= BOARD_CELL_GROUPS) {
         return height;
     }
     if (cell.rowIndex >= BOARD_ROWS) {
         return height;
     }
-    if ((u16) cell.columnIndex >= BOARD_COLUMNS) {
+    if (cell.columnIndex < 0 || cell.columnIndex >= BOARD_COLUMNS) {
         return height;
     }
     row = cell.rowIndex;
@@ -1597,8 +1564,6 @@ s32 actorTableCanWalk(s16 actorIndex, s16 direction)
     EntryCoord raised;
     EntryCoord floorCell;
     /* Halfword constants preserve the original register lifetimes. */
-    s16 clearanceKind;
-    s16 flatKind;
     s16 kind;
     s32 i;
     double difference;
@@ -1641,9 +1606,8 @@ s32 actorTableCanWalk(s16 actorIndex, s16 direction)
         }
     }
     if (direction != -1) {
-        /* Unsigned halfword arithmetic keeps the original direction loads. */
-        cell.cellGroupIndex += (u16) gDirectionCellStepX[direction];
-        cell.columnIndex += (u16) gDirectionCellStepZ[direction];
+        cell.cellGroupIndex += gDirectionCellStepX[direction];
+        cell.columnIndex += gDirectionCellStepZ[direction];
     }
     /* Keep the signed test separate from the unsigned cell-range loads. */
     if (cell.rowIndex + 1 < BOARD_ROWS) {
@@ -1659,7 +1623,7 @@ s32 actorTableCanWalk(s16 actorIndex, s16 direction)
                 || (u16) gEntryCellTable->cells[
                     rowOffset + groupOffset + cell.columnIndex + BOARD_COLUMNS
                 ] > 13)
-            && kind != (clearanceKind = 24)) {
+            && kind != 24) {
             return 0;
         }
     }
@@ -1676,7 +1640,7 @@ s32 actorTableCanWalk(s16 actorIndex, s16 direction)
                 || (u16) gEntryCellTable->cells[
                     rowOffset + groupOffset + cell.columnIndex + 2 * BOARD_COLUMNS
                 ] > 13)
-            && kind != (clearanceKind = 24)) {
+            && kind != 24) {
             return 0;
         }
     }
@@ -1714,11 +1678,10 @@ s32 actorTableCanWalk(s16 actorIndex, s16 direction)
             return 0;
         }
     }
-    flatKind = 1;
     kind = gEntryCellTable->cells[
         BOARD_CELL_INDEX(cell.cellGroupIndex, cell.rowIndex, cell.columnIndex)
     ];
-    if (kind == flatKind) {
+    if (kind == 1) {
         return 1;
     }
     if (kind >= 14 && kind <= 23) {

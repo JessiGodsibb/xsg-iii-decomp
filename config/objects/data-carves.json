@@ -84481,22 +84481,22 @@
       "D_00ABE240"
      ],
      "also_referenced_by_c": [
-      "D_00AA4A88",
-      "D_00AA4AB8",
-      "D_00AA4AE0",
-      "D_00AA4B08",
+      "gRankTextPrefix",
+      "gRankTextSuffix",
+      "gBoardTextPrefix",
+      "gBoardTextSuffix",
       "gBoardStatusText",
       "gBoardCursorText",
-      "D_00AA4EE8",
-      "D_00AA4FE8",
-      "D_00AA50E8",
-      "D_00AA5108",
+      "gBestTimesText",
+      "gBestScoresText",
+      "gBestTimesDigitOffsets",
+      "gBestScoresDigitOffsets",
       "gBoardStatusDigitOffsets",
       "gBoardCursorDigitOffsets",
       "gMovingActorSlots",
       "gTransformPool",
-      "D_00ABCE90",
-      "D_00ABCEA0"
+      "gTextOffsets",
+      "gTextData"
      ],
      "basis": {
       "kind": "derived",
@@ -84567,8 +84567,8 @@
      "also_referenced_by_c": [
       "gScreenModeControlStorage",
       "D_00AA944A",
-      "D_00ABCE90",
-      "D_00ABCEA0",
+      "gTextOffsets",
+      "gTextData",
       "D_00ABE3C8",
       "D_00ABE3D0"
      ],
@@ -84666,7 +84666,7 @@
       "jtbl_00ABF690"
      ],
      "also_referenced_by_c": [
-      "D_00AA9258",
+      "gOv04FileNames",
       "xglCdReadFileTable"
      ],
      "basis": {
