@@ -80,10 +80,10 @@ struct XenoActor {
     DoublewordAlignedVector4 position;      /* +0x020 */
     Vector4 previousPosition;               /* +0x030: copy of the row at 0x20 (x and z before this frame's move) */
     float angle[4];                         /* +0x040: copy of rotation, its three angles wrapped into [0, 2*pi) */
-    Vector4 rotation;                       /* +0x050: y is the facing angle */
+    DoublewordAlignedVector4 rotation;      /* +0x050: y is the facing angle */
     Vector4 vector60;                       /* +0x060: its w is 1.0 in the actor init */
     DoublewordAlignedVector4 vector70;      /* +0x070: copied with ld/sd in the original */
-    Vector4 scale;                          /* +0x080 */
+    DoublewordAlignedVector4 scale;         /* +0x080 */
     int drawFlags;                          /* +0x090 */
     float alpha;                            /* +0x094 */
     float unmodeled_098;                    /* +0x098: 1.0 in the actor init */
@@ -156,7 +156,9 @@ struct XenoActor {
     void *pDynamics;                        /* +0x550: heap-5 block of jointRecordCount * 64 bytes, bound by tiMRPackageBindDynamics */
     unsigned char unmodeled_554[0x560 - 0x554];
     Vector4 shadowB;                        /* +0x560 */
-    unsigned char shadowB2[0x10];           /* +0x570 */
+    int stateFlags;                         /* +0x570: state A, the TiMRState at +0x10 of the package at shadowB */
+    float stateSpeed;                       /* +0x574 */
+    unsigned char unmodeled_578[0x580 - 0x578];
     unsigned char shadowC[0x10];            /* +0x580 */
     unsigned char colorIndex[16];           /* +0x590 */
     Vector4 focusCopy;                      /* +0x5A0: written from focusSource by XenoActorSetFocusTarget */

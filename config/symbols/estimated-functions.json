@@ -9228,19 +9228,19 @@
      1
     ],
     [
-     "setRecordPosition",
+     "placedRecordSetTarget",
      11109752,
      80,
      1
     ],
     [
-     "recordSetScaleXY",
+     "placedRecordSetScale",
      11109832,
      32,
      1
     ],
     [
-     "recordSetOffsetXY",
+     "placedRecordSetAlpha",
      11109864,
      32,
      1
@@ -9432,7 +9432,7 @@
      1
     ],
     [
-     "ov04CounterValueGet",
+     "ov04FontGet",
      11119040,
      12,
      1
@@ -64986,7 +64986,7 @@
      2
     ],
     [
-     "func_002E9518",
+     "sceOpen",
      3052824,
      656,
      2
@@ -65010,7 +65010,7 @@
      2
     ],
     [
-     "func_002E9DD0",
+     "sceWrite",
      3055056,
      704,
      2
@@ -65034,7 +65034,7 @@
      2
     ],
     [
-     "func_002EA7B0",
+     "sceRemove",
      3057584,
      28,
      2
@@ -68928,7 +68928,7 @@
      2
     ],
     [
-     "func_0030C160",
+     "exit",
      3195232,
      172,
      2
@@ -68982,7 +68982,7 @@
      2
     ],
     [
-     "func_0030CFA4",
+     "memmove",
      3198884,
      260,
      2

@@ -76,8 +76,8 @@ void ov04MainLoop(void)
     soundPlay(-1, 4, 0);
     loadingScreenRun();
     for (i = 0; i < 4; i++) {
-        D_4B3470[0].axisDeadZone[i] = 24;
-        D_4B3470[1].axisDeadZone[i] = 24;
+        PadData[0].axisDeadZone[i] = 24;
+        PadData[1].axisDeadZone[i] = 24;
     }
 
     do {
@@ -158,25 +158,25 @@ void ov04MainLoop(void)
         screenModeClear();
 
         do {
-            if ((D_4B3470[0].heldAndPressed & (PAD_SELECT | PAD_PRESSED(PAD_START)))
+            if ((PadData[0].heldAndPressed & (PAD_SELECT | PAD_PRESSED(PAD_START)))
                 == (PAD_SELECT | PAD_PRESSED(PAD_START))) {
-                if ((D_4B3470[0].held & PAD_L2) && (D_4B3470[0].held & PAD_R2)
+                if ((PadData[0].held & PAD_L2) && (PadData[0].held & PAD_R2)
                     && gMasterCodeActive == 1) {
-                    D_4B3470[0].pressed = 0;
+                    PadData[0].pressed = 0;
                     messageSlotsReset(-1);
                     placedRecordFadeOutRange(0, 125);
                     screenCountdownStart(10);
                     gScreenModeControlStorage.boardLoadState = 0;
                 }
             }
-            if ((D_4B3470[0].heldAndPressed & PAD_SOFT_RESET) == PAD_SOFT_RESET) {
-                D_4B3470[0].pressed = 0;
+            if ((PadData[0].heldAndPressed & PAD_SOFT_RESET) == PAD_SOFT_RESET) {
+                PadData[0].pressed = 0;
                 messageSlotsReset(-1);
                 placedRecordFadeOutRange(0, 125);
                 gScreenModeControlStorage.screenMode = 38;
                 gScreenModeControlStorage.modeBits |= 0x100000;
             }
-            if (gMasterCodeActive == 1 && (D_4B3470[1].pressed & PAD_SELECT)) {
+            if (gMasterCodeActive == 1 && (PadData[1].pressed & PAD_SELECT)) {
                 if (gOptionWords.flags & 0x100) {
                     gOptionWords.flags &= ~0x100;
                     recordTextShow("NORMAL MODE!", 91, 86, 256, 31, 1.0f, 0, 120);
@@ -185,8 +185,8 @@ void ov04MainLoop(void)
                     recordTextShow("PHOTO MODE!", 91, 96, 256, 31, 1.0f, 0, 120);
                 }
             }
-            if ((D_4B3470[0].held & PAD_L2) && (D_4B3470[0].held & PAD_R2)) {
-                if ((D_4B3470[0].pressed & PAD_CROSS) && gCheatCodesEnabled == 1) {
+            if ((PadData[0].held & PAD_L2) && (PadData[0].held & PAD_R2)) {
+                if ((PadData[0].pressed & PAD_CROSS) && gCheatCodesEnabled == 1) {
                     switch (gMasterCodeActive) {
                     case 1:
                         gMasterCodeActive = 0;
@@ -303,7 +303,7 @@ void ov04MainLoop(void)
             }
             if ((gScreenModeControlStorage.modeBits & 0x20) && !(gScreenModeControlStorage.previousModeBits & 0x20)) {
                 placedRecordSetup(106, 77, 470, 32, 1.0f, 0, -1);
-                recordSetOffsetXY(106, 127.0f, 8.0f);
+                placedRecordSetAlpha(106, 127.0f, 8.0f);
             }
             if (!(gScreenModeControlStorage.modeBits & 0x20) && (gScreenModeControlStorage.previousModeBits & 0x20)) {
                 placedRecordFadeOutRange(106, 106);
@@ -403,7 +403,7 @@ void loadingScreenRun(void)
     for (i = 0; i < OV04_RESOURCE_COUNT; i++) {
         gOv04Resources[i] = 0;
     }
-    fileBoard += 0x1B36; /* the board in a stage file */
+    fileBoard += STAGE_FILE_BOARD_OFFSET;
     buffer = gSpareBoard;
     for (i = 0; i < 5; i++) {
         gScreenModeControlStorage.modelBuffers[i] = func_001B6520(0x82000);
@@ -531,14 +531,14 @@ void loadingScreenRun(void)
                             goto checkRunning;
                         }
                         phase = 3;
-                        running = phase < 3;
+                        running = 0;
                     }
                 }
                 break;
             case 2:
                 xglFontDebugPrintf(4, 4, "Load Stage:%s", path);
                 if (xglCdServiceIfPending() == 0) {
-                    func_0030CFA4(gSpareBoard, fileBoard, sizeof(BoardImage));
+                    memmove(gSpareBoard, fileBoard, sizeof(BoardImage));
                     gEntryCellTable[board] = *buffer;
                     gScreenModeControlStorage.stageCacheLoaded[index] = 1;
                     index++;
@@ -642,7 +642,7 @@ void loadingScreenRun(void)
             gScreenModeControlStorage.pulseTimer++;
         }
         if (Get_Rnd(0, 0) == 0) {
-            recordSetScaleXY(Get_Rnd(0, 12) + 16, Get_Rnd(70, 200) / 200.0f, 4.0f);
+            placedRecordSetScale(Get_Rnd(0, 12) + 16, Get_Rnd(70, 200) / 200.0f, 4.0f);
         }
         messageLogUpdate();
         placedRecordsDraw();
@@ -695,7 +695,7 @@ void boardPlayUpdate(void)
     if ((gScreenModeControlStorage.modeBits & SCREEN_MODE_PAUSED) || gScreenModeControlStorage.inputDelayTicks > 0) {
         return;
     }
-    if (gMasterCodeActive == 1 && (D_4B3470[1].pressed & PAD_UP)) {
+    if (gMasterCodeActive == 1 && (PadData[1].pressed & PAD_UP)) {
         actorTableSpawn(-1, 1);
     }
     if (gScreenModeControlStorage.screenMode != 17 && gScreenModeControlStorage.screenMode != 18
@@ -716,16 +716,16 @@ void boardPlayUpdate(void)
     gScreenModeControlStorage.speedLevel = 0;
     if (!(gScreenModeControlStorage.modeBits & SCREEN_MODE_DEMO_INPUT)) {
         for (port = 0; port < 2; port++) {
-            if (D_4B3470[port].held & PAD_L1) {
+            if (PadData[port].held & PAD_L1) {
                 gScreenModeControlStorage.speedLevel++;
             }
-            if (D_4B3470[port].held & PAD_L2) {
+            if (PadData[port].held & PAD_L2) {
                 gScreenModeControlStorage.speedLevel++;
             }
-            if ((D_4B3470[port].pressed & PAD_R1) || (D_4B3470[port].pressed & PAD_R2)
+            if ((PadData[port].pressed & PAD_R1) || (PadData[port].pressed & PAD_R2)
                 || ((gOptionWords.flags & 0x1000)
-                    && ((D_4B3470[port].pressed & PAD_UP) || (D_4B3470[port].pressed & PAD_DOWN)
-                        || (D_4B3470[port].pressed & PAD_LEFT) || (D_4B3470[port].pressed & PAD_RIGHT)))) {
+                    && ((PadData[port].pressed & PAD_UP) || (PadData[port].pressed & PAD_DOWN)
+                        || (PadData[port].pressed & PAD_LEFT) || (PadData[port].pressed & PAD_RIGHT)))) {
                 actorTableExpireLongest();
             }
         }
@@ -741,8 +741,8 @@ void boardPlayUpdate(void)
             hudShowComboMessage();
         }
     }
-    if (gMasterCodeActive == 1 && (D_4B3470[0].held & PAD_L1) && (D_4B3470[0].held & PAD_L2)
-        && (D_4B3470[0].heldAndPressed & (PAD_R1 | PAD_R2 | PAD_PRESSED(PAD_TRIANGLE)))
+    if (gMasterCodeActive == 1 && (PadData[0].held & PAD_L1) && (PadData[0].held & PAD_L2)
+        && (PadData[0].heldAndPressed & (PAD_R1 | PAD_R2 | PAD_PRESSED(PAD_TRIANGLE)))
                == (PAD_R1 | PAD_R2 | PAD_PRESSED(PAD_TRIANGLE))) {
         gScreenModeControlStorage.screenMode = 21;
         gScreenModeControlStorage.countdownTicks = 0;
@@ -753,8 +753,8 @@ void boardPlayUpdate(void)
         recordTextShowEntry(0x38A, 63, 408, 398, 16, 0.5f, 0, -1);
         recordTextShowEntry(0x38B, 68, 400, 418, 16, 0.5f, 0, -1);
     }
-    if (gMasterCodeActive == 1 && (D_4B3470[0].held & PAD_L1) && (D_4B3470[0].held & PAD_L2)
-        && (D_4B3470[0].heldAndPressed & (PAD_R1 | PAD_R2 | PAD_PRESSED(PAD_SQUARE)))
+    if (gMasterCodeActive == 1 && (PadData[0].held & PAD_L1) && (PadData[0].held & PAD_L2)
+        && (PadData[0].heldAndPressed & (PAD_R1 | PAD_R2 | PAD_PRESSED(PAD_SQUARE)))
                == (PAD_R1 | PAD_R2 | PAD_PRESSED(PAD_SQUARE))) {
         gScreenModeControlStorage.countdownTicks = 0;
         soundPlay(-1, 2, 3);
@@ -767,17 +767,17 @@ void boardPlayUpdate(void)
         actorTableRemoveRange(-1, -1);
         stageCheckGameOver();
     }
-    if (gMasterCodeActive == 1 && (D_4B3470[0].held & PAD_L1) && (D_4B3470[0].held & PAD_L2)
-        && (D_4B3470[0].heldAndPressed & (PAD_R1 | PAD_R2 | PAD_PRESSED(PAD_CIRCLE)))
+    if (gMasterCodeActive == 1 && (PadData[0].held & PAD_L1) && (PadData[0].held & PAD_L2)
+        && (PadData[0].heldAndPressed & (PAD_R1 | PAD_R2 | PAD_PRESSED(PAD_CIRCLE)))
                == (PAD_R1 | PAD_R2 | PAD_PRESSED(PAD_CIRCLE))) {
         hudAddProgress(1);
     }
     if (gScreenModeControlStorage.screenMode != 21 && gScreenModeControlStorage.screenMode != 17) {
-        if ((D_4B3470[0].pressed & PAD_START) || (D_4B3470[1].pressed & PAD_START)) {
+        if ((PadData[0].pressed & PAD_START) || (PadData[1].pressed & PAD_START)) {
             ov04CallEntryRoutine(0x1BD);
             gScreenModeControlStorage.modeBits |= SCREEN_MODE_PAUSED;
             ov04EnterModeD();
-        } else if (D_4B3470[0].pressed & PAD_SELECT) {
+        } else if (PadData[0].pressed & PAD_SELECT) {
             gScreenModeControlStorage.modeBits |= SCREEN_MODE_PAUSED;
             pauseMenuOpen();
             menuCursorInit(0);
@@ -785,7 +785,7 @@ void boardPlayUpdate(void)
     }
     switch (gScreenModeControlStorage.screenMode) {
     case 17:
-        if ((D_4B3470[0].pressed & PAD_START) || gScreenModeControlStorage.countdownTicks++ >= 120) {
+        if ((PadData[0].pressed & PAD_START) || gScreenModeControlStorage.countdownTicks++ >= 120) {
             if (gScreenModeControlStorage.modeBits & 4) {
                 boardEditorOpen(1);
                 menuCursorInit(0);
@@ -794,12 +794,12 @@ void boardPlayUpdate(void)
             stageStartMenuOpen();
             menuCursorInit(0);
         }
-        recordSetScaleXY(Get_Rnd(0, 16) + 58, Get_Rnd(25, 75) / 100.0f, 4.0f);
-        recordSetScaleXY(Get_Rnd(0, 16) + 58, Get_Rnd(25, 75) / 100.0f, 4.0f);
+        placedRecordSetScale(Get_Rnd(0, 16) + 58, Get_Rnd(25, 75) / 100.0f, 4.0f);
+        placedRecordSetScale(Get_Rnd(0, 16) + 58, Get_Rnd(25, 75) / 100.0f, 4.0f);
         break;
     case 21:
         gScreenModeControlStorage.countdownTicks++;
-        if (D_4B3470[0].pressed & PAD_START) {
+        if (PadData[0].pressed & PAD_START) {
             if (gScreenModeControlStorage.modeBits & 4) {
                 boardEditorOpen(1);
                 menuCursorInit(0);
@@ -812,8 +812,8 @@ void boardPlayUpdate(void)
             resultMenuOpen();
             menuCursorInit(0);
         }
-        recordSetScaleXY(Get_Rnd(0, 16) + 58, Get_Rnd(25, 75) / 100.0f, 4.0f);
-        recordSetScaleXY(Get_Rnd(0, 16) + 58, Get_Rnd(25, 75) / 100.0f, 4.0f);
+        placedRecordSetScale(Get_Rnd(0, 16) + 58, Get_Rnd(25, 75) / 100.0f, 4.0f);
+        placedRecordSetScale(Get_Rnd(0, 16) + 58, Get_Rnd(25, 75) / 100.0f, 4.0f);
         break;
     default:
         gScreenModeControlStorage.pulseTimer++;

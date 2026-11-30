@@ -59,8 +59,7 @@ s32 boardRemoveCell(EntryCoord *coord);
 
 /* Places cellValue on the board cell at coord. Returns 1 when placed, 0 when refused (a refusal shows its message). */
 s32 boardPlaceCell(EntryCoord *coord, s16 cellValue) {
-    s32 cellIndex = coord->rowIndex * BOARD_COLUMNS + coord->cellGroupIndex * (BOARD_ROWS * BOARD_COLUMNS)
-        + coord->columnIndex;
+    s32 cellIndex = BOARD_CELL_INDEX(coord->cellGroupIndex, coord->rowIndex, coord->columnIndex);
     s16 currentCell = gEntryCellTable->cells[cellIndex];
     s32 actorIndex;
 
@@ -81,24 +80,24 @@ s32 boardPlaceCell(EntryCoord *coord, s16 cellValue) {
     }
     if (!(currentCell >= 6 && currentCell <= 13) && (cellValue >= 6 && cellValue <= 13) && boardFindFreeLift() == -1) {
         boardEditorShowMessage(MESSAGE_NO_FREE_LIFT);
-        D_4B3470[0].unmodeled_4e = -D_4B3470[0].repeatDelay;
+        PadData[0].unmodeled_4e = -PadData[0].repeatDelay;
         return 0;
     }
     if (!(currentCell >= 1 && currentCell <= 5) && !(currentCell >= 19 && currentCell <= 23)
         && ((cellValue >= 1 && cellValue <= 5) || (cellValue >= 19 && cellValue <= 23))
         && gScreenModeControlStorage.placedKindAD >= 150) {
         boardEditorShowMessage(MESSAGE_LIMIT_KIND_A_AND_D);
-        D_4B3470[0].unmodeled_4e = -D_4B3470[0].repeatDelay;
+        PadData[0].unmodeled_4e = -PadData[0].repeatDelay;
         return 0;
     }
     if (!(currentCell >= 14 && currentCell <= 18) && (cellValue >= 14 && cellValue <= 18) && gScreenModeControlStorage.placedKindC >= 4) {
         boardEditorShowMessage(MESSAGE_LIMIT_KIND_C);
-        D_4B3470[0].unmodeled_4e = -D_4B3470[0].repeatDelay;
+        PadData[0].unmodeled_4e = -PadData[0].repeatDelay;
         return 0;
     }
     if (!(currentCell >= 19 && currentCell <= 23) && (cellValue >= 19 && cellValue <= 23) && gScreenModeControlStorage.placedKindD >= 20) {
         boardEditorShowMessage(MESSAGE_LIMIT_KIND_D);
-        D_4B3470[0].unmodeled_4e = -D_4B3470[0].repeatDelay;
+        PadData[0].unmodeled_4e = -PadData[0].repeatDelay;
         return 0;
     }
     boardRemoveCell(coord);
@@ -108,12 +107,11 @@ s32 boardPlaceCell(EntryCoord *coord, s16 cellValue) {
     if (cellValue >= 1 && cellValue <= 5) {
         if (gScreenModeControlStorage.placedKindAD >= 150) {
             boardEditorShowMessage(MESSAGE_LIMIT_KIND_A_AND_D);
-            D_4B3470[0].unmodeled_4e = -D_4B3470[0].repeatDelay;
+            PadData[0].unmodeled_4e = -PadData[0].repeatDelay;
             return 0;
         }
         {
-            s32 newCellIndex = coord->rowIndex * BOARD_COLUMNS + coord->cellGroupIndex * (BOARD_ROWS * BOARD_COLUMNS)
-                + coord->columnIndex;
+            s32 newCellIndex = BOARD_CELL_INDEX(coord->cellGroupIndex, coord->rowIndex, coord->columnIndex);
 
             gEntryCellTable->cells[newCellIndex] = cellValue;
         }
@@ -122,12 +120,11 @@ s32 boardPlaceCell(EntryCoord *coord, s16 cellValue) {
     if (cellValue >= 14 && cellValue <= 18) {
         if (gScreenModeControlStorage.placedKindC >= 4) {
             boardEditorShowMessage(MESSAGE_LIMIT_KIND_C);
-            D_4B3470[0].unmodeled_4e = -D_4B3470[0].repeatDelay;
+            PadData[0].unmodeled_4e = -PadData[0].repeatDelay;
             return 0;
         }
         {
-            s32 newCellIndex = coord->rowIndex * BOARD_COLUMNS + coord->cellGroupIndex * (BOARD_ROWS * BOARD_COLUMNS)
-                + coord->columnIndex;
+            s32 newCellIndex = BOARD_CELL_INDEX(coord->cellGroupIndex, coord->rowIndex, coord->columnIndex);
 
             gEntryCellTable->cells[newCellIndex] = cellValue;
         }
@@ -136,17 +133,16 @@ s32 boardPlaceCell(EntryCoord *coord, s16 cellValue) {
     if (cellValue >= 19 && cellValue <= 23) {
         if (gScreenModeControlStorage.placedKindAD >= 150) {
             boardEditorShowMessage(MESSAGE_LIMIT_KIND_A_AND_D);
-            D_4B3470[0].unmodeled_4e = -D_4B3470[0].repeatDelay;
+            PadData[0].unmodeled_4e = -PadData[0].repeatDelay;
             return 0;
         }
         if (gScreenModeControlStorage.placedKindD >= 20) {
             boardEditorShowMessage(MESSAGE_LIMIT_KIND_D);
-            D_4B3470[0].unmodeled_4e = -D_4B3470[0].repeatDelay;
+            PadData[0].unmodeled_4e = -PadData[0].repeatDelay;
             return 0;
         }
         {
-            s32 newCellIndex = coord->rowIndex * BOARD_COLUMNS + coord->cellGroupIndex * (BOARD_ROWS * BOARD_COLUMNS)
-                + coord->columnIndex;
+            s32 newCellIndex = BOARD_CELL_INDEX(coord->cellGroupIndex, coord->rowIndex, coord->columnIndex);
 
             gEntryCellTable->cells[newCellIndex] = cellValue;
         }
@@ -191,9 +187,9 @@ s32 boardRemoveCell(EntryCoord *coord)
     *entryCellAt(coord->cellGroupIndex * (BOARD_ROWS * BOARD_COLUMNS) + coord->rowIndex * BOARD_COLUMNS
                  + coord->columnIndex) = 0;
     (transformPoolFindAt(coord) + gTransformPool->slots)->kind = -1;
-    for (i = TRANSFORM_POOL_FIRST_GENERAL; i < TRANSFORM_POOL_FIRST_GENERAL + 150; i++) {
+    for (i = TRANSFORM_POOL_FIRST_GENERAL; i < LIFT_FIRST_SLOT; i++) {
         slot = &gTransformPool->slots[i];
-        if (slot->kind == gBoardCellKindTable[1].modelKind + 7 && slot->coord.rowIndex < 7) {
+        if (slot->kind == gBoardCellKindTable[1].modelKind + 7 && slot->coord.rowIndex < BOARD_ROWS - 1) {
             /* Read through (cell pointer)[BOARD_COLUMNS], the cell above; a plain index changes the address arithmetic. */
             kind = (slot->coord.cellGroupIndex * (BOARD_ROWS * BOARD_COLUMNS) + slot->coord.rowIndex * BOARD_COLUMNS
                     + slot->coord.columnIndex + gEntryCellTable->cells)[BOARD_COLUMNS];
@@ -276,7 +272,7 @@ s32 boardLacksKindC(void)
     for (group = 0; group < BOARD_CELL_GROUPS; group++) {
         for (row = 0; row < BOARD_ROWS; row++) {
             for (column = 0; column < BOARD_COLUMNS; column++) {
-                cell = gEntryCellTable->cells[row * BOARD_COLUMNS + group * (BOARD_ROWS * BOARD_COLUMNS) + column];
+                cell = gEntryCellTable->cells[BOARD_CELL_INDEX(group, row, column)];
                 if (cell >= 14 && cell < 19) {
                     found = 1;
                 }
@@ -331,7 +327,7 @@ void boardPlayStart(void)
     for (group = 0; group < BOARD_CELL_GROUPS; group++) {
         for (row = 0; row < BOARD_ROWS; row++) {
             for (column = 0; column < BOARD_COLUMNS; column++) {
-                kind = gEntryCellTable->cells[row * BOARD_COLUMNS + group * (BOARD_ROWS * BOARD_COLUMNS) + column] - 14;
+                kind = gEntryCellTable->cells[BOARD_CELL_INDEX(group, row, column)] - 14;
                 if ((u16)kind < 5) {
                     gScreenModeControlStorage.spawnPoints[spawn].cellGroupIndex = group;
                     gScreenModeControlStorage.spawnPoints[spawn].rowIndex = row;
@@ -342,7 +338,7 @@ void boardPlayStart(void)
         }
     }
     flags = gScreenModeControlStorage.modeBits;
-    flags &= ~0x10;
+    flags &= ~SCREEN_MODE_DEMO_INPUT;
     flags &= ~0x400;
     flags &= ~0x1000;
     flags &= ~0x2000;
@@ -587,7 +583,7 @@ void boardLoadStart(s16 stage, s16 mode)
     for (group = 0; group < BOARD_CELL_GROUPS; group++) {
         for (row = 0; row < BOARD_ROWS; row++) {
             for (column = 0; column < BOARD_COLUMNS; column++) {
-                gEntryCellTable->cells[group * (BOARD_ROWS * BOARD_COLUMNS) + row * BOARD_COLUMNS + column] = 0;
+                gEntryCellTable->cells[BOARD_CELL_INDEX(group, row, column)] = 0;
             }
         }
     }
@@ -711,21 +707,19 @@ void boardEditorUpdate(void)
     targetMarker = &cursorSlot[2];
     /* Pointer sums below preserve address instruction order; subscripting differs. */
     if (gScreenModeControlStorage.modeBits & SCREEN_MODE_PLACING) {
-        if (!(D_4B3470[0].held & PAD_SQUARE)) {
+        if (!(PadData[0].held & PAD_SQUARE)) {
             boardSetLiftPath(&gScreenModeControlStorage.cursor, &gScreenModeControlStorage.target);
             gScreenModeControlStorage.modeBits &= ~SCREEN_MODE_PLACING;
         }
-    } else if (D_4B3470[0].held & PAD_SQUARE) {
+    } else if (PadData[0].held & PAD_SQUARE) {
         s16 *cellAt = &gEntryCellTable->cells[
-            gScreenModeControlStorage.cursor.rowIndex * BOARD_COLUMNS
-            + gScreenModeControlStorage.cursor.cellGroupIndex * (BOARD_ROWS * BOARD_COLUMNS)
-            + gScreenModeControlStorage.cursor.columnIndex];
+            BOARD_CELL_INDEX(gScreenModeControlStorage.cursor.cellGroupIndex, gScreenModeControlStorage.cursor.rowIndex, gScreenModeControlStorage.cursor.columnIndex)];
         cursorCell = *cellAt;
         if (cursorCell >= 6) {
             if (cursorCell < 10) {
                 gScreenModeControlStorage.modeBits |= SCREEN_MODE_PLACING;
                 gScreenModeControlStorage.target = gScreenModeControlStorage.cursor;
-                gScreenModeControlStorage.targetDirection = -1;
+                gScreenModeControlStorage.targetDirection = LIFT_DIRECTION_NONE;
                 groupFirstTransform = boardFindLiftAt(&gScreenModeControlStorage.cursor) * 6;
                 for (transformIndex = groupFirstTransform + 0xB6; transformIndex < groupFirstTransform + 0xBB; transformIndex++) {
                     if ((gTransformPool->slots + transformIndex)->kind != -1) {
@@ -737,7 +731,7 @@ void boardEditorUpdate(void)
             }
         }
     }
-    if (!(D_4B3470[0].heldAndPressed & (PAD_TRIANGLE | PAD_CIRCLE | PAD_CROSS))) {
+    if (!(PadData[0].heldAndPressed & (PAD_TRIANGLE | PAD_CIRCLE | PAD_CROSS))) {
         gScreenModeControlStorage.modeBits &= ~SCREEN_MODE_LOCKED;
     }
 
@@ -762,28 +756,28 @@ void boardEditorUpdate(void)
         quadrant = 0;
     } while (0);
 
-    if (!(D_4B3470[0].heldAndPressed & (PAD_SELECT | PAD_R3)) && !(gScreenModeControlStorage.modeBits & SCREEN_MODE_PLACING)) {
-        if (D_4B3470[0].repeated & directionKeys.keys[quadrant + DIRECTION_KEY_GROUP_DOWN]) {
+    if (!(PadData[0].heldAndPressed & (PAD_SELECT | PAD_R3)) && !(gScreenModeControlStorage.modeBits & SCREEN_MODE_PLACING)) {
+        if (PadData[0].repeated & directionKeys.keys[quadrant + DIRECTION_KEY_GROUP_DOWN]) {
             cursorMoved = 1;
             gScreenModeControlStorage.cursor.cellGroupIndex--;
         }
-        if (D_4B3470[0].repeated & directionKeys.keys[quadrant + DIRECTION_KEY_GROUP_UP]) {
+        if (PadData[0].repeated & directionKeys.keys[quadrant + DIRECTION_KEY_GROUP_UP]) {
             cursorMoved = 1;
             gScreenModeControlStorage.cursor.cellGroupIndex++;
         }
-        if (D_4B3470[0].repeated & PAD_L1) {
+        if (PadData[0].repeated & PAD_L1) {
             cursorMoved = 1;
             gScreenModeControlStorage.cursor.rowIndex++;
         }
-        if (D_4B3470[0].repeated & PAD_L2) {
+        if (PadData[0].repeated & PAD_L2) {
             cursorMoved = 1;
             gScreenModeControlStorage.cursor.rowIndex--;
         }
-        if (D_4B3470[0].repeated & directionKeys.keys[quadrant + DIRECTION_KEY_COLUMN_DOWN]) {
+        if (PadData[0].repeated & directionKeys.keys[quadrant + DIRECTION_KEY_COLUMN_DOWN]) {
             cursorMoved = 1;
             gScreenModeControlStorage.cursor.columnIndex--;
         }
-        if (D_4B3470[0].repeated & directionKeys.keys[quadrant + DIRECTION_KEY_COLUMN_UP]) {
+        if (PadData[0].repeated & directionKeys.keys[quadrant + DIRECTION_KEY_COLUMN_UP]) {
             cursorMoved = 1;
             gScreenModeControlStorage.cursor.columnIndex++;
         }
@@ -801,60 +795,60 @@ void boardEditorUpdate(void)
         if (gScreenModeControlStorage.cursor.cellGroupIndex == gScreenModeControlStorage.target.cellGroupIndex
             && gScreenModeControlStorage.cursor.rowIndex == gScreenModeControlStorage.target.rowIndex
             && gScreenModeControlStorage.cursor.columnIndex == gScreenModeControlStorage.target.columnIndex) {
-            gScreenModeControlStorage.targetDirection = -1;
+            gScreenModeControlStorage.targetDirection = LIFT_DIRECTION_NONE;
         }
         savedTarget = gScreenModeControlStorage.target;
-        if (gScreenModeControlStorage.targetDirection == -1 || gScreenModeControlStorage.targetDirection == 1
-            || gScreenModeControlStorage.targetDirection == 3) {
-            if ((D_4B3470[0].repeated & directionKeys.keys[quadrant + DIRECTION_KEY_COLUMN_DOWN])
-                || (D_4B3470[0].repeated & directionKeys.keys[quadrant + DIRECTION_KEY_COLUMN_UP])
-                || (D_4B3470[0].repeated & PAD_L1) || (D_4B3470[0].repeated & PAD_L2)) {
-                if (gScreenModeControlStorage.targetDirection != -1) {
+        if (gScreenModeControlStorage.targetDirection == LIFT_DIRECTION_NONE || gScreenModeControlStorage.targetDirection == LIFT_DIRECTION_GROUP_UP
+            || gScreenModeControlStorage.targetDirection == LIFT_DIRECTION_GROUP_DOWN) {
+            if ((PadData[0].repeated & directionKeys.keys[quadrant + DIRECTION_KEY_COLUMN_DOWN])
+                || (PadData[0].repeated & directionKeys.keys[quadrant + DIRECTION_KEY_COLUMN_UP])
+                || (PadData[0].repeated & PAD_L1) || (PadData[0].repeated & PAD_L2)) {
+                if (gScreenModeControlStorage.targetDirection != LIFT_DIRECTION_NONE) {
                     boardEditorShowMessage(MESSAGE_TARGET_AXIS_LOCKED);
                 }
             }
-            if (D_4B3470[0].repeated & directionKeys.keys[quadrant + DIRECTION_KEY_GROUP_DOWN]) {
-                gScreenModeControlStorage.targetDirection = 3;
+            if (PadData[0].repeated & directionKeys.keys[quadrant + DIRECTION_KEY_GROUP_DOWN]) {
+                gScreenModeControlStorage.targetDirection = LIFT_DIRECTION_GROUP_DOWN;
                 gScreenModeControlStorage.target.cellGroupIndex--;
             }
-            if (D_4B3470[0].repeated & directionKeys.keys[quadrant + DIRECTION_KEY_GROUP_UP]) {
-                gScreenModeControlStorage.targetDirection = 1;
+            if (PadData[0].repeated & directionKeys.keys[quadrant + DIRECTION_KEY_GROUP_UP]) {
+                gScreenModeControlStorage.targetDirection = LIFT_DIRECTION_GROUP_UP;
                 gScreenModeControlStorage.target.cellGroupIndex++;
             }
         }
-        if (gScreenModeControlStorage.targetDirection == -1 || gScreenModeControlStorage.targetDirection == 4
-            || gScreenModeControlStorage.targetDirection == 5) {
-            if ((D_4B3470[0].repeated & directionKeys.keys[quadrant + DIRECTION_KEY_GROUP_DOWN])
-                || (D_4B3470[0].repeated & directionKeys.keys[quadrant + DIRECTION_KEY_GROUP_UP])
-                || (D_4B3470[0].repeated & directionKeys.keys[quadrant + DIRECTION_KEY_COLUMN_DOWN])) {
-                if (gScreenModeControlStorage.targetDirection != -1) {
+        if (gScreenModeControlStorage.targetDirection == LIFT_DIRECTION_NONE || gScreenModeControlStorage.targetDirection == LIFT_DIRECTION_ROW_DOWN
+            || gScreenModeControlStorage.targetDirection == LIFT_DIRECTION_ROW_UP) {
+            if ((PadData[0].repeated & directionKeys.keys[quadrant + DIRECTION_KEY_GROUP_DOWN])
+                || (PadData[0].repeated & directionKeys.keys[quadrant + DIRECTION_KEY_GROUP_UP])
+                || (PadData[0].repeated & directionKeys.keys[quadrant + DIRECTION_KEY_COLUMN_DOWN])) {
+                if (gScreenModeControlStorage.targetDirection != LIFT_DIRECTION_NONE) {
                     boardEditorShowMessage(MESSAGE_TARGET_AXIS_LOCKED);
                 }
             }
-            if (D_4B3470[0].repeated & PAD_L1) {
-                gScreenModeControlStorage.targetDirection = 5;
+            if (PadData[0].repeated & PAD_L1) {
+                gScreenModeControlStorage.targetDirection = LIFT_DIRECTION_ROW_UP;
                 gScreenModeControlStorage.target.rowIndex++;
             }
-            if (D_4B3470[0].repeated & PAD_L2) {
-                gScreenModeControlStorage.targetDirection = 4;
+            if (PadData[0].repeated & PAD_L2) {
+                gScreenModeControlStorage.targetDirection = LIFT_DIRECTION_ROW_DOWN;
                 gScreenModeControlStorage.target.rowIndex--;
             }
         }
-        if (gScreenModeControlStorage.targetDirection == -1 || gScreenModeControlStorage.targetDirection == 0
-            || gScreenModeControlStorage.targetDirection == 2) {
-            if ((D_4B3470[0].repeated & directionKeys.keys[quadrant + DIRECTION_KEY_GROUP_DOWN])
-                || (D_4B3470[0].repeated & directionKeys.keys[quadrant + DIRECTION_KEY_GROUP_UP])
-                || (D_4B3470[0].repeated & PAD_L1) || (D_4B3470[0].repeated & PAD_L2)) {
-                if (gScreenModeControlStorage.targetDirection != -1) {
+        if (gScreenModeControlStorage.targetDirection == LIFT_DIRECTION_NONE || gScreenModeControlStorage.targetDirection == LIFT_DIRECTION_COLUMN_DOWN
+            || gScreenModeControlStorage.targetDirection == LIFT_DIRECTION_COLUMN_UP) {
+            if ((PadData[0].repeated & directionKeys.keys[quadrant + DIRECTION_KEY_GROUP_DOWN])
+                || (PadData[0].repeated & directionKeys.keys[quadrant + DIRECTION_KEY_GROUP_UP])
+                || (PadData[0].repeated & PAD_L1) || (PadData[0].repeated & PAD_L2)) {
+                if (gScreenModeControlStorage.targetDirection != LIFT_DIRECTION_NONE) {
                     boardEditorShowMessage(MESSAGE_TARGET_AXIS_LOCKED);
                 }
             }
-            if (D_4B3470[0].repeated & directionKeys.keys[quadrant + DIRECTION_KEY_COLUMN_DOWN]) {
-                gScreenModeControlStorage.targetDirection = 0;
+            if (PadData[0].repeated & directionKeys.keys[quadrant + DIRECTION_KEY_COLUMN_DOWN]) {
+                gScreenModeControlStorage.targetDirection = LIFT_DIRECTION_COLUMN_DOWN;
                 gScreenModeControlStorage.target.columnIndex--;
             }
-            if (D_4B3470[0].repeated & directionKeys.keys[quadrant + DIRECTION_KEY_COLUMN_UP]) {
-                gScreenModeControlStorage.targetDirection = 2;
+            if (PadData[0].repeated & directionKeys.keys[quadrant + DIRECTION_KEY_COLUMN_UP]) {
+                gScreenModeControlStorage.targetDirection = LIFT_DIRECTION_COLUMN_UP;
                 gScreenModeControlStorage.target.columnIndex++;
             }
         }
@@ -865,9 +859,7 @@ void boardEditorUpdate(void)
                 || gScreenModeControlStorage.cursor.rowIndex != gScreenModeControlStorage.target.rowIndex
                 || gScreenModeControlStorage.cursor.columnIndex != gScreenModeControlStorage.target.columnIndex)) {
             s16 *cellAt = &gEntryCellTable->cells[
-                gScreenModeControlStorage.target.rowIndex * BOARD_COLUMNS
-                + gScreenModeControlStorage.target.cellGroupIndex * (BOARD_ROWS * BOARD_COLUMNS)
-                + gScreenModeControlStorage.target.columnIndex];
+                BOARD_CELL_INDEX(gScreenModeControlStorage.target.cellGroupIndex, gScreenModeControlStorage.target.rowIndex, gScreenModeControlStorage.target.columnIndex)];
             if (*cellAt != 0) {
                 boardEditorShowMessage(MESSAGE_TARGET_OCCUPIED);
                 gScreenModeControlStorage.target = savedTarget;
@@ -932,82 +924,80 @@ void boardEditorUpdate(void)
     if (gScreenModeControlStorage.cursor.cellGroupIndex <= 0) {
         boardEditorShowMessage(MESSAGE_CURSOR_OUT_OF_BOARD);
         gScreenModeControlStorage.cursor.cellGroupIndex = 1;
-        D_4B3470[0].unmodeled_4e = -D_4B3470[0].repeatDelay;
+        PadData[0].unmodeled_4e = -PadData[0].repeatDelay;
     }
     if (gScreenModeControlStorage.cursor.rowIndex <= 0) {
         boardEditorShowMessage(MESSAGE_CURSOR_OUT_OF_BOARD);
         gScreenModeControlStorage.cursor.rowIndex = 1;
-        D_4B3470[0].unmodeled_4e = -D_4B3470[0].repeatDelay;
+        PadData[0].unmodeled_4e = -PadData[0].repeatDelay;
     }
     if (gScreenModeControlStorage.cursor.columnIndex <= 0) {
         boardEditorShowMessage(MESSAGE_CURSOR_OUT_OF_BOARD);
         gScreenModeControlStorage.cursor.columnIndex = 1;
-        D_4B3470[0].unmodeled_4e = -D_4B3470[0].repeatDelay;
+        PadData[0].unmodeled_4e = -PadData[0].repeatDelay;
     }
     if (gScreenModeControlStorage.cursor.cellGroupIndex >= 18) {
         boardEditorShowMessage(MESSAGE_CURSOR_OUT_OF_BOARD);
         gScreenModeControlStorage.cursor.cellGroupIndex = 17;
-        D_4B3470[0].unmodeled_4e = -D_4B3470[0].repeatDelay;
+        PadData[0].unmodeled_4e = -PadData[0].repeatDelay;
     }
     if (gScreenModeControlStorage.cursor.rowIndex >= 8) {
         boardEditorShowMessage(MESSAGE_CURSOR_OUT_OF_BOARD);
         gScreenModeControlStorage.cursor.rowIndex = 7;
-        D_4B3470[0].unmodeled_4e = -D_4B3470[0].repeatDelay;
+        PadData[0].unmodeled_4e = -PadData[0].repeatDelay;
     }
     if (gScreenModeControlStorage.cursor.columnIndex >= 18) {
         boardEditorShowMessage(MESSAGE_CURSOR_OUT_OF_BOARD);
         gScreenModeControlStorage.cursor.columnIndex = 17;
-        D_4B3470[0].unmodeled_4e = -D_4B3470[0].repeatDelay;
+        PadData[0].unmodeled_4e = -PadData[0].repeatDelay;
     }
     if (gScreenModeControlStorage.target.cellGroupIndex <= 0) {
         boardEditorShowMessage(MESSAGE_TARGET_OUT_OF_BOARD);
         gScreenModeControlStorage.target.cellGroupIndex = 1;
-        D_4B3470[0].unmodeled_4e = -D_4B3470[0].repeatDelay;
+        PadData[0].unmodeled_4e = -PadData[0].repeatDelay;
     }
     if (gScreenModeControlStorage.target.rowIndex <= 0) {
         boardEditorShowMessage(MESSAGE_TARGET_OUT_OF_BOARD);
         gScreenModeControlStorage.target.rowIndex = 1;
-        D_4B3470[0].unmodeled_4e = -D_4B3470[0].repeatDelay;
+        PadData[0].unmodeled_4e = -PadData[0].repeatDelay;
     }
     if (gScreenModeControlStorage.target.columnIndex <= 0) {
         boardEditorShowMessage(MESSAGE_TARGET_OUT_OF_BOARD);
         gScreenModeControlStorage.target.columnIndex = 1;
-        D_4B3470[0].unmodeled_4e = -D_4B3470[0].repeatDelay;
+        PadData[0].unmodeled_4e = -PadData[0].repeatDelay;
     }
     if (gScreenModeControlStorage.target.cellGroupIndex >= 18) {
         boardEditorShowMessage(MESSAGE_TARGET_OUT_OF_BOARD);
         gScreenModeControlStorage.target.cellGroupIndex = 17;
-        D_4B3470[0].unmodeled_4e = -D_4B3470[0].repeatDelay;
+        PadData[0].unmodeled_4e = -PadData[0].repeatDelay;
     }
     if (gScreenModeControlStorage.target.rowIndex >= 8) {
         boardEditorShowMessage(MESSAGE_TARGET_OUT_OF_BOARD);
         gScreenModeControlStorage.target.rowIndex = 7;
-        D_4B3470[0].unmodeled_4e = -D_4B3470[0].repeatDelay;
+        PadData[0].unmodeled_4e = -PadData[0].repeatDelay;
     }
     if (gScreenModeControlStorage.target.columnIndex >= 18) {
         boardEditorShowMessage(MESSAGE_TARGET_OUT_OF_BOARD);
         gScreenModeControlStorage.target.columnIndex = 17;
-        D_4B3470[0].unmodeled_4e = -D_4B3470[0].repeatDelay;
+        PadData[0].unmodeled_4e = -PadData[0].repeatDelay;
     }
 
     if (!(gScreenModeControlStorage.modeBits & SCREEN_MODE_LOCKED)) {
         s16 *cellAt = &gEntryCellTable->cells[
-            gScreenModeControlStorage.cursor.rowIndex * BOARD_COLUMNS
-            + gScreenModeControlStorage.cursor.cellGroupIndex * (BOARD_ROWS * BOARD_COLUMNS)
-            + gScreenModeControlStorage.cursor.columnIndex];
+            BOARD_CELL_INDEX(gScreenModeControlStorage.cursor.cellGroupIndex, gScreenModeControlStorage.cursor.rowIndex, gScreenModeControlStorage.cursor.columnIndex)];
         if (*cellAt != 0x18) {
             do {
-                if (D_4B3470[0].held & PAD_CIRCLE) {
+                if (PadData[0].held & PAD_CIRCLE) {
                     if (boardPlaceCell(&gScreenModeControlStorage.cursor, gScreenModeControlStorage.cachedCellEntry) == 1) {
                         soundPlay(-1, 3, 2);
                     }
                     break;
                 }
-                if (D_4B3470[0].held & PAD_TRIANGLE) {
+                if (PadData[0].held & PAD_TRIANGLE) {
                     effectCoordToTableOffset(&gScreenModeControlStorage.cursor);
                     break;
                 }
-                if (D_4B3470[0].held & PAD_CROSS) {
+                if (PadData[0].held & PAD_CROSS) {
                     if (boardRemoveCell(&gScreenModeControlStorage.cursor) == 1) {
                         soundPlay(-1, 3, 3);
                     }
@@ -1015,23 +1005,23 @@ void boardEditorUpdate(void)
             } while (0);
         } else {
             do {
-                if (D_4B3470[0].held & PAD_CIRCLE) {
+                if (PadData[0].held & PAD_CIRCLE) {
                     boardEditorShowMessage(MESSAGE_LOCKED_CELL_PLACE);
                     break;
                 }
-                if (D_4B3470[0].held & PAD_TRIANGLE) {
+                if (PadData[0].held & PAD_TRIANGLE) {
                     boardEditorShowMessage(MESSAGE_LOCKED_CELL_COPY);
                     break;
                 }
-                if (D_4B3470[0].held & PAD_CROSS) {
+                if (PadData[0].held & PAD_CROSS) {
                     boardEditorShowMessage(MESSAGE_LOCKED_CELL_ERASE);
                 }
             } while (0);
         }
     }
 
-    if (D_4B3470[0].held & PAD_R3) {
-        if (D_4B3470[0].repeated & PAD_R1) {
+    if (PadData[0].held & PAD_R3) {
+        if (PadData[0].repeated & PAD_R1) {
             if (++gEntryCellTable->counterA >= 100) {
                 gEntryCellTable->counterA = 99;
                 boardEditorShowMessage(MESSAGE_COUNTER_A_AT_MAXIMUM);
@@ -1039,7 +1029,7 @@ void boardEditorUpdate(void)
                 ov04CallEntryRoutine(0x1F7);
             }
         }
-        if (D_4B3470[0].repeated & PAD_R2) {
+        if (PadData[0].repeated & PAD_R2) {
             if (--gEntryCellTable->counterA <= 0) {
                 gEntryCellTable->counterA = 1;
                 boardEditorShowMessage(MESSAGE_COUNTER_A_AT_MINIMUM);
@@ -1048,8 +1038,8 @@ void boardEditorUpdate(void)
             }
         }
     }
-    if (D_4B3470[0].held & PAD_R3) {
-        if (D_4B3470[0].repeated & PAD_L1) {
+    if (PadData[0].held & PAD_R3) {
+        if (PadData[0].repeated & PAD_L1) {
             if (++gEntryCellTable->counterB >= 100) {
                 gEntryCellTable->counterB = 99;
                 boardEditorShowMessage(MESSAGE_COUNTER_B_AT_MAXIMUM);
@@ -1057,7 +1047,7 @@ void boardEditorUpdate(void)
                 ov04CallEntryRoutine(0x1F9);
             }
         }
-        if (D_4B3470[0].repeated & PAD_L2) {
+        if (PadData[0].repeated & PAD_L2) {
             if (--gEntryCellTable->counterB <= 0) {
                 gEntryCellTable->counterB = 1;
                 boardEditorShowMessage(MESSAGE_COUNTER_B_AT_MINIMUM);
@@ -1067,8 +1057,8 @@ void boardEditorUpdate(void)
         }
     }
 
-    if (!(D_4B3470[0].heldAndPressed & (PAD_SELECT | PAD_R3))) {
-        if (D_4B3470[0].repeated & PAD_R1) {
+    if (!(PadData[0].heldAndPressed & (PAD_SELECT | PAD_R3))) {
+        if (PadData[0].repeated & PAD_R1) {
             for (;;) {
                 gScreenModeControlStorage.cachedCellEntry = (gScreenModeControlStorage.cachedCellEntry + 24) % 25;
                 if ((gBoardCellKindTable + gScreenModeControlStorage.cachedCellEntry)->enabled == 1) {
@@ -1077,7 +1067,7 @@ void boardEditorUpdate(void)
             }
             effectRestartFromTable();
         }
-        if (D_4B3470[0].repeated & PAD_R2) {
+        if (PadData[0].repeated & PAD_R2) {
             do {
                 gScreenModeControlStorage.cachedCellEntry = (gScreenModeControlStorage.cachedCellEntry + 1) % 25;
             } while ((gBoardCellKindTable + gScreenModeControlStorage.cachedCellEntry)->enabled != 1);
@@ -1141,10 +1131,10 @@ void boardEditorUpdate(void)
         gBoardStatusText[gBoardStatusDigitOffsets[5] + 1] = boardCountFreeLifts() % 10 + '0';
     }
 
-    if (D_4B3470[0].pressed & PAD_START) {
+    if (PadData[0].pressed & PAD_START) {
         editorMenuOpen();
         menuCursorInit(0);
-    } else if (D_4B3470[0].pressed & PAD_SELECT) {
+    } else if (PadData[0].pressed & PAD_SELECT) {
         editorToolsMenuOpen();
         menuCursorInit(0);
     }
@@ -1162,7 +1152,7 @@ void effectRestartFromTable(void) {
 void boardEditorShowMessage(s16 message)
 {
     soundPlay(-1, 3, 4);
-    D_4B3470[0].unmodeled_4e = -D_4B3470[0].repeatDelay;
+    PadData[0].unmodeled_4e = -PadData[0].repeatDelay;
     screenDefaultsSet();
     if (gScreenModeControlStorage.lastMessage != message) {
         gScreenModeControlStorage.lastMessage = message;
@@ -1302,31 +1292,31 @@ void boardSetLiftPath(EntryCoord *cursor, EntryCoord *target)
     s16 firstTrail;
     EntryCoord coord;
 
-    /* The lift direction (an index of gDirectionCellStepX/Y/Z, -1 none). The for (;;) runs once: it only gives
+    /* The lift direction (an index of gDirectionCellStepX/Y/Z). The for (;;) runs once: it only gives
        the code layout of the original. */
     for (;;) {
         if (target->columnIndex < cursor->columnIndex) {
-            gEntryCellTable->liftDirection[liftIndex] = 0;
+            gEntryCellTable->liftDirection[liftIndex] = LIFT_DIRECTION_COLUMN_DOWN;
             break;
         }
         if (target->columnIndex > cursor->columnIndex) {
-            gEntryCellTable->liftDirection[liftIndex] = 2;
+            gEntryCellTable->liftDirection[liftIndex] = LIFT_DIRECTION_COLUMN_UP;
             break;
         }
         if (target->cellGroupIndex < cursor->cellGroupIndex) {
-            gEntryCellTable->liftDirection[liftIndex] = 3;
+            gEntryCellTable->liftDirection[liftIndex] = LIFT_DIRECTION_GROUP_DOWN;
             break;
         }
         if (target->cellGroupIndex > cursor->cellGroupIndex) {
-            gEntryCellTable->liftDirection[liftIndex] = 1;
+            gEntryCellTable->liftDirection[liftIndex] = LIFT_DIRECTION_GROUP_UP;
             break;
         }
         if (target->rowIndex < cursor->rowIndex) {
-            gEntryCellTable->liftDirection[liftIndex] = 4;
+            gEntryCellTable->liftDirection[liftIndex] = LIFT_DIRECTION_ROW_DOWN;
             break;
         }
         if (target->rowIndex > cursor->rowIndex) {
-            gEntryCellTable->liftDirection[liftIndex] = 5;
+            gEntryCellTable->liftDirection[liftIndex] = LIFT_DIRECTION_ROW_UP;
             break;
         }
         gEntryCellTable->liftDirection[liftIndex] = LIFT_DIRECTION_NONE;
@@ -1376,8 +1366,7 @@ void boardRemoveLift(EntryCoord *coord)
         cursor.cellGroupIndex += gDirectionCellStepX[gEntryCellTable->liftDirection[liftIndex]];
         cursor.rowIndex += gDirectionCellStepY[gEntryCellTable->liftDirection[liftIndex]];
         cursor.columnIndex += gDirectionCellStepZ[gEntryCellTable->liftDirection[liftIndex]];
-        cell = &gEntryCellTable->cells[cursor.rowIndex * BOARD_COLUMNS
-            + cursor.cellGroupIndex * (BOARD_ROWS * BOARD_COLUMNS) + cursor.columnIndex];
+        cell = &gEntryCellTable->cells[BOARD_CELL_INDEX(cursor.cellGroupIndex, cursor.rowIndex, cursor.columnIndex)];
         *cell = 0;
     }
     gEntryCellTable->liftCoords[liftIndex].cellGroupIndex =
@@ -1468,10 +1457,10 @@ void boardLiftsUpdate(void) {
     if (screenControl->modeBits & SCREEN_MODE_DEMO_INPUT) {
         pressed[0] = pressed[1] = held[0] = held[1] = screenControl->demoButtons;
     } else {
-        held[0] = D_4B3470[0].held;
-        held[1] = D_4B3470[1].held;
-        pressed[0] = D_4B3470[0].pressed;
-        pressed[1] = D_4B3470[1].pressed;
+        held[0] = PadData[0].held;
+        held[1] = PadData[1].held;
+        pressed[0] = PadData[0].pressed;
+        pressed[1] = PadData[1].pressed;
     }
     for (laneIndex = 0; laneIndex < LIFT_LANE_COUNT; laneIndex++) {
         switch (gScreenModeControlStorage.liftState[laneIndex]) {
@@ -1483,9 +1472,7 @@ void boardLiftsUpdate(void) {
                     if (gEntryCellTable->liftTravel[liftIndex] > 0) {
                         lift = &gTransformPool->slots[LIFT_FIRST_SLOT + liftIndex];
                         coord = lift->coord;
-                        lane = gEntryCellTable->cells[coord.rowIndex * BOARD_COLUMNS
-                                                      + coord.cellGroupIndex * (BOARD_ROWS * BOARD_COLUMNS)
-                                                          + coord.columnIndex] - 6;
+                        lane = gEntryCellTable->cells[BOARD_CELL_INDEX(coord.cellGroupIndex, coord.rowIndex, coord.columnIndex)] - 6;
                         if (lane == laneIndex) {
                             soundPlay(-1, 1, gScreenModeControlStorage.speedLevel > 0 ? liftIndex + 11 : liftIndex + 1);
                             scoreAdd(gScreenModeControlStorage.liftPad[lane], 1);
@@ -1526,9 +1513,7 @@ void boardLiftsUpdate(void) {
                     if (gEntryCellTable->liftTravel[liftIndex] > 0) {
                         lift = &gTransformPool->slots[LIFT_FIRST_SLOT + liftIndex];
                         coord = lift->coord;
-                        lane = gEntryCellTable->cells[coord.rowIndex * BOARD_COLUMNS
-                                                      + coord.cellGroupIndex * (BOARD_ROWS * BOARD_COLUMNS)
-                                                          + coord.columnIndex] - 6;
+                        lane = gEntryCellTable->cells[BOARD_CELL_INDEX(coord.cellGroupIndex, coord.rowIndex, coord.columnIndex)] - 6;
                         if (lane == laneIndex) {
                             soundPlay(-1, 0, 8);
                         }
@@ -1551,8 +1536,7 @@ void boardLiftsUpdate(void) {
         }
         lift = &gTransformPool->slots[LIFT_FIRST_SLOT + liftIndex];
         coord = lift->coord;
-        lane = gEntryCellTable->cells[coord.rowIndex * BOARD_COLUMNS
-                                      + coord.cellGroupIndex * (BOARD_ROWS * BOARD_COLUMNS) + coord.columnIndex] - 6;
+        lane = gEntryCellTable->cells[BOARD_CELL_INDEX(coord.cellGroupIndex, coord.rowIndex, coord.columnIndex)] - 6;
         boardCellCenter(&coord, &home);
         top = home;
         axis = gEntryCellTable->liftDirection[liftIndex];
@@ -1724,39 +1708,39 @@ void boardLiftsUpdate(void) {
             actorVoicePlay(actorIndex, 10);
             actor->motionState = ACTOR_STATE_CRUSHED;
             actor->extent.vector.x = actor->extent.vector.z = 0.0f;
-            actor->model->stateValue = 0.0f;
+            actor->model->stateSpeed = 0.0f;
             actor->timer = 0;
-            if (direction == 0 || direction == 2) {
+            if (direction == LIFT_DIRECTION_COLUMN_DOWN || direction == LIFT_DIRECTION_COLUMN_UP) {
                 actor->scale.vector.z = 0.0f;
             }
-            if (direction == 1 || direction == 3) {
-                actor->scale.ivector[0] = 0;
+            if (direction == LIFT_DIRECTION_GROUP_UP || direction == LIFT_DIRECTION_GROUP_DOWN) {
+                actor->scale.vector.x = 0.0f;
             }
-            if (direction == 4 || direction == 5) {
-                actor->scale.ivector[1] = 0;
+            if (direction == LIFT_DIRECTION_ROW_DOWN || direction == LIFT_DIRECTION_ROW_UP) {
+                actor->scale.vector.y = 0.0f;
             }
             switch (direction) {
-            case 0:
+            case LIFT_DIRECTION_COLUMN_DOWN:
                 actor->position.vector.z = lift->position.vector.z - 0.5f;
                 actor->velocity.z += delta.vector.z;
                 break;
-            case 1:
+            case LIFT_DIRECTION_GROUP_UP:
                 actor->position.vector.x = lift->position.vector.x + 0.5f;
                 actor->velocity.x += delta.vector.x;
                 break;
-            case 2:
+            case LIFT_DIRECTION_COLUMN_UP:
                 actor->position.vector.z = lift->position.vector.z + 0.5f;
                 actor->velocity.z += delta.vector.z;
                 break;
-            case 3:
+            case LIFT_DIRECTION_GROUP_DOWN:
                 actor->position.vector.x = lift->position.vector.x - 0.5f;
                 actor->velocity.x += delta.vector.x;
                 break;
-            case 4:
+            case LIFT_DIRECTION_ROW_DOWN:
                 actor->position.vector.y = lift->position.vector.y - 0.5f;
                 actor->velocity.y += delta.vector.y * 0.5f;
                 break;
-            case 5:
+            case LIFT_DIRECTION_ROW_UP:
                 actor->position.vector.y = lift->position.vector.y + 0.5f;
                 actor->velocity.y += delta.vector.y * 0.5f;
                 break;
@@ -1780,8 +1764,7 @@ void boardCellTransformSetup(s16 slot, EntryCoord *coord, s16 kind)
                                   + coord->columnIndex)] == kind) {
         modelKind += 7;
     }
-    gScreenModeControlStorage.cellTransforms[coord->rowIndex * BOARD_COLUMNS + coord->cellGroupIndex * (BOARD_ROWS * BOARD_COLUMNS)
-                                             + coord->columnIndex] = slot;
+    gScreenModeControlStorage.cellTransforms[BOARD_CELL_INDEX(coord->cellGroupIndex, coord->rowIndex, coord->columnIndex)] = slot;
     transform = &gTransformPool->slots[slot];
     boardCellCenter(coord, &position);
     transform->kind = modelKind;
@@ -1798,7 +1781,7 @@ void boardCellTransformSetup(s16 slot, EntryCoord *coord, s16 kind)
     below = *coord;
     below.rowIndex--;
     if (kind != 0 && coord->rowIndex >= 0
-        && gEntryCellTable->cells[below.rowIndex * BOARD_COLUMNS + below.cellGroupIndex * (BOARD_ROWS * BOARD_COLUMNS) + below.columnIndex] == 1) {
+        && gEntryCellTable->cells[BOARD_CELL_INDEX(below.cellGroupIndex, below.rowIndex, below.columnIndex)] == 1) {
         (gTransformPool->slots + transformPoolFindAt(&below))->kind = gBoardCellKindTable[1].modelKind + 7;
     }
 }
@@ -1880,7 +1863,7 @@ void actorTableUpdate(void)
 {
     s32 i;
     MovingActorSlot *actor;
-    ActorModel *model;
+    XenoActor *model;
     TransformPosition point;
 
     if (!(gScreenModeControlStorage.modeBits & SCREEN_MODE_PAUSED) && gScreenModeControlStorage.inputDelayTicks <= 0) {
@@ -1918,8 +1901,7 @@ void actorTableUpdate(void)
         for (i = 0; i < 4; i++) {
             model = gMovingActorSlots.slots[i].model;
             if (gMovingActorSlots.slots[i].id != -1) {
-                /* Cleared as a word (sw $zero), as in actorTableStepMotion. */
-                *(int *) &model->stateValue = 0;
+                model->stateSpeed = 0.0f;
             }
         }
         return;
@@ -1938,9 +1920,9 @@ void actorTableUpdate(void)
             model->drawFlags |= 4;
         }
         actorStepInterpolation(actor);
-        model->position = actor->position;
-        model->rotation = actor->rotation;
-        model->scale = actor->scale;
+        model->position = actor->position.alignedVector;
+        model->rotation = actor->rotation.alignedVector;
+        model->scale = actor->scale.alignedVector;
         if (actor->fadeAlpha == 1.0f) {
             model->drawFlags &= ~0x10000;
         } else {
@@ -2060,7 +2042,7 @@ static inline u8 cellKindByte(s16 word, s32 byteOffset)
 void boardSaveStageFile(s16 source, s16 stage)
 {
     char path[] = "host0:/home/xeno/vcd-f/x3u/mg1/com/Stage/Stage_0000.BMP";
-    unsigned char pixels[0x1B00];
+    unsigned char pixels[STAGE_FILE_PIXELS_SIZE];
     BoardBitmapHeader header;
     s32 descriptor;
     s32 i;
@@ -2076,19 +2058,19 @@ void boardSaveStageFile(s16 source, s16 stage)
     path[48] = stage / 10 % 10 + '0';
     path[49] = '0';
     path[50] = stage % 10 + '0';
-    func_002EA7B0(path);
-    descriptor = func_002E9518(path, 0x602, 0x1FF);
+    sceRemove(path);
+    descriptor = sceOpen(path, 0x602, 0x1FF);
     header.signature = 0x4D42;
-    header.fileSize = 0x1B36;
+    header.fileSize = STAGE_FILE_BOARD_OFFSET;
     header.reservedA = header.reservedB = 0;
-    header.pixelOffset = 0x36;
+    header.pixelOffset = STAGE_FILE_HEADER_SIZE;
     header.headerSize = 0x28;
     header.width = 48;
     header.height = 48;
     header.planes = 1;
     header.bitsPerPixel = 24;
     header.compression = 0;
-    header.imageSize = 0x1B00;
+    header.imageSize = STAGE_FILE_PIXELS_SIZE;
     header.horizontalResolution = 0;
     header.verticalResolution = 0;
     header.colorCount = 0;
@@ -2099,7 +2081,7 @@ void boardSaveStageFile(s16 source, s16 stage)
     for (row = 0; row < BOARD_ROWS; row++) {
         for (group = 0; group < BOARD_CELL_GROUPS; group++) {
             for (column = 0; column < BOARD_COLUMNS; column++) {
-                kind = gEntryCellTable[source].cells[row * BOARD_COLUMNS + group * (BOARD_ROWS * BOARD_COLUMNS) + column];
+                kind = gEntryCellTable[source].cells[BOARD_CELL_INDEX(group, row, column)];
                 offset = 0x1A70 - row * 141 + group * 6 - column * 288;
                 colorWord = kind * (sizeof(ScreenEffectEntry) / sizeof(int));
                 if (kind != 0) {
@@ -2125,28 +2107,28 @@ void boardSaveStageFile(s16 source, s16 stage)
             }
         }
     }
-    func_002E9DD0(descriptor, &header.signature, 2);
-    func_002E9DD0(descriptor, &header.fileSize, 4);
-    func_002E9DD0(descriptor, &header.reservedA, 2);
-    func_002E9DD0(descriptor, &header.reservedB, 2);
-    func_002E9DD0(descriptor, &header.pixelOffset, 4);
-    func_002E9DD0(descriptor, &header.headerSize, 4);
-    func_002E9DD0(descriptor, &header.width, 4);
-    func_002E9DD0(descriptor, &header.height, 4);
-    func_002E9DD0(descriptor, &header.planes, 2);
-    func_002E9DD0(descriptor, &header.bitsPerPixel, 2);
-    func_002E9DD0(descriptor, &header.compression, 4);
-    func_002E9DD0(descriptor, &header.imageSize, 4);
-    func_002E9DD0(descriptor, &header.horizontalResolution, 4);
-    func_002E9DD0(descriptor, &header.verticalResolution, 4);
-    func_002E9DD0(descriptor, &header.colorCount, 4);
-    func_002E9DD0(descriptor, &header.importantColorCount, 4);
-    func_002E9DD0(descriptor, pixels, sizeof(pixels));
+    sceWrite(descriptor, &header.signature, 2);
+    sceWrite(descriptor, &header.fileSize, 4);
+    sceWrite(descriptor, &header.reservedA, 2);
+    sceWrite(descriptor, &header.reservedB, 2);
+    sceWrite(descriptor, &header.pixelOffset, 4);
+    sceWrite(descriptor, &header.headerSize, 4);
+    sceWrite(descriptor, &header.width, 4);
+    sceWrite(descriptor, &header.height, 4);
+    sceWrite(descriptor, &header.planes, 2);
+    sceWrite(descriptor, &header.bitsPerPixel, 2);
+    sceWrite(descriptor, &header.compression, 4);
+    sceWrite(descriptor, &header.imageSize, 4);
+    sceWrite(descriptor, &header.horizontalResolution, 4);
+    sceWrite(descriptor, &header.verticalResolution, 4);
+    sceWrite(descriptor, &header.colorCount, 4);
+    sceWrite(descriptor, &header.importantColorCount, 4);
+    sceWrite(descriptor, pixels, sizeof(pixels));
     gEntryCellTable[source].cameraFocus = gScreenModeControlStorage.cameraFocus;
     gEntryCellTable[source].cameraPitch = gScreenModeControlStorage.cameraPitch;
     gEntryCellTable[source].cameraYaw = gScreenModeControlStorage.cameraYaw;
     gEntryCellTable[source].cameraDistance = gScreenModeControlStorage.cameraDistance;
-    func_002E9DD0(descriptor, &gEntryCellTable[source], sizeof(BoardImage));
+    sceWrite(descriptor, &gEntryCellTable[source], sizeof(BoardImage));
     sceClose(descriptor);
     gEntryCellTable[stage + 2] = gEntryCellTable[source];
     gScreenModeControlStorage.stageCacheLoaded[stage] = 1;
@@ -2157,14 +2139,13 @@ void boardSaveStageFile(s16 source, s16 stage)
    board stage + 2 so the next load needs no CD read. Returns 0 when the file is missing. */
 int boardLoadStageFile(s16 destination, s16 stage)
 {
-    unsigned char *pixels;
+    unsigned char *fileBoard;
     BoardImage *buffer;
     char path[] = "mg1\\com\\Stage\\Stage_0000.BMP";
 
-    /* Not sure: 0x1B36 is where the board data starts in the stage file. pixels is set in two steps: the original
-       loads gSpareBoard again for buffer. */
-    pixels = (unsigned char *) gSpareBoard;
-    pixels += 0x1B36;
+    /* fileBoard is set in two steps: the original loads gSpareBoard again for buffer. */
+    fileBoard = (unsigned char *) gSpareBoard;
+    fileBoard += STAGE_FILE_BOARD_OFFSET;
     buffer = gSpareBoard;
 
     if (gScreenModeControlStorage.stageCacheLoaded[stage] == 1) {
@@ -2184,7 +2165,7 @@ int boardLoadStageFile(s16 destination, s16 stage)
             return 1;
         }
         xglCdReadFile(path, gSpareBoard, CD_READ_NO_EXTRACT, CD_NOTIFY_DUMMY);
-        func_0030CFA4(gSpareBoard, pixels, sizeof(BoardImage));
+        memmove(gSpareBoard, fileBoard, sizeof(BoardImage));
         gEntryCellTable[destination] = *buffer;
         gScreenModeControlStorage.stageCacheLoaded[stage] = 1;
         gEntryCellTable[stage + 2] = *buffer;
@@ -2355,8 +2336,7 @@ s16 boardSolidSlotAtPoint(TransformPosition *point)
     if ((u16)coord.columnIndex >= BOARD_COLUMNS) {
         return -1;
     }
-    kind = gEntryCellTable->cells[coord.rowIndex * BOARD_COLUMNS + coord.cellGroupIndex * (BOARD_ROWS * BOARD_COLUMNS)
-                                  + coord.columnIndex];
+    kind = gEntryCellTable->cells[BOARD_CELL_INDEX(coord.cellGroupIndex, coord.rowIndex, coord.columnIndex)];
     /* gBoardCellKindTable[kind].standable, read as word kind * 7 + 2 of the table through a short index (the
        original truncates the word index to 16 bits; a field access does not). */
     propertyWord = kind * (sizeof(ScreenEffectEntry) / sizeof(int)) + 2;

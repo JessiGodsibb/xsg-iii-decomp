@@ -10,17 +10,17 @@ typedef struct PlacedRecord {
     f32 currentX;
     f32 currentY;
     unsigned char unmodeled_0C[0x4];
-    f32 posX;
-    f32 posY;
-    f32 valueX;
-    f32 valueY;
-    s16 offsetSteps;           /* 0x20: not sure; offsetX as an integer when the record is set up */
+    f32 targetX;               /* 0x10: currentX and currentY approach the target by the speed */
+    f32 targetY;
+    f32 speedX;                /* 0x18 */
+    f32 speedY;
+    s16 alpha;                 /* 0x20: approaches targetAlpha by alphaSpeed, or 0 by 4 while fading out */
     unsigned char unmodeled_22[0x2];
-    f32 offsetX;
-    f32 offsetY;
-    f32 pulseScale;
-    f32 scaleX;
-    f32 scaleY;
+    f32 targetAlpha;           /* 0x24 */
+    f32 alphaSpeed;
+    f32 pulseScale;            /* 0x2C: approaches targetPulseScale by pulseScaleSpeed */
+    f32 targetPulseScale;
+    f32 pulseScaleSpeed;
     unsigned char unmodeled_38[8];
     TransformPosition color;   /* 0x40 */
     TransformPosition targetColor; /* 0x50 */

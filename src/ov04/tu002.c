@@ -55,8 +55,8 @@ void boardCameraUpdate(void)
     f32 yawStep;
     Vector4 orbitPoint;
 
-    firstAxis = D_4B3470[0].leftX * 2;
-    secondAxis = D_4B3470[0].leftY * 2;
+    firstAxis = PadData[0].leftX * 2;
+    secondAxis = PadData[0].leftY * 2;
     if (!(gScreenModeControlStorage.modeBits & 0x20)
         && gScreenModeControlStorage.cameraDistanceHome < 0.0f) {
         /* Quantize the stick heading to one of 256 directions. */
@@ -74,10 +74,10 @@ void boardCameraUpdate(void)
     gScreenModeControlStorage.cameraFocus.vector.x += xglSin(heading) * step;
     gScreenModeControlStorage.cameraFocus.vector.z += xglCos(heading) * step;
     if (gScreenModeControlStorage.screenMode == 13) {
-        if (D_4B3470[0].held & PAD_L1) {
+        if (PadData[0].held & PAD_L1) {
             gScreenModeControlStorage.cameraFocus.vector.y += 0.075f;
         }
-        if (D_4B3470[0].held & PAD_L2) {
+        if (PadData[0].held & PAD_L2) {
             gScreenModeControlStorage.cameraFocus.vector.y -= 0.075f;
         }
     }
@@ -99,24 +99,24 @@ void boardCameraUpdate(void)
     if (gScreenModeControlStorage.cameraFocus.vector.y > 16.0f) {
         gScreenModeControlStorage.cameraFocus.vector.y = 16.0f;
     }
-    if (!(gScreenModeControlStorage.modeBits & 0x20) && (D_4B3470[0].pressed & PAD_L3)) {
+    if (!(gScreenModeControlStorage.modeBits & 0x20) && (PadData[0].pressed & PAD_L3)) {
         gScreenModeControlStorage.cameraFocus = gScreenModeControlStorage.cameraFocusTarget;
         gScreenModeControlStorage.cameraPitchHome = gScreenModeControlStorage.cameraPitchTarget;
         gScreenModeControlStorage.cameraYawHome = gScreenModeControlStorage.cameraYawTarget;
         gScreenModeControlStorage.cameraDistanceHome = gScreenModeControlStorage.cameraDistanceTarget;
     }
     /* The same two variables hold the left stick (x, y) above and the right stick (y, x) from here on. */
-    firstAxis = (D_4B3470[0].rightY * 2) * (gOptionWords.reverseCameraY == 1 ? -1.0f : 1.0f);
-    secondAxis = (D_4B3470[0].rightX * 2) * (gOptionWords.reverseCameraX == 1 ? -1.0f : 1.0f);
+    firstAxis = (PadData[0].rightY * 2) * (gOptionWords.reverseCameraY == 1 ? -1.0f : 1.0f);
+    secondAxis = (PadData[0].rightX * 2) * (gOptionWords.reverseCameraX == 1 ? -1.0f : 1.0f);
     if (!(gScreenModeControlStorage.cameraDistanceHome >= 0.0f) && (gScreenModeControlStorage.modeBits & 0x40)) {
         secondAxis = 32;
     }
     if (!(gScreenModeControlStorage.modeBits & 0x20)
         && gScreenModeControlStorage.cameraDistanceHome < 0.0f) {
-        if (D_4B3470[0].pressed & PAD_R3) {
+        if (PadData[0].pressed & PAD_R3) {
             ov04CallEntryRoutine(0x1BC);
         }
-        if (D_4B3470[0].held & PAD_R3) {
+        if (PadData[0].held & PAD_R3) {
             gScreenModeControlStorage.cameraDistance += I2F(firstAxis) * 0.001f;
             if (gScreenModeControlStorage.cameraDistance < 3.5f) {
                 gScreenModeControlStorage.cameraDistance = 3.5f;
@@ -139,7 +139,7 @@ void boardCameraUpdate(void)
         }
     }
     if (gScreenModeControlStorage.screenMode == 9 && !(gOptionWords.flags & 0x1000)) {
-        if (D_4B3470[0].pressed & PAD_RIGHT) {
+        if (PadData[0].pressed & PAD_RIGHT) {
             gScreenModeControlStorage.modeBits |= 0x8000000;
             gScreenModeControlStorage.cameraDistanceHome = gScreenModeControlStorage.cameraDistance;
             gScreenModeControlStorage.cameraPitchHome = gScreenModeControlStorage.cameraPitch;
@@ -163,7 +163,7 @@ void boardCameraUpdate(void)
                 gScreenModeControlStorage.cameraYawHome = 1.134464f;
             } while (0);
         }
-        if (D_4B3470[0].pressed & PAD_LEFT) {
+        if (PadData[0].pressed & PAD_LEFT) {
             gScreenModeControlStorage.modeBits |= 0x8000000;
             gScreenModeControlStorage.cameraDistanceHome = gScreenModeControlStorage.cameraDistance;
             gScreenModeControlStorage.cameraPitchHome = gScreenModeControlStorage.cameraPitch;
@@ -187,7 +187,7 @@ void boardCameraUpdate(void)
                 gScreenModeControlStorage.cameraYawHome = 5.8468533f;
             } while (0);
         }
-        if (D_4B3470[0].pressed & PAD_UP) {
+        if (PadData[0].pressed & PAD_UP) {
             gScreenModeControlStorage.modeBits |= 0x8000000;
             gScreenModeControlStorage.cameraDistanceHome = gScreenModeControlStorage.cameraDistance;
             gScreenModeControlStorage.cameraYawHome = gScreenModeControlStorage.cameraYaw;
@@ -200,7 +200,7 @@ void boardCameraUpdate(void)
                 gScreenModeControlStorage.cameraPitchHome = -1.4137167f;
             } while (0);
         }
-        if (D_4B3470[0].pressed & PAD_DOWN) {
+        if (PadData[0].pressed & PAD_DOWN) {
             gScreenModeControlStorage.modeBits |= 0x8000000;
             gScreenModeControlStorage.cameraDistanceHome = gScreenModeControlStorage.cameraDistance;
             gScreenModeControlStorage.cameraYawHome = gScreenModeControlStorage.cameraYaw;
@@ -465,8 +465,7 @@ void actorTableStepSlope(s16 actorIndex)
         actor->motionState = ACTOR_STATE_WALKING;
         floorHeight = previousHeight;
     } else {
-        cellValue = gEntryCellTable->cells[floorCell.rowIndex * BOARD_COLUMNS
-            + floorCell.cellGroupIndex * (BOARD_ROWS * BOARD_COLUMNS) + floorCell.columnIndex];
+        cellValue = gEntryCellTable->cells[BOARD_CELL_INDEX(floorCell.cellGroupIndex, floorCell.rowIndex, floorCell.columnIndex)];
         if (cellValue >= 2 && cellValue <= 5) {
             actor->direction = cellValue - 2;
             actor->targetPitch = 0.47123894f;
@@ -668,10 +667,10 @@ s32 actorTableStepMotion(s16 actorIndex)
     ceilingHeight = actorTableCeilingHeight(actorIndex);
     if (floorHeight != -1000.0f && ceilingHeight != -1000.0f && ceilingHeight < floorHeight + actor->extent.vector.y) {
         actor->motionState = ACTOR_STATE_CRUSHED;
-        actor->extent.ivector[0] = 0;
-        actor->scale.ivector[1] = 0;
+        actor->extent.vector.x = 0.0f;
+        actor->scale.vector.y = 0.0f;
         actor->timer = 0;
-        actor->model->stateValue = 0.0f;
+        actor->model->stateSpeed = 0.0f;
         actorVoicePlay(actorIndex, 10);
         return 1;
     }
@@ -864,8 +863,7 @@ s32 actorTableStepMotion(s16 actorIndex)
         actorTableQueryPosition(actorIndex, &cell, 0.0f, -0.1f, 0.0f);
         if ((u16) cell.cellGroupIndex < BOARD_CELL_GROUPS && (u16) cell.rowIndex < BOARD_ROWS
             && (u16) cell.columnIndex < BOARD_COLUMNS) {
-            cellIndex = cell.rowIndex * BOARD_COLUMNS + cell.cellGroupIndex * (BOARD_ROWS * BOARD_COLUMNS)
-                + cell.columnIndex;
+            cellIndex = BOARD_CELL_INDEX(cell.cellGroupIndex, cell.rowIndex, cell.columnIndex);
             cellValue = *entryCellAt(cellIndex);
             if (cellValue == 23 || cellValue == actor->id + 19) {
                 /* The single-iteration loop preserves the original branch layout. */
@@ -877,8 +875,7 @@ s32 actorTableStepMotion(s16 actorIndex)
         }
     }
     if (grounded == 1 && floorCell.cellGroupIndex != -1 && floorCell.rowIndex != -1 && floorCell.columnIndex != -1) {
-        floorCellIndex = floorCell.rowIndex * BOARD_COLUMNS + floorCell.cellGroupIndex * (BOARD_ROWS * BOARD_COLUMNS)
-            + floorCell.columnIndex;
+        floorCellIndex = BOARD_CELL_INDEX(floorCell.cellGroupIndex, floorCell.rowIndex, floorCell.columnIndex);
         cellValue = *entryCellAt(floorCellIndex);
         if (cellValue >= 2 && cellValue <= 5) {
             actor->timer = 0;
@@ -963,7 +960,7 @@ int actorTableSpawn(s16 character, signed char playSound)
 {
     s32 i;
     s16 spawnCharacter;
-    ActorModel *model;
+    XenoActor *model;
     ScreenModeControl *control;
     EntryCoord *start;
 
@@ -1055,7 +1052,7 @@ void actorTableStartAppear(s16 actorIndex)
     actor->motionState = ACTOR_STATE_APPEARING;
     actor->timer = 0;
     actor->eventFlags |= ACTOR_EVENT_SHOWN;
-    actor->scale.ivector[1] = 0;
+    actor->scale.vector.y = 0.0f;
     if (actorTableCanWalk(actorIndex, 0) == 1) directions[directionCount++] = 0;
     if (actorTableCanWalk(actorIndex, 1) == 1) directions[directionCount++] = 1;
     if (actorTableCanWalk(actorIndex, 2) == 1) directions[directionCount++] = 2;
@@ -1511,7 +1508,7 @@ f32 actorTableCeilingHeight(s16 actorIndex)
         return height;
     }
     row = cell.rowIndex;
-    entry = entryCellAtOffset(row * BOARD_COLUMNS + cell.cellGroupIndex * (BOARD_ROWS * BOARD_COLUMNS) + cell.columnIndex);
+    entry = entryCellAtOffset(BOARD_CELL_INDEX(cell.cellGroupIndex, row, cell.columnIndex));
     for (; row < BOARD_ROWS; row++, entry += BOARD_COLUMNS) {
         value = *entry;
         if (value != 0 && value != 24 && (value < 6 || value > 13)) {

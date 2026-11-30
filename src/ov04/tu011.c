@@ -34,6 +34,6 @@ unsigned int colorScale(unsigned int color, float scale)
     return ((blue << 16) + (green << 8) + red) | (color & 0xFF000000);
 }
 
-s32 ov04CounterValueGet(void) {
-    return (s32) gOv04Resources[1];
+void *ov04FontGet(void) {
+    return gOv04Resources[1];
 }

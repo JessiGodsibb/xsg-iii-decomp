@@ -56,7 +56,7 @@ void XenoActorRelease(XenoActor *actor);
 void XenoActorReleaseAll(void);
 void XenoActorSetHoldFlag(void);
 
-/* Package B of an actor (shadowB, +0x560) as the TiMRPackage of main/TiMRPackage.h. Its state A (+0x570, shadowB2) and
+/* Package B of an actor (shadowB, +0x560) as the TiMRPackage of main/TiMRPackage.h. Its state A (+0x570, stateFlags) and
  * state B (+0x5C0) are the TiMRState blocks at +0x10 and +0x60 of the package. */
 #define XenoActorPackageB(a) ((TiMRPackage *)&(a)->shadowB)
 #define XenoActorStateA(a) (&XenoActorPackageB(a)->bodyAnimBlend)
@@ -660,7 +660,7 @@ void XenoActorCheckMode(XenoActor *actor, int motionSlot) {
     }
 }
 
-/* Sets the play range of state A (shadowB2) and clamps the play position into [start, end]: outside it, a backward motion (speed < 0) restarts from end and a forward one from start. */
+/* Sets the play range of state A (stateFlags) and clamps the play position into [start, end]: outside it, a backward motion (speed < 0) restarts from end and a forward one from start. */
 void XenoActorSetPlayRange(XenoActor *actor, int playStart, int playEnd) {
     if (actor == 0) {
         assertFailed(D_0053F9A8, D_0053F910, 647);
@@ -750,7 +750,7 @@ void XenoActorRequestMode(XenoActor *actor, int requestedMode) {
     actor->requestedMotionSlot = requestedMode;
 }
 
-/* Returns 1 when state A (shadowB2) has bit 8 set, else 0. */
+/* Returns 1 when state A (stateFlags) has bit 8 set, else 0. */
 int XenoActorIsDone(XenoActor *actor) {
     if (actor == 0) {
         assertFailed(D_0053F9A8, D_0053F910, 765);

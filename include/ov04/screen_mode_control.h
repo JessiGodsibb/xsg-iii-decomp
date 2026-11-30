@@ -14,6 +14,7 @@ typedef struct EntryCoord {
 
 typedef union TransformPosition {
     Vector4 vector;
+    DoublewordAlignedVector4 alignedVector; /* copied to the vectors of XenoActor */
     u64 words[2];
     int ivector[4];
 } TransformPosition;
@@ -72,12 +73,12 @@ typedef struct ScreenModeControl {
     u8 unmodeled_0022[4];
     s16 unlockedStages;            /* 0x0026 */
     s16 liftTravel;                /* 0x0028: cells a lift travels */
-    s16 menuTexts[10];             /* 0x002A: text handles of the menu entries, -1 after the last */
-    u8 unmodeled_003E[4];
+    s16 menuTexts[11];             /* 0x002A: text handles of the menu entries, -1 after the last */
+    u8 unmodeled_0040[2];
     s16 optionValueTexts[10];      /* 0x0042: text handles of the option values */
     u8 unmodeled_0056[6];
-    int menuTextColors[9];         /* 0x005C: not sure; the colour each entry text was drawn with */
-    u8 unmodeled_0080[0xE];
+    int menuTextColors[10];        /* 0x005C: not sure; the colour each entry text was drawn with */
+    u8 unmodeled_0084[0xA];
     s16 selectedStageGroup;        /* 0x008E */
     s16 stageMenuCount;           /* 0x0090: stages in selected group */
     s16 colorPulseFrame;           /* 0x0092: 0..254, steps by 8; pulses the selected menu entry */
@@ -98,7 +99,7 @@ typedef struct ScreenModeControl {
     s16 loadMode;                  /* 0x0104 */
     EntryCoord cursor;             /* 0x0106 */
     EntryCoord target;             /* 0x010C: the placement target while SCREEN_MODE_PLACING is set */
-    s16 targetDirection;           /* 0x0112: TARGET_DIRECTION_* of the last target move, -1 none */
+    s16 targetDirection;           /* 0x0112: LIFT_DIRECTION_* of the last target move */
     s16 cachedCellEntry;           /* 0x0114: also the selected entry of gScreenEffectTable */
     s16 lastMessage;               /* 0x0116 */
     f32 cameraMoveHeading;          /* 0x0118: heading used for camera-relative movement */

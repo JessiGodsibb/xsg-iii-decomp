@@ -74,8 +74,7 @@ void actorTableCreateEntry(s16 actorIndex, s16 character)
     int resource;
     int present;
 
-    /* The shared board record stores the partial ActorModel view of this XenoActor. */
-    actor->model = (ActorModel *) model;
+    actor->model = model;
     /* XenoActor.rsrc holds addresses as integers; the file offsets are in bytes. */
     resource = files->headerACopy.words[1] ? (int) files->headerA + files->headerACopy.words[0] : 0;
     present = files->headerACopy.words[3];

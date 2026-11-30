@@ -24,8 +24,6 @@ int Get_RndFloatRange(float minimum, float maximum)
     return minimum + (xglFRand() * (maximum - minimum));
 }
 
-typedef int s32;
-
 s32 actorPositionSeededRange(f32 lowBound, f32 highBound) {
     f32 seedPositionSum;
 

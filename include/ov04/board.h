@@ -19,7 +19,7 @@ typedef struct BoardImage {
     s16 cells[BOARD_CELL_COUNT];
     EntryCoord liftCoords[10];     /* 0x1690: the cell of each lift */
     s16 liftTravel[10];            /* 0x16CC: cells each lift travels, -1 no lift */
-    s16 liftDirection[10];         /* 0x16E0: direction each lift travels, LIFT_DIRECTION_NONE none */
+    s16 liftDirection[10];         /* 0x16E0: LIFT_DIRECTION_* */
     s16 counterA;                  /* 0x16F4 */
     s16 counterB;                  /* 0x16F6 */
     u8 unmodeled_16F8[8];
@@ -120,7 +120,14 @@ typedef struct TransformSlot {
 #define SPAWN_POINT_FIRST_SLOT 177       /* 177..180: the models of the start cells (kind C) */
 #define LIFT_RAIL_FIRST_SLOT 181         /* 181..: LIFT_RAIL_SLOTS rail models per lift */
 #define LIFT_RAIL_SLOTS 6
-#define LIFT_DIRECTION_NONE -1           /* BoardImage.liftDirection of a lift that does not move */
+/* BoardImage.liftDirection and ScreenModeControl.targetDirection: indices of gDirectionCellStepX/Y/Z. */
+#define LIFT_DIRECTION_NONE -1           /* the lift does not move */
+#define LIFT_DIRECTION_COLUMN_DOWN 0
+#define LIFT_DIRECTION_GROUP_UP 1
+#define LIFT_DIRECTION_COLUMN_UP 2
+#define LIFT_DIRECTION_GROUP_DOWN 3
+#define LIFT_DIRECTION_ROW_DOWN 4
+#define LIFT_DIRECTION_ROW_UP 5
 #define MOVING_ACTOR_TRANSFORM_FIRST 241 /* the transforms of the moving actors follow the other pool users */
 #define PARTICLE_FIRST_SLOT 245          /* 245..276: the particles (transformParticleSpawn) */
 
@@ -136,22 +143,6 @@ static inline TransformSlot *transformSlotAt(s32 index)
 {
     return (TransformSlot *) (index * sizeof(TransformSlot) + (u32) gTransformPool);
 }
-
-/* The part of the XenoActor (main/xenoActor.h) the board writes. */
-typedef struct ActorModel {
-    u8 unmodeled_000[0x20];
-    TransformPosition position;    /* 0x020: XenoActor.position */
-    u8 unmodeled_030[0x20];
-    TransformPosition rotation;    /* 0x050: XenoActor.rotation */
-    u8 unmodeled_060[0x20];
-    TransformPosition scale;       /* 0x080: XenoActor.scale */
-    int drawFlags;                 /* 0x090: XenoActor.drawFlags */
-    f32 alpha;                     /* 0x094: XenoActor.alpha */
-    u8 unmodeled_098[0x140 - 0x98];
-    XenoLight light;               /* 0x140: XenoActor.light */
-    u8 unmodeled_2C0[0x574 - 0x2C0];
-    f32 stateValue;                /* 0x574: the value of the actor's state at +0x570 (shadowB2) */
-} ActorModel;
 
 /* MovingActorSlot.motionState values whose meaning the code proves; the others stay literal. */
 #define ACTOR_STATE_IDLE 0
@@ -173,7 +164,7 @@ typedef struct ActorModel {
 
 typedef struct MovingActorSlot {
     int id;                        /* 0x000: -1 when the entry is free */
-    ActorModel *model;             /* 0x004 */
+    XenoActor *model;              /* 0x004 */
     int eventFlags;                /* 0x008: ACTOR_EVENT_* */
     u8 unmodeled_00C[4];
     TransformPosition position;    /* 0x010 */
@@ -192,19 +183,19 @@ typedef struct MovingActorSlot {
     f32 alphaFrom;                 /* 0x0D0 */
     f32 alphaTo;                   /* 0x0D4 */
     u8 unmodeled_0D8[8];
-    /* 0x0E0: not sure; the endpoints of the auxiliary blends, only reset in OV04 (Episode II has light blends like
-       these). The reset clears four entries of each three-entry array, so it runs into the next one. */
-    TransformPosition auxiliaryFromA[3];
-    TransformPosition auxiliaryToA[3];
-    TransformPosition auxiliaryFromB[3];
-    TransformPosition auxiliaryToB[3];
-    TransformPosition auxiliaryFromC; /* 0x1A0 */
-    TransformPosition auxiliaryToC;   /* 0x1B0 */
-    f32 auxiliaryScalarFrom;       /* 0x1C0: not sure; only cleared in the OV04 actor code */
-    f32 auxiliaryScalarTo;         /* 0x1C4 */
+    /* 0x0E0: the light blends of X2's UwamonoRecord (+0x0F0 there); only reset in OV04. The reset clears four entries
+       of each three-entry array, so it runs into the next one. */
+    TransformPosition startA[3];
+    TransformPosition followA[3];
+    TransformPosition startB[3];
+    TransformPosition followB[3];
+    TransformPosition startD; /* 0x1A0 */
+    TransformPosition followD;   /* 0x1B0 */
+    f32 blendStart;                /* 0x1C0 */
+    f32 blendEnd;                  /* 0x1C4 */
     u8 unmodeled_1C8[8];
-    TransformPosition auxiliaryVectorFrom; /* 0x1D0: not sure; cleared and copied to auxiliaryVectorTo */
-    TransformPosition auxiliaryVectorTo; /* 0x1E0: not sure; only reset in the OV04 actor code */
+    TransformPosition startC; /* 0x1D0 */
+    TransformPosition followC; /* 0x1E0 */
     ScreenVector4 screenPosition;  /* 0x1F0: the projected position (uwamonoProjectToScreen) */
     f32 targetPitch;               /* 0x200 */
     f32 targetHeading;             /* 0x204 */
@@ -217,20 +208,20 @@ typedef struct MovingActorSlot {
     s16 scaleDuration;            /* 0x216 */
     s16 alphaStep;                /* 0x218 */
     s16 alphaDuration;            /* 0x21A */
-    /* 0x21C: not sure; the controls of the auxiliary blends (two groups of three, then three single ones). */
-    s16 auxiliaryStepA[3];
-    s16 auxiliaryDurationA[3];
-    s16 auxiliaryStepB[3];
-    s16 auxiliaryDurationB[3];
-    s16 auxiliaryStepC;
-    s16 auxiliaryDurationC;
-    s16 auxiliaryStepD;
-    s16 auxiliaryDurationD;
-    s16 auxiliaryStepE;
-    s16 auxiliaryDurationE;
+    /* 0x21C: the steps and durations of the light blends. */
+    s16 cursorA[3];
+    s16 countA[3];
+    s16 cursorB[3];
+    s16 countB[3];
+    s16 cursorD;
+    s16 countD;
+    s16 cursorE;
+    s16 totalE;
+    s16 cursorC;
+    s16 countC;
     s16 fallFrames;                /* 0x240: frames spent falling */
     s16 stillFrames;               /* 0x242: frames the actor has not moved while off a lift */
-    int auxiliaryBlendState;       /* 0x244: not sure; only cleared in the OV04 actor code */
+    int lightArea;       /* 0x244: not sure (X2 resets its lightArea to -1); only cleared here */
     u8 unmodeled_248[8];
     TransformPosition extent;      /* 0x250: half size */
     s16 motionState;               /* 0x260: ACTOR_STATE_* */

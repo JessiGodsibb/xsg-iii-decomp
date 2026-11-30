@@ -27,6 +27,9 @@ typedef struct OptionState {
 } OptionState;
 
 extern OptionState gOptionWords;
+/* The OptionState in the save data of main (0x004B714C): only 4-aligned. */
+typedef OptionState SavedOptionState __attribute__((aligned(4)));
+extern SavedOptionState gOptionSaveImage;
 extern s8 gCheatCodesEnabled;
 extern s8 gMasterCodeActive;
 

@@ -66,7 +66,7 @@ void ov04ScriptUpdate(void)
     }
     if (Get_Rnd(0, 0) == 0) {
         record = Get_Rnd(0, 8) + 0x4A;
-        recordSetScaleXY(record, Get_Rnd(50, 150) / 200.0f, 4.0f);
+        placedRecordSetScale(record, Get_Rnd(50, 150) / 200.0f, 4.0f);
     }
     while (gOv04ScriptStepPhase == 0) {
         switch (gOv04Script[gOv04ScriptCursor]) {
@@ -143,42 +143,42 @@ void ov04ScriptUpdate(void)
         if (D_00AA905C == 10) {
             switch (D_00AA905A) {
             case 2:
-                if (D_4B3470[0].pressed & PAD_CIRCLE) {
+                if (PadData[0].pressed & PAD_CIRCLE) {
                     gOv04ScriptStepPhase = 0;
                 }
                 break;
             case 3:
-                if (D_4B3470[0].pressed & PAD_CROSS) {
+                if (PadData[0].pressed & PAD_CROSS) {
                     gOv04ScriptStepPhase = 0;
                 }
                 break;
             case 4:
-                if (D_4B3470[0].pressed & PAD_TRIANGLE) {
+                if (PadData[0].pressed & PAD_TRIANGLE) {
                     gOv04ScriptStepPhase = 0;
                 }
                 break;
             case 5:
-                if (D_4B3470[0].pressed & PAD_SQUARE) {
+                if (PadData[0].pressed & PAD_SQUARE) {
                     gOv04ScriptStepPhase = 0;
                 }
                 break;
             case 6:
-                if (D_4B3470[0].pressed & PAD_L1) {
+                if (PadData[0].pressed & PAD_L1) {
                     gOv04ScriptStepPhase = 0;
                 }
                 break;
             case 7:
-                if (D_4B3470[0].pressed & PAD_R1) {
+                if (PadData[0].pressed & PAD_R1) {
                     gOv04ScriptStepPhase = 0;
                 }
                 break;
             case 8:
-                if (D_4B3470[0].pressed & PAD_L2) {
+                if (PadData[0].pressed & PAD_L2) {
                     gOv04ScriptStepPhase = 0;
                 }
                 break;
             case 9:
-                if (D_4B3470[0].pressed & PAD_R2) {
+                if (PadData[0].pressed & PAD_R2) {
                     gOv04ScriptStepPhase = 0;
                 }
                 break;
@@ -189,42 +189,42 @@ void ov04ScriptUpdate(void)
         } else {
             switch (D_00AA905A) {
             case 2:
-                if (!(D_4B3470[0].held & PAD_CIRCLE)) {
+                if (!(PadData[0].held & PAD_CIRCLE)) {
                     gOv04ScriptStepPhase = 0;
                 }
                 break;
             case 3:
-                if (!(D_4B3470[0].held & PAD_CROSS)) {
+                if (!(PadData[0].held & PAD_CROSS)) {
                     gOv04ScriptStepPhase = 0;
                 }
                 break;
             case 4:
-                if (!(D_4B3470[0].held & PAD_TRIANGLE)) {
+                if (!(PadData[0].held & PAD_TRIANGLE)) {
                     gOv04ScriptStepPhase = 0;
                 }
                 break;
             case 5:
-                if (!(D_4B3470[0].held & PAD_SQUARE)) {
+                if (!(PadData[0].held & PAD_SQUARE)) {
                     gOv04ScriptStepPhase = 0;
                 }
                 break;
             case 6:
-                if (!(D_4B3470[0].held & PAD_L1)) {
+                if (!(PadData[0].held & PAD_L1)) {
                     gOv04ScriptStepPhase = 0;
                 }
                 break;
             case 7:
-                if (!(D_4B3470[0].held & PAD_R1)) {
+                if (!(PadData[0].held & PAD_R1)) {
                     gOv04ScriptStepPhase = 0;
                 }
                 break;
             case 8:
-                if (!(D_4B3470[0].held & PAD_L2)) {
+                if (!(PadData[0].held & PAD_L2)) {
                     gOv04ScriptStepPhase = 0;
                 }
                 break;
             case 9:
-                if (!(D_4B3470[0].held & PAD_R2)) {
+                if (!(PadData[0].held & PAD_R2)) {
                     gOv04ScriptStepPhase = 0;
                 }
                 break;
@@ -268,7 +268,7 @@ int ov04ScriptFindSection(void)
         }
     }
     if (D_00AA9054 == -1) {
-        func_0030C160(1);
+        exit(1);
     }
     recordTextShowEntry(0x37E, 0x4A, 0x20, 0x38, 0x10, 0.5f, 0, -1);
     gOv04ScriptStepPhase = 0;

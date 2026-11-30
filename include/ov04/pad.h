@@ -8,6 +8,6 @@
 #define PAD_PRESSED(buttons) ((buttons) << 16)
 
 /* The pad records of both controller ports (main). */
-extern PadRecord D_4B3470[2];
+extern PadRecord PadData[2];
 
 #endif

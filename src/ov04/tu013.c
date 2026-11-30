@@ -22,9 +22,6 @@ void boardSetDefaultCamera(s16 board)
     image->cameraDistance = 1024.0f;
 }
 
-/* The save data buffer of main (0x004B714C); not sure of its type. It is only 4-aligned. */
-extern unsigned char D_4B714C[];
-
 /* Copies boards 82..91 into gOptionWords, then gOptionWords into the save buffer. */
 void optionStateSave(void)
 {
@@ -33,7 +30,7 @@ void optionStateSave(void)
     for (i = 0; i < 10; i++) {
         gOptionWords.savedStages[i] = gEntryCellTable[(s16) (i + 82)];
     }
-    __builtin_memcpy(D_4B714C, &gOptionWords, sizeof(gOptionWords));
+    __builtin_memcpy(&gOptionSaveImage, &gOptionWords, sizeof(gOptionWords));
 }
 
 /* Loads the options and the boards they save. */
@@ -42,7 +39,7 @@ void optionStateLoad(void)
     s32 i;
 
     /* The original copies inline. */
-    __builtin_memcpy(&gOptionWords, D_4B714C, sizeof(gOptionWords));
+    __builtin_memcpy(&gOptionWords, &gOptionSaveImage, sizeof(gOptionWords));
     optionStateInitDefaults();
     optionUnlocksUpdate(0);
 
@@ -107,7 +104,7 @@ void optionStateInitDefaults(void)
             board->liftCoords[lift].cellGroupIndex = board->liftCoords[lift].rowIndex
                 = board->liftCoords[lift].columnIndex = 0;
             board->liftTravel[lift] = -1;
-            board->liftDirection[lift] = 0;
+            board->liftDirection[lift] = LIFT_DIRECTION_COLUMN_DOWN;
         }
         board->counterA = 1;
         board->counterB = 1;

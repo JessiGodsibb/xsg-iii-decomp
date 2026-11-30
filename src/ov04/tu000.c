@@ -35,22 +35,22 @@ void actorTableReset(void)
         actor->fadeAlpha = actor->alphaFrom = actor->alphaTo = 1.0f;
         /* Both loops run one past the three-entry arrays, as the original does. */
         for (j = 0; j < 4; j = (s16) (j + 1)) {
-            actor->auxiliaryFromA[j].vector.x = actor->auxiliaryFromA[j].vector.y
-                = actor->auxiliaryFromA[j].vector.z = actor->auxiliaryFromA[j].vector.w = 0.0f;
-            actor->auxiliaryToA[j].vector.x = actor->auxiliaryToA[j].vector.y
-                = actor->auxiliaryToA[j].vector.z = actor->auxiliaryToA[j].vector.w = 0.0f;
-            actor->auxiliaryFromB[j].vector.x = actor->auxiliaryFromB[j].vector.y
-                = actor->auxiliaryFromB[j].vector.z = actor->auxiliaryFromB[j].vector.w = 0.0f;
-            actor->auxiliaryToB[j].vector.x = actor->auxiliaryToB[j].vector.y
-                = actor->auxiliaryToB[j].vector.z = actor->auxiliaryToB[j].vector.w = 0.0f;
+            actor->startA[j].vector.x = actor->startA[j].vector.y
+                = actor->startA[j].vector.z = actor->startA[j].vector.w = 0.0f;
+            actor->followA[j].vector.x = actor->followA[j].vector.y
+                = actor->followA[j].vector.z = actor->followA[j].vector.w = 0.0f;
+            actor->startB[j].vector.x = actor->startB[j].vector.y
+                = actor->startB[j].vector.z = actor->startB[j].vector.w = 0.0f;
+            actor->followB[j].vector.x = actor->followB[j].vector.y
+                = actor->followB[j].vector.z = actor->followB[j].vector.w = 0.0f;
         }
-        actor->auxiliaryVectorFrom.vector.x = actor->auxiliaryVectorFrom.vector.y
-            = actor->auxiliaryVectorFrom.vector.z = actor->auxiliaryVectorFrom.vector.w = 0.0f;
-        actor->auxiliaryFromC.vector.x = actor->auxiliaryFromC.vector.y
-            = actor->auxiliaryFromC.vector.z = actor->auxiliaryFromC.vector.w = 0.0f;
-        actor->auxiliaryVectorTo = actor->auxiliaryVectorFrom;
-        actor->auxiliaryToC = actor->auxiliaryFromC;
-        actor->auxiliaryScalarFrom = actor->auxiliaryScalarTo = 0.0f;
+        actor->startC.vector.x = actor->startC.vector.y
+            = actor->startC.vector.z = actor->startC.vector.w = 0.0f;
+        actor->startD.vector.x = actor->startD.vector.y
+            = actor->startD.vector.z = actor->startD.vector.w = 0.0f;
+        actor->followC = actor->startC;
+        actor->followD = actor->startD;
+        actor->blendStart = actor->blendEnd = 0.0f;
         actor->screenPosition.x = actor->screenPosition.y = 0;
         actor->targetPitch = 0.0f;
         actor->targetHeading = 0.0f;
@@ -63,20 +63,20 @@ void actorTableReset(void)
         actor->alphaStep = -1;
         actor->alphaDuration = 0;
         for (j = 0; j < 4; j = (s16) (j + 1)) {
-            actor->auxiliaryStepA[j] = -1;
-            actor->auxiliaryDurationA[j] = 0;
-            actor->auxiliaryStepB[j] = -1;
-            actor->auxiliaryDurationB[j] = 0;
+            actor->cursorA[j] = -1;
+            actor->countA[j] = 0;
+            actor->cursorB[j] = -1;
+            actor->countB[j] = 0;
         }
-        actor->auxiliaryStepC = -1;
-        actor->auxiliaryDurationC = 0;
-        actor->auxiliaryStepD = -1;
-        actor->auxiliaryDurationD = 0;
-        actor->auxiliaryStepE = -1;
-        actor->auxiliaryDurationE = 0;
+        actor->cursorD = -1;
+        actor->countD = 0;
+        actor->cursorE = -1;
+        actor->totalE = 0;
+        actor->cursorC = -1;
+        actor->countC = 0;
         actor->stillFrames = 0;
         actor->extent.vector.x = actor->extent.vector.y = actor->extent.vector.z = actor->extent.vector.w = 0.0f;
-        actor->auxiliaryBlendState = 0;
+        actor->lightArea = 0;
         actor->motionState = ACTOR_STATE_IDLE;
         actor->timer = 0;
         actor->walkTarget.vector.x = actor->walkTarget.vector.y = actor->walkTarget.vector.z = 0.0f;

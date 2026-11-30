@@ -40,22 +40,22 @@ void initPlacedRecordTable(void)
 
 /* Sets up placed record `record` as a model of `kind` at (x, y): uniform scale, colour 128 fading at speed 1, no
    fade-out, alive for `lifetime` frames. */
-void placedRecordSetup(s16 record, s16 kind, s16 x, s16 y, f32 scale, u8 offset, s16 lifetime)
+void placedRecordSetup(s16 record, s16 kind, s16 x, s16 y, f32 scale, u8 alpha, s16 lifetime)
 {
     PlacedRecord *placed = &gPlacedRecordTable[record];
 
     placed->kind = kind;
-    placed->posX = x;
-    placed->posY = y;
+    placed->targetX = x;
+    placed->targetY = y;
     placed->currentX = x;
     placed->currentY = y;
-    placed->valueX = 2.0f;
-    placed->valueY = 2.0f;
-    placed->offsetSteps = placed->offsetX = offset;
-    placed->offsetY = 2.0f;
-    placed->scaleX = scale;
+    placed->speedX = 2.0f;
+    placed->speedY = 2.0f;
+    placed->alpha = placed->targetAlpha = alpha;
+    placed->alphaSpeed = 2.0f;
+    placed->targetPulseScale = scale;
     placed->pulseScale = scale;
-    placed->scaleY = 2.0f;
+    placed->pulseScaleSpeed = 2.0f;
     placed->color.vector.x = placed->color.vector.y = placed->color.vector.z = placed->color.vector.w = 128.0f;
     placed->targetColor.vector.x = placed->targetColor.vector.y = placed->targetColor.vector.z
         = placed->targetColor.vector.w = 128.0f;
@@ -66,30 +66,30 @@ void placedRecordSetup(s16 record, s16 kind, s16 x, s16 y, f32 scale, u8 offset,
     placed->depth = 0;
 }
 
-void setRecordPosition(s16 recordNumber, s16 posX, s16 posY, f32 valueX, f32 valueY) {
+void placedRecordSetTarget(s16 recordNumber, s16 targetX, s16 targetY, f32 speedX, f32 speedY) {
     PlacedRecord *placedRecord;
 
     placedRecord = &gPlacedRecordTable[recordNumber];
-    placedRecord->posX = posX;
-    placedRecord->posY = posY;
-    placedRecord->valueX = valueX;
-    placedRecord->valueY = valueY;
+    placedRecord->targetX = targetX;
+    placedRecord->targetY = targetY;
+    placedRecord->speedX = speedX;
+    placedRecord->speedY = speedY;
 }
 
-void recordSetScaleXY(s16 recordNumber, f32 scaleX, f32 scaleY) {
+void placedRecordSetScale(s16 recordNumber, f32 targetScale, f32 speed) {
     PlacedRecord *placedRecord;
 
     placedRecord = &gPlacedRecordTable[recordNumber];
-    placedRecord->scaleX = scaleX;
-    placedRecord->scaleY = scaleY;
+    placedRecord->targetPulseScale = targetScale;
+    placedRecord->pulseScaleSpeed = speed;
 }
 
-void recordSetOffsetXY(s16 recordNumber, f32 offsetX, f32 offsetY) {
+void placedRecordSetAlpha(s16 recordNumber, f32 targetAlpha, f32 speed) {
     PlacedRecord *placedRecord;
 
     placedRecord = &gPlacedRecordTable[recordNumber];
-    placedRecord->offsetX = offsetX;
-    placedRecord->offsetY = offsetY;
+    placedRecord->targetAlpha = targetAlpha;
+    placedRecord->alphaSpeed = speed;
 }
 
 void placedRecordSetColor(s16 recordNumber, f32 red, f32 green, f32 blue, f32 alpha, f32 speed)
@@ -214,15 +214,15 @@ void recordTextShow(char *text, s16 record, s16 x, s16 y, s16 width, f32 scale, 
                 glyph = -1;
                 break;
             }
-            func_0030C160(1);
+            exit(1);
         } while (0);
         if (glyph != -1) {
             randomX = Get_Rnd(0, 512);
             randomY = Get_Rnd(0, 488);
             placedRecordSetup(record, glyph, randomX, randomY, 4.0f, 0, frames);
-            setRecordPosition(record, x, y, 8.0f, 8.0f);
-            recordSetOffsetXY(record, 128.0f, 8.0f);
-            recordSetScaleXY(record++, scale, 8.0f);
+            placedRecordSetTarget(record, x, y, 8.0f, 8.0f);
+            placedRecordSetAlpha(record, 128.0f, 8.0f);
+            placedRecordSetScale(record++, scale, 8.0f);
         }
         x += width;
     }
@@ -268,9 +268,9 @@ void hudShowComboCount(s16 count, Vector4 *position, signed char showScore)
     uwamonoProjectToScreen(position, &screen);
     record = displayCount + 84;
     placedRecordSetup(record, displayCount + 36, screen.x, screen.y, 4.0f, 0, displayCount * 15 + 60);
-    setRecordPosition(record, 480, displayCount * 38, 8.0f, 8.0f);
-    recordSetOffsetXY(record, 128.0f, 8.0f);
-    recordSetScaleXY(record, 1.0f, 8.0f);
+    placedRecordSetTarget(record, 480, displayCount * 38, 8.0f, 8.0f);
+    placedRecordSetAlpha(record, 128.0f, 8.0f);
+    placedRecordSetScale(record, 1.0f, 8.0f);
     if (showScore != 0) {
         text[1] = scores[displayCount] / 10 + '0';
         text[2] = scores[displayCount] % 10 + '0';
@@ -332,13 +332,13 @@ void hudDrawCounters(void)
     timer[9] = '0';
     recordTextShow(text, 107, 28, 28, 31, 1.0f, 0, -1);
     recordTextShow(timer, 117, 316, 30, 13, 1.0f, 1, -1);
-    gPlacedRecordTable[117].posX += 4.0f;
-    recordSetScaleXY(110, 0.5f, 4.0f);
-    recordSetScaleXY(111, 0.5f, 4.0f);
-    setRecordPosition(110, 112, 20, 4.0f, 4.0f);
-    setRecordPosition(111, 128, 20, 4.0f, 4.0f);
+    gPlacedRecordTable[117].targetX += 4.0f;
+    placedRecordSetScale(110, 0.5f, 4.0f);
+    placedRecordSetScale(111, 0.5f, 4.0f);
+    placedRecordSetTarget(110, 112, 20, 4.0f, 4.0f);
+    placedRecordSetTarget(111, 128, 20, 4.0f, 4.0f);
     for (i = 0; i < 5; i++, x += 31) {
-        setRecordPosition(i + 112, x, 28, 4.0f, 4.0f);
+        placedRecordSetTarget(i + 112, x, 28, 4.0f, 4.0f);
     }
 }
 

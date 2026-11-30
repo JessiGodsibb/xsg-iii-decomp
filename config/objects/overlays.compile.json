@@ -7605,9 +7605,9 @@
      "include_asm_files": [
       "asm/nonmatchings/ov04/tu008/initPlacedRecordTable.s",
       "asm/nonmatchings/ov04/tu008/placedRecordSetup.s",
-      "asm/nonmatchings/ov04/tu008/setRecordPosition.s",
-      "asm/nonmatchings/ov04/tu008/recordSetScaleXY.s",
-      "asm/nonmatchings/ov04/tu008/recordSetOffsetXY.s",
+      "asm/nonmatchings/ov04/tu008/placedRecordSetTarget.s",
+      "asm/nonmatchings/ov04/tu008/placedRecordSetScale.s",
+      "asm/nonmatchings/ov04/tu008/placedRecordSetAlpha.s",
       "asm/nonmatchings/ov04/tu008/placedRecordSetColor.s",
       "asm/nonmatchings/ov04/tu008/placedRecordClearRange.s",
       "asm/nonmatchings/ov04/tu008/placedRecordFadeOutRange.s",
@@ -7807,7 +7807,7 @@
       "asm/nonmatchings/ov04/tu011/ov04SetValueNotifyA.s",
       "asm/nonmatchings/ov04/tu011/ov04SetValueNotifyB.s",
       "asm/nonmatchings/ov04/tu011/colorScale.s",
-      "asm/nonmatchings/ov04/tu011/ov04CounterValueGet.s"
+      "asm/nonmatchings/ov04/tu011/ov04FontGet.s"
      ],
      "accepted_asm_files": [],
      "c_functions": [],

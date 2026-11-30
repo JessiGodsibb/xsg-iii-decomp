@@ -135,7 +135,7 @@ s16 boardPasswordEncode(s16 boardIndex, unsigned char *data)
                     i += count - 1;
                     break;
                 }
-                func_0030C160(1);
+                exit(1);
             } while (0);
         } else {
             packed[packedCount++] = codes[i];
@@ -372,9 +372,13 @@ void boardPasswordDecode(unsigned char *data, s16 boardIndex)
         board->liftDirection[i] = bitStreamRead(3, data, &bitOffset);
         board->liftTravel[i] = bitStreamRead(3, data, &bitOffset);
         for (j = 1; j < board->liftTravel[i]; j++) {
-board->cells[(board->liftCoords[i].cellGroupIndex + gDirectionCellStepX[board->liftDirection[i]] * j)*152 + ((board->liftCoords[i].rowIndex + gDirectionCellStepY[board->liftDirection[i]] * j)*19 + (board->liftCoords[i].columnIndex + gDirectionCellStepZ[board->liftDirection[i]] * j))] = 0x18;
+            board->cells[(board->liftCoords[i].cellGroupIndex + gDirectionCellStepX[board->liftDirection[i]] * j) * (BOARD_ROWS * BOARD_COLUMNS)
+                         + ((board->liftCoords[i].rowIndex + gDirectionCellStepY[board->liftDirection[i]] * j) * BOARD_COLUMNS
+                            + (board->liftCoords[i].columnIndex + gDirectionCellStepZ[board->liftDirection[i]] * j))] = 0x18;
         }
-board->cells[(board->liftCoords[i].cellGroupIndex + gDirectionCellStepX[board->liftDirection[i]] * board->liftTravel[i])*152 + ((board->liftCoords[i].rowIndex + gDirectionCellStepY[board->liftDirection[i]] * board->liftTravel[i])*19 + (board->liftCoords[i].columnIndex + gDirectionCellStepZ[board->liftDirection[i]] * board->liftTravel[i]))] = kind + 10;
+        board->cells[(board->liftCoords[i].cellGroupIndex + gDirectionCellStepX[board->liftDirection[i]] * board->liftTravel[i]) * (BOARD_ROWS * BOARD_COLUMNS)
+                     + ((board->liftCoords[i].rowIndex + gDirectionCellStepY[board->liftDirection[i]] * board->liftTravel[i]) * BOARD_COLUMNS
+                        + (board->liftCoords[i].columnIndex + gDirectionCellStepZ[board->liftDirection[i]] * board->liftTravel[i]))] = kind + 10;
     }
     count = bitStreamRead(2, data, &bitOffset);
     for (k = 0; k < count; k++) {

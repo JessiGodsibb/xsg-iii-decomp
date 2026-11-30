@@ -35,9 +35,8 @@ void boardClear(s16 boardIndex)
         for (group = 0; group < BOARD_CELL_GROUPS; group++) {
             for (row = 0; row < BOARD_ROWS; row++) {
                 for (column = 0; column < BOARD_COLUMNS; column++) {
-                    image->cells[group * (BOARD_ROWS * BOARD_COLUMNS) + row * BOARD_COLUMNS + column] = 0;
-                    gScreenModeControlStorage.cellTransforms[group * (BOARD_ROWS * BOARD_COLUMNS) + row * BOARD_COLUMNS
-                                                             + column] = -1;
+                    image->cells[BOARD_CELL_INDEX(group, row, column)] = 0;
+                    gScreenModeControlStorage.cellTransforms[BOARD_CELL_INDEX(group, row, column)] = -1;
                 }
             }
         }
@@ -45,7 +44,7 @@ void boardClear(s16 boardIndex)
             image->liftCoords[lift].cellGroupIndex = image->liftCoords[lift].rowIndex
                 = image->liftCoords[lift].columnIndex = 0;
             image->liftTravel[lift] = -1;
-            image->liftDirection[lift] = 0;
+            image->liftDirection[lift] = LIFT_DIRECTION_COLUMN_DOWN;
         }
         image->counterA = 1;
         image->counterB = 1;
@@ -78,7 +77,7 @@ void boardPlaceRandomBlocks(s16 boardIndex)
         group = Get_Rnd(0, BOARD_CELL_GROUPS - 1);
         row = Get_Rnd(0, BOARD_ROWS - 1);
         column = Get_Rnd(0, BOARD_COLUMNS - 1);
-        board->cells[row * BOARD_COLUMNS + group * (BOARD_ROWS * BOARD_COLUMNS) + column] = 1;
+        board->cells[BOARD_CELL_INDEX(group, row, column)] = 1;
     }
 }
 
@@ -102,7 +101,7 @@ void boardModelsCreate(s16 boardIndex)
     for (group = 0; group < BOARD_CELL_GROUPS; group++) {
         for (row = 0; row < BOARD_ROWS; row++) {
             for (column = 0; column < BOARD_COLUMNS; column++) {
-                cell = board->cells[row * BOARD_COLUMNS + group * (BOARD_ROWS * BOARD_COLUMNS) + column];
+                cell = board->cells[BOARD_CELL_INDEX(group, row, column)];
                 if (!(cell >= 6 && cell <= 13)) {
                     if (CELL_KIND_ENTRY(cell)->modelKind != -1) {
                         coord.cellGroupIndex = group;
@@ -128,9 +127,7 @@ void boardModelsCreate(s16 boardIndex)
         if (board->liftTravel[lift] == -1) {
             continue;
         }
-        cell = board->cells[board->liftCoords[lift].rowIndex * BOARD_COLUMNS
-            + board->liftCoords[lift].cellGroupIndex * (BOARD_ROWS * BOARD_COLUMNS)
-            + board->liftCoords[lift].columnIndex];
+        cell = board->cells[BOARD_CELL_INDEX(board->liftCoords[lift].cellGroupIndex, board->liftCoords[lift].rowIndex, board->liftCoords[lift].columnIndex)];
         railSlot = LIFT_RAIL_FIRST_SLOT + lift * LIFT_RAIL_SLOTS;
         coord = board->liftCoords[lift];
         for (step = 0; step < board->liftTravel[lift]; step++) {
@@ -138,8 +135,7 @@ void boardModelsCreate(s16 boardIndex)
             coord.rowIndex += gDirectionCellStepY[board->liftDirection[lift]];
             coord.columnIndex += gDirectionCellStepZ[board->liftDirection[lift]];
             boardCellTransformSetup(railSlot + 1 + step, &coord, 24);
-            board->cells[coord.rowIndex * BOARD_COLUMNS
-                + coord.cellGroupIndex * (BOARD_ROWS * BOARD_COLUMNS) + coord.columnIndex] = 24;
+            board->cells[BOARD_CELL_INDEX(coord.cellGroupIndex, coord.rowIndex, coord.columnIndex)] = 24;
         }
         boardCellTransformSetup(railSlot, &board->liftCoords[lift], 24);
         boardCellTransformSetup(LIFT_FIRST_SLOT + lift, &board->liftCoords[lift], cell);
@@ -210,8 +206,8 @@ void boardShift(s16 direction)
     for (group = 0; group < BOARD_CELL_GROUPS; group++) {
         for (row = 0; row < BOARD_ROWS; row++) {
             for (column = 0; column < BOARD_COLUMNS; column++) {
-                spare->cells[row * BOARD_COLUMNS + group * (BOARD_ROWS * BOARD_COLUMNS) + column]
-                    = board->cells[row * BOARD_COLUMNS + group * (BOARD_ROWS * BOARD_COLUMNS) + column];
+                spare->cells[BOARD_CELL_INDEX(group, row, column)]
+                    = board->cells[BOARD_CELL_INDEX(group, row, column)];
             }
         }
     }
@@ -226,7 +222,7 @@ void boardShift(s16 direction)
                 destinationOffset = (destRow * BOARD_COLUMNS + destColumn) * sizeof(s16);
                 destinationOffset += destGroup * (BOARD_ROWS * BOARD_COLUMNS) * sizeof(s16);
                 ((s16 *) (destinationOffset + (u32) board))[BOARD_CELL_INDEX(1, 1, 1)]
-                    = spare->cells[row * BOARD_COLUMNS + group * (BOARD_ROWS * BOARD_COLUMNS) + column];
+                    = spare->cells[BOARD_CELL_INDEX(group, row, column)];
             }
         }
     }

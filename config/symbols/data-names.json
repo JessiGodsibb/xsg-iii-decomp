@@ -1555,6 +1555,8 @@
    "0x005e9790": "gHudPlaneBlock"
   },
   "ov04": {
+   "0x004b3470": "PadData",
+   "0x004b714c": "gOptionSaveImage",
    "0x00aa54b8": "gRecordImages",
    "0x00aa5ae4": "gGridWaveDamping",
    "0x00aa5ae8": "gGridWaveInertia",

@@ -5,7 +5,7 @@
 #include "main/runtime.h"
 
 /* The C library functions OV04 calls. */
-void func_0030C160(int status) __attribute__((noreturn));
+void exit(int status) __attribute__((noreturn));
 char *strcpy(char *dest, const char *source);
 float sinf(float angle);
 float cosf(float angle);

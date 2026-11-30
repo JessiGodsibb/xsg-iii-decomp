@@ -114,19 +114,16 @@ void actorTableStartChannelValue(s16 actorIndex, s16 actorSelector, f32 channelV
     MovingActorSlot *actorSlot;
     f32 saved_value;
     s16 saved_selector;
-    ActorModel *model;
     struct XenoActor *actor;
 
     saved_selector = actorSelector;
     actorSlot = &gMovingActorSlots.slots[actorIndex];
     saved_value = channelValue;
-    /* The model is the actor's XenoActor (main/xenoActor.h); ActorModel names the one float OV04 writes. */
-    model = actorSlot->model;
-    actor = (struct XenoActor *) model;
+    actor = actorSlot->model;
     XenoActorSetChannelValue(actor, 5.0f);
     XenoActorEnableChannel(actor);
     XenoActorCheckMode(actor, saved_selector);
-    model->stateValue = saved_value;
+    actor->stateSpeed = saved_value;
 }
 
 void XenoActorSetChannelValueB(struct XenoActor *actor, float channelValue);
@@ -135,13 +132,10 @@ void XenoActorSetSelector(struct XenoActor *actor, int actorSelector);
 
 void actorTableStartChannelSelector(s16 actorIndex, s16 actorSelector) {
     MovingActorSlot *actorSlot;
-    ActorModel *model;
     struct XenoActor *actor;
 
     actorSlot = gMovingActorSlots.slots + actorIndex;
-    /* The model is the actor's XenoActor (main/xenoActor.h); ActorModel names the one float OV04 writes. */
-    model = actorSlot->model;
-    actor = (struct XenoActor *) model;
+    actor = actorSlot->model;
     XenoActorSetChannelValueB(actor, 5.0f);
     XenoActorEnableChannelB(actor);
     XenoActorSetSelector(actor, actorSelector);
@@ -149,16 +143,13 @@ void actorTableStartChannelSelector(s16 actorIndex, s16 actorSelector) {
 
 void actorTableResetChannel(s16 actorIndex) {
     MovingActorSlot *actorSlot;
-    ActorModel *model;
     struct XenoActor *actor;
 
     actorSlot = &gMovingActorSlots.slots[actorIndex];
-    /* The model is the actor's XenoActor (main/xenoActor.h); ActorModel names the one float OV04 writes. */
-    model = actorSlot->model;
-    actor = (struct XenoActor *) model;
+    actor = actorSlot->model;
     XenoActorCheckMode(actor, 0);
     XenoActorSetChannelValue(actor, 4.0f);
-    model->stateValue = 1.0f;
+    actor->stateSpeed = 1.0f;
 }
 
 /* Resets all 277 transforms: hidden, at the origin, unrotated, unit scale, at rest, opaque, unit matrix. */
@@ -222,7 +213,7 @@ void transformParticleSpawn(s16 kind, Vector4 *position, f32 x, f32 y, f32 z, f3
     }
     transform = &gTransformPool->slots[i];
     transform->kind = kind;
-    transform->flags = 10;
+    transform->flags = TRANSFORM_FLAG_FALLING | TRANSFORM_FLAG_SHRINKING;
     if (position != 0) {
         transform->position.vector = *position;
     }
@@ -293,9 +284,9 @@ void placedRecordsDraw(void)
         if (record->kind == -1) {
             continue;
         }
-        record->currentX = floatApproach(record->currentX, record->posX, record->valueX);
-        record->currentY = floatApproach(record->currentY, record->posY, record->valueY);
-        record->pulseScale = floatApproach(record->pulseScale, record->scaleX, record->scaleY);
+        record->currentX = floatApproach(record->currentX, record->targetX, record->speedX);
+        record->currentY = floatApproach(record->currentY, record->targetY, record->speedY);
+        record->pulseScale = floatApproach(record->pulseScale, record->targetPulseScale, record->pulseScaleSpeed);
         record->color.vector.x = floatApproach(record->color.vector.x, record->targetColor.vector.x, record->colorSpeed.vector.x);
         record->color.vector.y = floatApproach(record->color.vector.y, record->targetColor.vector.y, record->colorSpeed.vector.y);
         record->color.vector.z = floatApproach(record->color.vector.z, record->targetColor.vector.z, record->colorSpeed.vector.z);
@@ -306,9 +297,9 @@ void placedRecordsDraw(void)
             }
         }
         if (record->fadeFrames == -1) {
-            record->offsetSteps = floatApproach(record->offsetSteps, record->offsetX, record->offsetY);
+            record->alpha = floatApproach(record->alpha, record->targetAlpha, record->alphaSpeed);
         } else {
-            record->offsetSteps = floatApproach(record->offsetSteps, 0.0f, 4.0f);
+            record->alpha = floatApproach(record->alpha, 0.0f, 4.0f);
         }
         /* gRecordImages + kind, not gRecordImages[kind]: the original address computation. */
         sprite.x = gsPrimitiveX(record->currentX - (gRecordImages + record->kind)->width * record->pulseScale * 0.5f) - 8;
@@ -321,7 +312,7 @@ void placedRecordsDraw(void)
         sprite.z = record->depth;
         color = (s32) record->color.vector.x + ((s32) record->color.vector.y << 8) + ((s32) record->color.vector.z << 16) + ((s32) record->color.vector.w << 24);
         fontQueueDepthTest(0);
-        xglFontSetAlphaScale((u8) record->offsetSteps);
+        xglFontSetAlphaScale((u8) record->alpha);
         fontQueueColorState(color);
         xglFontSetColorIndex(-1);
         xglFontSetColorScale(0x80);

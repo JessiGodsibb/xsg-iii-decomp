@@ -23,6 +23,11 @@ void boardEditorShowMessage(s16 message);
 void resetTransformPool(void);
 void boardSwapFirstTwo(void);
 
+/* A saved stage file: the BMP header, 48 x 48 pixels of 3 bytes, then the BoardImage. */
+#define STAGE_FILE_HEADER_SIZE 0x36
+#define STAGE_FILE_PIXELS_SIZE 0x1B00
+#define STAGE_FILE_BOARD_OFFSET 0x1B36 /* STAGE_FILE_HEADER_SIZE + STAGE_FILE_PIXELS_SIZE */
+
 /* Individually written BMP header values; 32-bit file fields occupy 64-bit locals. */
 typedef struct BoardBitmapHeader {
     u16 signature;               /* 0x00 */

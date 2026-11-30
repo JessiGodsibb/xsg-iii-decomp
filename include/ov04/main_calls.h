@@ -49,13 +49,11 @@ void XenoActorSetMode(struct XenoActor *actor, int motionSlot);
 void XenoActorPushMatrix(struct XenoActor *actor);
 
 int xglCdGetFileSize(const char *path);
-/* The C library memmove by its use (overlapping copy in boardLoadStageFile; not sure). */
-void *func_0030CFA4(void *destination, const void *source, unsigned int size);
+void *memmove(void *destination, const void *source, unsigned int size);
 
-/* Not named in main yet. By their use: sceRemove, sceOpen and sceWrite (not sure). */
-int func_002EA7B0(const char *path);
-int func_002E9518(const char *path, int flags, int mode);
-int func_002E9DD0(int descriptor, const void *data, unsigned int size);
+int sceRemove(const char *path);
+int sceOpen(const char *path, int flags, ...);
+int sceWrite(int descriptor, const void *data, unsigned int size);
 int sceClose(int descriptor);
 
 float func_00303DF0(float value);
