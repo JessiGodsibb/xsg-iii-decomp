@@ -11441,3 +11441,6 @@ gRoboUnitIndexAssert = 0x00AB9E18;
 gRoboUnitIndexAssertFormat = 0x00AB9E40;
 gBattleActorLabelFormat = 0x00ABA1E0;
 gRoboSideSlotRanges = 0x00ABA1F0;
+gSoundVoices = 0x004C7668;
+gXglMcAgedEntries = 0x004B3740;
+gDefaultSpringOffset = 0x005412B0;

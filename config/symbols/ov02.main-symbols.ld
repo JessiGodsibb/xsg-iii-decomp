@@ -9908,6 +9908,3 @@ func_00316C10 = 0x00316C10;
 func_00316C70 = 0x00316C70;
 func_00316CD0 = 0x00316CD0;
 func_00317270 = 0x00317270;
-PROVIDE(gSoundVoices = 0x004C7668);
-PROVIDE(gXglMcAgedEntries = 0x004B3740);
-PROVIDE(gDefaultSpringOffset = 0x005412B0); /* main/xgl_camera.c: the (0, 0, 0, 1) vector */

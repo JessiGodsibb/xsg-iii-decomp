@@ -1762,7 +1762,10 @@
    "0x00ab9e18": "gRoboUnitIndexAssert",
    "0x00ab9e40": "gRoboUnitIndexAssertFormat",
    "0x00aba1e0": "gBattleActorLabelFormat",
-   "0x00aba1f0": "gRoboSideSlotRanges"
+   "0x00aba1f0": "gRoboSideSlotRanges",
+   "0x004c7668": "gSoundVoices",
+   "0x004b3740": "gXglMcAgedEntries",
+   "0x005412b0": "gDefaultSpringOffset"
   },
   "ov01": {
    "0x00a852e0": "gDeviceCheckText",
