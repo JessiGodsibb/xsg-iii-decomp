@@ -4,8 +4,8 @@
 #include "shared.h"
 #include "ov04/board.h"
 
-/* The OV04 save image at gOptionWords (0x00AAD620, 0xF620 bytes): func_00A9C980 copies it out whole and
- * func_00A9CAE8 copies it back. */
+/* The OV04 save image at gOptionWords (0x00AAD620, 0xF620 bytes): optionStateSave copies it out whole and
+ * optionStateLoad copies it back. */
 /* Bits of OptionState.flags that the cheat codes toggle. */
 #define OPTION_STAGE_ONMEMORY 0x2000
 #define OPTION_EDIT_UNLIMITED 0x4000 /* the board editor allows a placement after its warning */
@@ -27,5 +27,10 @@ typedef struct OptionState {
 } OptionState;
 
 extern OptionState gOptionWords;
+/* The OptionState in the save data of main (0x004B714C): only 4-aligned. */
+typedef OptionState SavedOptionState __attribute__((aligned(4)));
+extern SavedOptionState gOptionSaveImage;
+extern s8 gCheatCodesEnabled;
+extern s8 gMasterCodeActive;
 
 #endif

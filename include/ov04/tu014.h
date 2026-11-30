@@ -6,8 +6,11 @@
 /* Functions of ov04/tu014.c that other OV04 files call. */
 void actorVoicePlay(s16 actorIndex, s16 sound);
 int soundPlay(s16 actorIndex, s16 bank, int track);
-int func_00A9D770(s16 actorIndex, s16 bank, int track);
-void func_00A9D408(s16 stage);
+int voicePlay(s16 actorIndex, s16 bank, int track);
+void stageGroupClearReward(s16 stage);
 void soundCueByKind(s16 cueGroup, s16 voiceOffset);
+void actorSoundReleaseChannel(s16 actorIndex, s16 channel);
+void actorSoundReleaseHandle(s16 handle);
+void resetHalfwordTables(void);
 
 #endif

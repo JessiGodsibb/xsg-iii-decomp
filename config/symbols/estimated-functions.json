@@ -8340,49 +8340,49 @@
    "sha256": "630910794db85125ed82590223bed8ef95ab272da6eae28d1140238ca9197788",
    "functions": [
     [
-     "func_00A80000",
+     "actorTableReset",
      11010048,
      672,
      1
     ],
     [
-     "func_00A802A0",
+     "actorFilesLoad",
      11010720,
      516,
      1
     ],
     [
-     "func_00A804A8",
+     "actorTableCreateEntry",
      11011240,
      772,
      1
     ],
     [
-     "func_00A807B0",
+     "actorTableRemoveEntry",
      11012016,
      384,
      1
     ],
     [
-     "func_00A80930",
+     "boardCameraUpdate",
      11012400,
      3480,
      1
     ],
     [
-     "func_00A816C8",
+     "actorTableStepSpawn",
      11015880,
      632,
      1
     ],
     [
-     "actorTableStepGoal",
+     "actorTableStepSpawnHurried",
      11016512,
      252,
      1
     ],
     [
-     "func_00A81A40",
+     "actorTableStepCrushed",
      11016768,
      208,
      1
@@ -8400,25 +8400,25 @@
      1
     ],
     [
-     "func_00A81CD8",
+     "actorTableStepCharacterSwap",
      11017432,
      656,
      1
     ],
     [
-     "func_00A81F68",
+     "actorTableStepSlope",
      11018088,
      892,
      1
     ],
     [
-     "func_00A822E8",
+     "actorTableStepAppear",
      11018984,
      604,
      1
     ],
     [
-     "func_00A82548",
+     "actorTableStepEnterGoal",
      11019592,
      1052,
      1
@@ -8436,7 +8436,7 @@
      1
     ],
     [
-     "func_00A839C8",
+     "actorTableStartCharacterSwap",
      11024840,
      172,
      1
@@ -8448,13 +8448,13 @@
      1
     ],
     [
-     "func_00A83C20",
+     "actorTableSpawn",
      11025440,
      576,
      1
     ],
     [
-     "actorTableReachGoal",
+     "actorTableStartAppear",
      11026016,
      852,
      1
@@ -8466,7 +8466,7 @@
      1
     ],
     [
-     "func_00A84238",
+     "actorTableEnterGoal",
      11027000,
      612,
      1
@@ -8478,7 +8478,7 @@
      1
     ],
     [
-     "func_00A844E8",
+     "stageCheckGameOver",
      11027688,
      672,
      1
@@ -8490,25 +8490,25 @@
      1
     ],
     [
-     "func_00A847F8",
+     "actorTablePushOutAll",
      11028472,
      120,
      1
     ],
     [
-     "func_00A84870",
+     "actorTablePushOut",
      11028592,
      1056,
      1
     ],
     [
-     "func_00A84C90",
+     "actorTableFloorHeight",
      11029648,
      2412,
      1
     ],
     [
-     "func_00A85600",
+     "actorTableCeilingHeight",
      11032064,
      552,
      1
@@ -8520,13 +8520,13 @@
      1
     ],
     [
-     "func_00A85890",
+     "boardCellAtPosition",
      11032720,
      92,
      1
     ],
     [
-     "func_00A858F0",
+     "actorTableCanWalk",
      11032816,
      1876,
      1
@@ -8538,13 +8538,13 @@
      1
     ],
     [
-     "func_00A861C8",
+     "liftTopAtPoint",
      11035080,
      244,
      1
     ],
     [
-     "func_00A862C0",
+     "liftBottomAtPoint",
      11035328,
      236,
      1
@@ -8598,25 +8598,25 @@
      1
     ],
     [
-     "func_00A864A8",
+     "boardClear",
      11035816,
      508,
      1
     ],
     [
-     "func_00A866A8",
+     "boardPlaceRandomBlocks",
      11036328,
      236,
      1
     ],
     [
-     "func_00A86798",
+     "boardModelsCreate",
      11036568,
      1192,
      1
     ],
     [
-     "func_00A86C40",
+     "boardShift",
      11037760,
      1128,
      1
@@ -8628,7 +8628,7 @@
      1
     ],
     [
-     "func_00A874F0",
+     "boardRemoveCell",
      11039984,
      548,
      1
@@ -8658,7 +8658,7 @@
      1
     ],
     [
-     "func_00A87A98",
+     "boardPlayStart",
      11041432,
      1780,
      1
@@ -8670,7 +8670,7 @@
      1
     ],
     [
-     "func_00A881C0",
+     "boardLoadUpdate",
      11043264,
      912,
      1
@@ -8688,7 +8688,7 @@
      1
     ],
     [
-     "func_00A886B0",
+     "boardEditorOpen",
      11044528,
      536,
      1
@@ -8718,7 +8718,7 @@
      1
     ],
     [
-     "func_00A8A1F8",
+     "boardCheckHeadroomBelow",
      11051512,
      196,
      1
@@ -8730,25 +8730,25 @@
      1
     ],
     [
-     "func_00A8A3F0",
+     "boardCheckSlopeExit",
      11052016,
      272,
      1
     ],
     [
-     "func_00A8A500",
+     "boardPlaceLift",
      11052288,
      376,
      1
     ],
     [
-     "func_00A8A678",
+     "boardSetLiftPath",
      11052664,
      1000,
      1
     ],
     [
-     "func_00A8AA60",
+     "boardRemoveLift",
      11053664,
      508,
      1
@@ -8778,7 +8778,7 @@
      1
     ],
     [
-     "func_00A8BEA0",
+     "boardCellTransformSetup",
      11058848,
      712,
      1
@@ -8790,19 +8790,19 @@
      1
     ],
     [
-     "func_00A8C1D8",
+     "actorStepInterpolation",
      11059672,
      560,
      1
     ],
     [
-     "func_00A8C408",
+     "actorTableUpdate",
      11060232,
      928,
      1
     ],
     [
-     "func_00A8C7A8",
+     "transformPoolUpdateDraw",
      11061160,
      876,
      1
@@ -8820,25 +8820,25 @@
      1
     ],
     [
-     "func_00A8CBB0",
+     "boardSaveStageFile",
      11062192,
      1536,
      1
     ],
     [
-     "func_00A8D1B0",
+     "boardLoadStageFile",
      11063728,
      752,
      1
     ],
     [
-     "func_00A8D4A0",
+     "boardSwapFirstTwo",
      11064480,
      260,
      1
     ],
     [
-     "func_00A8D5A8",
+     "actorTableFindCollision",
      11064744,
      852,
      1
@@ -8850,13 +8850,13 @@
      1
     ],
     [
-     "func_00A8DA40",
+     "actorTableOverlapsCell",
      11065920,
      300,
      1
     ],
     [
-     "func_00A8DB70",
+     "boardSolidSlotAtPoint",
      11066224,
      832,
      1
@@ -8868,7 +8868,7 @@
      1
     ],
     [
-     "func_00A8DED8",
+     "screenTitleDelayTick",
      11067096,
      68,
      1
@@ -8880,7 +8880,7 @@
      1
     ],
     [
-     "func_00A8DF98",
+     "screenExitUpdate",
      11067288,
      272,
      1
@@ -8898,7 +8898,7 @@
      1
     ],
     [
-     "func_00A8E110",
+     "titleScreenOpen",
      11067664,
      1348,
      1
@@ -8910,43 +8910,43 @@
      1
     ],
     [
-     "func_00A8F780",
+     "mainMenuOpen",
      11073408,
      424,
      1
     ],
     [
-     "func_00A8F928",
+     "mainMenuUpdate",
      11073832,
      684,
      1
     ],
     [
-     "func_00A8FBD8",
+     "characterSelectOpen",
      11074520,
      596,
      1
     ],
     [
-     "func_00A8FE30",
+     "characterSelectUpdate",
      11075120,
      1304,
      1
     ],
     [
-     "func_00A90348",
+     "helpMenuOpen",
      11076424,
      304,
      1
     ],
     [
-     "func_00A90478",
+     "helpMenuUpdate",
      11076728,
      1220,
      1
     ],
     [
-     "func_00A90940",
+     "stageGroupMenuOpen",
      11077952,
      1396,
      1
@@ -8958,7 +8958,7 @@
      1
     ],
     [
-     "func_00A91330",
+     "stageMenuOpen",
      11080496,
      1688,
      1
@@ -8976,7 +8976,7 @@
      1
     ],
     [
-     "func_00A92240",
+     "resultMenuUpdate",
      11084352,
      1268,
      1
@@ -8994,7 +8994,7 @@
      1
     ],
     [
-     "func_00A92B68",
+     "stageMilestoneCheck",
      11086696,
      2084,
      1
@@ -9036,19 +9036,19 @@
      1
     ],
     [
-     "func_00A93C88",
+     "stageReadyUpdate",
      11091080,
      1280,
      1
     ],
     [
-     "func_00A94188",
+     "optionMenuOpen",
      11092360,
      984,
      1
     ],
     [
-     "func_00A94560",
+     "optionMenuUpdate",
      11093344,
      2328,
      1
@@ -9078,13 +9078,13 @@
      1
     ],
     [
-     "func_00A95758",
+     "boardTitleInputOpen",
      11097944,
      412,
      1
     ],
     [
-     "func_00A958F8",
+     "boardTitleInputUpdate",
      11098360,
      1432,
      1
@@ -9108,7 +9108,7 @@
      1
     ],
     [
-     "func_00A96300",
+     "editorHelpUpdate",
      11100928,
      804,
      1
@@ -9162,7 +9162,7 @@
      1
     ],
     [
-     "func_00A96B80",
+     "menuCursorUpdate",
      11103104,
      1516,
      1
@@ -9174,7 +9174,7 @@
      1
     ],
     [
-     "func_00A974E0",
+     "textTemplatesInit",
      11105504,
      1420,
      1
@@ -9198,25 +9198,25 @@
      1
     ],
     [
-     "func_00A97BE8",
+     "transformPoolInit",
      11107304,
      228,
      1
     ],
     [
-     "func_00A97CD0",
+     "transformSlotSetup",
      11107536,
      188,
      1
     ],
     [
-     "func_00A97D90",
+     "transformParticleSpawn",
      11107728,
      296,
      1
     ],
     [
-     "func_00A97EB8",
+     "placedRecordsDraw",
      11108024,
      1432,
      1
@@ -9228,25 +9228,25 @@
      1
     ],
     [
-     "func_00A98490",
+     "placedRecordSetup",
      11109520,
      228,
      1
     ],
     [
-     "setRecordPosition",
+     "placedRecordSetTarget",
      11109752,
      80,
      1
     ],
     [
-     "recordSetScaleXY",
+     "placedRecordSetScale",
      11109832,
      32,
      1
     ],
     [
-     "recordSetOffsetXY",
+     "placedRecordSetAlpha",
      11109864,
      32,
      1
@@ -9276,7 +9276,7 @@
      1
     ],
     [
-     "func_00A989B0",
+     "recordTextShowEntry",
      11110832,
      296,
      1
@@ -9330,7 +9330,7 @@
      1
     ],
     [
-     "func_00A99890",
+     "backgroundGridUpdate",
      11114640,
      412,
      1
@@ -9342,19 +9342,19 @@
      1
     ],
     [
-     "func_00A99B60",
+     "backgroundGridDraw",
      11115360,
      596,
      1
     ],
     [
-     "func_00A99DB8",
+     "worldLineDraw",
      11115960,
      476,
      1
     ],
     [
-     "func_00A99F98",
+     "worldLineDrawGradient",
      11116440,
      572,
      1
@@ -9372,7 +9372,7 @@
      1
     ],
     [
-     "func_00A9A230",
+     "globalVec3SetPreset",
      11117104,
      112,
      1
@@ -9396,19 +9396,19 @@
      1
     ],
     [
-     "func_00A9A640",
+     "lightSetApproachTarget",
      11118144,
      296,
      1
     ],
     [
-     "func_00A9A768",
+     "lightSetTargetDirection",
      11118440,
      164,
      1
     ],
     [
-     "func_00A9A810",
+     "lightSetTargetColor",
      11118608,
      60,
      1
@@ -9438,7 +9438,7 @@
      1
     ],
     [
-     "ov04CounterValueGet",
+     "ov04FontGet",
      11119040,
      12,
      1
@@ -9450,25 +9450,25 @@
      1
     ],
     [
-     "func_00A9AA50",
+     "boardPasswordEncode",
      11119184,
      1728,
      1
     ],
     [
-     "func_00A9B110",
+     "boardPasswordToText",
      11120912,
      832,
      1
     ],
     [
-     "func_00A9B450",
+     "boardPasswordEnter",
      11121744,
      280,
      1
     ],
     [
-     "func_00A9B568",
+     "boardPasswordDecode",
      11122024,
      1732,
      1
@@ -9480,7 +9480,7 @@
      1
     ],
     [
-     "func_00A9BCE8",
+     "boardPasswordFromText",
      11123944,
      1080,
      1
@@ -9498,7 +9498,7 @@
      1
     ],
     [
-     "func_00A9C388",
+     "textOffsetOfPosition",
      11125640,
      224,
      1
@@ -9528,25 +9528,25 @@
      1
     ],
     [
-     "func_00A9C918",
+     "boardSetDefaultCamera",
      11127064,
      104,
      1
     ],
     [
-     "func_00A9C980",
+     "optionStateSave",
      11127168,
      356,
      1
     ],
     [
-     "func_00A9CAE8",
+     "optionStateLoad",
      11127528,
      452,
      1
     ],
     [
-     "func_00A9CCB0",
+     "optionStateInitDefaults",
      11127984,
      664,
      1
@@ -9594,13 +9594,13 @@
      1
     ],
     [
-     "func_00A9D1A0",
+     "optionUnlocksUpdate",
      11129248,
      612,
      1
     ],
     [
-     "func_00A9D408",
+     "stageGroupClearReward",
      11129864,
      664,
      1
@@ -9618,7 +9618,7 @@
      1
     ],
     [
-     "func_00A9D770",
+     "voicePlay",
      11130736,
      456,
      1
@@ -9702,7 +9702,7 @@
      1
     ],
     [
-     "func_00A9E228",
+     "textFindSkippingAscii",
      11133480,
      316,
      1
@@ -9720,7 +9720,7 @@
      1
     ],
     [
-     "func_00A9EA40",
+     "ov04ScriptSetCamera",
      11135552,
      316,
      1
@@ -9900,7 +9900,7 @@
      1
     ],
     [
-     "func_00A9FC88",
+     "angleApproachTurn",
      11140232,
      312,
      1
@@ -9978,7 +9978,7 @@
      1
     ],
     [
-     "func_00AA04E0",
+     "actorsOverlapVertically",
      11142368,
      128,
      1
@@ -10038,37 +10038,37 @@
      1
     ],
     [
-     "func_00AA0C30",
+     "ov04MainLoop",
      11144240,
      2944,
      1
     ],
     [
-     "func_00AA17B0",
+     "loadingScreenRun",
      11147184,
      2876,
      1
     ],
     [
-     "func_00AA22F0",
+     "soundBankLoad",
      11150064,
      208,
      1
     ],
     [
-     "func_00AA23C0",
+     "boardPlayUpdate",
      11150272,
      1932,
      1
     ],
     [
-     "func_00AA2B50",
+     "messageTableUpdate",
      11152208,
      468,
      1
     ],
     [
-     "func_00AA2D28",
+     "messageShow",
      11152680,
      932,
      1
@@ -10104,13 +10104,13 @@
      1
     ],
     [
-     "func_00AA34E0",
+     "messageLogUpdate",
      11154656,
      1208,
      1
     ],
     [
-     "func_00AA3998",
+     "messageLogAdd",
      11155864,
      616,
      1
@@ -10128,37 +10128,37 @@
      1
     ],
     [
-     "func_00AA3C68",
+     "messageLogInit",
      11156584,
      216,
      1
     ],
     [
-     "func_00AA3D40",
+     "bestTimeInsert",
      11156800,
      216,
      1
     ],
     [
-     "func_00AA3E18",
+     "bestScoreInsert",
      11157016,
      216,
      1
     ],
     [
-     "func_00AA3EF0",
+     "bestTimesFormat",
      11157232,
      444,
      1
     ],
     [
-     "func_00AA40B0",
+     "bestScoresFormat",
      11157680,
      300,
      1
     ],
     [
-     "func_00AA41E0",
+     "bestRecordsClear",
      11157984,
      100,
      1
@@ -64992,7 +64992,7 @@
      2
     ],
     [
-     "func_002E9518",
+     "sceOpen",
      3052824,
      656,
      2
@@ -65016,7 +65016,7 @@
      2
     ],
     [
-     "func_002E9DD0",
+     "sceWrite",
      3055056,
      704,
      2
@@ -65040,7 +65040,7 @@
      2
     ],
     [
-     "func_002EA7B0",
+     "sceRemove",
      3057584,
      28,
      2
@@ -68934,7 +68934,7 @@
      2
     ],
     [
-     "func_0030C160",
+     "exit",
      3195232,
      172,
      2
@@ -68988,7 +68988,7 @@
      2
     ],
     [
-     "func_0030CFA4",
+     "memmove",
      3198884,
      260,
      2

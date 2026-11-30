@@ -940,7 +940,7 @@ void eventViewerInit(void) {
 }
 
 s32 strcmp(void *, void *);
-void func_0030C160(s32);
+void exit(int status) __attribute__((noreturn));
 void sefFlagSetBit26(void);
 void func_002911C0(void);
 void func_002912B0(void);
@@ -959,7 +959,7 @@ void eventViewerRunEvent(void *eventName) {
     do {
         if ((xglCdGetDriveStatus() & 0x10) == 0 &&
             strcmp((void *) xenoActorEventGetBufferC(), eventName) != 0) {
-            func_0030C160(1);
+            exit(1);
             sefFlagSetBit26();
         } else {
             syncFlag = 1;

@@ -18,6 +18,7 @@
 #define GS_XYZ3 0x0C
 #define GS_TEX1_1 0x14
 #define GS_TEX1_2 0x15
+#define GS_TEX2_1 0x16
 #define GS_FOGCOL 0x3D
 #define GS_TEXA 0x3B
 #define GS_TEXFLUSH 0x3F
@@ -91,7 +92,9 @@
      | ((u64)(dpsm) << 56))
 #define GS_SET_TRXREG(width, height) ((u64)(width) | ((u64)(height) << 32))
 
-/* PRIM values: the sprite primitive, with alpha blending (ABE 0x40), and the textured sprite (TME 0x10, FST 0x100). */
+/* PRIM values: the line strip, the sprite primitive, with alpha blending (ABE 0x40), and the textured sprite
+   (TME 0x10, FST 0x100). */
+#define GS_PRIM_LINE_STRIP 0x02
 #define GS_PRIM_SPRITE 0x06
 #define GS_PRIM_SPRITE_ABE 0x46
 #define GS_PRIM_TEXTURED_SPRITE 0x156

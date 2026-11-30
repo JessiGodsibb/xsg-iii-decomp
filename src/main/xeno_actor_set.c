@@ -48,7 +48,7 @@ int xenoActorTransformPoint(struct XenoActor *actor, Vector4 *transformedPoint) 
 }
 
 void xenoActorSetShadowB2Flag(struct XenoActor *actor) {
-    *(int *)actor->shadowB2 |= 0x80;
+    actor->stateFlags |= 0x80;
 }
 
 float gFocusDirectionOffsets[][2] = {

@@ -2,8 +2,6 @@
 #include "shared.h"
 #include "ov04/board.h"
 
-int Check_CrossingOver(const Vector4 *firstLineStart, const Vector4 *firstLineEnd,
-                       const Vector4 *secondLineStart, const Vector4 *secondLineEnd);
 unsigned short xglSRand(void);
 float xglFRand(void);
 void xglVectorInner(float *destination, const Vector4 *left, const Vector4 *right);
@@ -25,9 +23,6 @@ int Get_RndFloatRange(float minimum, float maximum)
 {
     return minimum + (xglFRand() * (maximum - minimum));
 }
-
-typedef int s32;
-
 
 s32 actorPositionSeededRange(f32 lowBound, f32 highBound) {
     f32 seedPositionSum;
@@ -84,19 +79,17 @@ void Get_MiddlePoint_Parabora(const Vector4 *startPoint, const Vector4 *endPoint
     }
 }
 
-float Get_ParaboraValue(short arcStepIndex, int arcStepCount, float arcStartValue, float arcEndValue, float height)
+float Get_ParaboraValue(float startValue, float endValue, short stepIndex, short stepCount, float height)
 {
-    short arcStepIndexS16 = arcStepIndex;
-    short arcStepCountS16 = arcStepCount;
-    int midpoint = arcStepCountS16 / 2;
-    int delta = midpoint - arcStepIndexS16;
+    int midpoint = stepCount / 2;
+    int delta = midpoint - stepIndex;
     float adjusted_height = height * (float)(delta * delta) / (float)(midpoint * midpoint);
     height -= adjusted_height;
 
-    if (arcStepIndexS16 == arcStepCountS16) {
-        return arcEndValue;
+    if (stepIndex == stepCount) {
+        return endValue;
     }
-    return arcStartValue + (arcEndValue - arcStartValue) * (float)arcStepIndexS16 / (float)arcStepCountS16 + height;
+    return startValue + (endValue - startValue) * (float)stepIndex / (float)stepCount + height;
 }
 
 void Get_One_Step(float length, const Vector4 *fromPoint,
@@ -111,7 +104,6 @@ void Get_One_Step(float length, const Vector4 *fromPoint,
     stepVector->z = z_step * inverse_distance * length;
     stepVector->w = 1.0f;
 }
-
 
 #define GET_TWO_PI 6.2831855f
 
@@ -190,7 +182,22 @@ void uwamonoPoseAnglesGet(const PoseMatrix *pose, Vector4 *angles)
     angles->z = roll;
 }
 
-INCLUDE_ASM("asm/nonmatchings/ov04/get_019", func_00AA04E0);
+/* 1 when the heights of two actors overlap, else 0. */
+f32 actorsOverlapVertically(s32 firstActor, s32 secondActor)
+{
+    f32 firstPosition = gMovingActorSlots.slots[firstActor].position.vector.y;
+    f32 secondPosition = gMovingActorSlots.slots[secondActor].position.vector.y;
+    f32 firstMaximum = firstPosition + gMovingActorSlots.slots[firstActor].extent.vector.y;
+    f32 secondMaximum = secondPosition + gMovingActorSlots.slots[secondActor].extent.vector.y;
+
+    if (firstMaximum < secondPosition) {
+        return 0.0f;
+    }
+    if (secondMaximum < firstPosition) {
+        return 0.0f;
+    }
+    return 1.0f;
+}
 
 s32 Check_RangeOverlap(f32 leftMin, f32 leftMax, f32 rightMin, f32 rightMax) {
     s32 overlaps;

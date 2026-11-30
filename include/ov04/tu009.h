@@ -5,5 +5,7 @@
 
 /* Functions of ov04/tu009.c that other OV04 files call. */
 void backgroundModelSet(short kind);
+void backgroundFadeUpdate(void);
+void ov04InitEntryDefaults(void);
 
 #endif
