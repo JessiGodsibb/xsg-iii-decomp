@@ -115,15 +115,15 @@ void unitSideRelease(BattleUnit *battleUnit);
 int unitTblRemove(BattleUnit *battleUnit);
 s32 scKeyRangeSample(XenoActor *actor, s16 lookupKey);
 void XenoActorWrapRotation(XenoActor *actor);
-s32 func_00A999A8(void);
-s32 func_00A83BF0(s32 queue);
+s32 unitCommandQueueRun(void);
+s32 commandQueuePush(s32 queue);
 s32 commandQueueReset(s32 queue);
 int commandQueueDone(void *p);
 void func_00A8AD20(BattleUnit *battleUnit, s32 command);
 s32 unitIsActorDone(BattleUnit *battleUnit);
 void unitSoundSlotStart(BattleUnit *battleUnit, s32 value);
 void battleUnitRefreshActionCode(BattleUnit *battleUnit);
-s32 func_00A9AB70(BattleUnit *battleUnit);
+s32 unitFadeOutStart(BattleUnit *battleUnit);
 s32 func_00A818D0(BattleUnit *battleUnit);
 u32 unitActorKeyNext(void);
 void func_00A940E8(BattleUnit *battleUnit, s32 slot, s32 value);
@@ -162,7 +162,7 @@ void unitReleaseResources(BattleUnit *battleUnit) {
 }
 
 void unitTickCommandQueues(void) {
-    func_00A999A8();
+    unitCommandQueueRun();
 }
 
 void unitActorSetKey(BattleUnit *battleUnit) {
@@ -278,11 +278,11 @@ void unitSetupShortStep(BattleUnit *battleUnit, s32 reverse) {
     stepVectors[BATTLE_UNIT_STEP_ACCELERATION].z = 0;
 }
 
-INCLUDE_ASM("asm/nonmatchings/ov02/tu061", func_00A99860);
+INCLUDE_ASM("asm/nonmatchings/ov02/tu061", unitUpdateShortStep);
 
 /* The command queue is the block at +0x10 of the unit. */
 void unitCommandQueueClear(s32 battleUnitAddress) {
-    func_00A83BF0(battleUnitAddress + 0x10);
+    commandQueuePush(battleUnitAddress + 0x10);
 }
 
 void unitCommandQueueReset(s32 battleUnitAddress) {
@@ -295,15 +295,15 @@ int unitCommandQueueDone(BattleUnit *battleUnit)
     return commandQueueDone(&battleUnit->commandQueue);
 }
 
-INCLUDE_ASM("asm/nonmatchings/ov02/tu061", func_00A999A8);
+INCLUDE_ASM("asm/nonmatchings/ov02/tu061", unitCommandQueueRun);
 
 s32 unitCmdNoop(void) {
     return 1;
 }
 
-INCLUDE_ASM("asm/nonmatchings/ov02/tu061", func_00A99A90);
+INCLUDE_ASM("asm/nonmatchings/ov02/tu061", unitCmdStartSlotCode);
 
-INCLUDE_ASM("asm/nonmatchings/ov02/tu061", func_00A99B10);
+INCLUDE_ASM("asm/nonmatchings/ov02/tu061", unitCmdStartSlotCodeRefresh);
 
 /* Frames the two refresh-phase commands wait before they report done. */
 #define UNIT_CMD_REFRESH_WAIT_FRAMES 0x1F
@@ -358,7 +358,7 @@ s32 unitCmdRelease(BattleUnit *battleUnit) {
     commandState = (UnitCommandState *) battleUnit;
     if (commandState->stepsTaken == 0) {
         func_00A8AD20(battleUnit, 0xB);
-        func_00A9AB70(battleUnit);
+        unitFadeOutStart(battleUnit);
         commandState->stepsTaken += 1;
     } else if (unitIsActorDone(battleUnit) != 0) {
         unitReleaseSoundAndResources(battleUnit);
@@ -367,7 +367,7 @@ s32 unitCmdRelease(BattleUnit *battleUnit) {
     return 0;
 }
 
-INCLUDE_ASM("asm/nonmatchings/ov02/tu061", func_00A99D18);
+INCLUDE_ASM("asm/nonmatchings/ov02/tu061", unitCmdFadeOut);
 
 /* Finishes at once: unitRefreshPhase, clears the active flag, reports done. */
 int unitCmdFinish(BattleUnit *battleUnit, BattleUnitCommand *unusedStep)
@@ -414,11 +414,11 @@ s32 unitCmdWaitClearActive(BattleUnit *battleUnit) {
     return 0;
 }
 
-INCLUDE_ASM("asm/nonmatchings/ov02/tu061", func_00A9A100);
+INCLUDE_ASM("asm/nonmatchings/ov02/tu061", unitCmdShortStep);
 
 INCLUDE_ASM("asm/nonmatchings/ov02/tu061", func_00A9A210);
 
-s32 func_00A9A4A0(BattleUnit *battleUnit, BattleUnitCommand *command) {
+s32 unitCmdStartCode(BattleUnit *battleUnit, BattleUnitCommand *command) {
     UnitCommandState *commandState;
 
     commandState = (UnitCommandState *) battleUnit;

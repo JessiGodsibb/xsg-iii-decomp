@@ -684,7 +684,7 @@
      1
     ],
     [
-     "func_00A83BF0",
+     "commandQueuePush",
      11025392,
      96,
      1
@@ -4230,7 +4230,7 @@
      1
     ],
     [
-     "func_00A984B8",
+     "battleEntryLoadBase",
      11109560,
      216,
      1
@@ -4464,7 +4464,7 @@
      1
     ],
     [
-     "func_00A99860",
+     "unitUpdateShortStep",
      11114592,
      252,
      1
@@ -4488,7 +4488,7 @@
      1
     ],
     [
-     "func_00A999A8",
+     "unitCommandQueueRun",
      11114920,
      220,
      1
@@ -4500,13 +4500,13 @@
      1
     ],
     [
-     "func_00A99A90",
+     "unitCmdStartSlotCode",
      11115152,
      128,
      1
     ],
     [
-     "func_00A99B10",
+     "unitCmdStartSlotCodeRefresh",
      11115280,
      128,
      1
@@ -4536,7 +4536,7 @@
      1
     ],
     [
-     "func_00A99D18",
+     "unitCmdFadeOut",
      11115800,
      252,
      1
@@ -4572,7 +4572,7 @@
      1
     ],
     [
-     "func_00A9A100",
+     "unitCmdShortStep",
      11116800,
      272,
      1
@@ -4584,7 +4584,7 @@
      1
     ],
     [
-     "func_00A9A4A0",
+     "unitCmdStartCode",
      11117728,
      100,
      1
@@ -4668,7 +4668,7 @@
      1
     ],
     [
-     "func_00A9AB70",
+     "unitFadeOutStart",
      11119472,
      184,
      1
@@ -4710,25 +4710,25 @@
      1
     ],
     [
-     "func_00A9B088",
+     "pathSetExtension",
      11120776,
      180,
      1
     ],
     [
-     "func_00A9B140",
+     "stringCopyLower",
      11120960,
      116,
      1
     ],
     [
-     "func_00A9B1B8",
+     "stringCopyUpper",
      11121080,
      116,
      1
     ],
     [
-     "func_00A9B230",
+     "pathCopyWithSeparator",
      11121200,
      132,
      1
@@ -4746,7 +4746,7 @@
      1
     ],
     [
-     "func_00A9B508",
+     "vectorRowsInit",
      11121928,
      156,
      1
@@ -4764,7 +4764,7 @@
      1
     ],
     [
-     "func_00A9BA10",
+     "gsPacketBegin",
      11123216,
      120,
      1
@@ -4776,7 +4776,7 @@
      1
     ],
     [
-     "func_00A9BAF8",
+     "gsPacketEnd",
      11123448,
      120,
      1
@@ -4842,7 +4842,7 @@
      1
     ],
     [
-     "func_00A9D540",
+     "gsPacketSetTexture",
      11130176,
      168,
      1
@@ -4872,13 +4872,13 @@
      1
     ],
     [
-     "func_00A9D8E0",
+     "soundSlotsInit",
      11131104,
      148,
      1
     ],
     [
-     "func_00A9D978",
+     "soundSlotsShutdown",
      11131256,
      44,
      1
@@ -4938,7 +4938,7 @@
      1
     ],
     [
-     "func_00A9E220",
+     "soundSlotJpegLoad",
      11133472,
      132,
      1
@@ -5142,7 +5142,7 @@
      1
     ],
     [
-     "func_00A9F6D0",
+     "soundRecordAdvance",
      11138768,
      148,
      1
@@ -5214,7 +5214,7 @@
      1
     ],
     [
-     "func_00AA0088",
+     "ov02BattleShutdown",
      11141256,
      112,
      1
@@ -5448,7 +5448,7 @@
      1
     ],
     [
-     "func_00AA1810",
+     "roboResumeRequest",
      11147280,
      24,
      1
@@ -5460,7 +5460,7 @@
      1
     ],
     [
-     "func_00AA1830",
+     "roboParamEnsureActive",
      11147312,
      216,
      1
@@ -5520,7 +5520,7 @@
      1
     ],
     [
-     "func_00AA1B58",
+     "roboOrderAppend",
      11148120,
      168,
      1
@@ -5706,7 +5706,7 @@
      1
     ],
     [
-     "func_00AA3738",
+     "battleActorIsMoving",
      11155256,
      224,
      1
@@ -5778,7 +5778,7 @@
      1
     ],
     [
-     "func_00AA4278",
+     "battleActorReleaseWeapon",
      11158136,
      140,
      1
@@ -5820,7 +5820,7 @@
      1
     ],
     [
-     "func_00AA4780",
+     "battleActorSpawnEvent",
      11159424,
      220,
      1
@@ -5832,7 +5832,7 @@
      1
     ],
     [
-     "func_00AA4890",
+     "battleActorSpawnStatusEffects",
      11159696,
      232,
      1
@@ -6108,7 +6108,7 @@
      1
     ],
     [
-     "func_00AA6A58",
+     "roboParamCanStartMode",
      11168344,
      136,
      1
@@ -6240,13 +6240,13 @@
      1
     ],
     [
-     "func_00AA7708",
+     "roboAttackSeqSaveStats",
      11171592,
      192,
      1
     ],
     [
-     "func_00AA77C8",
+     "roboAttackSeqRestoreStats",
      11171784,
      196,
      1
@@ -6294,7 +6294,7 @@
      1
     ],
     [
-     "func_00AA7CA0",
+     "roboRecordAddActor",
      11173024,
      212,
      1
@@ -6390,7 +6390,7 @@
      1
     ],
     [
-     "func_00AA8D28",
+     "roboActorsAreNear",
      11177256,
      208,
      1
@@ -6462,7 +6462,7 @@
      1
     ],
     [
-     "func_00AAAA00",
+     "roboAttackSeqSelectState",
      11184640,
      156,
      1
@@ -6498,7 +6498,7 @@
      1
     ],
     [
-     "func_00AAB308",
+     "roboAttackSeqSetupFlags",
      11186952,
      244,
      1
@@ -6516,7 +6516,7 @@
      1
     ],
     [
-     "func_00AAB6C8",
+     "ov02ArmedTriggerReset",
      11187912,
      208,
      1
@@ -8040,7 +8040,7 @@
      1
     ],
     [
-     "func_00AB5B08",
+     "roboBattleFlowSetState",
      11229960,
      156,
      1

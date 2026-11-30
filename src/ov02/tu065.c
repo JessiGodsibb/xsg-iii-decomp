@@ -85,13 +85,13 @@ void soundAverageSamples(s32 unused_arg0, s32 unused_arg1, s16 *samples)
   soundTable->sampleAverage = runningAverage;
 }
 
-INCLUDE_ASM("asm/nonmatchings/ov02/tu065", func_00A9D8E0);
+INCLUDE_ASM("asm/nonmatchings/ov02/tu065", soundSlotsInit);
 
 void soundGroupOffSetFlag(void);
 s32 func_00169F58(s32 value, s32 zeroA, s32 zeroB);
 extern s32 gSoundVoices[];
 
-void func_00A9D978(void)
+void soundSlotsShutdown(void)
 {
     soundGroupOffSetFlag();
     func_00169F58(gSoundVoices[4], 0, 0);
@@ -99,7 +99,7 @@ void func_00A9D978(void)
 
 extern void *memset(void *destination, int value, unsigned int count);
 
-/* CD read callback set up by func_00A9E220: callbackParam is the slot; decodes the JPEG image just read. */
+/* CD read callback set up by soundSlotJpegLoad: callbackParam is the slot; decodes the JPEG image just read. */
 void soundSlotJpegReadDone(CdFileRequest *fileRequest) {
     JpegDecodeControl decodeControl;
     SoundSlotRecord *soundSlot;
@@ -171,7 +171,7 @@ s32 func_00A9E1F8(s32 value)
     return 1;
 }
 
-INCLUDE_ASM("asm/nonmatchings/ov02/tu065", func_00A9E220);
+INCLUDE_ASM("asm/nonmatchings/ov02/tu065", soundSlotJpegLoad);
 
 void soundSlotEnable(SoundSlotRecord *soundSlot) {
     soundSlot->unk_54 = 0;

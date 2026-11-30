@@ -92,13 +92,13 @@ s8 *pathFileNameCopy(s8 *nameBuffer, s32 nameBufferSize, const s8 *pathSource) {
     return nameBuffer;
 }
 
-INCLUDE_ASM("asm/nonmatchings/ov02/tu063", func_00A9B088);
+INCLUDE_ASM("asm/nonmatchings/ov02/tu063", pathSetExtension);
 
-INCLUDE_ASM("asm/nonmatchings/ov02/tu063", func_00A9B140);
+INCLUDE_ASM("asm/nonmatchings/ov02/tu063", stringCopyLower);
 
-INCLUDE_ASM("asm/nonmatchings/ov02/tu063", func_00A9B1B8);
+INCLUDE_ASM("asm/nonmatchings/ov02/tu063", stringCopyUpper);
 
-INCLUDE_ASM("asm/nonmatchings/ov02/tu063", func_00A9B230);
+INCLUDE_ASM("asm/nonmatchings/ov02/tu063", pathCopyWithSeparator);
 
 INCLUDE_ASM("asm/nonmatchings/ov02/tu063", func_00A9B2B8);
 
@@ -108,7 +108,7 @@ void vectorRowsZero(void *vectorRows) {
     memset(vectorRows, 0, 0x30);
 }
 
-INCLUDE_ASM("asm/nonmatchings/ov02/tu063", func_00A9B508);
+INCLUDE_ASM("asm/nonmatchings/ov02/tu063", vectorRowsInit);
 
 INCLUDE_ASM("asm/nonmatchings/ov02/tu063", func_00A9B5A8);
 

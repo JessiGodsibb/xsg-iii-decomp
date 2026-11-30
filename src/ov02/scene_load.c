@@ -492,7 +492,7 @@ void battleStepWaitFrames(struct SaveStack *saveStack) {
 }
 
 void func_00A92CB0(void);
-void func_00A9D8E0(void);
+void soundSlotsInit(void);
 void func_00A9DD70(void);
 int sbImageLinkImports(void *key);
 void func_00A85E10(struct SaveStack *saveStack);
@@ -503,7 +503,7 @@ void battleStepSceneScript(struct SaveStack *saveStack)
     void *script_key;
 
     func_00A92CB0();
-    func_00A9D8E0();
+    soundSlotsInit();
     gSceneScriptHandlerBlock->scriptHandler = func_00A9DD70;
     script_key = sbScriptImageGet();
     if (sbImageLinkImports(script_key) == 0) {

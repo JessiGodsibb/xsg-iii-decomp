@@ -41,11 +41,11 @@ BattlePoolEntry * battleEntrySlot(int key) {
 
 INCLUDE_ASM("asm/nonmatchings/ov02/calc", func_00A98330);
 
-INCLUDE_ASM("asm/nonmatchings/ov02/calc", func_00A984B8);
+INCLUDE_ASM("asm/nonmatchings/ov02/calc", battleEntryLoadBase);
 
 s32 func_00A866C0();
 s32 func_00A92318();
-s32 func_00A984B8();
+s32 battleEntryLoadBase();
 void battleEntryCopy(BattlePoolEntry *keySlot, BattlePoolEntry *ownerPoolEntry);
 
 void unitSideInitEntry(BattlePoolOwner *owner, s32 key) {
@@ -57,7 +57,7 @@ void unitSideInitEntry(BattlePoolOwner *owner, s32 key) {
         keySlot = battleEntrySlot(key);
         battleEntryCopy(keySlot, ownerEntry);
     } else {
-        func_00A984B8(ownerEntry, key);
+        battleEntryLoadBase(ownerEntry, key);
     }
     func_00A866C0(owner);
     func_00A92318(owner);

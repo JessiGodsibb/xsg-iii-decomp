@@ -44,7 +44,7 @@ void unitPollBusyState(void) {
     soundSlotsAllFree();
 }
 
-INCLUDE_ASM("asm/nonmatchings/ov02/tu062", func_00A9AB70);
+INCLUDE_ASM("asm/nonmatchings/ov02/tu062", unitFadeOutStart);
 
 #include "shared.h"
 /* Number of child actor slots a battle unit keeps (unit->children, 4 words from +0x2B8). */

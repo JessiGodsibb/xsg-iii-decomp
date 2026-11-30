@@ -279,7 +279,7 @@ void roboSetActive(s32 active) {
     sefReleaseUnlistedOwnerRecords();
 }
 
-void func_00AA1810(s32 resumeAction) {
+void roboResumeRequest(s32 resumeAction) {
     gSbThreadBlock.resumeAction = resumeAction;
     gRoboBattleTable.resumeRequested = 1;
 }
@@ -288,4 +288,4 @@ s32 roboIsEnabled(void) {
     return 1;
 }
 
-INCLUDE_ASM("asm/nonmatchings/ov02/robo_battle", func_00AA1830);
+INCLUDE_ASM("asm/nonmatchings/ov02/robo_battle", roboParamEnsureActive);

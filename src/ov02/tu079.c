@@ -16,7 +16,7 @@ void func_00AABC28(void);
 
 INCLUDE_ASM("asm/nonmatchings/ov02/tu079", func_00AAB628);
 
-INCLUDE_ASM("asm/nonmatchings/ov02/tu079", func_00AAB6C8);
+INCLUDE_ASM("asm/nonmatchings/ov02/tu079", ov02ArmedTriggerReset);
 
 void func_00AAB798(void)
 {

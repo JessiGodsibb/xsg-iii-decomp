@@ -91,7 +91,7 @@ extern char D_00ABCC50[];
 int ov02AlwaysReady();
 #include "ov02/robo_battle.h"
 int battleActorHasUnitHandle(void *unitActor);
-int func_00AA4890(void *unitActor);
+int battleActorSpawnStatusEffects(void *unitActor);
 int battleActorPostResetEvents(void *unitActor);
 void publishEntryRecords(void);
 
@@ -104,7 +104,7 @@ void roboUnitsRefreshActors(void) {
         unitActor = roboBattleUnitGet(battleUnitIndex, D_00ABCC50, 0x59C);
         if (battleActorHasUnitHandle(unitActor) != 0) {
             battleActorPostResetEvents(unitActor);
-            func_00AA4890(unitActor);
+            battleActorSpawnStatusEffects(unitActor);
         }
     }
     publishEntryRecords();

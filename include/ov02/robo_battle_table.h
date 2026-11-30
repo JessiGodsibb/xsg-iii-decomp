@@ -19,7 +19,7 @@ typedef struct RoboBattleTable {
     int playerResult;                   /* +0x2830: returned by roboPlayerAliveScan */
     int enemyResult;                    /* +0x2834: returned by roboEnemyAliveScan */
     int orderCurrentUnit;               /* +0x2838 */
-    int resumeRequested;                /* +0x283C: set to 1 by func_00AA1810 with the resume action; no reader found */
+    int resumeRequested;                /* +0x283C: set to 1 by roboResumeRequest with the resume action; no reader found */
     int unk_2840;                       /* +0x2840 */
     int remainingEnemies;               /* +0x2844 */
     int secondaryCounter;               /* +0x2848 */

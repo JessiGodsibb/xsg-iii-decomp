@@ -51,11 +51,11 @@ void monsCommandQueuesInit();
 void func_00A92CB0();
 void soundToggleReset();
 void battleEntryClearPools();
-void func_00A9D8E0();
+void soundSlotsInit();
 void roboUnitTableSerialBump();
 void roboOrderReset();
 void roboAttackSeqClear();
-void func_00AAB6C8();
+void ov02ArmedTriggerReset();
 void unitCommandSlotsReset();
 void battleSourceTableInit();
 void seInitFlagClearThunk();
@@ -66,7 +66,7 @@ void unitInit();
 
 void ov02BattleStateReset(void) {
     memset(&gRoboBattleTable, 0, sizeof(RoboBattleTable));
-    func_00A9D8E0();
+    soundSlotsInit();
     battleResetCallbacksAndTables();
     monsReadyCountReset();
     battleVPadReset();
@@ -88,7 +88,7 @@ void ov02BattleStateReset(void) {
     roboBattleFlowInit();
     battleResultReset();
     roboAttackSeqClear();
-    func_00AAB6C8();
+    ov02ArmedTriggerReset();
     roboOrderReset();
     unitCommandSlotsReset();
     battleSourceTableInit();
@@ -96,4 +96,4 @@ void ov02BattleStateReset(void) {
     roboUnitTableSerialBump();
 }
 
-INCLUDE_ASM("asm/nonmatchings/ov02/tu068", func_00AA0088);
+INCLUDE_ASM("asm/nonmatchings/ov02/tu068", ov02BattleShutdown);

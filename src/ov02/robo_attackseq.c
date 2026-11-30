@@ -83,7 +83,7 @@ INCLUDE_ASM("asm/nonmatchings/ov02/robo_attackseq", func_00AA72A8);
 INCLUDE_ASM("asm/nonmatchings/ov02/robo_attackseq", func_00AA7348);
 
 s32 queueIsExhausted(s32);
-s32 func_00AB5B08(s32 kind, const char *file, s32 line);
+s32 roboBattleFlowSetState(s32 kind, const char *file, s32 line);
 
 void roboAttackSeqSetState(s32 targetId, s32 flag) {
     RoboAttackSeqState *attackSeq;
@@ -91,7 +91,7 @@ void roboAttackSeqSetState(s32 targetId, s32 flag) {
     attackSeq = roboAttackSeqGetState();
     if ((queueIsExhausted(targetId) != 0) || (flag != 0)) {
         attackSeq->attackPhase = 3;
-        func_00AB5B08(8, gRoboAttackSeqFileName, 0x9F);
+        roboBattleFlowSetState(8, gRoboAttackSeqFileName, 0x9F);
         return;
     }
     attackSeq->attackPhase = 2;
@@ -103,6 +103,6 @@ s32 roboAttackSeqIsActive(void) {
     return roboAttackSeqGetState()->attackPhase == 1;
 }
 
-INCLUDE_ASM("asm/nonmatchings/ov02/robo_attackseq", func_00AA7708);
+INCLUDE_ASM("asm/nonmatchings/ov02/robo_attackseq", roboAttackSeqSaveStats);
 
-INCLUDE_ASM("asm/nonmatchings/ov02/robo_attackseq", func_00AA77C8);
+INCLUDE_ASM("asm/nonmatchings/ov02/robo_attackseq", roboAttackSeqRestoreStats);

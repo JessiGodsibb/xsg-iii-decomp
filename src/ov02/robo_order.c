@@ -87,7 +87,7 @@ void roboOrderAdvanceDefault(void) {
     func_00AA1DE0(0);
 }
 
-INCLUDE_ASM("asm/nonmatchings/ov02/robo_order", func_00AA1B58);
+INCLUDE_ASM("asm/nonmatchings/ov02/robo_order", roboOrderAppend);
 
 INCLUDE_ASM("asm/nonmatchings/ov02/robo_order", func_00AA1C00);
 

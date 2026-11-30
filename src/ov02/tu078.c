@@ -162,7 +162,7 @@ s32 roboStatusNone(void) {
 
 INCLUDE_ASM("asm/nonmatchings/ov02/tu078", func_00AA7C28);
 
-INCLUDE_ASM("asm/nonmatchings/ov02/tu078", func_00AA7CA0);
+INCLUDE_ASM("asm/nonmatchings/ov02/tu078", roboRecordAddActor);
 
 s32 func_00A81B48(RoboActorTable *);
 
@@ -245,7 +245,7 @@ void roboBattleClearMode(void) {
     roboSetActive(0);
 }
 
-INCLUDE_ASM("asm/nonmatchings/ov02/tu078", func_00AA8D28);
+INCLUDE_ASM("asm/nonmatchings/ov02/tu078", roboActorsAreNear);
 
 void queueClearCommands();
 
@@ -323,7 +323,7 @@ s32 padPressedAll(s32, s32);
 s32 sefActorFlagsGet(struct XenoActor *);
 void seVoiceCursorSetEnable(s32);
 void roboAttackSeqSetState(BattleActor *, s32);
-void func_00AAAA00(s32, s32, const char *, s32);
+void roboAttackSeqSelectState(s32, s32, const char *, s32);
 
 void roboAttackSeqUpdateIdle(void) {
     s32 padPort;
@@ -357,12 +357,12 @@ void roboAttackSeqUpdateIdle(void) {
     }
     seVoiceCursorSetEnable(0);
     roboAttackSeqSetState(attackSeq->targetActor, 1);
-    func_00AAAA00(0, 0, gRoboSourceFile, 0x6E4);
+    roboAttackSeqSelectState(0, 0, gRoboSourceFile, 0x6E4);
 }
 
 INCLUDE_ASM("asm/nonmatchings/ov02/tu078", func_00AAA690);
 
-INCLUDE_ASM("asm/nonmatchings/ov02/tu078", func_00AAAA00);
+INCLUDE_ASM("asm/nonmatchings/ov02/tu078", roboAttackSeqSelectState);
 
 INCLUDE_ASM("asm/nonmatchings/ov02/tu078", func_00AAAAA0);
 
@@ -383,6 +383,6 @@ void roboAttackSeqStart(BattleActor *targetActor) {
     battleActorStateReset(targetActor, 0);
 }
 
-INCLUDE_ASM("asm/nonmatchings/ov02/tu078", func_00AAB308);
+INCLUDE_ASM("asm/nonmatchings/ov02/tu078", roboAttackSeqSetupFlags);
 
 INCLUDE_ASM("asm/nonmatchings/ov02/tu078", func_00AAB400);

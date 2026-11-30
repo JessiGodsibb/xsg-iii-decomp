@@ -104,7 +104,7 @@ void soundRecordSetState(SoundRecord *soundRecord, s32 playbackState) {
     soundRecord->playbackState = playbackState;
 }
 
-INCLUDE_ASM("asm/nonmatchings/ov02/tu067", func_00A9F6D0);
+INCLUDE_ASM("asm/nonmatchings/ov02/tu067", soundRecordAdvance);
 
 s32 soundRecordGetLevel(SoundRecord *soundRecord) {
     return soundRecord->averageLevel;

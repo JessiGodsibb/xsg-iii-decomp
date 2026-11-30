@@ -3,7 +3,7 @@
  */
 #include "common.h"
 
-INCLUDE_ASM("asm/nonmatchings/ov02/tu064", func_00A9BA10);
+INCLUDE_ASM("asm/nonmatchings/ov02/tu064", gsPacketBegin);
 
 typedef int s32;
 typedef long long s64;
@@ -31,7 +31,7 @@ void gsPacketAddAD(s64 gsRegister, s64 gsRegisterValue) {
     gGifAdWriteCursor += 1;
 }
 
-INCLUDE_ASM("asm/nonmatchings/ov02/tu064", func_00A9BAF8);
+INCLUDE_ASM("asm/nonmatchings/ov02/tu064", gsPacketEnd);
 
 void gsPacketAddAD();
 
@@ -65,7 +65,7 @@ INCLUDE_ASM("asm/nonmatchings/ov02/tu064", func_00A9CE98);
 
 INCLUDE_ASM("asm/nonmatchings/ov02/tu064", func_00A9D2E0);
 
-INCLUDE_ASM("asm/nonmatchings/ov02/tu064", func_00A9D540);
+INCLUDE_ASM("asm/nonmatchings/ov02/tu064", gsPacketSetTexture);
 
 INCLUDE_ASM("asm/nonmatchings/ov02/tu064", func_00A9D5E8);
 

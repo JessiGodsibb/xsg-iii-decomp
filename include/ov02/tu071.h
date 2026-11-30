@@ -79,7 +79,7 @@ typedef struct BattleActor {
     int unitIndex;                      /* +0xE4: slot handed to roboBattleUnitGet; also written by battleActorStoreAndRefresh */
     int updateFrameCount;               /* +0xE8 */
     unsigned char unk_EC[0x04];
-    unsigned char stateBlock[0x130];    /* +0xF0: passed to soundRecordReset and func_00A9F6D0 */
+    unsigned char stateBlock[0x130];    /* +0xF0: passed to soundRecordReset and soundRecordAdvance */
     int unk_220;
     int unk_224;
     int stateValue;                     /* +0x228 */

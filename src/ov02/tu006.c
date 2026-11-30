@@ -38,7 +38,7 @@ s32 commandQueueDone(CommandQueue *queue)
   return queue->cursor > queue->limit;
 }
 
-INCLUDE_ASM("asm/nonmatchings/ov02/tu006", func_00A83BF0);
+INCLUDE_ASM("asm/nonmatchings/ov02/tu006", commandQueuePush);
 
 s32 commandQueueDone(CommandQueue *queue);
 

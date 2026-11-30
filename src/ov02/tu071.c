@@ -301,7 +301,7 @@ void battleActorSetDispatchMode(BattleActor *actor, s32 isStarting) {
     battleActorSetTargetRotation(actor, &actor->homeRotation.vector);
 }
 
-INCLUDE_ASM("asm/nonmatchings/ov02/tu071", func_00AA3738);
+INCLUDE_ASM("asm/nonmatchings/ov02/tu071", battleActorIsMoving);
 
 s32 battleActorIsStateActive(BattleActor *actor) {
     return (u32) (actor->actorState - 1) < 2U;
@@ -376,7 +376,7 @@ void battleActorBeginEntry(BattleActor *actor) {
 void battleActorSetDispatchMode(BattleActor *actor, s32 mode);
 extern const char gBattleAssertActorNull[];
 void soundSlotReleaseCurrent();
-void func_00AA4278(void *, s32);
+void battleActorReleaseWeapon(void *, s32);
 void roboActorModeEnd(void *);
 void func_00AAE158(void *);
 
@@ -406,7 +406,7 @@ void battleActorUpdate(BattleActor *actor) {
         }
     }
     soundSlotReleaseCurrent();
-    func_00AA4278(actor, 3);
+    battleActorReleaseWeapon(actor, 3);
     childActorA = actor->members[0];
     if (childActorA != 0) {
         childActorA->drawFlags &= ~4;
@@ -435,7 +435,7 @@ s32 battleUnitSubmitQueuedValue(void *, s32, s32);
 s32 stringTableEntryGet(s32);
 
 s32 battleActorTryStart(BattleActor *actor) {
-    extern s32 func_00AA4780(void *, void *, s32, s32);
+    extern s32 battleActorSpawnEvent(void *, void *, s32, s32);
     extern s32 publishEntryRecords();
     extern s32 seStartDefaultVoice(s32);
     BattleStats *battleEntry;
@@ -461,7 +461,7 @@ s32 battleActorTryStart(BattleActor *actor) {
         if (startAction == 1) {
             func_00AA5B20(actor, 0x1E, 0, 0);
             seStartDefaultVoice(0x29);
-            func_00AA4780(actor, actor, 0x136, 0xD);
+            battleActorSpawnEvent(actor, actor, 0x136, 0xD);
             unitSide = actor->battleUnit;
             battleEntry = 0;
             if (unitSide != 0) {
@@ -499,16 +499,16 @@ s32 battleActorIsReady(BattleActor *actor) {
 
 INCLUDE_ASM("asm/nonmatchings/ov02/tu071", func_00AA3EF8);
 
-INCLUDE_ASM("asm/nonmatchings/ov02/tu071", func_00AA4278);
+INCLUDE_ASM("asm/nonmatchings/ov02/tu071", battleActorReleaseWeapon);
 
 INCLUDE_ASM("asm/nonmatchings/ov02/tu071", func_00AA4308);
 
-s32 func_00AA4890(void *);
+s32 battleActorSpawnStatusEffects(void *);
 s32 roboModeEffectRelease();
 
 void battleActorApplyModeFlags(BattleActor *actor, s32 actionFlags)
 {
-    extern s32 func_00AA4780(void *, s32, s32, s32);
+    extern s32 battleActorSpawnEvent(void *, s32, s32, s32);
     s32 modeLowBit;
     BattleUnitSide *unitSideAgain;
     BattleUnitSide *unitSide;
@@ -525,13 +525,13 @@ void battleActorApplyModeFlags(BattleActor *actor, s32 actionFlags)
             if (unitSide->stats->activeMode > 0)
             {
                 roboModeEffectRelease();
-                actor->modeSefHandle = func_00AA4780(actor, 0, 0x136, 0x15);
+                actor->modeSefHandle = battleActorSpawnEvent(actor, 0, 0x136, 0x15);
             }
             ;
         }
         if ((actionFlags & 1) != 0)
         {
-            func_00AA4890(actor);
+            battleActorSpawnStatusEffects(actor);
         }
         unitActorAgain = 0;
         unitSideAgain = actor->battleUnit;
@@ -593,7 +593,7 @@ void battleActorFinishEntry(BattleActor *actor) {
 
 INCLUDE_ASM("asm/nonmatchings/ov02/tu071", func_00AA46F0);
 
-INCLUDE_ASM("asm/nonmatchings/ov02/tu071", func_00AA4780);
+INCLUDE_ASM("asm/nonmatchings/ov02/tu071", battleActorSpawnEvent);
 
 s32 sefReleaseGroupMatches(struct XenoActor *, s32);
 
@@ -609,7 +609,7 @@ void battleActorPostEvent(BattleActor *actor, s32 category, s32 event) {
     sefReleaseGroupMatches(unitActor, (category << 0xC) | event);
 }
 
-INCLUDE_ASM("asm/nonmatchings/ov02/tu071", func_00AA4890);
+INCLUDE_ASM("asm/nonmatchings/ov02/tu071", battleActorSpawnStatusEffects);
 
 void battleActorPostEvent(BattleActor *actor, s32 category, s32 event);
 

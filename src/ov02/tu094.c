@@ -233,7 +233,7 @@ INCLUDE_ASM("asm/nonmatchings/ov02/tu094", func_00AB42C0);
 
 INCLUDE_ASM("asm/nonmatchings/ov02/tu094", func_00AB44D8);
 
-s32 func_00AA6A58(void *, s16);
+s32 roboParamCanStartMode(void *, s16);
 s32 roboModeIsActive(void *, s16);
 
 /* Despite the name, this reads the unit's mode fields (BattleStats unk_8A and activeMode): while activeMode is 0 it
@@ -274,7 +274,7 @@ void roboUnitTickStatusEffects(BattleActor *roboActor, s32 chance)
             {
                 startCheckStats = unitSide->stats;
             }
-            if ((func_00AA6A58(roboActor, startCheckStats->unk_8A) != 0) && (((s32) (xglSRand() % 100U)) < chance))
+            if ((roboParamCanStartMode(roboActor, startCheckStats->unk_8A) != 0) && (((s32) (xglSRand() % 100U)) < chance))
             {
                 startSide = roboActor->battleUnit;
                 startStats = 0;
