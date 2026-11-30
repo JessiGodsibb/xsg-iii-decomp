@@ -19,24 +19,24 @@ typedef union SoundRecordGain {
     unsigned short halves[2];           /* half[1] is read as the table index */
 } SoundRecordGain;
 
-/* The 0x18-byte request soundRecordInit fills; tu078 builds one on the stack and hands it to func_00A9E830. */
-typedef struct SoundRequest {
+/* The 0x18-byte request moveScriptParamInit fills; tu078 builds one on the stack and hands it to moveScriptStart. */
+typedef struct MoveScriptParam {
     int baseBlockId;                    /* 0x00: sbBaseBlockIdGet */
     int gain;                           /* 0x04 */
-    int playbackMode;                   /* 0x08: func_00A9E830 accepts -1..10 */
-    const Vector4 *from;                /* 0x0C: func_00A9E830 looks from here ... */
+    int playbackMode;                   /* 0x08: moveScriptStart accepts -1..10 */
+    const Vector4 *from;                /* 0x0C: moveScriptStart looks from here ... */
     const Vector4 *to;                  /* 0x10: ... to here */
     float volume;                       /* 0x14 */
-} SoundRequest;
+} MoveScriptParam;
 
 /* One sound record (0x130 bytes): fields used by ov02 tu067. */
-typedef struct SoundRecord {
+typedef struct MoveScriptPlayer {
     SoundRecordHead head;               /* 0x00 */
     SoundRecordGain gainOrIndex;        /* 0x04 */
     unsigned char unk_08[0x20 - 0x08];
-    Vector4 unk_20;                     /* +0x20: subtracted from a vector by soundRecordUpdateVectors */
+    Vector4 unk_20;                     /* +0x20: subtracted from a vector by moveScriptUpdateVectors */
     unsigned char unk_30[0x70 - 0x30];
-    Matrix4 unk_70;                     /* +0x70: transform applied by soundRecordUpdateVectors */
+    Matrix4 unk_70;                     /* +0x70: transform applied by moveScriptUpdateVectors */
     Vector4 vectors[4];                 /* 0xB0: four copies of gDefaultSpringOffset */
     unsigned char unk_F0[0x114 - 0xF0];
     unsigned char *remaining;           /* 0x114: byte counter, read through the pointer */
@@ -45,11 +45,11 @@ typedef struct SoundRecord {
     int playbackState;                  /* 0x124 */
     int active;                         /* 0x128 */
     int averageLevel;                   /* 0x12C: the running average written by tu065 */
-} SoundRecord;
+} MoveScriptPlayer;
 
-void soundRecordInit(SoundRequest *request, int playbackMode, int gain, const Vector4 *from, const Vector4 *to, float volume);
-void soundRecordReset(SoundRecord *soundRecord);
-void soundRecordAdvance(SoundRecord *soundRecord, float delta);
-int func_00A9E830(SoundRecord *soundRecord, const SoundRequest *request);
+void moveScriptParamInit(MoveScriptParam *request, int playbackMode, int gain, const Vector4 *from, const Vector4 *to, float volume);
+void moveScriptPlayerReset(MoveScriptPlayer *soundRecord);
+void moveScriptAdvance(MoveScriptPlayer *soundRecord, float delta);
+int moveScriptStart(MoveScriptPlayer *soundRecord, const MoveScriptParam *request);
 
 #endif /* INCLUDE_OV02_TU067_H */

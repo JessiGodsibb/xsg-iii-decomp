@@ -4476,7 +4476,7 @@
      1
     ],
     [
-     "unitCommandQueueClear",
+     "unitCommandQueuePush",
      11114848,
      24,
      1
@@ -4662,7 +4662,7 @@
      1
     ],
     [
-     "func_00A9AAE0",
+     "unitCmdStartCode7",
      11119328,
      116,
      1
@@ -5070,43 +5070,43 @@
      1
     ],
     [
-     "soundRecordReset",
+     "moveScriptPlayerReset",
      11134776,
      108,
      1
     ],
     [
-     "soundRecordInit",
+     "moveScriptParamInit",
      11134888,
      136,
      1
     ],
     [
-     "func_00A9E830",
+     "moveScriptStart",
      11135024,
      920,
      1
     ],
     [
-     "soundRecordIsReadyToActivate",
+     "moveScriptIsAttackEndDue",
      11135944,
      144,
      1
     ],
     [
-     "soundRecordIsActive",
+     "moveScriptIsAttackEnded",
      11136088,
      8,
      1
     ],
     [
-     "soundRecordActivate",
+     "moveScriptEndAttack",
      11136096,
      20,
      1
     ],
     [
-     "soundRecordUpdateVectors",
+     "moveScriptUpdateVectors",
      11136120,
      136,
      1
@@ -5142,25 +5142,25 @@
      1
     ],
     [
-     "soundRecordSetState",
+     "moveScriptSetMotion",
      11138760,
      8,
      1
     ],
     [
-     "soundRecordAdvance",
+     "moveScriptAdvance",
      11138768,
      148,
      1
     ],
     [
-     "soundRecordGetLevel",
+     "moveScriptIsEnable",
      11138920,
      8,
      1
     ],
     [
-     "soundRecordIsDrained",
+     "moveScriptIsFinished",
      11138928,
      112,
      1
@@ -5172,13 +5172,13 @@
      1
     ],
     [
-     "soundRecordClampGain",
+     "moveScriptClampHeight",
      11139120,
      88,
      1
     ],
     [
-     "soundRecordSampleAt",
+     "moveScriptLastKeyHeight",
      11139208,
      44,
      1
@@ -5196,7 +5196,7 @@
      1
     ],
     [
-     "soundDeadbandSign",
+     "moveScriptDiffHeightGet",
      11140752,
      68,
      1
@@ -5724,7 +5724,7 @@
      1
     ],
     [
-     "func_00AA3828",
+     "battleActorSideSlotRange",
      11155496,
      112,
      1
@@ -6492,7 +6492,7 @@
      1
     ],
     [
-     "roboAttackSeqStartSoundRecord",
+     "roboAttackSeqStartMoveScript",
      11186624,
      244,
      1
@@ -6786,7 +6786,7 @@
      1
     ],
     [
-     "roboHistoryFirstSlot",
+     "roboSideFirstSlot",
      11193576,
      188,
      1

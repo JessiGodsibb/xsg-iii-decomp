@@ -18,7 +18,7 @@ void func_00AA6348(BattleActor *actor) {
     if (owner->motionActor == 0) {
         return;
     }
-    soundRecordAdvance(&actor->stateBlock, xglCameraGetDefaultScale());
+    moveScriptAdvance(&actor->stateBlock, xglCameraGetDefaultScale());
 }
 
 void unitSetCommandUnitIndex();

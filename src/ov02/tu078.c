@@ -280,7 +280,7 @@ void func_00AA8180(void) {
 }
 
 s32 moveScriptCategoryGet(s32);
-void roboAttackSeqStartSoundRecord(BattleActor *targetActor, s32 playbackMode);
+void roboAttackSeqStartMoveScript(BattleActor *targetActor, s32 playbackMode);
 
 void roboAttackSeqApplyParams(void) {
     RoboAttackSeq *attackSeq;
@@ -290,7 +290,7 @@ void roboAttackSeqApplyParams(void) {
     attackSeq = roboAttackSeqGetState();
     requestTarget = attackSeq->requestTarget;
     playbackMode = moveScriptCategoryGet(attackSeq->categoryBit);
-    roboAttackSeqStartSoundRecord(requestTarget, playbackMode);
+    roboAttackSeqStartMoveScript(requestTarget, playbackMode);
 }
 
 INCLUDE_ASM("asm/nonmatchings/ov02/tu078", func_00AA8210);
@@ -515,9 +515,9 @@ void func_00193730(const char *condition, const char *file, int line, const char
 
 /* Builds the sound request for the attack on targetActor (from the attacking actor's position to the target's) and
  * hands it to the target's sound record; a failed request is reported with the assert printer. */
-void roboAttackSeqStartSoundRecord(BattleActor *targetActor, s32 playbackMode) {
+void roboAttackSeqStartMoveScript(BattleActor *targetActor, s32 playbackMode) {
     RoboAttackSeq *attackSeq;
-    SoundRequest request;
+    MoveScriptParam request;
 
     attackSeq = roboAttackSeqGetState();
     if (attackSeq->attackActor == 0) {
@@ -527,9 +527,9 @@ void roboAttackSeqStartSoundRecord(BattleActor *targetActor, s32 playbackMode) {
         assertFailed(gRoboDefenderAssert, gRoboSourceFile, 0x83C);
     }
     battleActorStateReset(targetActor, &attackSeq->attackActor->position);
-    soundRecordInit(&request, playbackMode, roboOrderGetCurrentUnit() & 1, &targetActor->position,
+    moveScriptParamInit(&request, playbackMode, roboOrderGetCurrentUnit() & 1, &targetActor->position,
                     &attackSeq->attackActor->position, attackSeq->requestVolume);
-    if (func_00A9E830(&targetActor->stateBlock, &request) == 0) {
+    if (moveScriptStart(&targetActor->stateBlock, &request) == 0) {
         func_00193730(gRoboRequestAssert, gRoboSourceFile, 0x850, gRoboRequestAssertFormat, attackSeq->unk_14, request.playbackMode,
                       attackSeq->categoryBit);
     }
@@ -543,7 +543,7 @@ void roboAttackSeqStart(BattleActor *targetActor) {
     battleActorStateReset(targetActor, 0);
 }
 
-s32 soundDeadbandSign(f32 deviation);
+s32 moveScriptDiffHeightGet(f32 deviation);
 
 /* Sets up the attack flags from the two actors (range, which is higher) and the slot record, and from them the request
  * volume: 0 for a near attack with REFRESH_ON_DONE, or near and level without it, else ROBO_ATTACK_REQUEST_VOLUME. categoryBit gets 3 or 2.
@@ -557,7 +557,7 @@ void roboAttackSeqSetupFlags(BattleActor *first, BattleActor *second, Ov02Battle
     attackSeq = roboAttackSeqGetState();
     flags = roboActorsAreNear(first, second) != 0 ? ROBO_ATTACK_FLAG_NEAR : 0;
     mode = 2;
-    switch (soundDeadbandSign(second->position.y - first->position.y)) {
+    switch (moveScriptDiffHeightGet(second->position.y - first->position.y)) {
     case -1:
         flags |= ROBO_ATTACK_FLAG_TARGET_BELOW;
         break;

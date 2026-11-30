@@ -35,7 +35,7 @@ typedef struct RoboAttackSeq {
     RoboAttackSeqHandler handler;       /* 0x04 */
     int idleFrames;                     /* 0x0C: counts up to 0x14 before the start poll */
     signed char *unk_10;                /* 0x10: func_00AAB628 tests its byte at +7 */
-    int unk_14;                         /* 0x14: printed by roboAttackSeqStartSoundRecord when the request fails */
+    int unk_14;                         /* 0x14: printed by roboAttackSeqStartMoveScript when the request fails */
     int unk_18;                         /* 0x18: set to 1 when a record state is posted */
     unsigned int unk_1C;                /* 0x1C: 0..2, selects the result of func_00AAB628 */
     unsigned char pad_20[0x4];

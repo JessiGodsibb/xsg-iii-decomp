@@ -290,9 +290,9 @@ s32 monsAlwaysReady(void) {
     return 1;
 }
 
-s32 unitCommandQueueClear(s32, void *);
+s32 unitCommandQueuePush(s32, void *);
 
 s32 monsActorTickCallback(s32 unusedValue, MonsActorTickArg *actorTickArg) {
-    unitCommandQueueClear(actorTickArg->actorHandle, actorTickArg->queueState);
+    unitCommandQueuePush(actorTickArg->actorHandle, actorTickArg->queueState);
     return 1;
 }

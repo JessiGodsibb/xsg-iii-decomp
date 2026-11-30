@@ -129,7 +129,7 @@ INCLUDE_ASM("asm/nonmatchings/ov02/tu074", func_00AA5B20);
 
 void battleActorStateReset(BattleActor *actor, const Vector4 *stateTarget)
 {
-  soundRecordReset(&actor->stateBlock);
+  moveScriptPlayerReset(&actor->stateBlock);
   actor->unk_220 = 0;
   actor->stateTarget = stateTarget;
   actor->unk_224 = 0;

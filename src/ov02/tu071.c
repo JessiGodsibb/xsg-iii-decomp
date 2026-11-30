@@ -334,7 +334,7 @@ s32 battleActorIsStateActive(BattleActor *actor) {
 /* Players first, then enemies. */
 extern RoboSlotRange gRoboSideSlotRanges[];
 
-void func_00AA3828(BattleActor *actor, s32 advance, s32 *firstSlot, s32 *endSlot) {
+void battleActorSideSlotRange(BattleActor *actor, s32 advance, s32 *firstSlot, s32 *endSlot) {
     s32 side;
     s32 index;
 
@@ -355,7 +355,7 @@ s32 battleActorFirstOpponentSlot(BattleActor *actor) {
     s32 found;
 
     found = -1;
-    func_00AA3828(actor, 1, &first, &second);
+    battleActorSideSlotRange(actor, 1, &first, &second);
     for (index = first; index < second; index++) {
         if (battleActorHasUnitHandle(roboBattleUnitGet(index, gBattleSourceFile, 0x338)) != 0) {
             found = index;
@@ -373,7 +373,7 @@ s32 battleActorFirstAllySlot(BattleActor *actor) {
     s32 found;
 
     found = -1;
-    func_00AA3828(actor, 0, &first, &second);
+    battleActorSideSlotRange(actor, 0, &first, &second);
     for (index = first; index < second; index++) {
         if (battleActorHasUnitHandle(roboBattleUnitGet(index, gBattleSourceFile, 0x34C)) != 0) {
             found = index;

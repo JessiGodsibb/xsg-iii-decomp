@@ -36,10 +36,10 @@ void unitRefreshPhase(BattleUnit *battleUnit);
 
 /* Starts the command once (func_00A8AD20 with 7, sets targetingFlags bit 0x2000), then refreshes the phase and reports
  * done once the count has reached UNIT_CMD_START_WAIT_FRAMES. */
-/* Frames func_00A9AAE0 waits before it refreshes the phase. */
+/* Frames unitCmdStartCode7 waits before it refreshes the phase. */
 #define UNIT_CMD_START_WAIT_FRAMES 0x18
 
-s32 func_00A9AAE0(BattleUnit *battleUnit) {
+s32 unitCmdStartCode7(BattleUnit *battleUnit) {
     if (battleUnit->commandQueue.commandSteps == 0) {
         func_00A8AD20(battleUnit, 7);
         battleUnit->targetingFlags |= 0x2000;

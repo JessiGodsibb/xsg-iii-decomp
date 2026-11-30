@@ -329,7 +329,7 @@ s32 unitUpdateShortStep(BattleUnit *battleUnit) {
 }
 
 /* The command queue is the block at +0x10 of the unit. */
-void unitCommandQueueClear(s32 battleUnitAddress) {
+void unitCommandQueuePush(s32 battleUnitAddress) {
     commandQueuePush(battleUnitAddress + 0x10);
 }
 

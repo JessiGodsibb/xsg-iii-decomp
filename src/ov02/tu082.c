@@ -128,11 +128,11 @@ s32 roboCurrentIsEnemy(void);
 s32 battleActorHasUnitHandle(BattleActor *actor);
 
 /* Indexed by (current is enemy ? 2 : 0) | (side != 0). */
-extern RoboSlotRange gRoboHistorySlotRanges[4];
+extern RoboSlotRange gRoboCommandSlotRanges[4];
 extern const char gRoboHistorySourceFile[];          /* "robo_history.euc.c" */
 
 /* Returns the first slot of the selected range whose unit has a handle, or -1. The first parameter is not read. */
-s32 roboHistoryFirstSlot(s32 unused, s32 side) {
+s32 roboSideFirstSlot(s32 unused, s32 side) {
     s32 index;
     s32 slot;
 
@@ -143,7 +143,7 @@ s32 roboHistoryFirstSlot(s32 unused, s32 side) {
     if (side != 0) {
         index |= 1;
     }
-    for (slot = gRoboHistorySlotRanges[index].firstSlot; slot < gRoboHistorySlotRanges[index].endSlot; slot++) {
+    for (slot = gRoboCommandSlotRanges[index].firstSlot; slot < gRoboCommandSlotRanges[index].endSlot; slot++) {
         if (battleActorHasUnitHandle(roboBattleUnitGet(slot, gRoboHistorySourceFile, 0xB2)) != 0) {
             return slot;
         }

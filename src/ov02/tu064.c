@@ -23,7 +23,7 @@ typedef enum GifAdBufferState {
     GIF_AD_BUFFER_OPEN
 } GifAdBufferState;
 
-extern GifAdBufferState gGifAdBufferReady;
+extern GifAdBufferState gGifAdBufferState;
 extern const char gGifAdAssertFile[];
 extern const char gGifAdAssertMessage[];
 void assertFailed(const char *message, const char *file, int line);
@@ -32,10 +32,10 @@ extern const char gGifAdPacketOpenAssert[];
 extern GifAdPair *gGifAdPacketStart;
 
 void gsPacketBegin(void) {
-    if (gGifAdBufferReady != GIF_AD_BUFFER_CLOSED) {
+    if (gGifAdBufferState != GIF_AD_BUFFER_CLOSED) {
         assertFailed(gGifAdPacketOpenAssert, gGifAdAssertFile, 0x3E);
     }
-    gGifAdBufferReady = GIF_AD_BUFFER_OPEN;
+    gGifAdBufferState = GIF_AD_BUFFER_OPEN;
     nmlPacketGsInit();
     gGifAdPacketStart = gGifAdWriteCursor = (GifAdPair *) (xglDirectQueueBuffer + xglDirectQueueCount);
 }
@@ -43,7 +43,7 @@ void gsPacketBegin(void) {
 void gsPacketAddAD(s64 gsRegister, s64 gsRegisterValue) {
     GifAdPair *adPair;
 
-    if (gGifAdBufferReady == GIF_AD_BUFFER_CLOSED) {
+    if (gGifAdBufferState == GIF_AD_BUFFER_CLOSED) {
         assertFailed(gGifAdAssertMessage, gGifAdAssertFile, 0x48);
     }
     adPair = gGifAdWriteCursor;
@@ -55,18 +55,18 @@ void gsPacketAddAD(s64 gsRegister, s64 gsRegisterValue) {
 void xglDirectQueueSubmitRef(void);
 
 void gsPacketEnd(void) {
-    if (gGifAdBufferReady == GIF_AD_BUFFER_CLOSED) {
+    if (gGifAdBufferState == GIF_AD_BUFFER_CLOSED) {
         assertFailed(gGifAdAssertMessage, gGifAdAssertFile, 0x52);
     }
     xglDirectQueueCount += ((u32) gGifAdWriteCursor - (u32) gGifAdPacketStart) / sizeof(GifAdPair);
-    gGifAdBufferReady = GIF_AD_BUFFER_CLOSED;
+    gGifAdBufferState = GIF_AD_BUFFER_CLOSED;
     xglDirectQueueSubmitRef();
 }
 
 void gsPacketAddAD();
 
 void gsPacketResetContextState(void) {
-    if (gGifAdBufferReady == GIF_AD_BUFFER_CLOSED) {
+    if (gGifAdBufferState == GIF_AD_BUFFER_CLOSED) {
         assertFailed(gGifAdAssertMessage, gGifAdAssertFile, 0x5D);
     }
     gsPacketAddAD(0x3F, 0);
@@ -110,7 +110,7 @@ void gsPacketSetTexture(void *textureSet) {
     if (textureSet == 0) {
         assertFailed(gGifAdTextureAssert, gGifAdAssertFile, 0x204);
     }
-    if (gGifAdBufferReady == GIF_AD_BUFFER_CLOSED) {
+    if (gGifAdBufferState == GIF_AD_BUFFER_CLOSED) {
         assertFailed(gGifAdAssertMessage, gGifAdAssertFile, 0x205);
     }
     xglPacketTextureTrans(textureSet);
