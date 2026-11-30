@@ -4,6 +4,7 @@
 #include "common.h"
 #include "main/battle_shared.h"
 #include "ov02/tu071.h"
+#include "ov02/tu083.h"
 
 typedef int s32;
 typedef float f32;
@@ -42,20 +43,20 @@ void roboSeVoiceCurrentClear(void) {
     seVoiceSetCurrent(0);
 }
 
-s32 roboBattleStateBlockGet();
-void actorSetRotationXY(s32 actorId, f32 yaw, f32 pitch);
+RoboBattleState *roboBattleStateBlockGet(void);
+void actorSetRotationXY(RoboBattleState *state, f32 rotationX, f32 rotationY);
 
 void roboSetAngles(s32 vm)
 {
   f32 yaw_degrees;
   f32 pitch_degrees;
   float scale;
-  s32 actorId;
+  RoboBattleState *state;
   yaw_degrees = vmArgGet(vm, 1);
   pitch_degrees = vmArgGet(vm, 2);
   scale = 100.0f;
-  actorId = roboBattleStateBlockGet();
-  actorSetRotationXY(actorId, ((yaw_degrees / scale) / 180.0f) * 3.1415927f, ((pitch_degrees / 100.0f) / 180.0f) * 3.1415927f);
+  state = roboBattleStateBlockGet();
+  actorSetRotationXY(state, ((yaw_degrees / scale) / 180.0f) * 3.1415927f, ((pitch_degrees / 100.0f) / 180.0f) * 3.1415927f);
 }
 
 void roboOrderSetCurrentUnit();

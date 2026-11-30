@@ -139,7 +139,7 @@ s32 roboUnitTblIndexFind(BattleActor *unit) {
     return -1;
 }
 
-void *roboBattleStateBlockGet(void) {
+RoboBattleState *roboBattleStateBlockGet(void) {
     return &gRoboBattleTable.state;
 }
 

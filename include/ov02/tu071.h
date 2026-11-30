@@ -13,10 +13,11 @@ typedef struct BattleStats {
     int currentCap;                     /* +0x00: the upper clamp of currentAmount (battleStatsAddClamped38) */
     short secondaryCap;                 /* +0x04: the upper clamp of secondaryAmount (battleSecondaryAddClamped) */
     unsigned char unk_06[0x12 - 0x06];
-    signed char rollBias;               /* +0x12 */
+    signed char rollBias;               /* +0x12: also the rank roboActorCompareRank sorts by */
     unsigned char unk_13[0x18 - 0x13];
     short percent;                      /* +0x18: roboCurrentPercentRatio divides it by 100 */
-    unsigned char unk_1A[0x34 - 0x1A];
+    unsigned short motionFlags;         /* +0x1A: bit 0x80 read by roboDeadseqStart */
+    unsigned char unk_1C[0x34 - 0x1C];
     unsigned char fallbackValue;        /* +0x34 */
     unsigned char unk_35[0x38 - 0x35];
     int currentAmount;                  /* +0x38: the value battleStatsAddClamped38 adds to and clamps */
@@ -88,8 +89,10 @@ typedef struct BattleActor {
     int modeWaitCount;                  /* +0x244: frames left of the running mode (battleActorUpdate) */
     int modeSefHandle;                  /* +0x248 */
     int modeActive;                     /* +0x24C */
-    unsigned char unk_250[0x0C];
-    void (*callback)(struct BattleActor *); /* +0x25C */
+    int sequencePhase;                  /* +0x250: the dead sequence: 0 idle, 1..3 running, 3 done */
+    int unk_254;
+    int unk_258;
+    void (*callback)(struct BattleActor *); /* +0x25C: set by roboDeadseqSetMotion */
     int commandCount;                   /* +0x260 */
     int commandIndex;                   /* +0x264: the next command of commands */
     int notEmptyAsserted;               /* +0x268 */

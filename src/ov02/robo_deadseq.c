@@ -2,82 +2,57 @@
  * OV02 original TU 72: 0x00aa4a50..0x00aa52f8 (14 functions)
  */
 #include "common.h"
+#include "ov02/tu071.h"
 
 typedef int s32;
 typedef unsigned short u16;
 typedef unsigned int u32;
 typedef unsigned char u8;
 
-/* Motion state that a robot target points to at 0x2B0. Bit 0x80 of motionFlags marks the motion as finished. */
-typedef struct RoboMotionState {
-    u8 unk_00[0x1A];
-    u16 motionFlags;
-} RoboMotionState;
 
-/* Target object a robot follows: its motion state sits at 0x2B0. */
-typedef struct RoboFollowedObject {
-    u8 unk_00[0x2B0];
-    RoboMotionState *motion;    /* 0x2B0 */
-} RoboFollowedObject;
+void roboDeadseqSetMotion(BattleActor *robo, s32 motionIndex);
 
-/* The robot record that every function of this file works on. Fields at the offsets the code uses. */
-typedef struct RoboDeadseq {
-    u8 unk_00[0xA0];
-    RoboFollowedObject *followedObject; /* 0xA0 */
-    u8 unk_A4[0x8];
-    u32 unk_AC;                 /* 0xAC */
-    u8 unk_B0[0xC];
-    u32 flags_BC;               /* 0xBC */
-    u8 unk_C0[0x190];
-    s32 sequencePhase;          /* 0x250: 0 idle, 1..3 running, 3 done */
-    s32 unk_254;
-    s32 unk_258;
-    s32 motionEntry;            /* 0x25C: copied from the table at roboMotionIdTable */
-} RoboDeadseq;
-
-void roboDeadseqSetMotion(RoboDeadseq *robo, s32 motionIndex);
-
-void roboDeadseqSetFirstMotion(RoboDeadseq *robo) {
+void roboDeadseqSetFirstMotion(BattleActor *robo) {
     roboDeadseqSetMotion(robo, 0);
 }
 
 s32 func_00A871E8(void *);
 s32 roboActorModeEnd();
 
-void roboDeadseqStart(RoboDeadseq *robo)
+void roboDeadseqStart(BattleActor *robo)
 {
-    RoboFollowedObject *followedObject;
-    RoboMotionState *followedMotion;
+    BattleUnitSide *unitSide;
+    BattleStats *stats;
 
     roboActorModeEnd();
-    followedObject = robo->followedObject;
+    unitSide = robo->battleUnit;
     robo->sequencePhase = 1;
-    followedMotion = 0;
-    if (followedObject != 0) {
-        followedMotion = followedObject->motion;
+    stats = 0;
+    if (unitSide != 0) {
+        stats = unitSide->stats;
     }
-    if (followedMotion->motionFlags & 0x80) {
+    if (stats->motionFlags & 0x80) {
         roboDeadseqSetMotion(robo, 3);
         do { } while (0);
-    } else if (robo->unk_AC < 0x12U) {
+    } else if ((u32) robo->battle_key < 0x12U) {
         roboDeadseqSetMotion(robo, 1);
     } else {
         roboDeadseqSetMotion(robo, 2);
     }
-    func_00A871E8(robo->followedObject);
+    func_00A871E8(robo->battleUnit);
     robo->unk_254 = 0;
     robo->unk_258 = 0;
 }
 
-s32 roboDeadseqIsActive(RoboDeadseq *robo) {
+s32 roboDeadseqIsActive(BattleActor *robo) {
     return robo->sequencePhase - 1 < 3U;
 }
 
-s32 roboDeadseqIsDone(RoboDeadseq *robo) {
+s32 roboDeadseqIsDone(BattleActor *robo) {
     return robo->sequencePhase == 3;
 }
 
-void roboDeadseqReset(RoboDeadseq *robo) {
+void roboDeadseqReset(BattleActor *robo) {
     robo->sequencePhase = 0;
 }
 
@@ -112,20 +87,20 @@ void roboDeadseqNoop(void) {
 
 }
 
-void roboDeadseqFinish(RoboDeadseq *robo) {
+void roboDeadseqFinish(BattleActor *robo) {
     robo->sequencePhase = 3;
-    robo->flags_BC |= 0x800;
+    robo->actorFlags |= 0x800;
 }
 
 INCLUDE_ASM("asm/nonmatchings/ov02/robo_deadseq", func_00AA5198);
 
 INCLUDE_ASM("asm/nonmatchings/ov02/robo_deadseq", func_00AA5228);
 
-extern s32 roboMotionIdTable[];
+extern void (*roboMotionIdTable[])(BattleActor *);
 
-void roboDeadseqSetMotion(RoboDeadseq *robo, s32 motionIndex) {
-    s32 motionId;
+void roboDeadseqSetMotion(BattleActor *robo, s32 motionIndex) {
+    void (*callback)(BattleActor *);
 
-    motionId = roboMotionIdTable[motionIndex];
-    robo->motionEntry = motionId;
+    callback = roboMotionIdTable[motionIndex];
+    robo->callback = callback;
 }
