@@ -31,7 +31,7 @@ s32 roboUnitSetValue(s32 vm) {
     return 1;
 }
 
-s32 roboStatusGetValue(void)
+s32 roboSavedThreadSlotGet(void)
 {
   if (!(gSbThreadBlock.threadFlags & 0x20))
   {
@@ -49,7 +49,7 @@ void roboSeVoiceCurrentClear(void) {
 }
 
 s32 roboBattleStateBlockGet();
-void actorSetPosXY(s32 actorId, f32 yaw, f32 pitch);
+void actorSetRotationXY(s32 actorId, f32 yaw, f32 pitch);
 
 void roboSetAngles(s32 vm)
 {
@@ -61,7 +61,7 @@ void roboSetAngles(s32 vm)
   pitch_degrees = vmArgGet(vm, 2);
   scale = 100.0f;
   actorId = roboBattleStateBlockGet();
-  actorSetPosXY(actorId, ((yaw_degrees / scale) / 180.0f) * 3.1415927f, ((pitch_degrees / 100.0f) / 180.0f) * 3.1415927f);
+  actorSetRotationXY(actorId, ((yaw_degrees / scale) / 180.0f) * 3.1415927f, ((pitch_degrees / 100.0f) / 180.0f) * 3.1415927f);
 }
 
 void roboOrderSetCurrentUnit();

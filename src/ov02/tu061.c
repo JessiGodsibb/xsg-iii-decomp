@@ -307,7 +307,7 @@ INCLUDE_ASM("asm/nonmatchings/ov02/tu061", func_00A99B10);
 
 /* Starts the unit once (refresh phase, steps 0 -> 1, returns 0), then reports whether 0x1F frames have passed. A return
  * 0 inside the start block differs by 15 words (20 words instead of 22). */
-s32 func_00A99B90(BattleUnit *battleUnit) {
+s32 unitCmdRefreshPhaseWait(BattleUnit *battleUnit) {
     UnitCommandState *commandState;
 
     commandState = (UnitCommandState *) battleUnit;
@@ -320,8 +320,8 @@ s32 func_00A99B90(BattleUnit *battleUnit) {
     return 0;
 }
 
-/* Same shape as func_00A99B90. */
-s32 func_00A99BE8(BattleUnit *battleUnit) {
+/* Same shape as unitCmdRefreshPhaseWait. */
+s32 unitCmdRefreshPhaseWait2(BattleUnit *battleUnit) {
     UnitCommandState *commandState;
 
     commandState = (UnitCommandState *) battleUnit;

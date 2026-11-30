@@ -14,7 +14,7 @@ s32 sbNativeSeVoiceStop(void) {
     return 1;
 }
 
-s32 roboValidValueGet(void) {
+s32 sbSavedThreadSlotGet(void) {
     if (!(gSbThreadBlock.threadFlags & 0x20)) {
         return -1;
     }

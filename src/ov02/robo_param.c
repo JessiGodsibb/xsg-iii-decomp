@@ -280,8 +280,8 @@ typedef struct RoboModeInitial {
 
 extern RoboModeInitial gRoboModeInitialTable[];
 extern unsigned char gRoboParamSourceFile[];
-extern unsigned char D_00ABA798[];
-extern unsigned char D_00ABA7B0[];
+extern unsigned char gRoboModeNumberAssert[];
+extern unsigned char gRoboModeNumberAssertFormat[];
 s32 func_001936A8();
 s32 func_00A940E8();
 s32 func_00AA1300();
@@ -303,7 +303,7 @@ void roboActorModeStart(RoboActor *actor, s32 modeNumber) {
     zeroBasedMode = modeNumber - 1;
     if (zeroBasedMode >= 3U) {
         actorId = func_00AA1300(actor);
-        func_001936A8(D_00ABA798, gRoboParamSourceFile, 0x125, D_00ABA7B0, actorId, actor->debugValue, modeNumber);
+        func_001936A8(gRoboModeNumberAssert, gRoboParamSourceFile, 0x125, gRoboModeNumberAssertFormat, actorId, actor->debugValue, modeNumber);
     }
     actorUnit = actor->battleUnit;
     battleStats = 0;

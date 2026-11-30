@@ -32,13 +32,13 @@ void actorSetPosition(RoboBattleState *actor, void *src) {
     QuadwordCopy(&actor->position, src);
 }
 
-void actorSetPosY(RoboBattleState *actor, f32 posY) {
-    actor->rotation.y = posY;
+void actorSetRotationY(RoboBattleState *actor, f32 rotationY) {
+    actor->rotation.y = rotationY;
 }
 
-void actorSetPosXY(RoboBattleState *actor, f32 posX, f32 posY) {
-    actor->rotation.x = posX;
-    actor->rotation.y = posY;
+void actorSetRotationXY(RoboBattleState *actor, f32 rotationX, f32 rotationY) {
+    actor->rotation.x = rotationX;
+    actor->rotation.y = rotationY;
 }
 
 RoboBattleState *roboBattleStateBlockGet();

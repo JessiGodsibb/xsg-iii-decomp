@@ -2628,7 +2628,7 @@
      1
     ],
     [
-     "roboValidValueGet",
+     "sbSavedThreadSlotGet",
      11063648,
      36,
      1
@@ -4512,13 +4512,13 @@
      1
     ],
     [
-     "func_00A99B90",
+     "unitCmdRefreshPhaseWait",
      11115408,
      88,
      1
     ],
     [
-     "func_00A99BE8",
+     "unitCmdRefreshPhaseWait2",
      11115496,
      88,
      1
@@ -6810,13 +6810,13 @@
      1
     ],
     [
-     "actorSetPosY",
+     "actorSetRotationY",
      11194136,
      8,
      1
     ],
     [
-     "actorSetPosXY",
+     "actorSetRotationXY",
      11194144,
      12,
      1
@@ -7722,7 +7722,7 @@
      1
     ],
     [
-     "roboStatusGetValue",
+     "roboSavedThreadSlotGet",
      11218840,
      36,
      1

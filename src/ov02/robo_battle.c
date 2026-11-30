@@ -43,8 +43,8 @@ extern RoboBattleTable gRoboBattleTable;
 extern const char gRoboBattleSourceFile[];
 extern const char gRoboUnitListFullMessage[];
 extern const char gRoboUnitAddMessage[];
-extern const char D_00AB9E18[];
-extern const char D_00AB9E40[];
+extern const char gRoboUnitIndexAssert[];
+extern const char gRoboUnitIndexAssertFormat[];
 
 void assertFailed(const char *message, const char *file, int line);
 void func_001936F0(const char *file, s32 line, const char *message, s32 value);
@@ -125,7 +125,7 @@ INCLUDE_ASM("asm/nonmatchings/ov02/robo_battle", func_00AA0FC0);
 
 void *roboBattleUnitGet(u32 battleSlotIndex, const char *caller_file, s32 caller_line) {
     if (battleSlotIndex >= 0xDU) {
-        func_001936A8(D_00AB9E18, gRoboBattleSourceFile, 0x393, D_00AB9E40, caller_file, caller_line, battleSlotIndex);
+        func_001936A8(gRoboUnitIndexAssert, gRoboBattleSourceFile, 0x393, gRoboUnitIndexAssertFormat, caller_file, caller_line, battleSlotIndex);
     }
     return gRoboBattleTable.units[battleSlotIndex];
 }

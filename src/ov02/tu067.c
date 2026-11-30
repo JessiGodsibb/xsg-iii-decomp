@@ -121,14 +121,14 @@ s32 soundRecordIsDrained(SoundRecord *soundRecord) {
     return 0;
 }
 
-extern const char *D_00AB8160[];    /* motion names (s_aszMotionName in the assert text) */
-extern const char D_00AB9A50[];
+extern const char *gMoveScriptMotionNames[];    /* motion names (s_aszMotionName in the assert text) */
+extern const char gMoveScriptMotionNameAssert[];
 
 const char *moveScriptMotionNameGet(unsigned int index) {
     if (index >= 8) {
-        assertFailed(D_00AB9A50, gSoundRecordAssertFile, 0x247);
+        assertFailed(gMoveScriptMotionNameAssert, gSoundRecordAssertFile, 0x247);
     }
-    return D_00AB8160[index];
+    return gMoveScriptMotionNames[index];
 }
 
 s32 soundRecordClampGain(SoundRecord *soundRecord) {
@@ -165,12 +165,12 @@ s32 soundDeadbandSign(f32 deviation) {
     return 0;
 }
 
-extern s32 D_00AB9C18[];
-extern const char D_00AB9C98[];
+extern s32 gMoveScriptCategoryList[];
+extern const char gMoveScriptCategoryBitAssert[];
 
 s32 moveScriptCategoryGet(unsigned int index) {
     if (index >= 0x20) {
-        assertFailed(D_00AB9C98, gSoundRecordAssertFile, 0x337);
+        assertFailed(gMoveScriptCategoryBitAssert, gSoundRecordAssertFile, 0x337);
     }
-    return D_00AB9C18[index];
+    return gMoveScriptCategoryList[index];
 }

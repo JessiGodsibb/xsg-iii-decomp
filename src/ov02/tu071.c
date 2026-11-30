@@ -230,7 +230,7 @@ void func_00AA3380(BattleActor *actor)
 
 INCLUDE_ASM("asm/nonmatchings/ov02/tu071", func_00AA33D0);
 
-extern s32 D_00ABA1E0;
+extern s32 gBattleActorLabelFormat;
 extern s32 gBattleMoviePlayer;
 s32 sprintf(s32 *, s32 *, s32, s32);
 s32 func_00AA1300();
@@ -238,7 +238,7 @@ s32 func_00AA1300();
 s32 *battleActorPlayMovie(BattleActor *actor) {
     s32 movieId;
     movieId = func_00AA1300();
-    sprintf(&gBattleMoviePlayer, &D_00ABA1E0, movieId, actor->battle_key);
+    sprintf(&gBattleMoviePlayer, &gBattleActorLabelFormat, movieId, actor->battle_key);
     return &gBattleMoviePlayer;
 }
 
@@ -312,7 +312,7 @@ typedef struct RoboSidePair {
     s32 second;
 } RoboSidePair;
 
-extern RoboSidePair D_00ABA1F0[];
+extern RoboSidePair gRoboSideSlotRanges[];
 
 void func_00AA3828(BattleActor *actor, s32 advance, s32 *outFirst, s32 *outSecond) {
     s32 side;
@@ -324,8 +324,8 @@ void func_00AA3828(BattleActor *actor, s32 advance, s32 *outFirst, s32 *outSecon
     }
     /* Separate variable: masking side in place differs by 6 words. */
     index = side & 1;
-    *outFirst = D_00ABA1F0[index].first;
-    *outSecond = D_00ABA1F0[index].second;
+    *outFirst = gRoboSideSlotRanges[index].first;
+    *outSecond = gRoboSideSlotRanges[index].second;
 }
 
 INCLUDE_ASM("asm/nonmatchings/ov02/tu071", func_00AA3898);
