@@ -4343,7 +4343,7 @@
       "0x00a99230",
       "0x00a9a978"
      ],
-     "functions": 46,
+     "functions": 47,
      "category": "game",
      "in_scope": true,
      "toolchain_classification": {
@@ -4394,7 +4394,8 @@
       "asm/nonmatchings/ov02/tu061/unitSetPositionPercent.s",
       "asm/nonmatchings/ov02/tu061/unitSetTargetPercent.s",
       "asm/nonmatchings/ov02/tu061/unitSetFacing.s",
-      "asm/nonmatchings/ov02/tu061/func_00A99638.s",
+      "asm/nonmatchings/ov02/tu061/unitClearDrawFlagTree.s",
+      "asm/nonmatchings/ov02/tu061/unitClearChildFlags.s",
       "asm/nonmatchings/ov02/tu061/unitSetDrawFlagTree.s",
       "asm/nonmatchings/ov02/tu061/unitSetChildFlags.s",
       "asm/nonmatchings/ov02/tu061/unitActorNudgeZ.s",

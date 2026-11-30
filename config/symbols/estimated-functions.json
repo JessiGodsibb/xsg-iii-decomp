@@ -4428,9 +4428,15 @@
      1
     ],
     [
-     "func_00A99638",
+     "unitClearDrawFlagTree",
      11114040,
-     124,
+     64,
+     1
+    ],
+    [
+     "unitClearChildFlags",
+     11114104,
+     60,
      1
     ],
     [

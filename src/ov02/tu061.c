@@ -195,9 +195,26 @@ void unitSetFacing(BattleUnit *battleUnit, f32 rotationY) {
     actor->rotation.w = 1.0f;
 }
 
-/* Clears the draw-hold bits of the actor and the targeting bit of the unit, then clears bit 4 of each child actor. The
- * child loop is the tail of the original block (its second label func_00A99678 is part of this function). */
-INCLUDE_ASM("asm/nonmatchings/ov02/tu061", func_00A99638);
+void unitClearChildFlags(BattleUnit *battleUnit);
+
+/* Clears the draw-hold bits of the actor and the targeting bit of the unit, then the child actors' bit. */
+void unitClearDrawFlagTree(BattleUnit *battleUnit) {
+    battleUnit->motionActor->drawFlags &= ~0x10004;
+    battleUnit->targetingFlags &= ~2;
+    unitClearChildFlags(battleUnit);
+}
+
+void unitClearChildFlags(BattleUnit *battleUnit) {
+    s32 childIndex;
+    XenoActor *child;
+
+    for (childIndex = 0; childIndex < 4; childIndex++) {
+        child = battleUnit->children[childIndex];
+        if (child != 0) {
+            child->drawFlags &= ~4;
+        }
+    }
+}
 
 void unitSetChildFlags(BattleUnit *battleUnit);
 

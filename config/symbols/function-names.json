@@ -5330,6 +5330,8 @@
    "0x00a9a100": "unitCmdShortStep",
    "0x00a9a4a0": "unitCmdStartCode",
    "0x00aa1810": "roboResumeRequest",
+   "0x00a99638": "unitClearDrawFlagTree",
+   "0x00a99678": "unitClearChildFlags",
    "0x00a99e78": "unitCmdStartCodeA",
    "0x00a9a760": "unitCmdPlayCodeSound",
    "0x00a9a820": "unitCmdPlayOwnerSound",

@@ -2,6 +2,7 @@
  * OV02 original TU 46: 0x00a92030..0x00a92900 (10 functions)
  */
 #include "common.h"
+#include "ov02/tu060.h"
 
 typedef signed char s8;
 typedef unsigned char u8;
@@ -113,18 +114,18 @@ s32 unitStepHasPending(void) {
     return func_00A92FC8() != 0;
 }
 
-s32 battleUnitRefreshActionCode(s32 unit);
-s32 func_00A99638(s32 unit);
-s32 unitTblGet(s32 side, s32 **table);
+void battleUnitRefreshActionCode(BattleUnit *battleUnit);
+void unitClearDrawFlagTree(BattleUnit *battleUnit);
+s32 unitTblGet(s32 side, BattleUnit ***table);
 
 s32 unitActionInitFromTable(s32 unused_arg0, UnitActionRecord *actionRecord) {
-    s32 *battleUnitTable;
-    s32 battleUnit;
+    BattleUnit **battleUnitTable;
+    BattleUnit *battleUnit;
 
     unitTblGet(2, &battleUnitTable);
     battleUnit = battleUnitTable[actionRecord->actionValue];
     battleUnitRefreshActionCode(battleUnit);
-    func_00A99638(battleUnit);
+    unitClearDrawFlagTree(battleUnit);
     return 1;
 }
 
