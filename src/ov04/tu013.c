@@ -8,7 +8,7 @@
 #include "ov04/tu013.h"
 
 /* Gives board `board` of gEntryCellTable the default camera. */
-void func_00A9C918(s16 board)
+void boardSetDefaultCamera(s16 board)
 {
     BoardImage *image = &gEntryCellTable[board];
 
@@ -25,7 +25,7 @@ void func_00A9C918(s16 board)
 extern unsigned char D_4B714C[];
 
 /* Copies boards 82..91 into gOptionWords, then gOptionWords into the save buffer. */
-void func_00A9C980(void)
+void optionStateSave(void)
 {
     s32 i;
 
@@ -142,7 +142,7 @@ void indexBitRangeSetSecond(s16 firstBit, s16 lastBit)
 int saveStateIndexGet(void);
 extern signed char gCheatCodesEnabled;
 
-void func_00A9D1A0(signed char unlockAll)
+void optionUnlocksUpdate(signed char unlockAll)
 {
     int progress = saveStateIndexGet();
 

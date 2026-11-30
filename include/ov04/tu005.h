@@ -4,10 +4,10 @@
 #include "shared.h"
 
 /* Functions of ov04/tu005.c that other OV04 files call. */
-void func_00A8E110(void);
-void func_00A8F780(void);
+void titleScreenOpen(void);
+void mainMenuOpen(void);
 void screenCountdownStart(s16 countdownTicks);
 
-void func_00A8FBD8(void);
+void characterSelectOpen(void);
 
 #endif

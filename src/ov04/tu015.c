@@ -134,7 +134,7 @@ s16 textFind(const signed char *text, const signed char *pattern)
 }
 
 /* Searches high-byte characters, skipping ASCII bytes, and stores the last matched byte index. */
-s16 func_00A9E228(const unsigned char *text, const unsigned char *pattern, s16 *last)
+s16 textFindSkippingAscii(const unsigned char *text, const unsigned char *pattern, s16 *last)
 {
     int first;
     s16 scan;

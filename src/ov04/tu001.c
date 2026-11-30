@@ -15,7 +15,7 @@ extern void *D_00AAD594[];
 
 /* Loads the two files of actor `index` (fileA into the buffer D_00AAD580[index], fileB into D_00AAD594[index]),
    or, when `preloaded` is set, takes them from CD read slots 0 and 1, and records them in D_00AA9078[index]. */
-void func_00A802A0(s16 index, int fileA, int fileB, signed char preloaded)
+void actorFilesLoad(s16 index, int fileA, int fileB, signed char preloaded)
 {
     XcLoadCommand request;
     void *data;
@@ -68,7 +68,7 @@ void func_00A802A0(s16 index, int fileA, int fileB, signed char preloaded)
 }
 
 /* Creates an actor model and initializes its transform, motion and interpolation state. */
-void func_00A804A8(s16 actorIndex, s16 character)
+void actorTableCreateEntry(s16 actorIndex, s16 character)
 {
     MovingActorSlot *actor = &gMovingActorSlots.slots[actorIndex];
     ActorFileSet *files = &D_00AA9078[character];
@@ -140,18 +140,18 @@ void func_00A804A8(s16 actorIndex, s16 character)
     actor->targetPitch = 0.0f;
     actor->targetHeading = 0.0f;
     actor->targetRoll = 0.0f;
-    actor->motionState = 0;
+    actor->motionState = ACTOR_STATE_IDLE;
     actor->timer = 0;
     actor->direction = 0;
     actor->frameCount = 0;
     actorTableStartChannelValue(actorIndex, 1, 1.0f);
-    func_00A97CD0(actorIndex + MOVING_ACTOR_TRANSFORM_FIRST, character + 39, &actor->position.vector, 0.0f);
+    transformSlotSetup(actorIndex + MOVING_ACTOR_TRANSFORM_FIRST, character + 39, &actor->position.vector, 0.0f);
     (&gTransformPool->slots[actorIndex + MOVING_ACTOR_TRANSFORM_FIRST])->flags |= 4;
 }
 
 /* Removes actor `actorIndex`: three effects burst from its transform (if shown), the transform is hidden and the
    actor's XenoActor released. */
-void func_00A807B0(s16 actorIndex)
+void actorTableRemoveEntry(s16 actorIndex)
 {
     MovingActorSlot *actor = &gMovingActorSlots.slots[actorIndex];
     s32 i;
@@ -161,7 +161,8 @@ void func_00A807B0(s16 actorIndex)
             f32 x = Get_Rnd(-250, 250) / 1000.0f;
             f32 z = Get_Rnd(-250, 250) / 1000.0f;
 
-            func_00A97D90(actor->id + 39, &(&gTransformPool->slots[actorIndex + MOVING_ACTOR_TRANSFORM_FIRST])->position.vector, x, 0.25f, z, 0.3f);
+            transformParticleSpawn(actor->id + 39,
+                &(&gTransformPool->slots[actorIndex + MOVING_ACTOR_TRANSFORM_FIRST])->position.vector, x, 0.25f, z, 0.3f);
         }
     }
     (&gTransformPool->slots[actorIndex + MOVING_ACTOR_TRANSFORM_FIRST])->kind = -1;

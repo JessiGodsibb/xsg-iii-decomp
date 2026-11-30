@@ -36,7 +36,7 @@ void initPlacedRecordTable(void)
 
 /* Sets up placed record `record` as a model of `kind` at (x, y): uniform scale, colour 128 fading at speed 1, no
    fade-out, alive for `lifetime` frames. */
-void func_00A98490(s16 record, s16 kind, s16 x, s16 y, f32 scale, u8 offset, s16 lifetime)
+void placedRecordSetup(s16 record, s16 kind, s16 x, s16 y, f32 scale, u8 offset, s16 lifetime)
 {
     PlacedRecord *placed = &gPlacedRecordTable[record];
 
@@ -217,7 +217,7 @@ void recordTextShow(char *text, s16 record, s16 x, s16 y, s16 width, f32 scale, 
         if (glyph != -1) {
             randomX = Get_Rnd(0, 512);
             randomY = Get_Rnd(0, 488);
-            func_00A98490(record, glyph, randomX, randomY, 4.0f, 0, frames);
+            placedRecordSetup(record, glyph, randomX, randomY, 4.0f, 0, frames);
             setRecordPosition(record, x, y, 8.0f, 8.0f);
             recordSetOffsetXY(record, 128.0f, 8.0f);
             recordSetScaleXY(record++, scale, 8.0f);
@@ -229,7 +229,8 @@ void recordTextShow(char *text, s16 record, s16 x, s16 y, s16 width, f32 scale, 
 extern s16 *D_00ABCE98;
 extern s16 *D_00ABCE9C;
 
-void func_00A989B0(s16 text, s16 record, s16 x, s16 y, s16 width, f32 scale, signed char flags, s16 frames)
+/* recordTextShow for entry text of the text table, at the table's own position when it has one (-2048: centred). */
+void recordTextShowEntry(s16 text, s16 record, s16 x, s16 y, s16 width, f32 scale, signed char flags, s16 frames)
 {
     s16 defaultX = D_00ABCE98[text];
     s16 defaultY = D_00ABCE9C[text];
@@ -267,7 +268,7 @@ void hudShowComboCount(s16 count, Vector4 *position, signed char showScore)
     displayCount = count < 10 ? count : 9;
     uwamonoProjectToScreen(position, &screen);
     record = displayCount + 84;
-    func_00A98490(record, displayCount + 36, screen.x, screen.y, 4.0f, 0, displayCount * 15 + 60);
+    placedRecordSetup(record, displayCount + 36, screen.x, screen.y, 4.0f, 0, displayCount * 15 + 60);
     setRecordPosition(record, 480, displayCount * 38, 8.0f, 8.0f);
     recordSetOffsetXY(record, 128.0f, 8.0f);
     recordSetScaleXY(record, 1.0f, 8.0f);
@@ -285,25 +286,25 @@ void hudShowComboMessage(void)
 
     switch (gScreenModeControlStorage.comboCount) {
     case 2:
-        func_00A989B0(0x382, 91, 384, y, 31, 1.0f, 0, 120);
+        recordTextShowEntry(0x382, 91, 384, y, 31, 1.0f, 0, 120);
         break;
     case 3:
-        func_00A989B0(0x383, 91, 352, y, 31, 1.0f, 0, 120);
+        recordTextShowEntry(0x383, 91, 352, y, 31, 1.0f, 0, 120);
         break;
     case 4:
-        func_00A989B0(0x384, 91, 352, y, 31, 1.0f, 0, 120);
+        recordTextShowEntry(0x384, 91, 352, y, 31, 1.0f, 0, 120);
         break;
     case 5:
-        func_00A989B0(0x385, 91, 320, y, 31, 1.0f, 0, 120);
+        recordTextShowEntry(0x385, 91, 320, y, 31, 1.0f, 0, 120);
         break;
     case 6:
-        func_00A989B0(0x386, 91, 256, y, 31, 1.0f, 0, 120);
+        recordTextShowEntry(0x386, 91, 256, y, 31, 1.0f, 0, 120);
         break;
     case 7:
-        func_00A989B0(0x387, 91, 192, y, 31, 1.0f, 0, 120);
+        recordTextShowEntry(0x387, 91, 192, y, 31, 1.0f, 0, 120);
         break;
     case 8:
-        func_00A989B0(0x388, 91, 160, y, 31, 1.0f, 0, 120);
+        recordTextShowEntry(0x388, 91, 160, y, 31, 1.0f, 0, 120);
         break;
     }
     gScreenModeControlStorage.comboTimer = -1;
@@ -507,7 +508,7 @@ void setGlobalVec3(f32 x, f32 y, f32 z) {
 extern s16 D_00AA5280[][3];
 
 /* Sets the vector at D_00AA5B80 (see setGlobalVec3) from entry `index` of the table at D_00AA5280. */
-void func_00A9A230(s16 index)
+void globalVec3SetPreset(s16 index)
 {
     D_00AA5B80[0] = D_00AA5280[index][0];
     D_00AA5B80[1] = D_00AA5280[index][1];

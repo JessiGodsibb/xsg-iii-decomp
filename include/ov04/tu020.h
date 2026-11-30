@@ -21,6 +21,6 @@ void screenDefaultsSet(void);
 
 void func_00AA3C68(void);
 
-void func_00AA22F0(int bank, s16 fileNumber, signed char loaded);
+void soundBankLoad(int bank, s16 fileNumber, signed char loaded);
 
 #endif

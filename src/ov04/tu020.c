@@ -32,7 +32,7 @@ extern void *D_00ABCD6C;
 
 /* Loads sound bank `bank` + 0x100 from OV04 file `fileNumber` (or, when `loaded` is set, from the data already at
    D_00ABCD6C) and waits until the sound driver has taken it. */
-void func_00AA22F0(int bank, s16 fileNumber, signed char loaded)
+void soundBankLoad(int bank, s16 fileNumber, signed char loaded)
 {
     struct CdFileRequest request;
     void *data;

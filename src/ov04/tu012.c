@@ -104,7 +104,7 @@ s32 bitStreamRead(s16 bitCount, unsigned char *buffer, s16 *bitOffset)
 }
 
 /* The byte offset of the character at (column, row) of text wrapped at 20 characters, or of its end. */
-s16 func_00A9C388(char *text, s16 column, s16 row)
+s16 textOffsetOfPosition(char *text, s16 column, s16 row)
 {
     s16 offset = 0;
     s16 currentColumn = 0;
@@ -217,14 +217,14 @@ void textFormatWrapped(unsigned char *source, char *dest)
         lineBytes++;
     }
     if (strlen(D_00AA7618) != 0) {
-        foundEnd = func_00A9E228(dest, D_00AA7618, &foundOffset);
+        foundEnd = textFindSkippingAscii(dest, D_00AA7618, &foundOffset);
         if (foundEnd != -1) {
             textInsert(dest, D_00ABE360, foundOffset + 1, -1);
             textInsert(dest, D_00ABE370, foundEnd, -1);
         }
     }
     if (strlen(D_00AA7648) != 0) {
-        foundEnd = func_00A9E228(dest, D_00AA7648, &foundOffset);
+        foundEnd = textFindSkippingAscii(dest, D_00AA7648, &foundOffset);
         if (foundEnd != -1) {
             textInsert(dest, D_00ABE360, foundOffset + 1, -1);
             textInsert(dest, D_00ABE370, foundEnd, -1);

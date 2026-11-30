@@ -34,8 +34,8 @@ void pauseMenuOpen(void);
 extern signed char gMasterCodeActive;
 
 /* The text table: D_00ABCEA0 + D_00ABCE90[entry] is the text of entry. */
-void func_00A95758(void);
-s16 func_00A96B80(s16, s16, s16, s16, signed char);
+void boardTitleInputOpen(void);
+s16 menuCursorUpdate(s16, s16, s16, s16, signed char);
 void stepStateSetFirstTag(TextStep *step, s32 tag);
 void ov04EnterMode24(void);
 void testPlayPauseMenuUpdate(void);
@@ -44,7 +44,7 @@ void ov04EnterMode21(void);
 
 extern unsigned char D_00AA4B60[];
 extern unsigned char D_00AA4C08[];
-s32 func_00A92B68(signed char mode);
+s32 stageMilestoneCheck(signed char mode);
 
 void stageStartMenuOpen(void);
 void resultMenuOpen(void);
@@ -54,7 +54,7 @@ extern unsigned char D_00AA4FE8[];
 extern unsigned char D_00ABDD18[];
 
 
-void func_00A90940(s16 screenMode)
+void stageGroupMenuOpen(s16 screenMode)
 {
     s32 spacing;
     s32 count;
@@ -81,7 +81,7 @@ void func_00A90940(s16 screenMode)
                 s16 randomX = Get_Rnd(0, 512);
                 s16 randomY = Get_Rnd(0, 448);
 
-                func_00A98490(index + 42, 74, randomX, randomY, 4.0f, 0, -1);
+                placedRecordSetup(index + 42, 74, randomX, randomY, 4.0f, 0, -1);
             }
             recordSetScaleXY(index + 42, 1.0f, 8.0f);
             recordSetOffsetXY(index + 42, 255.0f, Get_Rnd(4, 32));
@@ -99,7 +99,7 @@ void func_00A90940(s16 screenMode)
                 s16 randomX = Get_Rnd(0, 512);
                 s16 randomY = Get_Rnd(0, 448);
 
-                func_00A98490(index + 42, 73, randomX, randomY, 4.0f, 0, -1);
+                placedRecordSetup(index + 42, 73, randomX, randomY, 4.0f, 0, -1);
             }
             recordSetScaleXY(index + 42, 1.0f, 8.0f);
             recordSetOffsetXY(index + 42, 255.0f, Get_Rnd(4, 32));
@@ -142,14 +142,14 @@ void stageGroupMenuUpdate(void)
         count = gScreenModeControlStorage.unlockedStages == 8 ? 9 : 7;
         spacing = gScreenModeControlStorage.unlockedStages == 8 ? 34 : 40;
     }
-    choice = func_00A96B80(-0x10, 0x38, 1, count, 1);
+    choice = menuCursorUpdate(-0x10, 0x38, 1, count, 1);
     switch (choice) {
     case -2:
         break;
     case -1:
         switch (gScreenModeControlStorage.screenMode) {
         case 6:
-            func_00A8F780();
+            mainMenuOpen();
             menuCursorInit(1);
             break;
         case 11:
@@ -202,22 +202,22 @@ void stageGroupMenuUpdate(void)
         }
         switch (gScreenModeControlStorage.screenMode) {
         case 6:
-            func_00A91330(7, gScreenModeControlStorage.selectedStageGroup);
+            stageMenuOpen(7, gScreenModeControlStorage.selectedStageGroup);
             break;
         case 11:
-            func_00A91330(12, gScreenModeControlStorage.selectedStageGroup);
+            stageMenuOpen(12, gScreenModeControlStorage.selectedStageGroup);
             break;
         case 15:
-            func_00A91330(16, gScreenModeControlStorage.selectedStageGroup);
+            stageMenuOpen(16, gScreenModeControlStorage.selectedStageGroup);
             break;
         case 19:
-            func_00A91330(20, gScreenModeControlStorage.selectedStageGroup);
+            stageMenuOpen(20, gScreenModeControlStorage.selectedStageGroup);
             break;
         case 28:
-            func_00A91330(29, gScreenModeControlStorage.selectedStageGroup);
+            stageMenuOpen(29, gScreenModeControlStorage.selectedStageGroup);
             break;
         case 30:
-            func_00A91330(31, gScreenModeControlStorage.selectedStageGroup);
+            stageMenuOpen(31, gScreenModeControlStorage.selectedStageGroup);
             break;
         }
         menuCursorInit(0);
@@ -235,7 +235,7 @@ void stageGroupMenuUpdate(void)
     }
 }
 
-void func_00A91330(s32 screenModeArg, s32 groupArg)
+void stageMenuOpen(s32 screenModeArg, s32 groupArg)
 {
     /* The do/while (0) only gives the code layout of the original. */
     do {
@@ -295,7 +295,7 @@ void func_00A91330(s32 screenModeArg, s32 groupArg)
                     s16 randomX = Get_Rnd(0, 512);
                     s16 randomY = Get_Rnd(0, 448);
 
-                    func_00A98490(index, 73, randomX, randomY, 4.0f, 0, -1);
+                    placedRecordSetup(index, 73, randomX, randomY, 4.0f, 0, -1);
                 }
                 recordSetScaleXY(index, 1.0f, 8.0f);
                 recordSetOffsetXY(index, 255.0f, Get_Rnd(4, 32));
@@ -313,7 +313,7 @@ void func_00A91330(s32 screenModeArg, s32 groupArg)
                     s16 randomX = Get_Rnd(0, 512);
                     s16 randomY = Get_Rnd(0, 448);
 
-                    func_00A98490(index, 73, randomX, randomY, 4.0f, 0, -1);
+                    placedRecordSetup(index, 73, randomX, randomY, 4.0f, 0, -1);
                 }
                 recordSetScaleXY(index, 1.0f, 8.0f);
                 recordSetOffsetXY(index, 255.0f, Get_Rnd(4, 32));
@@ -349,30 +349,30 @@ void stageMenuUpdate(void)
         record = Get_Rnd(0, 9);
         recordSetScaleXY(record, Get_Rnd(50, 150) / 100.0f, 4.0f);
     }
-    choice = func_00A96B80(-0x40, 0x38, 3, 10, 1);
+    choice = menuCursorUpdate(-0x40, 0x38, 3, 10, 1);
     switch (choice) {
     case -2:
         break;
     case -1:
         switch (gScreenModeControlStorage.screenMode) {
         case 7:
-            func_00A90940(6);
+            stageGroupMenuOpen(6);
             menuCursorInit(1);
             break;
         case 12:
-            func_00A90940(11);
+            stageGroupMenuOpen(11);
             menuCursorInit(1);
             break;
         case 16:
-            func_00A90940(15);
+            stageGroupMenuOpen(15);
             menuCursorInit(1);
             break;
         case 20:
-            func_00A90940(19);
+            stageGroupMenuOpen(19);
             menuCursorInit(1);
             break;
         case 29:
-            func_00A90940(28);
+            stageGroupMenuOpen(28);
             menuCursorInit(1);
             break;
         case 31:
@@ -413,7 +413,7 @@ void stageMenuUpdate(void)
         case 12:
         case 16:
         case 20:
-            if (func_00A8D1B0(-1, stage) == 1) {
+            if (boardLoadStageFile(-1, stage) == 1) {
                 boardLoadStart(stage, 1);
                 gsFlagBlockBSet(0);
             } else {
@@ -421,7 +421,7 @@ void stageMenuUpdate(void)
             }
             break;
         case 29:
-            if (func_00A8D1B0(-1, stage) == 1) {
+            if (boardLoadStageFile(-1, stage) == 1) {
                 boardLoadStart(stage, 0);
                 editorMenuOpen();
                 menuCursorInit(1);
@@ -431,7 +431,7 @@ void stageMenuUpdate(void)
             }
             break;
         case 31:
-            func_00A8CBB0(0, stage);
+            boardSaveStageFile(0, stage);
             editorMenuOpen();
             menuCursorInit(1);
             break;
@@ -467,7 +467,7 @@ void resultMenuOpen(void)
     }
     indexBitSetSecond(gScreenModeControlStorage.stageNumber);
     func_00A9D408(gScreenModeControlStorage.stageNumber);
-    if (func_00A92B68(1) == 0) {
+    if (stageMilestoneCheck(1) == 0) {
         for (i = 0; i < 3; i++) {
             gScreenModeControlStorage.menuTexts[i] = messageShowEntry(0x284 + i, 4, 0x30, 0x118 + i * 0x28, -1, -1, 0, 0, 2.0f, 0, 0x802F4F5F);
             gScreenModeControlStorage.menuTextColors[i] = 0x802F4F5F;
@@ -506,7 +506,7 @@ void resultMenuOpen(void)
     gsFlagBlockBSet(1);
 }
 
-void func_00A92240(void)
+void resultMenuUpdate(void)
 {
     /* Union reads preserve the original cursor-load scheduling. */
     union CursorAccess {
@@ -546,7 +546,7 @@ void func_00A92240(void)
             ((blue << 16) + (green << 8) + red) |
             (colorBase[((union CursorAccess *) &gScreenModeControlStorage.menuCursor)->value + 20] & 0xFF000000));
     }
-    choice = func_00A96B80(-0x10, 0x38, 1, count, 0);
+    choice = menuCursorUpdate(-0x10, 0x38, 1, count, 0);
     switch (choice) {
     case -3:
         messageCloseKind(0xC);
@@ -568,17 +568,17 @@ void func_00A92240(void)
     case -1:
         break;
     case 0:
-        if (func_00A92B68(0) == 0) {
+        if (stageMilestoneCheck(0) == 0) {
             boardLoadStart(gScreenModeControlStorage.stageNumber + 1, 1);
             gsFlagBlockBSet(0);
         }
         break;
     case 1:
-        func_00A91330(20, -1);
+        stageMenuOpen(20, -1);
         menuCursorInit(0);
         break;
     case 2:
-        func_00A8E110();
+        titleScreenOpen();
         gsFlagBlockBSet(0);
         break;
     }
@@ -620,7 +620,8 @@ void stageStartMenuUpdate(void)
     s16 entry;
     Vector4 position;
 
-    choice = func_00A96B80(-0x10, 0x38, 1, D_00ABCEA0[D_00ABCE90[0x12B + gScreenModeControlStorage.stageNumber]] == 'N' ? 3 : 4, 0);
+    choice = menuCursorUpdate(-0x10, 0x38, 1,
+        D_00ABCEA0[D_00ABCE90[0x12B + gScreenModeControlStorage.stageNumber]] == 'N' ? 3 : 4, 0);
     switch (choice) {
     case -3:
         messageCloseKind(0xC);
@@ -642,11 +643,11 @@ void stageStartMenuUpdate(void)
         gScreenModeControlStorage.modeBits |= 0x10000;
         break;
     case 1:
-        func_00A91330(0x10, -1);
+        stageMenuOpen(0x10, -1);
         menuCursorInit(0);
         break;
     case 2:
-        func_00A8E110();
+        titleScreenOpen();
         gsFlagBlockBSet(0);
         break;
     case 3:
@@ -662,7 +663,8 @@ void stageStartMenuUpdate(void)
     }
 }
 
-s32 func_00A92B68(signed char mode)
+/* 1 when the cleared stage ends a group or the game, or unlocks one; with mode 0 also shows its texts (screen 37). */
+s32 stageMilestoneCheck(signed char mode)
 {
     s32 result;
     s16 stage;
@@ -674,23 +676,23 @@ s32 func_00A92B68(signed char mode)
         stage = gScreenModeControlStorage.stageNumber;
         if (stage == 89) {
             if (mode == 0) {
-                func_00A989B0(0x38F, 0x1A, 0x1F, 0xC0, 0x1E, 1.0f, 0, -1);
-                func_00A989B0(0x390, 0x2A, 0x54, 0xE0, 0x14, 0.6f, 0, -1);
+                recordTextShowEntry(0x38F, 0x1A, 0x1F, 0xC0, 0x1E, 1.0f, 0, -1);
+                recordTextShowEntry(0x390, 0x2A, 0x54, 0xE0, 0x14, 0.6f, 0, -1);
                 messageShowEntry(0x30A, 0x21, 0x28, 0x118, -1, -1, 0, 0, 2.0f, 5, 0x741F343F);
             }
             result = 1;
         } else if (gScreenModeControlStorage.modeBits & 0x400000) {
             if (indexBitRangeAllSet(0, 59) == 1) {
                 if (mode == 0) {
-                    func_00A989B0(0x391, 0x1A, 0x1F, 0xC0, 0x1E, 1.0f, 0, -1);
-                    func_00A989B0(0x392, 0x2A, 0x54, 0xE0, 0x14, 0.6f, 0, -1);
+                    recordTextShowEntry(0x391, 0x1A, 0x1F, 0xC0, 0x1E, 1.0f, 0, -1);
+                    recordTextShowEntry(0x392, 0x2A, 0x54, 0xE0, 0x14, 0.6f, 0, -1);
                     messageShowEntry(0x303, 0x21, 0x28, 0x118, -1, -1, 0, 0, 2.0f, 5, 0x741F343F);
                 }
                 result = 1;
             } else if (indexBitRangeAllSet(0, 49) == 1 && gScreenModeControlStorage.stageNumber < 50) {
                 if (mode == 0) {
-                    func_00A989B0(0x393, 0x1A, 0x1F, 0xC0, 0x1E, 1.0f, 0, -1);
-                    func_00A989B0(0x394, 0x2A, 0x5E, 0xE0, 0x14, 0.6f, 0, -1);
+                    recordTextShowEntry(0x393, 0x1A, 0x1F, 0xC0, 0x1E, 1.0f, 0, -1);
+                    recordTextShowEntry(0x394, 0x2A, 0x5E, 0xE0, 0x14, 0.6f, 0, -1);
                     messageShowEntry(0x304, 0x21, 0x28, 0x118, -1, -1, 0, 0, 2.0f, 5, 0x741F343F);
                     gScreenModeControlStorage.unlockedStages = 6;
                 }
@@ -699,31 +701,31 @@ s32 func_00A92B68(signed char mode)
                 gScreenModeControlStorage.stageNumber - gScreenModeControlStorage.stageNumber % 10 + 9) == 0) {
                 if (gScreenModeControlStorage.stageNumber % 10 == 9) {
                     if (mode == 0) {
-                        func_00A989B0(0x395, 0x1A, 0x6A, 0xC0, 0x1E, 1.0f, 0, -1);
-                        func_00A989B0(0x396, 0x2A, 0x72, 0xE0, 0x14, 0.6f, 0, -1);
+                        recordTextShowEntry(0x395, 0x1A, 0x6A, 0xC0, 0x1E, 1.0f, 0, -1);
+                        recordTextShowEntry(0x396, 0x2A, 0x72, 0xE0, 0x14, 0.6f, 0, -1);
                         messageShowEntry(0x309, 0x21, 0x50, 0x118, -1, -1, 0, 0, 2.0f, 5, 0x741F343F);
                     }
                     result = 1;
                 }
             } else if (indexBitRangeAllSet(0, gScreenModeControlStorage.unlockedStages * 10 - 1) == 0) {
                 if (mode == 0) {
-                    func_00A989B0(0x397, 0x1A, 0x1F, 0xC0, 0x1E, 1.0f, 0, -1);
-                    func_00A989B0(0x398, 0x2A, 0x5E, 0xE0, 0x14, 0.6f, 0, -1);
+                    recordTextShowEntry(0x397, 0x1A, 0x1F, 0xC0, 0x1E, 1.0f, 0, -1);
+                    recordTextShowEntry(0x398, 0x2A, 0x5E, 0xE0, 0x14, 0.6f, 0, -1);
                     messageShowEntry(0x305, 0x21, 0x28, 0x118, -1, -1, 0, 0, 2.0f, 5, 0x741F343F);
                 }
                 result = 1;
             } else if (gScreenModeControlStorage.unlockedStages * 10 - 1 <= gScreenModeControlStorage.stageNumber / 10 * 10 + 9) {
                 if (mode == 0) {
-                    func_00A989B0(0x399, 0x1A, 0x1F, 0xC0, 0x1E, 1.0f, 0, -1);
-                    func_00A989B0(0x39A, 0x2A, 0x4A, 0xE0, 0x14, 0.6f, 0, -1);
+                    recordTextShowEntry(0x399, 0x1A, 0x1F, 0xC0, 0x1E, 1.0f, 0, -1);
+                    recordTextShowEntry(0x39A, 0x2A, 0x4A, 0xE0, 0x14, 0.6f, 0, -1);
                     messageShowEntry(0x306, 0x21, 0x28, 0x118, -1, -1, 0, 0, 2.0f, 5, 0x741F343F);
                 }
                 result = 1;
             } else if (indexBitRangeAllSet(gScreenModeControlStorage.stageNumber - gScreenModeControlStorage.stageNumber % 10,
                 gScreenModeControlStorage.stageNumber - gScreenModeControlStorage.stageNumber % 10 + 9) == 1) {
                 if (mode == 0) {
-                    func_00A989B0(0x39B, 0x1A, 0x1F, 0xC0, 0x1E, 1.0f, 0, -1);
-                    func_00A989B0(0x39C, 0x2A, 0x5E, 0xE0, 0x14, 0.6f, 0, -1);
+                    recordTextShowEntry(0x39B, 0x1A, 0x1F, 0xC0, 0x1E, 1.0f, 0, -1);
+                    recordTextShowEntry(0x39C, 0x2A, 0x5E, 0xE0, 0x14, 0.6f, 0, -1);
                     messageShowEntry(0x305, 0x21, 0x28, 0x118, -1, -1, 0, 0, 2.0f, 5, 0x741F343F);
                 }
                 result = 1;
@@ -732,29 +734,29 @@ s32 func_00A92B68(signed char mode)
             if (indexBitRangeAllSet(gScreenModeControlStorage.stageNumber - gScreenModeControlStorage.stageNumber % 10,
                 gScreenModeControlStorage.stageNumber - gScreenModeControlStorage.stageNumber % 10 + 9) == 0) {
                 if (mode == 0) {
-                    func_00A989B0(0x39D, 0x1A, 0x4C, 0xC0, 0x1E, 1.0f, 0, -1);
-                    func_00A989B0(0x39E, 0x2A, 0x5E, 0xE0, 0x14, 0.6f, 0, -1);
+                    recordTextShowEntry(0x39D, 0x1A, 0x4C, 0xC0, 0x1E, 1.0f, 0, -1);
+                    recordTextShowEntry(0x39E, 0x2A, 0x5E, 0xE0, 0x14, 0.6f, 0, -1);
                     messageShowEntry(0x307, 0x21, 0x28, 0x118, -1, -1, 0, 0, 2.0f, 5, 0x741F343F);
                 }
                 result = 1;
             } else if (indexBitRangeAllSet(0, gScreenModeControlStorage.unlockedStages * 10 - 1) == 0) {
                 if (mode == 0) {
-                    func_00A989B0(0x39F, 0x1A, 0x4C, 0xC0, 0x1E, 1.0f, 0, -1);
-                    func_00A989B0(0x3A0, 0x2A, 0x5E, 0xE0, 0x14, 0.6f, 0, -1);
+                    recordTextShowEntry(0x39F, 0x1A, 0x4C, 0xC0, 0x1E, 1.0f, 0, -1);
+                    recordTextShowEntry(0x3A0, 0x2A, 0x5E, 0xE0, 0x14, 0.6f, 0, -1);
                     messageShowEntry(0x305, 0x21, 0x28, 0x118, -1, -1, 0, 0, 2.0f, 5, 0x741F343F);
                 }
                 result = 1;
             } else if (gScreenModeControlStorage.stageNumber >= gScreenModeControlStorage.unlockedStages * 10 - 1) {
                 if (mode == 0) {
-                    func_00A989B0(0x3A1, 0x1A, 0x4C, 0xC0, 0x1E, 1.0f, 0, -1);
-                    func_00A989B0(0x3A2, 0x2A, 0x4A, 0xE0, 0x14, 0.6f, 0, -1);
+                    recordTextShowEntry(0x3A1, 0x1A, 0x4C, 0xC0, 0x1E, 1.0f, 0, -1);
+                    recordTextShowEntry(0x3A2, 0x2A, 0x4A, 0xE0, 0x14, 0.6f, 0, -1);
                     messageShowEntry(0x308, 0x21, 0x28, 0x118, -1, -1, 0, 0, 2.0f, 5, 0x741F343F);
                 }
                 result = 1;
             } else {
                 if (mode == 0) {
-                    func_00A989B0(0x3A3, 0x1A, 0x4C, 0xC0, 0x1E, 1.0f, 0, -1);
-                    func_00A989B0(0x3A4, 0x2A, 0x72, 0xE0, 0x14, 0.6f, 0, -1);
+                    recordTextShowEntry(0x3A3, 0x1A, 0x4C, 0xC0, 0x1E, 1.0f, 0, -1);
+                    recordTextShowEntry(0x3A4, 0x2A, 0x72, 0xE0, 0x14, 0.6f, 0, -1);
                     messageShowEntry(0x308, 0x21, 0x28, 0x118, -1, -1, 0, 0, 2.0f, 5, 0x741F343F);
                 }
                 result = 1;
@@ -826,7 +828,7 @@ void pauseMenuUpdate(void)
         testPlayPauseMenuUpdate();
         return;
     }
-    choice = func_00A96B80(-0x10, 0x38, 1, gMasterCodeActive == 1 ? 7 : 6, 1);
+    choice = menuCursorUpdate(-0x10, 0x38, 1, gMasterCodeActive == 1 ? 7 : 6, 1);
     switch (choice) {
     case -1:
         gScreenModeControlStorage.screenMode = 9;
@@ -853,11 +855,11 @@ void pauseMenuUpdate(void)
         gScreenModeControlStorage.modeBits |= 0x10000;
         break;
     case 2:
-        func_00A91330(0xC, -1);
+        stageMenuOpen(0xC, -1);
         menuCursorInit(0);
         break;
     case 3:
-        func_00A94188(gScreenModeControlStorage.screenMode);
+        optionMenuOpen(gScreenModeControlStorage.screenMode);
         menuCursorInit(1);
         break;
     case 4:
@@ -865,11 +867,11 @@ void pauseMenuUpdate(void)
         menuCursorInit(1);
         break;
     case 5:
-        func_00A8E110();
+        titleScreenOpen();
         gsFlagBlockBSet(0);
         break;
     case 6:
-        func_00A886B0(1);
+        boardEditorOpen(1);
         break;
     }
     if (choice >= -1) {
@@ -905,7 +907,7 @@ void testPlayPauseMenuUpdate(void)
     s16 entry;
     Vector4 position;
 
-    choice = func_00A96B80(-0x10, 0x38, 1, 5, 1);
+    choice = menuCursorUpdate(-0x10, 0x38, 1, 5, 1);
     switch (choice) {
     case -3:
         messageCloseKind(0xC);
@@ -927,13 +929,13 @@ void testPlayPauseMenuUpdate(void)
         if (boardLacksKindC() != 1) {
             gScreenModeControlStorage.screenMode = 9;
             actorTableRemoveRange(-1, -1);
-            func_00A87A98();
+            boardPlayStart();
             gScreenModeControlStorage.modeBits |= 4;
             gsFlagBlockBSet(0);
         }
         break;
     case 2:
-        func_00A94188(gScreenModeControlStorage.screenMode);
+        optionMenuOpen(gScreenModeControlStorage.screenMode);
         menuCursorInit(1);
         break;
     case 3:
@@ -941,7 +943,7 @@ void testPlayPauseMenuUpdate(void)
         menuCursorInit(1);
         break;
     case 4:
-        func_00A886B0(1);
+        boardEditorOpen(1);
         break;
     }
     if (choice >= -1) {
@@ -959,16 +961,17 @@ void ov04EnterModeD(void)
 {
   gScreenModeControlStorage.screenMode = 0xD;
   gScreenModeControlStorage.countdownTicks = 0;
-  func_00A989B0(0x389, 0x2A, 0x150, 0x160, 0x20, 1.0f, 0, -1);
-  func_00A989B0(0x38A, 0x2F, 0x150, 0x180, 0x20, 1.0f, 0, -1);
-  func_00A989B0(0x38B, 0x34, 0x130, 0x1A2, 0x20, 1.0f, 0, -1);
+  recordTextShowEntry(0x389, 0x2A, 0x150, 0x160, 0x20, 1.0f, 0, -1);
+  recordTextShowEntry(0x38A, 0x2F, 0x150, 0x180, 0x20, 1.0f, 0, -1);
+  recordTextShowEntry(0x38B, 0x34, 0x130, 0x1A2, 0x20, 1.0f, 0, -1);
   soundPlay(-1, 5, 0x1A);
 }
 
 extern unsigned char D_00AA4CB0[];
 
-/* Updates the controller assignment screen; start restores the saved assignments and returns to play. */
-void func_00A93C88(void)
+/* Screen 13, before and between play: the buttons assign the lift lanes to their controller, the camera moves
+   freely; start restores the saved assignments and starts play. */
+void stageReadyUpdate(void)
 {
     u16 buttons[4] = {PAD_CIRCLE, PAD_CROSS, PAD_TRIANGLE, PAD_SQUARE};
     s16 record;
@@ -1008,7 +1011,7 @@ void func_00A93C88(void)
             + gScreenModeControlStorage.liftPad[2] + gScreenModeControlStorage.liftPad[3];
         if (sum == 0 || sum == 4) {
             gScreenModeControlStorage.modeBits &= ~0x200000;
-            func_00A9A230(gScreenModeControlStorage.stageNumber / 10);
+            globalVec3SetPreset(gScreenModeControlStorage.stageNumber / 10);
         } else {
             gScreenModeControlStorage.modeBits |= 0x200000;
             gScreenModeControlStorage.score[1] = 0;
@@ -1028,7 +1031,7 @@ void func_00A93C88(void)
         gScreenModeControlStorage.countdownTicks = 2;
     }
     if ((D_4B3470[0].heldAndPressed & (PAD_R2 | PAD_R1)) == (PAD_R2 | PAD_R1)) {
-        func_00A97CD0(4, 44, &gScreenModeControlStorage.cameraFocus.vector, 0.5f);
+        transformSlotSetup(4, 44, &gScreenModeControlStorage.cameraFocus.vector, 0.5f);
         gTransformPool->slots[4].position.vector.w = 1.0f;
     } else {
         gTransformPool->slots[4].kind = -1;
@@ -1057,7 +1060,7 @@ void func_00A93C88(void)
 
 
 /* Opens the options screen: the ten option names and their current values. */
-void func_00A94188(s16 screenMode)
+void optionMenuOpen(s16 screenMode)
 {
     s32 i;
     s32 padIndex;
@@ -1106,7 +1109,7 @@ void func_00A94188(s16 screenMode)
     gsFlagBlockBSet(1);
 }
 
-void func_00A94560(void)
+void optionMenuUpdate(void)
 {
     s16 choice;
     s16 entry;
@@ -1114,7 +1117,7 @@ void func_00A94560(void)
     Vector4 position;
 
     gScreenModeControlStorage.modeBits &= ~0x40;
-    choice = func_00A96B80(-16, 56, 1, 10, 1);
+    choice = menuCursorUpdate(-16, 56, 1, 10, 1);
     if (D_4B3470[0].pressed & PAD_TRIANGLE) {
         switch (gScreenModeControlStorage.menuCursor) {
         case 0:
@@ -1181,7 +1184,7 @@ void func_00A94560(void)
     switch (choice) {
     case -1:
         if (gScreenModeControlStorage.returnScreenMode == 4) {
-            func_00A8F780();
+            mainMenuOpen();
             menuCursorInit(1);
         }
         if (gScreenModeControlStorage.returnScreenMode == 10) {
@@ -1304,7 +1307,7 @@ void editorMenuUpdate(void)
     s16 entry;
     Vector4 position;
 
-    choice = func_00A96B80(-0x10, 0x38, 1, gMasterCodeActive == 1 ? 8 : 6, 1);
+    choice = menuCursorUpdate(-0x10, 0x38, 1, gMasterCodeActive == 1 ? 8 : 6, 1);
     switch (choice) {
     case -3:
         messageCloseKind(0xC);
@@ -1330,21 +1333,21 @@ void editorMenuUpdate(void)
             gScreenModeControlStorage.screenMode = 9;
             gScreenModeControlStorage.modeBits |= 0x10000;
             actorTableRemoveRange(0, 3);
-            func_00A87A98();
+            boardPlayStart();
             gScreenModeControlStorage.modeBits |= 4;
             gsFlagBlockBSet(0);
         }
         break;
     case 1:
-        func_00A91330(0x1D, gMasterCodeActive == 1 ? -1 : 8);
+        stageMenuOpen(0x1D, gMasterCodeActive == 1 ? -1 : 8);
         menuCursorInit(0);
         break;
     case 2:
-        func_00A91330(0x1F, gMasterCodeActive == 1 ? -1 : 8);
+        stageMenuOpen(0x1F, gMasterCodeActive == 1 ? -1 : 8);
         menuCursorInit(0);
         break;
     case 3:
-        func_00A94188(gScreenModeControlStorage.screenMode);
+        optionMenuOpen(gScreenModeControlStorage.screenMode);
         menuCursorInit(1);
         break;
     case 4:
@@ -1352,7 +1355,7 @@ void editorMenuUpdate(void)
         menuCursorInit(1);
         break;
     case 5:
-        func_00A8F780();
+        mainMenuOpen();
         menuCursorInit(1);
         break;
     case 6:
@@ -1400,14 +1403,14 @@ void editorToolsMenuOpen(void)
     gsFlagBlockBSet(1);
 }
 
-/* The editor tools menu: entries 3..8 call func_00A86C40 with a kind each; not sure what the first three do. */
+/* The editor tools menu: entries 3..8 call boardShift with a kind each; not sure what the first three do. */
 void editorToolsMenuUpdate(void)
 {
     s16 choice;
     s16 entry;
     Vector4 position;
 
-    choice = func_00A96B80(-0x10, 0x38, 1, 9, 1);
+    choice = menuCursorUpdate(-0x10, 0x38, 1, 9, 1);
     switch (choice) {
     case -1:
         gScreenModeControlStorage.screenMode = 0x19;
@@ -1426,10 +1429,10 @@ void editorToolsMenuUpdate(void)
         gsFlagBlockBSet(0);
         break;
     case 0:
-        func_00A95758();
+        boardTitleInputOpen();
         break;
     case 1:
-        func_00A864A8(0);
+        boardClear(0);
         gScreenModeControlStorage.screenMode = 0x19;
         gsFlagBlockBSet(0);
         break;
@@ -1439,22 +1442,22 @@ void editorToolsMenuUpdate(void)
         gsFlagBlockBSet(0);
         break;
     case 3:
-        func_00A86C40(3);
+        boardShift(3);
         break;
     case 4:
-        func_00A86C40(1);
+        boardShift(1);
         break;
     case 5:
-        func_00A86C40(0);
+        boardShift(0);
         break;
     case 6:
-        func_00A86C40(2);
+        boardShift(2);
         break;
     case 7:
-        func_00A86C40(5);
+        boardShift(5);
         break;
     case 8:
-        func_00A86C40(4);
+        boardShift(4);
         break;
     }
     if (choice >= -1 && choice <= 2) {
@@ -1465,17 +1468,18 @@ void editorToolsMenuUpdate(void)
 
 extern s16 D_00AA5270[8];
 
-/* Opens screen 0x22: two headings, three record texts and a record, and clears the queued records. */
-void func_00A95758(void)
+/* Opens the board title input (screen 34): two headings, three record texts and a record, and clears the queued
+   records. */
+void boardTitleInputOpen(void)
 {
     s32 i;
 
     messageShowEntry(0x2F8, 0xB, 0x60, 0x18, -1, -1, 0, 0, 2.0f, 4, 0x80005F2F);
     messageShowEntry(0x2F9, 0xB, 0x100, 0x140, -1, -1, 0, 0, 2.0f, 4, 0x6C3F3F5F);
-    func_00A989B0(0x38C, 0x10, 0x3C, 0x80, 0x1C, 0.75f, 0, -1);
-    func_00A989B0(0x38D, 0x1E, 0x3C, 0xA4, 0x1C, 0.75f, 0, -1);
-    func_00A989B0(0x38E, 0x2C, 0x3C, 0xC8, 0x1C, 0.75f, 0, -1);
-    func_00A98490(0, 0x46, 0x3C, 0x80, 2.0f, 0x80, -1);
+    recordTextShowEntry(0x38C, 0x10, 0x3C, 0x80, 0x1C, 0.75f, 0, -1);
+    recordTextShowEntry(0x38D, 0x1E, 0x3C, 0xA4, 0x1C, 0.75f, 0, -1);
+    recordTextShowEntry(0x38E, 0x2C, 0x3C, 0xC8, 0x1C, 0.75f, 0, -1);
+    placedRecordSetup(0, 0x46, 0x3C, 0x80, 2.0f, 0x80, -1);
     for (i = 0; i < 8; i++) {
         D_00AA5270[i] = -1;
     }
@@ -1487,7 +1491,7 @@ void func_00A95758(void)
     gsFlagBlockBSet(1);
 }
 
-void func_00A958F8(void)
+void boardTitleInputUpdate(void)
 {
     unsigned char *characters = D_00ABCEA0 + D_00ABCE90[0x2FA];
     s32 moved = 0;
@@ -1543,7 +1547,8 @@ void func_00A958F8(void)
         record = gScreenModeControlStorage.queuedRecordCount + 1;
         gPlacedRecordTable[glyphRecord].pulseScale = 2.0f;
         recordSetScaleXY(glyphRecord, 0.75f, 4.0f);
-        func_00A98490(record, gPlacedRecordTable[glyphRecord].kind, gPlacedRecordTable[glyphRecord].currentX, gPlacedRecordTable[glyphRecord].currentY, 1.0f, 0x80, -1);
+        placedRecordSetup(record, gPlacedRecordTable[glyphRecord].kind, gPlacedRecordTable[glyphRecord].currentX,
+            gPlacedRecordTable[glyphRecord].currentY, 1.0f, 0x80, -1);
         setRecordPosition(record, gScreenModeControlStorage.queuedRecordCount * 32 + 128, 256, 4.0f, 4.0f);
         gScreenModeControlStorage.queuedRecordCount++;
         soundPlay(-1, 3, 2);
@@ -1661,7 +1666,7 @@ void ov04EnterMode23(void)
 extern unsigned char gBoardStatusText[];
 extern unsigned char gBoardCursorText[];
 
-void func_00A96300(void)
+void editorHelpUpdate(void)
 {
     s32 slot;
 
@@ -1866,7 +1871,9 @@ void ov04SlotsClearLower(void)
     }
 }
 
-s16 func_00A96B80(s16 x, s16 y, s16 step, s16 count, signed char wrap)
+/* Moves the menu cursor (step columns, count rows) and pulses the selected entry. Returns the confirmed entry, -1
+   cancelled, -2 no change, -3 moved. */
+s16 menuCursorUpdate(s16 x, s16 y, s16 step, s16 count, signed char wrap)
 {
     s32 oldColumn;
     s16 blue;

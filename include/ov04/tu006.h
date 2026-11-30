@@ -13,16 +13,16 @@ void ov04SlotsClearUpper(void);
 
 void ov04EnterMode23(void);
 
-s16 func_00A96B80(s16 x, s16 y, s16 step, s16 count, signed char wrap);
+s16 menuCursorUpdate(s16 x, s16 y, s16 step, s16 count, signed char wrap);
 
-void func_00A90940(s16 screenMode);
-void func_00A94188(s16 screenMode);
+void stageGroupMenuOpen(s16 screenMode);
+void optionMenuOpen(s16 screenMode);
 void ov04EnterModeD(void);
 
 extern unsigned char D_00ABDD08[4];
 extern unsigned char D_00ABDD10[];
 extern unsigned char D_00AA5130[10][32];
 
-void func_00A91330(s32 screenModeArg, s32 groupArg);
+void stageMenuOpen(s32 screenModeArg, s32 groupArg);
 
 #endif

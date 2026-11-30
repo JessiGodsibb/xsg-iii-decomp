@@ -12,7 +12,7 @@
 
 
 /* Empties board boardIndex of gEntryCellTable, or all 102 boards with -1, and resets the editor cursor. */
-void func_00A864A8(s16 boardIndex)
+void boardClear(s16 boardIndex)
 {
     s32 first;
     s16 end;
@@ -66,7 +66,7 @@ void func_00A864A8(s16 boardIndex)
     }
 }
 
-void func_00A866A8(s16 boardIndex)
+void boardPlaceRandomBlocks(s16 boardIndex)
 {
     BoardImage *board = &gEntryCellTable[boardIndex];
     s16 group;
@@ -84,7 +84,7 @@ void func_00A866A8(s16 boardIndex)
 
 /* Creates the models of board boardIndex (its cells and lifts), counts the placed kinds and checks the master
    code pattern. */
-void func_00A86798(s16 boardIndex)
+void boardModelsCreate(s16 boardIndex)
 {
     BoardImage *board = &gEntryCellTable[boardIndex];
     EntryCoord coord;
@@ -141,13 +141,13 @@ void func_00A86798(s16 boardIndex)
             coord.cellGroupIndex += gDirectionCellStepX[board->liftDirection[lift]];
             coord.rowIndex += gDirectionCellStepY[board->liftDirection[lift]];
             coord.columnIndex += gDirectionCellStepZ[board->liftDirection[lift]];
-            func_00A8BEA0(railSlot + 1 + step, &coord, 24);
+            boardCellTransformSetup(railSlot + 1 + step, &coord, 24);
             board->cells[coord.rowIndex * BOARD_COLUMNS
                 + coord.cellGroupIndex * (BOARD_ROWS * BOARD_COLUMNS) + coord.columnIndex] = 24;
         }
-        func_00A8BEA0(railSlot, &board->liftCoords[lift], 24);
-        func_00A8BEA0(LIFT_FIRST_SLOT + lift, &board->liftCoords[lift], cell);
-        func_00A8BEA0(LIFT_END_FIRST_SLOT + lift, &coord, cell);
+        boardCellTransformSetup(railSlot, &board->liftCoords[lift], 24);
+        boardCellTransformSetup(LIFT_FIRST_SLOT + lift, &board->liftCoords[lift], cell);
+        boardCellTransformSetup(LIFT_END_FIRST_SLOT + lift, &coord, cell);
         gTransformPool->slots[LIFT_END_FIRST_SLOT + lift].opacity = 0.5f;
     }
     if ((gGameLoopRuntimeStorage.flags & 0x8000000) && board->cells[BOARD_CELL_INDEX(4, 3, 1)] == 6
@@ -162,7 +162,8 @@ void func_00A86798(s16 boardIndex)
     messageCloseKind(0x15);
 }
 
-void func_00A86C40(s16 direction)
+/* Moves the whole board one cell in direction, or shows message 0x22E when a cell would leave it. */
+void boardShift(s16 direction)
 {
     BoardImage *board = gEntryCellTable;
     BoardImage *spare = D_00AA47C0;
@@ -246,5 +247,5 @@ void func_00A86C40(s16 direction)
     for (lift = 6; lift < MOVING_ACTOR_TRANSFORM_FIRST; lift++) {
         gTransformPool->slots[lift].kind = -1;
     }
-    func_00A86798(0);
+    boardModelsCreate(0);
 }

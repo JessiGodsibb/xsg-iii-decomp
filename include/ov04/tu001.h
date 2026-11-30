@@ -26,10 +26,10 @@ typedef struct ActorFileSet {
 } ActorFileSet;
 
 extern ActorFileSet *D_00AA9078;
-void func_00A802A0(s16 index, int fileA, int fileB, signed char preloaded);
+void actorFilesLoad(s16 index, int fileA, int fileB, signed char preloaded);
 
 /* Functions of ov04/tu001.c that other OV04 files call. */
-void func_00A807B0(s16 actorIndex);
-void func_00A804A8(s16 actorIndex, s16 character);
+void actorTableRemoveEntry(s16 actorIndex);
+void actorTableCreateEntry(s16 actorIndex, s16 character);
 
 #endif

@@ -26,7 +26,7 @@ typedef struct EdgeTriple {
 
 extern EdgeTriple gEdgeTripleTable[];
 
-void func_00A9A640(void)
+void lightSetApproachTarget(void)
 {
     EdgeVertexBuffer *current;
     EdgeVertexBuffer *target;
@@ -47,7 +47,7 @@ void func_00A9A640(void)
     }
 }
 
-void func_00A9A768(s16 index, f32 x, f32 y, f32 z)
+void lightSetTargetDirection(s16 index, f32 x, f32 y, f32 z)
 {
     Vector4 input;
     Vector4 normalized;
@@ -65,7 +65,7 @@ void func_00A9A768(s16 index, f32 x, f32 y, f32 z)
     target->light.directions[index][3] = 1.0f;
 }
 
-void func_00A9A810(s16 index, f32 x, f32 y, f32 z)
+void lightSetTargetColor(s16 index, f32 x, f32 y, f32 z)
 {
     D_00AAD270.light.colors[index][0] = x;
     D_00AAD270.light.colors[index][1] = y;

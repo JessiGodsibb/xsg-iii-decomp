@@ -83958,7 +83958,7 @@
       "0x00abd118"
      ],
      "generated_by": [
-      "func_00A80930"
+      "boardCameraUpdate"
      ],
      "c_owned_symbols": [
       "D_00ABD110"
@@ -83966,7 +83966,7 @@
      "also_referenced_by_c": [],
      "basis": {
       "kind": "hand",
-      "note": "the double (0.15f) constant of func_00A80930"
+      "note": "the double (0.15f) constant of boardCameraUpdate"
      }
     },
     {
@@ -83979,7 +83979,7 @@
       "0x00abd178"
      ],
      "generated_by": [
-      "func_00A82548"
+      "actorTableStepEnterGoal"
      ],
      "c_owned_symbols": [
       "D_00ABD118",
@@ -83990,7 +83990,7 @@
      "also_referenced_by_c": [],
      "basis": {
       "kind": "hand",
-      "note": "the four 17-byte text initializers of func_00A82548; the item of the last one runs to 0x00abd180"
+      "note": "the four 17-byte text initializers of actorTableStepEnterGoal; the item of the last one runs to 0x00abd180"
      }
     },
     {
@@ -84004,7 +84004,7 @@
      ],
      "generated_by": [
       "actorTableStepMotion",
-      "actorTableReachGoal"
+      "actorTableStartAppear"
      ],
      "c_owned_symbols": [
       "jtbl_00ABD180",
@@ -84039,8 +84039,8 @@
       "0x00abd1c2"
      ],
      "generated_by": [
-      "func_00A84238",
-      "func_00A844E8"
+      "actorTableEnterGoal",
+      "stageCheckGameOver"
      ],
      "c_owned_symbols": [
       "D_00ABD1B8",
@@ -84049,7 +84049,7 @@
      "also_referenced_by_c": [],
      "basis": {
       "kind": "hand",
-      "note": "the \"0\" initializer shared by func_00A84238 and func_00A844E8, and the \" \" literal of func_00A844E8"
+      "note": "the \"0\" initializer shared by actorTableEnterGoal and stageCheckGameOver, and the \" \" literal of stageCheckGameOver"
      }
     },
     {
@@ -84062,7 +84062,7 @@
       "0x00abd208"
      ],
      "generated_by": [
-      "func_00A84C90"
+      "actorTableFloorHeight"
      ],
      "c_owned_symbols": [
       "D_00ABD1C8",
@@ -84073,7 +84073,7 @@
      "also_referenced_by_c": [],
      "basis": {
       "kind": "hand",
-      "note": "the four slope edge tables (startX, startZ, endX, endZ) that func_00A84C90 copies to its stack"
+      "note": "the four slope edge tables (startX, startZ, endX, endZ) that actorTableFloorHeight copies to its stack"
      }
     },
     {
@@ -84086,7 +84086,7 @@
       "0x00abd210"
      ],
      "generated_by": [
-      "func_00A858F0"
+      "actorTableCanWalk"
      ],
      "c_owned_symbols": [
       "D_00ABD208"
@@ -84094,7 +84094,7 @@
      "also_referenced_by_c": [],
      "basis": {
       "kind": "hand",
-      "note": "the double (0.1f) constant of func_00A858F0"
+      "note": "the double (0.1f) constant of actorTableCanWalk"
      }
     }
    ]
@@ -84111,7 +84111,7 @@
       "0x00abd92e"
      ],
      "generated_by": [
-      "func_00A87A98"
+      "boardPlayStart"
      ],
      "c_owned_symbols": [
       "D_00ABD910",
@@ -84120,7 +84120,7 @@
      "also_referenced_by_c": [],
      "basis": {
       "kind": "hand",
-      "note": "the two stage-name initializers of func_00A87A98"
+      "note": "the two stage-name initializers of boardPlayStart"
      }
     },
     {
@@ -84133,14 +84133,14 @@
       "0x00abd9a4"
      ],
      "generated_by": [
-      "func_00A886B0"
+      "boardEditorOpen"
      ],
      "c_owned_symbols": [
       "jtbl_00ABD990"
      ],
      "basis": {
       "kind": "hand",
-      "note": "the jump table of func_00A886B0; data_carve.py derive does not place it because gCursorDirectionKeys (asm data) sits between it and the next C run"
+      "note": "the jump table of boardEditorOpen; data_carve.py derive does not place it because gCursorDirectionKeys (asm data) sits between it and the next C run"
      }
     },
     {
@@ -84194,7 +84194,7 @@
       "0x00abda70"
      ],
      "generated_by": [
-      "func_00A8CBB0"
+      "boardSaveStageFile"
      ],
      "c_owned_symbols": [
       "D_00ABDA38"
@@ -84202,7 +84202,7 @@
      "also_referenced_by_c": [],
      "basis": {
       "kind": "hand",
-      "note": "the stage file path initializer of func_00A8CBB0 (56 bytes, the next C run starts at 0x00abda70)"
+      "note": "the stage file path initializer of boardSaveStageFile (56 bytes, the next C run starts at 0x00abda70)"
      }
     },
     {
@@ -84215,7 +84215,7 @@
       "0x00abda8d"
      ],
      "generated_by": [
-      "func_00A8D1B0"
+      "boardLoadStageFile"
      ],
      "c_owned_symbols": [
       "D_00ABDA70"
@@ -84223,7 +84223,7 @@
      "also_referenced_by_c": [],
      "basis": {
       "kind": "hand",
-      "note": "the stage file path initializer of func_00A8D1B0; data_carve.py derive refuses tu004 (an unrelated anonymous span at 0x00aa9426)"
+      "note": "the stage file path initializer of boardLoadStageFile; data_carve.py derive refuses tu004 (an unrelated anonymous span at 0x00aa9426)"
      }
     }
    ]
@@ -84241,8 +84241,8 @@
      ],
      "generated_by": [
       "screenModePadDisplayUpdate",
-      "func_00A8F928",
-      "func_00A90478"
+      "mainMenuUpdate",
+      "helpMenuUpdate"
      ],
      "c_owned_symbols": [
       "D_00ABDA90",
@@ -84278,7 +84278,7 @@
      ],
      "basis": {
       "kind": "hand",
-      "note": "derived run joined over jtbl_00ABDBD0 (func_00A8F928) and jtbl_00ABDC00 (func_00A90478)"
+      "note": "derived run joined over jtbl_00ABDBD0 (mainMenuUpdate) and jtbl_00ABDC00 (helpMenuUpdate)"
      }
     }
    ]
@@ -84341,7 +84341,7 @@
       "0x00abde38"
      ],
      "generated_by": [
-      "func_00A92240"
+      "resultMenuUpdate"
      ],
      "c_owned_symbols": [
       "jtbl_00ABDE20"
@@ -84349,7 +84349,7 @@
      "also_referenced_by_c": [],
      "basis": {
       "kind": "hand",
-      "note": "the jump table of func_00A92240"
+      "note": "the jump table of resultMenuUpdate"
      }
     },
     {
@@ -84365,8 +84365,8 @@
       "stageStartMenuUpdate",
       "pauseMenuUpdate",
       "testPlayPauseMenuUpdate",
-      "func_00A93C88",
-      "func_00A94560"
+      "stageReadyUpdate",
+      "optionMenuUpdate"
      ],
      "c_owned_symbols": [
       "jtbl_00ABDE40",
@@ -84379,7 +84379,7 @@
      "also_referenced_by_c": [],
      "basis": {
       "kind": "hand",
-      "note": "joined over D_00ABDEB0, the initialized button table of func_00A93C88"
+      "note": "joined over D_00ABDEB0, the initialized button table of stageReadyUpdate"
      }
     },
     {
@@ -84395,7 +84395,7 @@
       "editorMenuUpdate",
       "editorToolsMenuUpdate",
       "helpPagesUpdate",
-      "func_00A96300",
+      "editorHelpUpdate",
       "buttonHistoryMatches"
      ],
      "c_owned_symbols": [
@@ -84408,7 +84408,7 @@
      "also_referenced_by_c": [],
      "basis": {
       "kind": "hand",
-      "note": "the two hand-written runs joined by the jump table of func_00A96300 (0x00abdfb0)"
+      "note": "the two hand-written runs joined by the jump table of editorHelpUpdate (0x00abdfb0)"
      }
     },
     {
@@ -84421,7 +84421,7 @@
       "0x00abe160"
      ],
      "generated_by": [
-      "func_00A96B80",
+      "menuCursorUpdate",
       "menuCursorInit"
      ],
      "c_owned_symbols": [
@@ -84430,7 +84430,7 @@
      "also_referenced_by_c": [],
      "basis": {
       "kind": "hand",
-      "note": "func_00A96B80 switch table (0x00abe080, 28 entries) joined with menuCursorInit table"
+      "note": "menuCursorUpdate switch table (0x00abe080, 28 entries) joined with menuCursorInit table"
      }
     }
    ]
@@ -84447,7 +84447,7 @@
       "0x00abe243"
      ],
      "generated_by": [
-      "func_00A974E0"
+      "textTemplatesInit"
      ],
      "c_owned_symbols": [
       "D_00ABE160",

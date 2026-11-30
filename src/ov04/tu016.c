@@ -37,7 +37,7 @@ extern s16 D_00AA905A;
 extern s16 D_00AA905C;
 extern s16 D_00AA905E;
 extern s16 D_00AA9060[];
-void func_00A9EA40(void);
+void ov04ScriptSetCamera(void);
 
 void ov04ScriptSetHeldButtons(void);
 void ov04ScriptClearStateBit08(void);
@@ -75,7 +75,7 @@ void ov04ScriptUpdate(void)
     while (gOv04ScriptStepPhase == 0) {
         switch (gOv04Script[gOv04ScriptCursor]) {
         case 0:
-            func_00A9EA40();
+            ov04ScriptSetCamera();
             break;
         case 1:
             ov04ScriptSetStateBit20();
@@ -274,7 +274,7 @@ int ov04ScriptFindSection(void)
     if (D_00AA9054 == -1) {
         func_0030C160(1);
     }
-    func_00A989B0(0x37E, 0x4A, 0x20, 0x38, 0x10, 0.5f, 0, -1);
+    recordTextShowEntry(0x37E, 0x4A, 0x20, 0x38, 0x10, 0.5f, 0, -1);
     gOv04ScriptStepPhase = 0;
     gOv04ScriptCursor = D_00AA9052;
     gScreenModeControlStorage.modeBits |= 8;
@@ -282,7 +282,7 @@ int ov04ScriptFindSection(void)
 }
 
 /* Script command 0: points the camera at a cell, with two angles (degrees) and a distance (hundredths). */
-void func_00A9EA40(void)
+void ov04ScriptSetCamera(void)
 {
     EntryCoord coord;
     TransformPosition focus;
@@ -361,7 +361,7 @@ void ov04StepLatchIdAndOperands(void)
 void ov04ScriptEnableTableEntry(void)
 {
 
-    func_00A83C20(gOv04Script[gOv04ScriptCursor + 1], 1);
+    actorTableSpawn(gOv04Script[gOv04ScriptCursor + 1], 1);
     gOv04ScriptCursor += 2;
 }
 
@@ -485,7 +485,7 @@ void ov04ScriptShowActorMessage(void)
 
     soundPlay(-1, 5, 4);
     actor = gOv04Script[gOv04ScriptCursor + 5];
-    if (gMovingActorSlots.slots[actor].motionState != 3) {
+    if (gMovingActorSlots.slots[actor].motionState != ACTOR_STATE_SPAWNING) {
         messageShowEntry(gOv04Script[gOv04ScriptCursor + 1], 0x1D,
             gOv04Script[gOv04ScriptCursor + 2], gOv04Script[gOv04ScriptCursor + 3],
             actor, -1, 0, 0, 2.5f, flag, 0x802F4F5F);

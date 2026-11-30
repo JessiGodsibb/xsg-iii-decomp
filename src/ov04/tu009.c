@@ -27,7 +27,7 @@ void backgroundFadeUpdate(void)
                 = gScreenModeControlStorage.fadeColor.z = gScreenModeControlStorage.fadeColor.w
                 = 1.0f - gScreenModeControlStorage.fadeFrame / 30.0f;
             if (gScreenModeControlStorage.fadeFrame == 30) {
-                func_00A97CD0(5, gScreenModeControlStorage.nextKind, &position, 1.0f);
+                transformSlotSetup(5, gScreenModeControlStorage.nextKind, &position, 1.0f);
                 gScreenModeControlStorage.soundHandle = soundPlay(-1, 4, gScreenModeControlStorage.nextKind - 44);
             }
             gScreenModeControlStorage.fadeFrame++;

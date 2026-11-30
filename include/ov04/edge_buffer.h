@@ -15,7 +15,7 @@ typedef struct EdgeVectorBits {
 /* Three consecutive 0x180-byte records at 0x00AAD0F0, 0x00AAD270 and 0x00AAD3F0.
    tu004 passes the first to nmlModelSetStoredFlag as an XglLightSet. The third
    stores segment starts in vectors 0..2 and ends in 7..9, over light.colors.
-   func_00A8C408 copies the third record into each moving actor's model as its light set (actorLight). */
+   actorTableUpdate copies the third record into each moving actor's model as its light set (actorLight). */
 typedef union EdgeVertexBuffer {
     XglLightSet light;
     XenoLight actorLight;          /* the third record: the light set copied into each moving actor's model */

@@ -4,7 +4,7 @@
 #include "shared.h"
 #include "ov04/board.h"
 
-/* The OV04 save image at gOptionWords (0x00AAD620, 0xF620 bytes): func_00A9C980 copies it out whole and
+/* The OV04 save image at gOptionWords (0x00AAD620, 0xF620 bytes): optionStateSave copies it out whole and
  * func_00A9CAE8 copies it back. */
 /* Bits of OptionState.flags that the cheat codes toggle. */
 #define OPTION_STAGE_ONMEMORY 0x2000

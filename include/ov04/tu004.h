@@ -7,21 +7,21 @@
 void boardCellCenter(EntryCoord *coord, TransformPosition *position);
 void boardLoadStart(s16 stage, s16 mode);
 void effectRestartFromTable(void);
-int func_00A8D1B0(s16 destination, s16 stage);
-int func_00A8D5A8(s16 actorIndex);
+int boardLoadStageFile(s16 destination, s16 stage);
+int actorTableFindCollision(s16 actorIndex);
 s32 boardLacksKindC(void);
 void boardLiftsUpdate(void);
-void func_00A87A98(void);
-void func_00A8AA60(EntryCoord *coord);
-void func_00A8CBB0(s16 source, s16 stage);
+void boardPlayStart(void);
+void boardRemoveLift(EntryCoord *coord);
+void boardSaveStageFile(s16 source, s16 stage);
 
-void func_00A886B0(signed char resetText);
+void boardEditorOpen(signed char resetText);
 
 void boardCellModelCreate(EntryCoord *coord);
-void func_00A8BEA0(s16 slot, EntryCoord *coord, s16 kind);
+void boardCellTransformSetup(s16 slot, EntryCoord *coord, s16 kind);
 void boardEditorShowMessage(s16 message);
 void resetTransformPool(void);
-void func_00A8D4A0(void);
+void boardSwapFirstTwo(void);
 
 /* Individually written BMP header values; 32-bit file fields occupy 64-bit locals. */
 typedef struct BoardBitmapHeader {
@@ -43,7 +43,7 @@ typedef struct BoardBitmapHeader {
     u64 importantColorCount;      /* 0x68 */
 } BoardBitmapHeader;
 
-/* Not sure: the two texts func_00A87A98 shows. */
+/* Not sure: the two texts boardPlayStart shows. */
 extern unsigned char D_00ABD930[];
 extern unsigned char D_00ABD960[];
 

@@ -42,8 +42,8 @@ extern s16 gDirectionCellStepZ[6];
 extern f32 gDirectionFacingYaw[4]; /* radians, the facing of each of the four board directions */
 
 /* The model and motion file numbers of each character (indexed by gOptionWords.characterIndex), as
-   CHARACTER_FILES(index). D_00AA4540 is declared as words: func_00A839C8 (tu002) reads it as pairs of words, and
-   only matches with an int array. */
+   CHARACTER_FILES(index). D_00AA4540 is declared as words: actorTableStartCharacterSwap (tu002) reads it as pairs
+   of words, and only matches with an int array. */
 typedef struct CharacterFiles {
     int modelFile;
     int motionFile;
@@ -57,7 +57,7 @@ extern int D_00AA4540[];
 typedef struct ScreenEffectEntry {
     int modelKind;             /* 0x00 */
     int angle;                 /* 0x04: degrees */
-    int standable;             /* 0x08: 1 when an actor can stand on the cell (func_00A8DB70) */
+    int standable;             /* 0x08: 1 when an actor can stand on the cell (boardSolidSlotAtPoint) */
     int enabled;               /* 0x0C */
     u8 red;                      /* 0x10: preview red */
     u8 unmodeled_11[3];
@@ -75,7 +75,7 @@ extern ScreenEffectEntry gBoardCellKindTable[25]; /* by cell value 0..24 */
 
 typedef struct TransformSlot {
     s16 kind;                      /* 0x00: model kind, -1 hidden */
-    s16 lifetime;                  /* 0x02: not sure; 30 for the effects of func_00A97D90 */
+    s16 lifetime;                  /* 0x02: not sure; 30 for the effects of transformParticleSpawn */
     s16 phase;                     /* 0x04: not sure; a random 0..59 when the transform is set up */
     EntryCoord coord;              /* 0x06 */
     u8 unmodeled_0C[4];
@@ -132,6 +132,12 @@ typedef struct ActorModel {
 /* MovingActorSlot.motionState values whose meaning the code proves; the others stay literal. */
 #define ACTOR_STATE_IDLE 0
 #define ACTOR_STATE_WALKING 1
+#define ACTOR_STATE_SLOPE 2          /* walking up or down a slope cell */
+#define ACTOR_STATE_SPAWNING 3       /* only its marker moves, down to the spawn point */
+#define ACTOR_STATE_SPAWN_HURRIED 4  /* the marker goes straight to the spawn point */
+#define ACTOR_STATE_APPEARING 5
+#define ACTOR_STATE_ENTERING_GOAL 6
+#define ACTOR_STATE_SWAPPING 7       /* rises and fades out; respawns with the new character's files */
 #define ACTOR_STATE_FELL_OFF 8
 #define ACTOR_STATE_CRUSHED 9
 #define ACTOR_STATE_FADING_OUT 10

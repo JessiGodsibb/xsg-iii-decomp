@@ -4,7 +4,7 @@
 #include "common.h"
 #include "ov04/board.h"
 
-void func_00A80000(void)
+void actorTableReset(void)
 {
     MovingActorSlot *base = gMovingActorSlots.slots;
     MovingActorSlot *actor;
@@ -88,7 +88,7 @@ void func_00A80000(void)
         actor->stillFrames = 0;
         actor->extent.vector.x = actor->extent.vector.y = actor->extent.vector.z = actor->extent.vector.w = 0.0f;
         actor->auxiliaryBlendState = 0;
-        actor->motionState = 0;
+        actor->motionState = ACTOR_STATE_IDLE;
         actor->timer = 0;
         actor->walkTarget.vector.x = actor->walkTarget.vector.y = actor->walkTarget.vector.z = 0.0f;
         actor->direction = -1;

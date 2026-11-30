@@ -41,10 +41,10 @@ void screenModeClear(void)
 }
 
 
-void func_00A8DED8(void)
+void screenTitleDelayTick(void)
 {
     if (gScreenModeControlStorage.countdownTicks++ >= 60) {
-        func_00A8E110();
+        titleScreenOpen();
     }
 }
 
@@ -53,14 +53,14 @@ void screenModeSetup(void)
 {
     messageSlotsReset(-1);
     gScreenModeControlStorage.unk_17C = 0;
-    func_00A989B0(0x380, 0x2A, 0x20, 0x140, 0x20, 1.0f, 0, -1);
+    recordTextShowEntry(0x380, 0x2A, 0x20, 0x140, 0x20, 1.0f, 0, -1);
     gScreenModeControlStorage.screenMode = 1;
     gScreenModeControlStorage.modeBits |= 0x800000;
     gScreenModeControlStorage.countdownTicks = 0;
 }
 
 
-void func_00A8DF98(void)
+void screenExitUpdate(void)
 {
     s16 recordNumber;
 
@@ -100,13 +100,13 @@ void screenCountdownTick(void)
     remainingAsSigned = remaining << 0x10;
     if (remainingAsSigned <= 0)
     {
-        func_00A8E110();
+        titleScreenOpen();
         ov04SetValueNotifyA(0x14);
     }
 }
 
-/* Opens the character screen: closes the old texts and scatters the fifteen title records. */
-void func_00A8E110(void)
+/* Opens the title screen (screen 3): closes the old texts and scatters the fifteen title records. */
+void titleScreenOpen(void)
 {
     s32 i = 0;
 
@@ -123,48 +123,48 @@ void func_00A8E110(void)
         {
             s16 x = Get_Rnd(-256, 768);
             s16 y = Get_Rnd(-128, 640);
-            func_00A98490(i, 9, x, y, 4.0f, 0, -1);
+            placedRecordSetup(i, 9, x, y, 4.0f, 0, -1);
         }
     }
     {
         s16 x = Get_Rnd(-256, 768);
         s16 y = Get_Rnd(-128, 640);
-        func_00A98490(7, 0, x, y, 4.0f, 0, -1);
+        placedRecordSetup(7, 0, x, y, 4.0f, 0, -1);
     }
     {
         s16 x = Get_Rnd(-256, 768);
         s16 y = Get_Rnd(-128, 640);
-        func_00A98490(8, 1, x, y, 4.0f, 0, -1);
+        placedRecordSetup(8, 1, x, y, 4.0f, 0, -1);
     }
     {
         s16 x = Get_Rnd(-256, 768);
         s16 y = Get_Rnd(-128, 640);
-        func_00A98490(9, 2, x, y, 4.0f, 0, -1);
+        placedRecordSetup(9, 2, x, y, 4.0f, 0, -1);
     }
     {
         s16 x = Get_Rnd(-256, 768);
         s16 y = Get_Rnd(-128, 640);
-        func_00A98490(10, 3, x, y, 4.0f, 0, -1);
+        placedRecordSetup(10, 3, x, y, 4.0f, 0, -1);
     }
     {
         s16 x = Get_Rnd(-256, 768);
         s16 y = Get_Rnd(-128, 640);
-        func_00A98490(11, 5, x, y, 4.0f, 0, -1);
+        placedRecordSetup(11, 5, x, y, 4.0f, 0, -1);
     }
     {
         s16 x = Get_Rnd(-256, 768);
         s16 y = Get_Rnd(-128, 640);
-        func_00A98490(12, 6, x, y, 4.0f, 0, -1);
+        placedRecordSetup(12, 6, x, y, 4.0f, 0, -1);
     }
     {
         s16 x = Get_Rnd(-256, 768);
         s16 y = Get_Rnd(-128, 640);
-        func_00A98490(13, 7, x, y, 4.0f, 0, -1);
+        placedRecordSetup(13, 7, x, y, 4.0f, 0, -1);
     }
     {
         s16 x = Get_Rnd(-256, 768);
         s16 y = Get_Rnd(-128, 640);
-        func_00A98490(14, 8, x, y, 4.0f, 0, -1);
+        placedRecordSetup(14, 8, x, y, 4.0f, 0, -1);
     }
     for (i = 0; i < 15; i++) {
         recordSetScaleXY(i, 1.0f, 8.0f);
@@ -185,7 +185,7 @@ void func_00A8E110(void)
     setRecordPosition(12, 422, 172, 4.0f, 4.0f);
     setRecordPosition(13, 472, 172, 4.0f, 4.0f);
     setRecordPosition(14, 370, 203, 4.0f, 4.0f);
-    func_00A989B0(0x37A, 42, 40, 320, 24, 0.75f, 0, -1);
+    recordTextShowEntry(0x37A, 42, 40, 320, 24, 0.75f, 0, -1);
     func_00AA3C68();
     soundPlay(-1, 2, 3);
     gScreenModeControlStorage.screenMode = 3;
@@ -447,27 +447,27 @@ void screenModePadDisplayUpdate(void)
             gCheatCodesEnabled = 1;
             gMasterCodeActive = 1;
             gOptionWords.flags |= OPTION_MASTER_CODE;
-            func_00A9D1A0(1);
+            optionUnlocksUpdate(1);
             recordTextShow("MASTER CODE ON!", 0x54, 0x4C, 0x40, 0x18, 0.75f, 0, 0x78);
         }
     }
     if (D_4B3470[0].pressed & PAD_START) {
-        func_00A8F780();
+        mainMenuOpen();
         menuCursorInit(0);
         placedRecordFadeOutRange(0, 14);
         placedRecordFadeOutRange(42, 73);
     }
 }
 
-/* Opens the menu of screen 4: its title record, six entries (the first and the last in their own colours). */
-void func_00A8F780(void)
+/* Opens the main menu (screen 4): its title record, six entries (the first and the last in their own colours). */
+void mainMenuOpen(void)
 {
     s32 i;
 
     messageCloseKind(0x13);
     messageCloseKind(0xD);
     placedRecordFadeOutRange(0x6B, 0x7D);
-    func_00A989B0(0x37C, 0x10, 0x20, 0x40, 0x1F, 1.0f, 0, -1);
+    recordTextShowEntry(0x37C, 0x10, 0x20, 0x40, 0x1F, 1.0f, 0, -1);
     gScreenModeControlStorage.menuTexts[0] = messageShowEntry(0x25A, 1, 0x30, 0x64, -1, -1, 0, 0, 2.0f, 0, 0x80272F5F);
     gScreenModeControlStorage.menuTextColors[0] = 0x80272F5F;
     for (i = 1; i < 6; i++) {
@@ -482,9 +482,9 @@ void func_00A8F780(void)
     gsFlagBlockBSet(1);
 }
 
-void func_00A90348(void);
+void helpMenuOpen(void);
 
-void func_00A8F928(void)
+void mainMenuUpdate(void)
 {
     s32 choice;
     s16 record;
@@ -498,7 +498,7 @@ void func_00A8F928(void)
         record = Get_Rnd(0, 9) + 16;
         recordSetScaleXY(record, Get_Rnd(50, 150) / 100.0f, 4.0f);
     }
-    choice = func_00A96B80(16, 56, 1, 7, 1);
+    choice = menuCursorUpdate(16, 56, 1, 7, 1);
     switch (choice) {
     case -3:
     {
@@ -514,30 +514,30 @@ void func_00A8F928(void)
         break;
     }
     case 0:
-        func_00A90940(6);
+        stageGroupMenuOpen(6);
         gScreenModeControlStorage.modeBits |= 2;
         menuCursorInit(1);
         break;
     case 1:
-        func_00A8FBD8();
+        characterSelectOpen();
         menuCursorInit(1);
         gsFlagBlockBSet(0);
         break;
     case 2:
-        func_00A886B0(1);
+        boardEditorOpen(1);
         gsFlagBlockBSet(0);
         break;
     case 3:
-        func_00A94188(gScreenModeControlStorage.screenMode);
+        optionMenuOpen(gScreenModeControlStorage.screenMode);
         menuCursorInit(1);
         break;
     case 4:
-        func_00A90348();
+        helpMenuOpen();
         menuCursorInit(1);
         break;
     case -1:
     case 5:
-        func_00A8E110();
+        titleScreenOpen();
         gsFlagBlockBSet(0);
         break;
     case 6:
@@ -555,7 +555,7 @@ void func_00A8F928(void)
 
 extern int D_00AA4B50[];
 
-void func_00A8FBD8(void)
+void characterSelectOpen(void)
 {
     s32 i;
     s32 j;
@@ -583,7 +583,7 @@ void func_00A8FBD8(void)
     gScreenModeControlStorage.menuCursor = 0;
 }
 
-void func_00A8FE30(void)
+void characterSelectUpdate(void)
 {
     s32 choice;
     s32 keepOpen;
@@ -605,7 +605,7 @@ void func_00A8FE30(void)
     }
     gScreenModeControlStorage.menuColumn = 1;
     if (xglCdReadFileTable[1].state == 0) {
-        choice = func_00A96B80(16, 56, 3, 4, 1);
+        choice = menuCursorUpdate(16, 56, 3, 4, 1);
         /* keepOpen is set both before and after the switch: with only the first, GCC merges the two identical
            call blocks; with only the second, it keeps the compare in another register. */
         keepOpen = choice < -1;
@@ -614,11 +614,11 @@ void func_00A8FE30(void)
         case -2:
             break;
         case -1:
-            func_00A8F780();
+            mainMenuOpen();
             menuCursorInit(1);
             break;
         default:
-            func_00A8F780();
+            mainMenuOpen();
             menuCursorInit(1);
             break;
         }
@@ -652,7 +652,7 @@ void func_00A8FE30(void)
                 gScreenModeControlStorage.menuTextColors[gScreenModeControlStorage.menuCursor + 5]);
         for (actor = 0; actor < 4; actor++) {
             if (gMovingActorSlots.slots[actor].id == gScreenModeControlStorage.menuCursor) {
-                func_00A839C8(actor);
+                actorTableStartCharacterSwap(actor);
                 break;
             }
         }
@@ -689,8 +689,8 @@ void func_00A8FE30(void)
     }
 }
 
-/* Opens the menu of screen 5: a title and nine entries. */
-void func_00A90348(void)
+/* Opens the menu of screen 5: a title and nine entries, each with a long text. Not sure it is the help. */
+void helpMenuOpen(void)
 {
     s32 i;
 
@@ -708,7 +708,7 @@ void func_00A90348(void)
     gsFlagBlockBSet(1);
 }
 
-void func_00A90478(void)
+void helpMenuUpdate(void)
 {
     s32 choice;
     s32 record;
@@ -719,15 +719,15 @@ void func_00A90478(void)
         if (D_4B3470[0].heldAndPressed & PAD_PRESSED(PAD_CIRCLE | PAD_CROSS)) {
             messageCloseKind(15);
             messageCloseKind(26);
-            func_00A90348();
+            helpMenuOpen();
             menuCursorInit(1);
         }
         return;
     }
-    choice = func_00A96B80(16, 56, 1, 9, 1);
+    choice = menuCursorUpdate(16, 56, 1, 9, 1);
     switch (choice) {
     case -1:
-        func_00A8F780();
+        mainMenuOpen();
         gsFlagBlockBSet(0);
         menuCursorInit(1);
         break;

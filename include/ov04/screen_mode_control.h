@@ -61,14 +61,14 @@ typedef struct ScreenModeControl {
     s16 menuColumn;                /* 0x0098 */
     s16 queuedRecordCount;         /* 0x009A: not sure; entries of D_00AA5270 in use, at most 8 */
     u8 unmodeled_009C[2];
-    s16 menuCursor;                /* 0x009E: the selected entry of the open menu (func_00A96B80) */
+    s16 menuCursor;                /* 0x009E: the selected entry of the open menu (menuCursorUpdate) */
     u8 unmodeled_00A0[4];
     s16 cancelButtons;             /* 0x00A4 */
     s16 savedMenuCursors[11];      /* 0x00A6: the cursor each menu returns to (menuCursorInit with mode 1) */
     s16 buttonHistory[32];         /* 0x00BC: pad buttons pressed on the screen, newest first */
     s16 soundTestHandle;           /* 0x00FC: voice of the playing sound test track */
-    s16 unk_FE;
-    s16 unk_100;
+    s16 boardLoadState;            /* 0x00FE: 0 idle, 1 old board leaves, 2 swap, 3 new board grows, 4 done */
+    s16 boardLoadTimer;            /* 0x0100: frames in boardLoadState */
     s16 loadStage;                 /* 0x0102 */
     s16 loadMode;                  /* 0x0104 */
     EntryCoord cursor;             /* 0x0106 */
@@ -113,8 +113,8 @@ typedef struct ScreenModeControl {
     s16 placedKindAD;              /* 0x0B90 */
     s16 placedKindC;               /* 0x0B92 */
     s16 placedKindD;               /* 0x0B94 */
-    s16 cellTransforms[19 * 8 * 19]; /* 0x0B96: the transform slot of each board cell (func_00A8BEA0) */
-    EntryCoord spawnPoints[4];     /* 0x2226: the start cells of the moving actors, used in turn (func_00A83C20) */
+    s16 cellTransforms[19 * 8 * 19]; /* 0x0B96: the transform slot of each board cell (boardCellTransformSetup) */
+    EntryCoord spawnPoints[4];     /* 0x2226: the start cells of the moving actors, used in turn (actorTableSpawn) */
     s16 spawnCharacters[4];        /* 0x223E: the character each start spawns, 4 a random one */
     u8 unmodeled_2246[0x2252 - 0x2246];
     s16 speedLevel;                /* 0x2252: index of the speed tables; slow lift sounds when > 0 */
@@ -144,7 +144,7 @@ typedef struct ScreenModeControl {
     u8 unmodeled_3D70[0x60];
     EdgeVertexBuffer edgeBuffers[3]; /* 0x3DD0: light set and edge endpoints */
     Vector4 fadeColor;             /* 0x4250 */
-    void *modelBuffers[5];         /* 0x4260: the model file buffers of the character select (func_00A8FE30) */
+    void *modelBuffers[5];         /* 0x4260: the model file buffers of the character select (characterSelectUpdate) */
     void *motionBuffers[5];        /* 0x4274: the motion file buffers, as modelBuffers */
     u8 stageCacheLoaded[100];      /* 0x4288: not sure; one flag per stage, read through D_00AA9328 */
     u8 unmodeled_42EC[4];

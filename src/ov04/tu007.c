@@ -22,7 +22,7 @@ extern s16 D_00AA5108[];
 extern s16 gBoardStatusDigitOffsets[];
 extern s16 gBoardCursorDigitOffsets[];
 
-void func_00A974E0(void)
+void textTemplatesInit(void)
 {
     char *timeText = (char *) (D_00ABCEA0 + D_00ABCE90[0x376]);
     char *scoreText = (char *) (D_00ABCEA0 + D_00ABCE90[0x377]);
@@ -172,7 +172,7 @@ void xglMatrixStackUnit(void);
 void xglMatrixStackSave(Matrix4 matrix);
 
 /* Resets all 277 transforms: hidden, at the origin, unrotated, unit scale, at rest, opaque, unit matrix. */
-void func_00A97BE8(void)
+void transformPoolInit(void)
 {
     s32 i;
     TransformSlot *transform;
@@ -197,7 +197,7 @@ void func_00A97BE8(void)
     }
 }
 
-void func_00A97CD0(s16 slot, s16 kind, const Vector4 *position, f32 scale)
+void transformSlotSetup(s16 slot, s16 kind, const Vector4 *position, f32 scale)
 {
     TransformSlot *transform = &gTransformPool->slots[slot];
 
@@ -217,7 +217,7 @@ void func_00A97CD0(s16 slot, s16 kind, const Vector4 *position, f32 scale)
     xglMatrixStackSave(transform->matrix);
 }
 
-void func_00A97D90(s16 kind, Vector4 *position, f32 x, f32 y, f32 z, f32 scale)
+void transformParticleSpawn(s16 kind, Vector4 *position, f32 x, f32 y, f32 z, f32 scale)
 {
     s32 i;
     TransformSlot *transform;
