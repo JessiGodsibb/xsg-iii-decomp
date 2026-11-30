@@ -68,7 +68,6 @@ void battleActorAttachUnitSide(BattleActor *actor) {
     s32 hasEntryForKey;
     BattleStats *acquiredEntry;
     BattleUnitSide *unitSide;
-    BattleStats *battleEntry;
     BattleStats *resetBattleEntry;
 
     unitSide = unitSideClaim();
@@ -87,15 +86,8 @@ void battleActorAttachUnitSide(BattleActor *actor) {
     if (hasEntryForKey == 0) {
         unitSideInitEntry(actor->battleUnit, actor->battle_key);
     }
-    battleEntry = 0;
-    if (actor->battleUnit != 0) {
-        battleEntry = actor->battleUnit->stats;
-    }
-    resetBattleEntry = 0;
-    battleEntry->unk_76 = 1;
-    if (actor->battleUnit != 0) {
-        resetBattleEntry = actor->battleUnit->stats;
-    }
+    ROBO_ACTOR_STATS(actor)->unk_76 = 1;
+    resetBattleEntry = ROBO_ACTOR_STATS(actor);
     resetBattleEntry->unk_DA = -1;
     roboActorModeClear(actor, resetBattleEntry);
 }
@@ -408,12 +400,9 @@ void battleActorBeginEntry(BattleActor *actor) {
     battleActorFaceTargetUnit(actor, 0);
     unitSide = actor->battleUnit;
     actor->gauge = 1;
-    battleEntry = 0;
     unitFlagsCleared = unitSide->targetingFlags & ~0x2000;
     unitSide->targetingFlags = unitFlagsCleared;
-    if (unitSide != 0) {
-        battleEntry = unitSide->stats;
-    }
+    battleEntry = ROBO_ACTOR_STATS(actor);
     battleSecondaryAddClamped(actor, battleEntry->secondaryCap);
     queueClearCommands(actor);
     publishEntryRecords();
@@ -433,20 +422,13 @@ void battleActorUpdate(BattleActor *actor) {
     extern void battleActorSetDispatchMode();
     extern void publishEntryRecords();
     s32 waitCount;
-    BattleUnitSide *unitSide;
     struct XenoActor *childActorA;
     struct XenoActor *childActorB;
-    BattleStats *battleEntry;
 
     if (actor == 0) {
         assertFailed(gBattleAssertActorNull, gBattleSourceFile, 0x3BF);
     }
-    unitSide = actor->battleUnit;
-    battleEntry = 0;
-    if (unitSide != 0) {
-        battleEntry = unitSide->stats;
-    }
-    if (battleEntry->activeMode > 0) {
+    if (ROBO_ACTOR_STATS(actor)->activeMode > 0) {
         waitCount = actor->modeWaitCount;
         if (waitCount >= 2) {
             actor->modeWaitCount = waitCount - 1;
@@ -458,11 +440,11 @@ void battleActorUpdate(BattleActor *actor) {
     battleActorReleaseWeapon(actor, 3);
     childActorA = actor->members[0];
     if (childActorA != 0) {
-        childActorA->drawFlags &= ~4;
+        childActorA->drawFlags &= ~ACTOR_STATE_HIDDEN;
     }
     childActorB = actor->members[1];
     if (childActorB != 0) {
-        childActorB->drawFlags &= ~4;
+        childActorB->drawFlags &= ~ACTOR_STATE_HIDDEN;
     }
     battleActorSetDispatchMode(actor, 0);
     func_00AAE158(actor);
@@ -511,10 +493,7 @@ s32 battleActorTryStart(BattleActor *actor) {
             seStartDefaultVoice(0x29);
             battleActorSpawnEvent(actor, actor, ROBO_EFFECT_CATEGORY, 0xD);
             unitSide = actor->battleUnit;
-            battleEntry = 0;
-            if (unitSide != 0) {
-                battleEntry = unitSide->stats;
-            }
+            battleEntry = ROBO_ACTOR_STATS(actor);
             scaledAmount = (battleEntry->currentCap * 0x50) / 100;
             func_00A81868(unitSide, -scaledAmount);
             publishEntryRecords();
@@ -618,7 +597,7 @@ void battleActorApplyModeFlags(BattleActor *actor, s32 actionFlags)
         {
             unitActor = unitSideAgain->motionActor;
         }
-        unitActorAgain->drawFlags = unitActor->drawFlags & (~4);
+        unitActorAgain->drawFlags = unitActor->drawFlags & ~ACTOR_STATE_HIDDEN;
     }
 }
 
@@ -651,11 +630,11 @@ void battleActorFinishEntry(BattleActor *actor) {
     childActorA = actor->members[0];
     unitActor->rsrc[5] = actor->unk_2DC;
     if (childActorA != 0) {
-        childActorA->drawFlags |= 4;
+        childActorA->drawFlags |= ACTOR_STATE_HIDDEN;
     }
     childActorB = actor->members[1];
     if (childActorB != 0) {
-        childActorB->drawFlags |= 4;
+        childActorB->drawFlags |= ACTOR_STATE_HIDDEN;
     }
     if (actor->resultCode == 0) {
         func_00193730(gBattleResultEventOwner, gBattleSourceFile, 0x4DB, gBattleResultEventArgument, actor->messageParam);
@@ -705,7 +684,7 @@ s32 battleActorSpawnEvent(BattleActor *actor, BattleActor *target, s32 category,
     request.unk_10 = (s32) actor->members[3];
     if (target != 0) {
         request.unk_04 = (s32) battleActorMotionActor(target);
-        request.spawnCounter = (target->battleUnit != 0 ? target->battleUnit->stats : 0)->percent / 2;
+        request.spawnCounter = ROBO_ACTOR_STATS(target)->percent / 2;
     } else {
         request.unk_04 = 0;
         request.spawnCounter = 0;

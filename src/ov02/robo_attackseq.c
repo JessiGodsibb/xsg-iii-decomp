@@ -114,10 +114,6 @@ s32 roboAttackSeqIsActive(void) {
     return roboAttackSeqGetState()->attackPhase == 1;
 }
 
-/* Stats of the actor's battle unit, null without a unit. A macro because the same expression written as a static
- * inline function leaves roboAttackSeqSaveStats 6 words short. */
-#define ROBO_ACTOR_STATS(actor) ((actor)->battleUnit != 0 ? (actor)->battleUnit->stats : 0)
-
 /* Saves BattleStats.unk_11/unk_10 of every unit. */
 void roboAttackSeqSaveStats(void) {
     RoboAttackSeq *attackSeq;

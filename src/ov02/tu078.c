@@ -357,8 +357,8 @@ s32 roboActorsAreNear(BattleActor *first, BattleActor *second) {
 
     distance = xglPointLengthXZ(&first->position, &second->position);
     return distance
-        - ((first->battleUnit != 0 ? first->battleUnit->stats : 0)->percent / 100.0f
-           + (second->battleUnit != 0 ? second->battleUnit->stats : 0)->percent / 100.0f)
+        - (ROBO_ACTOR_STATS(first)->percent / 100.0f
+           + ROBO_ACTOR_STATS(second)->percent / 100.0f)
         < ROBO_NEAR_DISTANCE;
 }
 

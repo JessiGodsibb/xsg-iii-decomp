@@ -51,8 +51,6 @@ enum XActRsrc {
 
 struct XenoActor *XenoActorAlloc(void);
 
-#define ACTOR_STATE_HIDDEN 0x4
-
 struct MonsActorRecord;
 struct MonsActorRecord *monsterSpawn(void);
 

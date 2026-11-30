@@ -124,7 +124,7 @@ s32 func_00AA5228(void) {
     for (index = 0; index < ROBO_BATTLE_UNIT_COUNT; index++) {
         robo = roboBattleUnitGet(index, gRoboDeadseqSourceFile, 0x185);
         if (battleActorHasUnitHandle(robo) != 0 && robo->sequencePhase == 2) {
-            stats = robo->battleUnit != 0 ? robo->battleUnit->stats : 0;
+            stats = ROBO_ACTOR_STATS(robo);
             if (stats->motionFlags & 0x80) {
                 found = 1;
                 break;

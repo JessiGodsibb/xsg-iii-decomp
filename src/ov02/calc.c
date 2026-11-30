@@ -58,8 +58,8 @@ void battleEntryLoadBase(BattlePoolEntry *entry, s32 key) {
     /* The builtin: plain memcpy is emitted as a call here (35 words differ). */
     __builtin_memcpy(entry, func_00A841D0(key), BATTLE_BASE_RECORD_BYTES);
     entry->keyBlock.key = key;
-    entry->keyBlock.word56 = stats->currentCap;
-    entry->keyBlock.half60 = stats->secondaryCap;
+    stats->currentAmount = stats->currentCap;
+    stats->secondaryAmount = stats->secondaryCap;
     if (stats->motionFlags & BATTLE_BASE_FLAG_MODE_ONE) {
         stats->unk_8A = 1;
     }

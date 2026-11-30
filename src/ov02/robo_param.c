@@ -79,7 +79,7 @@ s32 roboParamCurrentModeCost(BattleActor *actor)
 {
     BattleStats *battleStats;
 
-    battleStats = actor->battleUnit != 0 ? actor->battleUnit->stats : 0;
+    battleStats = ROBO_ACTOR_STATS(actor);
     return roboModeCostGet(actor, battleStats->unk_8A);
 }
 
@@ -182,10 +182,10 @@ s32 roboParamCanStartMode(BattleActor *actor, s32 modeNumber) {
     s32 cost;
 
     if (roboParamPointsAreFixed(actor) == 0) {
-        battleStats = actor->battleUnit != 0 ? actor->battleUnit->stats : 0;
+        battleStats = ROBO_ACTOR_STATS(actor);
         if (battleStats->activeMode == 0) {
             cost = roboModeCostGet(actor, modeNumber);
-            battleStats = actor->battleUnit != 0 ? actor->battleUnit->stats : 0;
+            battleStats = ROBO_ACTOR_STATS(actor);
             if (battleStats->currentPoints >= cost) {
                 return 1;
             }
@@ -215,9 +215,9 @@ void roboParamApplyId(BattleActor *actor, s32 id) {
 
 s32 roboModeIsActive(BattleActor *actor, s32 mode) {
     if (actor->modeActive != 0
-        && (actor->battleUnit != 0 ? actor->battleUnit->stats : 0)->activeMode > 0
-        && (actor->battleUnit != 0 ? actor->battleUnit->stats : 0)->activeMode < 4
-        && (actor->battleUnit != 0 ? actor->battleUnit->stats : 0)->activeMode == mode
+        && ROBO_ACTOR_STATS(actor)->activeMode > 0
+        && ROBO_ACTOR_STATS(actor)->activeMode < 4
+        && ROBO_ACTOR_STATS(actor)->activeMode == mode
         && roboKeyRecordStat(actor, mode - 1) != 0) {
         return 1;
     }

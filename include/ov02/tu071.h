@@ -18,8 +18,6 @@ typedef struct BattleUnitSide BattleUnitSide;
 
 /* The effect category of the battle actor effects (battleActorSpawnEvent, battleActorPostEvent). */
 #define ROBO_EFFECT_CATEGORY 0x136
-/* XenoActor.drawFlags bit that hides the actor (the same bit as in ov02/mons_slot). */
-#define ACTOR_STATE_HIDDEN 0x4
 /* Entries of BattleActor.members, the actor's weapons (the name is from the "nActorIndex < WPN_EQU_MAX" assert). */
 #define WPN_EQU_MAX 4
 
@@ -136,6 +134,10 @@ typedef struct BattleActor {
     int resultCode;                     /* +0x2E0 */
     unsigned char unk_2E4[0x2F0 - 0x2E4];
 } BattleActor;
+
+/* Stats of the actor's battle unit, null without a unit. A macro because the same expression written as a static
+ * inline function leaves roboAttackSeqSaveStats 6 words short. */
+#define ROBO_ACTOR_STATS(actor) ((actor)->battleUnit != 0 ? (actor)->battleUnit->stats : 0)
 
 void battleActorStateReset(BattleActor *actor, const Vector4 *stateTarget);
 /* Spawns effect `event` of `category` on the actor's motion actor, aimed at `target` (or none); returns the handle. */
