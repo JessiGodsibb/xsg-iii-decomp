@@ -2,34 +2,11 @@
  * OV02 original TU 91: 0x00ab1a40..0x00ab2f40 (35 functions)
  */
 #include "common.h"
+#include "ov02/tu071.h"
 
 typedef int s32;
 typedef signed char s8;
 typedef unsigned char u8;
-
-/* Owner record reached through a link's +0x2B0 pointer: the rank byte at +0x12 and the order word at +0x38. */
-typedef struct RoboOwner {
-    u8 unk_00[0x12];
-    s8 rank;                            /* +0x12 */
-    u8 unk_13[0x38 - 0x13];
-    s32 order;                          /* +0x38 */
-} RoboOwner;
-
-/* Link record: the owner pointer sits at +0x2B0. */
-typedef struct RoboOwnerLink {
-    u8 unk_00[0x2B0];
-    RoboOwner *owner;                   /* +0x2B0 */
-} RoboOwnerLink;
-
-/* Object record: the link at +0xA0, the flags word at +0xBC and the result word at +0xE4. */
-typedef struct RoboBattleUnit {
-    u8 unk_00[0xA0];
-    RoboOwnerLink *ownerLink;           /* +0xA0 */
-    u8 unk_A4[0xBC - 0xA4];
-    s32 battleFlags;                      /* +0xBC */
-    u8 unk_C0[0xE4 - 0xC0];
-    s32 storedResult;                   /* +0xE4 */
-} RoboBattleUnit;
 
 s32 sbNativeBufferGet(s32);
 
@@ -75,86 +52,86 @@ INCLUDE_ASM("asm/nonmatchings/ov02/robo_script", func_00AB1C48);
 
 INCLUDE_ASM("asm/nonmatchings/ov02/robo_script", func_00AB1CA0);
 
-s32 roboActorCompareOrder(RoboBattleUnit **firstBattleUnitSlot, RoboBattleUnit **secondBattleUnitSlot)
+s32 roboActorCompareOrder(BattleActor **firstBattleUnitSlot, BattleActor **secondBattleUnitSlot)
 {
-  RoboOwnerLink *secondOwnerLink;
-  RoboOwnerLink *firstOwnerLink;
-  RoboOwner *second_owner_2;
-  RoboBattleUnit *secondBattleUnit;
+  BattleUnitSide *secondUnitSide;
+  BattleUnitSide *firstUnitSide;
+  BattleStats *second_owner_2;
+  BattleActor *secondBattleUnit;
   s32 firstOrder;
-  RoboOwner *first_owner;
-  RoboOwner *first_owner_2;
-  RoboOwner *second_owner;
+  BattleStats *first_owner;
+  BattleStats *first_owner_2;
+  BattleStats *second_owner;
   first_owner = 0;
   secondBattleUnit = *secondBattleUnitSlot;
-  firstOwnerLink = (*firstBattleUnitSlot)->ownerLink;
-  if (firstOwnerLink != 0)
+  firstUnitSide = (*firstBattleUnitSlot)->battleUnit;
+  if (firstUnitSide != 0)
   {
-    first_owner = firstOwnerLink->owner;
+    first_owner = firstUnitSide->stats;
   }
-  secondOwnerLink = secondBattleUnit->ownerLink;
+  secondUnitSide = secondBattleUnit->battleUnit;
   second_owner = 0;
-  if (secondOwnerLink != 0)
+  if (secondUnitSide != 0)
   {
-    second_owner = secondOwnerLink->owner;
+    second_owner = secondUnitSide->stats;
   }
-  if (!(first_owner->order >= second_owner->order))
+  if (!(first_owner->currentAmount >= second_owner->currentAmount))
   {
     return -1;
   }
   first_owner_2 = 0;
-  if (firstOwnerLink != 0)
+  if (firstUnitSide != 0)
   {
-    first_owner_2 = firstOwnerLink->owner;
+    first_owner_2 = firstUnitSide->stats;
   }
   second_owner_2 = 0;
-  if (secondOwnerLink != 0)
+  if (secondUnitSide != 0)
   {
-    second_owner_2 = secondOwnerLink->owner;
+    second_owner_2 = secondUnitSide->stats;
   }
-  firstOrder = first_owner_2->order;
-  return second_owner_2->order < firstOrder;
+  firstOrder = first_owner_2->currentAmount;
+  return second_owner_2->currentAmount < firstOrder;
 }
 
 INCLUDE_ASM("asm/nonmatchings/ov02/robo_script", func_00AB1D58);
 
-s32 roboActorCompareRank(RoboBattleUnit **firstBattleUnitSlot, RoboBattleUnit **secondBattleUnitSlot)
+s32 roboActorCompareRank(BattleActor **firstBattleUnitSlot, BattleActor **secondBattleUnitSlot)
 {
-  RoboOwnerLink *secondOwnerLink;
-  RoboOwnerLink *firstOwnerLink;
-  RoboOwner *second_owner_2;
-  RoboBattleUnit *secondBattleUnit;
-  RoboOwner *first_owner;
-  RoboOwner *first_owner_2;
-  RoboOwner *second_owner;
+  BattleUnitSide *secondUnitSide;
+  BattleUnitSide *firstUnitSide;
+  BattleStats *second_owner_2;
+  BattleActor *secondBattleUnit;
+  BattleStats *first_owner;
+  BattleStats *first_owner_2;
+  BattleStats *second_owner;
   first_owner = 0;
-  firstOwnerLink = (*firstBattleUnitSlot)->ownerLink;
+  firstUnitSide = (*firstBattleUnitSlot)->battleUnit;
   secondBattleUnit = *secondBattleUnitSlot;
-  if (firstOwnerLink != 0)
+  if (firstUnitSide != 0)
   {
-    first_owner = firstOwnerLink->owner;
+    first_owner = firstUnitSide->stats;
   }
-  secondOwnerLink = secondBattleUnit->ownerLink;
+  secondUnitSide = secondBattleUnit->battleUnit;
   second_owner = 0;
-  if (secondOwnerLink != 0)
+  if (secondUnitSide != 0)
   {
-    second_owner = secondOwnerLink->owner;
+    second_owner = secondUnitSide->stats;
   }
-  if (!(first_owner->rank >= second_owner->rank))
+  if (!(first_owner->rollBias >= second_owner->rollBias))
   {
     return -1;
   }
   first_owner_2 = 0;
-  if (firstOwnerLink != 0)
+  if (firstUnitSide != 0)
   {
-    first_owner_2 = firstOwnerLink->owner;
+    first_owner_2 = firstUnitSide->stats;
   }
   second_owner_2 = 0;
-  if (secondOwnerLink != 0)
+  if (secondUnitSide != 0)
   {
-    second_owner_2 = secondOwnerLink->owner;
+    second_owner_2 = secondUnitSide->stats;
   }
-  return first_owner_2->rank > second_owner_2->rank;
+  return first_owner_2->rollBias > second_owner_2->rollBias;
 }
 
 INCLUDE_ASM("asm/nonmatchings/ov02/robo_script", func_00AB1E28);
@@ -167,13 +144,13 @@ s32 func_00193730();
 s32 func_00AAC210();
 s32 vmArgGet();
 
-void *roboCurrentBattleUnitGet();
+BattleActor *roboCurrentBattleUnitGet();
 
 s32 roboVmObjectSetValue(s32 thread) {
     extern const char D_00ABB6D0[];
     s32 newValue;
     s32 unitId;
-    void *battleUnit;
+    BattleActor *battleUnit;
 
     unitId = vmArgGet(thread, 1);
     newValue = vmArgGet(thread, 2);
@@ -191,7 +168,7 @@ s32 queueAssertNotEmptyAndFlag();
 s32 roboVmObjectReset(s32 thread) {
     extern const char D_00ABB6D0[];
     s32 unitId;
-    void *battleUnit;
+    BattleActor *battleUnit;
 
     unitId = vmArgGet(thread, 1);
     battleUnit = roboCurrentBattleUnitGet(unitId);
@@ -269,13 +246,13 @@ s32 roboVmDispatchKeyed(s32 thread) {
 }
 
 s32 movieStopAll();
-s32 func_00A9E4D8();
+s32 soundSlotsAllFree();
 
 s32 movieStopAll();
-s32 func_00A9E4D8();
+s32 soundSlotsAllFree();
 
 s32 msgPutWait(s32 unused, s32 *done) {
-    if (func_00A9E4D8() == 0) {
+    if (soundSlotsAllFree() == 0) {
         *done = 1;
     }
     return 1;
@@ -294,8 +271,8 @@ s32 roboVmUnitStoreResult(s32 thread) {
     s32 unitId;
     s32 targetUnitId;
     s32 targetBattleSlot;
-    RoboBattleUnit *battleUnit;
-    void *targetBattleUnit;
+    BattleActor *battleUnit;
+    BattleActor *targetBattleUnit;
 
     unitId = vmArgGet(thread, 1);
     targetUnitId = vmArgGet(thread, 2);
@@ -306,7 +283,7 @@ s32 roboVmUnitStoreResult(s32 thread) {
             func_00193730(D_00ABB7A8, D_00ABB6D0, 0x2A4, D_00ABB7B0, targetUnitId);
         }
         targetBattleSlot = func_00AA1300(targetBattleUnit);
-        battleUnit->storedResult = targetBattleSlot;
+        battleUnit->unitIndex = targetBattleSlot;
     }
     return 1;
 }
@@ -318,7 +295,7 @@ s32 func_001936F0();
 
 s32 roboVmUnitGetValue(s32 thread) {
     extern const char D_00ABB6D0[];
-    void *battleUnit;
+    BattleActor *battleUnit;
     s32 unitId;
 
     unitId = vmArgGet(thread, 1);
@@ -339,7 +316,7 @@ s32 roboVmUnitAddFlags(s32 thread) {
     s32 addedFlags;
     s32 unitId;
     s32 combinedFlags;
-    RoboBattleUnit *battleUnit;
+    BattleActor *battleUnit;
 
     unitId = vmArgGet(thread, 1);
     addedFlags = vmArgGet(thread, 2);
@@ -347,8 +324,8 @@ s32 roboVmUnitAddFlags(s32 thread) {
     if (battleUnit == 0) {
         func_00193730(D_00ABB6E8, D_00ABB6D0, 0x318, D_00ABB6F0, unitId);
     } else {
-        combinedFlags = battleUnit->battleFlags | addedFlags;
-        battleUnit->battleFlags = combinedFlags;
+        combinedFlags = battleUnit->actorFlags | addedFlags;
+        battleUnit->actorFlags = combinedFlags;
     }
     return 1;
 }
@@ -358,7 +335,7 @@ s32 battleEntryStartWithMode();
 s32 roboVmStartEntry(s32 thread) {
     s32 keyedEntry;
     s32 unitId;
-    void *targetBattleUnit;
+    BattleActor *targetBattleUnit;
     s32 entryKey;
 
     targetBattleUnit = 0;

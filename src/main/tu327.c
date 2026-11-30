@@ -1,17 +1,17 @@
 #include "common.h"
 #include "main/xenoActor.h"
+#include "main/xgl_camera.h"
 
 typedef int s32;
 
 void xglMatrixMul(Matrix4 destination, Matrix4 left, Matrix4 right);
 void xglVectorMulMat(Vector4 *destination, Matrix4 matrix, const Vector4 *vector);
-extern const Vector4 gDefaultSpringOffset[];
 
 void xenoActorTransformJointPoint(XenoActor *actor, s32 jointIndex, Vector4 *jointPosition) {
     Matrix4 matrix;
 
     xglMatrixMul(matrix, actor->localMatrix, actor->jointMatrices[jointIndex].m);
-    xglVectorMulMat(jointPosition, matrix, gDefaultSpringOffset);
+    xglVectorMulMat(jointPosition, matrix, &gDefaultSpringOffset);
 }
 
 extern XenoActor **XenoActorActiveTable;

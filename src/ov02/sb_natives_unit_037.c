@@ -87,11 +87,11 @@ int runEffSet(struct SbThread *call)
 }
 
 s32 func_00A9DA28();
-s32 func_00A9E4D8();
+s32 soundSlotsAllFree();
 
 s32 runEffWait(s32 unused_arg0, s32 *done) {
     func_00A9DA28();
-    if (func_00A9E4D8() == 0) {
+    if (soundSlotsAllFree() == 0) {
         *done = 1;
     } else {
         sceneMaskSet(1);

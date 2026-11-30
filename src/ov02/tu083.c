@@ -2,35 +2,43 @@
  * OV02 original TU 83: 0x00aace98..0x00aad1c8 (9 functions)
  */
 #include "common.h"
+#include "quadword.h"
+#include "main/xgl_camera.h"
+#include "ov02/tu083.h"
 
 typedef int s32;
 typedef float f32;
 typedef unsigned int u32;
 typedef unsigned char u8;
 
-typedef struct RoboBattleState {
-    u8 unk_00[0x20];
-    f32 posX;
-    f32 posY;
-    u8 unk_28[0x188];
-    s32 battleMode;
-} RoboBattleState;
+void func_00AACF58(RoboBattleState *state);
 
-INCLUDE_ASM("asm/nonmatchings/ov02/tu083", func_00AACE98);
+void *memset(void *destination, s32 value, s32 size);
+
+void monsRecordInit(RoboBattleState *state, const char *modelName) {
+    memset(state, 0, sizeof(RoboBattleState));
+    state->modelName = modelName;
+    QuadwordCopy(&state->position, &gDefaultSpringOffset);
+    QuadwordCopy(&state->rotation, &gDefaultSpringOffset);
+    func_00AACF58(state);
+}
 
 void actorSetMode(RoboBattleState *actor, s32 battleMode) {
     actor->battleMode = battleMode;
 }
 
-INCLUDE_ASM("asm/nonmatchings/ov02/tu083", func_00AACF00);
-
-void actorSetPosY(RoboBattleState *actor, f32 posY) {
-    actor->posY = posY;
+/* Copies a 16-byte value into the actor's block at +0x10. */
+void actorSetPosition(RoboBattleState *actor, const Vector4 *src) {
+    QuadwordCopy(&actor->position, src);
 }
 
-void actorSetPosXY(RoboBattleState *actor, f32 posX, f32 posY) {
-    actor->posX = posX;
-    actor->posY = posY;
+void actorSetRotationY(RoboBattleState *actor, f32 rotationY) {
+    actor->rotation.y = rotationY;
+}
+
+void actorSetRotationXY(RoboBattleState *actor, f32 rotationX, f32 rotationY) {
+    actor->rotation.x = rotationX;
+    actor->rotation.y = rotationY;
 }
 
 RoboBattleState *roboBattleStateBlockGet();
@@ -42,18 +50,37 @@ s32 curActorModeIsOneOrTwo(void) {
 INCLUDE_ASM("asm/nonmatchings/ov02/tu083", func_00AACF58);
 
 void func_00A93170();
-void memset(s32 *, s32, s32);
-void monsterRelease(s32);
+void monsterRelease(MonsActorRecord *);
 
-void monsRecordDestroy(s32 *monsOwnerRecord) {
-    s32 releasedSlot;
+void monsRecordDestroy(RoboBattleState *state) {
+    MonsActorRecord *releasedMonster;
 
     func_00A93170();
-    releasedSlot = *monsOwnerRecord;
-    if (releasedSlot != 0) {
-        monsterRelease(releasedSlot);
+    releasedMonster = state->monster;
+    if (releasedMonster != 0) {
+        monsterRelease(releasedMonster);
     }
-    memset(monsOwnerRecord, 0, 0x1C0);
+    memset(state, 0, sizeof(RoboBattleState));
 }
 
-INCLUDE_ASM("asm/nonmatchings/ov02/tu083", func_00AAD168);
+/* Copies x, y and z, leaving the destination w. With the three assignments written out in monsRecordApplyTransform it differs by
+ * 14 words (21 words instead of 22). */
+static inline void vectorSetXYZ(DoublewordAlignedVector4 *destination, const Vector4 *source) {
+    destination->x = source->x;
+    destination->y = source->y;
+    destination->z = source->z;
+}
+
+void monsRecordApplyTransform(RoboBattleState *state) {
+    XenoActor *actor;
+
+    if (state->monster != 0) {
+        actor = state->monster->actor;
+        vectorSetXYZ(&actor->position, &state->position);
+        actor->rotation.x = state->rotation.x;
+        actor->rotation.y = state->rotation.y;
+        if (state->applyFacingOffset.value != 0) {
+            actor->rotation.y -= state->facingOffset;
+        }
+    }
+}

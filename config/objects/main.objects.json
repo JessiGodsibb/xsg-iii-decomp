@@ -43558,9 +43558,9 @@
     },
     {
      "binding": "GLOBAL",
-     "name": "func_00197268",
+     "name": "xglVectorLookRotation",
      "size": 192,
-     "splat_name": "func_00197268",
+     "splat_name": "xglVectorLookRotation",
      "va": "0x00197268",
      "name_basis": "address",
      "provenance": "estimated"

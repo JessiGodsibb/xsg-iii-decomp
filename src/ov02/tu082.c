@@ -2,30 +2,25 @@
  * OV02 original TU 82: 0x00aaca68..0x00aace98 (12 functions)
  */
 #include "common.h"
-
-INCLUDE_ASM("asm/nonmatchings/ov02/tu082", func_00AACA68);
+#include "main/tu178.h"
+#include "ov02/tu071.h"
 
 typedef int s32;
 typedef unsigned char u8;
 
-/* The command block of a unit: the fields at +0x2CC..+0x2D8 this TU reads and writes. */
-typedef struct UnitCommandBlock {
-    u8 unk_00[0x2CC];
-    s32 linkedIndex;                    /* +0x2CC */
-    s32 commandIndex;                   /* +0x2D0 */
-    s32 commandArgA;                    /* +0x2D4 */
-    s32 commandArgB;                    /* +0x2D8 */
-} UnitCommandBlock;
+s32 func_00AACA68(void) {
+    return gXglMcAgedEntries.flag46 == 0;
+}
 
 s32 roboCurrentIsPlayer(void);
-s32 func_00AA6F08(s32 battleUnitHandle);
+s32 func_00AA6F08(BattleActor *actor);
 
-s32 unitCommandSlotActive(s32 battleUnitHandle) {
+s32 unitCommandSlotActive(BattleActor *actor) {
     s32 isActive;
 
     isActive = 0;
     if (roboCurrentIsPlayer() != 0) {
-        isActive = func_00AA6F08(battleUnitHandle) != 0;
+        isActive = func_00AA6F08(actor) != 0;
     }
     return isActive;
 }
@@ -41,21 +36,30 @@ void unitCommandSlotsReset(void) {
     gUnitCommandSlots[2] = -1;
 }
 
-void unitSetLinkedIndex(UnitCommandBlock *commandBlock, s32 linkedIndex) {
-    commandBlock->linkedIndex = linkedIndex;
+void unitSetLinkedIndex(BattleActor *actor, s32 linkedIndex) {
+    actor->linkedIndex = linkedIndex;
 }
 
-INCLUDE_ASM("asm/nonmatchings/ov02/tu082", func_00AACB10);
+/*
+ * Stores the value in command slot 0 when the unit's command slot is active. The slot base is held in a local loaded
+ * before the call: a plain `gUnitCommandSlots[0] = commandArg` gives 12 words instead of 15.
+ */
+void unitSetCommandUnitIndex(BattleActor *actor, s32 commandArg) {
+    s32 *commandSlots;
 
-s32 unitCommandSlotActive(s32 battleUnitHandle);
+    commandSlots = gUnitCommandSlots;
+    if (unitCommandSlotActive(actor) != 0) {
+        commandSlots[0] = commandArg;
+    }
+}
 
-void unitSetCommandIndex(UnitCommandBlock *commandBlock, s32 commandIndex)
+void unitSetCommandIndex(BattleActor *actor, s32 commandIndex)
 {
     extern s32 unitCommandSlotActive();
     s32 *commandSlots;
 
     commandSlots = gUnitCommandSlots;
-    commandBlock->commandIndex = commandIndex;
+    actor->selectedCommandIndex = commandIndex;
     if (unitCommandSlotActive())
     {
         commandSlots[1] = commandIndex;
@@ -64,7 +68,7 @@ void unitSetCommandIndex(UnitCommandBlock *commandBlock, s32 commandIndex)
 
 u8 *ov02BattleSlotGet(s32 commandIndex);
 
-void unitSetCommandTarget(UnitCommandBlock *commandBlock, s32 commandIndex, s32 commandArg)
+void unitSetCommandTarget(BattleActor *actor, s32 commandIndex, s32 commandArg)
 {
     extern s32 unitCommandSlotActive();
     s32 *commandSlots;
@@ -72,29 +76,53 @@ void unitSetCommandTarget(UnitCommandBlock *commandBlock, s32 commandIndex, s32 
 
     commandSlots = gUnitCommandSlots;
     battleStatEntry = ov02BattleSlotGet(commandIndex);
-    commandBlock->commandIndex = commandIndex;
+    actor->selectedCommandIndex = commandIndex;
     if (battleStatEntry[6] & 2)
     {
-        commandBlock->commandArgA = commandArg;
-        if (unitCommandSlotActive(commandBlock) != 0)
+        actor->commandArgA = commandArg;
+        if (unitCommandSlotActive(actor) != 0)
         {
             commandSlots[2] = commandArg;
             return;
         }
         return;
     }
-    commandBlock->commandArgB = commandArg;
-    if (unitCommandSlotActive(commandBlock) != 0)
+    actor->commandArgB = commandArg;
+    if (unitCommandSlotActive(actor) != 0)
     {
         commandSlots[3] = commandArg;
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/ov02/tu082", func_00AACC20);
+s32 unitGetLinkedIndex(BattleActor *actor, s32 commandArg) {
+    if (func_00AACA68() != 0 || commandArg != 0) {
+        return actor->linkedIndex;
+    }
+    return 0x13;
+}
 
-INCLUDE_ASM("asm/nonmatchings/ov02/tu082", func_00AACC68);
+/* The slot base is held in a local (direct gUnitCommandSlots access gives 15 words instead of 16) and the active test
+ * comes first (the not-active early return differs by 3 words). */
+s32 unitGetCommandUnitIndex(BattleActor *actor) {
+    s32 *commandSlots;
 
-INCLUDE_ASM("asm/nonmatchings/ov02/tu082", func_00AACCA8);
+    commandSlots = gUnitCommandSlots;
+    if (unitCommandSlotActive(actor) != 0) {
+        return commandSlots[0];
+    }
+    return actor->unitIndex;
+}
+
+/* Same shape as unitGetCommandUnitIndex. */
+s32 unitGetCommandIndex(BattleActor *actor) {
+    s32 *commandSlots;
+
+    commandSlots = gUnitCommandSlots;
+    if (unitCommandSlotActive(actor) != 0) {
+        return commandSlots[1];
+    }
+    return actor->selectedCommandIndex;
+}
 
 INCLUDE_ASM("asm/nonmatchings/ov02/tu082", func_00AACCE8);
 

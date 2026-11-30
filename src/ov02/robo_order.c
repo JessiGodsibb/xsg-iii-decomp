@@ -2,12 +2,11 @@
  * OV02 original TU 70: 0x00aa1908..0x00aa2268 (17 functions)
  */
 #include "common.h"
+#include "ov02/robo_battle_table.h"
 
 typedef int s32;
 typedef signed char s8;
 typedef unsigned char u8;
-
-extern s32 gRoboOrderCurrentUnit;
 
 /* One entry of the robo order table: a key and an active flag. */
 typedef struct RoboOrderEntry {
@@ -27,11 +26,11 @@ typedef struct RoboOrderTable {
 extern RoboOrderTable gRoboOrderTable;
 
 s32 roboOrderGetCurrentUnit(void) {
-    return gRoboOrderCurrentUnit;
+    return gRoboBattleTable.orderCurrentUnit;
 }
 
 void roboOrderSetCurrentUnit(s32 unitId) {
-    gRoboOrderCurrentUnit = unitId;
+    gRoboBattleTable.orderCurrentUnit = unitId;
 }
 
 INCLUDE_ASM("asm/nonmatchings/ov02/robo_order", func_00AA1928);
@@ -57,10 +56,8 @@ s32 roboOrderCursorOutOfRange(void)
     return cursorOutOfRange;
 }
 
-extern s32 D_00AC7E60;
-
 s32 roboOrderGetCounter(void) {
-    return D_00AC7E60;
+    return gRoboOrderTable.orderEntryCount;
 }
 
 s32 roboOrderClearKey(s32 key) {
@@ -98,34 +95,43 @@ s32 roboOrderEntryKey(s32 orderEntryIndex) {
     return gRoboOrderTable.orderEntries[orderEntryIndex].key;
 }
 
-INCLUDE_ASM("asm/nonmatchings/ov02/robo_order", func_00AA1D70);
+s32 roboOrderEntryFindByKey(s32 key) {
+    /* Table held in a local: with direct gRoboOrderTable access the function is 21 words, not 22. */
+    RoboOrderTable *table = &gRoboOrderTable;
+    s32 index;
 
-extern s32 D_00AC7E68;
+    for (index = 0; index < table->orderEntryCount; index++) {
+        if (table->orderEntries[index].active != 0 && table->orderEntries[index].key == key) {
+            return index;
+        }
+    }
+    return -1;
+}
 
 s32 roboOrderGetFlag(void) {
-    return D_00AC7E68;
+    return gRoboOrderTable.orderCursor;
 }
 
 INCLUDE_ASM("asm/nonmatchings/ov02/robo_order", func_00AA1DE0);
 
-extern s32 gRoboOrderCallerFile;
+extern const char gRoboOrderCallerFile[];
 #include "ov02/robo_battle.h"
-s32 func_00AA1300(s32);
-s32 roboParamRollScore(s32);
+s32 func_00AA1300(BattleActor *);
+s32 roboParamRollScore(BattleActor *);
 
 s32 roboOrderCompare(s32 *firstUnitId, s32 *secondUnitId) {
-    s32 firstKey;
-    s32 secondKey;
+    BattleActor *firstActor;
+    BattleActor *secondActor;
     s32 firstRank;
     s32 secondRank;
 
-    firstKey = roboBattleUnitGet(*firstUnitId, &gRoboOrderCallerFile, 0xFB);
-    secondKey = roboBattleUnitGet(*secondUnitId, &gRoboOrderCallerFile, 0xFC);
-    firstRank = roboParamRollScore(firstKey);
-    secondRank = roboParamRollScore(secondKey);
+    firstActor = roboBattleUnitGet(*firstUnitId, gRoboOrderCallerFile, 0xFB);
+    secondActor = roboBattleUnitGet(*secondUnitId, gRoboOrderCallerFile, 0xFC);
+    firstRank = roboParamRollScore(firstActor);
+    secondRank = roboParamRollScore(secondActor);
     if (firstRank == secondRank) {
-        firstRank = func_00AA1300(firstKey);
-        secondRank = func_00AA1300(secondKey);
+        firstRank = func_00AA1300(firstActor);
+        secondRank = func_00AA1300(secondActor);
     }
     return firstRank - secondRank;
 }

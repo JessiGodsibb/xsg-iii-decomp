@@ -2,6 +2,11 @@
  * OV02 original TU 71: 0x00aa2268..0x00aa4a50 (50 functions)
  */
 #include "common.h"
+#include "quadword.h"
+#include "shared.h"
+#include "main/assert_fail.h"
+#include "main/runtime.h"
+#include "ov02/tu071.h"
 
 typedef signed char s8;
 typedef int s32;
@@ -12,72 +17,15 @@ typedef unsigned int u32;
 typedef float f32;
 typedef unsigned char u8;
 
-typedef struct BattleSlot {
-    u8 unmodeled_00[0x90];
-    s32 sefActorFlags;
-    u8 unmodeled_94[0x518 - 0x94];
-    s32 unmodeled_518;
-} BattleSlot;
+#define BATTLE_PI 3.1415927f
 
-typedef struct BattleEntry {
-    s32 unmodeled_00;
-    s16 unmodeled_04;
-    u8 unmodeled_06[0x76 - 0x06];
-    s16 unmodeled_76;
-    u8 unmodeled_78[0x8C - 0x78];
-    s16 unmodeled_8C;
-    u8 unmodeled_8E[0xDA - 0x8E];
-    s16 unmodeled_DA;
-} BattleEntry;
-
-typedef struct BattleUnitSide {
-    u8 unmodeled_00[0x0C];
-    s32 unitSideFlags;
-    u8 commandQueueHeader[0x20];
-    u8 commandQueueStorage[0x20];
-    u8 unmodeled_50[0x2B0 - 0x50];
-    BattleEntry *battleEntry;
-    BattleSlot *unitActor;
-} BattleUnitSide;
+/* BattleUnitSide.targetingFlags bit: a half turn of the actor is still to be applied (battleActorApplyPendingHalfTurn). */
+#define BATTLE_UNIT_PENDING_HALF_TURN 0x400
 
 typedef struct BattleCommand {
     u8 unmodeled_00[0x1C];
     s8 unmodeled_1C;
 } BattleCommand;
-
-typedef struct BattleActor {
-    u8 unmodeled_00[0x24];
-    f32 unmodeled_24;
-    u8 unmodeled_28[0x18];
-    u8 unmodeled_40[0x10];   /* argument of func_00AA3610 */
-    u8 unmodeled_50[0x40];   /* argument of func_00AA3648 / func_00AA3668 */
-    BattleSlot *childActorA;
-    BattleSlot *childActorB;
-    u8 unmodeled_98[0x08];
-    BattleUnitSide *unit_side;
-    s32 unitSefHandle;
-    u8 unmodeled_A8[0x04];
-    s32 battle_key;
-    u8 unmodeled_B0[0x08];
-    s32 messageParam;
-    s32 actorFlags;
-    f32 unmodeled_C0;
-    f32 unmodeled_C4;
-    u8 unmodeled_C8[0x10];
-    s32 actorState;
-    u8 unmodeled_DC[0x04];
-    s32 unmodeled_e0;
-    s32 unitIndex;
-    s32 updateFrameCount;
-    u8 unmodeled_EC[0x144];
-    s32 unmodeled_230;
-    u8 unmodeled_234[0x10];
-    s32 modeWaitCount;
-    s32 modeSefHandle;
-    u8 unmodeled_24C[0x90];
-    s32 unmodeled_2dc;
-    s32 resultCode;
-} BattleActor;
 
 s32 battleActorHasUnitHandle(BattleActor *actor) {
     s32 hasUnitActor;
@@ -85,24 +33,32 @@ s32 battleActorHasUnitHandle(BattleActor *actor) {
 
     hasUnitActor = 0;
     if (actor != 0) {
-        unitSide = actor->unit_side;
+        unitSide = actor->battleUnit;
         if (unitSide != 0) {
-            hasUnitActor = unitSide->unitActor != 0;
+            hasUnitActor = unitSide->motionActor != 0;
         }
     }
     return hasUnitActor;
 }
 
-INCLUDE_ASM("asm/nonmatchings/ov02/tu071", func_00AA2290);
+extern const char gBattleSourceFile[];
+void *roboBattleUnitGet(u32 battleSlotIndex, const char *caller_file, s32 caller_line);
+
+s32 battleSlotHasUnitHandle(s32 battleSlotIndex) {
+    /* One combined guard: an early return for -1 followed by returning the comparison differs by 7 words, nested ifs by 1. */
+    if (battleSlotIndex == -1 || battleActorHasUnitHandle(roboBattleUnitGet(battleSlotIndex, gBattleSourceFile, 0x31)) == 0) {
+        return 0;
+    }
+    return 1;
+}
 
 INCLUDE_ASM("asm/nonmatchings/ov02/tu071", func_00AA22D0);
 
 INCLUDE_ASM("asm/nonmatchings/ov02/tu071", func_00AA2420);
 
-extern s32 gBattleSourceFile;
-extern s32 gBattleAssertUnitSideNull;
-extern s32 gBattleAssertEntryNull;
-BattleEntry *battleEntryAcquire(void *, s32);
+extern const char gBattleAssertUnitSideNull[];
+extern const char gBattleAssertEntryNull[];
+BattleStats *battleEntryAcquire(void *, s32);
 s32 battleEntryFindByKey(s32);
 s32 commandQueueInit(void *, void *, s32);
 s32 unitSideInitEntry(void *, s32);
@@ -110,59 +66,58 @@ s32 roboActorModeClear(void *, void *);
 void *unitSideClaim();
 
 void battleActorAttachUnitSide(BattleActor *actor) {
-    extern s32 assertFailed(s32 *, s32 *, s32);
     s32 hasEntryForKey;
-    BattleEntry *acquiredEntry;
+    BattleStats *acquiredEntry;
     BattleUnitSide *unitSide;
-    BattleEntry *battleEntry;
-    BattleEntry *resetBattleEntry;
+    BattleStats *battleEntry;
+    BattleStats *resetBattleEntry;
 
     unitSide = unitSideClaim();
-    actor->unit_side = unitSide;
+    actor->battleUnit = unitSide;
     if (unitSide == 0) {
-        assertFailed(&gBattleAssertUnitSideNull, &gBattleSourceFile, 0xB5);
+        assertFailed(gBattleAssertUnitSideNull, gBattleSourceFile, 0xB5);
     }
-    unitSide->unitSideFlags = 0;
+    unitSide->targetingFlags = 0;
     commandQueueInit(unitSide->commandQueueHeader, unitSide->commandQueueStorage, 0x20);
     hasEntryForKey = battleEntryFindByKey(actor->battle_key);
-    acquiredEntry = battleEntryAcquire(actor->unit_side, actor->battle_key);
-    actor->unit_side->battleEntry = acquiredEntry;
+    acquiredEntry = battleEntryAcquire(actor->battleUnit, actor->battle_key);
+    actor->battleUnit->stats = acquiredEntry;
     if (acquiredEntry == 0) {
-        assertFailed(&gBattleAssertEntryNull, &gBattleSourceFile, 0xBD);
+        assertFailed(gBattleAssertEntryNull, gBattleSourceFile, 0xBD);
     }
     if (hasEntryForKey == 0) {
-        unitSideInitEntry(actor->unit_side, actor->battle_key);
+        unitSideInitEntry(actor->battleUnit, actor->battle_key);
     }
     battleEntry = 0;
-    if (actor->unit_side != 0) {
-        battleEntry = actor->unit_side->battleEntry;
+    if (actor->battleUnit != 0) {
+        battleEntry = actor->battleUnit->stats;
     }
     resetBattleEntry = 0;
-    battleEntry->unmodeled_76 = 1;
-    if (actor->unit_side != 0) {
-        resetBattleEntry = actor->unit_side->battleEntry;
+    battleEntry->unk_76 = 1;
+    if (actor->battleUnit != 0) {
+        resetBattleEntry = actor->battleUnit->stats;
     }
-    resetBattleEntry->unmodeled_DA = -1;
+    resetBattleEntry->unk_DA = -1;
     roboActorModeClear(actor, resetBattleEntry);
 }
 
 s32 battleEntryRelease(BattleUnitSide *);
 s32 roboCurrentIsEnemy(void *);
-s32 func_00AA3B40();
+void battleActorApplyPendingHalfTurn(BattleActor *actor);
 s32 unitSideRelease(BattleUnitSide *);
 
 void battleActorDetachUnitSide(BattleActor *actor) {
-    func_00AA3B40();
+    battleActorApplyPendingHalfTurn(actor);
     if (roboCurrentIsEnemy(actor) != 0) {
-        battleEntryRelease(actor->unit_side);
+        battleEntryRelease(actor->battleUnit);
     }
-    unitSideRelease(actor->unit_side);
-    actor->unit_side = 0;
+    unitSideRelease(actor->battleUnit);
+    actor->battleUnit = 0;
 }
 
 INCLUDE_ASM("asm/nonmatchings/ov02/tu071", func_00AA2698);
 
-void XenoActorRelease(BattleSlot *);
+void XenoActorRelease(struct XenoActor *);
 s32 unitSoundSlotRelease(void *);
 s32 roboCurrentIsPlayer();
 s32 func_00AB1880(s32);
@@ -170,24 +125,24 @@ s32 unitTblRemove(void *);
 
 void battleActorReleaseUnit(BattleActor *actor) {
     s32 releasedSefHandle;
-    BattleSlot *unitActor;
+    struct XenoActor *unitActor;
     BattleUnitSide *unitSide;
 
     if (roboCurrentIsPlayer() != 0) {
-        unitSoundSlotRelease(actor->unit_side);
+        unitSoundSlotRelease(actor->battleUnit);
     }
-    unitTblRemove(actor->unit_side);
+    unitTblRemove(actor->battleUnit);
     releasedSefHandle = actor->unitSefHandle;
     if (releasedSefHandle != 0) {
         func_00AB1880(releasedSefHandle);
         actor->unitSefHandle = 0;
     }
-    unitSide = actor->unit_side;
+    unitSide = actor->battleUnit;
     if (unitSide != 0) {
-        unitActor = unitSide->unitActor;
+        unitActor = unitSide->motionActor;
         if (unitActor != 0) {
             XenoActorRelease(unitActor);
-            actor->unit_side->unitActor = 0;
+            actor->battleUnit->motionActor = 0;
         }
     }
     actor->actorFlags &= ~2;
@@ -195,102 +150,155 @@ void battleActorReleaseUnit(BattleActor *actor) {
 
 INCLUDE_ASM("asm/nonmatchings/ov02/tu071", func_00AA2A30);
 
-INCLUDE_ASM("asm/nonmatchings/ov02/tu071", func_00AA2D88);
+void roboDeadseqSetFirstMotion(void *robo);
+void vectorRowsZero(void *vectorRows);
+void roboActorModeEnd(void *actor);
+void queueClearCommands();
+s32 func_00AA5B20(void *, s32, s32, s32);
+void battleActorRequestSlotState(BattleActor *actor);
 
-extern s32 gBattleStatusSetArgument;
-extern s32 gBattleStatusClearArgument;
-s32 func_001936F0(s32 *, s32, s32 *, s32);
-s64 sefActorFlagsGet(BattleSlot *);
+void func_00AA2D88(BattleActor *actor) {
+    roboDeadseqSetFirstMotion(actor);
+    vectorRowsZero(actor->vectorRows);
+    roboActorModeEnd(actor);
+    queueClearCommands(actor);
+    actor->updateFrameCount = 1;
+    actor->ratioShadow = 1.0f;
+    actor->ratio = 1.0f;
+    func_00AA5B20(actor, 1, 0, 0);
+    battleActorRequestSlotState(actor);
+}
+
+extern const char gBattleStatusSetArgument[];
+extern const char gBattleStatusClearArgument[];
+void func_001936F0(const char *file, s32 line, const char *message, s32 value);
+s64 sefActorFlagsGet(struct XenoActor *);
 s32 unitClearStatusBits(void *, s32);
 s32 unitSetStatusBits(void *, s32);
 
 void battleActorApplyEntryFlags(BattleActor *actor)
 {
-  BattleSlot *unitActor;
+  struct XenoActor *unitActor;
   u64 unitSefFlags;
   BattleUnitSide *unitSide;
   BattleUnitSide *unitSideAgain;
-  unitSide = actor->unit_side;
+  unitSide = actor->battleUnit;
   unitActor = 0;
   if (unitSide != 0)
   {
-    unitActor = unitSide->unitActor;
+    unitActor = unitSide->motionActor;
   }
   unitSefFlags = ((u64) (sefActorFlagsGet(unitActor) << 0x20)) >> 0x20;
-  unitSideAgain = actor->unit_side;
-  if ((unitSideAgain != 0) && (unitSideAgain->unitActor != 0))
+  unitSideAgain = actor->battleUnit;
+  if ((unitSideAgain != 0) && (unitSideAgain->motionActor != 0))
   {
     if (unitSefFlags & 0x10)
     {
       unitSetStatusBits(actor, 1);
-      func_001936F0(&gBattleSourceFile, 0x1D7, &gBattleStatusSetArgument, actor->messageParam);
+      func_001936F0(gBattleSourceFile, 0x1D7, gBattleStatusSetArgument, actor->messageParam);
     }
     if (unitSefFlags & 8)
     {
       unitClearStatusBits(actor, -2);
-      func_001936F0(&gBattleSourceFile, 0x1DB, &gBattleStatusClearArgument, actor->messageParam);
+      func_001936F0(gBattleSourceFile, 0x1DB, gBattleStatusClearArgument, actor->messageParam);
     }
     if (unitSefFlags & 0x10000000)
     {
-      actor->unmodeled_230 = 1;
+      actor->unk_230 = 1;
     }
   }
 }
 
 INCLUDE_ASM("asm/nonmatchings/ov02/tu071", func_00AA2EC8);
 
-INCLUDE_ASM("asm/nonmatchings/ov02/tu071", func_00AA3340);
+void battleActorRunCallback(BattleActor *actor) {
+    if (actor->battleUnit != 0 && actor->battleUnit->motionActor != 0) {
+        actor->callback(actor);
+    }
+}
 
-INCLUDE_ASM("asm/nonmatchings/ov02/tu071", func_00AA3380);
+void func_00AA2420(BattleActor *actor, s32 flag);
+void roboBattleUnitRegister(void *battleUnit);
+
+void func_00AA3380(BattleActor *actor)
+{
+    if ((actor->actorFlags & 0x800) != 0) {
+        func_00AA2420(actor, 1);
+        roboBattleUnitRegister(actor);
+        actor->actorFlags &= ~0x800;
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/ov02/tu071", func_00AA33D0);
 
-extern s32 D_00ABA1E0;
-extern s32 gBattleMoviePlayer;
-s32 sprintf(s32 *, s32 *, s32, s32);
+extern const char gBattleActorLabelFormat[];
+extern char gBattleMoviePlayer[];
 s32 func_00AA1300();
 
-s32 *battleActorPlayMovie(BattleActor *actor) {
+char *battleActorPlayMovie(BattleActor *actor) {
     s32 movieId;
     movieId = func_00AA1300();
-    sprintf(&gBattleMoviePlayer, &D_00ABA1E0, movieId, actor->battle_key);
-    return &gBattleMoviePlayer;
+    sprintf(gBattleMoviePlayer, gBattleActorLabelFormat, movieId, actor->battle_key);
+    return gBattleMoviePlayer;
 }
 
-s32 XenoActorSetFirstWord(BattleSlot *, s32);
+s32 XenoActorSetFirstWord(struct XenoActor *, s32);
 
 void battleActorRequestSlotState(BattleActor *actor) {
-    BattleSlot *unitActor;
+    struct XenoActor *unitActor;
     BattleUnitSide *unitSide;
 
-    unitSide = actor->unit_side;
+    unitSide = actor->battleUnit;
     unitActor = 0;
     if (unitSide != 0) {
-        unitActor = unitSide->unitActor;
+        unitActor = unitSide->motionActor;
     }
     XenoActorSetFirstWord(unitActor, 0x1E);
 }
 
-INCLUDE_ASM("asm/nonmatchings/ov02/tu071", func_00AA3610);
+void battleActorSetPosition(BattleActor *actor, const Vector4 *src) {
+    QuadwordCopy(&actor->position, src);
+    QuadwordCopy(&actor->targetPosition, src);
+}
 
-INCLUDE_ASM("asm/nonmatchings/ov02/tu071", func_00AA3630);
+void battleActorSetTargetPosition(BattleActor *actor, const Vector4 *src) {
+    QuadwordCopy(&actor->targetPosition, src);
+}
 
-INCLUDE_ASM("asm/nonmatchings/ov02/tu071", func_00AA3648);
+void battleActorSetRotation(BattleActor *actor, const Vector4 *src) {
+    QuadwordCopy(&actor->rotation, src);
+    QuadwordCopy(&actor->targetRotation, src);
+}
 
-INCLUDE_ASM("asm/nonmatchings/ov02/tu071", func_00AA3668);
+void battleActorSetTargetRotation(BattleActor *actor, const Vector4 *src) {
+    QuadwordCopy(&actor->targetRotation, src);
+}
 
-INCLUDE_ASM("asm/nonmatchings/ov02/tu071", func_00AA3680);
+void xglVectorLookRotation(Vector4 *rotation, const Vector4 *from, const Vector4 *to);
 
-s32 func_00AA3648();
-s32 func_00AA3668();
+void battleActorFaceTargetUnit(BattleActor *actor, s32 startFlag)
+{
+    Vector4 rotation;
+    Vector4 vector;
+    BattleActor *target;
+
+    actor->actorFlags |= 4;
+    if (startFlag != 0) {
+        target = roboBattleUnitGet(actor->unitIndex, gBattleSourceFile, 0x2E2);
+        xglVectorLookRotation(&rotation, &actor->position, &target->position);
+        QuadwordCopy(&vector, &actor->targetRotation);
+        vector.y = rotation.y;
+        battleActorSetRotation(actor, &vector);
+    }
+}
 
 void battleActorSetDispatchMode(BattleActor *actor, s32 isStarting) {
     actor->actorFlags &= ~4;
     if (isStarting != 0) {
-        func_00AA3648(actor, actor->unmodeled_50);
+        battleActorSetRotation(actor, &actor->homeRotation.vector);
         return;
     }
-    func_00AA3668(actor, actor->unmodeled_50);
+    battleActorSetTargetRotation(actor, &actor->homeRotation.vector);
 }
 
 INCLUDE_ASM("asm/nonmatchings/ov02/tu071", func_00AA3738);
@@ -299,7 +307,27 @@ s32 battleActorIsStateActive(BattleActor *actor) {
     return (u32) (actor->actorState - 1) < 2U;
 }
 
-INCLUDE_ASM("asm/nonmatchings/ov02/tu071", func_00AA3828);
+/* The slot range of one side in gRoboBattleTable.units: players first, then enemies. */
+typedef struct RoboSlotRange {
+    s32 firstSlot;
+    s32 endSlot;                        /* one past the last */
+} RoboSlotRange;
+
+extern RoboSlotRange gRoboSideSlotRanges[];
+
+void func_00AA3828(BattleActor *actor, s32 advance, s32 *firstSlot, s32 *endSlot) {
+    s32 side;
+    s32 index;
+
+    side = roboCurrentIsEnemy(actor) != 0;
+    if (advance) {
+        side++;
+    }
+    /* Separate variable: masking side in place differs by 6 words. */
+    index = side & 1;
+    *firstSlot = gRoboSideSlotRanges[index].firstSlot;
+    *endSlot = gRoboSideSlotRanges[index].endSlot;
+}
 
 INCLUDE_ASM("asm/nonmatchings/ov02/tu071", func_00AA3898);
 
@@ -307,11 +335,17 @@ INCLUDE_ASM("asm/nonmatchings/ov02/tu071", func_00AA3920);
 
 INCLUDE_ASM("asm/nonmatchings/ov02/tu071", func_00AA39A8);
 
-INCLUDE_ASM("asm/nonmatchings/ov02/tu071", func_00AA3B40);
+void battleActorApplyPendingHalfTurn(BattleActor *actor) {
+    BattleUnitSide *unitSide;
 
-s32 func_00AA3680();
-s32 battleSecondaryAddClamped();
-s32 func_00AABE48();
+    unitSide = actor->battleUnit;
+    if (unitSide->targetingFlags & BATTLE_UNIT_PENDING_HALF_TURN) {
+        actor->homeRotation.vector.y += BATTLE_PI;
+        unitSide->targetingFlags &= ~BATTLE_UNIT_PENDING_HALF_TURN;
+    }
+}
+
+void battleSecondaryAddClamped();
 s32 func_00AADBA0();
 s32 func_00AADFC8();
 s32 func_00AAE040();
@@ -320,19 +354,19 @@ void battleActorBeginEntry(BattleActor *actor) {
     extern s32 publishEntryRecords();
     s32 unitFlagsCleared;
     BattleUnitSide *unitSide;
-    BattleEntry *battleEntry;
+    BattleStats *battleEntry;
 
-    func_00AA3680(actor, 0);
-    unitSide = actor->unit_side;
-    actor->unmodeled_e0 = 1;
+    battleActorFaceTargetUnit(actor, 0);
+    unitSide = actor->battleUnit;
+    actor->gauge = 1;
     battleEntry = 0;
-    unitFlagsCleared = unitSide->unitSideFlags & ~0x2000;
-    unitSide->unitSideFlags = unitFlagsCleared;
+    unitFlagsCleared = unitSide->targetingFlags & ~0x2000;
+    unitSide->targetingFlags = unitFlagsCleared;
     if (unitSide != 0) {
-        battleEntry = unitSide->battleEntry;
+        battleEntry = unitSide->stats;
     }
-    battleSecondaryAddClamped(actor, battleEntry->unmodeled_04);
-    func_00AABE48(actor);
+    battleSecondaryAddClamped(actor, battleEntry->secondaryCap);
+    queueClearCommands(actor);
     publishEntryRecords();
     func_00AADBA0(actor);
     func_00AADFC8(actor);
@@ -340,31 +374,30 @@ void battleActorBeginEntry(BattleActor *actor) {
 }
 
 void battleActorSetDispatchMode(BattleActor *actor, s32 mode);
-extern s32 gBattleAssertActorNull;
+extern const char gBattleAssertActorNull[];
 void soundSlotReleaseCurrent();
 void func_00AA4278(void *, s32);
 void roboActorModeEnd(void *);
 void func_00AAE158(void *);
 
 void battleActorUpdate(BattleActor *actor) {
-    extern void assertFailed(s32 *, s32 *, s32);
     extern void battleActorSetDispatchMode();
     extern void publishEntryRecords();
     s32 waitCount;
     BattleUnitSide *unitSide;
-    BattleSlot *childActorA;
-    BattleSlot *childActorB;
-    BattleEntry *battleEntry;
+    struct XenoActor *childActorA;
+    struct XenoActor *childActorB;
+    BattleStats *battleEntry;
 
     if (actor == 0) {
-        assertFailed(&gBattleAssertActorNull, &gBattleSourceFile, 0x3BF);
+        assertFailed(gBattleAssertActorNull, gBattleSourceFile, 0x3BF);
     }
-    unitSide = actor->unit_side;
+    unitSide = actor->battleUnit;
     battleEntry = 0;
     if (unitSide != 0) {
-        battleEntry = unitSide->battleEntry;
+        battleEntry = unitSide->stats;
     }
-    if (battleEntry->unmodeled_8C > 0) {
+    if (battleEntry->activeMode > 0) {
         waitCount = actor->modeWaitCount;
         if (waitCount >= 2) {
             actor->modeWaitCount = waitCount - 1;
@@ -374,13 +407,13 @@ void battleActorUpdate(BattleActor *actor) {
     }
     soundSlotReleaseCurrent();
     func_00AA4278(actor, 3);
-    childActorA = actor->childActorA;
+    childActorA = actor->members[0];
     if (childActorA != 0) {
-        childActorA->sefActorFlags &= ~4;
+        childActorA->drawFlags &= ~4;
     }
-    childActorB = actor->childActorB;
+    childActorB = actor->members[1];
     if (childActorB != 0) {
-        childActorB->sefActorFlags &= ~4;
+        childActorB->drawFlags &= ~4;
     }
     battleActorSetDispatchMode(actor, 0);
     func_00AAE158(actor);
@@ -389,17 +422,13 @@ void battleActorUpdate(BattleActor *actor) {
     actor->updateFrameCount += 1;
 }
 
-void battleActorRequestSlotState(BattleActor *actor);
 void battleActorApplyModeFlags(BattleActor *actor, s32 mode);
 void battleActorPostStartEvent(BattleActor *actor);
 s32 calcStatGet(void *, s32, s32);
 s32 func_00A81868(void *, s32);
 s32 func_00A94218(void *);
-void *roboBattleUnitGet(u32 battleSlotIndex, const char *caller_file, s32 caller_line);
 s32 roboSetActive(s32);
-s32 func_00AA3610(void *, void *);
-s32 func_00AA5B20(void *, s32, s32, s32);
-s32 func_00AAB820(s32, void *, void *, s32 *, s32);
+s32 func_00AAB820(s32, void *, void *, const char *, s32);
 s32 entryTeardown();
 s32 battleEntryStartDefault(s32);
 s32 battleUnitSubmitQueuedValue(void *, s32, s32);
@@ -409,7 +438,7 @@ s32 battleActorTryStart(BattleActor *actor) {
     extern s32 func_00AA4780(void *, void *, s32, s32);
     extern s32 publishEntryRecords();
     extern s32 seStartDefaultVoice(s32);
-    BattleEntry *battleEntry;
+    BattleStats *battleEntry;
     s32 startAction;
     s32 scaledAmount;
     s32 started;
@@ -418,27 +447,27 @@ s32 battleActorTryStart(BattleActor *actor) {
     s32 startEntryId;
 
     started = 0;
-    startAction = calcStatGet(actor->unit_side, 0, 0x4000);
+    startAction = calcStatGet(actor->battleUnit, 0, 0x4000);
     if (startAction > 0) {
         entryTeardown();
         roboSetActive(1);
         battleActorApplyModeFlags(actor, 3);
-        func_00AA3610(actor, actor->unmodeled_40);
+        battleActorSetPosition(actor, &actor->homePosition);
         battleActorSetDispatchMode(actor, 1);
-        targetRoboUnit = roboBattleUnitGet(actor->unitIndex, &gBattleSourceFile, 0x3F6);
-        func_00AAB820(0x10, actor, targetRoboUnit, &gBattleSourceFile, 0x3F6);
+        targetRoboUnit = roboBattleUnitGet(actor->unitIndex, gBattleSourceFile, 0x3F6);
+        func_00AAB820(0x10, actor, targetRoboUnit, gBattleSourceFile, 0x3F6);
         startEntryId = stringTableEntryGet(startAction + 0x32);
         battleEntryStartDefault(startEntryId);
         if (startAction == 1) {
             func_00AA5B20(actor, 0x1E, 0, 0);
             seStartDefaultVoice(0x29);
             func_00AA4780(actor, actor, 0x136, 0xD);
-            unitSide = actor->unit_side;
+            unitSide = actor->battleUnit;
             battleEntry = 0;
             if (unitSide != 0) {
-                battleEntry = unitSide->battleEntry;
+                battleEntry = unitSide->stats;
             }
-            scaledAmount = (battleEntry->unmodeled_00 * 0x50) / 100;
+            scaledAmount = (battleEntry->currentCap * 0x50) / 100;
             func_00A81868(unitSide, -scaledAmount);
             publishEntryRecords();
             battleUnitSubmitQueuedValue(actor, scaledAmount, 1);
@@ -449,7 +478,7 @@ s32 battleActorTryStart(BattleActor *actor) {
         started = 1;
         battleActorRequestSlotState(actor);
     }
-    func_00A94218(actor->unit_side);
+    func_00A94218(actor->battleUnit);
     return started;
 }
 
@@ -462,7 +491,7 @@ s32 battleActorIsReady(BattleActor *actor) {
 
     activeRoboMode = roboBattleStateBlockGet();
     isReady = curActorModeIsOneOrTwo(activeRoboMode);
-    if ((isReady != 0) || !(actor->unmodeled_24 < 0.4f)) {
+    if ((isReady != 0) || !(actor->position.y < 0.4f)) {
         isReady = 1;
     }
     return isReady;
@@ -483,17 +512,17 @@ void battleActorApplyModeFlags(BattleActor *actor, s32 actionFlags)
     s32 modeLowBit;
     BattleUnitSide *unitSideAgain;
     BattleUnitSide *unitSide;
-    BattleSlot *unitActor;
-    BattleSlot *unitActorAgain;
+    struct XenoActor *unitActor;
+    struct XenoActor *unitActorAgain;
 
-    unitSide = actor->unit_side;
-    if ((unitSide != 0) && (unitSide->unitActor != 0))
+    unitSide = actor->battleUnit;
+    if ((unitSide != 0) && (unitSide->motionActor != 0))
     {
         modeLowBit = 1;
         modeLowBit = actionFlags & modeLowBit;
         if (actionFlags & 2)
         {
-            if (unitSide->battleEntry->unmodeled_8C > 0)
+            if (unitSide->stats->activeMode > 0)
             {
                 roboModeEffectRelease();
                 actor->modeSefHandle = func_00AA4780(actor, 0, 0x136, 0x15);
@@ -505,59 +534,59 @@ void battleActorApplyModeFlags(BattleActor *actor, s32 actionFlags)
             func_00AA4890(actor);
         }
         unitActorAgain = 0;
-        unitSideAgain = actor->unit_side;
-        actor->unmodeled_C4 = 1.0f;
-        actor->unmodeled_C0 = 1.0f;
+        unitSideAgain = actor->battleUnit;
+        actor->ratioShadow = 1.0f;
+        actor->ratio = 1.0f;
         if (unitSideAgain != 0)
         {
-            unitActorAgain = unitSideAgain->unitActor;
+            unitActorAgain = unitSideAgain->motionActor;
         }
         unitActor = 0;
         if (unitSideAgain != 0)
         {
-            unitActor = unitSideAgain->unitActor;
+            unitActor = unitSideAgain->motionActor;
         }
-        unitActorAgain->sefActorFlags = unitActor->sefActorFlags & (~4);
+        unitActorAgain->drawFlags = unitActor->drawFlags & (~4);
     }
 }
 
 void battleActorPostResetEvents(BattleActor *actor);
 
 void battleActorReset(BattleActor *actor) {
-    actor->unmodeled_C4 = 0;
+    actor->ratioShadow = 0;
     roboModeEffectRelease();
     battleActorPostResetEvents(actor);
 }
 
 INCLUDE_ASM("asm/nonmatchings/ov02/tu071", func_00AA4488);
 
-extern s32 gBattleResultEventOwner;
-extern s32 gBattleResultEventArgument;
-s32 func_00193730(s32 *, s32 *, s32, s32 *, s32);
+extern const char gBattleResultEventOwner[];
+extern const char gBattleResultEventArgument[];
+s32 func_00193730(const char *, const char *, s32, const char *, s32);
 s32 battleResultActivate(s32);
 
 void battleActorFinishEntry(BattleActor *actor) {
     BattleUnitSide *unitSide;
-    BattleSlot *childActorA;
-    BattleSlot *childActorB;
-    BattleSlot *unitActor;
+    struct XenoActor *childActorA;
+    struct XenoActor *childActorB;
+    struct XenoActor *unitActor;
 
-    unitSide = actor->unit_side;
+    unitSide = actor->battleUnit;
     unitActor = 0;
     if (unitSide != 0) {
-        unitActor = unitSide->unitActor;
+        unitActor = unitSide->motionActor;
     }
-    childActorA = actor->childActorA;
-    unitActor->unmodeled_518 = actor->unmodeled_2dc;
+    childActorA = actor->members[0];
+    unitActor->rsrc[5] = actor->unk_2DC;
     if (childActorA != 0) {
-        childActorA->sefActorFlags |= 4;
+        childActorA->drawFlags |= 4;
     }
-    childActorB = actor->childActorB;
+    childActorB = actor->members[1];
     if (childActorB != 0) {
-        childActorB->sefActorFlags |= 4;
+        childActorB->drawFlags |= 4;
     }
     if (actor->resultCode == 0) {
-        func_00193730(&gBattleResultEventOwner, &gBattleSourceFile, 0x4DB, &gBattleResultEventArgument, actor->messageParam);
+        func_00193730(gBattleResultEventOwner, gBattleSourceFile, 0x4DB, gBattleResultEventArgument, actor->messageParam);
     }
     battleResultActivate(actor->resultCode);
 }
@@ -566,16 +595,16 @@ INCLUDE_ASM("asm/nonmatchings/ov02/tu071", func_00AA46F0);
 
 INCLUDE_ASM("asm/nonmatchings/ov02/tu071", func_00AA4780);
 
-s32 sefReleaseGroupMatches(BattleSlot *, s32);
+s32 sefReleaseGroupMatches(struct XenoActor *, s32);
 
 void battleActorPostEvent(BattleActor *actor, s32 category, s32 event) {
-    BattleSlot *unitActor;
+    struct XenoActor *unitActor;
     BattleUnitSide *unitSide;
 
-    unitSide = actor->unit_side;
+    unitSide = actor->battleUnit;
     unitActor = 0;
     if (unitSide != 0) {
-        unitActor = unitSide->unitActor;
+        unitActor = unitSide->motionActor;
     }
     sefReleaseGroupMatches(unitActor, (category << 0xC) | event);
 }
@@ -601,7 +630,7 @@ void battleActorPostEndEvent(BattleActor *actor) {
 s32 unitSoundSlotStart(BattleUnitSide *);
 
 void battleActorClearSideRecord(BattleActor *actor) {
-    unitSoundSlotStart(actor->unit_side);
+    unitSoundSlotStart(actor->battleUnit);
 }
 
 s32 unitSoundStartRecord(BattleUnitSide *, BattleCommand *);
@@ -612,5 +641,5 @@ void battleActorHandleCommand(BattleActor *actor, BattleCommand *command) {
         seStartDefaultVoice(0x25);
         return;
     }
-    unitSoundStartRecord(actor->unit_side, command);
+    unitSoundStartRecord(actor->battleUnit, command);
 }

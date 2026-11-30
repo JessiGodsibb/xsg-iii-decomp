@@ -2,6 +2,7 @@
  * OV02 original TU 81: 0x00aabe08..0x00aaca68 (26 functions)
  */
 #include "common.h"
+#include "ov02/tu071.h"
 
 typedef signed char s8;
 typedef int s32;
@@ -9,49 +10,32 @@ typedef unsigned int u32;
 typedef short s16;
 typedef unsigned char u8;
 
-typedef struct RoboPartParameters {
-    u8 unmodeled_000[0x40];
-    s16 parameterValues[1];             /* 0x40, indexed by the per-slot index; the count is not used here */
-} RoboPartParameters;
-
-typedef struct RoboMechPart {
-    u8 unmodeled_000[0x2B0];
-    RoboPartParameters *parameters; /* 0x2B0 */
-} RoboMechPart;
-
-typedef struct RoboCommandUnit {
-    u8 unmodeled_000[0xA0];
-    RoboMechPart *mechPart;     /* 0xA0 */
-    u8 unmodeled_A4[0x40];
-    s32 primarySlot;                /* 0xE4 */
-    u8 unmodeled_E8[0x178];
-    s32 commandCount;                 /* 0x260 */
-    s32 commandIndex;                 /* 0x264 */
-    s32 notEmptyAsserted;                  /* 0x268 */
-    u8 unmodeled_26C[0x8];
-    s32 commands[20];           /* 0x274 */
-    s32 commandTargetIndex;                 /* 0x2C4 */
-    s32 secondarySlot;                 /* 0x2C8 */
-    u8 unmodeled_2CC[0x8];
-    s32 resetSentinelA;           /* 0x2D4 */
-    s32 resetSentinelB;           /* 0x2D8 */
-} RoboCommandUnit;
-s32 func_00AABE48();
+void queueClearCommands(BattleActor *commandUnit);
 s32 memset();
 
-void queueReset(RoboCommandUnit *commandUnit)
+void queueReset(BattleActor *commandUnit)
 {
   memset(&commandUnit->commandCount, 0, 0x7C);
-  commandUnit->resetSentinelB = -1;
-  commandUnit->resetSentinelA = -1;
-  func_00AABE48(commandUnit);
+  commandUnit->commandArgB = -1;
+  commandUnit->commandArgA = -1;
+  queueClearCommands(commandUnit);
 }
 
-INCLUDE_ASM("asm/nonmatchings/ov02/tu081", func_00AABE48);
+/*
+ * Clears the command state and sets unk_270 to -1. The statement order is codegen-forcing: ascending offset order
+ * (count, index, flag, +0x26C, +0x270) differs by 3 words.
+ */
+void queueClearCommands(BattleActor *commandUnit) {
+    commandUnit->unk_270 = -1;
+    commandUnit->commandCount = 0;
+    commandUnit->notEmptyAsserted = 0;
+    commandUnit->unk_26C = 0;
+    commandUnit->commandIndex = 0;
+}
 
 INCLUDE_ASM("asm/nonmatchings/ov02/tu081", func_00AABE68);
 
-s32 queueGetCurrent(RoboCommandUnit *commandUnit) {
+s32 queueGetCurrent(BattleActor *commandUnit) {
     s32 commandIndex;
     s32 commandCount;
 
@@ -65,7 +49,7 @@ s32 queueGetCurrent(RoboCommandUnit *commandUnit) {
     return 0;
 }
 
-void queueAdvance(RoboCommandUnit *commandUnit) {
+void queueAdvance(BattleActor *commandUnit) {
     s32 commandIndex;
 
     commandIndex = commandUnit->commandIndex;
@@ -74,23 +58,23 @@ void queueAdvance(RoboCommandUnit *commandUnit) {
     }
 }
 
-void queueAssertNotEmptyAndFlag(RoboCommandUnit *commandUnit);
+void queueAssertNotEmptyAndFlag(BattleActor *commandUnit);
 s32 func_00AAC210();
 
-void queueRestartWithValue(RoboCommandUnit *commandUnit, s32 commandId) {
-    func_00AABE48(commandUnit);
+void queueRestartWithValue(BattleActor *commandUnit, s32 commandId) {
+    queueClearCommands(commandUnit);
     func_00AAC210(commandUnit, commandId);
     queueAssertNotEmptyAndFlag(commandUnit);
 }
 
 INCLUDE_ASM("asm/nonmatchings/ov02/tu081", func_00AAC210);
 
-void queueSetPair(RoboCommandUnit *commandUnit, s32 commandTargetIndex, s32 secondarySlot) {
+void queueSetPair(BattleActor *commandUnit, s32 commandTargetIndex, s32 secondarySlot) {
     commandUnit->commandTargetIndex = commandTargetIndex;
     commandUnit->secondarySlot = secondarySlot;
 }
 
-void queuePop(RoboCommandUnit *commandUnit) {
+void queuePop(BattleActor *commandUnit) {
     s32 commandCount;
 
     commandCount = commandUnit->commandCount;
@@ -99,23 +83,23 @@ void queuePop(RoboCommandUnit *commandUnit) {
     }
 }
 
-s32 queueIsEmpty(RoboCommandUnit *commandUnit);
-extern s32 queueSourceFile;
-extern s32 queueNotEmptyAssertText;
-s32 func_001936F0(s32 *, s32, s32 *);
+s32 queueIsEmpty(BattleActor *commandUnit);
+extern const char queueSourceFile[];
+extern const char queueNotEmptyAssertText[];
+s32 func_001936F0(const char *, s32, const char *);
 
-void queueAssertNotEmptyAndFlag(RoboCommandUnit *commandUnit) {
+void queueAssertNotEmptyAndFlag(BattleActor *commandUnit) {
     if (queueIsEmpty(commandUnit) != 0) {
-        func_001936F0(&queueSourceFile, 0xD3, &queueNotEmptyAssertText);
+        func_001936F0(queueSourceFile, 0xD3, queueNotEmptyAssertText);
     }
     commandUnit->notEmptyAsserted = 1;
 }
 
-s32 queueIsEmpty(RoboCommandUnit *commandUnit) {
+s32 queueIsEmpty(BattleActor *commandUnit) {
     return commandUnit->commandCount == 0;
 }
 
-s32 queueIsAtStart(RoboCommandUnit *commandUnit) {
+s32 queueIsAtStart(BattleActor *commandUnit) {
     s32 isOnFirstCommand;
 
     isOnFirstCommand = 0;
@@ -125,7 +109,7 @@ s32 queueIsAtStart(RoboCommandUnit *commandUnit) {
     return isOnFirstCommand;
 }
 
-s32 queueIsExhausted(RoboCommandUnit *commandUnit)
+s32 queueIsExhausted(BattleActor *commandUnit)
 {
   return commandUnit->commandCount <= commandUnit->commandIndex;
 }
@@ -133,65 +117,65 @@ s32 queueIsExhausted(RoboCommandUnit *commandUnit)
 s32 roboCommandSubmitQueued();
 
 void queueRunPrimaryAction(void) {
-    extern s32 func_00AB5B08(s32, s32 *, s32);
+    extern s32 func_00AB5B08(s32, const char *, s32);
     roboCommandSubmitQueued();
-    func_00AB5B08(2, &queueSourceFile, 0xF2);
+    func_00AB5B08(2, queueSourceFile, 0xF2);
 }
 
 s32 roboCommandSubmitLookup();
 
 void queueRunSecondaryAction(void) {
-    extern s32 func_00AB5B08(s32, s32 *, s32);
+    extern s32 func_00AB5B08(s32, const char *, s32);
     roboCommandSubmitLookup();
-    func_00AB5B08(2, &queueSourceFile, 0xFA);
+    func_00AB5B08(2, queueSourceFile, 0xFA);
 }
 
-void queueAdvance(RoboCommandUnit *commandUnit);
+void queueAdvance(BattleActor *commandUnit);
 void *roboBattleUnitGet(u32 battleSlotIndex, const char *caller_file, s32 caller_line);
 void roboActorModeStart(void *, s32);
-void func_00AAB820(s32, void *, void *, s32 *, s32);
+void func_00AAB820(s32, void *, void *, const char *, s32);
 void publishEntryRecords(void);
 void seStartDefaultVoice(s32);
 
-void queueCommitWithMode(RoboCommandUnit *commandUnit, s32 commitMode) {
-    extern void func_00AB5B08(s32, s32 *, s32);
+void queueCommitWithMode(BattleActor *commandUnit, s32 commitMode) {
+    extern void func_00AB5B08(s32, const char *, s32);
     void *primaryUnit;
-    primaryUnit = roboBattleUnitGet(commandUnit->primarySlot, &queueSourceFile, 0x100);
-    func_00AAB820(0x16, commandUnit, primaryUnit, &queueSourceFile, 0x100);
+    primaryUnit = roboBattleUnitGet(commandUnit->unitIndex, queueSourceFile, 0x100);
+    func_00AAB820(0x16, commandUnit, primaryUnit, queueSourceFile, 0x100);
     seStartDefaultVoice(0x24);
     roboActorModeStart(commandUnit, commitMode);
     publishEntryRecords();
-    func_00AB5B08(3, &queueSourceFile, 0x108);
+    func_00AB5B08(3, queueSourceFile, 0x108);
     queueAdvance(commandUnit);
 }
 
 INCLUDE_ASM("asm/nonmatchings/ov02/tu081", func_00AAC500);
 
-void queueSkipCurrent(RoboCommandUnit *commandUnit) {
-    extern s32 func_00AB5B08(s32, s32 *, s32);
-    func_00AB5B08(5, &queueSourceFile, 0x123);
+void queueSkipCurrent(BattleActor *commandUnit) {
+    extern s32 func_00AB5B08(s32, const char *, s32);
+    func_00AB5B08(5, queueSourceFile, 0x123);
     queueAdvance(commandUnit);
 }
 
 s32 ov02AdjustRollDown(s32, s32);
 s32 roboCommandSubmitSlot(void *);
 
-void queueRunTertiaryAction(RoboCommandUnit *commandUnit) {
-    extern s32 func_00AB5B08(s32, s32 *, s32);
+void queueRunTertiaryAction(BattleActor *commandUnit) {
+    extern s32 func_00AB5B08(s32, const char *, s32);
     ov02AdjustRollDown(1, commandUnit->commandTargetIndex);
     roboCommandSubmitSlot(commandUnit);
-    func_00AB5B08(2, &queueSourceFile, 0x131);
+    func_00AB5B08(2, queueSourceFile, 0x131);
 }
 
 void battleActorSetDispatchMode(void *, s32);
 
-void queueCommitAndActivate(RoboCommandUnit *commandUnit) {
-    extern void func_00AB5B08(s32, s32 *, s32);
+void queueCommitAndActivate(BattleActor *commandUnit) {
+    extern void func_00AB5B08(s32, const char *, s32);
     void *primaryUnit;
-    primaryUnit = roboBattleUnitGet(commandUnit->primarySlot, &queueSourceFile, 0x137);
-    func_00AAB820(0x1B, commandUnit, primaryUnit, &queueSourceFile, 0x137);
+    primaryUnit = roboBattleUnitGet(commandUnit->unitIndex, queueSourceFile, 0x137);
+    func_00AAB820(0x1B, commandUnit, primaryUnit, queueSourceFile, 0x137);
     battleActorSetDispatchMode(commandUnit, 1);
-    func_00AB5B08(0xC, &queueSourceFile, 0x13B);
+    func_00AB5B08(0xC, queueSourceFile, 0x13B);
     queueAdvance(commandUnit);
 }
 
@@ -204,25 +188,31 @@ s32 queueIsValidSlot(s32 commandIndex, u32 slotNumber) {
     return isValid;
 }
 
-INCLUDE_ASM("asm/nonmatchings/ov02/tu081", func_00AAC6C0);
+/* True when the command index is below 0x12 and the slot is 8. Returning the && expression itself differs by 6 words. */
+s32 func_00AAC6C0(s32 commandIndex, s32 slotNumber) {
+    if (commandIndex < 0x12 && slotNumber == 8) {
+        return 1;
+    }
+    return 0;
+}
 
 extern s32 queueSlotValueIndices[];
 
-s16 queueGetSlotValue(RoboCommandUnit *commandUnit, s32 slotId) {
-    RoboMechPart *mechPart;
-    RoboPartParameters *partParameters;
+s16 queueGetSlotValue(BattleActor *commandUnit, s32 slotId) {
+    BattleUnitSide *unitSide;
+    BattleStats *stats;
     u32 parameterIndex;
 
     parameterIndex = slotId - 6;
     if (!(parameterIndex < 6U)) {
         return 0;
     }
-    mechPart = commandUnit->mechPart;
-    partParameters = 0;
-    if (mechPart != 0) {
-        partParameters = mechPart->parameters;
+    unitSide = commandUnit->battleUnit;
+    stats = 0;
+    if (unitSide != 0) {
+        stats = unitSide->stats;
     }
-    return partParameters->parameterValues[queueSlotValueIndices[parameterIndex]];
+    return stats->parameterValues[queueSlotValueIndices[parameterIndex]];
 }
 
 INCLUDE_ASM("asm/nonmatchings/ov02/tu081", func_00AAC730);

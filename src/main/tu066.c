@@ -1193,7 +1193,7 @@ void gameSuspendSoundThreads(void) {
 
     threadEntry = &gSbThreadBlock.threadEntryTable->threadEntries[0];
     if ((gSbThreadBlock.threadEntryTable != 0) && (threadEntry->threadSlot >= 0)) {
-        threadFlags = gSbThreadBlock.threadFlags | 0x20;
+        threadFlags = gSbThreadBlock.threadFlags | SB_THREAD_SLOT_SAVED;
         gSbThreadBlock.threadFlags = threadFlags;
         threadSlot = threadEntry->threadSlot;
         gSbThreadBlock.currentThreadSlot = threadSlot;

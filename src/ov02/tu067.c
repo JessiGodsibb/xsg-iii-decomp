@@ -2,8 +2,9 @@
  * OV02 original TU 67: 0x00a9e738..0x00a9ff28 (23 functions)
  */
 #include "common.h"
-
-INCLUDE_ASM("asm/nonmatchings/ov02/tu067", func_00A9E738);
+#include "quadword.h"
+#include "shared.h"
+#include "main/xgl_camera.h"
 
 typedef signed char s8;
 typedef int s32;
@@ -32,7 +33,9 @@ typedef struct SoundRecord {
     s32 playbackFlags;               /* 0x0C */
     s32 priority;            /* 0x10 */
     f32 volume;              /* 0x14 */
-    u8 unk_18[0xFC];
+    u8 unk_18[0xB0 - 0x18];
+    Vector4 vectors[4];              /* 0xB0: four copies of gDefaultSpringOffset */
+    u8 unk_F0[0x114 - 0xF0];
     u8 *remaining;           /* 0x114: byte counter, read through the pointer */
     u8 unk_118[8];
     f32 threshold;           /* 0x120 */
@@ -44,9 +47,20 @@ typedef struct SoundRecord {
 s32 sbBaseBlockIdGet(void);
 void *memset(void *dest, s32 value, s32 size);
 s32 soundRecordGetLevel(SoundRecord *soundRecord);
-extern char gSoundRecordAssertFile[];
-extern char gSoundRecordAssertMessage[];
+extern const char gSoundRecordAssertFile[];
+extern const char gSoundRecordAssertMessage[];
 void assertFailed(const char *message, const char *file, int line);
+
+/* Clears one sound record, then loads the four vectors from +0xB0 on from gDefaultSpringOffset. */
+void soundRecordReset(SoundRecord *soundRecord) {
+    memset(soundRecord, 0, sizeof(SoundRecord));
+    soundRecord->averageLevel = 0;
+    soundRecord->remaining = 0;
+    QuadwordCopy(&soundRecord->vectors[0], &gDefaultSpringOffset);
+    QuadwordCopy(&soundRecord->vectors[1], &gDefaultSpringOffset);
+    QuadwordCopy(&soundRecord->vectors[2], &gDefaultSpringOffset);
+    QuadwordCopy(&soundRecord->vectors[3], &gDefaultSpringOffset);
+}
 
 void soundRecordInit(SoundRecord *soundRecord, s32 playbackMode, s32 gain, s32 playbackFlags, s32 priority, f32 volume) {
     s32 baseBlockId;
@@ -106,7 +120,28 @@ s32 soundRecordIsDrained(SoundRecord *soundRecord) {
     return 0;
 }
 
-INCLUDE_ASM("asm/nonmatchings/ov02/tu067", func_00A9F7E0);
+/* The move script motions, in the order of gMoveScriptMotionNames. */
+typedef enum MoveScriptMotion {
+    MVS_MOTION_STAND,
+    MVS_MOTION_FRONT,
+    MVS_MOTION_BACK,
+    MVS_MOTION_RIGHT,
+    MVS_MOTION_LEFT,
+    MVS_MOTION_UP,
+    MVS_MOTION_DOWN,
+    MVS_MOTION_ATTACKEND,
+    MVS_MOTION_COUNT
+} MoveScriptMotion;
+
+extern const char *gMoveScriptMotionNames[];    /* s_aszMotionName in the assert text, MVS_MOTION_COUNT names */
+extern const char gMoveScriptMotionNameAssert[];
+
+const char *moveScriptMotionNameGet(unsigned int motion) {
+    if (motion >= MVS_MOTION_COUNT) {
+        assertFailed(gMoveScriptMotionNameAssert, gSoundRecordAssertFile, 0x247);
+    }
+    return gMoveScriptMotionNames[motion];
+}
 
 s32 soundRecordClampGain(SoundRecord *soundRecord) {
     f32 gain;
@@ -142,4 +177,14 @@ s32 soundDeadbandSign(f32 deviation) {
     return 0;
 }
 
-INCLUDE_ASM("asm/nonmatchings/ov02/tu067", func_00A9FED8);
+#define MVS_CATEGORY_BIT_COUNT 0x20
+
+extern s32 gMoveScriptCategoryList[];   /* s_aCateList in the assert text: one category per flag bit */
+extern const char gMoveScriptCategoryBitAssert[];
+
+s32 moveScriptCategoryGet(unsigned int bit) {
+    if (bit >= MVS_CATEGORY_BIT_COUNT) {
+        assertFailed(gMoveScriptCategoryBitAssert, gSoundRecordAssertFile, 0x337);
+    }
+    return gMoveScriptCategoryList[bit];
+}

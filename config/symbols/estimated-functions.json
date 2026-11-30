@@ -2628,7 +2628,7 @@
      1
     ],
     [
-     "roboValidValueGet",
+     "sbSavedThreadSlotGet",
      11063648,
      36,
      1
@@ -4446,7 +4446,7 @@
      1
     ],
     [
-     "func_00A99730",
+     "unitActorNudgeZ",
      11114288,
      100,
      1
@@ -4458,7 +4458,7 @@
      1
     ],
     [
-     "func_00A997E8",
+     "unitSetupShortStep",
      11114472,
      120,
      1
@@ -4512,13 +4512,13 @@
      1
     ],
     [
-     "func_00A99B90",
+     "unitCmdRefreshPhaseWait",
      11115408,
      88,
      1
     ],
     [
-     "func_00A99BE8",
+     "unitCmdRefreshPhaseWait2",
      11115496,
      88,
      1
@@ -4884,7 +4884,7 @@
      1
     ],
     [
-     "func_00A9D9A8",
+     "soundSlotJpegReadDone",
      11131304,
      88,
      1
@@ -4992,7 +4992,7 @@
      1
     ],
     [
-     "func_00A9E4D8",
+     "soundSlotsAllFree",
      11134168,
      72,
      1
@@ -5022,13 +5022,13 @@
      1
     ],
     [
-     "func_00A9E5A8",
+     "cameraWindowSetBand",
      11134376,
      80,
      1
     ],
     [
-     "func_00A9E5F8",
+     "cameraWindowSetFull",
      11134456,
      80,
      1
@@ -5064,7 +5064,7 @@
      1
     ],
     [
-     "func_00A9E738",
+     "soundRecordReset",
      11134776,
      108,
      1
@@ -5160,7 +5160,7 @@
      1
     ],
     [
-     "func_00A9F7E0",
+     "moveScriptMotionNameGet",
      11139040,
      80,
      1
@@ -5196,7 +5196,7 @@
      1
     ],
     [
-     "func_00A9FED8",
+     "moveScriptCategoryGet",
      11140824,
      80,
      1
@@ -5328,7 +5328,7 @@
      1
     ],
     [
-     "func_00AA1370",
+     "roboBattleActorFindByUnit",
      11146096,
      128,
      1
@@ -5340,7 +5340,7 @@
      1
     ],
     [
-     "func_00AA1410",
+     "roboUnitTblIndexFind",
      11146256,
      112,
      1
@@ -5424,13 +5424,13 @@
      1
     ],
     [
-     "func_00AA16D8",
+     "roboCurrentMotionActorGet",
      11146968,
      56,
      1
     ],
     [
-     "roboCurrentBattleUnitLinkGet",
+     "roboCurrentBattleKeyGet",
      11147024,
      40,
      1
@@ -5538,7 +5538,7 @@
      1
     ],
     [
-     "func_00AA1D70",
+     "roboOrderEntryFindByKey",
      11148656,
      92,
      1
@@ -5574,7 +5574,7 @@
      1
     ],
     [
-     "func_00AA2290",
+     "battleSlotHasUnitHandle",
      11149968,
      64,
      1
@@ -5640,7 +5640,7 @@
      1
     ],
     [
-     "func_00AA3340",
+     "battleActorRunCallback",
      11154240,
      60,
      1
@@ -5670,31 +5670,31 @@
      1
     ],
     [
-     "func_00AA3610",
+     "battleActorSetPosition",
      11154960,
      32,
      1
     ],
     [
-     "func_00AA3630",
+     "battleActorSetTargetPosition",
      11154992,
      20,
      1
     ],
     [
-     "func_00AA3648",
+     "battleActorSetRotation",
      11155016,
      28,
      1
     ],
     [
-     "func_00AA3668",
+     "battleActorSetTargetRotation",
      11155048,
      20,
      1
     ],
     [
-     "func_00AA3680",
+     "battleActorFaceTargetUnit",
      11155072,
      116,
      1
@@ -5742,7 +5742,7 @@
      1
     ],
     [
-     "func_00AA3B40",
+     "battleActorApplyPendingHalfTurn",
      11156288,
      68,
      1
@@ -6048,7 +6048,7 @@
      1
     ],
     [
-     "func_00AA65F0",
+     "roboParamCurrentModeCost",
      11167216,
      44,
      1
@@ -6078,7 +6078,7 @@
      1
     ],
     [
-     "func_00AA68D8",
+     "roboKeyRecordSecondStat",
      11167960,
      60,
      1
@@ -6102,7 +6102,7 @@
      1
     ],
     [
-     "func_00AA6A08",
+     "roboParamPointsAreFixed",
      11168264,
      80,
      1
@@ -6126,7 +6126,7 @@
      1
     ],
     [
-     "func_00AA6B48",
+     "roboModeIsActive",
      11168584,
      120,
      1
@@ -6444,7 +6444,7 @@
      1
     ],
     [
-     "func_00AAA538",
+     "roboAttackSeqIsStartReady",
      11183416,
      76,
      1
@@ -6570,7 +6570,7 @@
      1
     ],
     [
-     "func_00AABE48",
+     "queueClearCommands",
      11189832,
      28,
      1
@@ -6744,7 +6744,7 @@
      1
     ],
     [
-     "func_00AACB10",
+     "unitSetCommandUnitIndex",
      11193104,
      60,
      1
@@ -6762,19 +6762,19 @@
      1
     ],
     [
-     "func_00AACC20",
+     "unitGetLinkedIndex",
      11193376,
      68,
      1
     ],
     [
-     "func_00AACC68",
+     "unitGetCommandUnitIndex",
      11193448,
      64,
      1
     ],
     [
-     "func_00AACCA8",
+     "unitGetCommandIndex",
      11193512,
      64,
      1
@@ -6792,7 +6792,7 @@
      1
     ],
     [
-     "func_00AACE98",
+     "monsRecordInit",
      11194008,
      96,
      1
@@ -6804,19 +6804,19 @@
      1
     ],
     [
-     "func_00AACF00",
+     "actorSetPosition",
      11194112,
      20,
      1
     ],
     [
-     "actorSetPosY",
+     "actorSetRotationY",
      11194136,
      8,
      1
     ],
     [
-     "actorSetPosXY",
+     "actorSetRotationXY",
      11194144,
      12,
      1
@@ -6840,7 +6840,7 @@
      1
     ],
     [
-     "func_00AAD168",
+     "monsRecordApplyTransform",
      11194728,
      92,
      1
@@ -6858,7 +6858,7 @@
      1
     ],
     [
-     "func_00AAD1F0",
+     "monsRecordSetFacingOffset",
      11194864,
      84,
      1
@@ -7722,7 +7722,7 @@
      1
     ],
     [
-     "roboStatusGetValue",
+     "roboSavedThreadSlotGet",
      11218840,
      36,
      1
@@ -32586,7 +32586,7 @@
      2
     ],
     [
-     "func_00197268",
+     "xglVectorLookRotation",
      1667688,
      192,
      2

@@ -2,6 +2,7 @@
  * OV02 original TU 34: 0x00a8d0f8..0x00a8d218 (5 functions)
  */
 #include "common.h"
+#include "main/battle_shared.h"
 
 INCLUDE_ASM("asm/nonmatchings/ov02/tu034", func_00A8D0F8);
 
@@ -13,20 +14,11 @@ s32 sbNativeSeVoiceStop(void) {
     return 1;
 }
 
-typedef struct ValidValueBlock {
-    unsigned char unk00[0x18];
-    s32 validFlags;
-    unsigned char unk1C[0x8];
-    s32 validValue;
-} ValidValueBlock;
-
-extern ValidValueBlock gRoboValidValueBlock;
-
-s32 roboValidValueGet(void) {
-    if (!(gRoboValidValueBlock.validFlags & 0x20)) {
+s32 sbSavedThreadSlotGet(void) {
+    if (!(gSbThreadBlock.threadFlags & SB_THREAD_SLOT_SAVED)) {
         return -1;
     }
-    return gRoboValidValueBlock.validValue;
+    return gSbThreadBlock.currentThreadSlot;
 }
 
 INCLUDE_ASM("asm/nonmatchings/ov02/tu034", func_00A8D188);

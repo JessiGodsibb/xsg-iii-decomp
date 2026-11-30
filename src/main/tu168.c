@@ -4,6 +4,7 @@
 #include "vu0_macro.h"
 #include "gs.h"
 #include "main/xgl_2.h"
+#include "main/xgl_camera.h"
 typedef struct FontCellCursor {
     unsigned short x;
     unsigned short y;
@@ -523,7 +524,6 @@ void xglFontGridCellsDraw(FontDrawRecordView *record, int pass) {
 }
 
 void xglVectorLength(float *destination, const Vector4 *vector);
-extern DoublewordAlignedVector4 gDefaultSpringOffset;
 
 /* One spring step of a point toward its anchor: the scaled offset to the anchor, then a 0.998 Verlet update from previous. */
 void xglFontSpringStep(Vector4 *point, Vector4 *previous, const Vector4 *anchor, float scale) {
