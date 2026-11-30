@@ -2,12 +2,11 @@
  * OV02 original TU 70: 0x00aa1908..0x00aa2268 (17 functions)
  */
 #include "common.h"
+#include "ov02/robo_battle_table.h"
 
 typedef int s32;
 typedef signed char s8;
 typedef unsigned char u8;
-
-extern s32 gRoboOrderCurrentUnit;
 
 /* One entry of the robo order table: a key and an active flag. */
 typedef struct RoboOrderEntry {
@@ -27,11 +26,11 @@ typedef struct RoboOrderTable {
 extern RoboOrderTable gRoboOrderTable;
 
 s32 roboOrderGetCurrentUnit(void) {
-    return gRoboOrderCurrentUnit;
+    return gRoboBattleTable.orderCurrentUnit;
 }
 
 void roboOrderSetCurrentUnit(s32 unitId) {
-    gRoboOrderCurrentUnit = unitId;
+    gRoboBattleTable.orderCurrentUnit = unitId;
 }
 
 INCLUDE_ASM("asm/nonmatchings/ov02/robo_order", func_00AA1928);
@@ -57,10 +56,8 @@ s32 roboOrderCursorOutOfRange(void)
     return cursorOutOfRange;
 }
 
-extern s32 D_00AC7E60;
-
 s32 roboOrderGetCounter(void) {
-    return D_00AC7E60;
+    return gRoboOrderTable.orderEntryCount;
 }
 
 s32 roboOrderClearKey(s32 key) {
@@ -111,17 +108,14 @@ s32 roboOrderEntryFindByKey(s32 key) {
     return -1;
 }
 
-extern s32 D_00AC7E68;
-
 s32 roboOrderGetFlag(void) {
-    return D_00AC7E68;
+    return gRoboOrderTable.orderCursor;
 }
 
 INCLUDE_ASM("asm/nonmatchings/ov02/robo_order", func_00AA1DE0);
 
 extern s32 gRoboOrderCallerFile;
 #include "ov02/robo_battle.h"
-#include "ov02/tu071.h"
 s32 func_00AA1300(BattleActor *);
 s32 roboParamRollScore(BattleActor *);
 

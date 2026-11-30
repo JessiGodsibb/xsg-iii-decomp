@@ -1,0 +1,35 @@
+/* header_harvest: hand-maintained (X3 express integration; tools/header_harvest.py leaves it alone). */
+#ifndef INCLUDE_OV02_ROBO_BATTLE_TABLE_H
+#define INCLUDE_OV02_ROBO_BATTLE_TABLE_H
+
+/* The robo battle table of ov02/robo_battle, also read and written by ov02/robo_order. */
+
+#include "ov02/tu071.h"
+#include "ov02/tu083.h"
+
+#define ROBO_BATTLE_UNIT_COUNT 0xD
+
+/* gRoboBattleTable, 0x2860 bytes (cleared whole by ov02BattleStateReset). */
+typedef struct RoboBattleTable {
+    BattleActor units[ROBO_BATTLE_UNIT_COUNT];       /* +0x0000 */
+    BattleActor *battleUnits[ROBO_BATTLE_UNIT_COUNT]; /* +0x2630: filled by roboBattleUnitRegister */
+    int battleUnitCount;                /* +0x2664 */
+    unsigned char unk_2668[0x2670 - 0x2668];
+    RoboBattleState state;              /* +0x2670: roboBattleStateBlockGet */
+    int playerResult;                   /* +0x2830: returned by roboPlayerAliveScan */
+    int enemyResult;                    /* +0x2834: returned by roboEnemyAliveScan */
+    int orderCurrentUnit;               /* +0x2838 */
+    int resumeRequested;                /* +0x283C: set to 1 by func_00AA1810 with the resume action; no reader found */
+    int unk_2840;                       /* +0x2840 */
+    int remainingEnemies;               /* +0x2844 */
+    int secondaryCounter;               /* +0x2848 */
+    int flag;                           /* +0x284C: returned by roboFlagGet */
+    int serial;                         /* +0x2850: bumped by roboUnitTableSerialBump, returned by roboModeGet */
+    int unk_2854;                       /* +0x2854 */
+    int unk_2858;                       /* +0x2858: set to 1 by func_00AA0C00; no C reader */
+    int battleEnded;                    /* +0x285C */
+} RoboBattleTable;
+
+extern RoboBattleTable gRoboBattleTable;
+
+#endif /* INCLUDE_OV02_ROBO_BATTLE_TABLE_H */

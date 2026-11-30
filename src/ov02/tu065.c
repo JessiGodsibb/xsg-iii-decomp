@@ -12,17 +12,16 @@ typedef short s16;
 typedef unsigned int u32;
 typedef unsigned char u8;
 
-/* One sound slot record: 0x90 bytes. gSoundSlots is the slot table; gSoundSlotTagStore, gSoundSlotTagLoad and
- * D_00AC5488 are tables of the same stride whose word at +0x00 is `tag`. */
+/* One sound slot record: 0x90 bytes. gSoundSlots is the slot table. */
 #define SOUND_SLOT_SIZE 0x90
 #define SOUND_SLOT_COUNT 2
 
 typedef struct SoundSlotRecord {
-    s32 tag;                      /* +0x00: the word of the per-slot tables */
-    u8 unk_04[0x4C];
+    u8 unk_00[0x50];
     s32 inUse;                   /* +0x50 */
     s32 unk_54;                   /* +0x54: cleared by soundSlotEnable */
-    u8 unk_58[0x08];
+    s32 unk_58;                  /* +0x58: written by soundSlotSetTagB */
+    s32 tag;                     /* +0x5C: written by soundSlotSetTag */
     u8 *jpegBytes;                /* +0x60: file buffer of the CD read, decoded by soundSlotJpegReadDone */
     u8 *decodedBuffer;            /* +0x64: JpegDecodeControl.decodedBuffer */
     s32 enabled;                  /* +0x68: set by soundSlotEnable */
@@ -204,10 +203,8 @@ void soundSlotRequestStop(s32 soundSlotNumber) {
     }
 }
 
-extern SoundSlotRecord gSoundSlotTagStore[];
-
 void soundSlotSetTag(s32 soundSlotNumber, s32 tag) {
-    gSoundSlotTagStore[soundSlotNumber].tag = tag;
+    gSoundSlots[soundSlotNumber].tag = tag;
 }
 
 void soundSlotRelease(s32 soundSlotNumber) {
@@ -218,10 +215,8 @@ void soundSlotRelease(s32 soundSlotNumber) {
     soundSlot->inUse = 0;
 }
 
-extern SoundSlotRecord gSoundSlotTagLoad[];
-
 s32 soundSlotGetTag(s32 soundSlotNumber) {
-    return gSoundSlotTagLoad[soundSlotNumber].tag;
+    return gSoundSlots[soundSlotNumber].inUse;
 }
 
 s32 soundSlotIsFinished(s32 soundSlotNumber, s32 timerLimit) {
@@ -250,10 +245,8 @@ s32 soundSlotsAllFree(void)
     return 1;
 }
 
-extern SoundSlotRecord D_00AC5488[];
-
 void soundSlotSetTagB(s32 soundSlotNumber, s32 tag) {
-    D_00AC5488[soundSlotNumber].tag = tag;
+    gSoundSlots[soundSlotNumber].unk_58 = tag;
 }
 
 void soundResetPlayback(void)

@@ -3,7 +3,7 @@
  */
 #include "common.h"
 #include "main/battle_shared.h"
-#include "ov02/tu071.h"
+#include "ov02/robo_battle_table.h"
 
 INCLUDE_ASM("asm/nonmatchings/ov02/robo_battle", func_00AA00F8);
 
@@ -19,18 +19,6 @@ typedef unsigned int u32;
 typedef short s16;
 typedef float f32;
 
-#define ROBO_BATTLE_UNIT_COUNT 0xD
-
-/* The robo battle table at gRoboBattleTable: one battle actor per slot, then the battle unit list and counters. */
-typedef struct RoboBattleTable {
-    BattleActor units[ROBO_BATTLE_UNIT_COUNT];   /* +0x0000 */
-    BattleActor *battleUnits[ROBO_BATTLE_UNIT_COUNT];   /* +0x2630: filled by roboBattleUnitRegister */
-    s32 battleUnitCount;                 /* +0x2664 */
-    u8 unk_2668[0x2850 - 0x2668];
-    s32 serial;                     /* +0x2850: bumped by roboUnitTableSerialBump */
-} RoboBattleTable;
-
-extern RoboBattleTable gRoboBattleTable;
 extern const char gRoboBattleSourceFile[];
 extern const char gRoboUnitListFullMessage[];
 extern const char gRoboUnitAddMessage[];
@@ -54,40 +42,31 @@ void roboSceneHookCall(void) {
     func_00A9DD70();
 }
 
-extern s32 gRoboRemainingEnemies;
-
 s32 roboRemainingEnemiesGet(void) {
-    return gRoboRemainingEnemies;
+    return gRoboBattleTable.remainingEnemies;
 }
 
 void roboRemainingEnemiesSet(s32 remainingEnemies) {
-    gRoboRemainingEnemies = remainingEnemies;
+    gRoboBattleTable.remainingEnemies = remainingEnemies;
     if (remainingEnemies < 0) {
-        gRoboRemainingEnemies = 0;
+        gRoboBattleTable.remainingEnemies = 0;
     }
 }
 
-extern s32 gRoboSecondaryCounter;
-
 s32 roboSecondaryCounterGet(void) {
-    return gRoboSecondaryCounter;
+    return gRoboBattleTable.secondaryCounter;
 }
-
-/* Set to 1 here; no reader found in OV02; role unknown. */
-extern s32 D_00AC7DC8;
 
 void func_00AA0C00(void) {
-    D_00AC7DC8 = 1;
+    gRoboBattleTable.unk_2858 = 1;
 }
 
-extern s32 gRoboBattleEnded;
-
 void roboBattleEndedSet(void) {
-    gRoboBattleEnded = 1;
+    gRoboBattleTable.battleEnded = 1;
 }
 
 void roboBattleEndedClear(void) {
-    gRoboBattleEnded = 0;
+    gRoboBattleTable.battleEnded = 0;
 }
 
 INCLUDE_ASM("asm/nonmatchings/ov02/robo_battle", func_00AA0C30);
@@ -160,10 +139,8 @@ s32 roboUnitTblIndexFind(BattleActor *unit) {
     return -1;
 }
 
-extern u8 gRoboBattleStateBlock[];
-
 void *roboBattleStateBlockGet(void) {
-    return gRoboBattleStateBlock;
+    return &gRoboBattleTable.state;
 }
 
 s32 roboCurrentIsPlayer(void) {
@@ -208,16 +185,12 @@ s32 roboQueryDisabled(void) {
     return 0;
 }
 
-extern s32 D_00AC7DBC;
-
 s32 roboFlagGet(void) {
-    return D_00AC7DBC;
+    return gRoboBattleTable.flag;
 }
 
-extern s32 D_00AC7DC0;
-
 s32 roboModeGet(void) {
-    return D_00AC7DC0;
+    return gRoboBattleTable.serial;
 }
 
 void roboUnitTableSerialBump(void)
@@ -226,8 +199,6 @@ void roboUnitTableSerialBump(void)
 
     battleTable->serial += 1;
 }
-
-extern s32 D_00AC7DA0;
 
 s32 roboPlayerAliveScan(s32 *aliveCount) {
     s32 playerIndex;
@@ -242,10 +213,8 @@ s32 roboPlayerAliveScan(s32 *aliveCount) {
             }
         }
     }
-    return D_00AC7DA0;
+    return gRoboBattleTable.playerResult;
 }
-
-extern s32 D_00AC7DA4;
 
 s32 roboEnemyAliveScan(s32 *aliveCount) {
     s32 enemyIndex;
@@ -260,7 +229,7 @@ s32 roboEnemyAliveScan(s32 *aliveCount) {
             }
         }
     }
-    return D_00AC7DA4;
+    return gRoboBattleTable.enemyResult;
 }
 
 void *roboCurrentMotionActorGet(void) {
@@ -310,12 +279,9 @@ void roboSetActive(s32 active) {
     sefReleaseUnlistedOwnerRecords();
 }
 
-/* Set to 1 here, along with the resume action; no reader found in OV02; role unknown. */
-extern s32 D_00AC7DAC;
-
 void func_00AA1810(s32 resumeAction) {
     gSbThreadBlock.resumeAction = resumeAction;
-    D_00AC7DAC = 1;
+    gRoboBattleTable.resumeRequested = 1;
 }
 
 s32 roboIsEnabled(void) {
