@@ -3,6 +3,7 @@
  */
 #include "common.h"
 #include "main/battle_shared.h"
+#include "ov02/tu071.h"
 
 /* Owner record; its pool entry pointer sits at +688. */
 typedef struct BattlePoolOwner {
@@ -20,8 +21,6 @@ void func_00A876C8(int key, int index);
 void func_00A988E0(BattlePoolEntry *entry, int keyA, int keyB);
 void calcPara2OrgSub(BattlePoolOwner *owner);
 void *memset(void *dst, int value, unsigned int size);
-
-typedef int s32;
 
 /* Keys below BATTLE_KEY_LIMIT live in pool A (10 entries); the others in pool B (5 entries). */
 #define BATTLE_KEY_LIMIT 18
@@ -41,11 +40,33 @@ BattlePoolEntry * battleEntrySlot(int key) {
 
 INCLUDE_ASM("asm/nonmatchings/ov02/calc", func_00A98330);
 
-INCLUDE_ASM("asm/nonmatchings/ov02/calc", battleEntryLoadBase);
+/* Bytes of the character record func_00A841D0 returns: the head of a pool entry, which the code reads as the unit's
+ * BattleStats. */
+#define BATTLE_BASE_RECORD_BYTES 0x38
+
+/* BattleStats.motionFlags bit that sets mode number 1 (BattleStats.unk_8A) in the new entry. */
+#define BATTLE_BASE_FLAG_MODE_ONE 0x20
+
+void *func_00A841D0(s32 characterId);
+
+/* Rebuilds a pool entry from the base record of the key. */
+void battleEntryLoadBase(BattlePoolEntry *entry, s32 key) {
+    BattleStats *stats;
+
+    memset(entry, 0, sizeof(BattlePoolEntry));
+    stats = (BattleStats *) entry;
+    /* The builtin: plain memcpy is emitted as a call here (35 words differ). */
+    __builtin_memcpy(entry, func_00A841D0(key), BATTLE_BASE_RECORD_BYTES);
+    entry->keyBlock.key = key;
+    entry->keyBlock.word56 = stats->currentCap;
+    entry->keyBlock.half60 = stats->secondaryCap;
+    if (stats->motionFlags & BATTLE_BASE_FLAG_MODE_ONE) {
+        stats->unk_8A = 1;
+    }
+}
 
 s32 func_00A866C0();
 s32 func_00A92318();
-s32 battleEntryLoadBase();
 void battleEntryCopy(BattlePoolEntry *keySlot, BattlePoolEntry *ownerPoolEntry);
 
 void unitSideInitEntry(BattlePoolOwner *owner, s32 key) {

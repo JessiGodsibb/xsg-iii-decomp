@@ -70,7 +70,26 @@ void roboAttackSeqUpdate(void) {
     } while (secondRobotIndex < ROBO_BATTLE_UNIT_COUNT);
 }
 
-INCLUDE_ASM("asm/nonmatchings/ov02/robo_attackseq", func_00AA72A8);
+void scKeyRangeReset(s32 key);
+
+void func_00AA72A8(void)
+{
+    RoboAttackSeq *attackSeq;
+    s32 index;
+    BattleActor *unit;
+
+    attackSeq = roboAttackSeqGetState();
+    if (attackSeq->unk_34 != 0) {
+        for (index = 0; index < ROBO_BATTLE_UNIT_COUNT; index += 1) {
+            unit = roboBattleUnitGet(index, gRoboAttackSeqFileName, 0x4B);
+            if (battleActorHasUnitHandle(unit) != 0) {
+                /* Null-guarded: unit->battleUnit->motionActor alone differs by 13 words. */
+                scKeyRangeReset((s32) (unit->battleUnit != 0 ? unit->battleUnit->motionActor : 0));
+            }
+        }
+        attackSeq->unk_34 = 0;
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/ov02/robo_attackseq", func_00AA7348);
 
@@ -95,6 +114,42 @@ s32 roboAttackSeqIsActive(void) {
     return roboAttackSeqGetState()->attackPhase == 1;
 }
 
-INCLUDE_ASM("asm/nonmatchings/ov02/robo_attackseq", roboAttackSeqSaveStats);
+/* Stats of the actor's battle unit, null without a unit. A macro because the same expression written as a static
+ * inline function leaves roboAttackSeqSaveStats 6 words short. */
+#define ROBO_ACTOR_STATS(actor) ((actor)->battleUnit != 0 ? (actor)->battleUnit->stats : 0)
 
-INCLUDE_ASM("asm/nonmatchings/ov02/robo_attackseq", roboAttackSeqRestoreStats);
+/* Saves BattleStats.unk_11/unk_10 of every unit. */
+void roboAttackSeqSaveStats(void) {
+    RoboAttackSeq *attackSeq;
+    s32 index;
+    BattleActor *unit;
+
+    attackSeq = roboAttackSeqGetState();
+    attackSeq->hasSavedStats = 1;
+    for (index = 0; index < ROBO_BATTLE_UNIT_COUNT; index++) {
+        unit = roboBattleUnitGet(index, gRoboAttackSeqFileName, 0x103);
+        if (battleActorHasUnitHandle(unit) != 0) {
+            attackSeq->savedStats[index].unk_11 = ROBO_ACTOR_STATS(unit)->unk_11;
+            attackSeq->savedStats[index].unk_10 = ROBO_ACTOR_STATS(unit)->unk_10;
+        }
+    }
+}
+
+/* Writes the values saved by roboAttackSeqSaveStats back, once. */
+void roboAttackSeqRestoreStats(void) {
+    RoboAttackSeq *attackSeq;
+    s32 index;
+    BattleActor *unit;
+
+    attackSeq = roboAttackSeqGetState();
+    if (attackSeq->hasSavedStats != 0) {
+        for (index = 0; index < ROBO_BATTLE_UNIT_COUNT; index++) {
+            unit = roboBattleUnitGet(index, gRoboAttackSeqFileName, 0x116);
+            if (battleActorHasUnitHandle(unit) != 0) {
+                ROBO_ACTOR_STATS(unit)->unk_11 = attackSeq->savedStats[index].unk_11;
+                ROBO_ACTOR_STATS(unit)->unk_10 = attackSeq->savedStats[index].unk_10;
+            }
+        }
+        attackSeq->hasSavedStats = 0;
+    }
+}

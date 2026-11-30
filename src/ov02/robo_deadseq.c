@@ -9,6 +9,9 @@ typedef unsigned short u16;
 typedef unsigned int u32;
 typedef unsigned char u8;
 
+#include "ov02/robo_battle.h"
+#include "ov02/robo_battle_table.h"
+
 void roboDeadseqSetMotion(BattleActor *robo, s32 motionIndex);
 
 void roboDeadseqSetFirstMotion(BattleActor *robo) {
@@ -91,9 +94,44 @@ void roboDeadseqFinish(BattleActor *robo) {
     robo->actorFlags |= 0x800;
 }
 
-INCLUDE_ASM("asm/nonmatchings/ov02/robo_deadseq", func_00AA5198);
+s32 battleActorHasUnitHandle(BattleActor *actor);
+extern const char gRoboDeadseqSourceFile[];
 
-INCLUDE_ASM("asm/nonmatchings/ov02/robo_deadseq", func_00AA5228);
+s32 func_00AA5198(void) {
+    s32 index;
+    s32 result;
+    BattleActor *robo;
+
+    result = 1;
+    for (index = 0; index < ROBO_BATTLE_UNIT_COUNT; index++) {
+        robo = roboBattleUnitGet(index, gRoboDeadseqSourceFile, 0x173);
+        if (battleActorHasUnitHandle(robo) != 0 && (u32) (robo->sequencePhase - 1) < 2) {
+            result = 0;
+            break;
+        }
+    }
+    return result;
+}
+
+s32 func_00AA5228(void) {
+    s32 index;
+    s32 found;
+    BattleActor *robo;
+    BattleStats *stats;
+
+    found = 0;
+    for (index = 0; index < ROBO_BATTLE_UNIT_COUNT; index++) {
+        robo = roboBattleUnitGet(index, gRoboDeadseqSourceFile, 0x185);
+        if (battleActorHasUnitHandle(robo) != 0 && robo->sequencePhase == 2) {
+            stats = robo->battleUnit != 0 ? robo->battleUnit->stats : 0;
+            if (stats->motionFlags & 0x80) {
+                found = 1;
+                break;
+            }
+        }
+    }
+    return found;
+}
 
 extern void (*roboMotionIdTable[])(BattleActor *);
 

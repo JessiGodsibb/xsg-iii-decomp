@@ -149,7 +149,22 @@ void queueCommitWithMode(BattleActor *commandUnit, s32 commitMode) {
     queueAdvance(commandUnit);
 }
 
-INCLUDE_ASM("asm/nonmatchings/ov02/tu081", func_00AAC500);
+void battleActorSetDispatchMode(BattleActor *, s32);
+s32 func_00AA5B20(BattleActor *, s32, s32, s32);
+
+void func_00AAC500(BattleActor *commandUnit) {
+    extern s32 roboBattleFlowSetState(s32, const char *, s32);
+    void *primaryUnit;
+
+    seStartDefaultVoice(0x25);
+    primaryUnit = roboBattleUnitGet(commandUnit->unitIndex, queueSourceFile, 0x112);
+    func_00AAB820(0x16, commandUnit, primaryUnit, queueSourceFile, 0x112);
+    battleActorSetDispatchMode(commandUnit, 1);
+    battleActorSpawnEvent(commandUnit, commandUnit, ROBO_EFFECT_CATEGORY, 0x13);
+    func_00AA5B20(commandUnit, 3, 0, 0);
+    roboBattleFlowSetState(6, queueSourceFile, 0x11B);
+    queueAdvance(commandUnit);
+}
 
 void queueSkipCurrent(BattleActor *commandUnit) {
     extern s32 roboBattleFlowSetState(s32, const char *, s32);
@@ -166,8 +181,6 @@ void queueRunTertiaryAction(BattleActor *commandUnit) {
     roboCommandSubmitSlot(commandUnit);
     roboBattleFlowSetState(2, queueSourceFile, 0x131);
 }
-
-void battleActorSetDispatchMode(void *, s32);
 
 void queueCommitAndActivate(BattleActor *commandUnit) {
     extern void roboBattleFlowSetState(s32, const char *, s32);

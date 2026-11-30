@@ -7,6 +7,9 @@
 #include "main/assert_fail.h"
 #include "main/runtime.h"
 #include "ov02/tu071.h"
+#include "main/xc_decode.h"
+#include "main/tu118.h"
+#include "vu0_macro.h"
 
 typedef signed char s8;
 typedef int s32;
@@ -297,7 +300,32 @@ void battleActorSetDispatchMode(BattleActor *actor, s32 isStarting) {
     battleActorSetTargetRotation(actor, &actor->homeRotation.vector);
 }
 
-INCLUDE_ASM("asm/nonmatchings/ov02/tu071", battleActorIsMoving);
+float func_00197168(float angle);
+
+/* Minimum length of a battle actor's offset vector, the xglVectorLength threshold. */
+#define BATTLE_ACTOR_MOVE_EPSILON 0.1f
+
+s32 battleActorIsMoving(BattleActor *actor) {
+    Vector4 delta;
+    float length;
+
+    Vu0SubVectorXYZ(&delta, &actor->targetPosition, &actor->position);
+    delta.w = 1.0f;
+    xglVectorLength(&length, &delta);
+    if (length > BATTLE_ACTOR_MOVE_EPSILON) {
+        return 1;
+    }
+    Vu0SubVectorXYZ(&delta, &actor->targetRotation, &actor->rotation);
+    delta.x = func_00197168(delta.x);
+    delta.y = func_00197168(delta.y);
+    delta.z = func_00197168(delta.z);
+    delta.w = 1.0f;
+    xglVectorLength(&length, &delta);
+    if (length > BATTLE_ACTOR_MOVE_EPSILON) {
+        return 1;
+    }
+    return 0;
+}
 
 s32 battleActorIsStateActive(BattleActor *actor) {
     return (u32) (actor->actorState - 1) < 2U;
@@ -320,9 +348,40 @@ void func_00AA3828(BattleActor *actor, s32 advance, s32 *firstSlot, s32 *endSlot
     *endSlot = gRoboSideSlotRanges[index].endSlot;
 }
 
-INCLUDE_ASM("asm/nonmatchings/ov02/tu071", func_00AA3898);
+s32 func_00AA3898(BattleActor *actor) {
+    s32 first;
+    s32 second;
+    s32 index;
+    s32 found;
 
-INCLUDE_ASM("asm/nonmatchings/ov02/tu071", func_00AA3920);
+    found = -1;
+    func_00AA3828(actor, 1, &first, &second);
+    for (index = first; index < second; index++) {
+        if (battleActorHasUnitHandle(roboBattleUnitGet(index, gBattleSourceFile, 0x338)) != 0) {
+            found = index;
+            break;
+        }
+    }
+    return found;
+}
+
+/* Same as func_00AA3898 with advance 0 and the 0x34C source line. */
+s32 func_00AA3920(BattleActor *actor) {
+    s32 first;
+    s32 second;
+    s32 index;
+    s32 found;
+
+    found = -1;
+    func_00AA3828(actor, 0, &first, &second);
+    for (index = first; index < second; index++) {
+        if (battleActorHasUnitHandle(roboBattleUnitGet(index, gBattleSourceFile, 0x34C)) != 0) {
+            found = index;
+            break;
+        }
+    }
+    return found;
+}
 
 INCLUDE_ASM("asm/nonmatchings/ov02/tu071", func_00AA39A8);
 
@@ -489,9 +548,35 @@ s32 battleActorIsReady(BattleActor *actor) {
 
 INCLUDE_ASM("asm/nonmatchings/ov02/tu071", func_00AA3EF8);
 
-INCLUDE_ASM("asm/nonmatchings/ov02/tu071", battleActorReleaseWeapon);
+/* The unit's motion actor, or 0 while the actor has no unit. */
+static inline struct XenoActor *battleActorMotionActor(BattleActor *actor) {
+    return actor->battleUnit != 0 ? actor->battleUnit->motionActor : 0;
+}
 
-INCLUDE_ASM("asm/nonmatchings/ov02/tu071", func_00AA4308);
+extern const char gBattleActorWeaponIndexAssert[];
+void battleActorReleaseWeapon(BattleActor *actor, s32 index) {
+    if (index < 0 || index >= WPN_EQU_MAX) {
+        assertFailed(gBattleActorWeaponIndexAssert, gBattleSourceFile, 0x466);
+    }
+    if (actor->members[index] != 0) {
+        XenoActorReleaseChild(battleActorMotionActor(actor), actor->members[index]);
+        XenoActorRelease(actor->members[index]);
+        actor->members[index] = 0;
+    }
+}
+
+void battleActorPostResetEvents(BattleActor *actor);
+
+/* Ends the dispatch mode, hides the motion actor and resets the actor's events. The flags are
+ * written as two accessor reads: `|= ACTOR_STATE_HIDDEN` evaluates the accessor once (29 words instead of 33). */
+void func_00AA4308(BattleActor *actor) {
+    if (actor->battleUnit != 0 && actor->battleUnit->motionActor != 0) {
+        battleActorSetDispatchMode(actor, 0);
+        battleActorMotionActor(actor)->drawFlags = battleActorMotionActor(actor)->drawFlags | ACTOR_STATE_HIDDEN;
+        roboModeEffectRelease(actor);
+        battleActorPostResetEvents(actor);
+    }
+}
 
 s32 roboModeEffectRelease();
 
@@ -579,9 +664,55 @@ void battleActorFinishEntry(BattleActor *actor) {
     battleResultActivate(actor->resultCode);
 }
 
-INCLUDE_ASM("asm/nonmatchings/ov02/tu071", func_00AA46F0);
+extern const char gBattlePayloadAssert[];   /* "bSuccess" */
+s32 xcLocatePayload(XcPayloadLinks **payload, void *source);
+void seSetSoundStateValue(s32 soundStateValue);
 
-INCLUDE_ASM("asm/nonmatchings/ov02/tu071", battleActorSpawnEvent);
+/* Fixed address of the payload handed to xcLocatePayload. */
+#define BATTLE_PAYLOAD_ADDRESS 0x00980000
+
+/* Activates the second section of the fixed payload as the battle result and hands the third to the sound state. */
+void func_00AA46F0(void) {
+    XcPayloadLinks *payload;
+    u8 *second;
+    u8 *third;
+
+    if (xcLocatePayload(&payload, (void *) BATTLE_PAYLOAD_ADDRESS) == 0) {
+        assertFailed(gBattlePayloadAssert, gBattleSourceFile, 0x4E9);
+    }
+    second = payload->secondPresent != 0 ? (u8 *) payload + payload->secondOffset : 0;
+    third = payload->thirdPresent != 0 ? (u8 *) payload + payload->thirdOffset : 0;
+    battleResultActivate((s32) second);
+    if (third != 0) {
+        seSetSoundStateValue((s32) third);
+    }
+}
+
+void sefObjectSetStateIdle(SefSpawnRequest *request);
+s32 sefSpawnEffectFromRequest(SefSpawnRequest *request);
+
+s32 battleActorSpawnEvent(BattleActor *actor, BattleActor *target, s32 category, s32 event) {
+    SefSpawnRequest request;
+    struct XenoActor *motionActor;
+
+    sefObjectSetStateIdle(&request);
+    /* The motion actor is read into a local before groupId is stored: calling the accessor in the unk_00 store
+     * differs by 2 words, and by 13 with groupId stored first. */
+    motionActor = battleActorMotionActor(actor);
+    request.groupId = (category << 0xC) | event;
+    request.unk_00 = (s32) motionActor;
+    request.unk_08 = (s32) actor->members[0];
+    request.unk_0C = (s32) actor->members[1];
+    request.unk_10 = (s32) actor->members[3];
+    if (target != 0) {
+        request.unk_04 = (s32) battleActorMotionActor(target);
+        request.spawnCounter = (target->battleUnit != 0 ? target->battleUnit->stats : 0)->percent / 2;
+    } else {
+        request.unk_04 = 0;
+        request.spawnCounter = 0;
+    }
+    return sefSpawnEffectFromRequest(&request);
+}
 
 s32 sefReleaseGroupMatches(struct XenoActor *, s32);
 
@@ -597,7 +728,31 @@ void battleActorPostEvent(BattleActor *actor, s32 category, s32 event) {
     sefReleaseGroupMatches(unitActor, (category << 0xC) | event);
 }
 
-INCLUDE_ASM("asm/nonmatchings/ov02/tu071", battleActorSpawnStatusEffects);
+#define STATUS_EFFECT_BITS0_COUNT 6
+#define STATUS_EFFECT_BITS1_COUNT 5
+extern const s32 gStatusEffectBits0[];         /* the status bits of stat group 0 that show effect 0x1C */
+extern const s32 gStatusEffectBits1[];         /* the status bits of stat group 1 that show effect 0x1D */
+
+/* Starts the status effects of the unit: one for the first set bit of each table, and one for bit 0x4000. */
+void battleActorSpawnStatusEffects(BattleActor *actor) {
+    s32 i;
+
+    for (i = 0; i < STATUS_EFFECT_BITS0_COUNT; i++) {
+        if (calcStatGet(actor->battleUnit, 0, gStatusEffectBits0[i]) != 0) {
+            battleActorSpawnEvent(actor, actor, ROBO_EFFECT_CATEGORY, 0x1C);
+            break;
+        }
+    }
+    if (calcStatGet(actor->battleUnit, 0, 0x4000) != 0) {
+        battleActorSpawnEvent(actor, actor, ROBO_EFFECT_CATEGORY, 0x1A);
+    }
+    for (i = 0; i < STATUS_EFFECT_BITS1_COUNT; i++) {
+        if (calcStatGet(actor->battleUnit, 1, gStatusEffectBits1[i]) != 0) {
+            battleActorSpawnEvent(actor, actor, ROBO_EFFECT_CATEGORY, 0x1D);
+            break;
+        }
+    }
+}
 
 void battleActorPostEvent(BattleActor *actor, s32 category, s32 event);
 

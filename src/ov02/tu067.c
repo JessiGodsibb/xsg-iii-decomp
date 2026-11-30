@@ -3,6 +3,7 @@
  */
 #include "common.h"
 #include "quadword.h"
+#include "vu0_macro.h"
 #include "shared.h"
 #include "main/xgl_camera.h"
 #include "ov02/tu067.h"
@@ -46,7 +47,22 @@ void soundRecordInit(SoundRequest *request, s32 playbackMode, s32 gain, const Ve
 
 INCLUDE_ASM("asm/nonmatchings/ov02/tu067", func_00A9E830);
 
-INCLUDE_ASM("asm/nonmatchings/ov02/tu067", func_00A9EBC8);
+s32 soundRecordIsActive(SoundRecord *soundRecord);
+extern const char gSoundRecordNullAssert[];
+s32 func_00A9EBC8(SoundRecord *soundRecord) {
+    if (soundRecord == 0) {
+        assertFailed(gSoundRecordNullAssert, gSoundRecordAssertFile, 0xE7);
+    }
+    if (soundRecordGetLevel(soundRecord) != 0) {
+        if (soundRecordIsActive(soundRecord) != 0) {
+            return 0;
+        }
+        if (soundRecord->remaining[1] != 0 && (f32) soundRecord->remaining[1] <= soundRecord->threshold) {
+            return 1;
+        }
+    }
+    return 0;
+}
 
 s32 soundRecordIsActive(SoundRecord *soundRecord) {
     return soundRecord->active;
@@ -57,7 +73,14 @@ void soundRecordActivate(SoundRecord *soundRecord) {
     soundRecord->playbackState = 7;
 }
 
-INCLUDE_ASM("asm/nonmatchings/ov02/tu067", func_00A9EC78);
+void xglVectorMulMat(Vector4 *destination, Matrix4 matrix, const Vector4 *vector);
+
+void func_00A9EC78(SoundRecord *soundRecord, const Vector4 *vector1, const Vector4 *vector2, const Vector4 *vector3) {
+    QuadwordCopy(&soundRecord->vectors[3], &soundRecord->vectors[0]);
+    xglVectorMulMat(&soundRecord->vectors[0], soundRecord->unk_70, vector1);
+    xglVectorMulMat(&soundRecord->vectors[1], soundRecord->unk_70, vector3);
+    Vu0SubVectorXYZ(&soundRecord->vectors[2], vector2, &soundRecord->unk_20);
+}
 
 INCLUDE_ASM("asm/nonmatchings/ov02/tu067", func_00A9ED00);
 
@@ -73,7 +96,19 @@ void soundRecordSetState(SoundRecord *soundRecord, s32 playbackState) {
     soundRecord->playbackState = playbackState;
 }
 
-INCLUDE_ASM("asm/nonmatchings/ov02/tu067", soundRecordAdvance);
+extern const char gSoundRecordTotalFrameAssert[];
+
+void soundRecordAdvance(SoundRecord *soundRecord, f32 delta) {
+    if (soundRecordGetLevel(soundRecord) != 0) {
+        soundRecord->threshold += delta;
+        if (*soundRecord->remaining == 0) {
+            assertFailed(gSoundRecordTotalFrameAssert, gSoundRecordAssertFile, 0x22C);
+        }
+        if ((f32) *soundRecord->remaining < soundRecord->threshold) {
+            soundRecord->threshold = (f32) *soundRecord->remaining;
+        }
+    }
+}
 
 s32 soundRecordGetLevel(SoundRecord *soundRecord) {
     return soundRecord->averageLevel;

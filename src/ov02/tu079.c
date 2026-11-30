@@ -3,6 +3,9 @@
  */
 #include "common.h"
 #include "shared.h"
+#include "main/xgl_2.h"
+#include "main/xgl_camera.h"
+#include "ov02/robo_attackseq.h"
 
 typedef int s32;
 typedef struct Ov02ArmedTrigger {
@@ -18,11 +21,69 @@ typedef struct Ov02ArmedTrigger {
 
 extern Ov02ArmedTrigger gOv02ArmedTrigger;
 extern s32 D_00AB83D4;
+void *memset(void *destination, s32 value, s32 size);
+void battleEnterModeOne(void);
 void func_00AABC28(void);
 
-INCLUDE_ASM("asm/nonmatchings/ov02/tu079", func_00AAB628);
+s32 func_00AAB628(void) {
+    RoboAttackSeq *attackSeq;
+    s32 result;
 
-INCLUDE_ASM("asm/nonmatchings/ov02/tu079", ov02ArmedTriggerReset);
+    attackSeq = roboAttackSeqGetState();
+    result = -1;
+    switch (attackSeq->unk_1C) {
+    case 0:
+    case 1:
+        if (attackSeq->unk_18 == 2) {
+            if (attackSeq->unk_70 == 1) {
+                result = 2;
+            } else if (attackSeq->unk_70 == 2) {
+                result = 3;
+            }
+        } else {
+            result = 0;
+        }
+        break;
+    case 2:
+        if (attackSeq->unk_10 != 0 && attackSeq->unk_10[7] == 0) {
+            result = 0;
+        } else {
+            result = 1;
+        }
+        break;
+    }
+    return result;
+}
+
+/* Field of view of the camera while the trigger is reset: 50 degrees in radians. */
+#define OV02_TRIGGER_CAMERA_FOV 0.8726647f
+
+/* Clears the armed trigger and D_00AB83D4, places camera 0 (state 4), enters battle mode one and sets the trigger's
+ * four vectors, two floats and two ids to their start values. */
+void ov02ArmedTriggerReset(void) {
+    struct XglCamera *camera;
+
+    D_00AB83D4 = 0;
+    memset(&gOv02ArmedTrigger, 0, sizeof(gOv02ArmedTrigger));
+    camera = xglStudioGetCamera2(0);
+    camera->cameraState = 4;
+    camera->travel.rotation.x = 0.0f;
+    camera->travel.rotation.y = 0.0f;
+    camera->travel.rotation.z = 0.0f;
+    camera->travel.position.x = 0.0f;
+    camera->travel.position.y = 2.0f;
+    camera->travel.position.z = 6.0f;
+    camera->travel.fov = OV02_TRIGGER_CAMERA_FOV;
+    battleEnterModeOne();
+    /* Last vector first: ascending order was compiled and differs by 8 words. */
+    gOv02ArmedTrigger.vectors[3] = gDefaultSpringOffset;
+    gOv02ArmedTrigger.vectors[2] = gDefaultSpringOffset;
+    gOv02ArmedTrigger.vectors[1] = gDefaultSpringOffset;
+    gOv02ArmedTrigger.vectors[0] = gDefaultSpringOffset;
+    /* Chained: separate assignments were compiled and differ by 8 words. */
+    gOv02ArmedTrigger.unk_40 = gOv02ArmedTrigger.unk_44 = 0.0f;
+    gOv02ArmedTrigger.unk_48 = gOv02ArmedTrigger.unk_4C = -1;
+}
 
 void func_00AAB798(void)
 {

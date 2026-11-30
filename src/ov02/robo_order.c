@@ -3,6 +3,7 @@
  */
 #include "common.h"
 #include "ov02/robo_battle_table.h"
+#include "ov02/robo_battle.h"
 
 typedef int s32;
 typedef signed char s8;
@@ -35,7 +36,34 @@ void roboOrderSetCurrentUnit(s32 unitId) {
 
 INCLUDE_ASM("asm/nonmatchings/ov02/robo_order", func_00AA1928);
 
-INCLUDE_ASM("asm/nonmatchings/ov02/robo_order", func_00AA1988);
+extern const char gRoboOrderCallerFile[];
+s32 battleActorHasUnitHandle(BattleActor *actor);
+void roboOrderReset(void);
+s32 func_00AA1DE0(s32);
+
+s32 func_00AA1988(s32 mode) {
+    s32 slot;
+    BattleActor *actor;
+
+    if (mode == 1) {
+        for (slot = ROBO_BATTLE_PLAYER_COUNT; slot < ROBO_BATTLE_UNIT_COUNT; slot++) {
+            actor = roboBattleUnitGet(slot, gRoboOrderCallerFile, 0x34);
+            if (battleActorHasUnitHandle(actor) != 0) {
+                actor->battleUnit->targetingFlags |= BATTLE_UNIT_PENDING_HALF_TURN;
+            }
+        }
+    }
+    if (mode == 2) {
+        for (slot = 0; slot < ROBO_BATTLE_PLAYER_COUNT; slot++) {
+            actor = roboBattleUnitGet(slot, gRoboOrderCallerFile, 0x3E);
+            if (battleActorHasUnitHandle(actor) != 0) {
+                actor->battleUnit->targetingFlags |= BATTLE_UNIT_PENDING_HALF_TURN;
+            }
+        }
+    }
+    roboOrderReset();
+    return func_00AA1DE0(mode);
+}
 
 void *memset(void *, s32, s32);
 
@@ -87,7 +115,22 @@ void roboOrderAdvanceDefault(void) {
     func_00AA1DE0(0);
 }
 
-INCLUDE_ASM("asm/nonmatchings/ov02/robo_order", roboOrderAppend);
+extern const char gRoboOrderListFullAssert[];
+void assertFailed(const char *message, const char *file, int line);
+
+void roboOrderAppend(s32 slot) {
+    s32 index;
+
+    if (gRoboOrderTable.orderEntryCount >= ROBO_BATTLE_UNIT_COUNT) {
+        assertFailed(gRoboOrderListFullAssert, gRoboOrderCallerFile, 0x7E);
+    }
+    roboBattleUnitGet(slot, gRoboOrderCallerFile, 0x81);
+    gRoboOrderTable.orderEntries[gRoboOrderTable.orderEntryCount].key = slot;
+    /* The count is held in index: orderEntries[orderEntryCount++] differs by 10 words. */
+    index = gRoboOrderTable.orderEntryCount;
+    gRoboOrderTable.orderEntryCount = index + 1;
+    gRoboOrderTable.orderEntries[index].active = 1;
+}
 
 INCLUDE_ASM("asm/nonmatchings/ov02/robo_order", func_00AA1C00);
 
@@ -114,8 +157,6 @@ s32 roboOrderGetFlag(void) {
 
 INCLUDE_ASM("asm/nonmatchings/ov02/robo_order", func_00AA1DE0);
 
-extern const char gRoboOrderCallerFile[];
-#include "ov02/robo_battle.h"
 s32 func_00AA1300(BattleActor *);
 s32 roboParamRollScore(BattleActor *);
 

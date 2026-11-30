@@ -3,6 +3,7 @@
  */
 #include "common.h"
 #include "ov02/robo_battle_table.h"
+#include "main/xgl_render.h"
 
 typedef int s32;
 s32 func_001B60B8();
@@ -96,4 +97,26 @@ void ov02BattleStateReset(void) {
     roboUnitTableSerialBump();
 }
 
-INCLUDE_ASM("asm/nonmatchings/ov02/tu068", ov02BattleShutdown);
+/* The final-packet callback slot this reset clears. */
+#define RENDER_FINAL_CALLBACK_BATTLE 9
+extern XglRenderStateBlock D_004C8390;
+void roboScriptReleaseThreads(void);
+void calcPara2Org(void);
+void soundSlotsShutdown(void);
+void func_00AA2420(BattleActor *actor, s32 flag);
+void monsRecordDestroy(RoboBattleState *state);
+void battleSourceTableInitWithCallback(void);
+
+void ov02BattleShutdown(void) {
+    s32 i;
+
+    roboScriptReleaseThreads();
+    D_004C8390.finalPacketCallbacks[RENDER_FINAL_CALLBACK_BATTLE] = 0;
+    calcPara2Org();
+    for (i = 0; i < ROBO_BATTLE_UNIT_COUNT; i++) {
+        func_00AA2420(&gRoboBattleTable.units[i], 0);
+    }
+    monsRecordDestroy(&gRoboBattleTable.state);
+    battleSourceTableInitWithCallback();
+    soundSlotsShutdown();
+}

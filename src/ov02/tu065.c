@@ -44,6 +44,13 @@ typedef struct SoundTable {
     u8 unk_134[0x140 - 0x134];
 } SoundTable;
 
+/* Fixed work memory below the overlay: a file buffer and a decode buffer per slot, then the confirm read's buffer. */
+#define SOUND_SLOT0_FILE_ADDRESS 0x00A58000
+#define SOUND_SLOT1_FILE_ADDRESS 0x00A5BC00
+#define SOUND_SLOT0_DECODE_ADDRESS 0x00A5F800
+#define SOUND_SLOT1_DECODE_ADDRESS 0x00A6F800
+#define SOUND_WORK_BUFFER_ADDRESS 0x00A7F800
+
 /* Camera window rectangles: the whole 512x448 frame, and the horizontal band set by cameraWindowSetBand. */
 #define CAMERA_WINDOW_WIDTH 0x200
 #define CAMERA_WINDOW_HEIGHT 0x1C0
@@ -84,20 +91,28 @@ void soundAverageSamples(s32 unused_arg0, s32 unused_arg1, s16 *samples)
   soundTable->sampleAverage = runningAverage;
 }
 
-INCLUDE_ASM("asm/nonmatchings/ov02/tu065", soundSlotsInit);
-
+extern void *memset(void *destination, int value, unsigned int count);
 void soundGroupOffSetFlag(void);
 /* void: with an s32 return the buffer stores of soundSlotsInit are scheduled differently (6 words). */
 void func_00169F58(s32 value, void (*callback)(s32, s32, s16 *), s32 zeroB);
 extern s32 gSoundVoices[];
+
+void soundSlotsInit(void) {
+    memset(&gSoundSlots, 0, sizeof(SoundTable));
+    gSoundSlots.slots[0].jpegBytes = (u8 *) SOUND_SLOT0_FILE_ADDRESS;
+    gSoundSlots.slots[1].jpegBytes = (u8 *) SOUND_SLOT1_FILE_ADDRESS;
+    gSoundSlots.slots[0].decodedBuffer = (u8 *) SOUND_SLOT0_DECODE_ADDRESS;
+    gSoundSlots.slots[1].decodedBuffer = (u8 *) SOUND_SLOT1_DECODE_ADDRESS;
+    gSoundSlots.workBuffer = (u8 *) SOUND_WORK_BUFFER_ADDRESS;
+    func_00169F58(gSoundVoices[4], soundAverageSamples, 0);
+    gSoundFlag = 1;
+}
 
 void soundSlotsShutdown(void)
 {
     soundGroupOffSetFlag();
     func_00169F58(gSoundVoices[4], 0, 0);
 }
-
-extern void *memset(void *destination, int value, unsigned int count);
 
 /* CD read callback set up by soundSlotJpegLoad: callbackParam is the slot; decodes the JPEG image just read. */
 void soundSlotJpegReadDone(CdFileRequest *fileRequest) {
@@ -171,14 +186,48 @@ s32 func_00A9E1F8(s32 value)
     return 1;
 }
 
-INCLUDE_ASM("asm/nonmatchings/ov02/tu065", soundSlotJpegLoad);
+extern const char gKaoguraReadAssert[];
+extern const char gKaoguraSourceFile[];
+void assertFailed(const char *message, const char *file, int line);
+void soundSlotJpegLoad(SoundSlotRecord *soundSlot, const char *path, f32 value) {
+    CdFileRequest request;
+
+    soundSlot->unk_84 = value;
+    soundSlot->enabled = 0;
+    xglCdFileRequestClear(&request);
+    request.path = path;
+    request.fileBuffer = soundSlot->jpegBytes;
+    request.callback = soundSlotJpegReadDone;
+    request.callbackParam = (int) soundSlot;
+    request.channel = 0;
+    if (xglCdReadRecordPrepare(&request) == 0) {
+        assertFailed(gKaoguraReadAssert, gKaoguraSourceFile, 0x2B2);
+    }
+}
 
 void soundSlotEnable(SoundSlotRecord *soundSlot) {
     soundSlot->unk_54 = 0;
     soundSlot->enabled = 1;
 }
 
-INCLUDE_ASM("asm/nonmatchings/ov02/tu065", func_00A9E2B8);
+void func_00A9E2B8(const char *path)
+{
+    CdFileRequest request;
+
+    gSoundSlots.startConfirmState = 1;
+    gSoundSlots.unk_128 = 0;
+    cameraWindowSetBand(1);
+    xglCdFileRequestClear(&request);
+    request.path = path;
+    request.fileBuffer = gSoundSlots.workBuffer;
+    request.callback = soundConfirmStart;
+    request.callbackParam = (int) &gSoundSlots;
+    request.channel = 0;
+    caption_begin(0);
+    if (xglCdReadRecordPrepare(&request) == 0) {
+        assertFailed(gKaoguraReadAssert, gKaoguraSourceFile, 0x2D3);
+    }
+}
 
 void caption_begin(s8 *text);
 void cameraWindowSetFull(s32 flag);

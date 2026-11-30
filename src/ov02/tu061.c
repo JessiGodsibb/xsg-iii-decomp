@@ -4,8 +4,10 @@
 #include "main/tu352.h"
 #include "main/battle_shared.h"
 #include "main/xenoActor.h"
+#include "ov02/tu000.h"
 #include "ov02/tu006.h"
 #include "ov02/tu012.h"
+#include "ov02/tu009.h"
 #include "ov02/tu060.h"
 #include "ov02/tu062.h"
 
@@ -193,6 +195,8 @@ void unitSetFacing(BattleUnit *battleUnit, f32 rotationY) {
     actor->rotation.w = 1.0f;
 }
 
+/* Clears the draw-hold bits of the actor and the targeting bit of the unit, then clears bit 4 of each child actor. The
+ * child loop is the tail of the original block (its second label func_00A99678 is part of this function). */
 INCLUDE_ASM("asm/nonmatchings/ov02/tu061", func_00A99638);
 
 void unitSetChildFlags(BattleUnit *battleUnit);
@@ -273,7 +277,39 @@ void unitSetupShortStep(BattleUnit *battleUnit, s32 reverse) {
     stepVectors[BATTLE_UNIT_STEP_ACCELERATION].z = 0;
 }
 
-INCLUDE_ASM("asm/nonmatchings/ov02/tu061", unitUpdateShortStep);
+/* Distance below which the z move of a unit counts as arrived. */
+#define UNIT_STEP_Z_EPSILON 0.000001f
+
+/* One frame of the unit's z move: velocity += acceleration, position.z += velocity. Returns 1 once the move has arrived
+ * (on the target, past it in the direction of travel, or within the epsilon), snapping position.z to the target.
+ * Codegen: `return arrived > 0;` differs by 7 words and `if (arrived != 0)` by 3; a plain `if (distance < 0)
+ * distance = -distance;` before the comparison differs by 42 words, so each sign arm compares on its own. */
+s32 unitUpdateShortStep(BattleUnit *battleUnit) {
+    Vector4 *stepVectors;
+    XenoActor *actor;
+    s32 arrived;
+    float distance;
+
+    stepVectors = battleUnit->stepVectors;
+    actor = battleUnit->motionActor;
+    stepVectors[BATTLE_UNIT_STEP_VELOCITY].z += stepVectors[BATTLE_UNIT_STEP_ACCELERATION].z;
+    actor->position.z += stepVectors[BATTLE_UNIT_STEP_VELOCITY].z;
+    arrived = 0;
+    if (actor->position.z == stepVectors[BATTLE_UNIT_STEP_TARGET].z) {
+        arrived = 1;
+    } else if ((stepVectors[BATTLE_UNIT_STEP_VELOCITY].z > 0.0f && actor->position.z > stepVectors[BATTLE_UNIT_STEP_TARGET].z)
+               || (stepVectors[BATTLE_UNIT_STEP_VELOCITY].z < 0.0f && actor->position.z < stepVectors[BATTLE_UNIT_STEP_TARGET].z)
+               || ((distance = stepVectors[BATTLE_UNIT_STEP_TARGET].z - actor->position.z) < 0.0f
+                       ? (distance = -distance) <= UNIT_STEP_Z_EPSILON
+                       : distance <= UNIT_STEP_Z_EPSILON)) {
+        actor->position.z = stepVectors[BATTLE_UNIT_STEP_TARGET].z;
+        arrived = 1;
+    }
+    if (arrived > 0) {
+        return 1;
+    }
+    return 0;
+}
 
 /* The command queue is the block at +0x10 of the unit. */
 void unitCommandQueueClear(s32 battleUnitAddress) {
@@ -290,15 +326,77 @@ int unitCommandQueueDone(BattleUnit *battleUnit)
     return commandQueueDone(&battleUnit->commandQueue);
 }
 
-INCLUDE_ASM("asm/nonmatchings/ov02/tu061", unitCommandQueueRun);
+/* Handlers of the unit commands, indexed by BattleUnitCommand.command (the table is still in the data asm). */
+#define UNIT_COMMAND_COUNT 0x1D
+extern s32 (*gUnitCommandHandlers[])(BattleUnit *battleUnit, BattleUnitCommand *command);
+
+/* Runs the command queue at +0x10 of the unit. An unfinished handler counts the frame and returns 1; a finished one
+ * advances the queue. A command number past the table also advances it and returns 0, as does an empty queue. The number
+ * is held in a local: indexing with command->command directly differs by 22 words. */
+s32 unitCommandQueueRun(BattleUnit *battleUnit) {
+    CommandQueue *queue;
+    BattleUnitCommand *command;
+    s32 number;
+
+    queue = &battleUnit->commandQueue;
+    while ((command = commandQueueNext(queue)) != 0) {
+        number = command->command;
+        if (number >= UNIT_COMMAND_COUNT) {
+            queue->commandWaitFrames = 0;
+            queue->commandSteps = 0;
+            commandQueueAdvance(queue);
+            return 0;
+        }
+        if (number != 0 && queue->commandWaitFrames == 0) {
+            battleUnit->targetingFlags |= BATTLE_UNIT_COMMAND_ACTIVE;
+        }
+        if (gUnitCommandHandlers[number](battleUnit, command) == 0) {
+            queue->commandWaitFrames += 1;
+            return 1;
+        }
+        queue->commandWaitFrames = 0;
+        queue->commandSteps = 0;
+        commandQueueAdvance(queue);
+    }
+    return 0;
+}
 
 s32 unitCmdNoop(void) {
     return 1;
 }
 
-INCLUDE_ASM("asm/nonmatchings/ov02/tu061", unitCmdStartSlotCode);
+/* unitCmdStartSlotCode and unitCmdStartSlotCodeRefresh read BattleUnitCommand.state (+0x4) as the pointer to an ov02 battle slot record. */
+s32 unitCmdStartSlotCode(BattleUnit *battleUnit, BattleUnitCommand *command) {
+    Ov02BattleSlot *record;
 
-INCLUDE_ASM("asm/nonmatchings/ov02/tu061", unitCmdStartSlotCodeRefresh);
+    record = (Ov02BattleSlot *) command->state;
+    if (battleUnit->commandQueue.commandSteps == 0) {
+        func_00A8AD20(battleUnit, record->code);
+        battleUnit->commandQueue.commandSteps += 1;
+    } else if (unitIsActorDone(battleUnit) != 0) {
+        if ((record->flags & OV02_SLOT_REFRESH_ON_DONE) != 0) {
+            func_00A8AD20(battleUnit, 1);
+        }
+        return 1;
+    }
+    return 0;
+}
+
+s32 unitCmdStartSlotCodeRefresh(BattleUnit *battleUnit, BattleUnitCommand *command) {
+    Ov02BattleSlot *record;
+
+    record = (Ov02BattleSlot *) command->state;
+    if (battleUnit->commandQueue.commandSteps == 0) {
+        func_00A8AD20(battleUnit, record->code);
+        battleUnit->commandQueue.commandSteps += 1;
+    } else if (unitIsActorDone(battleUnit) != 0) {
+        if ((record->flags & OV02_SLOT_REFRESH_ON_DONE) != 0) {
+            unitRefreshPhase(battleUnit);
+        }
+        return 1;
+    }
+    return 0;
+}
 
 /* Frames the two refresh-phase commands wait before they report done. */
 #define UNIT_CMD_REFRESH_WAIT_FRAMES 0x1F
@@ -350,7 +448,33 @@ s32 unitCmdRelease(BattleUnit *battleUnit) {
     return 0;
 }
 
-INCLUDE_ASM("asm/nonmatchings/ov02/tu061", unitCmdFadeOut);
+/* First frame: releases the command (func_00A8AD20 with 0xB for pool keys below BATTLE_UNIT_COUNT), runs the unit set-up calls and
+ * counts the step. Later frames wait until the fade task is gone, then set the draw flags of a pool key below BATTLE_UNIT_COUNT, clear
+ * the active flag and record the side in the advance block. */
+s32 unitCmdFadeOut(BattleUnit *battleUnit) {
+    if (battleUnit->commandQueue.commandSteps == 0) {
+        if (battleUnit->lookupKeyRecord->lookupKey < BATTLE_UNIT_COUNT) {
+            func_00A8AD20(battleUnit, 0xB);
+        }
+        unitFadeOutStart(battleUnit);
+        func_00A940E8(battleUnit, 0, -1);
+        func_00A940E8(battleUnit, 1, -1);
+        func_00A857F0(battleUnit);
+        battleUnit->commandQueue.commandSteps += 1;
+    } else if (battleUnit->fade == 0) {
+        if (battleUnit->lookupKeyRecord->lookupKey < BATTLE_UNIT_COUNT) {
+            unitSetDrawFlagTree(battleUnit);
+        }
+        battleUnit->targetingFlags &= ~BATTLE_UNIT_COMMAND_ACTIVE;
+        if (battleUnit->lookupKeyRecord->lookupKey < BATTLE_UNIT_COUNT) {
+            advanceBlockGet()->releaseSide = 1;
+        } else {
+            advanceBlockGet()->releaseSide = 2;
+        }
+        return 1;
+    }
+    return 0;
+}
 
 /* Finishes at once: unitRefreshPhase, clears the active flag, reports done. */
 int unitCmdFinish(BattleUnit *battleUnit, BattleUnitCommand *unusedStep)
@@ -391,10 +515,44 @@ s32 unitCmdWaitClearActive(BattleUnit *battleUnit) {
     return 0;
 }
 
-INCLUDE_ASM("asm/nonmatchings/ov02/tu061", unitCmdShortStep);
+/* Step 0 starts the command (func_00A8AD20 with 7, sound slot 2) and sets up the short z step; step 1 runs the step until
+ * it arrives. The record can suppress either. Then, once the actor is done, the phase is refreshed and the active flag
+ * cleared. */
+s32 unitCmdShortStep(BattleUnit *battleUnit, BattleUnitCommand *command) {
+    Ov02BattleSlot *record;
+
+    record = (Ov02BattleSlot *) command->state;
+    switch (battleUnit->commandQueue.commandSteps) {
+    case 0:
+        func_00A8AD20(battleUnit, 7);
+        unitSoundSlotStart(battleUnit, 2);
+        if (record != 0 && (record->moveFlags & OV02_SLOT_NO_SHORT_STEP) == 0) {
+            unitSetupShortStep(battleUnit, 0);
+        }
+        battleUnit->commandQueue.commandSteps += 1;
+        break;
+    case 1:
+        if (record != 0 && (record->flags & (OV02_SLOT_REFRESH_ON_DONE | OV02_SLOT_HOLD_STEP)) == 0
+            && (record->moveFlags & OV02_SLOT_NO_SHORT_STEP) == 0) {
+            if (unitUpdateShortStep(battleUnit) != 0) {
+                battleUnit->commandQueue.commandSteps += 1;
+            }
+        }
+        /* fall through */
+    default:
+        if (unitIsActorDone(battleUnit) != 0) {
+            unitRefreshPhase(battleUnit);
+            battleUnit->targetingFlags &= ~BATTLE_UNIT_COMMAND_ACTIVE;
+            return 1;
+        }
+        break;
+    }
+    return 0;
+}
 
 INCLUDE_ASM("asm/nonmatchings/ov02/tu061", func_00A9A210);
 
+/* Starts the code held in command->state. With command->code 0 it is done on the next frame, else when the actor is. */
 s32 unitCmdStartCode(BattleUnit *battleUnit, BattleUnitCommand *command) {
     if (battleUnit->commandQueue.commandSteps == 0) {
         func_00A8AD20(battleUnit, command->state);
@@ -477,9 +635,55 @@ s32 unitCmdSetupPhaseActor(BattleUnit *battleUnit) {
     return 0;
 }
 
-INCLUDE_ASM("asm/nonmatchings/ov02/tu061", func_00A9A760);
+/* Start step of command codes 0x41..0x44: each code has its own sound, any other code plays sound 3. */
+s32 func_00A9A760(BattleUnit *battleUnit, BattleUnitCommand *command) {
+    s32 soundKind;
 
-INCLUDE_ASM("asm/nonmatchings/ov02/tu061", func_00A9A820);
+    if (battleUnit->commandQueue.commandSteps == 0) {
+        func_00A8AD20(battleUnit, 8);
+        unitSetupPhaseActor(battleUnit, 0xD);
+        switch (command->code) {
+        case 0x41:
+            soundKind = 4;
+            break;
+        case 0x42:
+            soundKind = 5;
+            break;
+        case 0x43:
+            soundKind = 6;
+            break;
+        case 0x44:
+            soundKind = 7;
+            break;
+        default:
+            soundKind = 3;
+            break;
+        }
+        unitSoundPlay(battleUnit, soundKind);
+        battleUnit->commandQueue.commandSteps += 1;
+    } else if (unitIsActorDone(battleUnit) != 0) {
+        return 1;
+    }
+    return 0;
+}
+
+/* Start step: if bit 0 of the slot entry's flags is set, plays sound 8 for the command's own unit, 9 otherwise. */
+s32 func_00A9A820(BattleUnit *battleUnit, BattleUnitCommand *command) {
+    BattleUnit *owner;
+
+    if (battleUnit->commandQueue.commandSteps == 0) {
+        func_00A8AD20(battleUnit, 5);
+        /* Held in a local: the original reads it before the call; command->arg.owner in the ternary differs (21 words). */
+        owner = command->arg.owner;
+        if ((ov02BattleSlotGet(command->code)->flags & OV02_SLOT_OWNER_VOICE) != 0) {
+            unitSoundPlay(battleUnit, owner == battleUnit ? 8 : 9);
+        }
+        battleUnit->commandQueue.commandSteps += 1;
+    } else if (unitIsActorDone(battleUnit) != 0) {
+        return 1;
+    }
+    return 0;
+}
 
 s32 func_00A9A8C0(BattleUnit *battleUnit) {
     if (battleUnit->commandQueue.commandSteps == 0) {

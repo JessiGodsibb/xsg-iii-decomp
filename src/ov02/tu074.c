@@ -88,11 +88,40 @@ INCLUDE_ASM("asm/nonmatchings/ov02/tu074", func_00AA5598);
 
 INCLUDE_ASM("asm/nonmatchings/ov02/tu074", func_00AA5788);
 
-INCLUDE_ASM("asm/nonmatchings/ov02/tu074", func_00AA5918);
+void func_001936A8(const char *condition, const char *file, int line, const char *format, ...);
+extern const char gRactorNullAssert[];                   /* "RACTOR(pRobo)" */
+extern const char gCallerLocationFormat[];                   /* "%s:%d" */
+/* The float must be the third parameter: with it last the wrappers below swap two saved registers (12 words). */
+s32 func_00AA5598(BattleActor *actor, s32 mode, float channelValue, s32 valueD4, s32 valueC8,
+                  const char *callerFile, int callerLine);
 
-INCLUDE_ASM("asm/nonmatchings/ov02/tu074", func_00AA59C0);
+s32 func_00AA5918(BattleActor *actor, s32 mode, float channelValue, const char *callerFile, int callerLine)
+{
+  if (actor->battleUnit == 0 || actor->battleUnit->motionActor == 0)
+  {
+    func_001936A8(gRactorNullAssert, gStatusBitsAssertFile, 0xCA, gCallerLocationFormat, callerFile, callerLine);
+  }
+  return func_00AA5598(actor, mode, channelValue, 0, 0, callerFile, callerLine);
+}
 
-INCLUDE_ASM("asm/nonmatchings/ov02/tu074", func_00AA5A68);
+s32 func_00AA59C0(BattleActor *actor, s32 mode, float channelValue, const char *callerFile, int callerLine)
+{
+  if (actor->battleUnit == 0 || actor->battleUnit->motionActor == 0)
+  {
+    func_001936A8(gRactorNullAssert, gStatusBitsAssertFile, 0xD2, gCallerLocationFormat, callerFile, callerLine);
+  }
+  return func_00AA5598(actor, mode, channelValue, 0, 1, callerFile, callerLine);
+}
+
+s32 func_00AA5A68(BattleActor *actor, s32 mode, float channelValue, s32 valueD4, const char *callerFile,
+                  int callerLine)
+{
+  if (actor->battleUnit == 0 || actor->battleUnit->motionActor == 0)
+  {
+    func_001936A8(gRactorNullAssert, gStatusBitsAssertFile, 0xDA, gCallerLocationFormat, callerFile, callerLine);
+  }
+  return func_00AA5598(actor, mode, channelValue, valueD4, 2, callerFile, callerLine);
+}
 
 INCLUDE_ASM("asm/nonmatchings/ov02/tu074", func_00AA5B20);
 

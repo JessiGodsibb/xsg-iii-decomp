@@ -177,7 +177,22 @@ s32 roboParamPointsAreFixed(BattleActor *actor) {
     return 0;
 }
 
-INCLUDE_ASM("asm/nonmatchings/ov02/robo_param", roboParamCanStartMode);
+s32 roboParamCanStartMode(BattleActor *actor, s32 modeNumber) {
+    BattleStats *battleStats;
+    s32 cost;
+
+    if (roboParamPointsAreFixed(actor) == 0) {
+        battleStats = actor->battleUnit != 0 ? actor->battleUnit->stats : 0;
+        if (battleStats->activeMode == 0) {
+            cost = roboModeCostGet(actor, modeNumber);
+            battleStats = actor->battleUnit != 0 ? actor->battleUnit->stats : 0;
+            if (battleStats->currentPoints >= cost) {
+                return 1;
+            }
+        }
+    }
+    return 0;
+}
 
 extern s32 gRoboModeCostTable[];
 

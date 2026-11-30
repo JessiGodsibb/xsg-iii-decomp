@@ -2,6 +2,8 @@
  * OV02 original TU 63: 0x00a9acf0..0x00a9ba10 (14 functions)
  */
 #include "common.h"
+#include "shared.h"
+#include "quadword.h"
 #include "ov02/tu063.h"
 
 typedef signed char s8;
@@ -27,6 +29,8 @@ extern unsigned char D_00AB91D0[];
 s32 sprintf();
 /* K&R form for these callers; src/main/tu058.c declares the prototype. */
 char *strncpy();
+/* The main/runtime.h form; that header is not included: its sprintf conflicts with the one above. */
+unsigned int strlen(const char *text);
 
 s32 formatCopyName(s32 nameBuffer, s32 nameBufferSize) {
     s32 formattedName[0x80];
@@ -93,13 +97,74 @@ s8 *pathFileNameCopy(s8 *nameBuffer, s32 nameBufferSize, const s8 *pathSource) {
     return nameBuffer;
 }
 
-INCLUDE_ASM("asm/nonmatchings/ov02/tu063", pathSetExtension);
+/* Builds a file name in dst (size max): stem up to its '.', followed by ext. */
+s8 *pathSetExtension(s8 *dst, s32 max, const s8 *stem, const s8 *ext) {
+    s32 i;
 
-INCLUDE_ASM("asm/nonmatchings/ov02/tu063", stringCopyLower);
+    i = 0;
+    while (*stem != 0 && i < max - 1 && *stem != '.') {
+        dst[i++] = *stem++;
+    }
+    while (*ext != 0 && i < max - 1) {
+        dst[i++] = *ext++;
+    }
+    dst[i] = 0;
+    return dst;
+}
 
-INCLUDE_ASM("asm/nonmatchings/ov02/tu063", stringCopyUpper);
+/* Copies at most count bytes of src into dst and lowercases its ASCII capitals. The two-sided range test was
+ * compiled as separate comparisons first (4 rows); one unsigned compare of c - 'A' against 26 matches. */
+s8 *stringCopyLower(s8 *dst, s32 count, const s8 *src) {
+    s32 i;
+    s32 len;
+    u8 c;
 
-INCLUDE_ASM("asm/nonmatchings/ov02/tu063", pathCopyWithSeparator);
+    strncpy(dst, src, count);
+    len = strlen(dst);
+    for (i = 0; i < len; i++) {
+        c = dst[i];
+        if ((u32)(c - 'A') < 26) {
+            dst[i] = c + 0x20;
+        }
+    }
+    return dst;
+}
+
+/* Copies at most count bytes of src into dst and uppercases its ASCII lowercase letters. Storing c - 0x20 directly
+ * compiled one row off (the byte store was folded to addiu +0xE0); the difference is cleared by the upper temporary. */
+s8 *stringCopyUpper(s8 *dst, s32 count, const s8 *src) {
+    s32 i;
+    s32 len;
+    u8 c;
+    s32 upper;
+
+    strncpy(dst, src, count);
+    len = strlen(dst);
+    for (i = 0; i < len; i++) {
+        c = dst[i];
+        if ((u32)(c - 'a') < 26) {
+            upper = c - 0x20;
+            dst[i] = upper;
+        }
+    }
+    return dst;
+}
+
+s8 *pathCopyWithSeparator(s8 *dst, s32 count, const s8 *src, s8 separator) {
+    s32 i;
+    s32 len;
+    s8 c;
+
+    strncpy(dst, src, count);
+    len = strlen(dst);
+    for (i = 0; i < len; i++) {
+        c = dst[i];
+        if (c == '\\' || c == '/') {
+            dst[i] = separator;
+        }
+    }
+    return dst;
+}
 
 INCLUDE_ASM("asm/nonmatchings/ov02/tu063", func_00A9B2B8);
 
@@ -109,7 +174,20 @@ void vectorRowsZero(VectorRows *rows) {
     memset(rows, 0, sizeof(VectorRows));
 }
 
-INCLUDE_ASM("asm/nonmatchings/ov02/tu063", vectorRowsInit);
+extern const char gVectorRowsKeyAssert[];          /* "pKey && (0 < nKeyNum)" */
+
+void vectorRowsInit(VectorRows *rows, void *keys, s32 keyCount, const Vector4 *initial, f32 scale) {
+    vectorRowsZero(rows);
+    if (keys == 0 || keyCount <= 0) {
+        assertFailed(gVectorRowsKeyAssert, gPathCopyAssertFile, 0x155);
+    }
+    QuadwordCopy(&rows->current, initial);
+    rows->keys = keys;
+    rows->keyCount = keyCount;
+    rows->scale = scale;
+    rows->unk_20 = 1;
+    rows->unk_18 = 0;
+}
 
 INCLUDE_ASM("asm/nonmatchings/ov02/tu063", func_00A9B5A8);
 
