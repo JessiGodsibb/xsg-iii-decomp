@@ -13,7 +13,7 @@ s32 func_00AACA68(void) {
 }
 
 s32 roboCurrentIsPlayer(void);
-s32 func_00AA6F08(void *actor);
+s32 func_00AA6F08(BattleActor *actor);
 
 s32 unitCommandSlotActive(BattleActor *actor) {
     s32 isActive;

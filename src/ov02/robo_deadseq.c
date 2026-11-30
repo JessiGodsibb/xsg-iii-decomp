@@ -9,7 +9,6 @@ typedef unsigned short u16;
 typedef unsigned int u32;
 typedef unsigned char u8;
 
-
 void roboDeadseqSetMotion(BattleActor *robo, s32 motionIndex);
 
 void roboDeadseqSetFirstMotion(BattleActor *robo) {

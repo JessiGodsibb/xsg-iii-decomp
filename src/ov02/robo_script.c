@@ -8,7 +8,6 @@ typedef int s32;
 typedef signed char s8;
 typedef unsigned char u8;
 
-
 s32 sbNativeBufferGet(s32);
 
 s32 roboScriptLoadImage(void) {
