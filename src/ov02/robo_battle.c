@@ -82,7 +82,12 @@ s32 roboSecondaryCounterGet(void) {
     return gRoboSecondaryCounter;
 }
 
-INCLUDE_ASM("asm/nonmatchings/ov02/robo_battle", func_00AA0C00);
+/* Set to 1 here; no reader found in OV02; role unknown. */
+extern s32 D_00AC7DC8;
+
+void func_00AA0C00(void) {
+    D_00AC7DC8 = 1;
+}
 
 extern s32 gRoboBattleEnded;
 
@@ -127,7 +132,18 @@ void *roboBattleUnitGet(u32 battleSlotIndex, const char *caller_file, s32 caller
 
 INCLUDE_ASM("asm/nonmatchings/ov02/robo_battle", func_00AA1300);
 
-INCLUDE_ASM("asm/nonmatchings/ov02/robo_battle", roboBattleActorFindByUnit);
+void *roboBattleActorFindByUnit(RoboBattleUnit *entry) {
+    s32 index;
+    RoboBattleActor *unit;
+
+    for (index = 0; index < ROBO_BATTLE_UNIT_COUNT; index++) {
+        unit = roboBattleUnitGet(index, gRoboBattleSourceFile, 0x3A8);
+        if (battleActorHasUnitHandle(unit) != 0 && unit->battleUnit == entry) {
+            return unit;
+        }
+    }
+    return 0;
+}
 
 void *roboCurrentBattleUnitGet(void) {
     RoboBattleUnit *entry;
@@ -135,7 +151,23 @@ void *roboCurrentBattleUnitGet(void) {
     return roboBattleActorFindByUnit(entry);
 }
 
-INCLUDE_ASM("asm/nonmatchings/ov02/robo_battle", roboUnitTblIndexFind);
+s32 unitTblGet(s32 side, void ***table);
+
+s32 roboUnitTblIndexFind(RoboBattleActor *unit) {
+    void **table;
+    s32 count;
+    s32 index;
+
+    if (unit != 0) {
+        count = unitTblGet(2, &table);
+        for (index = 0; index < count; index++) {
+            if (table[index] == unit->battleUnit) {
+                return index;
+            }
+        }
+    }
+    return -1;
+}
 
 extern u8 gRoboBattleStateBlock[];
 
@@ -240,7 +272,16 @@ s32 roboEnemyAliveScan(s32 *aliveCount) {
     return D_00AC7DA4;
 }
 
-INCLUDE_ASM("asm/nonmatchings/ov02/robo_battle", roboCurrentMotionActorGet);
+void *roboCurrentMotionActorGet(void) {
+    RoboBattleActor *currentBattleActor;
+
+    currentBattleActor = roboCurrentBattleUnitGet();
+    if (currentBattleActor != 0) {
+        /* Ternary: nested ifs or a combined guard with separate returns differ by 6 words (13 words instead of 14). */
+        return currentBattleActor->battleUnit != 0 ? currentBattleActor->battleUnit->motionActor : 0;
+    }
+    return 0;
+}
 
 void *roboCurrentBattleUnitLinkGet(void)
 {
@@ -278,7 +319,13 @@ void roboSetActive(s32 active) {
     sefReleaseUnlistedOwnerRecords();
 }
 
-INCLUDE_ASM("asm/nonmatchings/ov02/robo_battle", func_00AA1810);
+/* Set to 1 here, along with the resume action; no reader found in OV02; role unknown. */
+extern s32 D_00AC7DAC;
+
+void func_00AA1810(s32 resumeAction) {
+    gSbThreadBlock.resumeAction = resumeAction;
+    D_00AC7DAC = 1;
+}
 
 s32 roboIsEnabled(void) {
     return 1;

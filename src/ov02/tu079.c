@@ -3,12 +3,6 @@
  */
 #include "common.h"
 
-INCLUDE_ASM("asm/nonmatchings/ov02/tu079", func_00AAB628);
-
-INCLUDE_ASM("asm/nonmatchings/ov02/tu079", func_00AAB6C8);
-
-INCLUDE_ASM("asm/nonmatchings/ov02/tu079", func_00AAB798);
-
 typedef int s32;
 typedef struct Ov02ArmedTrigger {
     unsigned char unk00[0x50];
@@ -17,6 +11,24 @@ typedef struct Ov02ArmedTrigger {
 } Ov02ArmedTrigger;
 
 extern Ov02ArmedTrigger gOv02ArmedTrigger;
+extern s32 D_00AB83D4;
+void func_00AABC28(void);
+
+INCLUDE_ASM("asm/nonmatchings/ov02/tu079", func_00AAB628);
+
+INCLUDE_ASM("asm/nonmatchings/ov02/tu079", func_00AAB6C8);
+
+void func_00AAB798(void)
+{
+    /* Held in a local so the address is formed ahead of the test: with direct member access the function is 13 words, not 16. */
+    Ov02ArmedTrigger *trigger = &gOv02ArmedTrigger;
+
+    if (D_00AB83D4 != 0) {
+        func_00AABC28();
+        trigger->active = 1;
+    }
+}
+
 void battleUpdateStep();
 
 void ov02FlagPoll(void) {

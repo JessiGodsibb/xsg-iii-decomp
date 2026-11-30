@@ -5,8 +5,6 @@
 #include "quadword.h"
 #include "shared.h"
 
-INCLUDE_ASM("asm/nonmatchings/ov02/tu067", soundRecordReset);
-
 typedef signed char s8;
 typedef int s32;
 typedef float f32;
@@ -51,6 +49,19 @@ s32 soundRecordGetLevel(SoundRecord *soundRecord);
 extern char gSoundRecordAssertFile[];
 extern char gSoundRecordAssertMessage[];
 void assertFailed(const char *message, const char *file, int line);
+
+extern const Vector4 gDefaultSpringOffset[];
+
+/* Clears one sound record, then loads the four vectors from +0xB0 on from gDefaultSpringOffset. */
+void soundRecordReset(SoundRecord *soundRecord) {
+    memset(soundRecord, 0, sizeof(SoundRecord));
+    soundRecord->averageLevel = 0;
+    soundRecord->remaining = 0;
+    QuadwordCopy(&soundRecord->vectors[0], gDefaultSpringOffset);
+    QuadwordCopy(&soundRecord->vectors[1], gDefaultSpringOffset);
+    QuadwordCopy(&soundRecord->vectors[2], gDefaultSpringOffset);
+    QuadwordCopy(&soundRecord->vectors[3], gDefaultSpringOffset);
+}
 
 void soundRecordInit(SoundRecord *soundRecord, s32 playbackMode, s32 gain, s32 playbackFlags, s32 priority, f32 volume) {
     s32 baseBlockId;
@@ -110,7 +121,15 @@ s32 soundRecordIsDrained(SoundRecord *soundRecord) {
     return 0;
 }
 
-INCLUDE_ASM("asm/nonmatchings/ov02/tu067", moveScriptMotionNameGet);
+extern const char *D_00AB8160[];    /* motion names (s_aszMotionName in the assert text) */
+extern const char D_00AB9A50[];
+
+const char *moveScriptMotionNameGet(unsigned int index) {
+    if (index >= 8) {
+        assertFailed(D_00AB9A50, gSoundRecordAssertFile, 0x247);
+    }
+    return D_00AB8160[index];
+}
 
 s32 soundRecordClampGain(SoundRecord *soundRecord) {
     f32 gain;
@@ -146,4 +165,12 @@ s32 soundDeadbandSign(f32 deviation) {
     return 0;
 }
 
-INCLUDE_ASM("asm/nonmatchings/ov02/tu067", moveScriptCategoryGet);
+extern s32 D_00AB9C18[];
+extern const char D_00AB9C98[];
+
+s32 moveScriptCategoryGet(unsigned int index) {
+    if (index >= 0x20) {
+        assertFailed(D_00AB9C98, gSoundRecordAssertFile, 0x337);
+    }
+    return D_00AB9C18[index];
+}

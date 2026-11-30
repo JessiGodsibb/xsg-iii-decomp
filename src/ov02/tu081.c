@@ -48,7 +48,17 @@ void queueReset(RoboCommandUnit *commandUnit)
   queueClearCommands(commandUnit);
 }
 
-INCLUDE_ASM("asm/nonmatchings/ov02/tu081", queueClearCommands);
+/*
+ * Clears the command state and sets sentinel C to -1. The statement order is codegen-forcing: ascending offset order
+ * (count, index, flag, +0x26C, sentinel) differs by 3 words.
+ */
+void queueClearCommands(RoboCommandUnit *commandUnit) {
+    commandUnit->resetSentinelC = -1;
+    commandUnit->commandCount = 0;
+    commandUnit->notEmptyAsserted = 0;
+    commandUnit->unmodeled_26C = 0;
+    commandUnit->commandIndex = 0;
+}
 
 INCLUDE_ASM("asm/nonmatchings/ov02/tu081", func_00AABE68);
 
@@ -205,7 +215,13 @@ s32 queueIsValidSlot(s32 commandIndex, u32 slotNumber) {
     return isValid;
 }
 
-INCLUDE_ASM("asm/nonmatchings/ov02/tu081", func_00AAC6C0);
+/* True when the command index is below 0x12 and the slot is 8. Returning the && expression itself differs by 6 words. */
+s32 func_00AAC6C0(s32 commandIndex, s32 slotNumber) {
+    if (commandIndex < 0x12 && slotNumber == 8) {
+        return 1;
+    }
+    return 0;
+}
 
 extern s32 queueSlotValueIndices[];
 

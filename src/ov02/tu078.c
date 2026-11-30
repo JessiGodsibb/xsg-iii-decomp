@@ -50,6 +50,15 @@ typedef struct RoboAttackSeq {
     s32 targetId;                       /* 0x5C */
 } RoboAttackSeq;
 
+/* The two words ahead of the pending command, cleared together. The do/while is a codegen device: written as plain
+ * statements (or as a static inline function) the scheduler lets the restore of ra move ahead of the stores:
+ * func_00AA8180 differs by 3 words and func_00AA8348 by 4. */
+#define ROBO_ATTACK_SEQ_CLEAR_PENDING(seq) \
+    do { \
+        (seq)->pendingCount = 0; \
+        (seq)->pendingHandle = 0; \
+    } while (0)
+
 /* Object returned by battleRecordBlockGet (fields at their original offsets). */
 typedef struct RoboRecordEntry {
     s32 actorHandle;                    /* 0x00 */
@@ -197,7 +206,20 @@ INCLUDE_ASM("asm/nonmatchings/ov02/tu078", func_00AA7ED0);
 
 INCLUDE_ASM("asm/nonmatchings/ov02/tu078", func_00AA80F0);
 
-INCLUDE_ASM("asm/nonmatchings/ov02/tu078", func_00AA8180);
+void func_00AA8180(void) {
+    RoboAttackSeq *attackSeq;
+    RoboActorTable *recordBlock;
+    s32 slotFlags;
+
+    attackSeq = roboAttackSeqGetState();
+    recordBlock = (RoboActorTable *) battleRecordBlockGet();
+    slotFlags = recordBlock->actors[0].flags;
+    attackSeq->unk_2C = 1;
+    recordBlock->state = 3;
+    recordBlock->actors[0].flags = slotFlags & 0xFF00;
+    attackSeq->unk_18 = 1;
+    ROBO_ATTACK_SEQ_CLEAR_PENDING(attackSeq);
+}
 
 s32 moveScriptCategoryGet(s32);
 s32 func_00AAB1C0(s32, s32);
@@ -215,7 +237,17 @@ void roboAttackSeqApplyParams(void) {
 
 INCLUDE_ASM("asm/nonmatchings/ov02/tu078", func_00AA8210);
 
-INCLUDE_ASM("asm/nonmatchings/ov02/tu078", func_00AA8348);
+void func_00AA8348(void) {
+    RoboAttackSeq *attackSeq;
+    RoboActorTable *recordBlock;
+
+    attackSeq = roboAttackSeqGetState();
+    recordBlock = (RoboActorTable *) battleRecordBlockGet();
+    recordBlock->state = 2;
+    attackSeq->unk_18 = 1;
+    attackSeq->unk_30 = 1;
+    ROBO_ATTACK_SEQ_CLEAR_PENDING(attackSeq);
+}
 
 INCLUDE_ASM("asm/nonmatchings/ov02/tu078", func_00AA8390);
 
@@ -295,7 +327,16 @@ INCLUDE_ASM("asm/nonmatchings/ov02/tu078", func_00AA9BF0);
 
 INCLUDE_ASM("asm/nonmatchings/ov02/tu078", func_00AAA0F8);
 
-INCLUDE_ASM("asm/nonmatchings/ov02/tu078", roboAttackSeqIsStartReady);
+s32 soundSlotsAllFree(void);
+
+s32 roboAttackSeqIsStartReady(void) {
+    RoboAttackSeq *attackSeq;
+    attackSeq = roboAttackSeqGetState();
+    if (attackSeq->startRequested != 0 && attackSeq->unk_28 <= 0 && soundSlotsAllFree() != 0) {
+        return 1;
+    }
+    return 0;
+}
 
 s32 padGetPortData(s32);
 s32 padPressedAll(s32, s32);

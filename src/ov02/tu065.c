@@ -3,6 +3,8 @@
  */
 #include "common.h"
 #include "main/sound_driver.h"
+#include "main/tu054.h"
+#include "main/xgl_jpeg.h"
 
 typedef signed char s8;
 typedef int s32;
@@ -13,6 +15,7 @@ typedef unsigned char u8;
 /* One sound slot record: 0x90 bytes. gSoundSlots is the slot table; gSoundSlotTagStore, gSoundSlotTagLoad and
  * D_00AC5488 are tables of the same stride whose word at +0x00 is `tag`. */
 #define SOUND_SLOT_SIZE 0x90
+#define SOUND_SLOT_COUNT 2
 
 typedef struct SoundSlotRecord {
     s32 tag;                      /* +0x00: the word of the per-slot tables */
@@ -41,7 +44,16 @@ typedef struct SoundTable {
     s32 paused;                   /* +0x130: written by soundSetPaused */
 } SoundTable;
 
+/* Camera window rectangles: the whole 512x448 frame, and the horizontal band set by cameraWindowSetBand. */
+#define CAMERA_WINDOW_WIDTH 0x200
+#define CAMERA_WINDOW_HEIGHT 0x1C0
+#define CAMERA_BAND_TOP 0x45
+#define CAMERA_BAND_BOTTOM 0x17B
+
 extern SoundSlotRecord gSoundSlots[];
+extern s32 gSoundFlag;
+struct XglCamera *xglStudioSelectGetActiveCamera(s32 studioIndex);
+void xglCameraSetWindow(struct XglCamera *camera, s32 left, s32 top, s32 right, s32 bottom);
 #define gSoundTable (*(SoundTable *) gSoundSlots)
 
 void soundSlotSetState(SoundSlotRecord *soundSlot, s32 newPlayState) {
@@ -75,9 +87,34 @@ void soundAverageSamples(s32 unused_arg0, s32 unused_arg1, s16 *samples)
 
 INCLUDE_ASM("asm/nonmatchings/ov02/tu065", func_00A9D8E0);
 
-INCLUDE_ASM("asm/nonmatchings/ov02/tu065", func_00A9D978);
+void soundGroupOffSetFlag(void);
+s32 func_00169F58(s32 value, s32 zeroA, s32 zeroB);
+extern s32 gSoundVoices[];
 
-INCLUDE_ASM("asm/nonmatchings/ov02/tu065", soundSlotJpegReadDone);
+void func_00A9D978(void)
+{
+    soundGroupOffSetFlag();
+    func_00169F58(gSoundVoices[4], 0, 0);
+}
+
+extern void *memset(void *destination, int value, unsigned int count);
+
+/* CD read callback set up by func_00A9E220: callbackParam is the slot; decodes the JPEG image just read. */
+void soundSlotJpegReadDone(CdFileRequest *fileRequest) {
+    JpegDecodeControl decodeControl;
+    SoundSlotRecord *soundSlot;
+    u8 *jpegBytes;
+
+    soundSlot = (SoundSlotRecord *) fileRequest->callbackParam;
+    soundSlot->enabled = 1;
+    memset(&decodeControl, 0, sizeof(JpegDecodeControl));
+    /* jpegBytes is read before decodedBuffer is stored: two direct member assignments differ by 2 words. */
+    jpegBytes = soundSlot->jpegBytes;
+    decodeControl.decodedBuffer = soundSlot->decodedBuffer;
+    decodeControl.jpegBytes = jpegBytes;
+    xglJpegDecode(&decodeControl);
+    seVoiceStartDefault(0x27);
+}
 
 void soundConfirmStart(void)
 {
@@ -127,7 +164,13 @@ void soundStopPrimarySlot(void) {
     soundSlotStop(1);
 }
 
-INCLUDE_ASM("asm/nonmatchings/ov02/tu065", func_00A9E1F8);
+s32 func_00A9E1F8(s32 value)
+{
+    if (value == 5 || value == 0 || value == 6) {
+        return 0;
+    }
+    return 1;
+}
 
 INCLUDE_ASM("asm/nonmatchings/ov02/tu065", func_00A9E220);
 
@@ -195,7 +238,17 @@ s32 soundSlotIsFinished(s32 soundSlotNumber, s32 timerLimit) {
     return 0;
 }
 
-INCLUDE_ASM("asm/nonmatchings/ov02/tu065", soundSlotsAllFree);
+s32 soundSlotsAllFree(void)
+{
+    s32 slotIndex;
+
+    for (slotIndex = 0; slotIndex < SOUND_SLOT_COUNT; slotIndex++) {
+        if (gSoundSlots[slotIndex].inUse != 0) {
+            return 0;
+        }
+    }
+    return 1;
+}
 
 extern SoundSlotRecord D_00AC5488[];
 
@@ -225,11 +278,25 @@ void soundGroupOffSetFlag(void) {
     soundFlagSet();
 }
 
-INCLUDE_ASM("asm/nonmatchings/ov02/tu065", cameraWindowSetBand);
+void cameraWindowSetBand(s32 flag)
+{
+    struct XglCamera *camera;
 
-INCLUDE_ASM("asm/nonmatchings/ov02/tu065", cameraWindowSetFull);
+    if (flag != 0 || gSoundFlag != 0) {
+        camera = xglStudioSelectGetActiveCamera(0);
+        xglCameraSetWindow(camera, 0, CAMERA_BAND_TOP, CAMERA_WINDOW_WIDTH, CAMERA_BAND_BOTTOM);
+    }
+}
 
-extern s32 gSoundFlag;
+void cameraWindowSetFull(s32 flag)
+{
+    struct XglCamera *camera;
+
+    if (flag != 0 || gSoundFlag != 0) {
+        camera = xglStudioSelectGetActiveCamera(0);
+        xglCameraSetWindow(camera, 0, 0, CAMERA_WINDOW_WIDTH, CAMERA_WINDOW_HEIGHT);
+    }
+}
 
 void soundFlagSet(void) {
     gSoundFlag = 1;

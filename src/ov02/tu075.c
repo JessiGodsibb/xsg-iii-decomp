@@ -4,11 +4,25 @@
 #include "common.h"
 #include "ov02/tu071.h"
 
-INCLUDE_ASM("asm/nonmatchings/ov02/tu075", func_00AA6348);
-
 typedef int s32;
 
 typedef struct BattleStats BattleStats;
+
+float xglCameraGetDefaultScale(void);
+void func_00A9F6D0(void *record, float scale);
+
+void func_00AA6348(BattleActor *actor) {
+    BattleUnitSide *owner;
+
+    owner = actor->battleUnit;
+    if (owner == 0) {
+        return;
+    }
+    if (owner->motionActor == 0) {
+        return;
+    }
+    func_00A9F6D0(actor->stateBlock, xglCameraGetDefaultScale());
+}
 
 void unitSetCommandUnitIndex();
 

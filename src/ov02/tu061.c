@@ -130,6 +130,7 @@ void func_00A940E8(BattleUnit *battleUnit, s32 slot, s32 value);
 void func_00A854D8(BattleUnit *battleUnit, s32 a, s32 b);
 void unitSoundPlay(BattleUnit *battleUnit, s32 sound);
 void unitSetupPhaseActor(BattleUnit *battleUnit, s32 phase);
+void func_00A8AF78(BattleUnit *battleUnit);
 
 void unitReleaseSoundAndResources(BattleUnit *battleUnit) {
     UnitPoolRow *poolRow;
@@ -222,7 +223,26 @@ void unitSetChildFlags(BattleUnit *battleUnit) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/ov02/tu061", unitActorNudgeZ);
+/* Nudges the actor's z by 2.0 while the pool row key is below 0x12, otherwise by -2 * scale.z. delta is negated in a
+ * second statement: `delta = -(scale.z + scale.z)` differs by 2 words. */
+void unitActorNudgeZ(BattleUnit *battleUnit) {
+    UnitPoolRow *poolRow;
+    XenoActor *actor;
+    float delta;
+
+    if (unitActorKeyNext() == 0x13) {
+        return;
+    }
+    poolRow = (UnitPoolRow *) battleUnit->lookupKeyRecord;
+    actor = battleUnit->motionActor;
+    if (poolRow->lookupKey < 0x12) {
+        delta = 2.0f;
+    } else {
+        delta = actor->scale.z + actor->scale.z;
+        delta = -delta;
+    }
+    actor->position.z += delta;
+}
 
 void unitSnapActorToTarget(BattleUnit *battleUnit) {
     if (unitActorKeyNext() - 0xF < 2U) {
@@ -231,7 +251,32 @@ void unitSnapActorToTarget(BattleUnit *battleUnit) {
     battleUnit->motionActor->position.z = ((UnitPoolRow *) battleUnit->lookupKeyRecord)->targetZ;
 }
 
-INCLUDE_ASM("asm/nonmatchings/ov02/tu061", unitSetupShortStep);
+/* Sets up a half-unit z move of the actor (mirrored for pool row keys from 0x12 up, and when reverse). The vectors are
+ * reached through one local pointer: direct member access on battleUnit gives 28 words instead of 30. */
+void unitSetupShortStep(BattleUnit *battleUnit, s32 reverse) {
+    Vector4 *stepVectors;
+    XenoActor *actor;
+    float step;
+
+    stepVectors = battleUnit->stepVectors;
+    actor = battleUnit->motionActor;
+    step = 0.5f;
+    if (((UnitPoolRow *)battleUnit->lookupKeyRecord)->lookupKey >= 0x12) {
+        step = -0.5f;
+    }
+    if (reverse) {
+        step = -step;
+    }
+    stepVectors[BATTLE_UNIT_STEP_TARGET].x = actor->position.x;
+    stepVectors[BATTLE_UNIT_STEP_TARGET].y = actor->position.y;
+    stepVectors[BATTLE_UNIT_STEP_TARGET].z = actor->position.z + step;
+    stepVectors[BATTLE_UNIT_STEP_VELOCITY].x = 0;
+    stepVectors[BATTLE_UNIT_STEP_VELOCITY].y = 0;
+    stepVectors[BATTLE_UNIT_STEP_VELOCITY].z = step * 0.25f;
+    stepVectors[BATTLE_UNIT_STEP_ACCELERATION].x = 0;
+    stepVectors[BATTLE_UNIT_STEP_ACCELERATION].y = 0;
+    stepVectors[BATTLE_UNIT_STEP_ACCELERATION].z = 0;
+}
 
 INCLUDE_ASM("asm/nonmatchings/ov02/tu061", func_00A99860);
 
@@ -260,11 +305,49 @@ INCLUDE_ASM("asm/nonmatchings/ov02/tu061", func_00A99A90);
 
 INCLUDE_ASM("asm/nonmatchings/ov02/tu061", func_00A99B10);
 
-INCLUDE_ASM("asm/nonmatchings/ov02/tu061", func_00A99B90);
+/* Starts the unit once (refresh phase, steps 0 -> 1, returns 0), then reports whether 0x1F frames have passed. A return
+ * 0 inside the start block differs by 15 words (20 words instead of 22). */
+s32 func_00A99B90(BattleUnit *battleUnit) {
+    UnitCommandState *commandState;
 
-INCLUDE_ASM("asm/nonmatchings/ov02/tu061", func_00A99BE8);
+    commandState = (UnitCommandState *) battleUnit;
+    if (commandState->stepsTaken == 0) {
+        unitRefreshPhase(battleUnit);
+        commandState->stepsTaken += 1;
+    } else if (commandState->framesWaited >= 0x1F) {
+        return 1;
+    }
+    return 0;
+}
 
-INCLUDE_ASM("asm/nonmatchings/ov02/tu061", func_00A99C40);
+/* Same shape as func_00A99B90. */
+s32 func_00A99BE8(BattleUnit *battleUnit) {
+    UnitCommandState *commandState;
+
+    commandState = (UnitCommandState *) battleUnit;
+    if (commandState->stepsTaken == 0) {
+        unitRefreshPhase(battleUnit);
+        commandState->stepsTaken += 1;
+    } else if (commandState->framesWaited >= 0x1F) {
+        return 1;
+    }
+    return 0;
+}
+
+/* Starts the command once, then reports whether the unit actor is done. A return 0 inside the start block differs by
+ * 8 words (21 words instead of 23). */
+s32 func_00A99C40(BattleUnit *battleUnit) {
+    UnitCommandState *commandState;
+
+    commandState = (UnitCommandState *) battleUnit;
+    if (commandState->stepsTaken == 0) {
+        func_00A8AF78(battleUnit);
+        commandState->stepsTaken += 1;
+    } else if (unitIsActorDone(battleUnit) != 0) {
+        return 1;
+    }
+    return 0;
+}
 
 s32 unitCmdRelease(BattleUnit *battleUnit) {
     UnitCommandState *commandState;
@@ -296,7 +379,20 @@ void unitCmdFinishFlagged(BattleUnit *battleUnit, BattleUnitCommand *command) {
     unitCmdFinish(battleUnit, command);
 }
 
-INCLUDE_ASM("asm/nonmatchings/ov02/tu061", func_00A99E78);
+/* Starts the command once (func_00A8AD20 with 0xA), then reports whether the unit actor is done. Same layout as
+ * func_00A99C40. */
+s32 func_00A99E78(BattleUnit *battleUnit) {
+    UnitCommandState *commandState;
+
+    commandState = (UnitCommandState *) battleUnit;
+    if (commandState->stepsTaken == 0) {
+        func_00A8AD20(battleUnit, 0xA);
+        commandState->stepsTaken += 1;
+    } else if (unitIsActorDone(battleUnit) != 0) {
+        return 1;
+    }
+    return 0;
+}
 
 INCLUDE_ASM("asm/nonmatchings/ov02/tu061", func_00A99ED8);
 
@@ -319,7 +415,20 @@ INCLUDE_ASM("asm/nonmatchings/ov02/tu061", func_00A9A100);
 
 INCLUDE_ASM("asm/nonmatchings/ov02/tu061", func_00A9A210);
 
-INCLUDE_ASM("asm/nonmatchings/ov02/tu061", func_00A9A4A0);
+s32 func_00A9A4A0(BattleUnit *battleUnit, BattleUnitCommand *command) {
+    UnitCommandState *commandState;
+
+    commandState = (UnitCommandState *) battleUnit;
+    if (commandState->stepsTaken == 0) {
+        func_00A8AD20(battleUnit, command->state);
+        commandState->stepsTaken += 1;
+    } else if (command->code == 0) {
+        return 1;
+    } else if (unitIsActorDone(battleUnit) != 0) {
+        return 1;
+    }
+    return 0;
+}
 
 s32 unitCmdPoseArrive(BattleUnit *battleUnit) {
     UnitCommandState *commandState;
@@ -402,7 +511,19 @@ INCLUDE_ASM("asm/nonmatchings/ov02/tu061", func_00A9A760);
 
 INCLUDE_ASM("asm/nonmatchings/ov02/tu061", func_00A9A820);
 
-INCLUDE_ASM("asm/nonmatchings/ov02/tu061", func_00A9A8C0);
+s32 func_00A9A8C0(BattleUnit *battleUnit) {
+    UnitCommandState *commandState;
+
+    commandState = (UnitCommandState *) battleUnit;
+    if (commandState->stepsTaken == 0) {
+        func_00A8AD20(battleUnit, 4);
+        unitSoundSlotStart(battleUnit, 0x11);
+        commandState->stepsTaken += 1;
+    } else if (unitIsActorDone(battleUnit) != 0) {
+        return 1;
+    }
+    return 0;
+}
 
 s32 unitCmdResetPlacement(BattleUnit *battleUnit) {
     XenoActor *actor;

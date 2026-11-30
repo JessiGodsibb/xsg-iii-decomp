@@ -98,7 +98,18 @@ s32 roboOrderEntryKey(s32 orderEntryIndex) {
     return gRoboOrderTable.orderEntries[orderEntryIndex].key;
 }
 
-INCLUDE_ASM("asm/nonmatchings/ov02/robo_order", roboOrderEntryFindByKey);
+s32 roboOrderEntryFindByKey(s32 key) {
+    /* Table held in a local: with direct gRoboOrderTable access the function is 21 words, not 22. */
+    RoboOrderTable *table = &gRoboOrderTable;
+    s32 index;
+
+    for (index = 0; index < table->orderEntryCount; index++) {
+        if (table->orderEntries[index].active != 0 && table->orderEntries[index].key == key) {
+            return index;
+        }
+    }
+    return -1;
+}
 
 extern s32 D_00AC7E68;
 

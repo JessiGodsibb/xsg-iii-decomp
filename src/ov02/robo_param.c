@@ -25,6 +25,12 @@ struct RoboActor {
     s32 modeActive;                       /* +0x24C */
 };
 
+/* The actor key and the saveStateIndexGet range (first, one past the last) for which roboParamPointsAreFixed returns 1, so that
+ * roboParamAdjustCurrent leaves the points alone. */
+#define ROBO_FIXED_POINTS_KEY 0xD
+#define ROBO_FIXED_POINTS_STATE_FIRST 0xBC
+#define ROBO_FIXED_POINTS_STATE_END 0xC0
+
 /* First entries of the two per-stat runs in the record of ov02GetExpRecord (roboKeyRecordStat, roboKeyRecordSecondStat). */
 #define ROBO_KEY_RECORD_STAT_FIRST 0x24
 #define ROBO_KEY_RECORD_SECOND_STAT_FIRST 0x28
@@ -87,7 +93,15 @@ void roboParamAdjustCurrent(RoboActor *actor, s32 delta) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/ov02/robo_param", roboParamCurrentModeCost);
+s32 roboModeCostGet(RoboActor *unusedActor, s32 modeNumber);
+
+s32 roboParamCurrentModeCost(RoboActor *actor)
+{
+    RoboBattleStats *battleStats;
+
+    battleStats = actor->battleUnit != 0 ? actor->battleUnit->battleStats : 0;
+    return roboModeCostGet(actor, battleStats->unk_8A);
+}
 
 INCLUDE_ASM("asm/nonmatchings/ov02/robo_param", func_00AA6620);
 
@@ -130,7 +144,15 @@ s16 roboKeyRecordStat(RoboActor *actor, s32 statNumber) {
     return battleStats->fallbackValue;
 }
 
-INCLUDE_ASM("asm/nonmatchings/ov02/robo_param", roboKeyRecordSecondStat);
+s16 roboKeyRecordSecondStat(RoboActor *actor, s32 statNumber) {
+    s16 *keyRecord;
+
+    keyRecord = ov02GetExpRecord(actor->key);
+    if (keyRecord != 0) {
+        return keyRecord[statNumber + ROBO_KEY_RECORD_SECOND_STAT_FIRST];
+    }
+    return 0;
+}
 
 s32 ov02ChunkedEntryGet();
 
@@ -162,7 +184,18 @@ s32 roboParamGetScaledValue(RoboActor *actor) {
 
 INCLUDE_ASM("asm/nonmatchings/ov02/robo_param", func_00AA69A8);
 
-INCLUDE_ASM("asm/nonmatchings/ov02/robo_param", roboParamPointsAreFixed);
+s32 saveStateIndexGet(void);
+
+s32 roboParamPointsAreFixed(RoboActor *actor) {
+    s32 saveIndex;
+
+    saveIndex = saveStateIndexGet();
+    if (actor->key == ROBO_FIXED_POINTS_KEY && saveIndex >= ROBO_FIXED_POINTS_STATE_FIRST
+        && saveIndex < ROBO_FIXED_POINTS_STATE_END) {
+        return 1;
+    }
+    return 0;
+}
 
 INCLUDE_ASM("asm/nonmatchings/ov02/robo_param", func_00AA6A58);
 
@@ -185,7 +218,16 @@ void roboParamApplyId(RoboActor *actor, s32 id) {
     func_00A97168(actor->battleUnit, actionValue, id);
 }
 
-INCLUDE_ASM("asm/nonmatchings/ov02/robo_param", roboModeIsActive);
+s32 roboModeIsActive(RoboActor *actor, s32 mode) {
+    if (actor->modeActive != 0
+        && (actor->battleUnit != 0 ? actor->battleUnit->battleStats : 0)->activeMode > 0
+        && (actor->battleUnit != 0 ? actor->battleUnit->battleStats : 0)->activeMode < 4
+        && (actor->battleUnit != 0 ? actor->battleUnit->battleStats : 0)->activeMode == mode
+        && roboKeyRecordStat(actor, mode - 1) != 0) {
+        return 1;
+    }
+    return 0;
+}
 
 u32 xglSRand();
 
@@ -323,7 +365,21 @@ void roboModeEffectRelease(RoboActor *actor) {
 
 INCLUDE_ASM("asm/nonmatchings/ov02/robo_param", func_00AA6E88);
 
-INCLUDE_ASM("asm/nonmatchings/ov02/robo_param", func_00AA6F08);
+s32 func_00AA6F08(RoboActor *actor)
+{
+    RoboBattleUnit *actorUnit;
+    RoboBattleStats *battleStats;
+
+    actorUnit = actor->battleUnit;
+    battleStats = 0;
+    if (actorUnit != 0) {
+        battleStats = actorUnit->battleStats;
+    }
+    if (battleStats->unk_8E == 3 || actor->active != 0) {
+        return 1;
+    }
+    return 0;
+}
 
 void *roboBattleUnitGet(u32 index, const char *caller_file, s32 caller_line);
 s32 battleActorHasUnitHandle(RoboActor *actor);
