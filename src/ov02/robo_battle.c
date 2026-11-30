@@ -274,7 +274,7 @@ void *roboCurrentMotionActorGet(void) {
     return 0;
 }
 
-s32 roboCurrentBattleUnitLinkGet(void)
+s32 roboCurrentBattleKeyGet(void)
 {
     BattleActor *currentBattleActor;
 

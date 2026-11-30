@@ -5009,7 +5009,7 @@
       "asm/nonmatchings/ov02/robo_battle/roboPlayerAliveScan.s",
       "asm/nonmatchings/ov02/robo_battle/roboEnemyAliveScan.s",
       "asm/nonmatchings/ov02/robo_battle/roboCurrentMotionActorGet.s",
-      "asm/nonmatchings/ov02/robo_battle/roboCurrentBattleUnitLinkGet.s",
+      "asm/nonmatchings/ov02/robo_battle/roboCurrentBattleKeyGet.s",
       "asm/nonmatchings/ov02/robo_battle/roboCurrentPercentRatio.s",
       "asm/nonmatchings/ov02/robo_battle/roboSetActive.s",
       "asm/nonmatchings/ov02/robo_battle/func_00AA1810.s",

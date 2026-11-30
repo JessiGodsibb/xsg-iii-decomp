@@ -5071,7 +5071,7 @@
    "0x00aa15b0": "roboUnitTableSerialBump",
    "0x00aa15c8": "roboPlayerAliveScan",
    "0x00aa1650": "roboEnemyAliveScan",
-   "0x00aa1710": "roboCurrentBattleUnitLinkGet",
+   "0x00aa1710": "roboCurrentBattleKeyGet",
    "0x00aa1738": "roboCurrentPercentRatio",
    "0x00aa17e8": "roboSetActive",
    "0x00aa1828": "roboIsEnabled",
