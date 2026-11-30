@@ -10,26 +10,37 @@ typedef struct PlacedRecord {
     f32 currentX;
     f32 currentY;
     unsigned char unmodeled_0C[0x4];
-    f32 posX;
-    f32 posY;
-    f32 valueX;
-    f32 valueY;
-    unsigned char unmodeled_20[0x4];
-    f32 offsetX;
-    f32 offsetY;
-    f32 pulseScale;
-    f32 scaleX;
-    f32 scaleY;
+    f32 targetX;               /* 0x10: currentX and currentY approach the target by the speed */
+    f32 targetY;
+    f32 speedX;                /* 0x18 */
+    f32 speedY;
+    s16 alpha;                 /* 0x20: approaches targetAlpha by alphaSpeed, or 0 by 4 while fading out */
+    unsigned char unmodeled_22[0x2];
+    f32 targetAlpha;           /* 0x24 */
+    f32 alphaSpeed;
+    f32 pulseScale;            /* 0x2C: approaches targetPulseScale by pulseScaleSpeed */
+    f32 targetPulseScale;
+    f32 pulseScaleSpeed;
     unsigned char unmodeled_38[8];
-    Vector4 color;             /* 0x40 */
+    TransformPosition color;   /* 0x40 */
     TransformPosition targetColor; /* 0x50 */
     TransformPosition colorSpeed;  /* 0x60 */
     s16 fadeFrames;
     s16 lifetime;
-    int unk_74;
+    int depth;                 /* 0x74: z of the sprite */
     unsigned char unmodeled_78[0x8];
 } PlacedRecord;
 
+/* Where the image of a record kind is in the font texture. */
+typedef struct RecordImage {
+    int u;
+    int v;
+    int width;
+    int height;
+    int clut;
+} RecordImage;
+
 extern PlacedRecord *gPlacedRecordTable;
+extern RecordImage gRecordImages[];
 
 #endif

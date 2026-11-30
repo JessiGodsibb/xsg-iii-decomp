@@ -2,22 +2,7 @@
  * OV04 original TU 22: 0x00aa4248..0x00aa4484 (3 functions)
  */
 #include "common.h"
-#include "main/tu054.h"
-#include "main/xc_decode.h"
-
-typedef short s16;
-typedef int s32;
-
-typedef struct CdFileReadSlot {
-    s16 state;
-    unsigned char unmodeled_02[2];
-    void *result;
-    XcLoadCommand load; /* +0x08: channel, file key, buffer */
-    struct CdFileRequest fileReadRecord;
-} CdFileReadSlot;
-
-extern CdFileReadSlot xglCdReadFileTable[];
-void xglCdFileRequestClear(struct CdFileRequest *fileReadRecord);
+#include "ov04/tu022.h"
 
 void xglCdReadFileTableClear(void) {
     CdFileReadSlot *fileReadSlot;
@@ -35,9 +20,6 @@ void xglCdReadFileTableClear(void) {
         fileReadSlot++;
     }
 }
-
-void *xglCdReadRecordAllocate(struct CdFileRequest *record);
-s32 func_001B60B8(s32 mode);
 
 void cdReadSlotsUpdate(void)
 {
@@ -82,9 +64,7 @@ void cdReadSlotsUpdate(void)
     }
 }
 
-extern const char *D_00AA9258[];
-
-void cdReadSlotStart(s16 slotNumber, s32 fileNumber, void *buffer)
+void cdReadSlotStart(s16 slotNumber, int fileNumber, void *buffer)
 {
     CdFileReadSlot *slot;
 
@@ -96,7 +76,7 @@ void cdReadSlotStart(s16 slotNumber, s32 fileNumber, void *buffer)
         slot->load.completionCallback = 0;
     } else {
         xglCdFileRequestClear(&slot->fileReadRecord);
-        slot->fileReadRecord.path = D_00AA9258[fileNumber];
+        slot->fileReadRecord.path = gOv04FileNames[fileNumber];
     }
     slot->result = 0;
     slot->state = 1;

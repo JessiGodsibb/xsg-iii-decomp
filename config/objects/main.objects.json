@@ -135873,9 +135873,9 @@
     },
     {
      "binding": "GLOBAL",
-     "name": "func_002E9518",
+     "name": "sceOpen",
      "size": 656,
-     "splat_name": "func_002E9518",
+     "splat_name": "sceOpen",
      "va": "0x002e9518",
      "name_basis": "address",
      "provenance": "estimated"
@@ -135909,9 +135909,9 @@
     },
     {
      "binding": "GLOBAL",
-     "name": "func_002E9DD0",
+     "name": "sceWrite",
      "size": 704,
-     "splat_name": "func_002E9DD0",
+     "splat_name": "sceWrite",
      "va": "0x002e9dd0",
      "name_basis": "address",
      "provenance": "estimated"
@@ -135945,9 +135945,9 @@
     },
     {
      "binding": "GLOBAL",
-     "name": "func_002EA7B0",
+     "name": "sceRemove",
      "size": 28,
-     "splat_name": "func_002EA7B0",
+     "splat_name": "sceRemove",
      "va": "0x002ea7b0",
      "name_basis": "address",
      "provenance": "estimated"
@@ -141926,9 +141926,9 @@
     },
     {
      "binding": "GLOBAL",
-     "name": "func_0030C160",
+     "name": "exit",
      "size": 172,
-     "splat_name": "func_0030C160",
+     "splat_name": "exit",
      "va": "0x0030c160",
      "name_basis": "address",
      "provenance": "estimated"
@@ -142007,9 +142007,9 @@
     },
     {
      "binding": "GLOBAL",
-     "name": "func_0030CFA4",
+     "name": "memmove",
      "size": 260,
-     "splat_name": "func_0030CFA4",
+     "splat_name": "memmove",
      "va": "0x0030cfa4",
      "name_basis": "address",
      "provenance": "estimated"

@@ -105,7 +105,7 @@ s32 *messageGetOrEmpty(s32 messageId) {
     return messageRecord = messageTextGet();
 }
 
-s32 func_002E9DD0(s32, s32, s32);
+s32 sceWrite(s32, s32, s32);
 s32 strlen(s32);
 s32 func_00A981B8(s32);
 
@@ -117,7 +117,7 @@ s32 ov02ValidateKeyedValue(s32 keyedValue, s32 seed) {
 
     key = func_00A981B8(seed);
     expected = strlen(key);
-    recomputedValue = func_002E9DD0(keyedValue, key, expected);
+    recomputedValue = sceWrite(keyedValue, key, expected);
     return recomputedValue == strlen(key);
 }
 

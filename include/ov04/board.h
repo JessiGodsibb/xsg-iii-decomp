@@ -2,95 +2,227 @@
 #define INCLUDE_OV04_BOARD_H
 
 #include "ov04/screen_mode_control.h"
+#include "main/xgl_2.h"
+#include "main/xenoActor.h"
 
 #define BOARD_CELL_GROUPS 19
 #define BOARD_ROWS 8
 #define BOARD_COLUMNS 19
+#define BOARD_CELL_COUNT (BOARD_CELL_GROUPS * BOARD_ROWS * BOARD_COLUMNS)
+
+/* The index in BoardImage.cells of cell (group, row, column). */
+#define BOARD_CELL_INDEX(group, row, column) ((row) * BOARD_COLUMNS + (group) * (BOARD_ROWS * BOARD_COLUMNS) + (column))
 
 /* The board being played or edited, at gEntryCellTable (0x17D0 bytes). Cell (group, row, column) is
    cells[row * 0x13 + group * 0x98 + column]. */
 typedef struct BoardImage {
-    s16 cells[BOARD_CELL_GROUPS * BOARD_ROWS * BOARD_COLUMNS];
+    s16 cells[BOARD_CELL_COUNT];
     EntryCoord liftCoords[10];     /* 0x1690: the cell of each lift */
-    struct {
-        s16 travel[10];
-        s16 direction[10];
-    } lifts;                       /* 0x16CC */
+    s16 liftTravel[10];            /* 0x16CC: cells each lift travels, -1 no lift */
+    s16 liftDirection[10];         /* 0x16E0: LIFT_DIRECTION_* */
     s16 counterA;                  /* 0x16F4 */
     s16 counterB;                  /* 0x16F6 */
-    u8 unmodeled_16F8[0x28];
-    char title[0xB0];              /* 0x1720: text drawn on the editor screen; not sure what it holds */
+    u8 unmodeled_16F8[8];
+    /* 0x1700: the camera saved with the board; boards load into ScreenModeControl.cameraFocus (+0xB30), +0xB58,
+       cameraYaw and +0xB50. */
+    TransformPosition cameraFocus;
+    f32 cameraPitch;               /* 0x1710: not sure it is the pitch; 16.0 by default */
+    f32 cameraYaw;                 /* 0x1714 */
+    f32 cameraDistance;            /* 0x1718: not sure it is the distance; 1024.0 by default */
+    u8 unmodeled_171C[4];
+    char title[0x20];              /* 0x1720: text drawn on the editor screen */
+    char hint[0x90];               /* 0x1740 */
 } BoardImage;
 
 extern BoardImage *gEntryCellTable;
 
+/* A cell of the current board. Some functions only match through this function: gEntryCellTable->cells[cellIndex]
+   gives another order of the address instructions. */
+static inline s16 *entryCellAt(s32 cellIndex)
+{
+    return &gEntryCellTable->cells[cellIndex];
+}
+
+extern BoardImage *gSpareBoard; /* not sure: a spare board buffer (stage file loads, board swaps) */
+
+/* The cell step of each direction: 0..3 along the board, 4 and 5 up and down (the same numbers as BoardImage.liftDirection). */
+extern s16 gDirectionCellStepX[6];
+extern s16 gDirectionCellStepY[6];
+extern s16 gDirectionCellStepZ[6];
+extern f32 gDirectionFacingYaw[4]; /* radians, the facing of each of the four board directions */
+
+/* The model and motion file numbers of each character (indexed by gOptionWords.characterIndex), as
+   CHARACTER_FILES(index). gCharacterFiles is declared as words: actorTableStartCharacterSwap (tu002) reads it as pairs
+   of words, and only matches with an int array. */
+typedef struct CharacterFiles {
+    int modelFile;
+    int motionFile;
+    int unk_08;                    /* not sure; 1 to 15 */
+} CharacterFiles;
+
+extern int gCharacterFiles[];
+#define CHARACTER_FILES(index) (((CharacterFiles *) gCharacterFiles)[index])
+
+/* One 0x1C-byte entry of the cell kind table (and of the screen effect table, same layout). */
+typedef struct ScreenEffectEntry {
+    int modelKind;             /* 0x00 */
+    int angle;                 /* 0x04: degrees */
+    int standable;             /* 0x08: 1 when an actor can stand on the cell (boardSolidSlotAtPoint) */
+    int enabled;               /* 0x0C */
+    u8 red;                      /* 0x10: preview red */
+    u8 unmodeled_11[3];
+    u8 green;                    /* 0x14: preview green */
+    u8 unmodeled_15[3];
+    u8 blue;                     /* 0x18: preview blue */
+    u8 unmodeled_19[3];
+} ScreenEffectEntry;
+
+extern ScreenEffectEntry gBoardCellKindTable[25]; /* by cell value 0..24 */
+
+/* Entry `kind` of the cell kind table, addressed by a 16-bit word index: the original truncates kind * 7 to a short in
+   the functions that use this; gBoardCellKindTable[kind] does not. */
+static inline ScreenEffectEntry *cellKindEntry(s16 wordIndex)
+{
+    return (ScreenEffectEntry *) ((int *) gBoardCellKindTable + wordIndex);
+}
+#define CELL_KIND_ENTRY(kind) cellKindEntry((kind) * (sizeof(ScreenEffectEntry) / sizeof(int)))
+
+/* TransformSlot.flags bits. */
+#define TRANSFORM_FLAG_FALLING 0x2 /* moves by velocity, which loses 0.02 of y per frame */
+#define TRANSFORM_FLAG_SPINNING 0x4
+#define TRANSFORM_FLAG_SHRINKING 0x8 /* shrinks and disappears after lifetime frames */
+
 /* One 0xC0-byte transform of the pool at gTransformPool. */
 typedef struct TransformSlot {
     s16 kind;                      /* 0x00: model kind, -1 hidden */
-    u8 unmodeled_02[4];
+    s16 lifetime;                  /* 0x02: not sure; 30 for the effects of transformParticleSpawn */
+    s16 phase;                     /* 0x04: not sure; a random 0..59 when the transform is set up */
     EntryCoord coord;              /* 0x06 */
     u8 unmodeled_0C[4];
     TransformPosition position;    /* 0x10 */
     TransformPosition destination; /* 0x20 */
-    Vector4 rotation;              /* 0x30: radians, w = 1 */
+    TransformPosition rotation;    /* 0x30: radians, w = 1 */
     TransformPosition scale;       /* 0x40 */
-    u8 unmodeled_50[0x70];
+    Vector4 velocity;              /* 0x50: w = 1 */
+    f32 opacity;                   /* 0x60: passed to nmlModelSetTransparency, 1 opaque */
+    u8 unmodeled_64[0xC];
+    Matrix4 matrix;                /* 0x70 */
+    int flags;                     /* 0xB0: TRANSFORM_FLAG_* */
+    u8 unmodeled_B4[0xC];
 } TransformSlot;
 
 /* The parts of the transform pool. */
+#define TRANSFORM_POOL_COUNT 277
 #define TRANSFORM_POOL_FIRST_GENERAL 7   /* 7..156: the models of the cells */
 #define LIFT_COUNT 10
 #define LIFT_FIRST_SLOT 157              /* 157..166: the lifts */
+#define LIFT_END_FIRST_SLOT 167          /* 167..176: a second model of each lift, at its far end; not sure what it shows */
+#define SPAWN_POINT_FIRST_SLOT 177       /* 177..180: the models of the start cells (kind C) */
+#define LIFT_RAIL_FIRST_SLOT 181         /* 181..: LIFT_RAIL_SLOTS rail models per lift */
+#define LIFT_RAIL_SLOTS 6
+/* BoardImage.liftDirection and ScreenModeControl.targetDirection: indices of gDirectionCellStepX/Y/Z. */
+#define LIFT_DIRECTION_NONE -1           /* the lift does not move */
+#define LIFT_DIRECTION_COLUMN_DOWN 0
+#define LIFT_DIRECTION_GROUP_UP 1
+#define LIFT_DIRECTION_COLUMN_UP 2
+#define LIFT_DIRECTION_GROUP_DOWN 3
+#define LIFT_DIRECTION_ROW_DOWN 4
+#define LIFT_DIRECTION_ROW_UP 5
 #define MOVING_ACTOR_TRANSFORM_FIRST 241 /* the transforms of the moving actors follow the other pool users */
+#define PARTICLE_FIRST_SLOT 245          /* 245..276: the particles (transformParticleSpawn) */
 
 typedef struct TransformPool {
-    TransformSlot slots[277];
+    TransformSlot slots[TRANSFORM_POOL_COUNT];
 } TransformPool;
 
 extern TransformPool *gTransformPool;
 
-/* The part of the XenoActor (main/xenoActor.h) the board writes. */
-typedef struct ActorModel {
-    u8 unmodeled_000[0x574];
-    f32 stateValue;                /* 0x574: the value of the actor's state at +0x570 (shadowB2) */
-} ActorModel;
+/* The address of transform slot index. Some functions compute it as the byte offset plus the pool address (addu
+   offset, pool); &gTransformPool->slots[index] gives the other operand order. */
+static inline TransformSlot *transformSlotAt(s32 index)
+{
+    return (TransformSlot *) (index * sizeof(TransformSlot) + (u32) gTransformPool);
+}
 
 /* MovingActorSlot.motionState values whose meaning the code proves; the others stay literal. */
 #define ACTOR_STATE_IDLE 0
 #define ACTOR_STATE_WALKING 1
+#define ACTOR_STATE_SLOPE 2          /* walking up or down a slope cell */
+#define ACTOR_STATE_SPAWNING 3       /* only its marker moves, down to the spawn point */
+#define ACTOR_STATE_SPAWN_HURRIED 4  /* the marker goes straight to the spawn point */
+#define ACTOR_STATE_APPEARING 5
+#define ACTOR_STATE_ENTERING_GOAL 6
+#define ACTOR_STATE_SWAPPING 7       /* rises and fades out; respawns with the new character's files */
 #define ACTOR_STATE_FELL_OFF 8
 #define ACTOR_STATE_CRUSHED 9
 #define ACTOR_STATE_FADING_OUT 10
 
 /* MovingActorSlot.eventFlags bits. */
+#define ACTOR_EVENT_SHOWN 0x2          /* the model is drawn */
 #define ACTOR_EVENT_BELOW_SURFACE 0x100
 #define ACTOR_EVENT_LANDING_SOUND 0x80
 
 typedef struct MovingActorSlot {
     int id;                        /* 0x000: -1 when the entry is free */
-    ActorModel *model;             /* 0x004 */
+    XenoActor *model;              /* 0x004 */
     int eventFlags;                /* 0x008: ACTOR_EVENT_* */
     u8 unmodeled_00C[4];
     TransformPosition position;    /* 0x010 */
-    u8 unmodeled_020[0x10];
+    TransformPosition previousPosition; /* 0x020: position before this frame's move */
     Vector4 velocity;              /* 0x030 */
-    f32 pitch;                     /* 0x040: radians */
-    f32 heading;                   /* 0x044: radians */
-    f32 roll;                      /* 0x048: radians */
-    u8 unmodeled_04C[4];
-    int unk_50;
-    int unk_54;
-    f32 unk_58;
-    u8 unmodeled_05C[4];
+    TransformPosition rotation;    /* 0x040: radians; x pitch, y heading, z roll (copied to XenoActor.rotation) */
+    TransformPosition scale;       /* 0x050: copied to the model's XenoActor.scale (+0x80) */
     f32 fadeAlpha;                 /* 0x060: 1 -> 0 while fading out */
-    u8 unmodeled_064[0x19C];
+    u8 unmodeled_064[0xC];
+    TransformPosition positionFrom;          /* 0x070: interpolation start */
+    TransformPosition positionTo;            /* 0x080: interpolation end */
+    TransformPosition rotationFrom;          /* 0x090 */
+    TransformPosition rotationTo;            /* 0x0A0 */
+    TransformPosition scaleFrom;             /* 0x0B0 */
+    TransformPosition scaleTo;               /* 0x0C0 */
+    f32 alphaFrom;                 /* 0x0D0 */
+    f32 alphaTo;                   /* 0x0D4 */
+    u8 unmodeled_0D8[8];
+    /* 0x0E0: the light blends of X2's UwamonoRecord (+0x0F0 there); only reset in OV04. The reset clears four entries
+       of each three-entry array, so it runs into the next one. */
+    TransformPosition startA[3];
+    TransformPosition followA[3];
+    TransformPosition startB[3];
+    TransformPosition followB[3];
+    TransformPosition startD; /* 0x1A0 */
+    TransformPosition followD;   /* 0x1B0 */
+    f32 blendStart;                /* 0x1C0 */
+    f32 blendEnd;                  /* 0x1C4 */
+    u8 unmodeled_1C8[8];
+    TransformPosition startC; /* 0x1D0 */
+    TransformPosition followC; /* 0x1E0 */
+    ScreenVector4 screenPosition;  /* 0x1F0: the projected position (uwamonoProjectToScreen) */
     f32 targetPitch;               /* 0x200 */
     f32 targetHeading;             /* 0x204 */
     f32 targetRoll;                /* 0x208 */
-    u8 unmodeled_20C[0x34];
+    s16 positionStep;             /* 0x20C */
+    s16 positionDuration;         /* 0x20E */
+    s16 rotationStep;             /* 0x210 */
+    s16 rotationDuration;         /* 0x212 */
+    s16 scaleStep;                /* 0x214 */
+    s16 scaleDuration;            /* 0x216 */
+    s16 alphaStep;                /* 0x218 */
+    s16 alphaDuration;            /* 0x21A */
+    /* 0x21C: the steps and durations of the light blends. */
+    s16 cursorA[3];
+    s16 countA[3];
+    s16 cursorB[3];
+    s16 countB[3];
+    s16 cursorD;
+    s16 countD;
+    s16 cursorE;
+    s16 totalE;
+    s16 cursorC;
+    s16 countC;
     s16 fallFrames;                /* 0x240: frames spent falling */
-    s16 unk_242;
-    u8 unmodeled_244[0xC];
+    s16 stillFrames;               /* 0x242: frames the actor has not moved while off a lift */
+    int lightArea;       /* 0x244: not sure (X2 resets its lightArea to -1); only cleared here */
+    u8 unmodeled_248[8];
     TransformPosition extent;      /* 0x250: half size */
     s16 motionState;               /* 0x260: ACTOR_STATE_* */
     s16 timer;                     /* 0x262 */
@@ -103,7 +235,7 @@ typedef struct MovingActorSlot {
     u8 unmodeled_28A[2];
     int voiceHandle;               /* 0x28C */
     int soundHandles[2];           /* 0x290 */
-    u8 unmodeled_298[8];
+    int characterWords[2];         /* 0x298: not sure; the CharacterFiles of the actor's character (gCharacterFiles) */
 } MovingActorSlot;
 
 /* The pointer to the four moving actors. Reading it through a struct gives it its own alias set: boardLiftsUpdate

@@ -7,12 +7,53 @@
 void boardCellCenter(EntryCoord *coord, TransformPosition *position);
 void boardLoadStart(s16 stage, s16 mode);
 void effectRestartFromTable(void);
-int func_00A8D1B0(s16 destination, s16 stage);
-int func_00A8D5A8(s16 actorIndex);
+int boardLoadStageFile(s16 destination, s16 stage);
+int actorTableFindCollision(s16 actorIndex);
 s32 boardLacksKindC(void);
 void boardLiftsUpdate(void);
-void func_00A87A98(void);
-void func_00A886B0(s16);
-void func_00A8CBB0(s16 source, s16 stage);
+void boardPlayStart(void);
+void boardRemoveLift(EntryCoord *coord);
+void boardSaveStageFile(s16 source, s16 stage);
+
+void boardEditorOpen(s8 resetText);
+
+void boardCellModelCreate(EntryCoord *coord);
+void boardCellTransformSetup(s16 slot, EntryCoord *coord, s16 kind);
+void boardEditorShowMessage(s16 message);
+void resetTransformPool(void);
+void boardSwapFirstTwo(void);
+
+/* A saved stage file: the BMP header, 48 x 48 pixels of 3 bytes, then the BoardImage. */
+#define STAGE_FILE_HEADER_SIZE 0x36
+#define STAGE_FILE_PIXELS_SIZE 0x1B00
+#define STAGE_FILE_BOARD_OFFSET 0x1B36 /* STAGE_FILE_HEADER_SIZE + STAGE_FILE_PIXELS_SIZE */
+
+/* Individually written BMP header values; 32-bit file fields occupy 64-bit locals. */
+typedef struct BoardBitmapHeader {
+    u16 signature;               /* 0x00 */
+    u64 fileSize;                /* 0x08 */
+    u16 reservedA;               /* 0x10 */
+    u16 reservedB;               /* 0x12 */
+    u64 pixelOffset;             /* 0x18 */
+    u64 headerSize;              /* 0x20 */
+    u64 width;                   /* 0x28 */
+    u64 height;                  /* 0x30 */
+    u16 planes;                  /* 0x38 */
+    u16 bitsPerPixel;             /* 0x3A */
+    u64 compression;             /* 0x40 */
+    u64 imageSize;               /* 0x48 */
+    u64 horizontalResolution;    /* 0x50 */
+    u64 verticalResolution;      /* 0x58 */
+    u64 colorCount;              /* 0x60 */
+    u64 importantColorCount;      /* 0x68 */
+} BoardBitmapHeader;
+
+/* Not sure: the two texts boardPlayStart shows. */
+extern char D_00ABD930[];
+extern char D_00ABD960[];
+void actorTableUpdate(void);
+void transformPoolUpdateDraw(void);
+void boardLoadUpdate(void);
+void boardEditorUpdate(void);
 
 #endif

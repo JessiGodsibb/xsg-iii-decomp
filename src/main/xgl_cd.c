@@ -818,7 +818,7 @@ INCLUDE_ASM("asm/main/nonmatchings/xgl_cd", func_00187E28);
 
 /* Splat labels of the callees and data that xglCdGetFilePos uses, at their X3 addresses. */
 int func_00187E28(CdArchiveEntry *entry, const char *path);
-int func_002E9518(char *path, int mode);
+int sceOpen(const char *path, int flags, ...);
 int func_002F71F0(CdFilePosition *position, char *buffer);
 extern char D_00551188[4];
 extern CdArchiveStorage D_0089B600;
@@ -952,7 +952,7 @@ CdFilePosition *xglCdGetFilePos(CdFilePosition *position, const char *name, CdCo
         position->file_size = position->stored_bytes;
         break;
     case CD_SOURCE_HOST:
-        fileDescriptor = func_002E9518(resolvedPath, 1);
+        fileDescriptor = sceOpen(resolvedPath, 1);
         if (fileDescriptor < 0) {
             return 0;
         }
