@@ -347,11 +347,6 @@ segments:
       - [0x18FA80, c, tu360]
       - [0x18FAF0, c, tu361]
       - [0x18FE20, c, tu362]
-      - [0x194D90, c, tu364]
-      - [0x1955F8, c, tu365]
-      - [0x195E48, c, tu366]
-      - [0x198808, c, tu367]
-      - [0x1988C8, c, tu368]
       - [0x19E210, c, tu369]
       - [0x19F3F8, c, tu370]
       - [0x1A1D90, c, tu371]
@@ -640,9 +635,6 @@ segments:
       - [0x41E380, rodata, tu359]
       - [0x41E3A0, rodata, tu357]
       - [0x41E450, rodata, tu362]
-      - [0x41E4E0, rodata, tu366]
-      - [0x41E6F0, rodata, tu367]
-      - [0x41E740, rodata, tu368]
       - [0x41E820, rodata, tu369]
       - [0x41E870, rodata, tu374]
       - [0x41E8D0, rodata, tu378]
@@ -795,9 +787,6 @@ segments:
       - [0x4309F4, lit4, tu358]
       - [0x4309FC, lit4, tu359]
       - [0x430A00, lit4, tu362]
-      - [0x430A14, lit4, tu365]
-      - [0x430A18, lit4, tu366]
-      - [0x430A24, lit4, tu368]
       - [0x430A4C, lit4, tu369]
       - [0x430A54, lit4, tu370]
       - [0x430A80, lit4, tu374]
@@ -930,7 +919,7 @@ segments:
       - [0x431E44, sdata, tu322]
       - [0x431E74, sdata, tu310]
       - [0x431EC8, sdata, tu354]
-      - [0x431ED0, sdata, tu368]
+      - [0x431ED0, sdata, tu362]
       - [0x431EE0, sdata, tu374]
       - [0x431F00, sdata, tu388]
       - [0x431F04, sdata, tu389]
@@ -1017,7 +1006,6 @@ segments:
       - { type: sbss, vram: 0x00551488, name: tu297 }
       - { type: sbss, vram: 0x00551498, name: tu358 }
       - { type: sbss, vram: 0x005514A0, name: tu362 }
-      - { type: sbss, vram: 0x005514B4, name: tu368 }
       - { type: sbss, vram: 0x005514BC, name: tu377 }
       - { type: sbss, vram: 0x005514C0, name: tu386 }
       - { type: sbss, vram: 0x005514C4, name: tu380 }

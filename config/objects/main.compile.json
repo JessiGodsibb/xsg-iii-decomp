@@ -6579,7 +6579,7 @@
    "id": "main/tu364",
    "ordinal": 364,
    "path": "src/main/tu364.c",
-   "kind": "gcc",
+   "kind": "data-only",
    "category": "game",
    "in_scope": true,
    "mode": "asm",
@@ -6591,13 +6591,12 @@
    ],
    "assembler": "LA29-vsqrt-swap-g (corrected ee-as with the per-object flag -g)",
    "owners": {
-    ".text": "asm",
     ".data": "asm",
     ".bss": "asm"
    },
    "evidence": "reports/x3-compiler-calibration.md",
    "all_functions_accepted": false,
-   "accepted_functions": "0/25",
+   "accepted_functions": "0/0",
    "assembler_options": [
     "-g"
    ]
@@ -6606,7 +6605,7 @@
    "id": "main/tu365",
    "ordinal": 365,
    "path": "src/main/tu365.c",
-   "kind": "gcc",
+   "kind": "data-only",
    "category": "game",
    "in_scope": true,
    "mode": "asm",
@@ -6618,13 +6617,11 @@
    ],
    "assembler": "LA29-vsqrt-swap-g (corrected ee-as with the per-object flag -g)",
    "owners": {
-    ".text": "asm",
-    ".lit4": "asm",
     ".bss": "asm"
    },
    "evidence": "reports/x3-compiler-calibration.md",
    "all_functions_accepted": false,
-   "accepted_functions": "0/12",
+   "accepted_functions": "0/0",
    "assembler_options": [
     "-g"
    ]
@@ -6633,7 +6630,7 @@
    "id": "main/tu366",
    "ordinal": 366,
    "path": "src/main/tu366.c",
-   "kind": "gcc",
+   "kind": "data-only",
    "category": "game",
    "in_scope": true,
    "mode": "asm",
@@ -6645,15 +6642,12 @@
    ],
    "assembler": "LA29-vsqrt-swap-g (corrected ee-as with the per-object flag -g)",
    "owners": {
-    ".text": "asm",
     ".data": "asm",
-    ".rodata": "asm",
-    ".lit4": "asm",
     ".bss": "asm"
    },
    "evidence": "reports/x3-compiler-calibration.md",
    "all_functions_accepted": false,
-   "accepted_functions": "0/15",
+   "accepted_functions": "0/0",
    "assembler_options": [
     "-g"
    ]
@@ -6662,7 +6656,7 @@
    "id": "main/tu367",
    "ordinal": 367,
    "path": "src/main/tu367.c",
-   "kind": "gcc",
+   "kind": "data-only",
    "category": "game",
    "in_scope": true,
    "mode": "asm",
@@ -6674,13 +6668,11 @@
    ],
    "assembler": "LA29-vsqrt-swap-g (corrected ee-as with the per-object flag -g)",
    "owners": {
-    ".text": "asm",
-    ".rodata": "asm",
     ".bss": "asm"
    },
    "evidence": "reports/x3-compiler-calibration.md",
    "all_functions_accepted": false,
-   "accepted_functions": "0/3",
+   "accepted_functions": "0/0",
    "assembler_options": [
     "-g"
    ]
@@ -6689,7 +6681,7 @@
    "id": "main/tu368",
    "ordinal": 368,
    "path": "src/main/tu368.c",
-   "kind": "gcc",
+   "kind": "data-only",
    "category": "game",
    "in_scope": true,
    "mode": "asm",
@@ -6701,17 +6693,12 @@
    ],
    "assembler": "LA29-vsqrt-swap-g (corrected ee-as with the per-object flag -g)",
    "owners": {
-    ".text": "asm",
     ".data": "asm",
-    ".rodata": "asm",
-    ".lit4": "asm",
-    ".sdata": "asm",
-    ".sbss": "asm",
     ".bss": "asm"
    },
    "evidence": "reports/x3-compiler-calibration.md",
    "all_functions_accepted": false,
-   "accepted_functions": "0/67",
+   "accepted_functions": "0/0",
    "assembler_options": [
     "-g"
    ]
@@ -8975,36 +8962,6 @@
     "-g"
    ]
   },
-  "tu362": {
-   "id": "main/tu362",
-   "ordinal": 362,
-   "path": "src/main/tu362.c",
-   "kind": "gcc",
-   "category": "game",
-   "in_scope": true,
-   "mode": "asm",
-   "language": "c",
-   "compiler_profile": "ee-gcc2_96-realconv-lp7",
-   "flags": [
-    "-O2",
-    "-G4"
-   ],
-   "assembler": "LA29-vsqrt-swap-g (corrected ee-as with the per-object flag -g)",
-   "owners": {
-    ".text": "c",
-    ".sbss": "asm",
-    ".data": "asm",
-    ".rodata": "asm",
-    ".lit4": "asm",
-    ".bss": "asm"
-   },
-   "evidence": "reports/x3-compiler-calibration.md",
-   "all_functions_accepted": false,
-   "accepted_functions": "0/46",
-   "assembler_options": [
-    "-g"
-   ]
-  },
   "battle_shared": {
    "id": "main/tu408",
    "ordinal": 408,
@@ -9051,6 +9008,37 @@
    "evidence": "reports/x3-compiler-calibration.md",
    "all_functions_accepted": false,
    "accepted_functions": "0/0",
+   "assembler_options": [
+    "-g"
+   ]
+  },
+  "tu362": {
+   "id": "main/tu362",
+   "ordinal": 362,
+   "path": "src/main/tu362.c",
+   "kind": "gcc",
+   "category": "game",
+   "in_scope": true,
+   "mode": "asm",
+   "language": "c",
+   "compiler_profile": "ee-gcc2_96-realconv-lp7",
+   "flags": [
+    "-O2",
+    "-G4"
+   ],
+   "assembler": "LA29-vsqrt-swap-g (corrected ee-as with the per-object flag -g)",
+   "owners": {
+    ".text": "c",
+    ".sbss": "asm",
+    ".data": "asm",
+    ".rodata": "asm",
+    ".lit4": "asm",
+    ".bss": "asm",
+    ".sdata": "asm"
+   },
+   "evidence": "reports/x3-compiler-calibration.md",
+   "all_functions_accepted": false,
+   "accepted_functions": "0/167",
    "assembler_options": [
     "-g"
    ]

@@ -122,7 +122,7 @@ extern int gBattleUnitLookupKeys[32];
 void *memset(void *destination, int value, unsigned int count);
 struct BattleUnit *battleUnitGet(int index);
 int battleUnitCount(void);
-void func_002AD3D0(int *list);
+void menuWepSpPanelApplySlots(int *list);
 
 /* Rebuilds the key list: zeroes the buffer, copies the lookup key of every live unit into it in table order, then walks it. */
 void keyBuffClear(void) {
@@ -139,7 +139,7 @@ void keyBuffClear(void) {
             keyListCursor++;
         }
     }
-    func_002AD3D0(gBattleUnitLookupKeys);
+    menuWepSpPanelApplySlots(gBattleUnitLookupKeys);
 }
 
 INCLUDE_ASM("asm/nonmatchings/ov02/data_vpad", func_00A89C68);

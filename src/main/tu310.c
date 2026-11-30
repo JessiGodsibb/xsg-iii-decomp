@@ -3341,7 +3341,7 @@ s32 gMoviePlayBankSixOffsets[20] = {
     tu356HeadEmpty, 0, 0, 0
 };
 
-s32 D_004025A0[8] = {
+s32 gHudOffsetLimits[8] = {
     18, 0, 21, 19, 21, 44, 21, 69
 };
 

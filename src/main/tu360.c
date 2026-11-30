@@ -1,16 +1,24 @@
 #include "common.h"
 
 typedef int s32;
-s32 func_002BD2D0(s32, s32, s32, s32);
 
-void blockSubmitPlain(s32 submitHandle, s32 id, s32 submitValue) {
-    func_002BD2D0(submitHandle, id, 0, submitValue);
+s32 planeSlotSubmit(s32, s32, s32, s32);
+
+void blockSubmitPlain(s32 submitHandle, s32 blockId, s32 submitValue) {
+    planeSlotSubmit(submitHandle, blockId, 0, submitValue);
 }
 
-INCLUDE_ASM("asm/main/nonmatchings/tu360", func_002AEAA0);
+/* Submits blockId to planeSlotSubmit with submitValue clamped to a byte: a value of zero or
+ * less becomes 2. submitFlags goes in the fourth argument. */
+void blockSubmitWithLevel(s32 submitHandle, s32 blockId, s32 submitFlags, s32 submitValue) {
+    if (submitValue <= 0) {
+        submitValue = 2;
+    }
+    planeSlotSubmit(submitHandle, blockId, (signed char) submitValue, submitFlags);
+}
 
 s32 func_002C1ED0(s32, s32, s32, s32);
 
-void listSubmitPlain(s32 submitHandle, s32 id, s32 submitValue) {
-    func_002C1ED0(submitHandle, id, 0, submitValue);
+void listSubmitPlain(s32 submitHandle, s32 listId, s32 submitValue) {
+    func_002C1ED0(submitHandle, listId, 0, submitValue);
 }

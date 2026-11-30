@@ -61,14 +61,14 @@ extern f32 D_005514FC;
 int sheetSetIndex(int);
 int func_002209C0();
 int func_00220E00();
-int func_002AF830(int);
+int slotPulseUpdate(int);
 int mrPackUpdateModes();
 int mrPackCurrentValue();
-int func_002BA858(int);
-int func_002BB4E8();
+int sceneSlotPairUpdate(int);
+int effectPoolTick();
 int func_002BC7D8();
-int func_002BD7A8(int);
-int func_002BF8F8();
+int planeSlotsStep(int);
+int drawLevelRampUpdate();
 int func_002C20A0();
 int func_002C3700();
 int seVoiceSlotsRefresh();
@@ -92,18 +92,18 @@ void mainFrameUpdate(void) {
     sineWavesAdvance();
     func_002E3A60();
     mrPackUpdateModes();
-    func_002BB4E8();
-    func_002AF830(1);
+    effectPoolTick();
+    slotPulseUpdate(1);
     func_002E51F0();
-    func_002BA858(1);
+    sceneSlotPairUpdate(1);
     sheetIndex = mrPackCurrentValue();
     sheetSetIndex(sheetIndex);
     func_002209C0();
-    func_002BD7A8(0);
+    planeSlotsStep(0);
     func_002BC7D8();
     func_002C20A0();
     seVoiceSlotsRefresh();
-    func_002BF8F8();
+    drawLevelRampUpdate();
     func_002C47A0();
     func_002C3700();
     func_00220E00();
@@ -171,10 +171,10 @@ void mainClearPackStateB(void) {
     mrPackClearStateB();
 }
 
-int func_002B4370();
+int mrPackTickStateA();
 
 void mainTickSubsystemC(void) {
-    func_002B4370();
+    mrPackTickStateA();
 }
 
 int mrPackStepCurrent();
