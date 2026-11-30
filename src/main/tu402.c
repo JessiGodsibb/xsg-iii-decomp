@@ -13,11 +13,11 @@ void stateApplyEnableLevel(s32 ownerHandle, s32 level) {
 
 s32 func_002B9050();
 
-s32 func_002BD230();
+s32 planeSlotsReset();
 
 void stateResetSystems(void) {
     func_002B9050();
-    func_002BD230();
+    planeSlotsReset();
 }
 
 s32 sceneCounterLimitReset();
@@ -43,10 +43,10 @@ void slotEntryClear(void) {
     valueTableSet();
 }
 
-s32 func_002BA060();
+s32 sceneRecordsFill();
 
 void recordListFlush(void) {
-    func_002BA060();
+    sceneRecordsFill();
 }
 
 s32 func_002C1E08();
@@ -55,14 +55,14 @@ void recordQueueSetup(void) {
     func_002C1E08();
 }
 
-s32 func_002BD2D0();
+s32 planeSlotSubmit();
 
 void recordSubmitPlain(s32 id, s32 submitValue, s32 submitFlags) {
-    func_002BD2D0(id, submitValue, 0, submitFlags);
+    planeSlotSubmit(id, submitValue, 0, submitFlags);
 }
 
 void recordSubmitRelease(s32 id, s32 submitValue, s32 submitFlags) {
-    func_002BD2D0(id, submitValue, 2, submitFlags);
+    planeSlotSubmit(id, submitValue, 2, submitFlags);
 }
 
 s32 func_002C1E28();
@@ -83,8 +83,8 @@ void seVoiceStateReset(void) {
     stateTailReset();
 }
 
-s32 func_002BC690();
+s32 auxSlotRegisterActor();
 
 void ownerModeRequest(void) {
-    func_002BC690();
+    auxSlotRegisterActor();
 }

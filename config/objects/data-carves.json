@@ -3241,6 +3241,83 @@
     }
    ]
   },
+  "main/tu046": {
+   ".lit4": [
+    {
+     "range": [
+      "0x00550060",
+      "0x00550088"
+     ],
+     "generated": [
+      "0x00550060",
+      "0x00550088"
+     ],
+     "generated_by": [
+      "func_001AAD00",
+      "func_001AAE70",
+      "func_001AEFD0",
+      "xglPacketInitVuState"
+     ],
+     "c_owned_symbols": [
+      "D_00550060",
+      "D_00550064",
+      "D_00550068",
+      "D_0055006C",
+      "D_00550070",
+      "D_00550074",
+      "D_00550078",
+      "D_0055007C",
+      "D_00550080",
+      "D_00550084"
+     ],
+     "also_referenced_by_c": [],
+     "basis": {
+      "kind": "derived",
+      "tool": "tools/tu/data_carve.py derive",
+      "object": "build/main/build/c/pxy_packet_state.o",
+      "note": "constants and tables of the C functions of src/main/pxy_packet_state.c"
+     }
+    }
+   ],
+   ".rodata": [
+    {
+     "range": [
+      "0x00542110",
+      "0x00542160"
+     ],
+     "generated": [
+      "0x00542110",
+      "0x00542160"
+     ],
+     "generated_by": [
+      "func_001AAA00",
+      "func_001AAE70",
+      "func_001AEFD0",
+      "xglPacketInitVuState"
+     ],
+     "c_owned_symbols": [
+      "jtbl_00542110",
+      "D_00542130",
+      "D_00542140",
+      "D_00542150"
+     ],
+     "also_referenced_by_c": [
+      "pxyLightColorTableMain",
+      "pxyLightColorTableAlternate",
+      "pxyLightParamTableMain",
+      "pxyLightParamTableAlternate",
+      "pxyLightExtraTable",
+      "pxyMarkerZSigns"
+     ],
+     "basis": {
+      "kind": "derived",
+      "tool": "tools/tu/data_carve.py derive",
+      "object": "build/main/build/c/pxy_packet_state.o",
+      "note": "constants and tables of the C functions of src/main/pxy_packet_state.c"
+     }
+    }
+   ]
+  },
   "main/tu050": {
    ".bss": [
     {
@@ -3427,6 +3504,92 @@
     }
    ]
   },
+  "main/tu051": {
+   ".rodata": [
+    {
+     "range": [
+      "0x0053f578",
+      "0x0053f588"
+     ],
+     "generated": [
+      "0x0053f578",
+      "0x0053f588"
+     ],
+     "generated_by": [
+      "monitorSetupRun"
+     ],
+     "c_owned_symbols": [
+      "D_0053F578"
+     ],
+     "also_referenced_by_c": [
+      "gHeapOverviewTitle"
+     ],
+     "basis": {
+      "kind": "derived",
+      "tool": "tools/tu/data_carve.py derive",
+      "object": "build/main/build/c/tu051.o",
+      "note": "constants and tables of the C functions of src/main/tu051.c"
+     }
+    }
+   ]
+  },
+  "main/tu052": {
+   ".sdata": [
+    {
+     "range": [
+      "0x00551120",
+      "0x00551124"
+     ],
+     "generated": [
+      "0x00551120",
+      "0x00551124"
+     ],
+     "generated_by": [
+      "func_001B41E8"
+     ],
+     "c_owned_symbols": [
+      "D_00551120"
+     ],
+     "also_referenced_by_c": [
+      "D_00551114",
+      "D_00551124"
+     ],
+     "basis": {
+      "kind": "derived",
+      "tool": "tools/tu/data_carve.py derive",
+      "object": "build/main/build/c/game_movie.o",
+      "note": "constants and tables of the C functions of src/main/game_movie.c"
+     }
+    }
+   ]
+  },
+  "main/tu057": {
+   ".rodata": [
+    {
+     "range": [
+      "0x00537310",
+      "0x00537328"
+     ],
+     "generated": [
+      "0x00537310",
+      "0x00537324"
+     ],
+     "generated_by": [
+      "soundDriverUpdate"
+     ],
+     "c_owned_symbols": [
+      "jtbl_00537310"
+     ],
+     "also_referenced_by_c": [],
+     "basis": {
+      "kind": "derived",
+      "tool": "tools/tu/data_carve.py derive",
+      "object": "build/main/build/c/tu057.o",
+      "note": "constants and tables of the C functions of src/main/tu057.c"
+     }
+    }
+   ]
+  },
   "main/tu062": {
    ".bss": [
     {
@@ -3491,6 +3654,215 @@
       "kind": "derived",
       "tool": "tools/tu/data_carve.py derive",
       "object": "build/main/build/c/tu062.o"
+     }
+    }
+   ]
+  },
+  "main/tu063": {
+   ".rodata": [
+    {
+     "range": [
+      "0x005373f8",
+      "0x00537448"
+     ],
+     "generated": [
+      "0x005373f8",
+      "0x00537448"
+     ],
+     "generated_by": [
+      "debugHexDump",
+      "debugPrintMatrix",
+      "debugPrintVector"
+     ],
+     "c_owned_symbols": [
+      "D_005373F8",
+      "D_00537400",
+      "D_00537408",
+      "D_00537410",
+      "D_00537420",
+      "D_00537438"
+     ],
+     "also_referenced_by_c": [],
+     "basis": {
+      "kind": "derived",
+      "tool": "tools/tu/data_carve.py derive",
+      "object": "build/main/build/c/tu063.o",
+      "note": "constants and tables of the C functions of src/main/tu063.c"
+     }
+    },
+    {
+     "range": [
+      "0x00537498",
+      "0x005374c8"
+     ],
+     "generated": [
+      "0x00537498",
+      "0x005374c8"
+     ],
+     "generated_by": [
+      "debugMenuLoop"
+     ],
+     "c_owned_symbols": [
+      "D_00537498",
+      "D_005374C0"
+     ],
+     "also_referenced_by_c": [
+      "gDebugCursorString"
+     ],
+     "basis": {
+      "kind": "derived",
+      "tool": "tools/tu/data_carve.py derive",
+      "object": "build/main/build/c/tu063.o",
+      "note": "constants and tables of the C functions of src/main/tu063.c"
+     }
+    },
+    {
+     "range": [
+      "0x005375a0",
+      "0x005375c0"
+     ],
+     "generated": [
+      "0x005375a0",
+      "0x005375c0"
+     ],
+     "generated_by": [
+      "debugLoopFlagMenu",
+      "debugStateIndexEditor"
+     ],
+     "c_owned_symbols": [
+      "D_005375A0",
+      "D_005375B0",
+      "D_005375B8"
+     ],
+     "also_referenced_by_c": [
+      "gDebugAngleFormat"
+     ],
+     "basis": {
+      "kind": "derived",
+      "tool": "tools/tu/data_carve.py derive",
+      "object": "build/main/build/c/tu063.o",
+      "note": "constants and tables of the C functions of src/main/tu063.c"
+     }
+    },
+    {
+     "range": [
+      "0x005375d0",
+      "0x005375e0"
+     ],
+     "generated": [
+      "0x005375d0",
+      "0x005375e0"
+     ],
+     "generated_by": [
+      "debugSaveByteEditor"
+     ],
+     "c_owned_symbols": [
+      "D_005375D0"
+     ],
+     "also_referenced_by_c": [
+      "gDebugFlagFormat"
+     ],
+     "basis": {
+      "kind": "derived",
+      "tool": "tools/tu/data_carve.py derive",
+      "object": "build/main/build/c/tu063.o",
+      "note": "constants and tables of the C functions of src/main/tu063.c"
+     }
+    },
+    {
+     "range": [
+      "0x00537648",
+      "0x00537670"
+     ],
+     "generated": [
+      "0x00537648",
+      "0x00537670"
+     ],
+     "generated_by": [
+      "debugRandomTableEditor"
+     ],
+     "c_owned_symbols": [
+      "D_00537648",
+      "D_00537660"
+     ],
+     "also_referenced_by_c": [],
+     "basis": {
+      "kind": "derived",
+      "tool": "tools/tu/data_carve.py derive",
+      "object": "build/main/build/c/tu063.o",
+      "note": "constants and tables of the C functions of src/main/tu063.c"
+     }
+    },
+    {
+     "range": [
+      "0x005376d0",
+      "0x00537710"
+     ],
+     "generated": [
+      "0x005376d0",
+      "0x0053770b"
+     ],
+     "generated_by": [
+      "debugFootSeTester",
+      "debugSeTester"
+     ],
+     "c_owned_symbols": [
+      "D_005376D0",
+      "D_005376E0",
+      "D_005376F0",
+      "D_00537700"
+     ],
+     "also_referenced_by_c": [],
+     "basis": {
+      "kind": "derived",
+      "tool": "tools/tu/data_carve.py derive",
+      "object": "build/main/build/c/tu063.o",
+      "note": "constants and tables of the C functions of src/main/tu063.c"
+     }
+    }
+   ],
+   ".sdata": [
+    {
+     "range": [
+      "0x00550ab8",
+      "0x00550ad8"
+     ],
+     "generated": [
+      "0x00550ab8",
+      "0x00550ad2"
+     ],
+     "generated_by": [
+      "debugHexDump"
+     ],
+     "c_owned_symbols": [
+      "D_00550AB8",
+      "D_00550AC0",
+      "D_00550AC8",
+      "D_00550AD0"
+     ],
+     "also_referenced_by_c": [
+      "D_00550ADC",
+      "D_00550AE0",
+      "D_00550AE4",
+      "D_00550AE8",
+      "D_00550AEC",
+      "gDebugMenuPage",
+      "gDebugAngleFlag",
+      "gDebugAngle",
+      "D_00550B04",
+      "D_00550B08",
+      "D_00550B0C",
+      "D_00550B10",
+      "D_00550B14",
+      "D_00550B18",
+      "D_00550B1C",
+      "D_00550B20"
+     ],
+     "basis": {
+      "kind": "derived",
+      "tool": "tools/tu/data_carve.py derive",
+      "object": "build/main/build/c/tu063.o",
+      "note": "constants and tables of the C functions of src/main/tu063.c"
      }
     }
    ]
@@ -63148,7 +63520,7 @@
      ],
      "generated_by": [],
      "c_owned_symbols": [
-      "D_004025A0"
+      "gHudOffsetLimits"
      ],
      "c_input_spans": [
       {
@@ -63162,7 +63534,7 @@
         90608
        ],
        "symbols": [
-        "D_004025A0"
+        "gHudOffsetLimits"
        ]
       }
      ],
@@ -70607,10 +70979,10 @@
      ],
      "generated_by": [],
      "c_owned_symbols": [
-      "gMovieTestCamera",
       "gMovieLatchValue02",
       "gMovieLatchValue05",
-      "gMovieObject"
+      "gMovieObject",
+      "gMovieTestCamera"
      ],
      "c_input_spans": [
       {
@@ -79978,8 +80350,8 @@
       "0x0054f9f4"
      ],
      "generated_by": [
-      "sceneLevelStep",
-      "sceneFrameUpdate"
+      "sceneFrameUpdate",
+      "sceneLevelStep"
      ],
      "c_owned_symbols": [
       "D_0054F9E4",
@@ -80006,21 +80378,3258 @@
       "0x0053d450"
      ],
      "generated_by": [
-      "scenePlaneSelect",
       "mrPackDispatchMode",
+      "scenePlaneSelect",
       "sceneSlotParamApply"
      ],
      "c_owned_symbols": [
       "jtbl_0053D3A0",
       "jtbl_0053D3C0",
       "jtbl_0053D3E0",
-      "D_0053D408"
+      "gSlotSparkOffsets"
      ],
      "also_referenced_by_c": [],
      "basis": {
       "kind": "derived",
       "tool": "tools/tu/data_carve.py derive",
       "object": "build/main/build/c/tu357.o"
+     }
+    }
+   ]
+  },
+  "main/tu358": {
+   ".lit4": [
+    {
+     "range": [
+      "0x0054f9f4",
+      "0x0054f9fc"
+     ],
+     "generated": [
+      "0x0054f9f4",
+      "0x0054f9fc"
+     ],
+     "generated_by": [
+      "menuWepSpPanelGlowDraw"
+     ],
+     "c_owned_symbols": [
+      "D_0054F9F4",
+      "D_0054F9F8"
+     ],
+     "also_referenced_by_c": [],
+     "basis": {
+      "kind": "derived",
+      "tool": "tools/tu/data_carve.py derive",
+      "object": "build/main/build/c/tu358.o"
+     }
+    }
+   ],
+   ".sbss": [
+    {
+     "range": [
+      "0x00551498",
+      "0x0055149c"
+     ],
+     "generated": [
+      "0x00551498",
+      "0x0055149c"
+     ],
+     "generated_by": [],
+     "c_owned_symbols": [
+      "menuWepSpPanelRingLevel"
+     ],
+     "also_referenced_by_c": [],
+     "c_input_spans": [
+      {
+       "section": ".sbss",
+       "range": [
+        "0x00551498",
+        "0x0055149c"
+       ],
+       "object_range": [
+        0,
+        4
+       ],
+       "symbols": [
+        "menuWepSpPanelRingLevel"
+       ]
+      }
+     ],
+     "basis": {
+      "kind": "derived",
+      "tool": "tools/tu/data_carve.py derive",
+      "object": "build/main/build/c/tu358.o"
+     }
+    }
+   ]
+  },
+  "main/tu359": {
+   ".bss": [
+    {
+     "range": [
+      "0x005c1360",
+      "0x005c14e0"
+     ],
+     "generated": [
+      "0x005c1360",
+      "0x005c14e0"
+     ],
+     "generated_by": [],
+     "c_owned_symbols": [
+      "gSlotMenuPlanes"
+     ],
+     "also_referenced_by_c": [],
+     "c_input_spans": [
+      {
+       "section": ".bss",
+       "range": [
+        "0x005c1360",
+        "0x005c14e0"
+       ],
+       "object_range": [
+        1856,
+        2240
+       ],
+       "symbols": [
+        "gSlotMenuPlanes"
+       ]
+      }
+     ],
+     "basis": {
+      "kind": "derived",
+      "tool": "tools/tu/data_carve.py derive",
+      "object": "build/main/build/c/tu359.o"
+     }
+    },
+    {
+     "range": [
+      "0x005c14e0",
+      "0x005c15a0"
+     ],
+     "generated": [
+      "0x005c14e0",
+      "0x005c15a0"
+     ],
+     "generated_by": [],
+     "c_owned_symbols": [
+      "D_005C14E0"
+     ],
+     "also_referenced_by_c": [],
+     "c_input_spans": [
+      {
+       "section": ".bss",
+       "range": [
+        "0x005c14e0",
+        "0x005c15a0"
+       ],
+       "object_range": [
+        1392,
+        1584
+       ],
+       "symbols": [
+        "D_005C14E0"
+       ]
+      }
+     ],
+     "basis": {
+      "kind": "derived",
+      "tool": "tools/tu/data_carve.py derive",
+      "object": "build/main/build/c/tu359.o"
+     }
+    },
+    {
+     "range": [
+      "0x005c15a0",
+      "0x005c1b10"
+     ],
+     "generated": [
+      "0x005c15a0",
+      "0x005c1b10"
+     ],
+     "generated_by": [],
+     "c_owned_symbols": [
+      "D_005C15A0"
+     ],
+     "also_referenced_by_c": [],
+     "c_input_spans": [
+      {
+       "section": ".bss",
+       "range": [
+        "0x005c15a0",
+        "0x005c1b10"
+       ],
+       "object_range": [
+        0,
+        1392
+       ],
+       "symbols": [
+        "D_005C15A0"
+       ]
+      }
+     ],
+     "basis": {
+      "kind": "derived",
+      "tool": "tools/tu/data_carve.py derive",
+      "object": "build/main/build/c/tu359.o"
+     }
+    },
+    {
+     "range": [
+      "0x005c1f90",
+      "0x005c2050"
+     ],
+     "generated": [
+      "0x005c1f90",
+      "0x005c2050"
+     ],
+     "generated_by": [],
+     "c_owned_symbols": [
+      "gSlotLabelPlane"
+     ],
+     "also_referenced_by_c": [],
+     "c_input_spans": [
+      {
+       "section": ".bss",
+       "range": [
+        "0x005c1f90",
+        "0x005c2050"
+       ],
+       "object_range": [
+        1664,
+        1856
+       ],
+       "symbols": [
+        "gSlotLabelPlane"
+       ]
+      }
+     ],
+     "basis": {
+      "kind": "derived",
+      "tool": "tools/tu/data_carve.py derive",
+      "object": "build/main/build/c/tu359.o"
+     }
+    },
+    {
+     "range": [
+      "0x005c2050",
+      "0x005c20a0"
+     ],
+     "generated": [
+      "0x005c2050",
+      "0x005c20a0"
+     ],
+     "generated_by": [],
+     "c_owned_symbols": [
+      "gSlotLevelTable"
+     ],
+     "also_referenced_by_c": [],
+     "c_input_spans": [
+      {
+       "section": ".bss",
+       "range": [
+        "0x005c2050",
+        "0x005c20a0"
+       ],
+       "object_range": [
+        1584,
+        1664
+       ],
+       "symbols": [
+        "gSlotLevelTable"
+       ]
+      }
+     ],
+     "basis": {
+      "kind": "derived",
+      "tool": "tools/tu/data_carve.py derive",
+      "object": "build/main/build/c/tu359.o"
+     }
+    }
+   ],
+   ".lit4": [
+    {
+     "range": [
+      "0x0054f9fc",
+      "0x0054fa00"
+     ],
+     "generated": [
+      "0x0054f9fc",
+      "0x0054fa00"
+     ],
+     "generated_by": [
+      "slotMenuAnimate"
+     ],
+     "c_owned_symbols": [
+      "D_0054F9FC"
+     ],
+     "also_referenced_by_c": [],
+     "basis": {
+      "kind": "derived",
+      "tool": "tools/tu/data_carve.py derive",
+      "object": "build/main/build/c/tu359.o"
+     }
+    }
+   ],
+   ".rodata": [
+    {
+     "range": [
+      "0x0053d380",
+      "0x0053d3a0"
+     ],
+     "generated": [
+      "0x0053d380",
+      "0x0053d3a0"
+     ],
+     "generated_by": [
+      "entryStoreClamped",
+      "slotMenuGroupsReset",
+      "wavePlaneDraw"
+     ],
+     "c_owned_symbols": [
+      "gWavePlaneOffset",
+      "gSlotLevelMinimum"
+     ],
+     "also_referenced_by_c": [],
+     "basis": {
+      "kind": "derived",
+      "tool": "tools/tu/data_carve.py derive",
+      "object": "build/main/build/c/tu359.o"
+     }
+    }
+   ]
+  },
+  "main/tu361": {
+   ".bss": [
+    {
+     "range": [
+      "0x005c20a0",
+      "0x005c21a0"
+     ],
+     "generated": [
+      "0x005c20a0",
+      "0x005c21a0"
+     ],
+     "generated_by": [],
+     "c_owned_symbols": [
+      "gVPadActor"
+     ],
+     "also_referenced_by_c": [],
+     "c_input_spans": [
+      {
+       "section": ".bss",
+       "range": [
+        "0x005c20a0",
+        "0x005c21a0"
+       ],
+       "object_range": [
+        0,
+        256
+       ],
+       "symbols": [
+        "gVPadActor"
+       ]
+      }
+     ],
+     "basis": {
+      "kind": "derived",
+      "tool": "tools/tu/data_carve.py derive",
+      "object": "build/main/build/c/tu361.o"
+     }
+    },
+    {
+     "range": [
+      "0x005c21a4",
+      "0x005c21c0"
+     ],
+     "generated": [
+      "0x005c21a4",
+      "0x005c21c0"
+     ],
+     "generated_by": [],
+     "c_owned_symbols": [
+      "D_005C21A4",
+      "sceneMaskBits"
+     ],
+     "also_referenced_by_c": [],
+     "c_input_spans": [
+      {
+       "section": ".bss",
+       "range": [
+        "0x005c21a4",
+        "0x005c21c0"
+       ],
+       "object_range": [
+        256,
+        284
+       ],
+       "symbols": [
+        "D_005C21A4",
+        "sceneMaskBits"
+       ]
+      }
+     ],
+     "basis": {
+      "kind": "derived",
+      "tool": "tools/tu/data_carve.py derive",
+      "object": "build/main/build/c/tu361.o"
+     }
+    }
+   ]
+  },
+  "main/tu362": {
+   ".bss": [
+    {
+     "range": [
+      "0x005c25c0",
+      "0x005c4c90"
+     ],
+     "generated": [
+      "0x005c25c0",
+      "0x005c4c90"
+     ],
+     "generated_by": [],
+     "c_owned_symbols": [
+      "D_005C25C0"
+     ],
+     "also_referenced_by_c": [],
+     "c_input_spans": [
+      {
+       "section": ".bss",
+       "range": [
+        "0x005c25c0",
+        "0x005c4c90"
+       ],
+       "object_range": [
+        3312,
+        13248
+       ],
+       "symbols": [
+        "D_005C25C0"
+       ]
+      }
+     ],
+     "basis": {
+      "kind": "derived",
+      "tool": "tools/tu/data_carve.py derive",
+      "object": "build/main/build/c/tu362.o"
+     }
+    },
+    {
+     "range": [
+      "0x005c4c98",
+      "0x005c4ca0"
+     ],
+     "generated": [
+      "0x005c4c98",
+      "0x005c4ca0"
+     ],
+     "generated_by": [],
+     "c_owned_symbols": [
+      "D_005C4C98"
+     ],
+     "also_referenced_by_c": [],
+     "c_input_spans": [
+      {
+       "section": ".bss",
+       "range": [
+        "0x005c4c98",
+        "0x005c4ca0"
+       ],
+       "object_range": [
+        8,
+        16
+       ],
+       "symbols": [
+        "D_005C4C98"
+       ]
+      }
+     ],
+     "basis": {
+      "kind": "derived",
+      "tool": "tools/tu/data_carve.py derive",
+      "object": "build/main/build/c/tu362.o"
+     }
+    },
+    {
+     "range": [
+      "0x005c4ca0",
+      "0x005c4db4"
+     ],
+     "generated": [
+      "0x005c4ca0",
+      "0x005c4db4"
+     ],
+     "generated_by": [],
+     "c_owned_symbols": [
+      "gLabelRecordBuffer"
+     ],
+     "also_referenced_by_c": [],
+     "c_input_spans": [
+      {
+       "section": ".bss",
+       "range": [
+        "0x005c4ca0",
+        "0x005c4db4"
+       ],
+       "object_range": [
+        1128,
+        1404
+       ],
+       "symbols": [
+        "gLabelRecordBuffer"
+       ]
+      }
+     ],
+     "basis": {
+      "kind": "derived",
+      "tool": "tools/tu/data_carve.py derive",
+      "object": "build/main/build/c/tu362.o"
+     }
+    },
+    {
+     "range": [
+      "0x005c4db8",
+      "0x005c4dd4"
+     ],
+     "generated": [
+      "0x005c4db8",
+      "0x005c4dd4"
+     ],
+     "generated_by": [],
+     "c_owned_symbols": [
+      "D_005C4DB8"
+     ],
+     "also_referenced_by_c": [],
+     "c_input_spans": [
+      {
+       "section": ".bss",
+       "range": [
+        "0x005c4db8",
+        "0x005c4dd4"
+       ],
+       "object_range": [
+        3280,
+        3308
+       ],
+       "symbols": [
+        "D_005C4DB8"
+       ]
+      }
+     ],
+     "basis": {
+      "kind": "derived",
+      "tool": "tools/tu/data_carve.py derive",
+      "object": "build/main/build/c/tu362.o"
+     }
+    },
+    {
+     "range": [
+      "0x005c4dd4",
+      "0x005c5200"
+     ],
+     "generated": [
+      "0x005c4dd4",
+      "0x005c5200"
+     ],
+     "generated_by": [],
+     "c_owned_symbols": [
+      "D_005C4DD4",
+      "D_005C4DDC"
+     ],
+     "also_referenced_by_c": [],
+     "c_input_spans": [
+      {
+       "section": ".bss",
+       "range": [
+        "0x005c4dd4",
+        "0x005c5200"
+       ],
+       "object_range": [
+        16,
+        1084
+       ],
+       "symbols": [
+        "D_005C4DD4",
+        "D_005C4DDC"
+       ]
+      }
+     ],
+     "basis": {
+      "kind": "derived",
+      "tool": "tools/tu/data_carve.py derive",
+      "object": "build/main/build/c/tu362.o"
+     }
+    },
+    {
+     "range": [
+      "0x005c5200",
+      "0x005c5940"
+     ],
+     "generated": [
+      "0x005c5200",
+      "0x005c5940"
+     ],
+     "generated_by": [],
+     "c_owned_symbols": [
+      "D_005C5200",
+      "D_005C5748",
+      "D_005C57A0"
+     ],
+     "also_referenced_by_c": [],
+     "c_input_spans": [
+      {
+       "section": ".bss",
+       "range": [
+        "0x005c5200",
+        "0x005c5940"
+       ],
+       "object_range": [
+        1424,
+        3280
+       ],
+       "symbols": [
+        "D_005C5200",
+        "D_005C5748",
+        "D_005C57A0"
+       ]
+      }
+     ],
+     "basis": {
+      "kind": "derived",
+      "tool": "tools/tu/data_carve.py derive",
+      "object": "build/main/build/c/tu362.o"
+     }
+    },
+    {
+     "range": [
+      "0x005c5940",
+      "0x005c5948"
+     ],
+     "generated": [
+      "0x005c5940",
+      "0x005c5948"
+     ],
+     "generated_by": [],
+     "c_owned_symbols": [
+      "D_005C5940"
+     ],
+     "also_referenced_by_c": [],
+     "c_input_spans": [
+      {
+       "section": ".bss",
+       "range": [
+        "0x005c5940",
+        "0x005c5948"
+       ],
+       "object_range": [
+        0,
+        8
+       ],
+       "symbols": [
+        "D_005C5940"
+       ]
+      }
+     ],
+     "basis": {
+      "kind": "derived",
+      "tool": "tools/tu/data_carve.py derive",
+      "object": "build/main/build/c/tu362.o"
+     }
+    },
+    {
+     "range": [
+      "0x005c5948",
+      "0x005c5970"
+     ],
+     "generated": [
+      "0x005c5948",
+      "0x005c5970"
+     ],
+     "generated_by": [],
+     "c_owned_symbols": [
+      "D_005C5948",
+      "D_005C5950",
+      "D_005C5958"
+     ],
+     "also_referenced_by_c": [],
+     "c_input_spans": [
+      {
+       "section": ".bss",
+       "range": [
+        "0x005c5948",
+        "0x005c5970"
+       ],
+       "object_range": [
+        1088,
+        1128
+       ],
+       "symbols": [
+        "D_005C5948",
+        "D_005C5950",
+        "D_005C5958"
+       ]
+      }
+     ],
+     "basis": {
+      "kind": "derived",
+      "tool": "tools/tu/data_carve.py derive",
+      "object": "build/main/build/c/tu362.o"
+     }
+    },
+    {
+     "range": [
+      "0x005c5970",
+      "0x005c5980"
+     ],
+     "generated": [
+      "0x005c5970",
+      "0x005c5980"
+     ],
+     "generated_by": [],
+     "c_owned_symbols": [
+      "gPlaybackMode"
+     ],
+     "also_referenced_by_c": [],
+     "c_input_spans": [
+      {
+       "section": ".bss",
+       "range": [
+        "0x005c5970",
+        "0x005c5980"
+       ],
+       "object_range": [
+        1408,
+        1424
+       ],
+       "symbols": [
+        "gPlaybackMode"
+       ]
+      }
+     ],
+     "basis": {
+      "kind": "derived",
+      "tool": "tools/tu/data_carve.py derive",
+      "object": "build/main/build/c/tu362.o"
+     }
+    }
+   ],
+   ".data": [
+    {
+     "range": [
+      "0x004025c0",
+      "0x00402680"
+     ],
+     "generated": [
+      "0x004025c0",
+      "0x00402680"
+     ],
+     "generated_by": [],
+     "c_owned_symbols": [
+      "gSlotLayoutTableA",
+      "gSlotLayoutTableB"
+     ],
+     "c_input_spans": [
+      {
+       "section": ".data",
+       "range": [
+        "0x004025c0",
+        "0x00402620"
+       ],
+       "object_range": [
+        0,
+        96
+       ],
+       "symbols": [
+        "gSlotLayoutTableA"
+       ]
+      },
+      {
+       "section": ".data",
+       "range": [
+        "0x00402620",
+        "0x00402680"
+       ],
+       "object_range": [
+        96,
+        192
+       ],
+       "symbols": [
+        "gSlotLayoutTableB"
+       ]
+      }
+     ],
+     "basis": {
+      "kind": "derived",
+      "tool": "tools/tu/data_carve.py derive",
+      "object": "build/main/build/c/tu362.o"
+     }
+    }
+   ],
+   ".lit4": [
+    {
+     "range": [
+      "0x0054fa14",
+      "0x0054fa18"
+     ],
+     "generated": [
+      "0x0054fa14",
+      "0x0054fa18"
+     ],
+     "generated_by": [],
+     "c_owned_symbols": [
+      "D_0054FA14"
+     ],
+     "c_input_spans": [
+      {
+       "section": ".lit4",
+       "range": [
+        "0x0054fa14",
+        "0x0054fa18"
+       ],
+       "symbols": [],
+       "anonymous_emission": true,
+       "credit": "verified",
+       "object_range": [
+        0,
+        4
+       ]
+      }
+     ],
+     "basis": {
+      "kind": "derived",
+      "tool": "tools/tu/data_carve.py derive",
+      "object": "build/main/build/c/tu362.o"
+     }
+    },
+    {
+     "range": [
+      "0x0054fa18",
+      "0x0054fa1c"
+     ],
+     "generated": [
+      "0x0054fa18",
+      "0x0054fa1c"
+     ],
+     "generated_by": [],
+     "c_owned_symbols": [
+      "D_0054FA18"
+     ],
+     "c_input_spans": [
+      {
+       "section": ".lit4",
+       "range": [
+        "0x0054fa18",
+        "0x0054fa1c"
+       ],
+       "symbols": [],
+       "anonymous_emission": true,
+       "credit": "verified",
+       "object_range": [
+        4,
+        8
+       ]
+      }
+     ],
+     "basis": {
+      "kind": "derived",
+      "tool": "tools/tu/data_carve.py derive",
+      "object": "build/main/build/c/tu362.o"
+     }
+    },
+    {
+     "range": [
+      "0x0054fa1c",
+      "0x0054fa20"
+     ],
+     "generated": [
+      "0x0054fa1c",
+      "0x0054fa20"
+     ],
+     "generated_by": [],
+     "c_owned_symbols": [
+      "D_0054FA1C"
+     ],
+     "c_input_spans": [
+      {
+       "section": ".lit4",
+       "range": [
+        "0x0054fa1c",
+        "0x0054fa20"
+       ],
+       "symbols": [],
+       "anonymous_emission": true,
+       "credit": "verified",
+       "object_range": [
+        8,
+        12
+       ]
+      }
+     ],
+     "basis": {
+      "kind": "derived",
+      "tool": "tools/tu/data_carve.py derive",
+      "object": "build/main/build/c/tu362.o"
+     }
+    },
+    {
+     "range": [
+      "0x0054fa20",
+      "0x0054fa24"
+     ],
+     "generated": [
+      "0x0054fa20",
+      "0x0054fa24"
+     ],
+     "generated_by": [],
+     "c_owned_symbols": [
+      "D_0054FA20"
+     ],
+     "c_input_spans": [
+      {
+       "section": ".lit4",
+       "range": [
+        "0x0054fa20",
+        "0x0054fa24"
+       ],
+       "symbols": [],
+       "anonymous_emission": true,
+       "credit": "verified",
+       "object_range": [
+        12,
+        16
+       ]
+      }
+     ],
+     "basis": {
+      "kind": "derived",
+      "tool": "tools/tu/data_carve.py derive",
+      "object": "build/main/build/c/tu362.o"
+     }
+    },
+    {
+     "range": [
+      "0x0054fa24",
+      "0x0054fa28"
+     ],
+     "generated": [
+      "0x0054fa24",
+      "0x0054fa28"
+     ],
+     "generated_by": [],
+     "c_owned_symbols": [
+      "D_0054FA24"
+     ],
+     "c_input_spans": [
+      {
+       "section": ".lit4",
+       "range": [
+        "0x0054fa24",
+        "0x0054fa28"
+       ],
+       "symbols": [],
+       "anonymous_emission": true,
+       "credit": "verified",
+       "object_range": [
+        16,
+        20
+       ]
+      }
+     ],
+     "basis": {
+      "kind": "derived",
+      "tool": "tools/tu/data_carve.py derive",
+      "object": "build/main/build/c/tu362.o"
+     }
+    },
+    {
+     "range": [
+      "0x0054fa28",
+      "0x0054fa2c"
+     ],
+     "generated": [
+      "0x0054fa28",
+      "0x0054fa2c"
+     ],
+     "generated_by": [],
+     "c_owned_symbols": [
+      "D_0054FA28"
+     ],
+     "c_input_spans": [
+      {
+       "section": ".lit4",
+       "range": [
+        "0x0054fa28",
+        "0x0054fa2c"
+       ],
+       "symbols": [],
+       "anonymous_emission": true,
+       "credit": "verified",
+       "object_range": [
+        20,
+        24
+       ]
+      }
+     ],
+     "basis": {
+      "kind": "derived",
+      "tool": "tools/tu/data_carve.py derive",
+      "object": "build/main/build/c/tu362.o"
+     }
+    },
+    {
+     "range": [
+      "0x0054fa2c",
+      "0x0054fa30"
+     ],
+     "generated": [
+      "0x0054fa2c",
+      "0x0054fa30"
+     ],
+     "generated_by": [],
+     "c_owned_symbols": [
+      "D_0054FA2C"
+     ],
+     "c_input_spans": [
+      {
+       "section": ".lit4",
+       "range": [
+        "0x0054fa2c",
+        "0x0054fa30"
+       ],
+       "symbols": [],
+       "anonymous_emission": true,
+       "credit": "verified",
+       "object_range": [
+        24,
+        28
+       ]
+      }
+     ],
+     "basis": {
+      "kind": "derived",
+      "tool": "tools/tu/data_carve.py derive",
+      "object": "build/main/build/c/tu362.o"
+     }
+    },
+    {
+     "range": [
+      "0x0054fa30",
+      "0x0054fa34"
+     ],
+     "generated": [
+      "0x0054fa30",
+      "0x0054fa34"
+     ],
+     "generated_by": [],
+     "c_owned_symbols": [
+      "D_0054FA30"
+     ],
+     "c_input_spans": [
+      {
+       "section": ".lit4",
+       "range": [
+        "0x0054fa30",
+        "0x0054fa34"
+       ],
+       "symbols": [],
+       "anonymous_emission": true,
+       "credit": "verified",
+       "object_range": [
+        28,
+        32
+       ]
+      }
+     ],
+     "basis": {
+      "kind": "derived",
+      "tool": "tools/tu/data_carve.py derive",
+      "object": "build/main/build/c/tu362.o"
+     }
+    },
+    {
+     "range": [
+      "0x0054fa38",
+      "0x0054fa3c"
+     ],
+     "generated": [
+      "0x0054fa38",
+      "0x0054fa3c"
+     ],
+     "generated_by": [],
+     "c_owned_symbols": [
+      "D_0054FA38"
+     ],
+     "c_input_spans": [
+      {
+       "section": ".lit4",
+       "range": [
+        "0x0054fa38",
+        "0x0054fa3c"
+       ],
+       "symbols": [],
+       "anonymous_emission": true,
+       "credit": "verified",
+       "object_range": [
+        32,
+        36
+       ]
+      }
+     ],
+     "basis": {
+      "kind": "derived",
+      "tool": "tools/tu/data_carve.py derive",
+      "object": "build/main/build/c/tu362.o"
+     }
+    },
+    {
+     "range": [
+      "0x0054fa3c",
+      "0x0054fa40"
+     ],
+     "generated": [
+      "0x0054fa3c",
+      "0x0054fa40"
+     ],
+     "generated_by": [],
+     "c_owned_symbols": [
+      "D_0054FA3C"
+     ],
+     "c_input_spans": [
+      {
+       "section": ".lit4",
+       "range": [
+        "0x0054fa3c",
+        "0x0054fa40"
+       ],
+       "symbols": [],
+       "anonymous_emission": true,
+       "credit": "verified",
+       "object_range": [
+        36,
+        40
+       ]
+      }
+     ],
+     "basis": {
+      "kind": "derived",
+      "tool": "tools/tu/data_carve.py derive",
+      "object": "build/main/build/c/tu362.o"
+     }
+    },
+    {
+     "range": [
+      "0x0054fa40",
+      "0x0054fa44"
+     ],
+     "generated": [
+      "0x0054fa40",
+      "0x0054fa44"
+     ],
+     "generated_by": [],
+     "c_owned_symbols": [
+      "D_0054FA40"
+     ],
+     "c_input_spans": [
+      {
+       "section": ".lit4",
+       "range": [
+        "0x0054fa40",
+        "0x0054fa44"
+       ],
+       "symbols": [],
+       "anonymous_emission": true,
+       "credit": "verified",
+       "object_range": [
+        40,
+        44
+       ]
+      }
+     ],
+     "basis": {
+      "kind": "derived",
+      "tool": "tools/tu/data_carve.py derive",
+      "object": "build/main/build/c/tu362.o"
+     }
+    },
+    {
+     "range": [
+      "0x0054fa44",
+      "0x0054fa48"
+     ],
+     "generated": [
+      "0x0054fa44",
+      "0x0054fa48"
+     ],
+     "generated_by": [],
+     "c_owned_symbols": [
+      "D_0054FA44"
+     ],
+     "c_input_spans": [
+      {
+       "section": ".lit4",
+       "range": [
+        "0x0054fa44",
+        "0x0054fa48"
+       ],
+       "symbols": [],
+       "anonymous_emission": true,
+       "credit": "verified",
+       "object_range": [
+        44,
+        48
+       ]
+      }
+     ],
+     "basis": {
+      "kind": "derived",
+      "tool": "tools/tu/data_carve.py derive",
+      "object": "build/main/build/c/tu362.o"
+     }
+    },
+    {
+     "range": [
+      "0x0054fa48",
+      "0x0054fa4c"
+     ],
+     "generated": [
+      "0x0054fa48",
+      "0x0054fa4c"
+     ],
+     "generated_by": [],
+     "c_owned_symbols": [
+      "D_0054FA48"
+     ],
+     "c_input_spans": [
+      {
+       "section": ".lit4",
+       "range": [
+        "0x0054fa48",
+        "0x0054fa4c"
+       ],
+       "symbols": [],
+       "anonymous_emission": true,
+       "credit": "verified",
+       "object_range": [
+        48,
+        52
+       ]
+      }
+     ],
+     "basis": {
+      "kind": "derived",
+      "tool": "tools/tu/data_carve.py derive",
+      "object": "build/main/build/c/tu362.o"
+     }
+    }
+   ],
+   ".rodata": [
+    {
+     "range": [
+      "0x0053d450",
+      "0x0053d4e0"
+     ],
+     "generated": [
+      "0x0053d450",
+      "0x0053d4e0"
+     ],
+     "generated_by": [],
+     "c_owned_symbols": [
+      "D_0053D490",
+      "gHudRingOffsets",
+      "gPlaneOffsetTable"
+     ],
+     "c_input_spans": [
+      {
+       "section": ".rodata",
+       "range": [
+        "0x0053d450",
+        "0x0053d490"
+       ],
+       "object_range": [
+        0,
+        64
+       ],
+       "symbols": [
+        "gPlaneOffsetTable"
+       ]
+      },
+      {
+       "section": ".rodata",
+       "range": [
+        "0x0053d490",
+        "0x0053d498"
+       ],
+       "object_range": [
+        64,
+        72
+       ],
+       "symbols": [
+        "D_0053D490"
+       ]
+      },
+      {
+       "section": ".rodata",
+       "range": [
+        "0x0053d498",
+        "0x0053d4e0"
+       ],
+       "object_range": [
+        72,
+        144
+       ],
+       "symbols": [
+        "gHudRingOffsets"
+       ]
+      }
+     ],
+     "basis": {
+      "kind": "derived",
+      "tool": "tools/tu/data_carve.py derive",
+      "object": "build/main/build/c/tu362.o"
+     }
+    },
+    {
+     "range": [
+      "0x0053d4e0",
+      "0x0053d510"
+     ],
+     "generated": [
+      "0x0053d4e0",
+      "0x0053d510"
+     ],
+     "generated_by": [],
+     "c_owned_symbols": [
+      "jtbl_0053D4E0"
+     ],
+     "c_input_spans": [
+      {
+       "section": ".rodata",
+       "range": [
+        "0x0053d4e0",
+        "0x0053d510"
+       ],
+       "symbols": [],
+       "anonymous_emission": true,
+       "credit": "verified",
+       "object_range": [
+        144,
+        192
+       ]
+      }
+     ],
+     "basis": {
+      "kind": "derived",
+      "tool": "tools/tu/data_carve.py derive",
+      "object": "build/main/build/c/tu362.o"
+     }
+    },
+    {
+     "range": [
+      "0x0053d510",
+      "0x0053d540"
+     ],
+     "generated": [
+      "0x0053d510",
+      "0x0053d540"
+     ],
+     "generated_by": [],
+     "c_owned_symbols": [
+      "jtbl_0053D510"
+     ],
+     "c_input_spans": [
+      {
+       "section": ".rodata",
+       "range": [
+        "0x0053d510",
+        "0x0053d540"
+       ],
+       "symbols": [],
+       "anonymous_emission": true,
+       "credit": "verified",
+       "object_range": [
+        192,
+        240
+       ]
+      }
+     ],
+     "basis": {
+      "kind": "derived",
+      "tool": "tools/tu/data_carve.py derive",
+      "object": "build/main/build/c/tu362.o"
+     }
+    },
+    {
+     "range": [
+      "0x0053d540",
+      "0x0053d570"
+     ],
+     "generated": [
+      "0x0053d540",
+      "0x0053d570"
+     ],
+     "generated_by": [],
+     "c_owned_symbols": [
+      "jtbl_0053D540"
+     ],
+     "c_input_spans": [
+      {
+       "section": ".rodata",
+       "range": [
+        "0x0053d540",
+        "0x0053d570"
+       ],
+       "symbols": [],
+       "anonymous_emission": true,
+       "credit": "verified",
+       "object_range": [
+        240,
+        288
+       ]
+      }
+     ],
+     "basis": {
+      "kind": "derived",
+      "tool": "tools/tu/data_carve.py derive",
+      "object": "build/main/build/c/tu362.o"
+     }
+    },
+    {
+     "range": [
+      "0x0053d570",
+      "0x0053d5a0"
+     ],
+     "generated": [
+      "0x0053d570",
+      "0x0053d5a0"
+     ],
+     "generated_by": [],
+     "c_owned_symbols": [
+      "jtbl_0053D570"
+     ],
+     "c_input_spans": [
+      {
+       "section": ".rodata",
+       "range": [
+        "0x0053d570",
+        "0x0053d5a0"
+       ],
+       "symbols": [],
+       "anonymous_emission": true,
+       "credit": "verified",
+       "object_range": [
+        288,
+        336
+       ]
+      }
+     ],
+     "basis": {
+      "kind": "derived",
+      "tool": "tools/tu/data_carve.py derive",
+      "object": "build/main/build/c/tu362.o"
+     }
+    },
+    {
+     "range": [
+      "0x0053d5a0",
+      "0x0053d5d0"
+     ],
+     "generated": [
+      "0x0053d5a0",
+      "0x0053d5d0"
+     ],
+     "generated_by": [],
+     "c_owned_symbols": [
+      "jtbl_0053D5A0"
+     ],
+     "c_input_spans": [
+      {
+       "section": ".rodata",
+       "range": [
+        "0x0053d5a0",
+        "0x0053d5d0"
+       ],
+       "symbols": [],
+       "anonymous_emission": true,
+       "credit": "verified",
+       "object_range": [
+        336,
+        384
+       ]
+      }
+     ],
+     "basis": {
+      "kind": "derived",
+      "tool": "tools/tu/data_carve.py derive",
+      "object": "build/main/build/c/tu362.o"
+     }
+    },
+    {
+     "range": [
+      "0x0053d5d0",
+      "0x0053d600"
+     ],
+     "generated": [
+      "0x0053d5d0",
+      "0x0053d600"
+     ],
+     "generated_by": [],
+     "c_owned_symbols": [
+      "jtbl_0053D5D0"
+     ],
+     "c_input_spans": [
+      {
+       "section": ".rodata",
+       "range": [
+        "0x0053d5d0",
+        "0x0053d600"
+       ],
+       "symbols": [],
+       "anonymous_emission": true,
+       "credit": "verified",
+       "object_range": [
+        384,
+        432
+       ]
+      }
+     ],
+     "basis": {
+      "kind": "derived",
+      "tool": "tools/tu/data_carve.py derive",
+      "object": "build/main/build/c/tu362.o"
+     }
+    },
+    {
+     "range": [
+      "0x0053d600",
+      "0x0053d630"
+     ],
+     "generated": [
+      "0x0053d600",
+      "0x0053d630"
+     ],
+     "generated_by": [],
+     "c_owned_symbols": [
+      "jtbl_0053D600"
+     ],
+     "c_input_spans": [
+      {
+       "section": ".rodata",
+       "range": [
+        "0x0053d600",
+        "0x0053d630"
+       ],
+       "symbols": [],
+       "anonymous_emission": true,
+       "credit": "verified",
+       "object_range": [
+        432,
+        480
+       ]
+      }
+     ],
+     "basis": {
+      "kind": "derived",
+      "tool": "tools/tu/data_carve.py derive",
+      "object": "build/main/build/c/tu362.o"
+     }
+    },
+    {
+     "range": [
+      "0x0053d630",
+      "0x0053d660"
+     ],
+     "generated": [
+      "0x0053d630",
+      "0x0053d660"
+     ],
+     "generated_by": [],
+     "c_owned_symbols": [
+      "jtbl_0053D630"
+     ],
+     "c_input_spans": [
+      {
+       "section": ".rodata",
+       "range": [
+        "0x0053d630",
+        "0x0053d660"
+       ],
+       "symbols": [],
+       "anonymous_emission": true,
+       "credit": "verified",
+       "object_range": [
+        480,
+        528
+       ]
+      }
+     ],
+     "basis": {
+      "kind": "derived",
+      "tool": "tools/tu/data_carve.py derive",
+      "object": "build/main/build/c/tu362.o"
+     }
+    },
+    {
+     "range": [
+      "0x0053d660",
+      "0x0053d690"
+     ],
+     "generated": [
+      "0x0053d660",
+      "0x0053d690"
+     ],
+     "generated_by": [],
+     "c_owned_symbols": [
+      "jtbl_0053D660"
+     ],
+     "c_input_spans": [
+      {
+       "section": ".rodata",
+       "range": [
+        "0x0053d660",
+        "0x0053d690"
+       ],
+       "symbols": [],
+       "anonymous_emission": true,
+       "credit": "verified",
+       "object_range": [
+        528,
+        576
+       ]
+      }
+     ],
+     "basis": {
+      "kind": "derived",
+      "tool": "tools/tu/data_carve.py derive",
+      "object": "build/main/build/c/tu362.o"
+     }
+    },
+    {
+     "range": [
+      "0x0053d690",
+      "0x0053d6c0"
+     ],
+     "generated": [
+      "0x0053d690",
+      "0x0053d6c0"
+     ],
+     "generated_by": [],
+     "c_owned_symbols": [
+      "jtbl_0053D690"
+     ],
+     "c_input_spans": [
+      {
+       "section": ".rodata",
+       "range": [
+        "0x0053d690",
+        "0x0053d6c0"
+       ],
+       "symbols": [],
+       "anonymous_emission": true,
+       "credit": "verified",
+       "object_range": [
+        576,
+        624
+       ]
+      }
+     ],
+     "basis": {
+      "kind": "derived",
+      "tool": "tools/tu/data_carve.py derive",
+      "object": "build/main/build/c/tu362.o"
+     }
+    },
+    {
+     "range": [
+      "0x0053d6c0",
+      "0x0053d6f0"
+     ],
+     "generated": [
+      "0x0053d6c0",
+      "0x0053d6f0"
+     ],
+     "generated_by": [],
+     "c_owned_symbols": [
+      "jtbl_0053D6C0"
+     ],
+     "c_input_spans": [
+      {
+       "section": ".rodata",
+       "range": [
+        "0x0053d6c0",
+        "0x0053d6f0"
+       ],
+       "symbols": [],
+       "anonymous_emission": true,
+       "credit": "verified",
+       "object_range": [
+        624,
+        672
+       ]
+      }
+     ],
+     "basis": {
+      "kind": "derived",
+      "tool": "tools/tu/data_carve.py derive",
+      "object": "build/main/build/c/tu362.o"
+     }
+    },
+    {
+     "range": [
+      "0x0053d6f0",
+      "0x0053d740"
+     ],
+     "generated": [
+      "0x0053d6f0",
+      "0x0053d740"
+     ],
+     "generated_by": [],
+     "c_owned_symbols": [
+      "gEquipPosToJointTable"
+     ],
+     "c_input_spans": [
+      {
+       "section": ".rodata",
+       "range": [
+        "0x0053d6f0",
+        "0x0053d740"
+       ],
+       "object_range": [
+        672,
+        752
+       ],
+       "symbols": [
+        "gEquipPosToJointTable"
+       ]
+      }
+     ],
+     "basis": {
+      "kind": "derived",
+      "tool": "tools/tu/data_carve.py derive",
+      "object": "build/main/build/c/tu362.o"
+     }
+    },
+    {
+     "range": [
+      "0x0053d740",
+      "0x0053d760"
+     ],
+     "generated": [
+      "0x0053d740",
+      "0x0053d760"
+     ],
+     "generated_by": [],
+     "c_owned_symbols": [
+      "jtbl_0053D740"
+     ],
+     "c_input_spans": [
+      {
+       "section": ".rodata",
+       "range": [
+        "0x0053d740",
+        "0x0053d760"
+       ],
+       "symbols": [],
+       "anonymous_emission": true,
+       "credit": "verified",
+       "object_range": [
+        752,
+        784
+       ]
+      }
+     ],
+     "basis": {
+      "kind": "derived",
+      "tool": "tools/tu/data_carve.py derive",
+      "object": "build/main/build/c/tu362.o"
+     }
+    },
+    {
+     "range": [
+      "0x0053d760",
+      "0x0053d7a0"
+     ],
+     "generated": [
+      "0x0053d760",
+      "0x0053d7a0"
+     ],
+     "generated_by": [],
+     "c_owned_symbols": [
+      "gLevelMarkerOffsets"
+     ],
+     "c_input_spans": [
+      {
+       "section": ".rodata",
+       "range": [
+        "0x0053d760",
+        "0x0053d7a0"
+       ],
+       "object_range": [
+        784,
+        848
+       ],
+       "symbols": [
+        "gLevelMarkerOffsets"
+       ]
+      }
+     ],
+     "basis": {
+      "kind": "derived",
+      "tool": "tools/tu/data_carve.py derive",
+      "object": "build/main/build/c/tu362.o"
+     }
+    },
+    {
+     "range": [
+      "0x0053d7a0",
+      "0x0053d7b8"
+     ],
+     "generated": [
+      "0x0053d7a0",
+      "0x0053d7b8"
+     ],
+     "generated_by": [],
+     "c_owned_symbols": [
+      "jtbl_0053D7A0"
+     ],
+     "c_input_spans": [
+      {
+       "section": ".rodata",
+       "range": [
+        "0x0053d7a0",
+        "0x0053d7b8"
+       ],
+       "symbols": [],
+       "anonymous_emission": true,
+       "credit": "verified",
+       "object_range": [
+        848,
+        872
+       ]
+      }
+     ],
+     "basis": {
+      "kind": "derived",
+      "tool": "tools/tu/data_carve.py derive",
+      "object": "build/main/build/c/tu362.o"
+     }
+    },
+    {
+     "range": [
+      "0x0053d7b8",
+      "0x0053d7c0"
+     ],
+     "generated": [
+      "0x0053d7b8",
+      "0x0053d7c0"
+     ],
+     "generated_by": [],
+     "c_owned_symbols": [
+      "D_0053D7B8"
+     ],
+     "c_input_spans": [
+      {
+       "section": ".rodata",
+       "range": [
+        "0x0053d7b8",
+        "0x0053d7c0"
+       ],
+       "object_range": [
+        872,
+        880
+       ],
+       "symbols": [
+        "D_0053D7B8"
+       ]
+      }
+     ],
+     "basis": {
+      "kind": "derived",
+      "tool": "tools/tu/data_carve.py derive",
+      "object": "build/main/build/c/tu362.o"
+     }
+    },
+    {
+     "range": [
+      "0x0053d7c0",
+      "0x0053d7c8"
+     ],
+     "generated": [
+      "0x0053d7c0",
+      "0x0053d7c8"
+     ],
+     "generated_by": [],
+     "c_owned_symbols": [
+      "D_0053D7C0"
+     ],
+     "c_input_spans": [
+      {
+       "section": ".rodata",
+       "range": [
+        "0x0053d7c0",
+        "0x0053d7c8"
+       ],
+       "object_range": [
+        880,
+        888
+       ],
+       "symbols": [
+        "D_0053D7C0"
+       ]
+      }
+     ],
+     "basis": {
+      "kind": "derived",
+      "tool": "tools/tu/data_carve.py derive",
+      "object": "build/main/build/c/tu362.o"
+     }
+    },
+    {
+     "range": [
+      "0x0053d7c8",
+      "0x0053d7d0"
+     ],
+     "generated": [
+      "0x0053d7c8",
+      "0x0053d7d0"
+     ],
+     "generated_by": [],
+     "c_owned_symbols": [
+      "D_0053D7C8"
+     ],
+     "c_input_spans": [
+      {
+       "section": ".rodata",
+       "range": [
+        "0x0053d7c8",
+        "0x0053d7d0"
+       ],
+       "object_range": [
+        888,
+        896
+       ],
+       "symbols": [
+        "D_0053D7C8"
+       ]
+      }
+     ],
+     "basis": {
+      "kind": "derived",
+      "tool": "tools/tu/data_carve.py derive",
+      "object": "build/main/build/c/tu362.o"
+     }
+    },
+    {
+     "range": [
+      "0x0053d7d0",
+      "0x0053d7e0"
+     ],
+     "generated": [
+      "0x0053d7d0",
+      "0x0053d7e0"
+     ],
+     "generated_by": [],
+     "c_owned_symbols": [
+      "D_0053D7D0"
+     ],
+     "c_input_spans": [
+      {
+       "section": ".rodata",
+       "range": [
+        "0x0053d7d0",
+        "0x0053d7e0"
+       ],
+       "object_range": [
+        896,
+        912
+       ],
+       "symbols": [
+        "D_0053D7D0"
+       ]
+      }
+     ],
+     "basis": {
+      "kind": "derived",
+      "tool": "tools/tu/data_carve.py derive",
+      "object": "build/main/build/c/tu362.o"
+     }
+    },
+    {
+     "range": [
+      "0x0053d7e0",
+      "0x0053d808"
+     ],
+     "generated": [
+      "0x0053d7e0",
+      "0x0053d808"
+     ],
+     "generated_by": [],
+     "c_owned_symbols": [
+      "D_0053D7E0"
+     ],
+     "c_input_spans": [
+      {
+       "section": ".rodata",
+       "range": [
+        "0x0053d7e0",
+        "0x0053d808"
+       ],
+       "object_range": [
+        912,
+        952
+       ],
+       "symbols": [
+        "D_0053D7E0"
+       ]
+      }
+     ],
+     "basis": {
+      "kind": "derived",
+      "tool": "tools/tu/data_carve.py derive",
+      "object": "build/main/build/c/tu362.o"
+     }
+    },
+    {
+     "range": [
+      "0x0053d808",
+      "0x0053d820"
+     ],
+     "generated": [
+      "0x0053d808",
+      "0x0053d820"
+     ],
+     "generated_by": [],
+     "c_owned_symbols": [
+      "D_0053D808"
+     ],
+     "c_input_spans": [
+      {
+       "section": ".rodata",
+       "range": [
+        "0x0053d808",
+        "0x0053d820"
+       ],
+       "object_range": [
+        952,
+        976
+       ],
+       "symbols": [
+        "D_0053D808"
+       ]
+      }
+     ],
+     "basis": {
+      "kind": "derived",
+      "tool": "tools/tu/data_carve.py derive",
+      "object": "build/main/build/c/tu362.o"
+     }
+    }
+   ],
+   ".sbss": [
+    {
+     "range": [
+      "0x005514a0",
+      "0x005514a1"
+     ],
+     "generated": [
+      "0x005514a0",
+      "0x005514a1"
+     ],
+     "generated_by": [],
+     "c_owned_symbols": [
+      "gSceneSharedMode"
+     ],
+     "also_referenced_by_c": [],
+     "c_input_spans": [
+      {
+       "section": ".sbss",
+       "range": [
+        "0x005514a0",
+        "0x005514a1"
+       ],
+       "object_range": [
+        0,
+        1
+       ],
+       "symbols": [
+        "gSceneSharedMode"
+       ]
+      }
+     ],
+     "basis": {
+      "kind": "derived",
+      "tool": "tools/tu/data_carve.py derive",
+      "object": "build/main/build/c/tu362.o"
+     }
+    },
+    {
+     "range": [
+      "0x005514a1",
+      "0x005514a4"
+     ],
+     "generated": [
+      "0x005514a1",
+      "0x005514a4"
+     ],
+     "generated_by": [],
+     "c_owned_symbols": [
+      "gSelectedSlot"
+     ],
+     "also_referenced_by_c": [],
+     "c_input_spans": [
+      {
+       "section": ".sbss",
+       "range": [
+        "0x005514a1",
+        "0x005514a4"
+       ],
+       "object_range": [
+        8,
+        11
+       ],
+       "symbols": [
+        "gSelectedSlot"
+       ]
+      }
+     ],
+     "basis": {
+      "kind": "derived",
+      "tool": "tools/tu/data_carve.py derive",
+      "object": "build/main/build/c/tu362.o"
+     }
+    },
+    {
+     "range": [
+      "0x005514a4",
+      "0x005514b0"
+     ],
+     "generated": [
+      "0x005514a4",
+      "0x005514b0"
+     ],
+     "generated_by": [],
+     "c_owned_symbols": [
+      "gPulsePhase",
+      "gPlaneLevel",
+      "gPulseScale"
+     ],
+     "also_referenced_by_c": [],
+     "c_input_spans": [
+      {
+       "section": ".sbss",
+       "range": [
+        "0x005514a4",
+        "0x005514b0"
+       ],
+       "object_range": [
+        12,
+        24
+       ],
+       "symbols": [
+        "gPulsePhase",
+        "gPlaneLevel",
+        "gPulseScale"
+       ]
+      }
+     ],
+     "basis": {
+      "kind": "derived",
+      "tool": "tools/tu/data_carve.py derive",
+      "object": "build/main/build/c/tu362.o"
+     }
+    },
+    {
+     "range": [
+      "0x005514b4",
+      "0x005514bc"
+     ],
+     "generated": [
+      "0x005514b4",
+      "0x005514bc"
+     ],
+     "generated_by": [],
+     "c_owned_symbols": [
+      "D_005514B4",
+      "D_005514B8"
+     ],
+     "also_referenced_by_c": [],
+     "c_input_spans": [
+      {
+       "section": ".sbss",
+       "range": [
+        "0x005514b4",
+        "0x005514bc"
+       ],
+       "object_range": [
+        24,
+        32
+       ],
+       "symbols": [
+        "D_005514B4",
+        "D_005514B8"
+       ]
+      }
+     ],
+     "basis": {
+      "kind": "derived",
+      "tool": "tools/tu/data_carve.py derive",
+      "object": "build/main/build/c/tu362.o"
+     }
+    }
+   ],
+   ".sdata": [
+    {
+     "range": [
+      "0x00550ed0",
+      "0x00550ed4"
+     ],
+     "generated": [
+      "0x00550ed0",
+      "0x00550ed4"
+     ],
+     "generated_by": [],
+     "c_owned_symbols": [
+      "D_00550ED0"
+     ],
+     "c_input_spans": [
+      {
+       "section": ".sdata",
+       "range": [
+        "0x00550ed0",
+        "0x00550ed4"
+       ],
+       "object_range": [
+        0,
+        4
+       ],
+       "symbols": [
+        "D_00550ED0"
+       ]
+      }
+     ],
+     "basis": {
+      "kind": "derived",
+      "tool": "tools/tu/data_carve.py derive",
+      "object": "build/main/build/c/tu362.o"
+     }
+    },
+    {
+     "range": [
+      "0x00550ed4",
+      "0x00550ed8"
+     ],
+     "generated": [
+      "0x00550ed4",
+      "0x00550ed8"
+     ],
+     "generated_by": [],
+     "c_owned_symbols": [
+      "gSceneStatePrevWord"
+     ],
+     "c_input_spans": [
+      {
+       "section": ".sdata",
+       "range": [
+        "0x00550ed4",
+        "0x00550ed8"
+       ],
+       "object_range": [
+        4,
+        8
+       ],
+       "symbols": [
+        "gSceneStatePrevWord"
+       ]
+      }
+     ],
+     "basis": {
+      "kind": "derived",
+      "tool": "tools/tu/data_carve.py derive",
+      "object": "build/main/build/c/tu362.o"
+     }
+    },
+    {
+     "range": [
+      "0x00550ed8",
+      "0x00550edc"
+     ],
+     "generated": [
+      "0x00550ed8",
+      "0x00550edc"
+     ],
+     "generated_by": [],
+     "c_owned_symbols": [
+      "gSceneStateWord"
+     ],
+     "c_input_spans": [
+      {
+       "section": ".sdata",
+       "range": [
+        "0x00550ed8",
+        "0x00550edc"
+       ],
+       "object_range": [
+        8,
+        12
+       ],
+       "symbols": [
+        "gSceneStateWord"
+       ]
+      }
+     ],
+     "basis": {
+      "kind": "derived",
+      "tool": "tools/tu/data_carve.py derive",
+      "object": "build/main/build/c/tu362.o"
+     }
+    }
+   ]
+  },
+  "main/tu364": {
+   ".bss": [
+    {
+     "range": [
+      "0x005d0eb0",
+      "0x005d0ebc"
+     ],
+     "generated": [
+      "0x005d0eb0",
+      "0x005d0ebc"
+     ],
+     "generated_by": [],
+     "c_owned_symbols": [
+      "mrPackPendingFlag"
+     ],
+     "also_referenced_by_c": [],
+     "c_input_spans": [
+      {
+       "section": ".bss",
+       "range": [
+        "0x005d0eb0",
+        "0x005d0ebc"
+       ],
+       "object_range": [
+        0,
+        12
+       ],
+       "symbols": [
+        "mrPackPendingFlag"
+       ]
+      }
+     ],
+     "basis": {
+      "kind": "derived",
+      "tool": "tools/tu/data_carve.py derive",
+      "object": "build/main/build/c/tu364.o"
+     }
+    },
+    {
+     "range": [
+      "0x005d0ec4",
+      "0x005d0ee0"
+     ],
+     "generated": [
+      "0x005d0ec4",
+      "0x005d0ee0"
+     ],
+     "generated_by": [],
+     "c_owned_symbols": [
+      "D_005D0EC4"
+     ],
+     "also_referenced_by_c": [],
+     "c_input_spans": [
+      {
+       "section": ".bss",
+       "range": [
+        "0x005d0ec4",
+        "0x005d0ee0"
+       ],
+       "object_range": [
+        66560,
+        66588
+       ],
+       "symbols": [
+        "D_005D0EC4"
+       ]
+      }
+     ],
+     "basis": {
+      "kind": "derived",
+      "tool": "tools/tu/data_carve.py derive",
+      "object": "build/main/build/c/tu364.o"
+     }
+    },
+    {
+     "range": [
+      "0x005d0ee0",
+      "0x005d0f10"
+     ],
+     "generated": [
+      "0x005d0ee0",
+      "0x005d0f10"
+     ],
+     "generated_by": [],
+     "c_owned_symbols": [
+      "gNjPlaneRegistryStorage"
+     ],
+     "also_referenced_by_c": [],
+     "c_input_spans": [
+      {
+       "section": ".bss",
+       "range": [
+        "0x005d0ee0",
+        "0x005d0f10"
+       ],
+       "object_range": [
+        66512,
+        66560
+       ],
+       "symbols": [
+        "gNjPlaneRegistryStorage"
+       ]
+      }
+     ],
+     "basis": {
+      "kind": "derived",
+      "tool": "tools/tu/data_carve.py derive",
+      "object": "build/main/build/c/tu364.o"
+     }
+    },
+    {
+     "range": [
+      "0x005d0f10",
+      "0x005d1210"
+     ],
+     "generated": [
+      "0x005d0f10",
+      "0x005d1210"
+     ],
+     "generated_by": [],
+     "c_owned_symbols": [
+      "gNjPlaneBlockStorage"
+     ],
+     "also_referenced_by_c": [],
+     "c_input_spans": [
+      {
+       "section": ".bss",
+       "range": [
+        "0x005d0f10",
+        "0x005d1210"
+       ],
+       "object_range": [
+        65744,
+        66512
+       ],
+       "symbols": [
+        "gNjPlaneBlockStorage"
+       ]
+      }
+     ],
+     "basis": {
+      "kind": "derived",
+      "tool": "tools/tu/data_carve.py derive",
+      "object": "build/main/build/c/tu364.o"
+     }
+    },
+    {
+     "range": [
+      "0x005d1210",
+      "0x005e12d0"
+     ],
+     "generated": [
+      "0x005d1210",
+      "0x005e12d0"
+     ],
+     "generated_by": [],
+     "c_owned_symbols": [
+      "D_005D1210",
+      "D_005E0800"
+     ],
+     "also_referenced_by_c": [],
+     "c_input_spans": [
+      {
+       "section": ".bss",
+       "range": [
+        "0x005d1210",
+        "0x005e12d0"
+       ],
+       "object_range": [
+        16,
+        65744
+       ],
+       "symbols": [
+        "D_005D1210",
+        "D_005E0800"
+       ]
+      }
+     ],
+     "basis": {
+      "kind": "derived",
+      "tool": "tools/tu/data_carve.py derive",
+      "object": "build/main/build/c/tu364.o"
+     }
+    }
+   ],
+   ".data": [
+    {
+     "range": [
+      "0x004b34a0",
+      "0x004b34c0"
+     ],
+     "generated": [
+      "0x004b34a0",
+      "0x004b34c0"
+     ],
+     "generated_by": [],
+     "c_owned_symbols": [
+      "D_004B34A0"
+     ],
+     "also_referenced_by_c": [],
+     "basis": {
+      "kind": "derived",
+      "tool": "tools/tu/data_carve.py derive",
+      "object": "build/main/build/c/tu364.o"
+     }
+    }
+   ]
+  },
+  "main/tu365": {
+   ".bss": [
+    {
+     "range": [
+      "0x005d06a0",
+      "0x005d0800"
+     ],
+     "generated": [
+      "0x005d06a0",
+      "0x005d0800"
+     ],
+     "generated_by": [],
+     "c_owned_symbols": [
+      "D_005D06A0"
+     ],
+     "also_referenced_by_c": [],
+     "c_input_spans": [
+      {
+       "section": ".bss",
+       "range": [
+        "0x005d06a0",
+        "0x005d0800"
+       ],
+       "object_range": [
+        1712,
+        2064
+       ],
+       "symbols": [
+        "D_005D06A0"
+       ]
+      }
+     ],
+     "basis": {
+      "kind": "derived",
+      "tool": "tools/tu/data_carve.py derive",
+      "object": "build/main/build/c/tu365.o"
+     }
+    },
+    {
+     "range": [
+      "0x005d0800",
+      "0x005d0eb0"
+     ],
+     "generated": [
+      "0x005d0800",
+      "0x005d0eb0"
+     ],
+     "generated_by": [],
+     "c_owned_symbols": [
+      "D_005D0800",
+      "D_005D0820",
+      "D_005D0DC0"
+     ],
+     "also_referenced_by_c": [],
+     "c_input_spans": [
+      {
+       "section": ".bss",
+       "range": [
+        "0x005d0800",
+        "0x005d0eb0"
+       ],
+       "object_range": [
+        0,
+        1712
+       ],
+       "symbols": [
+        "D_005D0800",
+        "D_005D0820",
+        "D_005D0DC0"
+       ]
+      }
+     ],
+     "basis": {
+      "kind": "derived",
+      "tool": "tools/tu/data_carve.py derive",
+      "object": "build/main/build/c/tu365.o"
+     }
+    }
+   ]
+  },
+  "main/tu366": {
+   ".bss": [
+    {
+     "range": [
+      "0x005e12d0",
+      "0x005e1ed0"
+     ],
+     "generated": [
+      "0x005e12d0",
+      "0x005e1ed0"
+     ],
+     "generated_by": [],
+     "c_owned_symbols": [
+      "gNjPlaneWorkBuffer"
+     ],
+     "also_referenced_by_c": [],
+     "c_input_spans": [
+      {
+       "section": ".bss",
+       "range": [
+        "0x005e12d0",
+        "0x005e1ed0"
+       ],
+       "object_range": [
+        48,
+        3120
+       ],
+       "symbols": [
+        "gNjPlaneWorkBuffer"
+       ]
+      }
+     ],
+     "basis": {
+      "kind": "derived",
+      "tool": "tools/tu/data_carve.py derive",
+      "object": "build/main/build/c/tu366.o"
+     }
+    },
+    {
+     "range": [
+      "0x005e1ed0",
+      "0x005e1f00"
+     ],
+     "generated": [
+      "0x005e1ed0",
+      "0x005e1f00"
+     ],
+     "generated_by": [],
+     "c_owned_symbols": [
+      "gMrPackSheet"
+     ],
+     "also_referenced_by_c": [],
+     "c_input_spans": [
+      {
+       "section": ".bss",
+       "range": [
+        "0x005e1ed0",
+        "0x005e1f00"
+       ],
+       "object_range": [
+        0,
+        48
+       ],
+       "symbols": [
+        "gMrPackSheet"
+       ]
+      }
+     ],
+     "basis": {
+      "kind": "derived",
+      "tool": "tools/tu/data_carve.py derive",
+      "object": "build/main/build/c/tu366.o"
+     }
+    }
+   ],
+   ".data": [
+    {
+     "range": [
+      "0x004026d0",
+      "0x004026d8"
+     ],
+     "generated": [
+      "0x004026d0",
+      "0x004026d8"
+     ],
+     "generated_by": [],
+     "c_owned_symbols": [
+      "gMrPackCursorOffset"
+     ],
+     "also_referenced_by_c": [],
+     "basis": {
+      "kind": "derived",
+      "tool": "tools/tu/data_carve.py derive",
+      "object": "build/main/build/c/tu366.o"
+     }
+    }
+   ]
+  },
+  "main/tu367": {
+   ".bss": [
+    {
+     "range": [
+      "0x005eaefc",
+      "0x005eb94c"
+     ],
+     "generated": [
+      "0x005eaefc",
+      "0x005eb94c"
+     ],
+     "generated_by": [],
+     "c_owned_symbols": [
+      "gSceneRecords"
+     ],
+     "also_referenced_by_c": [],
+     "c_input_spans": [
+      {
+       "section": ".bss",
+       "range": [
+        "0x005eaefc",
+        "0x005eb94c"
+       ],
+       "object_range": [
+        0,
+        2640
+       ],
+       "symbols": [
+        "gSceneRecords"
+       ]
+      }
+     ],
+     "basis": {
+      "kind": "derived",
+      "tool": "tools/tu/data_carve.py derive",
+      "object": "build/main/build/c/tu367.o"
+     }
+    },
+    {
+     "range": [
+      "0x005eb950",
+      "0x005ee2d0"
+     ],
+     "generated": [
+      "0x005eb950",
+      "0x005ee2d0"
+     ],
+     "generated_by": [],
+     "c_owned_symbols": [
+      "D_005EB950"
+     ],
+     "also_referenced_by_c": [],
+     "c_input_spans": [
+      {
+       "section": ".bss",
+       "range": [
+        "0x005eb950",
+        "0x005ee2d0"
+       ],
+       "object_range": [
+        2640,
+        13264
+       ],
+       "symbols": [
+        "D_005EB950"
+       ]
+      }
+     ],
+     "basis": {
+      "kind": "derived",
+      "tool": "tools/tu/data_carve.py derive",
+      "object": "build/main/build/c/tu367.o"
+     }
+    },
+    {
+     "range": [
+      "0x005ee2d0",
+      "0x005ee3d0"
+     ],
+     "generated": [
+      "0x005ee2d0",
+      "0x005ee3d0"
+     ],
+     "generated_by": [],
+     "c_owned_symbols": [
+      "D_005EE2D0",
+      "D_005EE350"
+     ],
+     "also_referenced_by_c": [],
+     "c_input_spans": [
+      {
+       "section": ".bss",
+       "range": [
+        "0x005ee2d0",
+        "0x005ee3d0"
+       ],
+       "object_range": [
+        13456,
+        13712
+       ],
+       "symbols": [
+        "D_005EE2D0",
+        "D_005EE350"
+       ]
+      }
+     ],
+     "basis": {
+      "kind": "derived",
+      "tool": "tools/tu/data_carve.py derive",
+      "object": "build/main/build/c/tu367.o"
+     }
+    },
+    {
+     "range": [
+      "0x005ee3d0",
+      "0x005ee45c"
+     ],
+     "generated": [
+      "0x005ee3d0",
+      "0x005ee45c"
+     ],
+     "generated_by": [],
+     "c_owned_symbols": [
+      "gSlotUsedFlags"
+     ],
+     "also_referenced_by_c": [],
+     "c_input_spans": [
+      {
+       "section": ".bss",
+       "range": [
+        "0x005ee3d0",
+        "0x005ee45c"
+       ],
+       "object_range": [
+        13264,
+        13404
+       ],
+       "symbols": [
+        "gSlotUsedFlags"
+       ]
+      }
+     ],
+     "basis": {
+      "kind": "derived",
+      "tool": "tools/tu/data_carve.py derive",
+      "object": "build/main/build/c/tu367.o"
+     }
+    },
+    {
+     "range": [
+      "0x005ee45c",
+      "0x005ee48c"
+     ],
+     "generated": [
+      "0x005ee45c",
+      "0x005ee48c"
+     ],
+     "generated_by": [],
+     "c_owned_symbols": [
+      "D_005EE45C"
+     ],
+     "also_referenced_by_c": [],
+     "c_input_spans": [
+      {
+       "section": ".bss",
+       "range": [
+        "0x005ee45c",
+        "0x005ee48c"
+       ],
+       "object_range": [
+        13408,
+        13456
+       ],
+       "symbols": [
+        "D_005EE45C"
+       ]
+      }
+     ],
+     "basis": {
+      "kind": "derived",
+      "tool": "tools/tu/data_carve.py derive",
+      "object": "build/main/build/c/tu367.o"
+     }
+    }
+   ]
+  },
+  "main/tu368": {
+   ".bss": [
+    {
+     "range": [
+      "0x005d0380",
+      "0x005d04c0"
+     ],
+     "generated": [
+      "0x005d0380",
+      "0x005d04c0"
+     ],
+     "generated_by": [],
+     "c_owned_symbols": [
+      "D_005D0380"
+     ],
+     "also_referenced_by_c": [],
+     "c_input_spans": [
+      {
+       "section": ".bss",
+       "range": [
+        "0x005d0380",
+        "0x005d04c0"
+       ],
+       "object_range": [
+        480,
+        800
+       ],
+       "symbols": [
+        "D_005D0380"
+       ]
+      }
+     ],
+     "basis": {
+      "kind": "derived",
+      "tool": "tools/tu/data_carve.py derive",
+      "object": "build/main/build/c/tu368.o"
+     }
+    },
+    {
+     "range": [
+      "0x005d04c0",
+      "0x005d0650"
+     ],
+     "generated": [
+      "0x005d04c0",
+      "0x005d0650"
+     ],
+     "generated_by": [],
+     "c_owned_symbols": [
+      "D_005D04C0",
+      "D_005D0600"
+     ],
+     "also_referenced_by_c": [],
+     "c_input_spans": [
+      {
+       "section": ".bss",
+       "range": [
+        "0x005d04c0",
+        "0x005d0650"
+       ],
+       "object_range": [
+        32,
+        432
+       ],
+       "symbols": [
+        "D_005D04C0",
+        "D_005D0600"
+       ]
+      }
+     ],
+     "basis": {
+      "kind": "derived",
+      "tool": "tools/tu/data_carve.py derive",
+      "object": "build/main/build/c/tu368.o"
+     }
+    },
+    {
+     "range": [
+      "0x005d0650",
+      "0x005d0670"
+     ],
+     "generated": [
+      "0x005d0650",
+      "0x005d0670"
+     ],
+     "generated_by": [],
+     "c_owned_symbols": [
+      "D_005D0650"
+     ],
+     "also_referenced_by_c": [],
+     "c_input_spans": [
+      {
+       "section": ".bss",
+       "range": [
+        "0x005d0650",
+        "0x005d0670"
+       ],
+       "object_range": [
+        0,
+        32
+       ],
+       "symbols": [
+        "D_005D0650"
+       ]
+      }
+     ],
+     "basis": {
+      "kind": "derived",
+      "tool": "tools/tu/data_carve.py derive",
+      "object": "build/main/build/c/tu368.o"
+     }
+    },
+    {
+     "range": [
+      "0x005d0670",
+      "0x005d06a0"
+     ],
+     "generated": [
+      "0x005d0670",
+      "0x005d06a0"
+     ],
+     "generated_by": [],
+     "c_owned_symbols": [
+      "D_005D0670"
+     ],
+     "also_referenced_by_c": [],
+     "c_input_spans": [
+      {
+       "section": ".bss",
+       "range": [
+        "0x005d0670",
+        "0x005d06a0"
+       ],
+       "object_range": [
+        432,
+        480
+       ],
+       "symbols": [
+        "D_005D0670"
+       ]
+      }
+     ],
+     "basis": {
+      "kind": "derived",
+      "tool": "tools/tu/data_carve.py derive",
+      "object": "build/main/build/c/tu368.o"
+     }
+    }
+   ],
+   ".data": [
+    {
+     "range": [
+      "0x004026b8",
+      "0x004026d0"
+     ],
+     "generated": [
+      "0x004026b8",
+      "0x004026d0"
+     ],
+     "generated_by": [],
+     "c_owned_symbols": [
+      "gSceneOriginTable"
+     ],
+     "also_referenced_by_c": [],
+     "basis": {
+      "kind": "derived",
+      "tool": "tools/tu/data_carve.py derive",
+      "object": "build/main/build/c/tu368.o"
+     }
+    }
+   ]
+  },
+  "main/tu369": {
+   ".bss": [
+    {
+     "range": [
+      "0x005c5980",
+      "0x005d0380"
+     ],
+     "generated": [
+      "0x005c5980",
+      "0x005d0380"
+     ],
+     "generated_by": [],
+     "c_owned_symbols": [
+      "gPlaneSlotTable"
+     ],
+     "also_referenced_by_c": [],
+     "c_input_spans": [
+      {
+       "section": ".bss",
+       "range": [
+        "0x005c5980",
+        "0x005d0380"
+       ],
+       "object_range": [
+        0,
+        43520
+       ],
+       "symbols": [
+        "gPlaneSlotTable"
+       ]
+      }
+     ],
+     "basis": {
+      "kind": "derived",
+      "tool": "tools/tu/data_carve.py derive",
+      "object": "build/main/build/c/tu369.o"
+     }
+    }
+   ],
+   ".lit4": [
+    {
+     "range": [
+      "0x0054fa4c",
+      "0x0054fa54"
+     ],
+     "generated": [
+      "0x0054fa4c",
+      "0x0054fa54"
+     ],
+     "generated_by": [
+      "planeSlotSubmit"
+     ],
+     "c_owned_symbols": [
+      "D_0054FA4C",
+      "D_0054FA50"
+     ],
+     "also_referenced_by_c": [],
+     "basis": {
+      "kind": "derived",
+      "tool": "tools/tu/data_carve.py derive",
+      "object": "build/main/build/c/tu369.o"
+     }
+    }
+   ],
+   ".rodata": [
+    {
+     "range": [
+      "0x0053d820",
+      "0x0053d870"
+     ],
+     "generated": [
+      "0x0053d820",
+      "0x0053d864"
+     ],
+     "generated_by": [
+      "planeGroupDraw",
+      "planeSlotSubmit",
+      "planeSlotsDebugPrint"
+     ],
+     "c_owned_symbols": [
+      "jtbl_0053D820",
+      "gPlaneSlotDebugFormat",
+      "jtbl_0053D850"
+     ],
+     "also_referenced_by_c": [],
+     "basis": {
+      "kind": "derived",
+      "tool": "tools/tu/data_carve.py derive",
+      "object": "build/main/build/c/tu369.o"
+     }
+    }
+   ]
+  },
+  "main/tu370": {
+   ".bss": [
+    {
+     "range": [
+      "0x005e1f00",
+      "0x005e2510"
+     ],
+     "generated": [
+      "0x005e1f00",
+      "0x005e2510"
+     ],
+     "generated_by": [],
+     "c_owned_symbols": [
+      "D_005E1F00",
+      "gDrawTableA"
+     ],
+     "also_referenced_by_c": [],
+     "c_input_spans": [
+      {
+       "section": ".bss",
+       "range": [
+        "0x005e1f00",
+        "0x005e2510"
+       ],
+       "object_range": [
+        16,
+        1568
+       ],
+       "symbols": [
+        "D_005E1F00",
+        "gDrawTableA"
+       ]
+      }
+     ],
+     "basis": {
+      "kind": "derived",
+      "tool": "tools/tu/data_carve.py derive",
+      "object": "build/main/build/c/tu370.o"
+     }
+    },
+    {
+     "range": [
+      "0x005e2540",
+      "0x005e2550"
+     ],
+     "generated": [
+      "0x005e2540",
+      "0x005e2550"
+     ],
+     "generated_by": [],
+     "c_owned_symbols": [
+      "D_005E2540"
+     ],
+     "also_referenced_by_c": [],
+     "c_input_spans": [
+      {
+       "section": ".bss",
+       "range": [
+        "0x005e2540",
+        "0x005e2550"
+       ],
+       "object_range": [
+        0,
+        16
+       ],
+       "symbols": [
+        "D_005E2540"
+       ]
+      }
+     ],
+     "basis": {
+      "kind": "derived",
+      "tool": "tools/tu/data_carve.py derive",
+      "object": "build/main/build/c/tu370.o"
+     }
+    }
+   ],
+   ".lit4": [
+    {
+     "range": [
+      "0x0054fa54",
+      "0x0054fa80"
+     ],
+     "generated": [
+      "0x0054fa54",
+      "0x0054fa80"
+     ],
+     "generated_by": [
+      "drawGaugeBarsUpdate",
+      "drawGaugeMenuDraw",
+      "drawLevelRampUpdate"
+     ],
+     "c_owned_symbols": [
+      "D_0054FA54",
+      "D_0054FA58",
+      "D_0054FA5C",
+      "D_0054FA60",
+      "D_0054FA64",
+      "D_0054FA68",
+      "D_0054FA6C",
+      "D_0054FA70",
+      "D_0054FA74",
+      "D_0054FA78",
+      "D_0054FA7C"
+     ],
+     "also_referenced_by_c": [],
+     "basis": {
+      "kind": "derived",
+      "tool": "tools/tu/data_carve.py derive",
+      "object": "build/main/build/c/tu370.o"
      }
     }
    ]
@@ -80819,378 +84428,6 @@
       "kind": "derived",
       "tool": "tools/tu/data_carve.py derive",
       "object": "build/ov04/build/scaffold/src/ov04/tu022.o"
-     }
-    }
-   ]
-  },
-  "main/tu052": {
-   ".sdata": [
-    {
-     "range": [
-      "0x00551120",
-      "0x00551124"
-     ],
-     "generated": [
-      "0x00551120",
-      "0x00551124"
-     ],
-     "generated_by": [
-      "func_001B41E8"
-     ],
-     "c_owned_symbols": [
-      "D_00551120"
-     ],
-     "also_referenced_by_c": [
-      "D_00551114",
-      "D_00551124"
-     ],
-     "basis": {
-      "kind": "derived",
-      "tool": "tools/tu/data_carve.py derive",
-      "object": "build/main/build/c/game_movie.o",
-      "note": "constants and tables of the C functions of src/main/game_movie.c"
-     }
-    }
-   ]
-  },
-  "main/tu046": {
-   ".lit4": [
-    {
-     "range": [
-      "0x00550060",
-      "0x00550088"
-     ],
-     "generated": [
-      "0x00550060",
-      "0x00550088"
-     ],
-     "generated_by": [
-      "func_001AAD00",
-      "func_001AAE70",
-      "func_001AEFD0",
-      "xglPacketInitVuState"
-     ],
-     "c_owned_symbols": [
-      "D_00550060",
-      "D_00550064",
-      "D_00550068",
-      "D_0055006C",
-      "D_00550070",
-      "D_00550074",
-      "D_00550078",
-      "D_0055007C",
-      "D_00550080",
-      "D_00550084"
-     ],
-     "also_referenced_by_c": [],
-     "basis": {
-      "kind": "derived",
-      "tool": "tools/tu/data_carve.py derive",
-      "object": "build/main/build/c/pxy_packet_state.o",
-      "note": "constants and tables of the C functions of src/main/pxy_packet_state.c"
-     }
-    }
-   ],
-   ".rodata": [
-    {
-     "range": [
-      "0x00542110",
-      "0x00542160"
-     ],
-     "generated": [
-      "0x00542110",
-      "0x00542160"
-     ],
-     "generated_by": [
-      "func_001AAA00",
-      "func_001AAE70",
-      "func_001AEFD0",
-      "xglPacketInitVuState"
-     ],
-     "c_owned_symbols": [
-      "jtbl_00542110",
-      "D_00542130",
-      "D_00542140",
-      "D_00542150"
-     ],
-     "also_referenced_by_c": [
-      "pxyLightColorTableMain",
-      "pxyLightColorTableAlternate",
-      "pxyLightParamTableMain",
-      "pxyLightParamTableAlternate",
-      "pxyLightExtraTable",
-      "pxyMarkerZSigns"
-     ],
-     "basis": {
-      "kind": "derived",
-      "tool": "tools/tu/data_carve.py derive",
-      "object": "build/main/build/c/pxy_packet_state.o",
-      "note": "constants and tables of the C functions of src/main/pxy_packet_state.c"
-     }
-    }
-   ]
-  },
-  "main/tu051": {
-   ".rodata": [
-    {
-     "range": [
-      "0x0053f578",
-      "0x0053f588"
-     ],
-     "generated": [
-      "0x0053f578",
-      "0x0053f588"
-     ],
-     "generated_by": [
-      "monitorSetupRun"
-     ],
-     "c_owned_symbols": [
-      "D_0053F578"
-     ],
-     "also_referenced_by_c": [
-      "gHeapOverviewTitle"
-     ],
-     "basis": {
-      "kind": "derived",
-      "tool": "tools/tu/data_carve.py derive",
-      "object": "build/main/build/c/tu051.o",
-      "note": "constants and tables of the C functions of src/main/tu051.c"
-     }
-    }
-   ]
-  },
-  "main/tu057": {
-   ".rodata": [
-    {
-     "range": [
-      "0x00537310",
-      "0x00537328"
-     ],
-     "generated": [
-      "0x00537310",
-      "0x00537324"
-     ],
-     "generated_by": [
-      "soundDriverUpdate"
-     ],
-     "c_owned_symbols": [
-      "jtbl_00537310"
-     ],
-     "also_referenced_by_c": [],
-     "basis": {
-      "kind": "derived",
-      "tool": "tools/tu/data_carve.py derive",
-      "object": "build/main/build/c/tu057.o",
-      "note": "constants and tables of the C functions of src/main/tu057.c"
-     }
-    }
-   ]
-  },
-  "main/tu063": {
-   ".rodata": [
-    {
-     "range": [
-      "0x005373f8",
-      "0x00537448"
-     ],
-     "generated": [
-      "0x005373f8",
-      "0x00537448"
-     ],
-     "generated_by": [
-      "debugHexDump",
-      "debugPrintMatrix",
-      "debugPrintVector"
-     ],
-     "c_owned_symbols": [
-      "D_005373F8",
-      "D_00537400",
-      "D_00537408",
-      "D_00537410",
-      "D_00537420",
-      "D_00537438"
-     ],
-     "also_referenced_by_c": [],
-     "basis": {
-      "kind": "derived",
-      "tool": "tools/tu/data_carve.py derive",
-      "object": "build/main/build/c/tu063.o",
-      "note": "constants and tables of the C functions of src/main/tu063.c"
-     }
-    },
-    {
-     "range": [
-      "0x00537498",
-      "0x005374c8"
-     ],
-     "generated": [
-      "0x00537498",
-      "0x005374c8"
-     ],
-     "generated_by": [
-      "debugMenuLoop"
-     ],
-     "c_owned_symbols": [
-      "D_00537498",
-      "D_005374C0"
-     ],
-     "also_referenced_by_c": [
-      "gDebugCursorString"
-     ],
-     "basis": {
-      "kind": "derived",
-      "tool": "tools/tu/data_carve.py derive",
-      "object": "build/main/build/c/tu063.o",
-      "note": "constants and tables of the C functions of src/main/tu063.c"
-     }
-    },
-    {
-     "range": [
-      "0x005375a0",
-      "0x005375c0"
-     ],
-     "generated": [
-      "0x005375a0",
-      "0x005375c0"
-     ],
-     "generated_by": [
-      "debugLoopFlagMenu",
-      "debugStateIndexEditor"
-     ],
-     "c_owned_symbols": [
-      "D_005375A0",
-      "D_005375B0",
-      "D_005375B8"
-     ],
-     "also_referenced_by_c": [
-      "gDebugAngleFormat"
-     ],
-     "basis": {
-      "kind": "derived",
-      "tool": "tools/tu/data_carve.py derive",
-      "object": "build/main/build/c/tu063.o",
-      "note": "constants and tables of the C functions of src/main/tu063.c"
-     }
-    },
-    {
-     "range": [
-      "0x005375d0",
-      "0x005375e0"
-     ],
-     "generated": [
-      "0x005375d0",
-      "0x005375e0"
-     ],
-     "generated_by": [
-      "debugSaveByteEditor"
-     ],
-     "c_owned_symbols": [
-      "D_005375D0"
-     ],
-     "also_referenced_by_c": [
-      "gDebugFlagFormat"
-     ],
-     "basis": {
-      "kind": "derived",
-      "tool": "tools/tu/data_carve.py derive",
-      "object": "build/main/build/c/tu063.o",
-      "note": "constants and tables of the C functions of src/main/tu063.c"
-     }
-    },
-    {
-     "range": [
-      "0x00537648",
-      "0x00537670"
-     ],
-     "generated": [
-      "0x00537648",
-      "0x00537670"
-     ],
-     "generated_by": [
-      "debugRandomTableEditor"
-     ],
-     "c_owned_symbols": [
-      "D_00537648",
-      "D_00537660"
-     ],
-     "also_referenced_by_c": [],
-     "basis": {
-      "kind": "derived",
-      "tool": "tools/tu/data_carve.py derive",
-      "object": "build/main/build/c/tu063.o",
-      "note": "constants and tables of the C functions of src/main/tu063.c"
-     }
-    },
-    {
-     "range": [
-      "0x005376d0",
-      "0x00537710"
-     ],
-     "generated": [
-      "0x005376d0",
-      "0x0053770b"
-     ],
-     "generated_by": [
-      "debugFootSeTester",
-      "debugSeTester"
-     ],
-     "c_owned_symbols": [
-      "D_005376D0",
-      "D_005376E0",
-      "D_005376F0",
-      "D_00537700"
-     ],
-     "also_referenced_by_c": [],
-     "basis": {
-      "kind": "derived",
-      "tool": "tools/tu/data_carve.py derive",
-      "object": "build/main/build/c/tu063.o",
-      "note": "constants and tables of the C functions of src/main/tu063.c"
-     }
-    }
-   ],
-   ".sdata": [
-    {
-     "range": [
-      "0x00550ab8",
-      "0x00550ad8"
-     ],
-     "generated": [
-      "0x00550ab8",
-      "0x00550ad2"
-     ],
-     "generated_by": [
-      "debugHexDump"
-     ],
-     "c_owned_symbols": [
-      "D_00550AB8",
-      "D_00550AC0",
-      "D_00550AC8",
-      "D_00550AD0"
-     ],
-     "also_referenced_by_c": [
-      "D_00550ADC",
-      "D_00550AE0",
-      "D_00550AE4",
-      "D_00550AE8",
-      "D_00550AEC",
-      "gDebugMenuPage",
-      "gDebugAngleFlag",
-      "gDebugAngle",
-      "D_00550B04",
-      "D_00550B08",
-      "D_00550B0C",
-      "D_00550B10",
-      "D_00550B14",
-      "D_00550B18",
-      "D_00550B1C",
-      "D_00550B20"
-     ],
-     "basis": {
-      "kind": "derived",
-      "tool": "tools/tu/data_carve.py derive",
-      "object": "build/main/build/c/tu063.o",
-      "note": "constants and tables of the C functions of src/main/tu063.c"
      }
     }
    ]

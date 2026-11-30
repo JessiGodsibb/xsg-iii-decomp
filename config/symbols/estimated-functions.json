@@ -58878,7 +58878,7 @@
      2
     ],
     [
-     "func_002ACED0",
+     "menuWepSpPanelGlowDraw",
      2805456,
      1252,
      2
@@ -58890,7 +58890,7 @@
      2
     ],
     [
-     "func_002AD3D0",
+     "menuWepSpPanelApplySlots",
      2806736,
      192,
      2
@@ -58926,25 +58926,25 @@
      2
     ],
     [
-     "func_002AD598",
+     "slotMenuPlanesReset",
      2807192,
      168,
      2
     ],
     [
-     "func_002AD640",
+     "slotMenuAnimate",
      2807360,
      1148,
      2
     ],
     [
-     "func_002ADAC0",
+     "slotPreviewsDraw",
      2808512,
      648,
      2
     ],
     [
-     "func_002ADD48",
+     "slotMenuGroupsReset",
      2809160,
      688,
      2
@@ -58956,19 +58956,19 @@
      2
     ],
     [
-     "func_002AE030",
+     "slotMenuBarsUpdate",
      2809904,
      796,
      2
     ],
     [
-     "func_002AE350",
+     "slotSparkleDraw",
      2810704,
      476,
      2
     ],
     [
-     "func_002AE530",
+     "slotMenuDraw",
      2811184,
      1176,
      2
@@ -58992,7 +58992,7 @@
      2
     ],
     [
-     "func_002AEAA0",
+     "blockSubmitWithLevel",
      2812576,
      48,
      2
@@ -59052,13 +59052,13 @@
      2
     ],
     [
-     "func_002AEBE8",
+     "sceneCellPlaneReset",
      2812904,
      80,
      2
     ],
     [
-     "func_002AEC38",
+     "sceneCellPlaneFollow",
      2812984,
      420,
      2
@@ -59094,7 +59094,7 @@
      2
     ],
     [
-     "func_002AF118",
+     "sceneSlotPairsUpdate",
      2814232,
      356,
      2
@@ -59112,7 +59112,7 @@
      2
     ],
     [
-     "func_002AF2A8",
+     "slotSystemReset",
      2814632,
      96,
      2
@@ -59136,7 +59136,7 @@
      2
     ],
     [
-     "func_002AF3A8",
+     "slotSetCounterPairs",
      2814888,
      64,
      2
@@ -59178,7 +59178,7 @@
      2
     ],
     [
-     "func_002AF528",
+     "slotSetStyleBytes",
      2815272,
      148,
      2
@@ -59190,7 +59190,7 @@
      2
     ],
     [
-     "func_002AF5F0",
+     "slotSelectCurrent",
      2815472,
      32,
      2
@@ -59202,7 +59202,7 @@
      2
     ],
     [
-     "func_002AF640",
+     "slotRecordFetch",
      2815552,
      48,
      2
@@ -59232,13 +59232,13 @@
      2
     ],
     [
-     "func_002AF730",
+     "slotLayoutPlaceAll",
      2815792,
      252,
      2
     ],
     [
-     "func_002AF830",
+     "slotPulseUpdate",
      2816048,
      280,
      2
@@ -59252,23 +59252,17 @@
     [
      "func_002AFA68",
      2816616,
-     1460,
+     3252,
      2
     ],
     [
-     "func_002B0020",
-     2818080,
-     1788,
-     2
-    ],
-    [
-     "func_002B0720",
+     "fallbackSlotDraw",
      2819872,
      3464,
      2
     ],
     [
-     "func_002B14A8",
+     "slotRecordReinit",
      2823336,
      412,
      2
@@ -59286,7 +59280,7 @@
      2
     ],
     [
-     "func_002B16B0",
+     "labelRecordReset",
      2823856,
      644,
      2
@@ -59298,7 +59292,7 @@
      2
     ],
     [
-     "func_002B1948",
+     "slotSetHomePosition",
      2824520,
      256,
      2
@@ -59310,31 +59304,31 @@
      2
     ],
     [
-     "func_002B1B68",
+     "fallbackBubbleLayout",
      2825064,
      1056,
      2
     ],
     [
-     "func_002B1F88",
+     "hudSlotSecondUpdate",
      2826120,
      2040,
      2
     ],
     [
-     "func_002B2780",
+     "hudSlotThirdDrawRing",
      2828160,
      324,
      2
     ],
     [
-     "func_002B28C8",
+     "hudSlotFourthUpdate",
      2828488,
      2988,
      2
     ],
     [
-     "func_002B3478",
+     "fallbackSlotUpdate",
      2831480,
      2232,
      2
@@ -59376,7 +59370,7 @@
      2
     ],
     [
-     "func_002B3E70",
+     "mrPackModeAAppendEntry",
      2834032,
      164,
      2
@@ -59388,13 +59382,13 @@
      2
     ],
     [
-     "func_002B3F28",
+     "mrPackModeBAppendEntry",
      2834216,
      232,
      2
     ],
     [
-     "func_002B4010",
+     "mrPackArmModeB",
      2834448,
      92,
      2
@@ -59460,7 +59454,7 @@
      2
     ],
     [
-     "func_002B4370",
+     "mrPackTickStateA",
      2835312,
      136,
      2
@@ -59472,7 +59466,7 @@
      2
     ],
     [
-     "func_002B4468",
+     "mrPackCheckCurrentEntry",
      2835560,
      220,
      2
@@ -59502,7 +59496,7 @@
      2
     ],
     [
-     "func_002B46B0",
+     "hudSlotOffsetClamp",
      2836144,
      172,
      2
@@ -59514,7 +59508,7 @@
      2
     ],
     [
-     "func_002B47A0",
+     "mrPackStateASeek",
      2836384,
      112,
      2
@@ -59532,37 +59526,37 @@
      2
     ],
     [
-     "func_002B4848",
+     "mrPackStateAStepStage",
      2836552,
      124,
      2
     ],
     [
-     "func_002B48C8",
+     "mrPackStateAStepBack",
      2836680,
      96,
      2
     ],
     [
-     "func_002B4928",
+     "mrPackModeACountdown",
      2836776,
      84,
      2
     ],
     [
-     "func_002B4980",
+     "mrPackModeAAdvance",
      2836864,
      140,
      2
     ],
     [
-     "func_002B4A10",
+     "mrPackModeALayout",
      2837008,
      584,
      2
     ],
     [
-     "func_002B4C58",
+     "mrPackModeBFadeOut",
      2837592,
      492,
      2
@@ -59586,7 +59580,7 @@
      2
     ],
     [
-     "func_002B4FE0",
+     "mrPackModeBSplitWindow",
      2838496,
      688,
      2
@@ -59598,67 +59592,67 @@
      2
     ],
     [
-     "func_002B52A0",
+     "mrPackModeBSelectedValue",
      2839200,
      56,
      2
     ],
     [
-     "func_002B52D8",
+     "mrPackModeBResetWindow",
      2839256,
      424,
      2
     ],
     [
-     "func_002B5480",
+     "mrPackModeBClampWindow",
      2839680,
      352,
      2
     ],
     [
-     "func_002B55E0",
+     "mrPackModeBShrinkWindow",
      2840032,
      200,
      2
     ],
     [
-     "func_002B56A8",
+     "mrPackModeBStep",
      2840232,
      548,
      2
     ],
     [
-     "func_002B58D0",
+     "mrPackModeBAdvance",
      2840784,
      1072,
      2
     ],
     [
-     "func_002B5D00",
+     "mrPackModeBUpdateSteps",
      2841856,
      444,
      2
     ],
     [
-     "func_002B5EC0",
+     "mrPackModeBRefreshSteps",
      2842304,
      436,
      2
     ],
     [
-     "func_002B6078",
+     "mrPackModeBLayout",
      2842744,
      2568,
      2
     ],
     [
-     "func_002B6A80",
+     "mrPackModeBDraw",
      2845312,
      3464,
      2
     ],
     [
-     "func_002B7808",
+     "equipPosToJointId",
      2848776,
      108,
      2
@@ -59682,7 +59676,7 @@
      2
     ],
     [
-     "func_002B7928",
+     "planeGroupSetOrigins",
      2849064,
      140,
      2
@@ -59706,19 +59700,19 @@
      2
     ],
     [
-     "func_002B7B50",
+     "planeGroupReset",
      2849616,
      180,
      2
     ],
     [
-     "func_002B7C08",
+     "planeGroupSetPosition",
      2849800,
      68,
      2
     ],
     [
-     "func_002B7C50",
+     "sceneWordTableStore",
      2849872,
      76,
      2
@@ -59736,13 +59730,13 @@
      2
     ],
     [
-     "func_002B7CD0",
+     "planeGroupStageStep",
      2850000,
      1028,
      2
     ],
     [
-     "func_002B80D8",
+     "planeGroupSecondUpdate",
      2851032,
      176,
      2
@@ -59754,13 +59748,13 @@
      2
     ],
     [
-     "func_002B86D0",
+     "levelIndicatorDraw",
      2852560,
      980,
      2
     ],
     [
-     "func_002B8AA8",
+     "levelMarkersDraw",
      2853544,
      380,
      2
@@ -59784,7 +59778,7 @@
      2
     ],
     [
-     "func_002B8E20",
+     "sceneSlotAvoidOverlap",
      2854432,
      484,
      2
@@ -59808,7 +59802,7 @@
      2
     ],
     [
-     "func_002B91F8",
+     "sceneGroupsFrameUpdate",
      2855416,
      600,
      2
@@ -59820,7 +59814,7 @@
      2
     ],
     [
-     "func_002B9468",
+     "sceneSlotEnable",
      2856040,
      208,
      2
@@ -59838,19 +59832,19 @@
      2
     ],
     [
-     "func_002B95A0",
+     "sceneSlotQueuePop",
      2856352,
      1048,
      2
     ],
     [
-     "func_002B99B8",
+     "sceneSlotActivate",
      2857400,
      992,
      2
     ],
     [
-     "func_002B9D98",
+     "sceneSlotStep",
      2858392,
      456,
      2
@@ -59862,7 +59856,7 @@
      2
     ],
     [
-     "func_002BA060",
+     "sceneRecordsFill",
      2859104,
      376,
      2
@@ -59874,7 +59868,7 @@
      2
     ],
     [
-     "func_002BA230",
+     "sceneWindowUpdate",
      2859568,
      1392,
      2
@@ -59904,13 +59898,13 @@
      2
     ],
     [
-     "func_002BA858",
+     "sceneSlotPairUpdate",
      2861144,
      520,
      2
     ],
     [
-     "func_002BAA60",
+     "sceneDebugTextOverlay",
      2861664,
      356,
      2
@@ -59922,13 +59916,13 @@
      2
     ],
     [
-     "func_002BAD78",
+     "sceneMarkerPass",
      2862456,
      716,
      2
     ],
     [
-     "func_002BB048",
+     "scenePlanePassRecords",
      2863176,
      116,
      2
@@ -59940,19 +59934,19 @@
      2
     ],
     [
-     "func_002BB0D8",
+     "sceneFadePass",
      2863320,
      236,
      2
     ],
     [
-     "func_002BB1C8",
+     "sceneDispatchGroupUpdate",
      2863560,
      224,
      2
     ],
     [
-     "func_002BB2A8",
+     "xenoActorJointPointTransform",
      2863784,
      284,
      2
@@ -59976,13 +59970,13 @@
      2
     ],
     [
-     "func_002BB4E8",
+     "effectPoolTick",
      2864360,
      184,
      2
     ],
     [
-     "func_002BB5A0",
+     "effectPoolPlanePass",
      2864544,
      136,
      2
@@ -60006,7 +60000,7 @@
      2
     ],
     [
-     "func_002BB9B0",
+     "effectRecordSetHead",
      2865584,
      144,
      2
@@ -60024,7 +60018,7 @@
      2
     ],
     [
-     "func_002BC690",
+     "auxSlotRegisterActor",
      2868880,
      288,
      2
@@ -60042,13 +60036,13 @@
      2
     ],
     [
-     "func_002BCA30",
+     "auxSlotMarkerTexts",
      2869808,
      392,
      2
     ],
     [
-     "func_002BCBB8",
+     "markerSlotRegisterActor",
      2870200,
      320,
      2
@@ -60060,13 +60054,13 @@
      2
     ],
     [
-     "func_002BCD20",
+     "markerSlotTick",
      2870560,
      600,
      2
     ],
     [
-     "func_002BCF78",
+     "markerSlotTexts",
      2871160,
      484,
      2
@@ -60084,49 +60078,49 @@
      2
     ],
     [
-     "func_002BD230",
+     "planeSlotsReset",
      2871856,
      160,
      2
     ],
     [
-     "func_002BD2D0",
+     "planeSlotSubmit",
      2872016,
      968,
      2
     ],
     [
-     "func_002BD698",
+     "planeGroupPositionGet",
      2872984,
      72,
      2
     ],
     [
-     "func_002BD6E0",
+     "planeSlotsDebugPrint",
      2873056,
      196,
      2
     ],
     [
-     "func_002BD7A8",
+     "planeSlotsStep",
      2873256,
      1252,
      2
     ],
     [
-     "func_002BDC90",
+     "planeGroupSortByLife",
      2874512,
      532,
      2
     ],
     [
-     "func_002BDEA8",
+     "planeGroupDraw",
      2875048,
      1080,
      2
     ],
     [
-     "func_002BE2E0",
+     "planeSlotsDraw",
      2876128,
      60,
      2
@@ -60186,13 +60180,13 @@
      2
     ],
     [
-     "func_002BEB80",
+     "drawPlaneBlockInit",
      2878336,
      972,
      2
     ],
     [
-     "func_002BEF50",
+     "drawSceneLayoutSetText",
      2879312,
      2440,
      2
@@ -60210,37 +60204,37 @@
      2
     ],
     [
-     "func_002BF8F8",
+     "drawLevelRampUpdate",
      2881784,
      372,
      2
     ],
     [
-     "func_002BFA70",
+     "drawGaugeBarsUpdate",
      2882160,
      1420,
      2
     ],
     [
-     "func_002C0000",
+     "drawGaugeMenuDraw",
      2883584,
      1504,
      2
     ],
     [
-     "func_002C05E0",
+     "drawObjectReset",
      2885088,
      140,
      2
     ],
     [
-     "func_002C0670",
+     "drawObjectSetPosition",
      2885232,
      320,
      2
     ],
     [
-     "func_002C07B0",
+     "drawObjectUpdateScales",
      2885552,
      404,
      2
@@ -60252,7 +60246,7 @@
      2
     ],
     [
-     "func_002C0B68",
+     "drawObjectSetMode",
      2886504,
      108,
      2
@@ -60276,13 +60270,13 @@
      2
     ],
     [
-     "func_002C0C68",
+     "drawObjectRegistryReset",
      2886760,
      108,
      2
     ],
     [
-     "func_002C0CD8",
+     "drawObjectRegistryDraw",
      2886872,
      184,
      2

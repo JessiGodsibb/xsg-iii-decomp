@@ -82,19 +82,19 @@ void func_00220D28(void);
 void func_002ABB48(void);
 void sceneDrawLayers(void);
 void sceneFlagsClearSlots(void);
-void func_002AD598(void);
-void func_002ADD48(void);
-void func_002AEBE8(void);
+void slotMenuPlanesReset(void);
+void slotMenuGroupsReset(void);
+void sceneCellPlaneReset(void);
 void sceneSharedModeSet(s8 mode);
-void func_002AF2A8(void);
-void func_002AF730(s32 mode);
+void slotSystemReset(void);
+void slotLayoutPlaceAll(s32 mode);
 void mrPackSystemInit(void);
 void sceneStateBlockClear(void);
 void effectPoolInit(void);
 void auxBufferClearA(void);
 void auxBufferClearB(void);
-void func_002BD230(void);
-void func_002BEB80(void);
+void planeSlotsReset(void);
+void drawPlaneBlockInit(void);
 void func_002C1C70(s32 mode);
 void seVoiceStateInit(void);
 void seVoiceSlotsClear(void);
@@ -116,12 +116,12 @@ void sceneSystemsInit(void)
     gSceneLinkPairs.secondSelector = 4;
     secondLinkId = sceneLinkLookupEntry(0x28);
     gSceneLinkPairs.secondLinkId = secondLinkId;
-    func_002AF2A8();
-    func_002AF730(0);
+    slotSystemReset();
+    slotLayoutPlaceAll(0);
     sceneStateBlockClear();
     gSceneState.headWord = 0;
-    func_002AD598();
-    func_002ADD48();
+    slotMenuPlanesReset();
+    slotMenuGroupsReset();
     effectPoolInit();
     mcModuleReset();
     mcClearSetupStatus();
@@ -130,13 +130,13 @@ void sceneSystemsInit(void)
     func_00220B90(firstLinkId, gSceneLinkPairs.secondLinkId);
     func_00220D28();
     sheetStateReset();
-    func_002BD230();
+    planeSlotsReset();
     auxBufferClearA();
     auxBufferClearB();
     func_002C1C70(0);
-    func_002BEB80();
+    drawPlaneBlockInit();
     seVoiceSlotsClear();
-    func_002AEBE8();
+    sceneCellPlaneReset();
     seVoiceCursorReset();
     seVoiceStateInit();
     func_002C6098();
@@ -203,7 +203,7 @@ void func_002ABBA8(void) {
     if (counterGetValue() != 0) {
         gSceneState.counterA = 0;
         gSceneState.counterB = 0;
-        func_002AF118(0);
+        sceneSlotPairsUpdate(0);
         mrPackUpdateModes();
     }
 }
@@ -230,7 +230,7 @@ void sceneLevelStep(void) {
         scene->counterA = 100;
     }
     slotLayoutUpdate(scene->sceneWordF50, 0);
-    scene->counterB = func_002AF118(scene->counterA);
+    scene->counterB = sceneSlotPairsUpdate(scene->counterA);
 
     level = (f32) scene->sceneWordF50;
     if (6.0f < level) {
@@ -280,17 +280,17 @@ void sceneLevelStep(void) {
 void sheetSetIndex(s32 index);
 void func_002209C0(void);
 void func_00220E00(void);
-void func_002AD640(void);
-void func_002AE030(void);
-void func_002AEC38(void);
-void func_002AF830(s32 mode);
+void slotMenuAnimate(void);
+void slotMenuBarsUpdate(void);
+void sceneCellPlaneFollow(void);
+void slotPulseUpdate(s32 mode);
 s32 mrPackCurrentValue(void);
-void func_002BA858(s32 mode);
-void func_002BB4E8(void);
+void sceneSlotPairUpdate(s32 mode);
+void effectPoolTick(void);
 void func_002BC7D8(void);
-void func_002BCD20(void);
-void func_002BD7A8(s32 mode);
-void func_002BF8F8(void);
+void markerSlotTick(void);
+void planeSlotsStep(s32 mode);
+void drawLevelRampUpdate(void);
 void func_002C20A0(void);
 void func_002C3700(void);
 void seVoiceSlotsRefresh(void);
@@ -313,18 +313,18 @@ void sceneFrameUpdate(void) {
     sineWavesAdvance();
     sceneLevelStep();
     mrPackUpdateModes();
-    func_002BB4E8();
-    func_002AF830(0);
-    func_002BA858(0);
-    func_002AD640();
-    func_002AE030();
-    func_002BF8F8();
-    func_002BD7A8(1);
+    effectPoolTick();
+    slotPulseUpdate(0);
+    sceneSlotPairUpdate(0);
+    slotMenuAnimate();
+    slotMenuBarsUpdate();
+    drawLevelRampUpdate();
+    planeSlotsStep(1);
     func_002BC7D8();
     func_002C20A0();
-    func_002BCD20();
+    markerSlotTick();
     seVoiceSlotsRefresh();
-    func_002AEC38();
+    sceneCellPlaneFollow();
     func_002C47A0();
     func_002C3700();
     func_00220E00();
@@ -344,22 +344,22 @@ s32 xglFontGetAlphaScale(void);
 void xglFontSetAlphaScale(s32 value);
 void slotSetWordA(s32 slot, s32 value);
 s32 slotGetWordA(s32 slot);
-void func_002BB1C8(void);
+void sceneDispatchGroupUpdate(void);
 void wavePlaneDraw(void);
-void func_002AE530(void);
-void func_002BB5A0(void);
-void func_002B0720(s32 mode);
+void slotMenuDraw(void);
+void effectPoolPlanePass(void);
+void fallbackSlotDraw(s32 mode);
 void effectPoolClearHeads(void);
 void mrPackTickModeBOff(void);
 void func_002AFA68(s32 mode);
-void func_002ADAC0(void);
-void func_002ACED0(s32 slot);
-void func_002B6A80(void);
+void slotPreviewsDraw(void);
+void menuWepSpPanelGlowDraw(s32 slot);
+void mrPackModeBDraw(void);
 void sceneCellUpdateIfEnabled(void);
-void func_002C0000(void);
-void func_002BCA30(void);
-void func_002BE2E0(void);
-void func_002BCF78(void);
+void drawGaugeMenuDraw(void);
+void auxSlotMarkerTexts(void);
+void planeSlotsDraw(void);
+void markerSlotTexts(void);
 void func_002C2630(void);
 void seVoiceSlotsRelease(void);
 void seVoiceCursorDrawStatusPanel(s32 mode);
@@ -393,15 +393,15 @@ void sceneDrawLayers(void) {
     }
     xglFontFreeBuffer();
     if ((gSceneState.sceneFlags & 0x8) != 0 && gSceneState.mask != 0) {
-        func_002BB1C8();
+        sceneDispatchGroupUpdate();
         wavePlaneDraw();
     }
     if ((gSceneState.sceneFlags & 0x20) != 0 && gSceneState.mask != 0) {
-        func_002AE530();
+        slotMenuDraw();
     }
     if ((gSceneState.sceneFlags & 0x40) != 0 && gSceneState.mask != 0) {
-        func_002BB5A0();
-        func_002B0720(0);
+        effectPoolPlanePass();
+        fallbackSlotDraw(0);
     } else {
         effectPoolClearHeads();
     }
@@ -410,33 +410,33 @@ void sceneDrawLayers(void) {
     }
     func_002AFA68(0);
     if ((gSceneState.sceneFlags & 0x2000) != 0 && gSceneState.mask != 0) {
-        func_002ADAC0();
+        slotPreviewsDraw();
     }
     if (slotGetWordA(0) != 0) {
-        func_002ACED0(0);
+        menuWepSpPanelGlowDraw(0);
     }
     if (slotGetWordA(1) != 0) {
-        func_002ACED0(1);
+        menuWepSpPanelGlowDraw(1);
     }
     if (slotGetWordA(2) != 0) {
-        func_002ACED0(2);
+        menuWepSpPanelGlowDraw(2);
     }
     if (slotGetWordA(3) != 0) {
-        func_002ACED0(3);
+        menuWepSpPanelGlowDraw(3);
     }
     if ((gSceneState.sceneFlags & 0x2) != 0 && gSceneState.mask != 0) {
-        func_002B6A80();
+        mrPackModeBDraw();
         xglFontDrawMaskedDefault();
     } else if ((gSceneState.sceneFlags & 0x1) != 0 && gSceneState.mask != 0) {
         sceneCellUpdateIfEnabled();
     }
     if ((gSceneState.sceneFlags & 0x4000) != 0 && gSceneState.mask != 0) {
-        func_002C0000();
+        drawGaugeMenuDraw();
     }
     if ((gSceneState.sceneFlags & 0x100) != 0 && gSceneState.mask != 0) {
-        func_002BCA30();
-        func_002BE2E0();
-        func_002BCF78();
+        auxSlotMarkerTexts();
+        planeSlotsDraw();
+        markerSlotTexts();
     }
     func_002C2630();
     if ((gSceneState.sceneFlags & 0x10) != 0 && gSceneState.mask != 0) {
@@ -490,9 +490,9 @@ typedef struct PackCall {
 } PackCall;
 
 void mrPackClearPendingFlag(void);
-void func_002B3E70(PackCall *call);
+void mrPackModeAAppendEntry(PackCall *call);
 
-/* Calls func_002B3E70 for each PackQuad record, passing a PackCall built from it. */
+/* Calls mrPackModeAAppendEntry for each PackQuad record, passing a PackCall built from it. */
 void func_002AC328(PackQuad *records, s32 count) {
     PackCall call;
     s32 i;
@@ -504,14 +504,14 @@ void func_002AC328(PackQuad *records, s32 count) {
         call.w4 = records[i].w4;
         call.w8 = records[i].w8;
         call.w16 = records[i].w12;
-        func_002B3E70(&call);
+        mrPackModeAAppendEntry(&call);
     }
 }
 
 void njPlanePendingSet(s32 plane);
-void func_002B4010(void);
+void mrPackArmModeB(void);
 
-/* Sets scene flag 0x2; modes 2..5 and 7 pick a plane through njPlanePendingSet and call func_002B4010, modes 1 and 6 only set the flag. */
+/* Sets scene flag 0x2; modes 2..5 and 7 pick a plane through njPlanePendingSet and call mrPackArmModeB, modes 1 and 6 only set the flag. */
 void scenePlaneSelect(s32 mode) {
     gSceneState.sceneFlags |= 2;
     switch (mode - 1) {
@@ -520,23 +520,23 @@ void scenePlaneSelect(s32 mode) {
         break;
     case 1:
         njPlanePendingSet(4);
-        func_002B4010();
+        mrPackArmModeB();
         return;
     case 2:
         njPlanePendingSet(3);
-        func_002B4010();
+        mrPackArmModeB();
         return;
     case 4:
         njPlanePendingSet(2);
-        func_002B4010();
+        mrPackArmModeB();
         return;
     case 3:
         njPlanePendingSet(6);
-        func_002B4010();
+        mrPackArmModeB();
         return;
     case 6:
         njPlanePendingSet(5);
-        func_002B4010();
+        mrPackArmModeB();
         break;
     }
 }
@@ -566,9 +566,9 @@ typedef struct PackCallLatch {
 } PackCallLatch;
 
 void mrPackClearStatusLatch(void);
-void func_002B3F28(void *call);
+void mrPackModeBAppendEntry(void *call);
 
-/* Calls func_002B3F28 for each record, passing a PackCallLatch built from it with a cleared status latch. */
+/* Calls mrPackModeBAppendEntry for each record, passing a PackCallLatch built from it with a cleared status latch. */
 void func_002AC498(PackLatchRecord *records, s32 count) {
     PackCallLatch call;
     s32 i;
@@ -581,7 +581,7 @@ void func_002AC498(PackLatchRecord *records, s32 count) {
         call.w8 = records[i].w8;
         call.w16 = records[i].w12;
         call.statusLatch = 0;
-        func_002B3F28(&call);
+        mrPackModeBAppendEntry(&call);
     }
 }
 
@@ -602,7 +602,7 @@ typedef struct PackCallWide {
     s32 index;
 } PackCallWide;
 
-/* Calls func_002B3F28 for each PackRecord5, passing a PackCallWide built from it. */
+/* Calls mrPackModeBAppendEntry for each PackRecord5, passing a PackCallWide built from it. */
 void func_002AC520(PackRecord5 *records, s32 count) {
     PackCallWide call;
     s32 i;
@@ -615,7 +615,7 @@ void func_002AC520(PackRecord5 *records, s32 count) {
         call.w8 = records[i].w8;
         call.w12 = records[i].w12;
         call.w16 = records[i].w16;
-        func_002B3F28(&call);
+        mrPackModeBAppendEntry(&call);
     }
 }
 
@@ -625,10 +625,10 @@ void sceneStateBlocksClear(void) {
     mrPackClearStates();
 }
 
-void func_002B4370(void);
+void mrPackTickStateA(void);
 
 void sceneStateRelease(void) {
-    func_002B4370();
+    mrPackTickStateA();
 }
 
 void mrPackStepCurrent(void);
@@ -638,7 +638,7 @@ void sceneStateDispatch(void) {
 }
 
 void mrPackUpdateByState(void);
-void func_002B4468(void);
+void mrPackCheckCurrentEntry(void);
 void mrPackRefreshModeB(void);
 void mrPackUpdateModeB(void);
 void mrPackFinishCurrent(void);
@@ -651,7 +651,7 @@ void mrPackDispatchMode(s32 mode) {
         mrPackUpdateByState();
         return;
     case 2:
-        func_002B4468();
+        mrPackCheckCurrentEntry();
         return;
     case 4:
         mrPackRefreshModeB();
@@ -690,14 +690,14 @@ typedef struct SlotParam {
 
 void slotSetWordB(s32 slot, s32 value);
 void slotSetPairA(s32 slot, s32 a, s32 b);
-void func_002AF3A8(s32 slot, s32 a, s32 b);
+void slotSetCounterPairs(s32 slot, s32 a, s32 b);
 void slotSetPairB(s32 slot, s32 a, s32 b);
 void slotSetWordE(s32 slot, s32 value);
 void slotSetWordH(s32 slot, s32 value);
 void slotSetWordMaskedF(s32 slot, s32 value);
 void slotSetWordG(s32 slot, s32 value);
-void func_002AF528(s32 slot, SlotTail *tail);
-void func_002C0B68(s32 slot, s32 value);
+void slotSetStyleBytes(s32 slot, SlotTail *tail);
+void drawObjectSetMode(s32 slot, s32 value);
 void drawTableASetPairB(s32 slot, s32 a, s32 b);
 void drawTableBSetPairA(s32 slot, s32 a, s32 b);
 void drawTableBSetPairB(s32 slot, s32 a, s32 b);
@@ -712,67 +712,67 @@ void sceneSlotParamApply(s32 slotIndex, SlotParam *params) {
     case 1:
         slotSetWordB(0, rec->field00);
         slotSetPairA(0, rec->field04, rec->field08);
-        func_002AF3A8(0, rec->field0C, rec->field10);
+        slotSetCounterPairs(0, rec->field0C, rec->field10);
         slotSetPairB(0, rec->field14, rec->field18);
         slotSetWordE(0, rec->field1C);
         slotSetWordMaskedF(0, rec->field24);
         slotSetWordG(0, rec->field28);
-        func_002AF528(0, &rec->tail);
+        slotSetStyleBytes(0, &rec->tail);
         slotSetWordH(0, rec->field20);
         break;
     case 2:
         slotSetWordB(1, rec->field00);
         slotSetPairA(1, rec->field04, rec->field08);
-        func_002AF3A8(1, rec->field0C, rec->field10);
+        slotSetCounterPairs(1, rec->field0C, rec->field10);
         slotSetPairB(1, rec->field14, rec->field18);
         slotSetWordE(1, rec->field1C);
         slotSetWordMaskedF(1, rec->field24);
         slotSetWordG(1, rec->field28);
-        func_002AF528(1, &rec->tail);
+        slotSetStyleBytes(1, &rec->tail);
         slotSetWordH(1, rec->field20);
         break;
     case 3:
         slotSetWordB(2, rec->field00);
         slotSetPairA(2, rec->field04, rec->field08);
-        func_002AF3A8(2, rec->field0C, rec->field10);
+        slotSetCounterPairs(2, rec->field0C, rec->field10);
         slotSetPairB(2, rec->field14, rec->field18);
         slotSetWordE(2, rec->field1C);
         slotSetWordMaskedF(2, rec->field24);
         slotSetWordG(2, rec->field28);
-        func_002AF528(2, &rec->tail);
+        slotSetStyleBytes(2, &rec->tail);
         slotSetWordH(2, rec->field20);
         break;
     case 5:
         slotSetWordB(3, rec->field00);
         slotSetPairA(3, rec->field04, rec->field08);
-        func_002AF3A8(3, rec->field0C, rec->field10);
+        slotSetCounterPairs(3, rec->field0C, rec->field10);
         slotSetPairB(3, rec->field14, rec->field18);
         slotSetWordE(3, rec->field1C);
         slotSetWordMaskedF(3, rec->field24);
         slotSetWordG(3, rec->field28);
-        func_002AF528(3, &rec->tail);
+        slotSetStyleBytes(3, &rec->tail);
         slotSetWordH(3, rec->field20);
         break;
     case 6:
-        func_002C0B68(0, rec->field00);
+        drawObjectSetMode(0, rec->field00);
         drawTableASetPairB(0, rec->field04, rec->field08);
         drawTableBSetPairA(0, rec->field0C, rec->field10);
         drawTableBSetPairB(0, rec->field14, rec->field18);
         break;
     case 7:
-        func_002C0B68(1, rec->field00);
+        drawObjectSetMode(1, rec->field00);
         drawTableASetPairB(1, rec->field04, rec->field08);
         drawTableBSetPairA(1, rec->field0C, rec->field10);
         drawTableBSetPairB(1, rec->field14, rec->field18);
         break;
     case 8:
-        func_002C0B68(2, rec->field00);
+        drawObjectSetMode(2, rec->field00);
         drawTableASetPairB(2, rec->field04, rec->field08);
         drawTableBSetPairA(2, rec->field0C, rec->field10);
         drawTableBSetPairB(2, rec->field14, rec->field18);
         break;
     case 9:
-        func_002C0B68(3, rec->field00);
+        drawObjectSetMode(3, rec->field00);
         drawTableASetPairB(3, rec->field04, rec->field08);
         drawTableBSetPairA(3, rec->field0C, rec->field10);
         drawTableBSetPairB(3, rec->field14, rec->field18);
@@ -917,14 +917,14 @@ void stateFlag0080Set(s32 bitOn)
     gSceneState.sceneFlags &= 0xFF7F;
 }
 
-/* Sets flag 0x100; clearing it also runs func_002BD230. */
+/* Sets flag 0x100; clearing it also runs planeSlotsReset. */
 void func_002ACD50(s32 bitOn) {
     if (bitOn != 0) {
         gSceneState.sceneFlags |= 0x100;
         return;
     }
     gSceneState.sceneFlags &= 0xFEFF;
-    func_002BD230();
+    planeSlotsReset();
 }
 
 void slotUsedFlagSet(s32 index, s32 value);
@@ -976,7 +976,7 @@ void sceneQuadPairSet(s32 mode, SceneWordQuad *source) {
 
 unsigned char D_005C1240[288];
 
-const s32 D_0053D408[18] = {
+const s32 gSlotSparkOffsets[18] = {
     -2, 0, -1, -1,
     0, -2, 1, -1,
     2, 0, 1, 1,
