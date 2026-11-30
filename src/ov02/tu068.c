@@ -99,7 +99,7 @@ void ov02BattleStateReset(void) {
 
 /* The final-packet callback slot this reset clears. */
 #define RENDER_FINAL_CALLBACK_BATTLE 9
-extern XglRenderStateBlock D_004C8390;
+extern XglRenderStateBlock D_004C8390;      /* main render state block */
 void roboScriptReleaseThreads(void);
 void calcPara2Org(void);
 void soundSlotsShutdown(void);

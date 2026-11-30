@@ -491,7 +491,7 @@ void unitCmdFinishFlagged(BattleUnit *battleUnit, BattleUnitCommand *command) {
 
 /* Starts the command once (func_00A8AD20 with 0xA), then reports whether the unit actor is done. Same layout as
  * func_00A99C40. */
-s32 func_00A99E78(BattleUnit *battleUnit) {
+s32 unitCmdStartCodeA(BattleUnit *battleUnit) {
     if (battleUnit->commandQueue.commandSteps == 0) {
         func_00A8AD20(battleUnit, 0xA);
         battleUnit->commandQueue.commandSteps += 1;
@@ -636,7 +636,7 @@ s32 unitCmdSetupPhaseActor(BattleUnit *battleUnit) {
 }
 
 /* Start step of command codes 0x41..0x44: each code has its own sound, any other code plays sound 3. */
-s32 func_00A9A760(BattleUnit *battleUnit, BattleUnitCommand *command) {
+s32 unitCmdPlayCodeSound(BattleUnit *battleUnit, BattleUnitCommand *command) {
     s32 soundKind;
 
     if (battleUnit->commandQueue.commandSteps == 0) {
@@ -668,7 +668,7 @@ s32 func_00A9A760(BattleUnit *battleUnit, BattleUnitCommand *command) {
 }
 
 /* Start step: if bit 0 of the slot entry's flags is set, plays sound 8 for the command's own unit, 9 otherwise. */
-s32 func_00A9A820(BattleUnit *battleUnit, BattleUnitCommand *command) {
+s32 unitCmdPlayOwnerSound(BattleUnit *battleUnit, BattleUnitCommand *command) {
     BattleUnit *owner;
 
     if (battleUnit->commandQueue.commandSteps == 0) {

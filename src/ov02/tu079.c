@@ -10,8 +10,8 @@
 typedef int s32;
 typedef struct Ov02ArmedTrigger {
     AlignedVector4 vectors[4];              /* +0x00: copies of gDefaultSpringOffset after arming is reset */
-    float unk_40;
-    float unk_44;
+    float unk_40;                           /* +0x40: 0 after a reset */
+    float unk_44;                           /* +0x44: 0 after a reset */
     s32 unk_48;                             /* +0x48: -1 after a reset */
     s32 unk_4C;                             /* +0x4C: -1 after a reset */
     s32 armed;
@@ -20,6 +20,7 @@ typedef struct Ov02ArmedTrigger {
 } Ov02ArmedTrigger;
 
 extern Ov02ArmedTrigger gOv02ArmedTrigger;
+/* Cleared by ov02ArmedTriggerReset; when non-zero, func_00AAB798 calls func_00AABC28 and activates the trigger. */
 extern s32 D_00AB83D4;
 void *memset(void *destination, s32 value, s32 size);
 void battleEnterModeOne(void);

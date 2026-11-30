@@ -57,9 +57,9 @@ s32 roboSecondaryCounterGet(void) {
     return gRoboBattleTable.secondaryCounter;
 }
 
-/* Sets the flag that func_00AA0910 reads once battleEnded is set (D_00AC7DC8 in the asm). No caller found. */
-void func_00AA0C00(void) {
-    gRoboBattleTable.unk_2858 = 1;
+/* Requests the exit that func_00AA0910 carries out once battleEnded is set. No caller found. */
+void roboBattleExitRequest(void) {
+    gRoboBattleTable.exitRequested = 1;
 }
 
 void roboBattleEndedSet(void) {
@@ -85,10 +85,11 @@ s32 func_00AA1928(void);
 void battleActorBeginEntry(BattleActor *actor);
 s32 func_00AB1AE8(const char *name, s32 mode, BattleActor *actor, s32 arg3, s32 arg4);
 s32 func_00AAD490(BattleActor *actor);
-/* void here: declared s32 func_00AA0C30 differs by 2 words. */
+/* void here: declared s32 roboBattleTurnBegin differs by 2 words. */
 void roboBattleFlowSetState(s32 kind, const char *file, s32 line);
 
-void func_00AA0C30(void) {
+/* Resets every battle actor, begins the entry of the order's current unit and sets battle flow state 0. */
+void roboBattleTurnBegin(void) {
     s32 slot;
     BattleActor *actor;
 

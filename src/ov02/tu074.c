@@ -95,7 +95,9 @@ extern const char gCallerLocationFormat[];                   /* "%s:%d" */
 s32 func_00AA5598(BattleActor *actor, s32 mode, float channelValue, s32 valueD4, s32 valueC8,
                   const char *callerFile, int callerLine);
 
-s32 func_00AA5918(BattleActor *actor, s32 mode, float channelValue, const char *callerFile, int callerLine)
+/* The three wrappers differ in the value stored at BattleActor +0xC8, which func_00AA52F8 tests when the motion is
+ * done: 0 restarts it, 1 holds it (status bit 1), 2 changes to the motion in valueD4. */
+s32 battleActorStartMotionLoop(BattleActor *actor, s32 mode, float channelValue, const char *callerFile, int callerLine)
 {
   if (actor->battleUnit == 0 || actor->battleUnit->motionActor == 0)
   {
@@ -104,7 +106,7 @@ s32 func_00AA5918(BattleActor *actor, s32 mode, float channelValue, const char *
   return func_00AA5598(actor, mode, channelValue, 0, 0, callerFile, callerLine);
 }
 
-s32 func_00AA59C0(BattleActor *actor, s32 mode, float channelValue, const char *callerFile, int callerLine)
+s32 battleActorStartMotionHold(BattleActor *actor, s32 mode, float channelValue, const char *callerFile, int callerLine)
 {
   if (actor->battleUnit == 0 || actor->battleUnit->motionActor == 0)
   {
@@ -113,8 +115,8 @@ s32 func_00AA59C0(BattleActor *actor, s32 mode, float channelValue, const char *
   return func_00AA5598(actor, mode, channelValue, 0, 1, callerFile, callerLine);
 }
 
-s32 func_00AA5A68(BattleActor *actor, s32 mode, float channelValue, s32 valueD4, const char *callerFile,
-                  int callerLine)
+s32 battleActorStartMotionChain(BattleActor *actor, s32 mode, float channelValue, s32 valueD4, const char *callerFile,
+                                int callerLine)
 {
   if (actor->battleUnit == 0 || actor->battleUnit->motionActor == 0)
   {

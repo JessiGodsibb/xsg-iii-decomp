@@ -23,7 +23,7 @@ void battleActorSetPosition(BattleActor *actor, const Vector4 *src);
 
 /* Moves actor to its home position at its current height and the unit in the slot of actor->unitIndex to that unit's
  * own home position, then submits the queued command (type 0). */
-void func_00AA7890(BattleActor *actor) {
+void roboCommandSubmitFromHome(BattleActor *actor) {
     extern void func_00AAAAA0();
     extern void func_00AAAF48();
     s32 commandWords[8];
@@ -217,7 +217,7 @@ s32 battleActorHasUnitHandle(BattleActor *actor);
 
 /* Clears the 0x10 bytes at +0x230 of every record actor that has a unit handle, hands the record entries and each actor
  * slot to battleUnitSetValueByKind, and posts the next record state once the primary one is ready. */
-void func_00AA7DC8(void) {
+void roboRecordApplyActors(void) {
     RoboActorTable *recordBlock;
     RoboRecordEntry *entries;
     BattleActor *actor;
@@ -245,13 +245,13 @@ INCLUDE_ASM("asm/nonmatchings/ov02/tu078", func_00AA7ED0);
 
 /* Gap below which two actors are near. */
 #define ROBO_NEAR_DISTANCE 30.0f
-/* func_00AA80F0: the first actor must be below this height, and the second at least this much above it. */
+/* roboActorsHaveHeightGap: the first actor must be below this height, and the second at least this much above it. */
 #define ROBO_GROUND_HEIGHT 4.0f
 #define ROBO_ABOVE_HEIGHT 10.0f
 
 /* Unprototyped: the definition takes no parameter, but the call here passes the state block. */
 s32 curActorModeIsOneOrTwo();
-s32 func_00AA80F0(BattleActor *first, BattleActor *second) {
+s32 roboActorsHaveHeightGap(BattleActor *first, BattleActor *second) {
     if (curActorModeIsOneOrTwo(roboBattleStateBlockGet()) != 0) {
         return 0;
     }
@@ -280,7 +280,7 @@ void func_00AA8180(void) {
 }
 
 s32 moveScriptCategoryGet(s32);
-void func_00AAB1C0(BattleActor *targetActor, s32 playbackMode);
+void roboAttackSeqStartSoundRecord(BattleActor *targetActor, s32 playbackMode);
 
 void roboAttackSeqApplyParams(void) {
     RoboAttackSeq *attackSeq;
@@ -290,7 +290,7 @@ void roboAttackSeqApplyParams(void) {
     attackSeq = roboAttackSeqGetState();
     requestTarget = attackSeq->requestTarget;
     playbackMode = moveScriptCategoryGet(attackSeq->categoryBit);
-    func_00AAB1C0(requestTarget, playbackMode);
+    roboAttackSeqStartSoundRecord(requestTarget, playbackMode);
 }
 
 INCLUDE_ASM("asm/nonmatchings/ov02/tu078", func_00AA8210);
@@ -327,7 +327,7 @@ extern f32 gRoboLookKeys[3][2];
 
 /* Starts the vector rows of target along the attacker-to-target look direction and turns target to the reverse of it,
  * flipped back when it already faces within a quarter turn of it. */
-void func_00AA8C40(BattleActor *attacker, BattleActor *target, f32 scale) {
+void roboTargetStartVectorRows(BattleActor *attacker, BattleActor *target, f32 scale) {
     Vector4 look;
     Vector4 rotation;
 
@@ -515,7 +515,7 @@ void func_00193730(const char *condition, const char *file, int line, const char
 
 /* Builds the sound request for the attack on targetActor (from the attacking actor's position to the target's) and
  * hands it to the target's sound record; a failed request is reported with the assert printer. */
-void func_00AAB1C0(BattleActor *targetActor, s32 playbackMode) {
+void roboAttackSeqStartSoundRecord(BattleActor *targetActor, s32 playbackMode) {
     RoboAttackSeq *attackSeq;
     SoundRequest request;
 

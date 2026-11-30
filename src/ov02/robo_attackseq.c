@@ -72,7 +72,7 @@ void roboAttackSeqUpdate(void) {
 
 void scKeyRangeReset(s32 key);
 
-void func_00AA72A8(void)
+void roboAttackSeqResetKeyRanges(void)
 {
     RoboAttackSeq *attackSeq;
     s32 index;

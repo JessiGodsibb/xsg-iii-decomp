@@ -210,7 +210,8 @@ void soundSlotEnable(SoundSlotRecord *soundSlot) {
     soundSlot->enabled = 1;
 }
 
-void func_00A9E2B8(const char *path)
+/* Reads path into the work buffer; soundConfirmStart is the completion callback. */
+void soundConfirmLoad(const char *path)
 {
     CdFileRequest request;
 

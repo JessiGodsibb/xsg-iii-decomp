@@ -49,7 +49,8 @@ INCLUDE_ASM("asm/nonmatchings/ov02/tu067", func_00A9E830);
 
 s32 soundRecordIsActive(SoundRecord *soundRecord);
 extern const char gSoundRecordNullAssert[];
-s32 func_00A9EBC8(SoundRecord *soundRecord) {
+/* True when the record has a level, is not active and its remaining[1] is non-zero and within the threshold. */
+s32 soundRecordIsReadyToActivate(SoundRecord *soundRecord) {
     if (soundRecord == 0) {
         assertFailed(gSoundRecordNullAssert, gSoundRecordAssertFile, 0xE7);
     }
@@ -75,7 +76,8 @@ void soundRecordActivate(SoundRecord *soundRecord) {
 
 void xglVectorMulMat(Vector4 *destination, Matrix4 matrix, const Vector4 *vector);
 
-void func_00A9EC78(SoundRecord *soundRecord, const Vector4 *vector1, const Vector4 *vector2, const Vector4 *vector3) {
+void soundRecordUpdateVectors(SoundRecord *soundRecord, const Vector4 *vector1, const Vector4 *vector2,
+                              const Vector4 *vector3) {
     QuadwordCopy(&soundRecord->vectors[3], &soundRecord->vectors[0]);
     xglVectorMulMat(&soundRecord->vectors[0], soundRecord->unk_70, vector1);
     xglVectorMulMat(&soundRecord->vectors[1], soundRecord->unk_70, vector3);

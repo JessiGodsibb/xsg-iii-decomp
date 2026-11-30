@@ -348,7 +348,7 @@ void func_00AA3828(BattleActor *actor, s32 advance, s32 *firstSlot, s32 *endSlot
     *endSlot = gRoboSideSlotRanges[index].endSlot;
 }
 
-s32 func_00AA3898(BattleActor *actor) {
+s32 battleActorFirstOpponentSlot(BattleActor *actor) {
     s32 first;
     s32 second;
     s32 index;
@@ -365,8 +365,8 @@ s32 func_00AA3898(BattleActor *actor) {
     return found;
 }
 
-/* Same as func_00AA3898 with advance 0 and the 0x34C source line. */
-s32 func_00AA3920(BattleActor *actor) {
+/* Same as battleActorFirstOpponentSlot with advance 0 and the 0x34C source line. */
+s32 battleActorFirstAllySlot(BattleActor *actor) {
     s32 first;
     s32 second;
     s32 index;
@@ -569,7 +569,7 @@ void battleActorPostResetEvents(BattleActor *actor);
 
 /* Ends the dispatch mode, hides the motion actor and resets the actor's events. The flags are
  * written as two accessor reads: `|= ACTOR_STATE_HIDDEN` evaluates the accessor once (29 words instead of 33). */
-void func_00AA4308(BattleActor *actor) {
+void battleActorHide(BattleActor *actor) {
     if (actor->battleUnit != 0 && actor->battleUnit->motionActor != 0) {
         battleActorSetDispatchMode(actor, 0);
         battleActorMotionActor(actor)->drawFlags = battleActorMotionActor(actor)->drawFlags | ACTOR_STATE_HIDDEN;
@@ -672,7 +672,7 @@ void seSetSoundStateValue(s32 soundStateValue);
 #define BATTLE_PAYLOAD_ADDRESS 0x00980000
 
 /* Activates the second section of the fixed payload as the battle result and hands the third to the sound state. */
-void func_00AA46F0(void) {
+void battleResultPayloadActivate(void) {
     XcPayloadLinks *payload;
     u8 *second;
     u8 *third;

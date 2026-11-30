@@ -35,15 +35,15 @@ typedef struct RoboAttackSeq {
     RoboAttackSeqHandler handler;       /* 0x04 */
     int idleFrames;                     /* 0x0C: counts up to 0x14 before the start poll */
     signed char *unk_10;                /* 0x10: func_00AAB628 tests its byte at +7 */
-    int unk_14;                         /* 0x14: printed by func_00AAB1C0 when the request fails */
+    int unk_14;                         /* 0x14: printed by roboAttackSeqStartSoundRecord when the request fails */
     int unk_18;                         /* 0x18: set to 1 when a record state is posted */
     unsigned int unk_1C;                /* 0x1C: 0..2, selects the result of func_00AAB628 */
     unsigned char pad_20[0x4];
     int startRequested;                 /* 0x24 */
-    int unk_28;
+    int unk_28;                         /* 0x28: the start poll in tu078 waits until it is <= 0 */
     int unk_2C;                         /* 0x2C: set to 1 by func_00AA8180 */
     int unk_30;                         /* 0x30: set to 1 by func_00AA8348 */
-    int unk_34;                         /* 0x34: non-zero requests the key-range reset in func_00AA72A8 */
+    int unk_34;                         /* 0x34: non-zero requests the key-range reset in roboAttackSeqResetKeyRanges */
     unsigned char pad_38[0x8];
     int pendingHandle;                  /* 0x40 */
     int pendingCount;                   /* 0x44 */
@@ -54,7 +54,7 @@ typedef struct RoboAttackSeq {
     int categoryBit;                    /* 0x58: moveScriptCategoryGet turns it into the request's playbackMode */
     BattleActor *targetActor;           /* 0x5C */
     unsigned char pad_60[0x10];
-    int unk_70;                         /* 0x70 */
+    int unk_70;                         /* 0x70: func_00AAB628 returns 2 for 1 and 3 for 2 */
     unsigned char pad_74[0x4];
     float requestVolume;                /* 0x78: the volume of the sound request, 0 or 80 */
     int hasSavedStats;                  /* 0x7C: set by roboAttackSeqSaveStats, cleared by roboAttackSeqRestoreStats */

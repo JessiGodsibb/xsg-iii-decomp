@@ -6,7 +6,7 @@ typedef unsigned char u8;
 typedef int s32;
 
 /* Ov02BattleSlot.flags */
-#define OV02_SLOT_OWNER_VOICE 0x01      /* func_00A9A820 plays the command's sound */
+#define OV02_SLOT_OWNER_VOICE 0x01      /* unitCmdPlayOwnerSound plays the command's sound */
 #define OV02_SLOT_TARGETS_ARG_A 0x02    /* the command targets through commandArgA, not commandArgB */
 #define OV02_SLOT_REFRESH_ON_DONE 0x20  /* unitCmdStartSlotCode and unitCmdStartSlotCodeRefresh refresh when the actor is done */
 #define OV02_SLOT_HOLD_STEP 0x40        /* unitCmdShortStep skips the z move of its step 1 */

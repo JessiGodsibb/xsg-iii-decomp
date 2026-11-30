@@ -109,7 +109,7 @@ typedef struct BattleActor {
     int unk_224;
     const Vector4 *stateTarget;         /* +0x228: the position battleActorStateReset stores, or 0 */
     unsigned char unk_22C[0x04];
-    int unk_230[4];                     /* +0x230: func_00AA7DC8 clears all four */
+    int unk_230[4];                     /* +0x230: roboRecordApplyActors clears all four */
     unsigned char unk_240[0x04];
     int modeWaitCount;                  /* +0x244: frames left of the running mode (battleActorUpdate) */
     int modeSefHandle;                  /* +0x248 */

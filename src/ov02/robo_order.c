@@ -41,7 +41,8 @@ s32 battleActorHasUnitHandle(BattleActor *actor);
 void roboOrderReset(void);
 s32 func_00AA1DE0(s32);
 
-s32 func_00AA1988(s32 mode) {
+/* Marks units for a half turn (mode 1: the enemy slots, mode 2: the player slots), resets the order and advances it. */
+s32 roboOrderStart(s32 mode) {
     s32 slot;
     BattleActor *actor;
 

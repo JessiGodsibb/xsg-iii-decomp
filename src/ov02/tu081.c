@@ -152,7 +152,8 @@ void queueCommitWithMode(BattleActor *commandUnit, s32 commitMode) {
 void battleActorSetDispatchMode(BattleActor *, s32);
 s32 func_00AA5B20(BattleActor *, s32, s32, s32);
 
-void func_00AAC500(BattleActor *commandUnit) {
+/* Queue commit that plays voice 0x25, spawns the actor event 0x13, starts motion 3 and sets flow state 6. */
+void queueCommitWithEvent(BattleActor *commandUnit) {
     extern s32 roboBattleFlowSetState(s32, const char *, s32);
     void *primaryUnit;
 

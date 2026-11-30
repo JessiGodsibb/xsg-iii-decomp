@@ -4554,7 +4554,7 @@
      1
     ],
     [
-     "func_00A99E78",
+     "unitCmdStartCodeA",
      11116152,
      92,
      1
@@ -4614,13 +4614,13 @@
      1
     ],
     [
-     "func_00A9A760",
+     "unitCmdPlayCodeSound",
      11118432,
      192,
      1
     ],
     [
-     "func_00A9A820",
+     "unitCmdPlayOwnerSound",
      11118624,
      160,
      1
@@ -4950,7 +4950,7 @@
      1
     ],
     [
-     "func_00A9E2B8",
+     "soundConfirmLoad",
      11133624,
      156,
      1
@@ -5082,7 +5082,7 @@
      1
     ],
     [
-     "func_00A9EBC8",
+     "soundRecordIsReadyToActivate",
      11135944,
      144,
      1
@@ -5100,7 +5100,7 @@
      1
     ],
     [
-     "func_00A9EC78",
+     "soundRecordUpdateVectors",
      11136120,
      136,
      1
@@ -5268,7 +5268,7 @@
      1
     ],
     [
-     "func_00AA0C00",
+     "roboBattleExitRequest",
      11144192,
      16,
      1
@@ -5286,7 +5286,7 @@
      1
     ],
     [
-     "func_00AA0C30",
+     "roboBattleTurnBegin",
      11144240,
      248,
      1
@@ -5484,7 +5484,7 @@
      1
     ],
     [
-     "func_00AA1988",
+     "roboOrderStart",
      11147656,
      236,
      1
@@ -5724,13 +5724,13 @@
      1
     ],
     [
-     "func_00AA3898",
+     "battleActorFirstOpponentSlot",
      11155608,
      136,
      1
     ],
     [
-     "func_00AA3920",
+     "battleActorFirstAllySlot",
      11155744,
      136,
      1
@@ -5784,7 +5784,7 @@
      1
     ],
     [
-     "func_00AA4308",
+     "battleActorHide",
      11158280,
      132,
      1
@@ -5814,7 +5814,7 @@
      1
     ],
     [
-     "func_00AA46F0",
+     "battleResultPayloadActivate",
      11159280,
      140,
      1
@@ -5934,7 +5934,7 @@
      1
     ],
     [
-     "func_00AA5198",
+     "roboDeadseqNoneInProgress",
      11162008,
      144,
      1
@@ -5982,19 +5982,19 @@
      1
     ],
     [
-     "func_00AA5918",
+     "battleActorStartMotionLoop",
      11163928,
      168,
      1
     ],
     [
-     "func_00AA59C0",
+     "battleActorStartMotionHold",
      11164096,
      168,
      1
     ],
     [
-     "func_00AA5A68",
+     "battleActorStartMotionChain",
      11164264,
      180,
      1
@@ -6210,7 +6210,7 @@
      1
     ],
     [
-     "func_00AA72A8",
+     "roboAttackSeqResetKeyRanges",
      11170472,
      156,
      1
@@ -6252,7 +6252,7 @@
      1
     ],
     [
-     "func_00AA7890",
+     "roboCommandSubmitFromHome",
      11171984,
      264,
      1
@@ -6312,7 +6312,7 @@
      1
     ],
     [
-     "func_00AA7DC8",
+     "roboRecordApplyActors",
      11173320,
      260,
      1
@@ -6324,7 +6324,7 @@
      1
     ],
     [
-     "func_00AA80F0",
+     "roboActorsHaveHeightGap",
      11174128,
      140,
      1
@@ -6378,7 +6378,7 @@
      1
     ],
     [
-     "func_00AA8C40",
+     "roboTargetStartVectorRows",
      11177024,
      208,
      1
@@ -6486,7 +6486,7 @@
      1
     ],
     [
-     "func_00AAB1C0",
+     "roboAttackSeqStartSoundRecord",
      11186624,
      244,
      1
@@ -6660,7 +6660,7 @@
      1
     ],
     [
-     "func_00AAC500",
+     "queueCommitWithEvent",
      11191552,
      168,
      1
@@ -6780,13 +6780,13 @@
      1
     ],
     [
-     "func_00AACCE8",
+     "roboHistoryFirstSlot",
      11193576,
      188,
      1
     ],
     [
-     "func_00AACDA8",
+     "unitGetCommandTarget",
      11193768,
      236,
      1

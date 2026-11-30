@@ -132,7 +132,7 @@ extern RoboSlotRange gRoboHistorySlotRanges[4];
 extern const char gRoboHistorySourceFile[];          /* "robo_history.euc.c" */
 
 /* Returns the first slot of the selected range whose unit has a handle, or -1. The first parameter is not read. */
-s32 func_00AACCE8(s32 unused, s32 side) {
+s32 roboHistoryFirstSlot(s32 unused, s32 side) {
     s32 index;
     s32 slot;
 
@@ -151,10 +151,11 @@ s32 func_00AACCE8(s32 unused, s32 side) {
     return -1;
 }
 
-s32 func_00AA3898(BattleActor *actor);
-s32 func_00AA3920(BattleActor *actor);
+s32 battleActorFirstOpponentSlot(BattleActor *actor);
+s32 battleActorFirstAllySlot(BattleActor *actor);
 
-s32 func_00AACDA8(BattleActor *actor, s32 slot) {
+/* The stored command target (an opponent or ally slot, by the slot flag), else the first such unit with a handle. */
+s32 unitGetCommandTarget(BattleActor *actor, s32 slot) {
     s32 *commandSlots;
     s32 command;
 
@@ -164,13 +165,13 @@ s32 func_00AACDA8(BattleActor *actor, s32 slot) {
         command = unitCommandSlotActive(actor) != 0 ? commandSlots[2] : actor->commandArgA;
         /* A combined guard with the fallback in one branch: returning the command first differs by 15 words. */
         if (command == -1 || battleActorHasUnitHandle(roboBattleUnitGet(command, gRoboHistorySourceFile, 0xCD)) == 0) {
-            command = func_00AA3898(actor);
+            command = battleActorFirstOpponentSlot(actor);
         }
         return command;
     }
     command = unitCommandSlotActive(actor) != 0 ? commandSlots[3] : actor->commandArgB;
     if (command == -1 || battleActorHasUnitHandle(roboBattleUnitGet(command, gRoboHistorySourceFile, 0xDD)) == 0) {
-        command = func_00AA3920(actor);
+        command = battleActorFirstAllySlot(actor);
     }
     return command;
 }

@@ -97,7 +97,8 @@ void roboDeadseqFinish(BattleActor *robo) {
 s32 battleActorHasUnitHandle(BattleActor *actor);
 extern const char gRoboDeadseqSourceFile[];
 
-s32 func_00AA5198(void) {
+/* True when no unit with a handle is in death sequence phase 1 or 2. */
+s32 roboDeadseqNoneInProgress(void) {
     s32 index;
     s32 result;
     BattleActor *robo;

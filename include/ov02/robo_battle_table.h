@@ -28,7 +28,7 @@ typedef struct RoboBattleTable {
     int flag;                           /* +0x284C: returned by roboFlagGet */
     int serial;                         /* +0x2850: bumped by roboUnitTableSerialBump, returned by roboModeGet */
     int unk_2854;                       /* +0x2854 */
-    int unk_2858;                       /* +0x2858: set to 1 by func_00AA0C00 and func_00AA0910, which reads it */
+    int exitRequested;                  /* +0x2858: leave the ended battle (func_00AA0910, roboBattleExitRequest) */
     int battleEnded;                    /* +0x285C */
 } RoboBattleTable;
 

@@ -34,9 +34,9 @@ typedef struct SoundRecord {
     SoundRecordHead head;               /* 0x00 */
     SoundRecordGain gainOrIndex;        /* 0x04 */
     unsigned char unk_08[0x20 - 0x08];
-    Vector4 unk_20;                     /* +0x20: subtracted from a vector by func_00A9EC78 */
+    Vector4 unk_20;                     /* +0x20: subtracted from a vector by soundRecordUpdateVectors */
     unsigned char unk_30[0x70 - 0x30];
-    Matrix4 unk_70;                     /* +0x70: transform applied by func_00A9EC78 */
+    Matrix4 unk_70;                     /* +0x70: transform applied by soundRecordUpdateVectors */
     Vector4 vectors[4];                 /* 0xB0: four copies of gDefaultSpringOffset */
     unsigned char unk_F0[0x114 - 0xF0];
     unsigned char *remaining;           /* 0x114: byte counter, read through the pointer */
