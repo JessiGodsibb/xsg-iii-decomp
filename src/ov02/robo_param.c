@@ -266,7 +266,6 @@ extern const char gRoboModeNumberAssertFormat[];
 s32 func_001936A8();
 s32 func_00A940E8();
 s32 func_00AA1300();
-s32 battleActorSpawnEvent();
 s32 battleActorPostResetEvents();
 s32 func_00AA5B20();
 void roboParamAdjustCurrent();
@@ -298,7 +297,7 @@ void roboActorModeStart(BattleActor *actor, s32 modeNumber) {
     func_00A940E8(actorUnit, 0, -1);
     func_00A940E8(actor->battleUnit, 1, -1);
     battleActorPostResetEvents(actor);
-    effectHandle = battleActorSpawnEvent(actor, 0, 0x136, 0x14);
+    effectHandle = battleActorSpawnEvent(actor, 0, ROBO_EFFECT_CATEGORY, 0x14);
     actor->modeSefHandle = effectHandle;
     if (!(actor->actorFlags & 0x40000)) {
         delta = roboModeCostGet(actor, modeNumber);

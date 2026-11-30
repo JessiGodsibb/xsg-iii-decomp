@@ -348,32 +348,6 @@ typedef struct SefSpawnKey {
     s32 unk_2C;
 } SefSpawnKey;
 
-/* One spawn request (the argument of sefSpawnEffectFromRequest); the unk_ words keep their offsets. */
-typedef struct SefSpawnRequest {
-    s32 unk_00;
-    s32 unk_04;
-    s32 unk_08;
-    s32 unk_0C;
-    s32 unk_10;
-    s32 unk_14;
-    s32 unk_18;
-    s32 unk_1C;
-    s32 unk_20;
-    s32 earlyMode;                  /* +0x24: nonzero takes the vector copy path */
-    s32 groupLookupKey;             /* +0x28: when nonzero the group is srsParseEffectFileName(groupLookupKey) */
-    s32 groupId;                    /* +0x2C */
-    f32 scale;                      /* +0x30 */
-    s32 schedulerArg;               /* +0x34 */
-    u16 spawnCounter;               /* +0x38: copied into the scheduler entry */
-    u16 unk_3A;
-    u16 unk_3C;
-    u16 unk_3E;
-    AlignedVector4 vector40;        /* +0x40 */
-    AlignedVector4 vector50;        /* +0x50 */
-    AlignedVector4 vector60;        /* +0x60 */
-    AlignedVector4 vector70;        /* +0x70 */
-} SefSpawnRequest;
-
 /* One scheduler entry (0x150 bytes) of the table sefGetScheduler returns. */
 typedef struct SefSchedulerEntry {
     s32 unk_00;

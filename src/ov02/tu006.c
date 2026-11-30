@@ -2,23 +2,14 @@
  * OV02 original TU 6: 0x00a83b80..0x00a83ce0 (6 functions)
  */
 #include "common.h"
+#include "ov02/tu006.h"
 
 typedef signed char s8;
 typedef int s32;
 
-/* Command queue header: the cursor at +4 walks 0x14-byte entries from entryStorage up to the limit at +8. */
-typedef struct CommandQueue {
-    s32 entryStorage;                   /* +0x00 */
-    s32 cursor;                     /* +0x04 */
-    s32 limit;                      /* +0x08 */
-    s32 entryCapacity;                       /* +0x0C */
-    s32 commandSteps;                     /* +0x10 */
-    s32 commandWaitFrames;                     /* +0x14 */
-} CommandQueue;
-
 void commandQueueReset(CommandQueue *queue);
 
-void commandQueueInit(CommandQueue *queue, s32 entryStorage, s32 entryCapacity) {
+void commandQueueInit(CommandQueue *queue, void *entryStorage, s32 entryCapacity) {
     commandQueueReset(queue);
     queue->entryStorage = entryStorage;
     queue->entryCapacity = entryCapacity;
@@ -42,24 +33,22 @@ INCLUDE_ASM("asm/nonmatchings/ov02/tu006", commandQueuePush);
 
 s32 commandQueueDone(CommandQueue *queue);
 
-s32 commandQueueNext(CommandQueue *queue) {
+void *commandQueueNext(CommandQueue *queue) {
     if (commandQueueDone(queue) != 0) {
         commandQueueReset(queue);
         return 0;
     }
-    return queue->entryStorage + (queue->cursor * 0x14);
+    return (s8 *) queue->entryStorage + (queue->cursor * COMMAND_QUEUE_ENTRY_BYTES);
 }
 
-s32 commandQueueNext(CommandQueue *queue);
-
-s32 commandQueueAdvance(CommandQueue *queue) {
-    s32 entryAddress;
+void *commandQueueAdvance(CommandQueue *queue) {
+    void *entry;
     s32 cursor;
 
-    entryAddress = commandQueueNext(queue);
-    if (entryAddress != 0) {
+    entry = commandQueueNext(queue);
+    if (entry != 0) {
         cursor = queue->cursor + 1;
         queue->cursor = cursor;
     }
-    return entryAddress;
+    return entry;
 }

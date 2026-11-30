@@ -3,6 +3,7 @@
  */
 #include "common.h"
 #include "main/tu178.h"
+#include "ov02/tu009.h"
 #include "ov02/tu071.h"
 
 typedef int s32;
@@ -66,18 +67,16 @@ void unitSetCommandIndex(BattleActor *actor, s32 commandIndex)
     }
 }
 
-u8 *ov02BattleSlotGet(s32 commandIndex);
-
 void unitSetCommandTarget(BattleActor *actor, s32 commandIndex, s32 commandArg)
 {
     extern s32 unitCommandSlotActive();
     s32 *commandSlots;
-    u8 *battleStatEntry;
+    Ov02BattleSlot *battleStatEntry;
 
     commandSlots = gUnitCommandSlots;
     battleStatEntry = ov02BattleSlotGet(commandIndex);
     actor->selectedCommandIndex = commandIndex;
-    if (battleStatEntry[6] & 2)
+    if (battleStatEntry->flags & OV02_SLOT_TARGETS_ARG_A)
     {
         actor->commandArgA = commandArg;
         if (unitCommandSlotActive(actor) != 0)

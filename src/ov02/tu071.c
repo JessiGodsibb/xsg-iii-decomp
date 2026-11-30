@@ -19,9 +19,6 @@ typedef unsigned char u8;
 
 #define BATTLE_PI 3.1415927f
 
-/* BattleUnitSide.targetingFlags bit: a half turn of the actor is still to be applied (battleActorApplyPendingHalfTurn). */
-#define BATTLE_UNIT_PENDING_HALF_TURN 0x400
-
 typedef struct BattleCommand {
     u8 unmodeled_00[0x1C];
     s8 unmodeled_1C;
@@ -151,7 +148,6 @@ void battleActorReleaseUnit(BattleActor *actor) {
 INCLUDE_ASM("asm/nonmatchings/ov02/tu071", func_00AA2A30);
 
 void roboDeadseqSetFirstMotion(void *robo);
-void vectorRowsZero(void *vectorRows);
 void roboActorModeEnd(void *actor);
 void queueClearCommands();
 s32 func_00AA5B20(void *, s32, s32, s32);
@@ -159,7 +155,7 @@ void battleActorRequestSlotState(BattleActor *actor);
 
 void func_00AA2D88(BattleActor *actor) {
     roboDeadseqSetFirstMotion(actor);
-    vectorRowsZero(actor->vectorRows);
+    vectorRowsZero(&actor->vectorRows);
     roboActorModeEnd(actor);
     queueClearCommands(actor);
     actor->updateFrameCount = 1;
@@ -204,7 +200,7 @@ void battleActorApplyEntryFlags(BattleActor *actor)
     }
     if (unitSefFlags & 0x10000000)
     {
-      actor->unk_230 = 1;
+      actor->unk_230[0] = 1;
     }
   }
 }
@@ -307,12 +303,7 @@ s32 battleActorIsStateActive(BattleActor *actor) {
     return (u32) (actor->actorState - 1) < 2U;
 }
 
-/* The slot range of one side in gRoboBattleTable.units: players first, then enemies. */
-typedef struct RoboSlotRange {
-    s32 firstSlot;
-    s32 endSlot;                        /* one past the last */
-} RoboSlotRange;
-
+/* Players first, then enemies. */
 extern RoboSlotRange gRoboSideSlotRanges[];
 
 void func_00AA3828(BattleActor *actor, s32 advance, s32 *firstSlot, s32 *endSlot) {
@@ -376,7 +367,7 @@ void battleActorBeginEntry(BattleActor *actor) {
 void battleActorSetDispatchMode(BattleActor *actor, s32 mode);
 extern const char gBattleAssertActorNull[];
 void soundSlotReleaseCurrent();
-void battleActorReleaseWeapon(void *, s32);
+void battleActorReleaseWeapon(BattleActor *actor, s32 index);
 void roboActorModeEnd(void *);
 void func_00AAE158(void *);
 
@@ -435,7 +426,6 @@ s32 battleUnitSubmitQueuedValue(void *, s32, s32);
 s32 stringTableEntryGet(s32);
 
 s32 battleActorTryStart(BattleActor *actor) {
-    extern s32 battleActorSpawnEvent(void *, void *, s32, s32);
     extern s32 publishEntryRecords();
     extern s32 seStartDefaultVoice(s32);
     BattleStats *battleEntry;
@@ -461,7 +451,7 @@ s32 battleActorTryStart(BattleActor *actor) {
         if (startAction == 1) {
             func_00AA5B20(actor, 0x1E, 0, 0);
             seStartDefaultVoice(0x29);
-            battleActorSpawnEvent(actor, actor, 0x136, 0xD);
+            battleActorSpawnEvent(actor, actor, ROBO_EFFECT_CATEGORY, 0xD);
             unitSide = actor->battleUnit;
             battleEntry = 0;
             if (unitSide != 0) {
@@ -503,12 +493,10 @@ INCLUDE_ASM("asm/nonmatchings/ov02/tu071", battleActorReleaseWeapon);
 
 INCLUDE_ASM("asm/nonmatchings/ov02/tu071", func_00AA4308);
 
-s32 battleActorSpawnStatusEffects(void *);
 s32 roboModeEffectRelease();
 
 void battleActorApplyModeFlags(BattleActor *actor, s32 actionFlags)
 {
-    extern s32 battleActorSpawnEvent(void *, s32, s32, s32);
     s32 modeLowBit;
     BattleUnitSide *unitSideAgain;
     BattleUnitSide *unitSide;
@@ -525,7 +513,7 @@ void battleActorApplyModeFlags(BattleActor *actor, s32 actionFlags)
             if (unitSide->stats->activeMode > 0)
             {
                 roboModeEffectRelease();
-                actor->modeSefHandle = battleActorSpawnEvent(actor, 0, 0x136, 0x15);
+                actor->modeSefHandle = battleActorSpawnEvent(actor, 0, ROBO_EFFECT_CATEGORY, 0x15);
             }
             ;
         }
@@ -614,17 +602,17 @@ INCLUDE_ASM("asm/nonmatchings/ov02/tu071", battleActorSpawnStatusEffects);
 void battleActorPostEvent(BattleActor *actor, s32 category, s32 event);
 
 void battleActorPostResetEvents(BattleActor *actor) {
-    battleActorPostEvent(actor, 0x136, 0x1C);
-    battleActorPostEvent(actor, 0x136, 0x1D);
-    battleActorPostEvent(actor, 0x136, 0x1A);
+    battleActorPostEvent(actor, ROBO_EFFECT_CATEGORY, 0x1C);
+    battleActorPostEvent(actor, ROBO_EFFECT_CATEGORY, 0x1D);
+    battleActorPostEvent(actor, ROBO_EFFECT_CATEGORY, 0x1A);
 }
 
 void battleActorPostStartEvent(BattleActor *actor) {
-    battleActorPostEvent(actor, 0x136, 0x1A);
+    battleActorPostEvent(actor, ROBO_EFFECT_CATEGORY, 0x1A);
 }
 
 void battleActorPostEndEvent(BattleActor *actor) {
-    battleActorPostEvent(actor, 0x136, 0x1C);
+    battleActorPostEvent(actor, ROBO_EFFECT_CATEGORY, 0x1C);
 }
 
 s32 unitSoundSlotStart(BattleUnitSide *);

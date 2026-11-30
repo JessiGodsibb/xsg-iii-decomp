@@ -96,13 +96,11 @@ INCLUDE_ASM("asm/nonmatchings/ov02/tu074", func_00AA5A68);
 
 INCLUDE_ASM("asm/nonmatchings/ov02/tu074", func_00AA5B20);
 
-s32 soundRecordReset(void *);
-
-void battleActorStateReset(BattleActor *actor, s32 actorStateValue)
+void battleActorStateReset(BattleActor *actor, const Vector4 *stateTarget)
 {
-  soundRecordReset(actor->stateBlock);
+  soundRecordReset(&actor->stateBlock);
   actor->unk_220 = 0;
-  actor->stateValue = actorStateValue;
+  actor->stateTarget = stateTarget;
   actor->unk_224 = 0;
 }
 

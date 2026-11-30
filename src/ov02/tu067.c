@@ -5,44 +5,13 @@
 #include "quadword.h"
 #include "shared.h"
 #include "main/xgl_camera.h"
+#include "ov02/tu067.h"
 
 typedef signed char s8;
 typedef int s32;
 typedef float f32;
 typedef unsigned char u8;
 typedef unsigned short u16;
-
-/* Word 0 of a sound record: the base block id (sbBaseBlockIdGet), or its bytes. */
-typedef union SoundRecordHead {
-    s32 baseBlockId;
-    u8 headerByteArray[4];             /* bytes[3] is the record's table index */
-} SoundRecordHead;
-
-/* Word 4 of a sound record: a gain as a float, or the raw word, or its halfwords. */
-typedef union SoundRecordGain {
-    s32 rawBits;
-    f32 gain;
-    u16 halves[2];             /* half[1] is read as the table index */
-} SoundRecordGain;
-
-/* One sound record (0x130 bytes): fields used by ov02 tu067. */
-typedef struct SoundRecord {
-    SoundRecordHead head;    /* 0x00 */
-    SoundRecordGain gainOrIndex; /* 0x04 */
-    s32 playbackMode;                /* 0x08 */
-    s32 playbackFlags;               /* 0x0C */
-    s32 priority;            /* 0x10 */
-    f32 volume;              /* 0x14 */
-    u8 unk_18[0xB0 - 0x18];
-    Vector4 vectors[4];              /* 0xB0: four copies of gDefaultSpringOffset */
-    u8 unk_F0[0x114 - 0xF0];
-    u8 *remaining;           /* 0x114: byte counter, read through the pointer */
-    u8 unk_118[8];
-    f32 threshold;           /* 0x120 */
-    s32 playbackState;               /* 0x124 */
-    s32 active;              /* 0x128 */
-    s32 averageLevel;               /* 0x12C: the running average written by tu065 */
-} SoundRecord;
 
 s32 sbBaseBlockIdGet(void);
 void *memset(void *dest, s32 value, s32 size);
@@ -62,17 +31,17 @@ void soundRecordReset(SoundRecord *soundRecord) {
     QuadwordCopy(&soundRecord->vectors[3], &gDefaultSpringOffset);
 }
 
-void soundRecordInit(SoundRecord *soundRecord, s32 playbackMode, s32 gain, s32 playbackFlags, s32 priority, f32 volume) {
+void soundRecordInit(SoundRequest *request, s32 playbackMode, s32 gain, const Vector4 *from, const Vector4 *to, f32 volume) {
     s32 baseBlockId;
 
-    memset(soundRecord, 0, 0x18);
+    memset(request, 0, sizeof(SoundRequest));
     baseBlockId = sbBaseBlockIdGet();
-    soundRecord->volume = volume;
-    soundRecord->gainOrIndex.rawBits = gain;
-    soundRecord->playbackMode = playbackMode;
-    soundRecord->playbackFlags = playbackFlags;
-    soundRecord->priority = priority;
-    soundRecord->head.baseBlockId = baseBlockId;
+    request->volume = volume;
+    request->gain = gain;
+    request->playbackMode = playbackMode;
+    request->from = from;
+    request->to = to;
+    request->baseBlockId = baseBlockId;
 }
 
 INCLUDE_ASM("asm/nonmatchings/ov02/tu067", func_00A9E830);

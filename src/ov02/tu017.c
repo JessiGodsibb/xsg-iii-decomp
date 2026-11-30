@@ -3,18 +3,13 @@
  */
 #include "common.h"
 #include "main/battle_shared.h"
+#include "ov02/tu009.h"
 
 INCLUDE_ASM("asm/nonmatchings/ov02/tu017", func_00A874A0);
 
 typedef int s32;
 
 typedef unsigned char u8;
-
-/* The class flags byte at +0x09 of the slot returned by ov02BattleSlotGet. */
-typedef struct Ov02ClassSlot {
-    unsigned char unk_00[0x9];
-    unsigned char classFlags;
-} Ov02ClassSlot;
 
 /* Returns the 0x58-byte record recordNumber (1-based) of gOv02ExpRecords, or null when recordNumber is out of range. */
 Ov02ExpRecord *ov02GetExpRecord(s32 recordNumber) {
@@ -135,8 +130,6 @@ void ov02AddRecordPoints(s32 recordNumber, s32 pointsDelta) {
         expRecord->expPoints = 0x1869F;
     }
 }
-
-Ov02ClassSlot *ov02BattleSlotGet(s32 slotNumber);
 
 s32 ov02GetRecordClass(s32 unused_first, s32 unused_second, s32 slotNumber)
 {

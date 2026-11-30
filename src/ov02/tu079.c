@@ -2,12 +2,18 @@
  * OV02 original TU 79: 0x00aab628..0x00aabbc8 (5 functions)
  */
 #include "common.h"
+#include "shared.h"
 
 typedef int s32;
 typedef struct Ov02ArmedTrigger {
-    unsigned char unk00[0x50];
+    AlignedVector4 vectors[4];              /* +0x00: copies of gDefaultSpringOffset after arming is reset */
+    float unk_40;
+    float unk_44;
+    s32 unk_48;                             /* +0x48: -1 after a reset */
+    s32 unk_4C;                             /* +0x4C: -1 after a reset */
     s32 armed;
     s32 active;
+    unsigned char unmodeled_58[0x60 - 0x58];  /* the reset clears 0x60 bytes */
 } Ov02ArmedTrigger;
 
 extern Ov02ArmedTrigger gOv02ArmedTrigger;

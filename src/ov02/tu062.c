@@ -2,17 +2,12 @@
  * OV02 original TU 62: 0x00a9a978..0x00a9acf0 (7 functions)
  */
 #include "common.h"
+#include "ov02/tu060.h"
 
 INCLUDE_ASM("asm/nonmatchings/ov02/tu062", func_00A9A978);
 
 typedef signed char s8;
 typedef int s32;
-
-/* The counter record counterReachesLimit reads: the count is at +0x24. The record's own type is not claimed here. */
-typedef struct CounterRecord {
-    unsigned char unmodeled_00[0x24];
-    s32 count;                          /* +0x24 */
-} CounterRecord;
 
 /* The limit record counterReachesLimit reads: the limit is at +0x08. */
 typedef struct LimitRecord {
@@ -20,10 +15,10 @@ typedef struct LimitRecord {
     s32 limit;                          /* +0x08 */
 } LimitRecord;
 
-/* Returns 1 when the count of counter has reached the limit of limit, 0 while it is still below. */
-s32 counterReachesLimit(CounterRecord *counter, LimitRecord *limit)
+/* Returns 1 when the waited frames of the unit command have reached the limit of limit, 0 while still below. */
+s32 counterReachesLimit(BattleUnit *battleUnit, LimitRecord *limit)
 {
-  if (counter->count < limit->limit)
+  if (battleUnit->commandQueue.commandWaitFrames < limit->limit)
   {
     return 0;
   }
@@ -57,8 +52,6 @@ INCLUDE_ASM("asm/nonmatchings/ov02/tu062", unitFadeOutStart);
 #include "main/xenoActor.h"
 #include "ov02/tu060.h"
 #include "ov02/tu062.h"
-
-
 
 struct FadeTask *battleTaskClaim(void);
 void battleTaskRelease(struct FadeTask *task);

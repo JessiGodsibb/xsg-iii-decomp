@@ -39,4 +39,30 @@ extern SefFlagBlock gGameLoopRuntimeStorage;
 /* Clears the status words of D_004C8390; takes no argument. */
 void sefResetDrawState(void);
 
+/* One spawn request (the argument of sefSpawnEffectFromRequest); the unk_ words keep their offsets. */
+typedef struct SefSpawnRequest {
+    int unk_00;
+    int unk_04;
+    int unk_08;
+    int unk_0C;
+    int unk_10;
+    int unk_14;
+    int unk_18;
+    int unk_1C;
+    int unk_20;
+    int earlyMode;                  /* +0x24: nonzero takes the vector copy path */
+    int groupLookupKey;             /* +0x28: when nonzero the group is srsParseEffectFileName(groupLookupKey) */
+    int groupId;                    /* +0x2C */
+    float scale;                      /* +0x30 */
+    int schedulerArg;               /* +0x34 */
+    unsigned short spawnCounter;               /* +0x38: copied into the scheduler entry */
+    unsigned short unk_3A;
+    unsigned short unk_3C;
+    unsigned short unk_3E;
+    AlignedVector4 vector40;        /* +0x40 */
+    AlignedVector4 vector50;        /* +0x50 */
+    AlignedVector4 vector60;        /* +0x60 */
+    AlignedVector4 vector70;        /* +0x70 */
+} SefSpawnRequest;
+
 #endif

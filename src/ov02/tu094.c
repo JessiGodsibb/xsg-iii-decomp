@@ -3,6 +3,7 @@
  */
 #include "common.h"
 #include "ov02/tu071.h"
+#include "ov02/tu009.h"
 
 typedef int s32;
 typedef unsigned char u8;
@@ -74,12 +75,11 @@ s32 roboPairStatDelta(s32 *leftId, s32 *rightId) {
 INCLUDE_ASM("asm/nonmatchings/ov02/tu094", func_00AB3780);
 
 s32 unitStatUsable(BattleUnitSide *);
-u8 *ov02BattleSlotGet(s32 entryNumber);
 s32 func_00A86530(s32);
 
-s32 roboUnitOwnedStat(BattleActor *roboActor, s32 statId) {
+Ov02BattleSlot *roboUnitOwnedStat(BattleActor *roboActor, s32 statId) {
     s32 owner_ok;
-    s32 ownedStat;
+    Ov02BattleSlot *ownedStat;
 
     owner_ok = unitStatUsable(roboActor->battleUnit);
     ownedStat = ov02BattleSlotGet(statId);
@@ -171,7 +171,7 @@ INCLUDE_ASM("asm/nonmatchings/ov02/tu094", func_00AB3FE0);
 s32 func_00AA1300(s32);
 s32 queueRestartWithValue(BattleActor *, s32);
 s32 queueSetPair(BattleActor *, s32, s32);
-s32 roboUnitOwnedStat();
+Ov02BattleSlot *roboUnitOwnedStat();
 
 s32 roboUnitApplyFirstOwned(BattleActor *roboActor, s32 targetId, s32 *statIdList, s32 statIdCount) {
     s32 *statIdCursor;
@@ -233,7 +233,7 @@ INCLUDE_ASM("asm/nonmatchings/ov02/tu094", func_00AB42C0);
 
 INCLUDE_ASM("asm/nonmatchings/ov02/tu094", func_00AB44D8);
 
-s32 roboParamCanStartMode(void *, s16);
+s32 roboParamCanStartMode(BattleActor *actor, s32 modeNumber);
 s32 roboModeIsActive(void *, s16);
 
 /* Despite the name, this reads the unit's mode fields (BattleStats unk_8A and activeMode): while activeMode is 0 it

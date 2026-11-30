@@ -7,7 +7,6 @@
 typedef int s32;
 
 float xglCameraGetDefaultScale(void);
-void soundRecordAdvance(void *record, float scale);
 
 void func_00AA6348(BattleActor *actor) {
     BattleUnitSide *owner;
@@ -19,7 +18,7 @@ void func_00AA6348(BattleActor *actor) {
     if (owner->motionActor == 0) {
         return;
     }
-    soundRecordAdvance(actor->stateBlock, xglCameraGetDefaultScale());
+    soundRecordAdvance(&actor->stateBlock, xglCameraGetDefaultScale());
 }
 
 void unitSetCommandUnitIndex();

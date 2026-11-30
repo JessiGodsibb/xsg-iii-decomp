@@ -1,6 +1,18 @@
 #ifndef INCLUDE_MAIN_XC_DECODE_H
 #define INCLUDE_MAIN_XC_DECODE_H
 
+/* Payload header returned by xcLocatePayload: four optional sections, each at the header address plus its offset. */
+typedef struct XcPayloadLinks {
+    int firstOffset;
+    int firstPresent;
+    int secondOffset;
+    int secondPresent;
+    int thirdOffset;
+    int thirdPresent;
+    int fourthOffset;
+    int fourthPresent;
+} XcPayloadLinks;
+
 void xcBlockClear(void *clearedBlock);
 char *func_001B6DA0(int requestId);
 int func_001B6CA8(const char *name, unsigned int key);

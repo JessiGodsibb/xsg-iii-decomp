@@ -90,8 +90,8 @@ INCLUDE_ASM("asm/nonmatchings/ov02/tu097", func_00AB7210);
 extern char D_00ABCC50[];
 int ov02AlwaysReady();
 #include "ov02/robo_battle.h"
+#include "ov02/tu071.h"
 int battleActorHasUnitHandle(void *unitActor);
-int battleActorSpawnStatusEffects(void *unitActor);
 int battleActorPostResetEvents(void *unitActor);
 void publishEntryRecords(void);
 

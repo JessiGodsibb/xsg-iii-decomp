@@ -29,7 +29,6 @@ void assertFailed(const char *message, const char *file, int line);
 void func_001936F0(const char *file, s32 line, const char *message, s32 value);
 void func_001936A8();
 void func_00A9DD70(void);
-void *roboBattleActorFindByUnit(BattleUnitSide *entry);
 /* Unprototyped: it takes a unit index, which roboCurrentBattleUnitGet leaves in $a0 from its own caller. */
 BattleUnitSide *unitTblEntryGet();
 u32 func_00AA1300(void);
@@ -102,7 +101,7 @@ void *roboBattleUnitGet(u32 battleSlotIndex, const char *caller_file, s32 caller
 
 INCLUDE_ASM("asm/nonmatchings/ov02/robo_battle", func_00AA1300);
 
-void *roboBattleActorFindByUnit(BattleUnitSide *entry) {
+BattleActor *roboBattleActorFindByUnit(BattleUnitSide *entry) {
     s32 index;
     BattleActor *unit;
 

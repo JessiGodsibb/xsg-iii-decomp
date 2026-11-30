@@ -7,7 +7,11 @@
 #include "shared.h"
 #include "main/tu141.h"
 #include "main/xenoActor.h"
+#include "ov02/tu006.h"
 #include "ov02/tu062.h"
+
+/* BattleUnit.targetingFlags bit: a command of the unit is running. */
+#define BATTLE_UNIT_COMMAND_ACTIVE 0x01
 
 /* BattleUnit.stepVectors. */
 enum {
@@ -32,8 +36,8 @@ typedef struct LightActor {
 struct BattleUnit {
     unsigned char unmodeled_00[0xC];    /* +0x00 */
     unsigned int targetingFlags;                 /* +0x0C */
-    unsigned char commandQueue[0x12C];  /* +0x10: the command queue (a DataLookup block) */
-    unsigned char unmodeled_13C[0x2B0 - 0x13C];
+    CommandQueue commandQueue;          /* +0x10: the command queue header */
+    unsigned char unmodeled_28[0x2B0 - 0x28];
     union {                             /* +0x2B0: one pointer, seen through three partial records */
         struct BattleUnitLookupKeyView *lookupKeyRecord; /* lookupKey at +0x3E */
         struct UnitBitTable *bitTable;   /* byBit[2][32] at +0x90 */

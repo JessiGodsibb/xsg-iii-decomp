@@ -2,18 +2,11 @@
  * OV02 original TU 0: 0x00a80000..0x00a81558 (33 functions)
  */
 #include "common.h"
+#include "ov02/tu000.h"
 
 typedef signed char s8;
 typedef int s32;
 typedef short s16;
-
-typedef struct AdvanceBlock {
-    s32 advanceStatus;
-    unsigned char unk_04[0x4];
-    s32 pending;
-    s32 advanceState;
-    unsigned char unk_10[0x2C];
-} AdvanceBlock;
 
 typedef struct AdvanceEntry {
     unsigned char unk_00[0xC];

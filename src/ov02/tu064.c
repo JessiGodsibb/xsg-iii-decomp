@@ -7,14 +7,23 @@ INCLUDE_ASM("asm/nonmatchings/ov02/tu064", gsPacketBegin);
 
 typedef int s32;
 typedef long long s64;
-/* One GIF A+D entry: the data doubleword first, then the GS register address. */
+/* One GIF A+D entry: the data doubleword first, then the GS register address. The same layout as XglDirectQueueEntry
+ * (main/xgl_direct_queue.h), kept as its own type: with that union gsPacketAddAD differs by 6 words. */
 typedef struct GifAdPair {
     s64 gsRegisterValue;
     s64 gsRegister;
 } GifAdPair;
 
 extern GifAdPair *gGifAdWriteCursor;
-extern s32 gGifAdBufferReady;
+/* Open/closed state of the A+D buffer. Declared as an enum: with a plain s32 flag the closing store in
+ * gsPacketEnd was scheduled ahead of the queue-count loads (5 rows); the enum's own alias set orders it as
+ * the original does. */
+typedef enum GifAdBufferState {
+    GIF_AD_BUFFER_CLOSED,
+    GIF_AD_BUFFER_OPEN
+} GifAdBufferState;
+
+extern GifAdBufferState gGifAdBufferReady;
 extern const char gGifAdAssertFile[];
 extern const char gGifAdAssertMessage[];
 void assertFailed(const char *message, const char *file, int line);
@@ -22,7 +31,7 @@ void assertFailed(const char *message, const char *file, int line);
 void gsPacketAddAD(s64 gsRegister, s64 gsRegisterValue) {
     GifAdPair *adPair;
 
-    if (gGifAdBufferReady == 0) {
+    if (gGifAdBufferReady == GIF_AD_BUFFER_CLOSED) {
         assertFailed(gGifAdAssertMessage, gGifAdAssertFile, 0x48);
     }
     adPair = gGifAdWriteCursor;
@@ -36,7 +45,7 @@ INCLUDE_ASM("asm/nonmatchings/ov02/tu064", gsPacketEnd);
 void gsPacketAddAD();
 
 void gsPacketResetContextState(void) {
-    if (gGifAdBufferReady == 0) {
+    if (gGifAdBufferReady == GIF_AD_BUFFER_CLOSED) {
         assertFailed(gGifAdAssertMessage, gGifAdAssertFile, 0x5D);
     }
     gsPacketAddAD(0x3F, 0);
