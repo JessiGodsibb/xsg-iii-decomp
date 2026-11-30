@@ -27,7 +27,7 @@ s32 roboUnitSetValue(s32 vm) {
 
 s32 roboSavedThreadSlotGet(void)
 {
-  if (!(gSbThreadBlock.threadFlags & 0x20))
+  if (!(gSbThreadBlock.threadFlags & SB_THREAD_SLOT_SAVED))
   {
     return -1;
   }

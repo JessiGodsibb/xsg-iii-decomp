@@ -305,8 +305,11 @@ INCLUDE_ASM("asm/nonmatchings/ov02/tu061", func_00A99A90);
 
 INCLUDE_ASM("asm/nonmatchings/ov02/tu061", func_00A99B10);
 
-/* Starts the unit once (refresh phase, steps 0 -> 1, returns 0), then reports whether 0x1F frames have passed. A return
- * 0 inside the start block differs by 15 words (20 words instead of 22). */
+/* Frames the two refresh-phase commands wait before they report done. */
+#define UNIT_CMD_REFRESH_WAIT_FRAMES 0x1F
+
+/* Starts the unit once (refresh phase, steps 0 -> 1, returns 0), then reports whether UNIT_CMD_REFRESH_WAIT_FRAMES
+ * frames have passed. A return 0 inside the start block differs by 15 words (20 words instead of 22). */
 s32 unitCmdRefreshPhaseWait(BattleUnit *battleUnit) {
     UnitCommandState *commandState;
 
@@ -314,7 +317,7 @@ s32 unitCmdRefreshPhaseWait(BattleUnit *battleUnit) {
     if (commandState->stepsTaken == 0) {
         unitRefreshPhase(battleUnit);
         commandState->stepsTaken += 1;
-    } else if (commandState->framesWaited >= 0x1F) {
+    } else if (commandState->framesWaited >= UNIT_CMD_REFRESH_WAIT_FRAMES) {
         return 1;
     }
     return 0;
@@ -328,7 +331,7 @@ s32 unitCmdRefreshPhaseWait2(BattleUnit *battleUnit) {
     if (commandState->stepsTaken == 0) {
         unitRefreshPhase(battleUnit);
         commandState->stepsTaken += 1;
-    } else if (commandState->framesWaited >= 0x1F) {
+    } else if (commandState->framesWaited >= UNIT_CMD_REFRESH_WAIT_FRAMES) {
         return 1;
     }
     return 0;

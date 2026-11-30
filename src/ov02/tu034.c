@@ -15,7 +15,7 @@ s32 sbNativeSeVoiceStop(void) {
 }
 
 s32 sbSavedThreadSlotGet(void) {
-    if (!(gSbThreadBlock.threadFlags & 0x20)) {
+    if (!(gSbThreadBlock.threadFlags & SB_THREAD_SLOT_SAVED)) {
         return -1;
     }
     return gSbThreadBlock.currentThreadSlot;

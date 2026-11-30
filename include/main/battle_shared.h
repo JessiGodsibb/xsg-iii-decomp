@@ -25,6 +25,9 @@ typedef struct SbThreadEntryTable {
     SbThreadEntry threadEntries[1];   /* +0x150 */
 } SbThreadEntryTable;
 
+/* SbThreadBlock.threadFlags bit set by main gameSuspendSoundThreads when it saves currentThreadSlot. */
+#define SB_THREAD_SLOT_SAVED 0x20
+
 typedef struct SbThreadBlock {
     int unk_00;                       /* +0x00 */
     int unk_04;                       /* +0x04 */

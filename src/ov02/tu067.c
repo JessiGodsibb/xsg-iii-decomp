@@ -120,14 +120,27 @@ s32 soundRecordIsDrained(SoundRecord *soundRecord) {
     return 0;
 }
 
-extern const char *gMoveScriptMotionNames[];    /* motion names (s_aszMotionName in the assert text) */
+/* The move script motions, in the order of gMoveScriptMotionNames. */
+typedef enum MoveScriptMotion {
+    MVS_MOTION_STAND,
+    MVS_MOTION_FRONT,
+    MVS_MOTION_BACK,
+    MVS_MOTION_RIGHT,
+    MVS_MOTION_LEFT,
+    MVS_MOTION_UP,
+    MVS_MOTION_DOWN,
+    MVS_MOTION_ATTACKEND,
+    MVS_MOTION_COUNT
+} MoveScriptMotion;
+
+extern const char *gMoveScriptMotionNames[];    /* s_aszMotionName in the assert text, MVS_MOTION_COUNT names */
 extern const char gMoveScriptMotionNameAssert[];
 
-const char *moveScriptMotionNameGet(unsigned int index) {
-    if (index >= 8) {
+const char *moveScriptMotionNameGet(unsigned int motion) {
+    if (motion >= MVS_MOTION_COUNT) {
         assertFailed(gMoveScriptMotionNameAssert, gSoundRecordAssertFile, 0x247);
     }
-    return gMoveScriptMotionNames[index];
+    return gMoveScriptMotionNames[motion];
 }
 
 s32 soundRecordClampGain(SoundRecord *soundRecord) {
@@ -164,12 +177,14 @@ s32 soundDeadbandSign(f32 deviation) {
     return 0;
 }
 
-extern s32 gMoveScriptCategoryList[];
+#define MVS_CATEGORY_BIT_COUNT 0x20
+
+extern s32 gMoveScriptCategoryList[];   /* s_aCateList in the assert text: one category per flag bit */
 extern const char gMoveScriptCategoryBitAssert[];
 
-s32 moveScriptCategoryGet(unsigned int index) {
-    if (index >= 0x20) {
+s32 moveScriptCategoryGet(unsigned int bit) {
+    if (bit >= MVS_CATEGORY_BIT_COUNT) {
         assertFailed(gMoveScriptCategoryBitAssert, gSoundRecordAssertFile, 0x337);
     }
-    return gMoveScriptCategoryList[index];
+    return gMoveScriptCategoryList[bit];
 }

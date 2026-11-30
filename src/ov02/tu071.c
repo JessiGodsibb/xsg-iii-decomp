@@ -307,14 +307,15 @@ s32 battleActorIsStateActive(BattleActor *actor) {
     return (u32) (actor->actorState - 1) < 2U;
 }
 
-typedef struct RoboSidePair {
-    s32 first;
-    s32 second;
-} RoboSidePair;
+/* The slot range of one side in gRoboBattleTable.units: players first, then enemies. */
+typedef struct RoboSlotRange {
+    s32 firstSlot;
+    s32 endSlot;                        /* one past the last */
+} RoboSlotRange;
 
-extern RoboSidePair gRoboSideSlotRanges[];
+extern RoboSlotRange gRoboSideSlotRanges[];
 
-void func_00AA3828(BattleActor *actor, s32 advance, s32 *outFirst, s32 *outSecond) {
+void func_00AA3828(BattleActor *actor, s32 advance, s32 *firstSlot, s32 *endSlot) {
     s32 side;
     s32 index;
 
@@ -324,8 +325,8 @@ void func_00AA3828(BattleActor *actor, s32 advance, s32 *outFirst, s32 *outSecon
     }
     /* Separate variable: masking side in place differs by 6 words. */
     index = side & 1;
-    *outFirst = gRoboSideSlotRanges[index].first;
-    *outSecond = gRoboSideSlotRanges[index].second;
+    *firstSlot = gRoboSideSlotRanges[index].firstSlot;
+    *endSlot = gRoboSideSlotRanges[index].endSlot;
 }
 
 INCLUDE_ASM("asm/nonmatchings/ov02/tu071", func_00AA3898);
