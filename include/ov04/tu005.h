@@ -9,5 +9,13 @@ void mainMenuOpen(void);
 void screenCountdownStart(s16 countdownTicks);
 
 void characterSelectOpen(void);
+void screenModeClear(void);
+void screenTitleDelayTick(void);
+void screenExitUpdate(void);
+void screenCountdownTick(void);
+void screenModePadDisplayUpdate(void);
+void mainMenuUpdate(void);
+void helpMenuUpdate(void);
+void characterSelectUpdate(void);
 
 #endif

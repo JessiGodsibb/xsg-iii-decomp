@@ -24,5 +24,24 @@ extern char D_00ABDD10[];
 extern char gStageMenuTexts[10][32];
 
 void stageMenuOpen(s16 screenMode, s16 group);
+void ov04SlotsClearLower(void);
+void stageGroupMenuUpdate(void);
+void stageMenuUpdate(void);
+void pauseMenuUpdate(void);
+void stageReadyUpdate(void);
+void stageStartMenuUpdate(void);
+void resultMenuUpdate(void);
+void optionMenuUpdate(void);
+void editorMenuUpdate(void);
+void editorToolsMenuUpdate(void);
+void ov04Mode20Update(void);
+void ov04Mode21Update(void);
+void boardTitleInputUpdate(void);
+void editorHelpUpdate(void);
+void helpPagesUpdate(void);
+void screenContinueOnButton(void);
+void pauseMenuOpen(void);
+void stageStartMenuOpen(void);
+void resultMenuOpen(void);
 
 #endif

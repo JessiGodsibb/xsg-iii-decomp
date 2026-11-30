@@ -9917,3 +9917,4 @@ PROVIDE(pow = 0x00304058);  /* libm double pow wrapper */
 PROVIDE(strcat = 0x0030E3D0); /* the C library strcat */
 PROVIDE(dpmul = 0x00309EE0); /* libgcc soft-double multiply (US_SOFTWARE_GOFAST) */
 PROVIDE(dptofp = 0x0030A4E0); /* libgcc soft-double to float (US_SOFTWARE_GOFAST) */
+PROVIDE(__fixunssfdi = 0x003098D0); /* libgcc: float to unsigned long long */

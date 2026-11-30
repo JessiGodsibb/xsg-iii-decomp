@@ -4,7 +4,10 @@
 #include "ov04/board.h"
 
 /* Functions of ov04/tu021.c that other OV04 files call. */
-void func_00AA3EF0(s16 stage, char *text, s16 length);
-void func_00AA40B0(s16 stage, char *text, s16 length);
+s16 bestTimeInsert(s16 stage, s16 time);
+s16 bestScoreInsert(s16 stage, s16 score);
+void bestTimesFormat(s16 stage, char *text, s16 length);
+void bestScoresFormat(s16 stage, char *text, s16 length);
+void bestRecordsClear(void);
 
 #endif

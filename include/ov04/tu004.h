@@ -46,5 +46,9 @@ typedef struct BoardBitmapHeader {
 /* Not sure: the two texts boardPlayStart shows. */
 extern char D_00ABD930[];
 extern char D_00ABD960[];
+void actorTableUpdate(void);
+void transformPoolUpdateDraw(void);
+void boardLoadUpdate(void);
+void boardEditorUpdate(void);
 
 #endif

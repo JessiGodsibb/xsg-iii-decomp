@@ -5,10 +5,17 @@
 #include "ov04/tu007.h"
 #include "ov04/board.h"
 #include "ov04/main_calls.h"
+#include "gs.h"
+#include "main/xgl_render.h"
+#include "main/tu162.h"
+#include "ov04/placed_record.h"
+#include "ov04/tu008.h"
+#include "ov04/tu018.h"
 #include "ov04/get_019.h"
 #include "ov04/libc.h"
 #include "ov04/tu020.h"
 #include "ov04/tu015.h"
+#include "main/pxy_packet_state.h"
 
 extern char gRankTextPrefix[];
 extern char gRankTextSuffix[];
@@ -39,23 +46,23 @@ void textTemplatesInit(void)
     strcat(gBoardCursorText, gBoardTextPrefix);
     strcat(gBoardCursorText, cursorText);
     strcat(gBoardCursorText, gBoardTextSuffix);
-    gBestTimesDigitOffsets[0] = textFind(timeText, "h1");
-    gBestTimesDigitOffsets[1] = textFind(timeText, "m1");
-    gBestTimesDigitOffsets[2] = textFind(timeText, "s1");
-    gBestTimesDigitOffsets[3] = textFind(timeText, "h2");
-    gBestTimesDigitOffsets[4] = textFind(timeText, "m2");
-    gBestTimesDigitOffsets[5] = textFind(timeText, "s2");
-    gBestTimesDigitOffsets[6] = textFind(timeText, "h3");
-    gBestTimesDigitOffsets[7] = textFind(timeText, "m3");
-    gBestTimesDigitOffsets[8] = textFind(timeText, "s3");
-    gBestTimesDigitOffsets[9] = textFind(timeText, "h4");
-    gBestTimesDigitOffsets[10] = textFind(timeText, "m4");
-    gBestTimesDigitOffsets[11] = textFind(timeText, "s4");
-    gBestTimesDigitOffsets[12] = textFind(timeText, "h5");
-    gBestTimesDigitOffsets[13] = textFind(timeText, "m5");
-    gBestTimesDigitOffsets[14] = textFind(timeText, "s5");
+    gBestTimesDigitOffsets[0][0] = textFind(timeText, "h1");
+    gBestTimesDigitOffsets[0][1] = textFind(timeText, "m1");
+    gBestTimesDigitOffsets[0][2] = textFind(timeText, "s1");
+    gBestTimesDigitOffsets[1][0] = textFind(timeText, "h2");
+    gBestTimesDigitOffsets[1][1] = textFind(timeText, "m2");
+    gBestTimesDigitOffsets[1][2] = textFind(timeText, "s2");
+    gBestTimesDigitOffsets[2][0] = textFind(timeText, "h3");
+    gBestTimesDigitOffsets[2][1] = textFind(timeText, "m3");
+    gBestTimesDigitOffsets[2][2] = textFind(timeText, "s3");
+    gBestTimesDigitOffsets[3][0] = textFind(timeText, "h4");
+    gBestTimesDigitOffsets[3][1] = textFind(timeText, "m4");
+    gBestTimesDigitOffsets[3][2] = textFind(timeText, "s4");
+    gBestTimesDigitOffsets[4][0] = textFind(timeText, "h5");
+    gBestTimesDigitOffsets[4][1] = textFind(timeText, "m5");
+    gBestTimesDigitOffsets[4][2] = textFind(timeText, "s5");
     for (i = 0; i < 15; i++) {
-        gBestTimesDigitOffsets[i] += strlen(gRankTextPrefix);
+        gBestTimesDigitOffsets[0][i] += strlen(gRankTextPrefix);
     }
     gBestScoresDigitOffsets[0] = textFind(scoreText, "num1");
     gBestScoresDigitOffsets[1] = textFind(scoreText, "num2");
@@ -232,4 +239,111 @@ void transformParticleSpawn(s16 kind, Vector4 *position, f32 x, f32 y, f32 z, f3
     xglMatrixStackSave(transform->matrix);
 }
 
-INCLUDE_ASM("asm/nonmatchings/ov04/tu007", func_00A97EB8);
+typedef struct RecordSprite {
+    unsigned short x;
+    unsigned short y;
+    unsigned short u;
+    unsigned short v;
+    unsigned short width;
+    unsigned short height;
+    unsigned short clut;
+    unsigned short z;
+} RecordSprite;
+
+
+static inline int gsPrimitiveX(int x)
+{
+    x <<= 4;
+    x += 0x7000;
+    return x;
+}
+
+static inline int gsPrimitiveY(int y)
+{
+    y <<= 4;
+    y += 0x7200;
+    return y;
+}
+
+static inline int gsTexel(int texel)
+{
+    texel <<= 4;
+    return texel;
+}
+
+/* Steps and draws the placed records: every one is a sprite of the font texture. */
+void placedRecordsDraw(void)
+{
+    s32 i;
+    PlacedRecord *record;
+    RecordSprite sprite;
+    u64 *cursor;
+    u64 *start;
+    s32 color;
+    f32 width;
+    f32 height;
+
+    gsFadeBandDrawA();
+    gsFadeOverlayDrawB();
+    xglRenderClearFrame();
+    backgroundGridUpdate();
+    xglFontQueueTextureBind(gOv04Resources[1]);
+    for (i = 0; i < 126; i++) {
+        record = &gPlacedRecordTable[i];
+        if (record->kind == -1) {
+            continue;
+        }
+        record->currentX = floatApproach(record->currentX, record->posX, record->valueX);
+        record->currentY = floatApproach(record->currentY, record->posY, record->valueY);
+        record->pulseScale = floatApproach(record->pulseScale, record->scaleX, record->scaleY);
+        record->color.vector.x = floatApproach(record->color.vector.x, record->targetColor.vector.x, record->colorSpeed.vector.x);
+        record->color.vector.y = floatApproach(record->color.vector.y, record->targetColor.vector.y, record->colorSpeed.vector.y);
+        record->color.vector.z = floatApproach(record->color.vector.z, record->targetColor.vector.z, record->colorSpeed.vector.z);
+        record->color.vector.w = floatApproach(record->color.vector.w, record->targetColor.vector.w, record->colorSpeed.vector.w);
+        if (record->lifetime >= 0) {
+            if (record->lifetime-- <= 0) {
+                record->fadeFrames = 8;
+            }
+        }
+        if (record->fadeFrames == -1) {
+            record->offsetSteps = floatApproach(record->offsetSteps, record->offsetX, record->offsetY);
+        } else {
+            record->offsetSteps = floatApproach(record->offsetSteps, 0.0f, 4.0f);
+        }
+        /* gRecordImages + kind, not gRecordImages[kind]: the original address computation. */
+        sprite.x = gsPrimitiveX(record->currentX - (gRecordImages + record->kind)->width * record->pulseScale * 0.5f) - 8;
+        sprite.y = gsPrimitiveY(record->currentY - (gRecordImages + record->kind)->height * record->pulseScale * 0.5f) - 8;
+        sprite.u = gsTexel((gRecordImages + record->kind)->u);
+        sprite.v = gsTexel((gRecordImages + record->kind)->v);
+        sprite.width = gsTexel((gRecordImages + record->kind)->width);
+        sprite.height = gsTexel((gRecordImages + record->kind)->height);
+        sprite.clut = (gRecordImages + record->kind)->clut;
+        sprite.z = record->depth;
+        color = (s32) record->color.vector.x + ((s32) record->color.vector.y << 8) + ((s32) record->color.vector.z << 16) + ((s32) record->color.vector.w << 24);
+        fontQueueDepthTest(0);
+        xglFontSetAlphaScale((u8) record->offsetSteps);
+        fontQueueColorState(color);
+        xglFontSetColorIndex(-1);
+        xglFontSetColorScale(0x80);
+        width = sprite.width * record->pulseScale;
+        height = sprite.height * record->pulseScale;
+        nmlPacketGsInit();
+        start = cursor = (u64 *) &xglDirectQueueBuffer[xglDirectQueueCount];
+        GS_PUT(cursor, GS_TEX2_1, GS_SET_TEX0(0, 0, GS_PSMT8, 0, 0, 0, 0, (D_004C8390.texture_base << 5) + sprite.clut, 0, 0, 0, 1));
+        GS_PUT(cursor, GS_PRIM, GS_PRIM_TEXTURED_SPRITE);
+        GS_PUT(cursor, GS_CLAMP_1, GS_SET_CLAMP(2, 2, sprite.u >> 4, ((sprite.u + sprite.width) >> 4) - 1, sprite.v >> 4,
+                                     ((sprite.v + sprite.height) >> 4) - 1));
+        GS_PUT(cursor, GS_UV, GS_SET_UV(sprite.u, sprite.v));
+        GS_PUT(cursor, GS_XYZ2, GS_SET_XYZ(sprite.x, sprite.y, xglFontGetColorIndex()));
+        GS_PUT(cursor, GS_UV, GS_SET_UV(sprite.u + sprite.width, sprite.v + sprite.height));
+        GS_PUT(cursor, GS_XYZ2, GS_SET_XYZ(sprite.x + width, sprite.y + height, xglFontGetColorIndex()));
+        xglDirectQueueCount += ((u32) cursor - (u32) start) >> 4;
+        xglDirectQueueSubmitRef();
+        if (record->fadeFrames != -1) {
+            if (record->fadeFrames-- <= 1) {
+                record->kind = -1;
+            }
+        }
+    }
+}
+

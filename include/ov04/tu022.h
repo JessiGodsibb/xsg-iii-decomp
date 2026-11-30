@@ -24,5 +24,6 @@ int func_001B60B8(int mode);
 
 /* The file names of the OV04 files, by file number. */
 extern const char *gOv04FileNames[];
+void xglCdReadFileTableClear(void);
 
 #endif

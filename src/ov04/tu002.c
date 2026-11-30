@@ -23,7 +23,6 @@
 #include "ov04/main_calls.h"
 
 struct XglCamera;
-struct XglCamera *xglStudioSelectGetActiveCamera(int studio_index);
 
 /* The magnitude of a coordinate change, compared in double precision as the original does. */
 static inline double actorDeltaMagnitude(f32 value)
@@ -314,7 +313,6 @@ s32 actorTableStepSpawnHurried(s16 actorIndex)
     return 1;
 }
 
-
 /* The crushed actor shrinks for 60 frames, then fades out. Returns 0 once it starts fading. */
 s32 actorTableStepCrushed(s16 actorIndex)
 {
@@ -356,7 +354,6 @@ s32 actorTableStepFade(s16 actorIndex) {
     }
     return 1;
 }
-
 
 s32 actorTableStepFellOff(s16 actorIndex)
 {
@@ -1118,7 +1115,7 @@ void actorTableEnterGoal(s16 actorIndex, EntryCoord *cell)
     }
     if (gScreenModeControlStorage.comboCount >= 2) {
         text[0] = gScreenModeControlStorage.comboCount + '0';
-        func_00AA3998(text);
+        messageLogAdd(text);
     }
     hudShowComboCount(gScreenModeControlStorage.comboCount, &actor->position.vector,
         gScreenModeControlStorage.screenMode == 9);
@@ -1205,7 +1202,7 @@ s32 stageCheckGameOver(void)
                     strcat(message, digit);
                 }
                 strcat(gGameOverText, OV04_TEXT(0x23D));
-                func_00AA3998(gGameOverText);
+                messageLogAdd(gGameOverText);
                 break;
             }
         }
@@ -1788,7 +1785,6 @@ f32 liftBottomAtPoint(Vector4 *point, s16 liftIndex)
     }
     return -1000.0f;
 }
-
 
 void actorTableNoopReset(void) {
 

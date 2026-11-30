@@ -9210,7 +9210,7 @@
      1
     ],
     [
-     "func_00A97EB8",
+     "placedRecordsDraw",
      11108024,
      1432,
      1
@@ -9324,7 +9324,7 @@
      1
     ],
     [
-     "func_00A99890",
+     "backgroundGridUpdate",
      11114640,
      412,
      1
@@ -9336,19 +9336,19 @@
      1
     ],
     [
-     "func_00A99B60",
+     "backgroundGridDraw",
      11115360,
      596,
      1
     ],
     [
-     "func_00A99DB8",
+     "worldLineDraw",
      11115960,
      476,
      1
     ],
     [
-     "func_00A99F98",
+     "worldLineDrawGradient",
      11116440,
      572,
      1
@@ -9444,25 +9444,25 @@
      1
     ],
     [
-     "func_00A9AA50",
+     "boardPasswordEncode",
      11119184,
      1728,
      1
     ],
     [
-     "func_00A9B110",
+     "boardPasswordToText",
      11120912,
      832,
      1
     ],
     [
-     "func_00A9B450",
+     "boardPasswordEnter",
      11121744,
      280,
      1
     ],
     [
-     "func_00A9B568",
+     "boardPasswordDecode",
      11122024,
      1732,
      1
@@ -9474,7 +9474,7 @@
      1
     ],
     [
-     "func_00A9BCE8",
+     "boardPasswordFromText",
      11123944,
      1080,
      1
@@ -9534,13 +9534,13 @@
      1
     ],
     [
-     "func_00A9CAE8",
+     "optionStateLoad",
      11127528,
      452,
      1
     ],
     [
-     "func_00A9CCB0",
+     "optionStateInitDefaults",
      11127984,
      664,
      1
@@ -9594,7 +9594,7 @@
      1
     ],
     [
-     "func_00A9D408",
+     "stageGroupClearReward",
      11129864,
      664,
      1
@@ -9612,7 +9612,7 @@
      1
     ],
     [
-     "func_00A9D770",
+     "voicePlay",
      11130736,
      456,
      1
@@ -9894,7 +9894,7 @@
      1
     ],
     [
-     "func_00A9FC88",
+     "angleApproachTurn",
      11140232,
      312,
      1
@@ -9972,7 +9972,7 @@
      1
     ],
     [
-     "func_00AA04E0",
+     "actorsOverlapVertically",
      11142368,
      128,
      1
@@ -10032,13 +10032,13 @@
      1
     ],
     [
-     "func_00AA0C30",
+     "ov04MainLoop",
      11144240,
      2944,
      1
     ],
     [
-     "func_00AA17B0",
+     "loadingScreenRun",
      11147184,
      2876,
      1
@@ -10050,19 +10050,19 @@
      1
     ],
     [
-     "func_00AA23C0",
+     "boardPlayUpdate",
      11150272,
      1932,
      1
     ],
     [
-     "func_00AA2B50",
+     "messageTableUpdate",
      11152208,
      468,
      1
     ],
     [
-     "func_00AA2D28",
+     "messageShow",
      11152680,
      932,
      1
@@ -10098,13 +10098,13 @@
      1
     ],
     [
-     "func_00AA34E0",
+     "messageLogUpdate",
      11154656,
      1208,
      1
     ],
     [
-     "func_00AA3998",
+     "messageLogAdd",
      11155864,
      616,
      1
@@ -10122,37 +10122,37 @@
      1
     ],
     [
-     "func_00AA3C68",
+     "messageLogInit",
      11156584,
      216,
      1
     ],
     [
-     "func_00AA3D40",
+     "bestTimeInsert",
      11156800,
      216,
      1
     ],
     [
-     "func_00AA3E18",
+     "bestScoreInsert",
      11157016,
      216,
      1
     ],
     [
-     "func_00AA3EF0",
+     "bestTimesFormat",
      11157232,
      444,
      1
     ],
     [
-     "func_00AA40B0",
+     "bestScoresFormat",
      11157680,
      300,
      1
     ],
     [
-     "func_00AA41E0",
+     "bestRecordsClear",
      11157984,
      100,
      1

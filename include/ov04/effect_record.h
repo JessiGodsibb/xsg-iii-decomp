@@ -8,7 +8,7 @@ typedef struct EffectRecordPair {
     u8 effectByteB;
 } EffectRecordPair;
 
-/* Loaded from the resource table by func_00AA17B0. Not sure what the unused header bytes hold. */
+/* Loaded from the resource table by loadingScreenRun. Not sure what the unused header bytes hold. */
 typedef struct EffectRecordTable {
     unsigned char unmodeled_00[2];
     s16 pairCount;                       /* 0x02: also set to the number of displayed stage groups */

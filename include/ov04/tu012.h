@@ -6,7 +6,20 @@
 /* Functions of ov04/tu012.c that other OV04 files call. */
 void ov04ProcessEntry(s16 searchKey, char *text);
 extern char *ov04NotFoundFlagPtr;
+extern s16 ov04LastFoundIndex;
+extern unsigned char *gPasswordData;             /* the encoded board: a stream of 2 to 12-bit fields */
+extern unsigned char *gPasswordText;             /* the password being checked */
+extern char gPasswordWrongText[];                /* the line whose check character does not fit, empty when none */
+extern char gPasswordWrongCheck[];               /* the check characters, set with gPasswordWrongText */
 
 void textFormatWrapped(unsigned char *source, char *dest);
+s16 boardPasswordEncode(s16 boardIndex, unsigned char *data);
+void boardPasswordToText(unsigned char *data, s16 count, unsigned char *text);
+void bitStreamWrite(s32 value, s16 bitCount, unsigned char *buffer, s16 *bitOffset);
+s32 boardPasswordFromText(unsigned char *text, unsigned char *data);
+void boardPasswordDecode(unsigned char *data, s16 boardIndex);
+s32 bitStreamRead(s16 bitCount, unsigned char *buffer, s16 *bitOffset);
+s32 boardCoordAdvance(s16 *group, s16 *row, s16 *column, s16 count);
+s16 textCountLineStartChars(char *text);
 
 #endif

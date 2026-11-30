@@ -37,7 +37,41 @@ f32 angleApproach(f32 current, f32 target, f32 divisor)
     return current;
 }
 
-INCLUDE_ASM("asm/nonmatchings/ov04/tu018", func_00A9FC88);
+/* angleApproach that also gives the direction of the turn (1, -1 or 0 when there is none). */
+f32 angleApproachTurn(s16 *direction, f32 current, f32 target, f32 divisor)
+{
+    f32 difference;
+    f32 result;
+    s16 dir;
+
+    *direction = 0;
+    if (current == target) {
+        return current;
+    }
+    difference = target - current;
+    if (__builtin_fabsf(difference) < 3.1415927f) {
+        result = current + difference / divisor;
+        dir = -1;
+        if (current < target) {
+            dir = 1;
+        }
+    } else if (difference < -3.1415927f) {
+        dir = -1;
+        result = current + (difference + 6.2831855f) / divisor;
+    } else {
+        dir = 1;
+        result = current - (6.2831855f - difference) / divisor;
+    }
+    if (result <= -3.1415927f) {
+        result += 6.2831855f;
+    }
+    *direction = dir;
+    if (result >= 3.1415927f) {
+        result -= 6.2831855f;
+    }
+    return result;
+}
+
 int intMaxCapped(int leftValue, int rightValue, int limit) {
     s32 larger;
 

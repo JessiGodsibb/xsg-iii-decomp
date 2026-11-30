@@ -2,6 +2,9 @@
  * OV04 original TU 8: 0x00a98450..0x00a9a2a0 (26 functions)
  */
 #include "common.h"
+#include "gs.h"
+#include "main/xgl_2.h"
+#include "main/cur_matrix_asm.h"
 #include "ov04/board.h"
 #include "ov04/placed_record.h"
 #include "main/xgl_2.h"
@@ -11,12 +14,13 @@
 #include "ov04/tu018.h"
 #include "ov04/tu020.h"
 #include "ov04/tu002.h"
+#include "main/pxy_packet_state.h"
+#include "ov04/main_calls.h"
 
 typedef short s16;
 typedef int s32;
 typedef float f32;
 typedef unsigned char u8;
-
 
 void initPlacedRecordTable(void)
 {
@@ -27,7 +31,7 @@ void initPlacedRecordTable(void)
   {
     placedRecord->kind = -1;
     placedRecord->currentX = placedRecord->currentY = 0.0f;
-    placedRecord->unk_74 = 0;
+    placedRecord->depth = 0;
     placedRecord->fadeFrames = -1;
     placedRecord++;
   }
@@ -52,14 +56,14 @@ void placedRecordSetup(s16 record, s16 kind, s16 x, s16 y, f32 scale, u8 offset,
     placed->scaleX = scale;
     placed->pulseScale = scale;
     placed->scaleY = 2.0f;
-    placed->color.x = placed->color.y = placed->color.z = placed->color.w = 128.0f;
+    placed->color.vector.x = placed->color.vector.y = placed->color.vector.z = placed->color.vector.w = 128.0f;
     placed->targetColor.vector.x = placed->targetColor.vector.y = placed->targetColor.vector.z
         = placed->targetColor.vector.w = 128.0f;
     placed->colorSpeed.vector.x = placed->colorSpeed.vector.y = placed->colorSpeed.vector.z
         = placed->colorSpeed.vector.w = 1.0f;
     placed->fadeFrames = -1;
     placed->lifetime = lifetime;
-    placed->unk_74 = 0;
+    placed->depth = 0;
 }
 
 void setRecordPosition(s16 recordNumber, s16 posX, s16 posY, f32 valueX, f32 valueY) {
@@ -97,10 +101,10 @@ void placedRecordSetColor(s16 recordNumber, f32 red, f32 green, f32 blue, f32 al
         record->targetColor.vector.y = green;
         record->targetColor.vector.z = blue;
         record->targetColor.vector.w = alpha;
-        record->color.x = red;
-        record->color.y = green;
-        record->color.z = blue;
-        record->color.w = alpha;
+        record->color.vector.x = red;
+        record->color.vector.y = green;
+        record->color.vector.z = blue;
+        record->color.vector.w = alpha;
     } else {
         record->targetColor.vector.x = red;
         record->targetColor.vector.y = green;
@@ -274,7 +278,6 @@ void hudShowComboCount(s16 count, Vector4 *position, signed char showScore)
     }
 }
 
-
 void hudShowComboMessage(void)
 {
     s16 y = gScreenModeControlStorage.comboCount * 38 + 38;
@@ -339,7 +342,6 @@ void hudDrawCounters(void)
     }
 }
 
-
 void hudChangeDisplayCount(s16 change)
 {
     if (change == 0) {
@@ -360,7 +362,6 @@ void hudChangeDisplayCount(s16 change)
     gPlacedRecordTable[107].kind = gScreenModeControlStorage.displayCount / 10 + 36;
     gPlacedRecordTable[108].kind = gScreenModeControlStorage.displayCount % 10 + 36;
 }
-
 
 void hudAddProgress(s16 change)
 {
@@ -431,10 +432,10 @@ void scoreAdd(s16 player, s16 points)
     }
 }
 
-extern f32 D_00AA6AB0[22][22];
-extern s16 D_00AA7608;
-extern f32 D_00AA5B90[2][22][22];
-extern s16 D_00AA7240[22][22];
+extern f32 gGridVelocities[22][22];
+extern s16 gGridCurrent;
+extern f32 gGridHeights[2][22][22];
+extern s16 gGridDelays[22][22];
 
 void backgroundGridReset(void)
 {
@@ -443,18 +444,51 @@ void backgroundGridReset(void)
 
     gScreenModeControlStorage.backgroundEnabled = 1;
     gScreenModeControlStorage.backgroundFrame = 0;
-    D_00AA7608 = 0;
+    gGridCurrent = 0;
     for (row = 0; row < 22; row++) {
         for (column = 0; column < 22; column++) {
-            D_00AA5B90[0][row][column] = 1.5f;
-            D_00AA5B90[1][row][column] = 1.5f;
-            D_00AA6AB0[row][column] = 0;
-            D_00AA7240[row][column] = Get_Rnd(1, 59);
+            gGridHeights[0][row][column] = 1.5f;
+            gGridHeights[1][row][column] = 1.5f;
+            gGridVelocities[row][column] = 0;
+            gGridDelays[row][column] = Get_Rnd(1, 59);
         }
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/ov04/tu008", func_00A99890);
+extern f32 gGridWaveDamping;
+extern f32 gGridWaveInertia;
+
+/* One step of the wave of the background grid. */
+void backgroundGridUpdate(void)
+{
+    s16 row;
+    s16 column;
+    s16 next = 1 - gGridCurrent;
+    s16 current = gGridCurrent;
+
+    for (row = 1; row < 21; row++) {
+        for (column = 1; column < 21; column++) {
+            f32 sum = 0.0f;
+            f32 diagonal = 0.0f;
+            f32 weight = 6.8284273f;
+
+            diagonal += gGridHeights[current][row + 1][column + 1] - gGridHeights[current][row][column];
+            diagonal += gGridHeights[current][row - 1][column + 1] - gGridHeights[current][row][column];
+            diagonal += gGridHeights[current][row + 1][column - 1] - gGridHeights[current][row][column];
+            diagonal += gGridHeights[current][row - 1][column - 1] - gGridHeights[current][row][column];
+            sum += diagonal * 0.70710677f;
+            sum += gGridHeights[current][row + 1][column] - gGridHeights[current][row][column];
+            sum += gGridHeights[current][row - 1][column] - gGridHeights[current][row][column];
+            sum += gGridHeights[current][row][column + 1] - gGridHeights[current][row][column];
+            sum += gGridHeights[current][row][column - 1] - gGridHeights[current][row][column];
+            weight *= gGridWaveInertia;
+            gGridVelocities[row][column] += sum / weight;
+            gGridVelocities[row][column] *= gGridWaveDamping;
+            gGridHeights[next][row][column] = gGridHeights[current][row][column] + gGridVelocities[row][column];
+        }
+    }
+    gGridCurrent = 1 - gGridCurrent;
+}
 
 extern f32 D_00AA5AF0[5][5];
 
@@ -466,46 +500,141 @@ void backgroundGridImpulse(s16 row, s16 column, f32 strength)
     for (i = row - 2; i <= row + 2; i++) {
         for (j = column - 2; j <= column + 2; j++) {
             if (i >= 0 && i < 22 && j >= 0 && j < 22) {
-                D_00AA6AB0[i][j] += strength * D_00AA5AF0[i - row + 2][j - column + 2];
+                gGridVelocities[i][j] += strength * D_00AA5AF0[i - row + 2][j - column + 2];
             }
         }
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/ov04/tu008", func_00A99B60);
 
-INCLUDE_ASM("asm/nonmatchings/ov04/tu008", func_00A99DB8);
+/* Draws the lines of the background grid. */
+void backgroundGridDraw(void)
+{
+    Vector4 start;
+    Vector4 end;
+    LineColor color;
+    s32 row;
+    s32 column;
 
-INCLUDE_ASM("asm/nonmatchings/ov04/tu008", func_00A99F98);
+    color.red = gGridColor[0];
+    color.green = gGridColor[1];
+    color.blue = gGridColor[2];
+    color.alpha = gGridColor[3];
+    for (row = 0; row < 22; row++) {
+        for (column = 0; column < 22; column++) {
+            if (row != 21 && gScreenModeControlStorage.backgroundFrame >= gGridDelays[row + 1][column]) {
+                start.x = gScreenModeControlStorage.boardOrigin.vector.x + row - 1.0f;
+                end.z = gScreenModeControlStorage.boardOrigin.vector.z + column - 1.0f;
+                start.z = gScreenModeControlStorage.boardOrigin.vector.z + column - 1.0f;
+                end.x = gScreenModeControlStorage.boardOrigin.vector.x + row - 1.0f + 1.0f;
+                start.y = gGridHeights[gGridCurrent][row][column];
+                end.y = gGridHeights[gGridCurrent][row + 1][column];
+                worldLineDraw(&start, &end, &color);
+            }
+            if (column != 21 && gScreenModeControlStorage.backgroundFrame >= gGridDelays[row][column + 1]) {
+                end.x = gScreenModeControlStorage.boardOrigin.vector.x + row - 1.0f;
+                start.x = gScreenModeControlStorage.boardOrigin.vector.x + row - 1.0f;
+                start.z = gScreenModeControlStorage.boardOrigin.vector.z + column - 1.0f;
+                end.z = start.z + 1.0f;
+                start.y = gGridHeights[gGridCurrent][row][column];
+                end.y = gGridHeights[gGridCurrent][row][column + 1];
+                worldLineDraw(&start, &end, &color);
+            }
+        }
+    }
+}
 
-extern f32 D_00AA5B70[];
-extern f32 D_00AA5B80[];
+/* Draws a line between two world positions in one colour. */
+void worldLineDraw(Vector4 *start, Vector4 *end, LineColor *lineColor)
+{
+    ScreenVector4 startScreen;
+    ScreenVector4 endScreen;
+    LineColor color;
+    XglCamera *camera;
+    u64 *cursor;
+    u64 *first;
 
-/* Zeroes the two vectors at D_00AA5B70 and D_00AA5B80 (setGlobalVec3 sets the second), with w = 128. */
+    camera = xglStudioSelectGetActiveCamera(0);
+    color = *lineColor;
+    if ((((u32) start & 0xF) || ((u32) start < 0x100000 || (u32) start >= 0x1FB0000)) || ((u32) end & 0xF)) {
+        return;
+    }
+    _CurMatrixSet(&camera->volume[0].viewMatrix);
+    _CurSetViewScaleTrans(&camera->screen.screenScale, &camera->screen.screenOffset);
+    if (_CurRotTransPersClipScreen(&startScreen, start) != 0 || _CurRotTransPersClipScreen(&endScreen, end) != 0) {
+        return;
+    }
+    nmlPacketGsInit();
+    first = cursor = (u64 *) &xglDirectQueueBuffer[xglDirectQueueCount];
+    GS_PUT(cursor, GS_TEST_1, GS_SET_TEST(0, 0, 0, 0, 0, 0, 1, 2));
+    GS_PUT(cursor, GS_RGBAQ, GS_SET_RGBAQ(color.red, color.green, color.blue, color.alpha, GS_Q_ONE));
+    GS_PUT(cursor, GS_PRIM, GS_SET_PRIM(GS_PRIM_LINE_STRIP, 0, 0, 0, 0, 0, 0, 0, 0));
+    GS_PUT(cursor, GS_XYZF2, GS_SET_XYZ(startScreen.x, startScreen.y, startScreen.z));
+    GS_PUT(cursor, GS_XYZF2, GS_SET_XYZ(endScreen.x, endScreen.y, endScreen.z));
+    xglDirectQueueCount += ((u32) cursor - (u32) first) >> 4;
+    xglDirectQueueDefer(0, 4);
+}
+
+/* As worldLineDraw, from one colour to another. */
+void worldLineDrawGradient(Vector4 *start, Vector4 *end, LineColor *startColor, LineColor *endColor)
+{
+    ScreenVector4 startScreen;
+    ScreenVector4 endScreen;
+    LineColor firstColor;
+    LineColor secondColor;
+    XglCamera *camera;
+    u64 *cursor;
+    u64 *first;
+
+    camera = xglStudioSelectGetActiveCamera(0);
+    firstColor = *startColor;
+    secondColor = *endColor;
+    if (((u32) start & 0xF) || ((u32) start < 0x100000 || (u32) start > 0x1FAFFFF) || ((u32) end & 0xF)) {
+        return;
+    }
+    _CurMatrixSet(&camera->volume[0].viewMatrix);
+    _CurSetViewScaleTrans(&camera->screen.screenScale, &camera->screen.screenOffset);
+    if (_CurRotTransPersClipScreen(&startScreen, start) != 0 || _CurRotTransPersClipScreen(&endScreen, end) != 0) {
+        return;
+    }
+    nmlPacketGsInit();
+    first = cursor = (u64 *) &xglDirectQueueBuffer[xglDirectQueueCount];
+    GS_PUT(cursor, GS_TEST_1, GS_SET_TEST(0, 0, 0, 0, 0, 0, 1, 2));
+    GS_PUT(cursor, GS_PRIM, GS_SET_PRIM(GS_PRIM_LINE_STRIP, 1, 0, 0, 0, 0, 0, 0, 0));
+    GS_PUT(cursor, GS_RGBAQ, GS_SET_RGBAQ(firstColor.red, firstColor.green, firstColor.blue, firstColor.alpha, GS_Q_ONE));
+    GS_PUT(cursor, GS_XYZF2, GS_SET_XYZ(startScreen.x, startScreen.y, startScreen.z));
+    GS_PUT(cursor, GS_RGBAQ, GS_SET_RGBAQ(secondColor.red, secondColor.green, secondColor.blue, secondColor.alpha, GS_Q_ONE));
+    GS_PUT(cursor, GS_XYZF2, GS_SET_XYZ(endScreen.x, endScreen.y, endScreen.z));
+    xglDirectQueueCount += ((u32) cursor - (u32) first) >> 4;
+    xglDirectQueueDefer(0, 4);
+}
+
+
+/* Zeroes the two vectors at gGridColor and gGridColorTarget (setGlobalVec3 sets the second), with w = 128. */
 void globalVec3Reset(void)
 {
-    D_00AA5B70[0] = 0.0f;
-    D_00AA5B70[1] = 0.0f;
-    D_00AA5B70[2] = 0.0f;
-    D_00AA5B80[0] = 0.0f;
-    D_00AA5B80[1] = 0.0f;
-    D_00AA5B80[2] = 0.0f;
-    D_00AA5B70[3] = 128.0f;
-    D_00AA5B80[3] = 128.0f;
+    gGridColor[0] = 0.0f;
+    gGridColor[1] = 0.0f;
+    gGridColor[2] = 0.0f;
+    gGridColorTarget[0] = 0.0f;
+    gGridColorTarget[1] = 0.0f;
+    gGridColorTarget[2] = 0.0f;
+    gGridColor[3] = 128.0f;
+    gGridColorTarget[3] = 128.0f;
 }
 
 void setGlobalVec3(f32 x, f32 y, f32 z) {
-    D_00AA5B80[0] = x;
-    D_00AA5B80[1] = y;
-    D_00AA5B80[2] = z;
+    gGridColorTarget[0] = x;
+    gGridColorTarget[1] = y;
+    gGridColorTarget[2] = z;
 }
 
 extern s16 D_00AA5280[][3];
 
-/* Sets the vector at D_00AA5B80 (see setGlobalVec3) from entry `index` of the table at D_00AA5280. */
+/* Sets the vector at gGridColorTarget (see setGlobalVec3) from entry `index` of the table at D_00AA5280. */
 void globalVec3SetPreset(s16 index)
 {
-    D_00AA5B80[0] = D_00AA5280[index][0];
-    D_00AA5B80[1] = D_00AA5280[index][1];
-    D_00AA5B80[2] = D_00AA5280[index][2];
+    gGridColorTarget[0] = D_00AA5280[index][0];
+    gGridColorTarget[1] = D_00AA5280[index][1];
+    gGridColorTarget[2] = D_00AA5280[index][2];
 }

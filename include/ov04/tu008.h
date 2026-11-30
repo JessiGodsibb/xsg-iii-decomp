@@ -3,6 +3,16 @@
 
 #include "shared.h"
 
+typedef struct LineColor {
+    int red;
+    int green;
+    int blue;
+    int alpha;
+} LineColor;
+
+extern f32 gGridColor[4];       /* the colour of the background grid (red, green, blue, 128) */
+extern f32 gGridColorTarget[4]; /* what it approaches (setGlobalVec3) */
+
 /* Functions of ov04/tu008.c that other OV04 files call. */
 void backgroundGridImpulse(s16 row, s16 column, f32 strength);
 void recordTextShowEntry(s16 text, s16 record, s16 x, s16 y, s16 width, f32 scale, signed char flags, s16 frames);
@@ -21,5 +31,12 @@ void hudChangeDisplayCount(s16 change);
 void globalVec3SetPreset(s16 index);
 void hudDrawCounters(void);
 void hudAddProgress(s16 change);
+void backgroundGridUpdate(void);
+void worldLineDraw(Vector4 *start, Vector4 *end, LineColor *lineColor);
+void initPlacedRecordTable(void);
+void backgroundGridDraw(void);
+void globalVec3Reset(void);
+void hudUpdateTimer(void);
+void hudShowComboMessage(void);
 
 #endif

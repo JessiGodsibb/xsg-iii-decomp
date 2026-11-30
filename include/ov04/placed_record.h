@@ -22,15 +22,25 @@ typedef struct PlacedRecord {
     f32 scaleX;
     f32 scaleY;
     unsigned char unmodeled_38[8];
-    Vector4 color;             /* 0x40 */
+    TransformPosition color;   /* 0x40 */
     TransformPosition targetColor; /* 0x50 */
     TransformPosition colorSpeed;  /* 0x60 */
     s16 fadeFrames;
     s16 lifetime;
-    int unk_74;
+    int depth;                 /* 0x74: z of the sprite */
     unsigned char unmodeled_78[0x8];
 } PlacedRecord;
 
+/* Where the image of a record kind is in the font texture. */
+typedef struct RecordImage {
+    int u;
+    int v;
+    int width;
+    int height;
+    int clut;
+} RecordImage;
+
 extern PlacedRecord *gPlacedRecordTable;
+extern RecordImage gRecordImages[];
 
 #endif

@@ -23,22 +23,47 @@ typedef struct Ov04MessageStep {
     u8 unmodeled_AC[4];
 } Ov04MessageStep;
 
+/* The position of a message; messageShow addresses w as element 3 of an array. */
+typedef union MessagePosition {
+    Vector4 vector;
+    f32 components[4];
+} MessagePosition;
+
 typedef struct Ov04MessageTable {
     Ov04MessageStep messages[32];  /* 0x2290 */
     signed char messageActive[32]; /* 0x3890 */
     s16 messageKind[32];           /* 0x38B0 */
     s16 messageActor[32];          /* 0x38F0 */
     s16 messageTransform[32];      /* 0x3930 */
-    Vector4 messagePosition[32];   /* 0x3970 */
+    MessagePosition messagePosition[32];   /* 0x3970 */
 } Ov04MessageTable;
+
+/* One line of the message log (0x130 bytes). Positions and heights count lines of text. */
+typedef struct MessageLogLine {
+    s16 state;                     /* 0x00: 0 in use, -1 free */
+    u8 unmodeled_02[0xE];
+    TextStep step;                 /* 0x10 */
+    u8 unmodeled_BC[4];
+    AlignedVector4 extent;         /* 0xC0: width, height, row and the row it moves from */
+    f32 rowTo;                     /* 0xD0 */
+    f32 top;                       /* 0xD4 */
+    f32 scaleX;                    /* 0xD8 */
+    f32 scaleY;                    /* 0xDC */
+    s16 rowStep;                   /* 0xE0: -1 when the row does not move */
+    s16 rowDuration;               /* 0xE2 */
+    s16 scaleStep;                 /* 0xE4 */
+    s16 scaleDuration;             /* 0xE6 */
+    unsigned char text[0x48];      /* 0xE8 */
+} MessageLogLine;
 
 /* The OV04 screen state block at gScreenModeControlStorage (0x00AA9320). */
 typedef struct ScreenModeControl {
     int modeBits;                  /* 0x0000: SCREEN_MODE_* */
-    int unk_04;
+    int previousModeBits;
     int pulseTimer;                /* 0x0008: frames, counted up every update */
     int waveStep;                  /* 0x000C: step of the title wave, 0..31 */
-    u8 unmodeled_0010[6];
+    int frameParity;                    /* 0x0010: not sure; 0 and 1 in turn, every frame */
+    u8 unmodeled_0014[2];
     s16 screenMode;                /* 0x0016 */
     s16 returnScreenMode;          /* 0x0018 */
     s16 countdownTicks;            /* 0x001A: frames, -1 once the countdown has ended */
@@ -82,15 +107,28 @@ typedef struct ScreenModeControl {
     s16 fadeFrame;                 /* 0x0120 */
     s16 nextKind;                  /* 0x0122 */
     int soundHandle;               /* 0x0124 */
-    u8 unmodeled_0128[2];
+    s16 unk_0128;                  /* 0x0128: cleared by the OV04 main loop */
     s16 music;                     /* 0x012A */
-    u8 unmodeled_012C[0x160 - 0x12C];
-    f32 unk_160;
-    f32 unk_164;
-    u8 unmodeled_0168[0x17C - 0x168];
-    int unk_17C;
-    s16 unk_180;
-    u8 unmodeled_0182[0xB10 - 0x182];
+    u8 unmodeled_012C[4];
+    u64 unk_130;                   /* 0x0130: not sure; only cleared (messageLogInit) */
+    s16 messageLogNext;            /* 0x0138: the line of messageLog written next */
+    u8 unmodeled_013A[2];
+    f32 messageLogScroll;          /* 0x013C: first row shown */
+    f32 messageLogRows;            /* 0x0140: rows shown */
+    u8 unmodeled_0144[0xC];
+    f32 messageLogX;               /* 0x0150 */
+    f32 messageLogY;               /* 0x0154 */
+    u8 unmodeled_0158[8];
+    f32 messageLogTargetX;         /* 0x0160 */
+    f32 messageLogTargetY;         /* 0x0164 */
+    u8 unmodeled_0168[8];
+    f32 unk_170;                   /* 0x0170: not sure; approaches unk_174, only the reset reads it */
+    f32 unk_174;
+    f32 messageLogScale;           /* 0x0178 */
+    f32 messageLogTargetScale;     /* 0x017C */
+    s16 messageLogTimer;           /* 0x0180: frames until the log moves off the screen */
+    u8 unmodeled_0182[0xE];
+    MessageLogLine messageLog[8];  /* 0x0190 */
     Vector4 cameraPosition;        /* 0x0B10 */
     TransformPosition cameraSmoothedFocus; /* 0x0B20: smoothed camera focus */
     /* 0x0B30: the camera. Not sure of the roles of the three values: they are saved with a board (BoardImage at
@@ -116,7 +154,8 @@ typedef struct ScreenModeControl {
     s16 cellTransforms[19 * 8 * 19]; /* 0x0B96: the transform slot of each board cell (boardCellTransformSetup) */
     EntryCoord spawnPoints[4];     /* 0x2226: the start cells of the moving actors, used in turn (actorTableSpawn) */
     s16 spawnCharacters[4];        /* 0x223E: the character each start spawns, 4 a random one */
-    u8 unmodeled_2246[0x2252 - 0x2246];
+    s16 unk_2246[5];               /* 0x2246: cleared by the OV04 main loop */
+    u8 unmodeled_2250[2];
     s16 speedLevel;                /* 0x2252: index of the speed tables; slow lift sounds when > 0 */
     s16 liftState[4];              /* 0x2254: LIFT_STATE_* of each lane */
     s16 liftHeight[4];             /* 0x225C: cells each lane's lifts are raised */

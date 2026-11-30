@@ -28,4 +28,8 @@ void actorTableNoopEnd(TransformPosition *point, s32 kind, f32 scale);
 void actorTableNoopTick(TransformPosition *startPosition, TransformPosition *endPosition, s32 tickInterval);
 
 f32 actorTableStandHeight(s16 actorIndex, s16 standIndex);
+void actorTableNoopReset(void);
+s32 stageCheckGameOver(void);
+void boardCameraUpdate(void);
+
 #endif

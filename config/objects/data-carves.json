@@ -84528,12 +84528,12 @@
      ],
      "also_referenced_by_c": [
       "D_00AA5AF0",
-      "D_00AA5B70",
-      "D_00AA5B80",
-      "D_00AA5B90",
-      "D_00AA6AB0",
-      "D_00AA7240",
-      "D_00AA7608",
+      "gGridColor",
+      "gGridColorTarget",
+      "gGridHeights",
+      "gGridVelocities",
+      "gGridDelays",
+      "gGridCurrent",
       "gPlacedRecordTable",
       "gScreenModeControlStorage",
       "D_00ABE250",
@@ -84543,6 +84543,103 @@
       "kind": "derived",
       "tool": "tools/tu/data_carve.py derive",
       "object": "build/ov04/build/scaffold/src/ov04/tu008.o"
+     }
+    }
+   ]
+  },
+  "ov04/tu012": {
+   ".rodata": [
+    {
+     "range": [
+      "0x00abe2b0",
+      "0x00abe350"
+     ],
+     "generated": [
+      "0x00abe2b0",
+      "0x00abe350"
+     ],
+     "generated_by": [
+      "boardPasswordEncode",
+      "boardPasswordDecode"
+     ],
+     "c_owned_symbols": [
+      "jtbl_00ABE2B0",
+      "jtbl_00ABE310"
+     ],
+     "also_referenced_by_c": [
+      "gDirectionCellStepX",
+      "gDirectionCellStepY",
+      "gDirectionCellStepZ",
+      "ov04LastFoundIndex",
+      "gPasswordWrongText",
+      "gPasswordWrongCheck",
+      "gEntryCellTable",
+      "gPasswordData",
+      "ov04NotFoundFlagPtr",
+      "gPasswordText",
+      "gTextOffsets",
+      "gTextData",
+      "D_00ABE350",
+      "D_00ABE360",
+      "D_00ABE370"
+     ],
+     "basis": {
+      "kind": "derived",
+      "tool": "tools/tu/data_carve.py derive",
+      "object": "build/ov04/build/scaffold/src/ov04/tu012.o"
+     }
+    }
+   ]
+  },
+  "ov04/tu013": {
+   ".rodata": [
+    {
+     "range": [
+      "0x00abe380",
+      "0x00abe390"
+     ],
+     "generated": [
+      "0x00abe380",
+      "0x00abe390"
+     ],
+     "generated_by": [
+      "optionStateInitDefaults"
+     ],
+     "c_owned_symbols": [
+      "D_00ABE380",
+      "D_00ABE388"
+     ],
+     "also_referenced_by_c": [],
+     "basis": {
+      "kind": "hand",
+      "note": "the \"EMPTY!\" and \"NoHint!\" literals of the option defaults"
+     }
+    }
+   ]
+  },
+  "ov04/tu014": {
+   ".rodata": [
+    {
+     "range": [
+      "0x00abe390",
+      "0x00abe3c8"
+     ],
+     "generated": [
+      "0x00abe390",
+      "0x00abe3c8"
+     ],
+     "generated_by": [
+      "stageGroupClearReward",
+      "voicePlay"
+     ],
+     "c_owned_symbols": [
+      "jtbl_00ABE390",
+      "jtbl_00ABE3B0"
+     ],
+     "also_referenced_by_c": [],
+     "basis": {
+      "kind": "hand",
+      "note": "the two jump tables of tu014"
      }
     }
    ]
@@ -84644,6 +84741,141 @@
       "kind": "derived",
       "tool": "tools/tu/data_carve.py derive",
       "object": "build/ov04/build/scaffold/src/ov04/tu019.o"
+     }
+    }
+   ]
+  },
+  "ov04/tu020": {
+   ".rodata": [
+    {
+     "range": [
+      "0x00abf508",
+      "0x00abf550"
+     ],
+     "generated": [
+      "0x00abf508",
+      "0x00abf544"
+     ],
+     "generated_by": [
+      "ov04MainLoop"
+     ],
+     "c_owned_symbols": [
+      "D_00ABF508",
+      "D_00ABF518",
+      "D_00ABF528",
+      "D_00ABF538"
+     ],
+     "also_referenced_by_c": [],
+     "basis": {
+      "kind": "hand",
+      "note": "the mode names ov04MainLoop shows"
+     }
+    },
+    {
+     "range": [
+      "0x00abf550",
+      "0x00abf5e8"
+     ],
+     "generated": [
+      "0x00abf550",
+      "0x00abf5e8"
+     ],
+     "generated_by": [
+      "ov04MainLoop"
+     ],
+     "c_owned_symbols": [
+      "jtbl_00ABF550"
+     ],
+     "also_referenced_by_c": [],
+     "basis": {
+      "kind": "hand",
+      "note": "the screen mode jump table of ov04MainLoop"
+     }
+    },
+    {
+     "range": [
+      "0x00abf5e8",
+      "0x00abf630"
+     ],
+     "generated": [
+      "0x00abf5e8",
+      "0x00abf62e"
+     ],
+     "generated_by": [
+      "loadingScreenRun"
+     ],
+     "c_owned_symbols": [
+      "D_00ABF5E8",
+      "D_00ABF608",
+      "D_00ABF610",
+      "D_00ABF620"
+     ],
+     "also_referenced_by_c": [],
+     "basis": {
+      "kind": "hand",
+      "note": "the path initializer and the three \"Load\" formats of loadingScreenRun"
+     }
+    },
+    {
+     "range": [
+      "0x00abf630",
+      "0x00abf670"
+     ],
+     "generated": [
+      "0x00abf630",
+      "0x00abf66c"
+     ],
+     "generated_by": [
+      "loadingScreenRun"
+     ],
+     "c_owned_symbols": [
+      "jtbl_00ABF630"
+     ],
+     "also_referenced_by_c": [],
+     "basis": {
+      "kind": "hand",
+      "note": "the jump table of loadingScreenRun"
+     }
+    },
+    {
+     "range": [
+      "0x00abf670",
+      "0x00abf690"
+     ],
+     "generated": [
+      "0x00abf670",
+      "0x00abf68b"
+     ],
+     "generated_by": [
+      "boardPlayUpdate"
+     ],
+     "c_owned_symbols": [
+      "D_00ABF670",
+      "D_00ABF680"
+     ],
+     "also_referenced_by_c": [
+      "gMovingActorSlots",
+      "gTransformPool",
+      "gMasterCodeActive",
+      "gOv04FileNames",
+      "gSpawnRateLevels",
+      "gSpawnDelayMinimums",
+      "gSpawnDelayMaximums",
+      "gScreenModeControlStorage",
+      "D_00AAB5B0",
+      "gOptionWords",
+      "D_00AADE14",
+      "gLoadedSoundBank",
+      "gTextOffsets",
+      "gTextAlignments",
+      "gTextDefaultX",
+      "gTextDefaultY",
+      "gTextData"
+     ],
+     "basis": {
+      "kind": "derived",
+      "tool": "tools/tu/data_carve.py derive",
+      "object": "build/ov04/build/scaffold/src/ov04/tu020.o"
      }
     }
    ]

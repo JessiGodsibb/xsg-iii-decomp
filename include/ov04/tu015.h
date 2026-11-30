@@ -11,5 +11,7 @@ int textIsNoLineStartChar(const unsigned char *character);
 
 void soundDefaultSlotReset(void);
 void musicPlay(s16 music);
+s16 textFindChar(const unsigned char *text, const unsigned char *character);
+void textCopyRange(unsigned char *destination, const unsigned char *source, s16 first, s16 last);
 
 #endif

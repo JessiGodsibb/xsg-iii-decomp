@@ -6,13 +6,55 @@
 #include "ov04/board.h"
 #include "ov04/tu014.h"
 #include "ov04/main_calls.h"
+#include "main/tu060.h"
+#include "ov04/tu013.h"
+#include "ov04/tu020.h"
 
-INCLUDE_ASM("asm/nonmatchings/ov04/tu014", func_00A9D408);
+/* When all ten stages of a group are cleared, marks its movie as seen and gives its reward (not sure what it is). */
+void stageGroupClearReward(s16 stage)
+{
+    s32 group = stage / 10;
+    s16 first;
 
-extern s16 D_00AA7768[];
+    if (group >= 6 || !(gScreenModeControlStorage.modeBits & 0x400000)) {
+        return;
+    }
+    first = stage / 10 * 10;
+    if (indexBitRangeAllSet(first, first + 9) != 0) {
+        switch (group) {
+        case 0:
+            movieSetFlagByte(OV04_TEXT(0x370), OV04_TEXT(0x36A), 1);
+            func_001B8D08(0, 0x25, Get_Rnd_001B8CD0(0, 0x25) + 1);
+            func_001B8D08(8, 6, 1);
+            break;
+        case 1:
+            movieSetFlagByte(OV04_TEXT(0x371), OV04_TEXT(0x36B), 1);
+            func_001B8D08(0, 0x26, Get_Rnd_001B8CD0(0, 0x26) + 1);
+            break;
+        case 2:
+            movieSetFlagByte(OV04_TEXT(0x372), OV04_TEXT(0x36C), 1);
+            func_001B8D08(0, 0x27, Get_Rnd_001B8CD0(0, 0x27) + 1);
+            break;
+        case 3:
+            movieSetFlagByte(OV04_TEXT(0x373), OV04_TEXT(0x36D), 1);
+            func_001B8D08(2, 0x44, Get_Rnd_001B8CD0(2, 0x44) + 1);
+            break;
+        case 4:
+            movieSetFlagByte(OV04_TEXT(0x374), OV04_TEXT(0x36E), 1);
+            func_001B8D08(1, 0x5F, Get_Rnd_001B8CD0(1, 0x5F) + 1);
+            break;
+        case 5:
+            movieSetFlagByte(OV04_TEXT(0x375), OV04_TEXT(0x36F), 1);
+            func_001B8D08(3, 0x72, Get_Rnd_001B8CD0(3, 0x72) + 1);
+            break;
+        }
+    }
+}
+
+extern s16 gVoiceStartCounts[];
 extern s16 D_00AA77C8[4][11];
 
-/* Clears the 48 halfwords of D_00AA7768 and the four 11-halfword rows of D_00AA77C8 (row stride 0x16). */
+/* Clears the 48 halfwords of gVoiceStartCounts and the four 11-halfword rows of D_00AA77C8 (row stride 0x16). */
 void resetHalfwordTables(void)
 {
   s32 i;
@@ -21,7 +63,7 @@ void resetHalfwordTables(void)
   s16 *cell;
   s16 *row_base;
 
-  cell = D_00AA7768;
+  cell = gVoiceStartCounts;
   cell = cell + 47;
   for (i = 0; i < 48; i++)
   {
@@ -49,17 +91,66 @@ void resetHalfwordTables(void)
   while (row < 4);
 }
 
-
-/* Plays a sound through func_00A9D770; banks 0 and 1 stay silent while modeBits 0x200 is set. */
+/* Plays a sound through voicePlay; banks 0 and 1 stay silent while modeBits 0x200 is set. */
 int soundPlay(s16 actorIndex, s16 bank, int track)
 {
     if ((gScreenModeControlStorage.modeBits & 0x200) && (bank == 0 || bank == 1)) {
         return -1;
     }
-    return func_00A9D770(actorIndex, bank, track);
+    return voicePlay(actorIndex, bank, track);
 }
 
-INCLUDE_ASM("asm/nonmatchings/ov04/tu014", func_00A9D770);
+extern s16 gVoiceChannels[];
+
+/* Starts a voice of one of the six banks, at most two of each per frame, and remembers it for the actor (bank 0). */
+int voicePlay(s16 actorIndex, s16 bank, int track)
+{
+    s32 voice = -1;
+    s32 handle;
+
+    switch (bank) {
+    case 0:
+        voice = track + 0x3F;
+        break;
+    case 1:
+        voice = track + 0x4B;
+        break;
+    case 2:
+        voice = track + 0x5F;
+        break;
+    case 3:
+        voice = track + 0x65;
+        break;
+    case 4:
+        voice = track + 0x70;
+        break;
+    case 5:
+        voice = track;
+        break;
+    }
+    if (bank >= 0 && bank < 4) {
+        if (gVoiceStartCounts[voice - 0x40] >= 2) {
+            return -1;
+        }
+        gVoiceStartCounts[voice - 0x40]++;
+    }
+    if (voice == -1) {
+        return -1;
+    }
+    if (bank == 0) {
+        if (gVoiceChannels[track - 1] != 0) {
+            if (gMovingActorSlots.slots[actorIndex].soundHandles[gVoiceChannels[track - 1]] > 0) {
+                func_0018F098(gMovingActorSlots.slots[actorIndex].soundHandles[gVoiceChannels[track - 1]]);
+            }
+        }
+        gMovingActorSlots.slots[actorIndex].soundHandles[gVoiceChannels[track - 1]] = handle = seVoiceStartDriver(voice);
+        actorSoundReleaseChannel(actorIndex, track - 1);
+    } else {
+        handle = seVoiceStartDriver(voice);
+        actorSoundReleaseHandle(handle);
+    }
+    return handle;
+}
 
 void actorSoundReleaseChannel(s16 actorIndex, s16 channel)
 {
@@ -108,7 +199,6 @@ void actorSoundReleaseHandle(s16 handle)
     }
 }
 
-
 void actorVoicePlay(s16 actorIndex, s16 sound)
 {
     MovingActorSlot *actor;
@@ -154,7 +244,6 @@ void actorVoicePlay(s16 actorIndex, s16 sound)
         }
     }
 }
-
 
 void soundCueByKind(s16 cueGroup, s16 voiceOffset) {
     s32 voiceHandle;

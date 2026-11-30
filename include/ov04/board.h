@@ -8,6 +8,7 @@
 #define BOARD_CELL_GROUPS 19
 #define BOARD_ROWS 8
 #define BOARD_COLUMNS 19
+#define BOARD_CELL_COUNT (BOARD_CELL_GROUPS * BOARD_ROWS * BOARD_COLUMNS)
 
 /* The index in BoardImage.cells of cell (group, row, column). */
 #define BOARD_CELL_INDEX(group, row, column) ((row) * BOARD_COLUMNS + (group) * (BOARD_ROWS * BOARD_COLUMNS) + (column))
@@ -15,7 +16,7 @@
 /* The board being played or edited, at gEntryCellTable (0x17D0 bytes). Cell (group, row, column) is
    cells[row * 0x13 + group * 0x98 + column]. */
 typedef struct BoardImage {
-    s16 cells[BOARD_CELL_GROUPS * BOARD_ROWS * BOARD_COLUMNS];
+    s16 cells[BOARD_CELL_COUNT];
     EntryCoord liftCoords[10];     /* 0x1690: the cell of each lift */
     s16 liftTravel[10];            /* 0x16CC: cells each lift travels, -1 no lift */
     s16 liftDirection[10];         /* 0x16E0: direction each lift travels, LIFT_DIRECTION_NONE none */
@@ -29,7 +30,8 @@ typedef struct BoardImage {
     f32 cameraYaw;                 /* 0x1714 */
     f32 cameraDistance;            /* 0x1718: not sure it is the distance; 1024.0 by default */
     u8 unmodeled_171C[4];
-    char title[0xB0];              /* 0x1720: text drawn on the editor screen; not sure what it holds */
+    char title[0x20];              /* 0x1720: text drawn on the editor screen */
+    char hint[0x90];               /* 0x1740 */
 } BoardImage;
 
 extern BoardImage *gEntryCellTable;

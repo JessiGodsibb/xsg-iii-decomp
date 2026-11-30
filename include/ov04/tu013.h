@@ -10,5 +10,10 @@ s32 indexBitTest(s16 bitIndex);
 s32 indexBitTestSecond(s16 bitIndex);
 s32 indexBitRangeAllSet(s16 firstBit, s16 lastBit);
 void indexBitClearSecond(s16 bitIndex);
+void optionStateInitDefaults(void);
+void boardSetDefaultCamera(s16 board);
+void indexBitSet(s16 bitIndex);
+void optionStateSave(void);
+void optionStateLoad(void);
 
 #endif

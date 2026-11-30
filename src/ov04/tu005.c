@@ -51,7 +51,7 @@ void screenTitleDelayTick(void)
 void screenModeSetup(void)
 {
     messageSlotsReset(-1);
-    gScreenModeControlStorage.unk_17C = 0;
+    gScreenModeControlStorage.messageLogTargetScale = 0;
     recordTextShowEntry(0x380, 0x2A, 0x20, 0x140, 0x20, 1.0f, 0, -1);
     gScreenModeControlStorage.screenMode = 1;
     gScreenModeControlStorage.modeBits |= 0x800000;
@@ -185,7 +185,7 @@ void titleScreenOpen(void)
     setRecordPosition(13, 472, 172, 4.0f, 4.0f);
     setRecordPosition(14, 370, 203, 4.0f, 4.0f);
     recordTextShowEntry(0x37A, 42, 40, 320, 24, 0.75f, 0, -1);
-    func_00AA3C68();
+    messageLogInit();
     soundPlay(-1, 2, 3);
     gScreenModeControlStorage.screenMode = 3;
     gScreenModeControlStorage.modeBits &= ~SCREEN_MODE_SOUND_TEST;
@@ -242,7 +242,7 @@ void screenModePadDisplayUpdate(void)
             }
         }
     } else {
-        gPlacedRecordTable[10].currentY = Get_ParaboraValue(gScreenModeControlStorage.waveStep % 32, 32, 174.0f, 174.0f, -64.0f);
+        gPlacedRecordTable[10].currentY = Get_ParaboraValue(174.0f, 174.0f, gScreenModeControlStorage.waveStep % 32, 32, -64.0f);
         waveDistance = 16 - gScreenModeControlStorage.waveStep;
         if (waveDistance < 0.0) {
             waveDistance = -waveDistance;
@@ -367,7 +367,7 @@ void screenModePadDisplayUpdate(void)
             if (D_4B3470[0].heldAndPressed & PAD_PRESSED(PAD_CIRCLE | PAD_CROSS)) {
                 func_0018F098(gScreenModeControlStorage.soundTestHandle);
                 gScreenModeControlStorage.soundTestHandle =
-                    func_00A9D770(-1, gSoundTestTracks[gScreenModeControlStorage.menuCursor][0],
+                    voicePlay(-1, gSoundTestTracks[gScreenModeControlStorage.menuCursor][0],
                                   gSoundTestTracks[gScreenModeControlStorage.menuCursor][1]);
             }
             if (D_4B3470[0].heldAndPressed & PAD_PRESSED(PAD_TRIANGLE | PAD_SQUARE)) {

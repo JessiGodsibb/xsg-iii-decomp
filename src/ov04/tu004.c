@@ -420,11 +420,11 @@ void boardPlayStart(void)
         }
     } else {
         hudDrawCounters();
-        func_00AA3C68();
+        messageLogInit();
         if (gScreenModeControlStorage.stageNumber / 10 != 8) {
             ov04CallEntryRoutine(gScreenModeControlStorage.stageNumber + 99);
         } else {
-            func_00AA3998(gEntryCellTable->title);
+            messageLogAdd(gEntryCellTable->title);
         }
         placedRecordFadeOutRange(26, 41);
         if (gScreenModeControlStorage.stageNumber / 10 != 8) {
@@ -463,8 +463,8 @@ void boardPlayStart(void)
     }
     if (gScreenModeControlStorage.stageNumber >= 60 && gScreenModeControlStorage.stageNumber < 80) {
         gScreenModeControlStorage.liftTravel = 6;
-        func_00AA3998(D_00ABD930);
-        func_00AA3998(D_00ABD960);
+        messageLogAdd(D_00ABD930);
+        messageLogAdd(D_00ABD960);
     } else {
         gScreenModeControlStorage.liftTravel = 7;
     }
@@ -666,7 +666,7 @@ void boardEditorOpen(s8 resetText)
         effectRestartFromTable();
     }
     if (resetText == 1) {
-        func_00AA3C68();
+        messageLogInit();
     }
     ov04CallEntryRoutine(0x1F6);
 }
@@ -1115,9 +1115,9 @@ void boardEditorUpdate(void)
     cursorSlot->scale.vector.x = 0.5f;
 
     if (messageFindKind(0x12) == -1) {
-        func_00AA2D28(gBoardStatusText, 0x12, 4, 4, -1, -1, 0, 0, 2.0f, 2, 0x802F4F5F);
-        func_00AA2D28(gBoardCursorText, 0x12, 4, 0x24, -1, -1, 0, 0, 2.0f, 2, 0x802F4F5F);
-        transformIndex = func_00AA2D28(gEntryCellTable->title, 0x12, 4, 0x188, -1, -1, 0, 0, 2.0f, 2,
+        messageShow(gBoardStatusText, 0x12, 4, 4, -1, -1, 0, 0, 2.0f, 2, 0x802F4F5F);
+        messageShow(gBoardCursorText, 0x12, 4, 0x24, -1, -1, 0, 0, 2.0f, 2, 0x802F4F5F);
+        transformIndex = messageShow(gEntryCellTable->title, 0x12, 4, 0x188, -1, -1, 0, 0, 2.0f, 2,
                               0x802F4F5F);
         gScreenModeControlStorage.textX[transformIndex] = 504.0f - gScreenModeControlStorage.textWidth[transformIndex];
     } else {
@@ -1954,24 +1954,6 @@ void actorTableUpdate(void)
     }
 }
 
-typedef struct BoardRenderPair {
-    PxyModelHeader *model;
-    TxyBlock *texture;
-} BoardRenderPair;
-
-typedef struct BoardRenderAssets {
-    unsigned char unmodeled_00[0xC];
-    BoardRenderPair pairs[0];
-} BoardRenderAssets;
-
-extern BoardRenderAssets gBoardRenderAssets;
-
-/* Keep the asset-list header displacement on the final model and texture loads. */
-static inline BoardRenderAssets *boardRenderAssetsAt(s32 kind)
-{
-    return (BoardRenderAssets *) ((unsigned char *) &gBoardRenderAssets + kind * sizeof(BoardRenderPair));
-}
-
 void transformPoolUpdateDraw(void)
 {
     s32 index;
@@ -2035,10 +2017,10 @@ void transformPoolUpdateDraw(void)
             }
         }
         nmlModelSetDrawMatrix(slot->matrix);
-        nmlModelSetTexture(boardRenderAssetsAt(slot->kind)->pairs[0].texture);
+        nmlModelSetTexture(gOv04Resources[OV04_RESOURCE_TEXTURE(slot->kind)]);
         slot->phase = (slot->phase + 1) % 0x8000;
         pxySetAnimTime(slot->phase);
-        pxySubmitModel(boardRenderAssetsAt(slot->kind)->pairs[0].model);
+        pxySubmitModel(gOv04Resources[OV04_RESOURCE_MODEL(slot->kind)]);
     }
 }
 

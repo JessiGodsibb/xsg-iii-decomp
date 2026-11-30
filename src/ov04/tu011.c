@@ -2,6 +2,7 @@
  * OV04 original TU 11: 0x00a9a8d8..0x00a9a9d0 (4 functions)
  */
 #include "common.h"
+#include "ov04/tu020.h"
 #include "ov04/tu011.h"
 
 typedef short s16;
@@ -33,8 +34,6 @@ unsigned int colorScale(unsigned int color, float scale)
     return ((blue << 16) + (green << 8) + red) | (color & 0xFF000000);
 }
 
-extern s32 D_00ABCEAC;
-
 s32 ov04CounterValueGet(void) {
-    return D_00ABCEAC;
+    return (s32) gOv04Resources[1];
 }
