@@ -1556,6 +1556,7 @@
   },
   "ov04": {
    "0x00aa9074": "gMovingActorSlots",
+   "0x00abd210": "D_00ABD210",
    "0x00aa9084": "gEntryCellTable",
    "0x00aa907c": "gTransformPool",
    "0x00aa9434": "gEffectIdTable",

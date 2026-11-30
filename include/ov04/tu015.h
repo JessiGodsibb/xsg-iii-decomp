@@ -4,8 +4,12 @@
 #include "ov04/board.h"
 
 /* Functions of ov04/tu015.c that other OV04 files call. */
-s16 func_00A9E228(char *text, char *search, s16 *offset);
+s16 textFind(const signed char *text, const signed char *pattern);
+s16 func_00A9E228(const unsigned char *text, const unsigned char *pattern, s16 *last);
 void textInsert(char *text, const char *insert, short position, short count);
 int textIsNoLineStartChar(const unsigned char *character);
+
+void soundDefaultSlotReset(void);
+void musicPlay(s16 music);
 
 #endif

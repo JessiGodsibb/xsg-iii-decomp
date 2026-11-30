@@ -83950,6 +83950,51 @@
    ".rodata": [
     {
      "range": [
+      "0x00abd110",
+      "0x00abd118"
+     ],
+     "generated": [
+      "0x00abd110",
+      "0x00abd118"
+     ],
+     "generated_by": [
+      "func_00A80930"
+     ],
+     "c_owned_symbols": [
+      "D_00ABD110"
+     ],
+     "also_referenced_by_c": [],
+     "basis": {
+      "kind": "hand",
+      "note": "the double (0.15f) constant of func_00A80930"
+     }
+    },
+    {
+     "range": [
+      "0x00abd118",
+      "0x00abd180"
+     ],
+     "generated": [
+      "0x00abd118",
+      "0x00abd178"
+     ],
+     "generated_by": [
+      "func_00A82548"
+     ],
+     "c_owned_symbols": [
+      "D_00ABD118",
+      "D_00ABD130",
+      "D_00ABD148",
+      "D_00ABD160"
+     ],
+     "also_referenced_by_c": [],
+     "basis": {
+      "kind": "hand",
+      "note": "the four 17-byte text initializers of func_00A82548; the item of the last one runs to 0x00abd180"
+     }
+    },
+    {
+     "range": [
       "0x00abd180",
       "0x00abd1b8"
      ],
@@ -83983,11 +84028,121 @@
       "tool": "tools/tu/data_carve.py derive",
       "object": "build/ov04/build/scaffold/src/ov04/tu002.o"
      }
+    },
+    {
+     "range": [
+      "0x00abd1b8",
+      "0x00abd1c8"
+     ],
+     "generated": [
+      "0x00abd1b8",
+      "0x00abd1c2"
+     ],
+     "generated_by": [
+      "func_00A84238",
+      "func_00A844E8"
+     ],
+     "c_owned_symbols": [
+      "D_00ABD1B8",
+      "D_00ABD1C0"
+     ],
+     "also_referenced_by_c": [],
+     "basis": {
+      "kind": "hand",
+      "note": "the \"0\" initializer shared by func_00A84238 and func_00A844E8, and the \" \" literal of func_00A844E8"
+     }
+    },
+    {
+     "range": [
+      "0x00abd1c8",
+      "0x00abd208"
+     ],
+     "generated": [
+      "0x00abd1c8",
+      "0x00abd208"
+     ],
+     "generated_by": [
+      "func_00A84C90"
+     ],
+     "c_owned_symbols": [
+      "D_00ABD1C8",
+      "D_00ABD1D8",
+      "D_00ABD1E8",
+      "D_00ABD1F8"
+     ],
+     "also_referenced_by_c": [],
+     "basis": {
+      "kind": "hand",
+      "note": "the four slope edge tables (startX, startZ, endX, endZ) that func_00A84C90 copies to its stack"
+     }
+    },
+    {
+     "range": [
+      "0x00abd208",
+      "0x00abd210"
+     ],
+     "generated": [
+      "0x00abd208",
+      "0x00abd210"
+     ],
+     "generated_by": [
+      "func_00A858F0"
+     ],
+     "c_owned_symbols": [
+      "D_00ABD208"
+     ],
+     "also_referenced_by_c": [],
+     "basis": {
+      "kind": "hand",
+      "note": "the double (0.1f) constant of func_00A858F0"
+     }
     }
    ]
   },
   "ov04/tu004": {
    ".rodata": [
+    {
+     "range": [
+      "0x00abd910",
+      "0x00abd930"
+     ],
+     "generated": [
+      "0x00abd910",
+      "0x00abd92e"
+     ],
+     "generated_by": [
+      "func_00A87A98"
+     ],
+     "c_owned_symbols": [
+      "D_00ABD910",
+      "D_00ABD920"
+     ],
+     "also_referenced_by_c": [],
+     "basis": {
+      "kind": "hand",
+      "note": "the two stage-name initializers of func_00A87A98"
+     }
+    },
+    {
+     "range": [
+      "0x00abd990",
+      "0x00abd9a8"
+     ],
+     "generated": [
+      "0x00abd990",
+      "0x00abd9a4"
+     ],
+     "generated_by": [
+      "func_00A886B0"
+     ],
+     "c_owned_symbols": [
+      "jtbl_00ABD990"
+     ],
+     "basis": {
+      "kind": "hand",
+      "note": "the jump table of func_00A886B0; data_carve.py derive does not place it because gCursorDirectionKeys (asm data) sits between it and the next C run"
+     }
+    },
     {
      "range": [
       "0x00abd9c8",
@@ -84001,22 +84156,6 @@
      "c_owned_symbols": [
       "D_00ABD9C8",
       "D_00ABD9D0"
-     ],
-     "c_input_spans": [
-      {
-       "section": ".rodata",
-       "range": [
-        "0x00abd9c8",
-        "0x00abd9e0"
-       ],
-       "symbols": [],
-       "anonymous_emission": true,
-       "credit": "verified",
-       "object_range": [
-        0,
-        24
-       ]
-      }
      ],
      "basis": {
       "kind": "derived",
@@ -84039,26 +84178,52 @@
       "jtbl_00ABDA00",
       "jtbl_00ABDA20"
      ],
-     "c_input_spans": [
-      {
-       "section": ".rodata",
-       "range": [
-        "0x00abd9e0",
-        "0x00abda38"
-       ],
-       "symbols": [],
-       "anonymous_emission": true,
-       "credit": "verified",
-       "object_range": [
-        32,
-        120
-       ]
-      }
-     ],
      "basis": {
       "kind": "derived",
       "tool": "tools/tu/data_carve.py derive",
       "object": "build/ov04/build/scaffold/src/ov04/tu004.o"
+     }
+    },
+    {
+     "range": [
+      "0x00abda38",
+      "0x00abda70"
+     ],
+     "generated": [
+      "0x00abda38",
+      "0x00abda70"
+     ],
+     "generated_by": [
+      "func_00A8CBB0"
+     ],
+     "c_owned_symbols": [
+      "D_00ABDA38"
+     ],
+     "also_referenced_by_c": [],
+     "basis": {
+      "kind": "hand",
+      "note": "the stage file path initializer of func_00A8CBB0 (56 bytes, the next C run starts at 0x00abda70)"
+     }
+    },
+    {
+     "range": [
+      "0x00abda70",
+      "0x00abda90"
+     ],
+     "generated": [
+      "0x00abda70",
+      "0x00abda8d"
+     ],
+     "generated_by": [
+      "func_00A8D1B0"
+     ],
+     "c_owned_symbols": [
+      "D_00ABDA70"
+     ],
+     "also_referenced_by_c": [],
+     "basis": {
+      "kind": "hand",
+      "note": "the stage file path initializer of func_00A8D1B0; data_carve.py derive refuses tu004 (an unrelated anonymous span at 0x00aa9426)"
      }
     }
    ]
@@ -84068,14 +84233,16 @@
     {
      "range": [
       "0x00abda90",
-      "0x00abdbd0"
+      "0x00abdc30"
      ],
      "generated": [
       "0x00abda90",
-      "0x00abdbc8"
+      "0x00abdc28"
      ],
      "generated_by": [
-      "screenModePadDisplayUpdate"
+      "screenModePadDisplayUpdate",
+      "func_00A8F928",
+      "func_00A90478"
      ],
      "c_owned_symbols": [
       "D_00ABDA90",
@@ -84094,7 +84261,9 @@
       "D_00ABDB80",
       "D_00ABDB90",
       "D_00ABDB98",
-      "jtbl_00ABDBA0"
+      "jtbl_00ABDBA0",
+      "jtbl_00ABDBD0",
+      "jtbl_00ABDC00"
      ],
      "also_referenced_by_c": [
       "gWaveColorPatterns",
@@ -84108,9 +84277,8 @@
       "D_00AADE14"
      ],
      "basis": {
-      "kind": "derived",
-      "tool": "tools/tu/data_carve.py derive",
-      "object": "build/ov04/build/scaffold/src/ov04/tu005.o"
+      "kind": "hand",
+      "note": "derived run joined over jtbl_00ABDBD0 (func_00A8F928) and jtbl_00ABDC00 (func_00A90478)"
      }
     }
    ]
@@ -84165,88 +84333,95 @@
     },
     {
      "range": [
+      "0x00abde20",
+      "0x00abde40"
+     ],
+     "generated": [
+      "0x00abde20",
+      "0x00abde38"
+     ],
+     "generated_by": [
+      "func_00A92240"
+     ],
+     "c_owned_symbols": [
+      "jtbl_00ABDE20"
+     ],
+     "also_referenced_by_c": [],
+     "basis": {
+      "kind": "hand",
+      "note": "the jump table of func_00A92240"
+     }
+    },
+    {
+     "range": [
       "0x00abde40",
-      "0x00abdeb0"
+      "0x00abdf30"
      ],
      "generated": [
       "0x00abde40",
-      "0x00abdeb0"
+      "0x00abdf30"
      ],
      "generated_by": [
       "stageStartMenuUpdate",
       "pauseMenuUpdate",
-      "testPlayPauseMenuUpdate"
+      "testPlayPauseMenuUpdate",
+      "func_00A93C88",
+      "func_00A94560"
      ],
      "c_owned_symbols": [
       "jtbl_00ABDE40",
       "jtbl_00ABDE60",
-      "jtbl_00ABDE90"
+      "jtbl_00ABDE90",
+      "D_00ABDEB0",
+      "jtbl_00ABDEC0",
+      "jtbl_00ABDEF0"
      ],
      "also_referenced_by_c": [],
      "basis": {
-      "kind": "derived",
-      "tool": "tools/tu/data_carve.py derive",
-      "object": "build/ov04/build/scaffold/src/ov04/tu006.o"
+      "kind": "hand",
+      "note": "joined over D_00ABDEB0, the initialized button table of func_00A93C88"
      }
     },
     {
      "range": [
       "0x00abdf30",
-      "0x00abdfb0"
+      "0x00abe080"
      ],
      "generated": [
       "0x00abdf30",
-      "0x00abdfa4"
+      "0x00abe074"
      ],
      "generated_by": [
       "editorMenuUpdate",
       "editorToolsMenuUpdate",
-      "helpPagesUpdate"
+      "helpPagesUpdate",
+      "func_00A96300",
+      "buttonHistoryMatches"
      ],
      "c_owned_symbols": [
       "jtbl_00ABDF30",
       "jtbl_00ABDF60",
-      "jtbl_00ABDF90"
-     ],
-     "also_referenced_by_c": [],
-     "basis": {
-      "kind": "derived",
-      "tool": "tools/tu/data_carve.py derive",
-      "object": "build/ov04/build/scaffold/src/ov04/tu006.o"
-     }
-    },
-    {
-     "range": [
-      "0x00abdfd0",
-      "0x00abe080"
-     ],
-     "generated": [
-      "0x00abdfd0",
-      "0x00abe074"
-     ],
-     "generated_by": [
-      "buttonHistoryMatches"
-     ],
-     "c_owned_symbols": [
+      "jtbl_00ABDF90",
+      "jtbl_00ABDFB0",
       "jtbl_00ABDFD0"
      ],
      "also_referenced_by_c": [],
      "basis": {
-      "kind": "derived",
-      "tool": "tools/tu/data_carve.py derive",
-      "object": "build/ov04/build/scaffold/src/ov04/tu006.o"
+      "kind": "hand",
+      "note": "the two hand-written runs joined by the jump table of func_00A96300 (0x00abdfb0)"
      }
     },
     {
      "range": [
-      "0x00abe0f0",
+      "0x00abe080",
       "0x00abe160"
      ],
      "generated": [
-      "0x00abe0f0",
+      "0x00abe080",
       "0x00abe160"
      ],
      "generated_by": [
+      "func_00A96B80",
       "menuCursorInit"
      ],
      "c_owned_symbols": [
@@ -84254,9 +84429,79 @@
      ],
      "also_referenced_by_c": [],
      "basis": {
+      "kind": "hand",
+      "note": "func_00A96B80 switch table (0x00abe080, 28 entries) joined with menuCursorInit table"
+     }
+    }
+   ]
+  },
+  "ov04/tu007": {
+   ".rodata": [
+    {
+     "range": [
+      "0x00abe160",
+      "0x00abe250"
+     ],
+     "generated": [
+      "0x00abe160",
+      "0x00abe243"
+     ],
+     "generated_by": [
+      "func_00A974E0"
+     ],
+     "c_owned_symbols": [
+      "D_00ABE160",
+      "D_00ABE168",
+      "D_00ABE170",
+      "D_00ABE178",
+      "D_00ABE180",
+      "D_00ABE188",
+      "D_00ABE190",
+      "D_00ABE198",
+      "D_00ABE1A0",
+      "D_00ABE1A8",
+      "D_00ABE1B0",
+      "D_00ABE1B8",
+      "D_00ABE1C0",
+      "D_00ABE1C8",
+      "D_00ABE1D0",
+      "D_00ABE1D8",
+      "D_00ABE1E0",
+      "D_00ABE1E8",
+      "D_00ABE1F0",
+      "D_00ABE1F8",
+      "D_00ABE200",
+      "D_00ABE208",
+      "D_00ABE210",
+      "D_00ABE218",
+      "D_00ABE220",
+      "D_00ABE228",
+      "D_00ABE230",
+      "D_00ABE238",
+      "D_00ABE240"
+     ],
+     "also_referenced_by_c": [
+      "D_00AA4A88",
+      "D_00AA4AB8",
+      "D_00AA4AE0",
+      "D_00AA4B08",
+      "gBoardStatusText",
+      "gBoardCursorText",
+      "D_00AA4EE8",
+      "D_00AA4FE8",
+      "D_00AA50E8",
+      "D_00AA5108",
+      "gBoardStatusDigitOffsets",
+      "gBoardCursorDigitOffsets",
+      "gMovingActorSlots",
+      "gTransformPool",
+      "D_00ABCE90",
+      "D_00ABCEA0"
+     ],
+     "basis": {
       "kind": "derived",
       "tool": "tools/tu/data_carve.py derive",
-      "object": "build/ov04/build/scaffold/src/ov04/tu006.o"
+      "object": "build/ov04/build/scaffold/src/ov04/tu007.o"
      }
     }
    ]

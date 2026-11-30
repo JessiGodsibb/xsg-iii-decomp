@@ -4,8 +4,10 @@
 #include "ov04/board.h"
 
 /* Functions of ov04/tu013.c that other OV04 files call. */
-void func_00A9D1A0(s32 enable);
+void func_00A9D1A0(signed char unlockAll);
 void indexBitSetSecond(s16 bitIndex);
 s32 indexBitTestSecond(s16 bitIndex);
+s32 indexBitRangeAllSet(s16 firstBit, s16 lastBit);
+void indexBitClearSecond(s16 bitIndex);
 
 #endif

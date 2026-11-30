@@ -5,6 +5,7 @@
 #include "ov04/board.h"
 #include "ov04/libc.h"
 #include "ov04/tu015.h"
+#include "ov04/tu020.h"
 
 typedef int s32;
 s32 soundSlotSetVolume(s32 index, s32 level, s32 extra);
@@ -36,8 +37,6 @@ void soundDefaultSlotReset(void) {
     soundSlotSetVolume(0, 0, 0x1E);
 }
 
-extern int *D_00ABCE90;
-extern unsigned char *D_00ABCEA0;
 
 int textIsNoLineStartChar(const unsigned char *character)
 {
@@ -134,4 +133,38 @@ s16 textFind(const signed char *text, const signed char *pattern)
     return -1;
 }
 
-INCLUDE_ASM("asm/nonmatchings/ov04/tu015", func_00A9E228);
+/* Searches high-byte characters, skipping ASCII bytes, and stores the last matched byte index. */
+s16 func_00A9E228(const unsigned char *text, const unsigned char *pattern, s16 *last)
+{
+    int first;
+    s16 scan;
+    s16 matched;
+    int success;
+
+    for (first = 0; first < strlen((const char *)text); first++) {
+        matched = 0;
+        scan = first;
+        success = 1;
+        if (text[scan] < 0x7F) {
+            continue;
+        }
+        for (; matched < strlen((const char *)pattern); scan++) {
+            if (scan >= strlen((const char *)text)) {
+                success = 0;
+                break;
+            }
+            if (text[scan] < 0x7F) {
+                continue;
+            }
+            if (text[scan] != pattern[matched++]) {
+                success = 0;
+                break;
+            }
+        }
+        if (success == 1) {
+            *last = scan - 1;
+            return first;
+        }
+    }
+    return -1;
+}

@@ -3,6 +3,7 @@
 
 #include "shared.h"
 #include "main/tu278.h"
+#include "ov04/edge_buffer.h"
 
 /* Coordinate of one cell of the board at gEntryCellTable (see ov04/board.h). */
 typedef struct EntryCoord {
@@ -39,7 +40,7 @@ typedef struct ScreenModeControl {
     int waveStep;                  /* 0x000C: step of the title wave, 0..31 */
     u8 unmodeled_0010[6];
     s16 screenMode;                /* 0x0016 */
-    u8 unmodeled_0018[2];
+    s16 returnScreenMode;          /* 0x0018 */
     s16 countdownTicks;            /* 0x001A: frames, -1 once the countdown has ended */
     s16 inputDelayTicks;           /* 0x001C: frames counted down every update; menu input waits while positive */
     s16 resultRows[2];             /* 0x001E: not sure; rows marked on the result screen */
@@ -47,11 +48,14 @@ typedef struct ScreenModeControl {
     s16 unlockedStages;            /* 0x0026 */
     s16 liftTravel;                /* 0x0028: cells a lift travels */
     s16 menuTexts[10];             /* 0x002A: text handles of the menu entries, -1 after the last */
-    u8 unmodeled_003E[0x1E];
+    u8 unmodeled_003E[4];
+    s16 optionValueTexts[10];      /* 0x0042: text handles of the option values */
+    u8 unmodeled_0056[6];
     int menuTextColors[9];         /* 0x005C: not sure; the colour each entry text was drawn with */
     u8 unmodeled_0080[0xE];
     s16 selectedStageGroup;        /* 0x008E */
-    u8 unmodeled_0090[4];
+    s16 stageMenuCount;           /* 0x0090: stages in selected group */
+    s16 colorPulseFrame;           /* 0x0092: 0..254, steps by 8; pulses the selected menu entry */
     s16 unlockStep;                /* 0x0094: next unlock announcement, 26 when done */
     u8 unmodeled_0096[2];
     s16 menuColumn;                /* 0x0098 */
@@ -72,7 +76,7 @@ typedef struct ScreenModeControl {
     s16 targetDirection;           /* 0x0112: TARGET_DIRECTION_* of the last target move, -1 none */
     s16 cachedCellEntry;           /* 0x0114: also the selected entry of gScreenEffectTable */
     s16 lastMessage;               /* 0x0116 */
-    u8 unmodeled_0118[4];
+    f32 cameraMoveHeading;          /* 0x0118: heading used for camera-relative movement */
     s16 backgroundEnabled;         /* 0x011C */
     s16 backgroundFrame;           /* 0x011E */
     s16 fadeFrame;                 /* 0x0120 */
@@ -86,31 +90,47 @@ typedef struct ScreenModeControl {
     u8 unmodeled_0168[0x17C - 0x168];
     int unk_17C;
     s16 unk_180;
-    u8 unmodeled_0182[0xB30 - 0x182];
+    u8 unmodeled_0182[0xB10 - 0x182];
+    Vector4 cameraPosition;        /* 0x0B10 */
+    TransformPosition cameraSmoothedFocus; /* 0x0B20: smoothed camera focus */
+    /* 0x0B30: the camera. Not sure of the roles of the three values: they are saved with a board (BoardImage at
+       +0x1700) and set by script command 0, which gives the two angles in degrees and the third in hundredths. */
     TransformPosition cameraFocus; /* 0x0B30 */
-    u8 unmodeled_0B40[0x20];
+    TransformPosition cameraFocusTarget; /* 0x0B40 */
+    f32 cameraDistance;            /* 0x0B50 */
+    f32 cameraDistanceTarget;      /* 0x0B54 */
+    f32 cameraPitch;               /* 0x0B58 */
+    f32 cameraPitchTarget;         /* 0x0B5C */
     f32 cameraYaw;                 /* 0x0B60: radians */
-    u8 unmodeled_0B64[0x10];
+    f32 cameraYawTarget;           /* 0x0B64 */
+    f32 cameraDistanceHome;        /* 0x0B68 */
+    f32 cameraPitchHome;           /* 0x0B6C */
+    f32 cameraYawHome;             /* 0x0B70 */
     s16 stageGroup;                /* 0x0B74 */
     s16 stageNumber;               /* 0x0B76: not sure; other screens split it as stageNumber / 10 */
     u8 unmodeled_0B78[8];
-    Vector4 boardOrigin;           /* 0x0B80: world position of cell (0, 0, 0) */
+    TransformPosition boardOrigin; /* 0x0B80: world position of cell (0, 0, 0) */
     s16 placedKindAD;              /* 0x0B90 */
     s16 placedKindC;               /* 0x0B92 */
     s16 placedKindD;               /* 0x0B94 */
-    u8 unmodeled_0B96[0x2252 - 0xB96];
+    s16 cellTransforms[19 * 8 * 19]; /* 0x0B96: the transform slot of each board cell (func_00A8BEA0) */
+    EntryCoord spawnPoints[4];     /* 0x2226: the start cells of the moving actors, used in turn (func_00A83C20) */
+    s16 spawnCharacters[4];        /* 0x223E: the character each start spawns, 4 a random one */
+    u8 unmodeled_2246[0x2252 - 0x2246];
     s16 speedLevel;                /* 0x2252: index of the speed tables; slow lift sounds when > 0 */
     s16 liftState[4];              /* 0x2254: LIFT_STATE_* of each lane */
     s16 liftHeight[4];             /* 0x225C: cells each lane's lifts are raised */
     s16 liftTimer[4];              /* 0x2264: frames in the current lane state */
     s16 liftPad[4];                /* 0x226C: controller port of each lift lane */
-    u8 unmodeled_2274[2];
+    s16 spawnDelayTicks;          /* 0x2274: initialized to 30 for play */
     s16 comboCount;                /* 0x2276 */
     s16 comboTimer;                /* 0x2278 */
     s16 displayLimit;              /* 0x227A: final denominator in the HUD text; not sure what limits it */
     s16 progressCount;             /* 0x227C: capped at 9999 */
     s16 displayCount;              /* 0x227E: capped at 99 */
-    u8 unmodeled_2280[6];
+    s16 spawnedCount;              /* 0x2280: not sure; actors spawned while SCREEN_MODE 0x100 is clear */
+    s16 spawnCursor;               /* 0x2282: the spawn point used last, 0..3 */
+    s16 spawnRateIndex;           /* 0x2284: cleared for play */
     s16 score[2];                  /* 0x2286: capped at 10000 */
     /* 0x228A: demo input. Held buttons of both pads while SCREEN_MODE_DEMO_INPUT (0x10) is set; while recording
        (flag 0x400), the pad button of the lift lane under the standing actor. */
@@ -121,9 +141,14 @@ typedef struct ScreenModeControl {
     f32 textY[32];                 /* 0x3BF0 */
     f32 textWidth[32];             /* 0x3C70 */
     f32 textHeight[32];            /* 0x3CF0 */
-    u8 unmodeled_3D70[0x4250 - 0x3D70];
+    u8 unmodeled_3D70[0x60];
+    EdgeVertexBuffer edgeBuffers[3]; /* 0x3DD0: light set and edge endpoints */
     Vector4 fadeColor;             /* 0x4250 */
-} ScreenModeControl;
+    void *modelBuffers[5];         /* 0x4260: the model file buffers of the character select (func_00A8FE30) */
+    void *motionBuffers[5];        /* 0x4274: the motion file buffers, as modelBuffers */
+    u8 stageCacheLoaded[100];      /* 0x4288: not sure; one flag per stage, read through D_00AA9328 */
+    u8 unmodeled_42EC[4];
+} ScreenModeControl;                /* 0x42F0: gEffectRecordBase follows */
 
 extern ScreenModeControl gScreenModeControlStorage;
 

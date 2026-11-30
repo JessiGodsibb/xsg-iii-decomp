@@ -2,45 +2,102 @@
 #define INCLUDE_OV04_BOARD_H
 
 #include "ov04/screen_mode_control.h"
+#include "main/xgl_2.h"
+#include "main/xenoActor.h"
 
 #define BOARD_CELL_GROUPS 19
 #define BOARD_ROWS 8
 #define BOARD_COLUMNS 19
+
+/* The index in BoardImage.cells of cell (group, row, column). */
+#define BOARD_CELL_INDEX(group, row, column) ((row) * BOARD_COLUMNS + (group) * (BOARD_ROWS * BOARD_COLUMNS) + (column))
 
 /* The board being played or edited, at gEntryCellTable (0x17D0 bytes). Cell (group, row, column) is
    cells[row * 0x13 + group * 0x98 + column]. */
 typedef struct BoardImage {
     s16 cells[BOARD_CELL_GROUPS * BOARD_ROWS * BOARD_COLUMNS];
     EntryCoord liftCoords[10];     /* 0x1690: the cell of each lift */
-    struct {
-        s16 travel[10];
-        s16 direction[10];
-    } lifts;                       /* 0x16CC */
+    s16 liftTravel[10];            /* 0x16CC: cells each lift travels, -1 no lift */
+    s16 liftDirection[10];         /* 0x16E0: LIFT_DIRECTION_* axis of each lift */
     s16 counterA;                  /* 0x16F4 */
     s16 counterB;                  /* 0x16F6 */
-    u8 unmodeled_16F8[0x28];
+    u8 unmodeled_16F8[8];
+    /* 0x1700: the camera saved with the board; boards load into ScreenModeControl.cameraFocus (+0xB30), +0xB58,
+       cameraYaw and +0xB50. */
+    TransformPosition cameraFocus;
+    f32 cameraPitch;               /* 0x1710: not sure it is the pitch; 16.0 by default */
+    f32 cameraYaw;                 /* 0x1714 */
+    f32 cameraDistance;            /* 0x1718: not sure it is the distance; 1024.0 by default */
+    u8 unmodeled_171C[4];
     char title[0xB0];              /* 0x1720: text drawn on the editor screen; not sure what it holds */
 } BoardImage;
 
 extern BoardImage *gEntryCellTable;
+extern BoardImage *D_00AA47C0; /* not sure: a spare board buffer (stage file loads, board swaps) */
+
+/* The cell step of each direction: 0..3 along the board, 4 and 5 up and down (LIFT_DIRECTION_* in tu004). */
+extern s16 gDirectionCellStepX[6];
+extern s16 gDirectionCellStepY[6];
+extern s16 gDirectionCellStepZ[6];
+extern f32 gDirectionFacingYaw[4]; /* radians, the facing of each of the four board directions */
+
+/* The model and motion file numbers of each character (indexed by gOptionWords.characterIndex), as
+   CHARACTER_FILES(index). D_00AA4540 is declared as words: func_00A839C8 (tu002) reads it as pairs of words, and
+   only matches with an int array. */
+typedef struct CharacterFiles {
+    int modelFile;
+    int motionFile;
+    int unk_08;                    /* not sure; 1 to 15 */
+} CharacterFiles;
+
+extern int D_00AA4540[];
+#define CHARACTER_FILES(index) (((CharacterFiles *) D_00AA4540)[index])
+
+/* One 0x1C-byte entry of the cell kind table (and of the screen effect table, same layout). */
+typedef struct ScreenEffectEntry {
+    int modelKind;             /* 0x00 */
+    int angle;                 /* 0x04: degrees */
+    int standable;             /* 0x08: 1 when an actor can stand on the cell (func_00A8DB70) */
+    int enabled;               /* 0x0C */
+    u8 red;                      /* 0x10: preview red */
+    u8 unmodeled_11[3];
+    u8 green;                    /* 0x14: preview green */
+    u8 unmodeled_15[3];
+    u8 blue;                     /* 0x18: preview blue */
+    u8 unmodeled_19[3];
+} ScreenEffectEntry;
+
+extern ScreenEffectEntry gBoardCellKindTable[25]; /* by cell value 0..24 */
 
 /* One 0xC0-byte transform of the pool at gTransformPool. */
+/* TransformSlot.flags bits. */
+#define TRANSFORM_FLAG_FALLING 0x2 /* moves by velocity, which loses 0.02 of y per frame */
+
 typedef struct TransformSlot {
     s16 kind;                      /* 0x00: model kind, -1 hidden */
-    u8 unmodeled_02[4];
+    s16 lifetime;                  /* 0x02: not sure; 30 for the effects of func_00A97D90 */
+    s16 phase;                     /* 0x04: not sure; a random 0..59 when the transform is set up */
     EntryCoord coord;              /* 0x06 */
     u8 unmodeled_0C[4];
     TransformPosition position;    /* 0x10 */
     TransformPosition destination; /* 0x20 */
-    Vector4 rotation;              /* 0x30: radians, w = 1 */
+    TransformPosition rotation;    /* 0x30: radians, w = 1 */
     TransformPosition scale;       /* 0x40 */
-    u8 unmodeled_50[0x70];
+    Vector4 velocity;              /* 0x50: w = 1 */
+    f32 opacity;                   /* 0x60: passed to nmlModelSetTransparency, 1 opaque */
+    u8 unmodeled_64[0xC];
+    Matrix4 matrix;                /* 0x70 */
+    int flags;                     /* 0xB0: TRANSFORM_FLAG_* */
+    u8 unmodeled_B4[0xC];
 } TransformSlot;
 
 /* The parts of the transform pool. */
 #define TRANSFORM_POOL_FIRST_GENERAL 7   /* 7..156: the models of the cells */
 #define LIFT_COUNT 10
 #define LIFT_FIRST_SLOT 157              /* 157..166: the lifts */
+#define LIFT_END_FIRST_SLOT 167          /* 167..176: a second model of each lift, at its far end; not sure what it shows */
+#define LIFT_RAIL_FIRST_SLOT 181         /* 181..: LIFT_RAIL_SLOTS rail models per lift */
+#define LIFT_RAIL_SLOTS 6
 #define MOVING_ACTOR_TRANSFORM_FIRST 241 /* the transforms of the moving actors follow the other pool users */
 
 typedef struct TransformPool {
@@ -49,9 +106,26 @@ typedef struct TransformPool {
 
 extern TransformPool *gTransformPool;
 
+/* The address of transform slot index. Some functions compute it as the byte offset plus the pool address (addu
+   offset, pool); &gTransformPool->slots[index] gives the other operand order. */
+static inline TransformSlot *transformSlotAt(s32 index)
+{
+    return (TransformSlot *) (index * sizeof(TransformSlot) + (u32) gTransformPool);
+}
+
 /* The part of the XenoActor (main/xenoActor.h) the board writes. */
 typedef struct ActorModel {
-    u8 unmodeled_000[0x574];
+    u8 unmodeled_000[0x20];
+    TransformPosition position;    /* 0x020: XenoActor.position */
+    u8 unmodeled_030[0x20];
+    TransformPosition rotation;    /* 0x050: XenoActor.rotation */
+    u8 unmodeled_060[0x20];
+    TransformPosition scale;       /* 0x080: XenoActor.scale */
+    int drawFlags;                 /* 0x090: XenoActor.drawFlags */
+    f32 alpha;                     /* 0x094: XenoActor.alpha */
+    u8 unmodeled_098[0x140 - 0x98];
+    XenoLight light;               /* 0x140: XenoActor.light */
+    u8 unmodeled_2C0[0x574 - 0x2C0];
     f32 stateValue;                /* 0x574: the value of the actor's state at +0x570 (shadowB2) */
 } ActorModel;
 
@@ -72,25 +146,57 @@ typedef struct MovingActorSlot {
     int eventFlags;                /* 0x008: ACTOR_EVENT_* */
     u8 unmodeled_00C[4];
     TransformPosition position;    /* 0x010 */
-    u8 unmodeled_020[0x10];
+    TransformPosition previousPosition; /* 0x020: position before this frame's move */
     Vector4 velocity;              /* 0x030 */
-    f32 pitch;                     /* 0x040: radians */
-    f32 heading;                   /* 0x044: radians */
-    f32 roll;                      /* 0x048: radians */
-    u8 unmodeled_04C[4];
-    int unk_50;
-    int unk_54;
-    f32 unk_58;
-    u8 unmodeled_05C[4];
+    TransformPosition rotation;    /* 0x040: radians; x pitch, y heading, z roll (copied to XenoActor.rotation) */
+    TransformPosition scale;       /* 0x050: copied to the model's XenoActor.scale (+0x80) */
     f32 fadeAlpha;                 /* 0x060: 1 -> 0 while fading out */
-    u8 unmodeled_064[0x19C];
+    u8 unmodeled_064[0xC];
+    Vector4 positionFrom;          /* 0x070: interpolation start */
+    Vector4 positionTo;            /* 0x080: interpolation end */
+    Vector4 rotationFrom;          /* 0x090 */
+    Vector4 rotationTo;            /* 0x0A0 */
+    Vector4 scaleFrom;             /* 0x0B0 */
+    Vector4 scaleTo;               /* 0x0C0 */
+    f32 alphaFrom;                 /* 0x0D0 */
+    f32 alphaTo;                   /* 0x0D4 */
+    u8 unmodeled_0D8[8];
+    /* 0x0E0..0x1AF: not sure; unused blend endpoints, analogous to Episode II's light blends.
+       The reset indexes one contiguous bank: four length-four passes start at 0, 3, 6 and 9.
+       Entry 12 is then cleared again and copied to auxiliaryBlendTo. All indices are in bounds. */
+    TransformPosition auxiliaryBlendVectors[13]; /* 0x0E0 */
+    TransformPosition auxiliaryBlendTo; /* 0x1B0: not sure; copy of auxiliaryBlendVectors[12] */
+    /* not sure; the two scalar blend endpoints are only cleared in the OV04 actor code. */
+    union {
+        struct {
+            f32 from;             /* 0x1C0 */
+            f32 to;               /* 0x1C4 */
+        } scalar;
+        u64 bits;                 /* 0x1C0: aligned scalar-pair view */
+    } auxiliaryBlendScalars;       /* 0x1C0: union preserves the reset stores' memory ordering */
+    u8 unmodeled_1C8[8];
+    TransformPosition auxiliaryVectorFrom; /* 0x1D0: not sure; cleared and copied to auxiliaryVectorTo */
+    TransformPosition auxiliaryVectorTo; /* 0x1E0: not sure; only reset in the OV04 actor code */
+    ScreenVector4 screenPosition;  /* 0x1F0: the projected position (uwamonoProjectToScreen) */
     f32 targetPitch;               /* 0x200 */
     f32 targetHeading;             /* 0x204 */
     f32 targetRoll;                /* 0x208 */
-    u8 unmodeled_20C[0x34];
+    s16 positionStep;             /* 0x20C */
+    s16 positionDuration;         /* 0x20E */
+    s16 rotationStep;             /* 0x210 */
+    s16 rotationDuration;         /* 0x212 */
+    s16 scaleStep;                /* 0x214 */
+    s16 scaleDuration;            /* 0x216 */
+    s16 alphaStep;                /* 0x218 */
+    s16 alphaDuration;            /* 0x21A */
+    /* not sure; unused blend controls, analogous to Episode II's light-blend cursors/counts.
+       Reset uses four length-four passes at indices 0/3/6/9, followed by three step/duration
+       pairs at 12..17. One bank represents every accessed halfword without overlapping fields. */
+    s16 auxiliaryBlendControls[18]; /* 0x21C..0x23E */
     s16 fallFrames;                /* 0x240: frames spent falling */
-    s16 unk_242;
-    u8 unmodeled_244[0xC];
+    s16 stillFrames;               /* 0x242: frames the actor has not moved while off a lift */
+    int auxiliaryBlendState;       /* 0x244: not sure; only cleared in the OV04 actor code */
+    u8 unmodeled_248[8];
     TransformPosition extent;      /* 0x250: half size */
     s16 motionState;               /* 0x260: ACTOR_STATE_* */
     s16 timer;                     /* 0x262 */
@@ -103,7 +209,7 @@ typedef struct MovingActorSlot {
     u8 unmodeled_28A[2];
     int voiceHandle;               /* 0x28C */
     int soundHandles[2];           /* 0x290 */
-    u8 unmodeled_298[8];
+    int characterWords[2];         /* 0x298: not sure; the CharacterFiles of the actor's character (D_00AA4540) */
 } MovingActorSlot;
 
 /* The pointer to the four moving actors. Reading it through a struct gives it its own alias set: boardLiftsUpdate

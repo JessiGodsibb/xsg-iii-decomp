@@ -9916,3 +9916,5 @@ PROVIDE(sqrt = 0x00304070); /* libm double sqrt wrapper (X2 has the same one at 
 PROVIDE(pow = 0x00304058);  /* libm double pow wrapper */
 PROVIDE(dpmul = 0x00309EE0); /* libgcc soft-double multiply (US_SOFTWARE_GOFAST) */
 PROVIDE(dptofp = 0x0030A4E0); /* libgcc soft-double to float (US_SOFTWARE_GOFAST) */
+PROVIDE(gGameLoopRuntimeStorage = 0x003E46B0); /* main SefFlagBlock (main/tu118.h); func_00A86798 tests its flags */
+PROVIDE(gEmitterModelTable = 0x0031A5C0); /* main emitter model table; func_00A804A8 stores its address in the actor model */

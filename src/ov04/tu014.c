@@ -5,6 +5,7 @@
 #include "main/sound_driver.h"
 #include "ov04/board.h"
 #include "ov04/tu014.h"
+#include "ov04/main_calls.h"
 
 INCLUDE_ASM("asm/nonmatchings/ov04/tu014", func_00A9D408);
 
@@ -107,7 +108,6 @@ void actorSoundReleaseHandle(s16 handle)
     }
 }
 
-s32 seVoiceStartDriver(s32 voice);
 
 void actorVoicePlay(s16 actorIndex, s16 sound)
 {

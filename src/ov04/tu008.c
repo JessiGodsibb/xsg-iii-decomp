@@ -34,7 +34,33 @@ void initPlacedRecordTable(void)
 
 }
 
-INCLUDE_ASM("asm/nonmatchings/ov04/tu008", func_00A98490);
+/* Sets up placed record `record` as a model of `kind` at (x, y): uniform scale, colour 128 fading at speed 1, no
+   fade-out, alive for `lifetime` frames. */
+void func_00A98490(s16 record, s16 kind, s16 x, s16 y, f32 scale, u8 offset, s16 lifetime)
+{
+    PlacedRecord *placed = &gPlacedRecordTable[record];
+
+    placed->kind = kind;
+    placed->posX = x;
+    placed->posY = y;
+    placed->currentX = x;
+    placed->currentY = y;
+    placed->valueX = 2.0f;
+    placed->valueY = 2.0f;
+    placed->offsetSteps = placed->offsetX = offset;
+    placed->offsetY = 2.0f;
+    placed->scaleX = scale;
+    placed->pulseScale = scale;
+    placed->scaleY = 2.0f;
+    placed->color.x = placed->color.y = placed->color.z = placed->color.w = 128.0f;
+    placed->targetColor.vector.x = placed->targetColor.vector.y = placed->targetColor.vector.z
+        = placed->targetColor.vector.w = 128.0f;
+    placed->colorSpeed.vector.x = placed->colorSpeed.vector.y = placed->colorSpeed.vector.z
+        = placed->colorSpeed.vector.w = 1.0f;
+    placed->fadeFrames = -1;
+    placed->lifetime = lifetime;
+    placed->unk_74 = 0;
+}
 
 void setRecordPosition(s16 recordNumber, s16 posX, s16 posY, f32 valueX, f32 valueY) {
     PlacedRecord *placedRecord;
@@ -108,7 +134,6 @@ void placedRecordFadeOutRange(s16 first, s16 last)
 }
 
 void func_0030C160(s32 status) __attribute__((noreturn));
-void func_00A98490(s16 record, s16 kind, s16 x, s16 y, u8 alpha, s16 lifetime, f32 scale);
 
 /* Shows text as one record per glyph (A-Z, digits and a few signs; a space only advances x), each flying in from a
    random position. */
@@ -192,7 +217,7 @@ void recordTextShow(char *text, s16 record, s16 x, s16 y, s16 width, f32 scale, 
         if (glyph != -1) {
             randomX = Get_Rnd(0, 512);
             randomY = Get_Rnd(0, 488);
-            func_00A98490(record, glyph, randomX, randomY, 0, frames, 4.0f);
+            func_00A98490(record, glyph, randomX, randomY, 4.0f, 0, frames);
             setRecordPosition(record, x, y, 8.0f, 8.0f);
             recordSetOffsetXY(record, 128.0f, 8.0f);
             recordSetScaleXY(record++, scale, 8.0f);
@@ -201,7 +226,26 @@ void recordTextShow(char *text, s16 record, s16 x, s16 y, s16 width, f32 scale, 
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/ov04/tu008", func_00A989B0);
+extern s16 *D_00ABCE98;
+extern s16 *D_00ABCE9C;
+
+void func_00A989B0(s16 text, s16 record, s16 x, s16 y, s16 width, f32 scale, signed char flags, s16 frames)
+{
+    s16 defaultX = D_00ABCE98[text];
+    s16 defaultY = D_00ABCE9C[text];
+    char *string = (char *) (D_00ABCEA0 + D_00ABCE90[text]);
+
+    if (defaultX >= -1022) {
+        x = defaultX;
+    }
+    if (defaultY >= -1022) {
+        y = defaultY;
+    }
+    if (defaultX == -2048) {
+        x = (512 - width * (strlen(string) - 1)) / 2;
+    }
+    recordTextShow(string, record, x, y, width, scale, flags, frames);
+}
 
 extern char D_00ABE250[4];
 extern s16 D_00ABE258[10];
@@ -223,7 +267,7 @@ void hudShowComboCount(s16 count, Vector4 *position, signed char showScore)
     displayCount = count < 10 ? count : 9;
     uwamonoProjectToScreen(position, &screen);
     record = displayCount + 84;
-    func_00A98490(record, displayCount + 36, screen.x, screen.y, 0, displayCount * 15 + 60, 4.0f);
+    func_00A98490(record, displayCount + 36, screen.x, screen.y, 4.0f, 0, displayCount * 15 + 60);
     setRecordPosition(record, 480, displayCount * 38, 8.0f, 8.0f);
     recordSetOffsetXY(record, 128.0f, 8.0f);
     recordSetScaleXY(record, 1.0f, 8.0f);
@@ -241,25 +285,25 @@ void hudShowComboMessage(void)
 
     switch (gScreenModeControlStorage.comboCount) {
     case 2:
-        func_00A989B0(0x382, 91, 384, y, 31, 0, 120, 1.0f);
+        func_00A989B0(0x382, 91, 384, y, 31, 1.0f, 0, 120);
         break;
     case 3:
-        func_00A989B0(0x383, 91, 352, y, 31, 0, 120, 1.0f);
+        func_00A989B0(0x383, 91, 352, y, 31, 1.0f, 0, 120);
         break;
     case 4:
-        func_00A989B0(0x384, 91, 352, y, 31, 0, 120, 1.0f);
+        func_00A989B0(0x384, 91, 352, y, 31, 1.0f, 0, 120);
         break;
     case 5:
-        func_00A989B0(0x385, 91, 320, y, 31, 0, 120, 1.0f);
+        func_00A989B0(0x385, 91, 320, y, 31, 1.0f, 0, 120);
         break;
     case 6:
-        func_00A989B0(0x386, 91, 256, y, 31, 0, 120, 1.0f);
+        func_00A989B0(0x386, 91, 256, y, 31, 1.0f, 0, 120);
         break;
     case 7:
-        func_00A989B0(0x387, 91, 192, y, 31, 0, 120, 1.0f);
+        func_00A989B0(0x387, 91, 192, y, 31, 1.0f, 0, 120);
         break;
     case 8:
-        func_00A989B0(0x388, 91, 160, y, 31, 0, 120, 1.0f);
+        func_00A989B0(0x388, 91, 160, y, 31, 1.0f, 0, 120);
         break;
     }
     gScreenModeControlStorage.comboTimer = -1;
@@ -460,4 +504,12 @@ void setGlobalVec3(f32 x, f32 y, f32 z) {
     D_00AA5B80[2] = z;
 }
 
-INCLUDE_ASM("asm/nonmatchings/ov04/tu008", func_00A9A230);
+extern s16 D_00AA5280[][3];
+
+/* Sets the vector at D_00AA5B80 (see setGlobalVec3) from entry `index` of the table at D_00AA5280. */
+void func_00A9A230(s16 index)
+{
+    D_00AA5B80[0] = D_00AA5280[index][0];
+    D_00AA5B80[1] = D_00AA5280[index][1];
+    D_00AA5B80[2] = D_00AA5280[index][2];
+}

@@ -14,7 +14,8 @@ typedef struct PlacedRecord {
     f32 posY;
     f32 valueX;
     f32 valueY;
-    unsigned char unmodeled_20[0x4];
+    s16 offsetSteps;           /* 0x20: not sure; offsetX as an integer when the record is set up */
+    unsigned char unmodeled_22[0x2];
     f32 offsetX;
     f32 offsetY;
     f32 pulseScale;

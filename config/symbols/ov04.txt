@@ -10250,3 +10250,4 @@ gOptionWords = 0x00AAD620;
 gWaveColorPatterns = 0x00AA4B20;
 gSoundTestTracks = 0x00AA7690;
 gOv04ScriptStepPhase = 0x00AA9056;
+D_00ABD210 = 0x00ABD210;

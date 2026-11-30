@@ -3,6 +3,9 @@
  */
 #include "common.h"
 #include "ov04/tu010.h"
+#include "ov04/main_calls.h"
+#include "ov04/edge_buffer.h"
+#include "ov04/tu018.h"
 
 typedef short s16;
 typedef int s32;
@@ -21,21 +24,54 @@ typedef struct EdgeTriple {
     LineSegment lineSegments[3];
 } EdgeTriple;
 
-typedef struct EdgeEndpointVertex {
-    f32 x;
-    f32 y;
-    f32 z;
-    f32 w;
-} EdgeEndpointVertex;
-
 extern EdgeTriple gEdgeTripleTable[];
-extern EdgeEndpointVertex gEdgeVertexBuffers[];
 
-INCLUDE_ASM("asm/nonmatchings/ov04/tu010", func_00A9A640);
+void func_00A9A640(void)
+{
+    EdgeVertexBuffer *current;
+    EdgeVertexBuffer *target;
+    s32 i;
 
-INCLUDE_ASM("asm/nonmatchings/ov04/tu010", func_00A9A768);
+    current = D_00AAD0F0;
+    target = current + 1;
+    for (i = 0; i < 7; i++) {
+        current->lightVectors[i][0] = floatApproach(current->lightVectors[i][0], target->lightVectors[i][0], 4.0f);
+        current->lightVectors[i][1] = floatApproach(current->lightVectors[i][1], target->lightVectors[i][1], 4.0f);
+        current->lightVectors[i][2] = floatApproach(current->lightVectors[i][2], target->lightVectors[i][2], 4.0f);
+    }
+    for (i = 0; i < 3; i++) {
+        current->light.colors[i][0] = floatApproach(current->light.colors[i][0], target->light.colors[i][0], 4.0f);
+        current->light.colors[i][1] = floatApproach(current->light.colors[i][1], target->light.colors[i][1], 4.0f);
+        current->light.colors[i][2] = floatApproach(current->light.colors[i][2], target->light.colors[i][2], 4.0f);
+        current->light.colors[i][3] = floatApproach(current->light.colors[i][3], target->light.colors[i][3], 4.0f);
+    }
+}
 
-INCLUDE_ASM("asm/nonmatchings/ov04/tu010", func_00A9A810);
+void func_00A9A768(s16 index, f32 x, f32 y, f32 z)
+{
+    Vector4 input;
+    Vector4 normalized;
+    EdgeVertexBuffer *target;
+
+    target = &D_00AAD270;
+
+    input.x = x;
+    input.y = y;
+    input.z = z;
+    normalized = *MMathNormalizeVector2(&input, &input);
+    target->light.directions[index][0] = normalized.x;
+    target->light.directions[index][1] = normalized.y;
+    target->light.directions[index][2] = normalized.z;
+    target->light.directions[index][3] = 1.0f;
+}
+
+void func_00A9A810(s16 index, f32 x, f32 y, f32 z)
+{
+    D_00AAD270.light.colors[index][0] = x;
+    D_00AAD270.light.colors[index][1] = y;
+    D_00AAD270.light.colors[index][2] = z;
+    D_00AAD270.light.colors[index][3] = 1.0f;
+}
 
 void segmentTableLoadPoints(s16 edgeTripleIndex) {
     f32 startX;
@@ -44,11 +80,11 @@ void segmentTableLoadPoints(s16 edgeTripleIndex) {
     f32 endX;
     f32 endY;
     f32 endZ;
-    EdgeEndpointVertex *vertexOut;
+    Vector4 *vertexOut;
     LineSegment *edgeSegment;
     s32 i;
 
-    vertexOut = gEdgeVertexBuffers;
+    vertexOut = gEdgeVertexBuffers.vertices;
     edgeSegment = gEdgeTripleTable[edgeTripleIndex].lineSegments;
     for (i = 0; i < 3; i++) {
         startX = edgeSegment->startX;

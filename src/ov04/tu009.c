@@ -5,6 +5,7 @@
 #include "main/sound_driver.h"
 
 #include "ov04/board.h"
+#include "ov04/edge_buffer.h"
 #include "ov04/tu014.h"
 #include "ov04/tu007.h"
 #include "ov04/tu010.h"
@@ -57,31 +58,8 @@ void backgroundModelSet(short kind)
     }
 }
 
-typedef signed char s8;
-typedef int s32;
-typedef float f32;
-
-typedef struct EdgePoint {
-    s32 x;
-    s32 y;
-    s32 z;
-    f32 w;
-} EdgePoint;
-
-/* Not sure what the three reset vectors between the colours and end points represent. */
-typedef struct EdgeVertexBuffer {
-    EdgePoint points[7];
-    Vector4 colors[8];
-    s32 resetVectors[3][4];
-    EdgePoint endPoints[6];
-} EdgeVertexBuffer;
-
-extern EdgeVertexBuffer D_00AAD0F0;
-extern EdgeVertexBuffer D_00AAD270;
-extern EdgeVertexBuffer gEdgeVertexBuffers;
-
-/* Sets the defaults of the three edge vertex buffers (0x180 bytes each = 24 homogeneous vertices): zero positions
-   with w = 1.0, white 1.0 entries and 0.8 at 0xD0..0xD8. */
+/* Initializes each 0x180-byte buffer. The colour slots at +0x70 also hold
+   segment ends in gEdgeVertexBuffers. */
 void ov04InitEntryDefaults(void)
 {
     EdgeVertexBuffer *vertexBuffer;
@@ -92,7 +70,7 @@ void ov04InitEntryDefaults(void)
     do {
         switch (edgeBufferPass) {
           case 0:
-            vertexBuffer = &D_00AAD0F0;
+            vertexBuffer = D_00AAD0F0;
             break;
 
           case 2:
@@ -111,99 +89,100 @@ void ov04InitEntryDefaults(void)
         }
 
         edgeBufferPass += 1;
-        vertexBuffer->points[0].x = 0;
-        vertexBuffer->points[0].y = 0;
-        vertexBuffer->points[0].z = 0;
-        vertexBuffer->points[0].w = 1.0f;
-        vertexBuffer->points[1].x = 0;
-        vertexBuffer->points[1].y = 0;
-        vertexBuffer->points[1].z = 0;
-        vertexBuffer->points[1].w = 1.0f;
-        vertexBuffer->points[2].x = 0;
-        vertexBuffer->points[2].y = 0;
-        vertexBuffer->points[2].z = 0;
-        vertexBuffer->points[2].w = 1.0f;
-        vertexBuffer->points[3].x = 0;
-        vertexBuffer->points[3].y = 0;
-        vertexBuffer->points[3].z = 0;
-        vertexBuffer->points[3].w = 1.0f;
-        vertexBuffer->points[4].z = (vertexBuffer->points[4].y = (vertexBuffer->points[4].x = 0));
-        vertexBuffer->points[4].w = 1.0f;
-        vertexBuffer->points[5].x = 0;
-        vertexBuffer->points[5].y = 0;
-        vertexBuffer->points[5].z = 0;
-        vertexBuffer->points[5].w = 1.0f;
-        vertexBuffer->points[6].x = 0;
-        vertexBuffer->points[6].y = 0;
-        vertexBuffer->points[6].z = 0;
-        vertexBuffer->points[6].w = 1.0f;
-        vertexBuffer->colors[0].x = 1.0f;
-        vertexBuffer->colors[0].y = 1.0f;
-        vertexBuffer->colors[0].z = 1.0f;
-        vertexBuffer->colors[0].w = 1.0f;
-        vertexBuffer->colors[1].x = 1.0f;
-        vertexBuffer->colors[1].y = 1.0f;
-        vertexBuffer->colors[1].z = 1.0f;
-        vertexBuffer->colors[1].w = 1.0f;
-        vertexBuffer->colors[2].x = 1.0f;
-        vertexBuffer->colors[2].y = 1.0f;
-        vertexBuffer->colors[2].z = 1.0f;
-        vertexBuffer->colors[2].w = 1.0f;
-        vertexBuffer->colors[3].x = 1.0f;
-        vertexBuffer->colors[3].y = 1.0f;
-        vertexBuffer->colors[3].z = 1.0f;
-        vertexBuffer->colors[3].w = 1.0f;
-        vertexBuffer->colors[4].x = 1.0f;
-        vertexBuffer->colors[4].y = 1.0f;
-        vertexBuffer->colors[4].z = 1.0f;
-        vertexBuffer->colors[4].w = 1.0f;
-        vertexBuffer->colors[5].x = 1.0f;
-        vertexBuffer->colors[5].y = 1.0f;
-        vertexBuffer->colors[5].z = 1.0f;
-        vertexBuffer->colors[5].w = 1.0f;
-        vertexBuffer->colors[6].x = 0.8f;
-        vertexBuffer->colors[6].y = 0.8f;
-        vertexBuffer->colors[6].z = 0.8f;
-        vertexBuffer->colors[6].w = 1.0f;
-        vertexBuffer->colors[7].x = 1.0f;
-        vertexBuffer->colors[7].y = 1.0f;
-        vertexBuffer->colors[7].z = 1.0f;
-        vertexBuffer->colors[7].w = 1.0f;
-        vertexBuffer->resetVectors[0][0] = 0;
-        vertexBuffer->resetVectors[0][1] = 0;
-        vertexBuffer->resetVectors[0][2] = 0;
-        vertexBuffer->resetVectors[0][3] = 0;
-        vertexBuffer->resetVectors[1][0] = 0;
-        vertexBuffer->resetVectors[1][1] = 0;
-        vertexBuffer->resetVectors[1][2] = 0;
-        vertexBuffer->resetVectors[1][3] = 0;
-        vertexBuffer->resetVectors[2][0] = 0;
-        vertexBuffer->resetVectors[2][1] = 0;
-        vertexBuffer->resetVectors[2][2] = 0;
-        vertexBuffer->resetVectors[2][3] = 0;
-        vertexBuffer->endPoints[0].x = 0;
-        vertexBuffer->endPoints[0].y = 0;
-        vertexBuffer->endPoints[0].z = 0;
-        vertexBuffer->endPoints[0].w = 1.0f;
-        vertexBuffer->endPoints[1].x = 0;
-        vertexBuffer->endPoints[1].y = 0;
-        vertexBuffer->endPoints[1].z = 0;
-        vertexBuffer->endPoints[1].w = 1.0f;
-        vertexBuffer->endPoints[2].x = 0;
-        vertexBuffer->endPoints[2].y = 0;
-        vertexBuffer->endPoints[2].z = 0;
-        vertexBuffer->endPoints[2].w = 1.0f;
-        vertexBuffer->endPoints[3].x = 0;
-        vertexBuffer->endPoints[3].y = 0;
-        vertexBuffer->endPoints[3].z = 0;
-        vertexBuffer->endPoints[3].w = 1.0f;
-        vertexBuffer->endPoints[4].x = 0;
-        vertexBuffer->endPoints[4].y = 0;
-        vertexBuffer->endPoints[4].z = 0;
-        vertexBuffer->endPoints[4].w = 1.0f;
-        vertexBuffer->endPoints[5].x = 0;
-        vertexBuffer->endPoints[5].y = 0;
-        vertexBuffer->endPoints[5].z = 0;
-        vertexBuffer->endPoints[5].w = 1.0f;
+        vertexBuffer->clearBits.directions[0].x = 0;
+        vertexBuffer->clearBits.directions[0].y = 0;
+        vertexBuffer->clearBits.directions[0].z = 0;
+        vertexBuffer->light.directions[0][3] = 1.0f;
+        vertexBuffer->clearBits.directions[1].x = 0;
+        vertexBuffer->clearBits.directions[1].y = 0;
+        vertexBuffer->clearBits.directions[1].z = 0;
+        vertexBuffer->light.directions[1][3] = 1.0f;
+        vertexBuffer->clearBits.directions[2].x = 0;
+        vertexBuffer->clearBits.directions[2].y = 0;
+        vertexBuffer->clearBits.directions[2].z = 0;
+        vertexBuffer->light.directions[2][3] = 1.0f;
+        vertexBuffer->clearBits.directions[3].x = 0;
+        vertexBuffer->clearBits.directions[3].y = 0;
+        vertexBuffer->clearBits.directions[3].z = 0;
+        vertexBuffer->light.directions[3][3] = 1.0f;
+        vertexBuffer->clearBits.directions[4].z =
+            (vertexBuffer->clearBits.directions[4].y = (vertexBuffer->clearBits.directions[4].x = 0));
+        vertexBuffer->light.directions[4][3] = 1.0f;
+        vertexBuffer->clearBits.directions[5].x = 0;
+        vertexBuffer->clearBits.directions[5].y = 0;
+        vertexBuffer->clearBits.directions[5].z = 0;
+        vertexBuffer->light.directions[5][3] = 1.0f;
+        vertexBuffer->clearBits.viewDirection.x = 0;
+        vertexBuffer->clearBits.viewDirection.y = 0;
+        vertexBuffer->clearBits.viewDirection.z = 0;
+        vertexBuffer->light.viewDirection.w = 1.0f;
+        vertexBuffer->light.colors[0][0] = 1.0f;
+        vertexBuffer->light.colors[0][1] = 1.0f;
+        vertexBuffer->light.colors[0][2] = 1.0f;
+        vertexBuffer->light.colors[0][3] = 1.0f;
+        vertexBuffer->light.colors[1][0] = 1.0f;
+        vertexBuffer->light.colors[1][1] = 1.0f;
+        vertexBuffer->light.colors[1][2] = 1.0f;
+        vertexBuffer->light.colors[1][3] = 1.0f;
+        vertexBuffer->light.colors[2][0] = 1.0f;
+        vertexBuffer->light.colors[2][1] = 1.0f;
+        vertexBuffer->light.colors[2][2] = 1.0f;
+        vertexBuffer->light.colors[2][3] = 1.0f;
+        vertexBuffer->light.colors[3][0] = 1.0f;
+        vertexBuffer->light.colors[3][1] = 1.0f;
+        vertexBuffer->light.colors[3][2] = 1.0f;
+        vertexBuffer->light.colors[3][3] = 1.0f;
+        vertexBuffer->light.colors[4][0] = 1.0f;
+        vertexBuffer->light.colors[4][1] = 1.0f;
+        vertexBuffer->light.colors[4][2] = 1.0f;
+        vertexBuffer->light.colors[4][3] = 1.0f;
+        vertexBuffer->light.colors[5][0] = 1.0f;
+        vertexBuffer->light.colors[5][1] = 1.0f;
+        vertexBuffer->light.colors[5][2] = 1.0f;
+        vertexBuffer->light.colors[5][3] = 1.0f;
+        vertexBuffer->light.ambientColor.x = 0.8f;
+        vertexBuffer->light.ambientColor.y = 0.8f;
+        vertexBuffer->light.ambientColor.z = 0.8f;
+        vertexBuffer->light.ambientColor.w = 1.0f;
+        vertexBuffer->light.ambientColorLower.x = 1.0f;
+        vertexBuffer->light.ambientColorLower.y = 1.0f;
+        vertexBuffer->light.ambientColorLower.z = 1.0f;
+        vertexBuffer->light.ambientColorLower.w = 1.0f;
+        vertexBuffer->clearBits.shadows[0].x = 0;
+        vertexBuffer->clearBits.shadows[0].y = 0;
+        vertexBuffer->clearBits.shadows[0].z = 0;
+        vertexBuffer->clearBits.shadows[0].w = 0;
+        vertexBuffer->clearBits.shadows[1].x = 0;
+        vertexBuffer->clearBits.shadows[1].y = 0;
+        vertexBuffer->clearBits.shadows[1].z = 0;
+        vertexBuffer->clearBits.shadows[1].w = 0;
+        vertexBuffer->clearBits.shadows[2].x = 0;
+        vertexBuffer->clearBits.shadows[2].y = 0;
+        vertexBuffer->clearBits.shadows[2].z = 0;
+        vertexBuffer->clearBits.shadows[2].w = 0;
+        vertexBuffer->clearBits.pointPositions[0].x = 0;
+        vertexBuffer->clearBits.pointPositions[0].y = 0;
+        vertexBuffer->clearBits.pointPositions[0].z = 0;
+        vertexBuffer->light.pointPositions[0][3] = 1.0f;
+        vertexBuffer->clearBits.pointPositions[1].x = 0;
+        vertexBuffer->clearBits.pointPositions[1].y = 0;
+        vertexBuffer->clearBits.pointPositions[1].z = 0;
+        vertexBuffer->light.pointPositions[1][3] = 1.0f;
+        vertexBuffer->clearBits.pointPositions[2].x = 0;
+        vertexBuffer->clearBits.pointPositions[2].y = 0;
+        vertexBuffer->clearBits.pointPositions[2].z = 0;
+        vertexBuffer->light.pointPositions[2][3] = 1.0f;
+        vertexBuffer->clearBits.pointColors[0].x = 0;
+        vertexBuffer->clearBits.pointColors[0].y = 0;
+        vertexBuffer->clearBits.pointColors[0].z = 0;
+        vertexBuffer->light.pointColors[0][3] = 1.0f;
+        vertexBuffer->clearBits.pointColors[1].x = 0;
+        vertexBuffer->clearBits.pointColors[1].y = 0;
+        vertexBuffer->clearBits.pointColors[1].z = 0;
+        vertexBuffer->light.pointColors[1][3] = 1.0f;
+        vertexBuffer->clearBits.pointColors[2].x = 0;
+        vertexBuffer->clearBits.pointColors[2].y = 0;
+        vertexBuffer->clearBits.pointColors[2].z = 0;
+        vertexBuffer->light.pointColors[2][3] = 1.0f;
     } while (edgeBufferPass < 3);
 }

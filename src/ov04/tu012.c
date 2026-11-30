@@ -3,8 +3,10 @@
  */
 #include "common.h"
 #include "ov04/libc.h"
-#include "ov04/board.h"
+#include "ov04/tu004.h"
+#include "ov04/tu020.h"
 #include "ov04/tu015.h"
+#include "ov04/board.h"
 #include "ov04/tu012.h"
 
 typedef short s16;
@@ -12,6 +14,8 @@ typedef int s32;
 extern s16 ov04LastFoundIndex;
 extern s32 D_00AA9088;
 extern char *ov04NotFoundFlagPtr;
+extern char D_00AA7618[];
+extern char D_00AA7648[];
 s16 func_00A9AA50(s16, s32);
 s32 func_00A9B110(s32, s16, char *text);
 
@@ -99,7 +103,28 @@ s32 bitStreamRead(s16 bitCount, unsigned char *buffer, s16 *bitOffset)
     return result;
 }
 
-INCLUDE_ASM("asm/nonmatchings/ov04/tu012", func_00A9C388);
+/* The byte offset of the character at (column, row) of text wrapped at 20 characters, or of its end. */
+s16 func_00A9C388(char *text, s16 column, s16 row)
+{
+    s16 offset = 0;
+    s16 currentColumn = 0;
+    s16 currentRow = 0;
+
+    for (;;) {
+        if (text[offset] == 0) {
+            return offset;
+        }
+        if (currentColumn == column && currentRow == row) {
+            return offset;
+        }
+        currentColumn++;
+        offset += 2;
+        if (currentColumn >= 20 && textIsNoLineStartChar(text + offset) == 0) {
+            currentRow++;
+            currentColumn = 0;
+        }
+    }
+}
 
 
 void textPositionOfOffset(char *text, s16 *column, s16 *row, s16 byteOffset)

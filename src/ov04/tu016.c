@@ -10,6 +10,8 @@
 #include "ov04/tu014.h"
 #include "ov04/tu020.h"
 #include "ov04/pad.h"
+#include "ov04/main_calls.h"
+#include "ov04/tu016.h"
 
 typedef int s32;
 
@@ -47,6 +49,14 @@ void ov04StepExpireActor(void);
 void ov04StepLatchEntry(void);
 void ov04StepLatchIdAndOperands(void);
 void ov04StepLatchPair(void);
+void ov04ScriptSetDemoButtons(void);
+void ov04ScriptSetDemoInput(void);
+void ov04ScriptShowActorMessage(void);
+void ov04ScriptShowLiftMessage(void);
+void ov04ScriptShowCellMessage(void);
+void ov04ScriptShowScreenMessage(void);
+void ov04ScriptCloseMessages(void);
+void ov04ScriptNoop(void);
 
 /* Runs the board script while modeBits 0x08 is set: executes commands until one waits, then counts down the wait or
    waits for the button (press or release) the script names. */
@@ -264,14 +274,33 @@ int ov04ScriptFindSection(void)
     if (D_00AA9054 == -1) {
         func_0030C160(1);
     }
-    func_00A989B0(0x37E, 0x4A, 0x20, 0x38, 0x10, 0, -1, 0.5f);
+    func_00A989B0(0x37E, 0x4A, 0x20, 0x38, 0x10, 0.5f, 0, -1);
     gOv04ScriptStepPhase = 0;
     gOv04ScriptCursor = D_00AA9052;
     gScreenModeControlStorage.modeBits |= 8;
     return 1;
 }
 
-INCLUDE_ASM("asm/nonmatchings/ov04/tu016", func_00A9EA40);
+/* Script command 0: points the camera at a cell, with two angles (degrees) and a distance (hundredths). */
+void func_00A9EA40(void)
+{
+    EntryCoord coord;
+    TransformPosition focus;
+
+    coord.cellGroupIndex = gOv04Script[gOv04ScriptCursor + 1];
+    coord.rowIndex = gOv04Script[gOv04ScriptCursor + 2];
+    coord.columnIndex = gOv04Script[gOv04ScriptCursor + 3];
+    boardCellCenter(&coord, &focus);
+    gScreenModeControlStorage.cameraFocusTarget = focus;
+    gScreenModeControlStorage.cameraFocus = focus;
+    gScreenModeControlStorage.cameraPitchHome = gScreenModeControlStorage.cameraPitchTarget
+        = gOv04Script[gOv04ScriptCursor + 4] / 180.0f * 3.1415927f;
+    gScreenModeControlStorage.cameraYawHome = gScreenModeControlStorage.cameraYawTarget
+        = gOv04Script[gOv04ScriptCursor + 5] / 180.0f * 3.1415927f;
+    gScreenModeControlStorage.cameraDistanceHome = gScreenModeControlStorage.cameraDistanceTarget
+        = gOv04Script[gOv04ScriptCursor + 6] / 100.0f;
+    gOv04ScriptCursor += 7;
+}
 
 
 /* Script command: sets or clears bit 0x20 of ScreenModeControl.modeBits from the operand under gOv04ScriptCursor (a
@@ -344,7 +373,6 @@ void ov04StepExpireActor(void)
     gOv04ScriptCursor += 1;
 }
 
-void gsFlagBlockASet(s32 enabled);
 
 /* Script command 8: replaces the pads by the eight buttons switched on in the next eight script words. */
 void ov04ScriptSetHeldButtons(void)
