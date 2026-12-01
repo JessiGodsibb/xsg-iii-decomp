@@ -2,9 +2,11 @@
  * OV02 original TU 93: 0x00ab2f40..0x00ab3200 (8 functions)
  */
 #include "common.h"
+#include "shared.h"
 #include "main/battle_shared.h"
 #include "ov02/tu071.h"
 #include "ov02/tu083.h"
+#include "ov02/robo_battle.h"
 
 typedef int s32;
 typedef float f32;
@@ -43,7 +45,6 @@ void roboSeVoiceCurrentClear(void) {
     seVoiceSetCurrent(0);
 }
 
-RoboBattleState *roboBattleStateBlockGet(void);
 void actorSetRotationXY(RoboBattleState *state, f32 rotationX, f32 rotationY);
 
 void roboSetAngles(s32 vm)
@@ -56,7 +57,7 @@ void roboSetAngles(s32 vm)
   pitch_degrees = vmArgGet(vm, 2);
   scale = 100.0f;
   state = roboBattleStateBlockGet();
-  actorSetRotationXY(state, ((yaw_degrees / scale) / 180.0f) * 3.1415927f, ((pitch_degrees / 100.0f) / 180.0f) * 3.1415927f);
+  actorSetRotationXY(state, ((yaw_degrees / scale) / 180.0f) * PI_F, ((pitch_degrees / 100.0f) / 180.0f) * PI_F);
 }
 
 void roboOrderSetCurrentUnit();

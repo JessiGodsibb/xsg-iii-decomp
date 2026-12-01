@@ -61,6 +61,8 @@ typedef struct XglRenderState {
  * its frame copy packet. */
 #define RENDER_CALLBACK_PXY_ENTRY_GROUP 13
 #define RENDER_CALLBACK_PXY_FRAME_COPY 14
+/* The final packet callback slot ov02's battle shutdown clears. */
+#define RENDER_FINAL_CALLBACK_BATTLE 9
 
 /* The X3 render state at 0x004C8390 (0x88 bytes with the fade gain and level). XglRenderState above is
  * X2's layout and belongs to sRender only. */

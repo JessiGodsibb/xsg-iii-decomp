@@ -4,6 +4,7 @@
 #include "common.h"
 #include "main/battle_shared.h"
 #include "ov02/robo_battle_table.h"
+#include "ov02/robo_battle.h"
 
 INCLUDE_ASM("asm/nonmatchings/ov02/robo_battle", func_00AA00F8);
 
@@ -29,7 +30,6 @@ void assertFailed(const char *message, const char *file, int line);
 void func_001936F0(const char *file, s32 line, const char *message, s32 value);
 void func_001936A8();
 void func_00A9DD70(void);
-void *roboBattleActorFindByUnit(BattleUnitSide *entry);
 /* Unprototyped: it takes a unit index, which roboCurrentBattleUnitGet leaves in $a0 from its own caller. */
 BattleUnitSide *unitTblEntryGet();
 u32 func_00AA1300(void);
@@ -57,8 +57,9 @@ s32 roboSecondaryCounterGet(void) {
     return gRoboBattleTable.secondaryCounter;
 }
 
-void func_00AA0C00(void) {
-    gRoboBattleTable.unk_2858 = 1;
+/* Requests the exit that func_00AA0910 carries out once battleEnded is set. No caller found. */
+void roboBattleExitRequest(void) {
+    gRoboBattleTable.exitRequested = 1;
 }
 
 void roboBattleEndedSet(void) {
@@ -69,7 +70,46 @@ void roboBattleEndedClear(void) {
     gRoboBattleTable.battleEnded = 0;
 }
 
-INCLUDE_ASM("asm/nonmatchings/ov02/robo_battle", func_00AA0C30);
+extern const char gRoboThinkName[];         /* "think" */
+
+s32 roboOrderGetFlag(void);
+void func_00AADE80(void);
+void roboParamEnsureActive(void);
+void roboSetActive(s32 active);
+void roboAttackSeqClear(void);
+void pxyObjectResetWord1B4(RoboBattleState *object);
+void entryTeardown(void);
+void func_00AA39A8(BattleActor *actor);
+s32 func_00AA1928(void);
+void battleActorBeginEntry(BattleActor *actor);
+s32 func_00AB1AE8(const char *name, s32 mode, BattleActor *actor, s32 arg3, s32 arg4);
+s32 func_00AAD490(BattleActor *actor);
+/* void here: declared s32 roboBattleTurnBegin differs by 2 words. */
+void roboBattleFlowSetState(s32 kind, const char *file, s32 line);
+
+/* Resets every battle actor, begins the entry of the order's current unit and sets battle flow state 0. */
+void roboBattleTurnBegin(void) {
+    s32 slot;
+    BattleActor *actor;
+
+    if (roboOrderGetFlag() == 0) {
+        func_00AADE80();
+    }
+    roboParamEnsureActive();
+    roboSetActive(0);
+    roboAttackSeqClear();
+    pxyObjectResetWord1B4(roboBattleStateBlockGet());
+    entryTeardown();
+    for (slot = 0; slot < ROBO_BATTLE_UNIT_COUNT; slot++) {
+        func_00AA39A8(roboBattleUnitGet(slot, gRoboBattleSourceFile, 0x2B2));
+    }
+    actor = roboBattleUnitGet(func_00AA1928(), gRoboBattleSourceFile, 0x2B5);
+    battleActorBeginEntry(actor);
+    func_00AB1AE8(gRoboThinkName, 4, actor, 0, 0);
+    func_00AAD490(actor);
+    roboBattleFlowSetState(0, gRoboBattleSourceFile, 0x2BE);
+    gRoboBattleTable.battleUnitCount = 0;
+}
 
 void roboBattleUnitRegister(BattleActor *battleUnit)
 {
@@ -102,7 +142,7 @@ void *roboBattleUnitGet(u32 battleSlotIndex, const char *caller_file, s32 caller
 
 INCLUDE_ASM("asm/nonmatchings/ov02/robo_battle", func_00AA1300);
 
-void *roboBattleActorFindByUnit(BattleUnitSide *entry) {
+BattleActor *roboBattleActorFindByUnit(BattleUnitSide *entry) {
     s32 index;
     BattleActor *unit;
 
@@ -279,7 +319,8 @@ void roboSetActive(s32 active) {
     sefReleaseUnlistedOwnerRecords();
 }
 
-void func_00AA1810(s32 resumeAction) {
+/* Stores the resume action of the thread block and sets resumeRequested. */
+void roboResumeRequest(s32 resumeAction) {
     gSbThreadBlock.resumeAction = resumeAction;
     gRoboBattleTable.resumeRequested = 1;
 }
@@ -288,4 +329,29 @@ s32 roboIsEnabled(void) {
     return 1;
 }
 
-INCLUDE_ASM("asm/nonmatchings/ov02/robo_battle", func_00AA1830);
+void roboParamSetActive(BattleActor *actor, s32 isActive);
+
+void roboParamEnsureActive(void)
+{
+    s32 index;
+    s32 foundIndex;
+    BattleActor *unit;
+
+    foundIndex = -1;
+    for (index = 0; index < ROBO_BATTLE_PLAYER_COUNT; index++) {
+        unit = roboBattleUnitGet(index, gRoboBattleSourceFile, 0x4AD);
+        if (battleActorHasUnitHandle(unit) != 0 && unit->active != 0) {
+            foundIndex = index;
+            break;
+        }
+    }
+    if (foundIndex == -1) {
+        for (index = 0; index < ROBO_BATTLE_PLAYER_COUNT; index++) {
+            unit = roboBattleUnitGet(index, gRoboBattleSourceFile, 0x4B8);
+            if (battleActorHasUnitHandle(unit) != 0) {
+                roboParamSetActive(unit, 1);
+                break;
+            }
+        }
+    }
+}

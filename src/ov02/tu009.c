@@ -3,6 +3,7 @@
  */
 #include "common.h"
 #include "main/battle_shared.h"
+#include "ov02/tu009.h"
 
 typedef unsigned char u8;
 typedef int s32;
@@ -77,11 +78,11 @@ u8 *ov02ActionEntryGet(s32 entryNumber) {
     return ov02DataSectionGet(0x28) + ((entryNumber - 1) * 0x28);
 }
 
-u8 *ov02BattleSlotGet(s32 entryNumber) {
+Ov02BattleSlot *ov02BattleSlotGet(s32 entryNumber) {
     if (entryNumber == 0) {
         return 0;
     }
-    return ov02DataSectionGet(0x2C) + ((entryNumber - 1) * 0x28);
+    return (Ov02BattleSlot *) ov02DataSectionGet(0x2C) + (entryNumber - 1);
 }
 
 INCLUDE_ASM("asm/nonmatchings/ov02/tu009", func_00A84440);

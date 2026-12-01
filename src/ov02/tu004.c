@@ -7,6 +7,7 @@ INCLUDE_ASM("asm/nonmatchings/ov02/tu004", func_00A837C0);
 
 #include "main/xenoActor.h"
 #include "ov02/tu060.h"
+#include "ov02/tu009.h"
 
 typedef signed char s8;
 typedef int s32;
@@ -77,11 +78,9 @@ s32 unitStockSlotUsable(BattleUnit *battleUnit, s32 actionNumber)
     return func_00A837C0(battleUnit, actionSlotDetail) > 0;
 }
 
-u8 *ov02BattleSlotGet(s32 entryNumber);
-
 s32 unitStatUsable(BattleUnit *battleUnit, s32 statNumber)
 {
-    BattleSlot *statSlotDetail;
+    Ov02BattleSlot *statSlotDetail;
 
     statSlotDetail = ov02BattleSlotGet(statNumber);
     if (func_00A837C0(battleUnit, statSlotDetail) <= 0) {

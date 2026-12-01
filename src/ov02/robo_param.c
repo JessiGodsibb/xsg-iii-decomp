@@ -79,8 +79,8 @@ s32 roboParamCurrentModeCost(BattleActor *actor)
 {
     BattleStats *battleStats;
 
-    battleStats = actor->battleUnit != 0 ? actor->battleUnit->stats : 0;
-    return roboModeCostGet(actor, battleStats->unk_8A);
+    battleStats = ROBO_ACTOR_STATS(actor);
+    return roboModeCostGet(actor, battleStats->modeNumber);
 }
 
 INCLUDE_ASM("asm/nonmatchings/ov02/robo_param", func_00AA6620);
@@ -177,7 +177,22 @@ s32 roboParamPointsAreFixed(BattleActor *actor) {
     return 0;
 }
 
-INCLUDE_ASM("asm/nonmatchings/ov02/robo_param", func_00AA6A58);
+s32 roboParamCanStartMode(BattleActor *actor, s32 modeNumber) {
+    BattleStats *battleStats;
+    s32 cost;
+
+    if (roboParamPointsAreFixed(actor) == 0) {
+        battleStats = ROBO_ACTOR_STATS(actor);
+        if (battleStats->activeMode == 0) {
+            cost = roboModeCostGet(actor, modeNumber);
+            battleStats = ROBO_ACTOR_STATS(actor);
+            if (battleStats->currentPoints >= cost) {
+                return 1;
+            }
+        }
+    }
+    return 0;
+}
 
 extern s32 gRoboModeCostTable[];
 
@@ -200,9 +215,9 @@ void roboParamApplyId(BattleActor *actor, s32 id) {
 
 s32 roboModeIsActive(BattleActor *actor, s32 mode) {
     if (actor->modeActive != 0
-        && (actor->battleUnit != 0 ? actor->battleUnit->stats : 0)->activeMode > 0
-        && (actor->battleUnit != 0 ? actor->battleUnit->stats : 0)->activeMode < 4
-        && (actor->battleUnit != 0 ? actor->battleUnit->stats : 0)->activeMode == mode
+        && ROBO_ACTOR_STATS(actor)->activeMode > 0
+        && ROBO_ACTOR_STATS(actor)->activeMode < 4
+        && ROBO_ACTOR_STATS(actor)->activeMode == mode
         && roboKeyRecordStat(actor, mode - 1) != 0) {
         return 1;
     }
@@ -266,7 +281,6 @@ extern const char gRoboModeNumberAssertFormat[];
 s32 func_001936A8();
 s32 func_00A940E8();
 s32 func_00AA1300();
-s32 func_00AA4780();
 s32 battleActorPostResetEvents();
 s32 func_00AA5B20();
 void roboParamAdjustCurrent();
@@ -298,7 +312,7 @@ void roboActorModeStart(BattleActor *actor, s32 modeNumber) {
     func_00A940E8(actorUnit, 0, -1);
     func_00A940E8(actor->battleUnit, 1, -1);
     battleActorPostResetEvents(actor);
-    effectHandle = func_00AA4780(actor, 0, 0x136, 0x14);
+    effectHandle = battleActorSpawnEvent(actor, 0, ROBO_EFFECT_CATEGORY, 0x14);
     actor->modeSefHandle = effectHandle;
     if (!(actor->actorFlags & 0x40000)) {
         delta = roboModeCostGet(actor, modeNumber);

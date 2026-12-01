@@ -3,6 +3,7 @@
  */
 #include "common.h"
 #include "ov02/tu071.h"
+#include "ov02/tu009.h"
 
 typedef int s32;
 typedef unsigned char u8;
@@ -74,12 +75,11 @@ s32 roboPairStatDelta(s32 *leftId, s32 *rightId) {
 INCLUDE_ASM("asm/nonmatchings/ov02/tu094", func_00AB3780);
 
 s32 unitStatUsable(BattleUnitSide *);
-u8 *ov02BattleSlotGet(s32 entryNumber);
 s32 func_00A86530(s32);
 
-s32 roboUnitOwnedStat(BattleActor *roboActor, s32 statId) {
+Ov02BattleSlot *roboUnitOwnedStat(BattleActor *roboActor, s32 statId) {
     s32 owner_ok;
-    s32 ownedStat;
+    Ov02BattleSlot *ownedStat;
 
     owner_ok = unitStatUsable(roboActor->battleUnit);
     ownedStat = ov02BattleSlotGet(statId);
@@ -171,7 +171,6 @@ INCLUDE_ASM("asm/nonmatchings/ov02/tu094", func_00AB3FE0);
 s32 func_00AA1300(s32);
 s32 queueRestartWithValue(BattleActor *, s32);
 s32 queueSetPair(BattleActor *, s32, s32);
-s32 roboUnitOwnedStat();
 
 s32 roboUnitApplyFirstOwned(BattleActor *roboActor, s32 targetId, s32 *statIdList, s32 statIdCount) {
     s32 *statIdCursor;
@@ -233,11 +232,11 @@ INCLUDE_ASM("asm/nonmatchings/ov02/tu094", func_00AB42C0);
 
 INCLUDE_ASM("asm/nonmatchings/ov02/tu094", func_00AB44D8);
 
-s32 func_00AA6A58(void *, s16);
+s32 roboParamCanStartMode(BattleActor *actor, s32 modeNumber);
 s32 roboModeIsActive(void *, s16);
 
-/* Despite the name, this reads the unit's mode fields (BattleStats unk_8A and activeMode): while activeMode is 0 it
- * may queue command unk_8A + 0xB (chance percent), otherwise, if roboModeIsActive accepts activeMode, activeMode + 0xE. */
+/* Despite the name, this reads the unit's mode fields (BattleStats modeNumber and activeMode): while activeMode is 0 it
+ * may queue command modeNumber + 0xB (chance percent), otherwise, if roboModeIsActive accepts activeMode, activeMode + 0xE. */
 void roboUnitTickStatusEffects(BattleActor *roboActor, s32 chance)
 {
     BattleUnitSide *startSide;
@@ -260,7 +259,7 @@ void roboUnitTickStatusEffects(BattleActor *roboActor, s32 chance)
     {
         modeStats = unitSide->stats;
     }
-    if ((modeStats->unk_8A) != 0)
+    if ((modeStats->modeNumber) != 0)
     {
         runningCheckStats = 0;
         if (unitSide != 0)
@@ -274,7 +273,7 @@ void roboUnitTickStatusEffects(BattleActor *roboActor, s32 chance)
             {
                 startCheckStats = unitSide->stats;
             }
-            if ((func_00AA6A58(roboActor, startCheckStats->unk_8A) != 0) && (((s32) (xglSRand() % 100U)) < chance))
+            if ((roboParamCanStartMode(roboActor, startCheckStats->modeNumber) != 0) && (((s32) (xglSRand() % 100U)) < chance))
             {
                 startSide = roboActor->battleUnit;
                 startStats = 0;
@@ -282,7 +281,7 @@ void roboUnitTickStatusEffects(BattleActor *roboActor, s32 chance)
                 {
                     startStats = startSide->stats;
                 }
-                queueRestartWithValue(roboActor, (startStats->unk_8A) + 0xB);
+                queueRestartWithValue(roboActor, (startStats->modeNumber) + 0xB);
             }
         }
         else

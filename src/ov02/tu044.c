@@ -3,12 +3,8 @@
  */
 #include "common.h"
 #include "main/tu176.h"
-
-/* Cursor of a command queue; the slot index sits at +0x04. */
-typedef struct MonsQueueCursor {
-    u8 unk_00[4];
-    s32 queueSlotIndex;
-} MonsQueueCursor;
+#include "ov02/tu006.h"
+#include "ov02/tu061.h"
 
 /* An actor of the monster set; the sef handle sits at +0x2B4. */
 typedef struct MonsActor {
@@ -49,11 +45,11 @@ typedef struct MonsActorSlot {
     s32 actorHandle;                 /* 0x2C4 */
 } MonsActorSlot;
 
-/* Argument of monsActorTickCallback: the handle at +0x04 and the state passed by address at +0x08. */
+/* Argument of monsActorTickCallback: the unit at +0x04 and the command it is given at +0x08. */
 typedef struct MonsActorTickArg {
     u8 unk_00[4];
-    s32 actorHandle;
-    u8 queueState[0x18];
+    BattleUnit *battleUnit;
+    BattleUnitCommand command;
 } MonsActorTickArg;
 
 /* One 0x18-byte entry of the table at monsCommandSlots (indexed by the queue slot). */
@@ -72,13 +68,11 @@ typedef struct MonsSessionState {
     s32 unk_428;
 } MonsSessionState;
 
-extern MonsQueueCursor monsCommandQueueCursor;
+extern CommandQueue monsCommandQueueCursor;
 extern s32 monsCommandQueueStorage;
-extern s32 monsSecondaryCommandQueueCursor;
+extern CommandQueue monsSecondaryCommandQueueCursor;
 extern s32 monsSecondaryCommandQueueStorage;
-void *commandQueueInit(void *queue, void *storage, s32 count);
 s32 memset(void *dest, s32 value, s32 size);
-void *commandQueueNext();
 
 void monsCommandQueuesInit(void) {
     extern MonsCommandSlot monsCommandSlots[];
@@ -95,13 +89,13 @@ void monsCommandQueuesInit(void) {
 
 INCLUDE_ASM("asm/nonmatchings/ov02/tu044", func_00A8FBC8);
 
-MonsCommandSlot *monsCommandSlotFor(MonsQueueCursor *cursor) {
+MonsCommandSlot *monsCommandSlotFor(CommandQueue *cursor) {
     extern MonsCommandSlot monsCommandSlots[];
     MonsCommandSlot *commandSlot;
 
     commandSlot = commandQueueNext(cursor);
     if (commandSlot != 0) {
-        commandSlot = &monsCommandSlots[cursor->queueSlotIndex];
+        commandSlot = &monsCommandSlots[cursor->cursor];
     }
     return commandSlot;
 }
@@ -110,13 +104,13 @@ INCLUDE_ASM("asm/nonmatchings/ov02/tu044", func_00A8FCB8);
 
 INCLUDE_ASM("asm/nonmatchings/ov02/tu044", func_00A8FD08);
 
-MonsSecondaryCommandSlot *monsSecondaryEntryFor(MonsQueueCursor *cursor) {
+MonsSecondaryCommandSlot *monsSecondaryEntryFor(CommandQueue *cursor) {
     extern MonsSecondaryCommandSlot monsSecondaryCommandSlots[];
     MonsSecondaryCommandSlot *secondaryCommandSlot;
 
     secondaryCommandSlot = commandQueueNext(cursor);
     if (secondaryCommandSlot != 0) {
-        secondaryCommandSlot = &monsSecondaryCommandSlots[cursor->queueSlotIndex];
+        secondaryCommandSlot = &monsSecondaryCommandSlots[cursor->cursor];
     }
     return secondaryCommandSlot;
 }
@@ -124,8 +118,6 @@ MonsSecondaryCommandSlot *monsSecondaryEntryFor(MonsQueueCursor *cursor) {
 INCLUDE_ASM("asm/nonmatchings/ov02/tu044", func_00A8FE08);
 
 INCLUDE_ASM("asm/nonmatchings/ov02/tu044", func_00A8FE58);
-
-MonsCommandSlot *monsCommandSlotFor(MonsQueueCursor *cursor);
 
 s32 monsSlotQueueEmpty(void) {
     return monsCommandSlotFor(&monsCommandQueueCursor) == 0;
@@ -290,9 +282,7 @@ s32 monsAlwaysReady(void) {
     return 1;
 }
 
-s32 unitCommandQueueClear(s32, void *);
-
 s32 monsActorTickCallback(s32 unusedValue, MonsActorTickArg *actorTickArg) {
-    unitCommandQueueClear(actorTickArg->actorHandle, actorTickArg->queueState);
+    unitCommandQueuePush(actorTickArg->battleUnit, &actorTickArg->command);
     return 1;
 }

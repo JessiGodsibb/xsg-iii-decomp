@@ -20,10 +20,19 @@ struct FadeTask {
     int flags;                          /* +0x00 */
     void (*update)(FadeTask *task);     /* +0x04: the step callback the task runs */
     void (*draw)(void);                 /* +0x08: no draw callback for a fade */
-    struct BattleUnit *unit;            /* +0x0C: the unit being faded (a unit fade) */
-    float progress;                     /* +0x10: moved by step each frame */
-    float step;                         /* +0x14 */
-    float target;                       /* +0x18: unitFadeTo only */
+    /* The union is a codegen device (unitFadeOutStart): with these four as plain members of FadeTask, 20 words
+     * differed (the child loop kept progress instead of reloading it and the stores were reordered). */
+    union {
+        struct {
+            struct BattleUnit *unit;    /* +0x0C: the unit being faded (a unit fade) */
+            float progress;             /* +0x10: moved by step each frame */
+            float step;                 /* +0x14 */
+            float target;               /* +0x18: unitFadeTo only */
+        };
+        int payloadWords[4];
+    };
 };
+
+FadeTask *unitFadeOutStart(struct BattleUnit *battleUnit);
 
 #endif

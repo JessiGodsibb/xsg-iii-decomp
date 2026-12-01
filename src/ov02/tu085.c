@@ -2,6 +2,7 @@
  * OV02 original TU 85: 0x00aad248..0x00ab06c8 (67 functions)
  */
 #include "common.h"
+#include "ov02/tu009.h"
 
 typedef int s32;
 typedef unsigned char u8;
@@ -45,11 +46,6 @@ typedef struct EntrySourceIdList {
     s32 sourceIds[13];              /* +0x00 */
     s32 sourceIdCount;                      /* +0x34 */
 } EntrySourceIdList;
-
-typedef struct BattleStatRecord {
-    u8 unmodeled_00[6];
-    u8 statFlags;                       /* +0x06 */
-} BattleStatRecord;
 
 typedef struct BattleTextRecord {  /* 0x18-byte entries indexed by setBattleEntryRecord */
     s32 firstText;                      /* +0x00 */
@@ -472,11 +468,10 @@ void entryPublishCurrent(s32 battleUnitHandle) {
     extern s32 D_00ABB198;
     extern BattleSourceTable gBattleSourceTable;
     extern s32 func_002E4858(s32, s32);
-    extern BattleStatRecord *ov02BattleSlotGet(s32);
     extern s32 func_00AAB820(s32, s32, s32, s32 *, s32);
     BattleSourceTable *activeSourceTable = &gBattleSourceTable;
     s32 activeIndex;
-    BattleStatRecord *actionStat;
+    Ov02BattleSlot *actionStat;
 
     actionStat = ov02BattleSlotGet(activeSourceTable->currentActionKind);
     activeIndex = activeSourceTable->currentActiveIndex;
@@ -485,7 +480,7 @@ void entryPublishCurrent(s32 battleUnitHandle) {
     } else {
         func_00AAB820(0x11, battleUnitHandle, 0, &D_00ABB198, 0x5BE);
     }
-    if (actionStat->statFlags & 8) {
+    if (actionStat->flags & 8) {
         func_002E4858(5, 0);
     }
     publishEntryRecords();
@@ -529,9 +524,8 @@ void startActorEntry(EntryActor *actor) {
     func_00AAFCC8(1);
 }
 
-s32 entryRecordIsMarked(void) {
-    extern BattleStatRecord *ov02BattleSlotGet();
-    return (ov02BattleSlotGet()->statFlags >> 1) & 1;
+s32 entryRecordIsMarked(s32 entryNumber) {
+    return (ov02BattleSlotGet(entryNumber)->flags & OV02_SLOT_TARGETS_ARG_A) != 0;
 }
 
 void setActorState(EntryActor *actor, s32 actionState) {

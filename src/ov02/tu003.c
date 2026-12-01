@@ -2,6 +2,8 @@
  * OV02 original TU 3: 0x00a81b48..0x00a837c0 (26 functions)
  */
 #include "common.h"
+#include "main/battle_shared.h"
+#include "ov02/tu003.h"
 
 INCLUDE_ASM("asm/nonmatchings/ov02/tu003", func_00A81B48);
 
@@ -13,72 +15,36 @@ INCLUDE_ASM("asm/nonmatchings/ov02/tu003", func_00A81FC8);
 
 INCLUDE_ASM("asm/nonmatchings/ov02/tu003", func_00A821D8);
 
-typedef int s32;
-typedef short s16;
+void func_00A81FC8(RoboRecordEntry *entry, RoboActorSlot *slot);
+void func_00A821D8(RoboRecordEntry *entry, RoboActorSlot *slot);
 
-/* Link record of a unit: its handler kind byte (+8) selects the handler. */
-typedef struct BattleUnitLink {
-    unsigned char unk_00[8];
-    signed char battleHandlerKind;
-} BattleUnitLink;
-
-/* Per-unit stats block at BattleUnit +0x2B0. */
-typedef struct BattleUnitStats {
-    s32 unk_00;
-    unsigned short unk_04;
-    unsigned char unk_06[2];
-    s16 bonusForKindZero;
-    unsigned char unk_0A[2];
-    s16 bonusForOtherKinds;
-    unsigned char unk_0E[5];
-    signed char unk_13;
-} BattleUnitStats;
-
-typedef struct BattleUnit {
-    unsigned char unk_00[8];
-    BattleUnitLink *battleHandlerLink;
-    s32 battleStatusFlags;
-    unsigned char unk_10[0x2A0];
-    BattleUnitStats *battleStats;
-} BattleUnit;
-
-/* Battle entry slot; the unit stats are copied into battleStatValue and battleStatShortValue. */
-typedef struct BattleEntry {
-    unsigned char unk_00[0x38];
-    s32 battleStatValue;
-    s16 battleStatShortValue;
-} BattleEntry;
-
-void func_00A81FC8(BattleUnit *battleUnit, s32 value);
-void func_00A821D8(BattleUnit *battleUnit, s32 value);
-
-void battleUnitSetValueByKind(BattleUnit *battleUnit, s32 value) {
-    if (battleUnit->battleHandlerLink->battleHandlerKind == 2) {
-        func_00A821D8(battleUnit, value);
+void battleUnitSetValueByKind(RoboRecordEntry *entry, RoboActorSlot *slot) {
+    if (entry->battleHandlerLink->battleHandlerKind == 2) {
+        func_00A821D8(entry, slot);
         return;
     }
-    func_00A81FC8(battleUnit, value);
+    func_00A81FC8(entry, slot);
 }
 
 INCLUDE_ASM("asm/nonmatchings/ov02/tu003", func_00A82260);
 
 INCLUDE_ASM("asm/nonmatchings/ov02/tu003", func_00A82308);
 
-signed char battleUnitGetStatsByte13(BattleUnit *battleUnit) {
-    return battleUnit->battleStats->unk_13;
+signed char battleUnitGetStatsByte13(BattleUnitSide *battleUnit) {
+    return battleUnit->stats->unk_13;
 }
 
 INCLUDE_ASM("asm/nonmatchings/ov02/tu003", func_00A823C0);
 
-s32 battleUnitPairFlagTest(BattleUnit **firstBattleUnit, BattleUnit **secondBattleUnit)
+s32 battleUnitPairFlagTest(RoboRecordEntry *entry, RoboActorSlot *slot)
 {
     s32 pairFlagsMatch;
 
     pairFlagsMatch = 1;
-    if (!((*firstBattleUnit)->battleStatusFlags & 0x80))
+    if (!(entry->unit->targetingFlags & 0x80))
     {
         pairFlagsMatch = 0x400;
-        pairFlagsMatch = ((*secondBattleUnit)->battleStatusFlags & pairFlagsMatch) != 0;
+        pairFlagsMatch = (slot->unit->targetingFlags & pairFlagsMatch) != 0;
     }
     return pairFlagsMatch;
 }
@@ -87,30 +53,30 @@ INCLUDE_ASM("asm/nonmatchings/ov02/tu003", func_00A82668);
 
 INCLUDE_ASM("asm/nonmatchings/ov02/tu003", func_00A82800);
 
-void func_00A82668(BattleUnit *battleUnit, s32 value);
-void func_00A82800(BattleUnit *battleUnit, s32 value);
+void func_00A82668(RoboRecordEntry *entry, RoboActorSlot *slot);
+void func_00A82800(RoboRecordEntry *entry, RoboActorSlot *slot);
 
-void battleUnitSetValueByKindSecondary(BattleUnit *battleUnit, s32 value) {
-    if (battleUnit->battleHandlerLink->battleHandlerKind == 2) {
-        func_00A82800(battleUnit, value);
+void battleUnitSetValueByKindSecondary(RoboRecordEntry *entry, RoboActorSlot *slot) {
+    if (entry->battleHandlerLink->battleHandlerKind == 2) {
+        func_00A82800(entry, slot);
         return;
     }
-    func_00A82668(battleUnit, value);
+    func_00A82668(entry, slot);
 }
 
 INCLUDE_ASM("asm/nonmatchings/ov02/tu003", func_00A828D8);
 
 INCLUDE_ASM("asm/nonmatchings/ov02/tu003", func_00A829B0);
 
-s32 battleUnitStatBonus(BattleUnit *bonusSourceUnit, BattleUnit **bonusTargetHandle) {
+s32 battleUnitStatBonus(RoboRecordEntry *sourceEntry, RoboActorSlot *targetSlot) {
     s32 bonusBase;
-    BattleUnit *bonusTarget;
+    BattleUnitSide *bonusTarget;
 
-    bonusTarget = *bonusTargetHandle;
-    if (bonusSourceUnit->battleHandlerLink->battleHandlerKind == 0) {
-        bonusBase = bonusTarget->battleStats->bonusForKindZero;
+    bonusTarget = targetSlot->unit;
+    if (sourceEntry->battleHandlerLink->battleHandlerKind == 0) {
+        bonusBase = bonusTarget->stats->bonusForKindZero;
     } else {
-        bonusBase = bonusTarget->battleStats->bonusForOtherKinds;
+        bonusBase = bonusTarget->stats->bonusForOtherKinds;
     }
     return bonusBase * 3;
 }
@@ -157,24 +123,27 @@ INCLUDE_ASM("asm/nonmatchings/ov02/tu003", func_00A834A0);
 
 INCLUDE_ASM("asm/nonmatchings/ov02/tu003", func_00A83618);
 
-BattleUnitStats *unitGetValueById(s32 slot);
-BattleEntry *battleEntrySlot(s32 key);
+struct BattleUnitLookupKeyView;
+struct BattleUnitLookupKeyView *unitGetValueById(s32 unitId);
+BattlePoolEntry *battleEntrySlot(int key);
 
+/* Copies the two caps of each unit's stats into the current amounts of its key slot, whose head is read as BattleStats
+ * (as in ov02/calc). */
 void battleEntriesCopyStats(s32 reserved0, s32 reserved1) {
     s32 copiedStatValue;
     s32 hasMoreSlots;
     s32 battleEntryKey;
-    BattleEntry *battleEntry;
-    BattleUnitStats *sourceBattleStats;
+    BattleStats *battleEntry;
+    BattleStats *sourceBattleStats;
 
     battleEntryKey = 1;
     do {
-        battleEntry = battleEntrySlot(battleEntryKey);
-        sourceBattleStats = unitGetValueById(battleEntryKey);
+        battleEntry = (BattleStats *) battleEntrySlot(battleEntryKey);
+        sourceBattleStats = (BattleStats *) unitGetValueById(battleEntryKey);
         battleEntryKey += 1;
-        copiedStatValue = sourceBattleStats->unk_00;
+        copiedStatValue = sourceBattleStats->currentCap;
         hasMoreSlots = battleEntryKey < 0x12;
-        battleEntry->battleStatShortValue = sourceBattleStats->unk_04;
-        battleEntry->battleStatValue = copiedStatValue;
+        battleEntry->secondaryAmount = sourceBattleStats->secondaryCap;
+        battleEntry->currentAmount = copiedStatValue;
     } while (hasMoreSlots != 0);
 }

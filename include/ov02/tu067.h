@@ -1,0 +1,75 @@
+/* header_harvest: hand-maintained (X3 express integration; tools/header_harvest.py leaves it alone). */
+#ifndef INCLUDE_OV02_TU067_H
+#define INCLUDE_OV02_TU067_H
+
+/* The move scripts of ov02/tu067, the original's movescript.euc.c (also driven by tu074, tu075 and tu078). Member
+ * names starting with p or n and "MVS" are those of its asserts. */
+
+#include "shared.h"
+
+/* The move script motions, in the order of gMoveScriptMotionNames. */
+typedef enum MoveScriptMotion {
+    MVS_MOTION_STAND,
+    MVS_MOTION_FRONT,
+    MVS_MOTION_BACK,
+    MVS_MOTION_RIGHT,
+    MVS_MOTION_LEFT,
+    MVS_MOTION_UP,
+    MVS_MOTION_DOWN,
+    MVS_MOTION_ATTACKEND,
+    MVS_MOTION_COUNT
+} MoveScriptMotion;
+
+/* The height difference of the two ends of a move, as moveScriptDiffHeightGet returns it. */
+#define MVS_DIFFHEIGHT_DOWN (-1)
+#define MVS_DIFFHEIGHT_NONE 0
+#define MVS_DIFFHEIGHT_UP 1
+
+/* One move script (0xC bytes). Positions, directions and motions are keys in the file's three key tables. */
+typedef struct MoveScript {
+    unsigned char nTotalFrame;          /* +0x00 */
+    unsigned char attackEndFrame;       /* +0x01: 0 when the script has none */
+    unsigned char baseDistance;         /* +0x02: func_00A9FC88 divides MoveScriptParam.distance by it */
+    unsigned char positionKeyCount;     /* +0x03 */
+    unsigned char directionKeyCount;    /* +0x04 */
+    unsigned char motionKeyCount;       /* +0x05 */
+    unsigned short positionKeyIndex;    /* +0x06 */
+    unsigned short directionKeyIndex;   /* +0x08 */
+    unsigned short motionKeyIndex;      /* +0x0A */
+} MoveScript;
+
+/* The 0x18-byte parameter block (pParam) moveScriptParamInit fills; tu078 builds one on the stack and hands it to
+ * moveScriptStart. */
+typedef struct MoveScriptParam {
+    int header;                         /* 0x00: sbBaseBlockIdGet; moveScriptStart asserts it as pHeader */
+    int selectFlags;                    /* 0x04: moveScriptStart's script choice tests bits 1..3 */
+    int category;                       /* 0x08: -1..10 */
+    const Vector4 *pPos;                /* 0x0C */
+    const Vector4 *pTargetPos;          /* 0x10 */
+    float distance;                     /* 0x14 */
+} MoveScriptParam;
+
+/* One move script player (pPl), 0x130 bytes. */
+typedef struct MoveScriptPlayer {
+    Vector4 position;                   /* 0x00: copy of *pParam->pPos */
+    Vector4 targetPosition;             /* 0x10: copy of *pParam->pTargetPos */
+    Vector4 lookRotation;               /* 0x20: from position to targetPosition */
+    unsigned char unmodeled_30[0x70 - 0x30]; /* 0x30: the matrix of position and lookRotation.y */
+    Matrix4 inverseMatrix;              /* 0x70 */
+    Vector4 vectors[4];                 /* 0xB0: copies of gDefaultSpringOffset until moveScriptUpdateVectors */
+    unsigned char unmodeled_F0[0x114 - 0xF0];
+    const MoveScript *pMVS;             /* 0x114 */
+    unsigned char unmodeled_118[8];
+    float currentFrame;                 /* 0x120 */
+    int motion;                         /* 0x124: MoveScriptMotion */
+    int attackEnded;                    /* 0x128 */
+    int enabled;                        /* 0x12C: moveScriptIsEnable (the assert's MVSIsEnable) */
+} MoveScriptPlayer;
+
+void moveScriptParamInit(MoveScriptParam *pParam, int category, int selectFlags, const Vector4 *pPos,
+                         const Vector4 *pTargetPos, float distance);
+void moveScriptPlayerReset(MoveScriptPlayer *pPl);
+int moveScriptStart(MoveScriptPlayer *pPl, const MoveScriptParam *pParam);
+void moveScriptAdvance(MoveScriptPlayer *pPl, float frames);
+
+#endif /* INCLUDE_OV02_TU067_H */

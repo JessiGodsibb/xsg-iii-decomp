@@ -7,7 +7,6 @@
 typedef int s32;
 
 float xglCameraGetDefaultScale(void);
-void func_00A9F6D0(void *record, float scale);
 
 void func_00AA6348(BattleActor *actor) {
     BattleUnitSide *owner;
@@ -19,7 +18,7 @@ void func_00AA6348(BattleActor *actor) {
     if (owner->motionActor == 0) {
         return;
     }
-    func_00A9F6D0(actor->stateBlock, xglCameraGetDefaultScale());
+    moveScriptAdvance(&actor->moveScript, xglCameraGetDefaultScale());
 }
 
 void unitSetCommandUnitIndex();

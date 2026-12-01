@@ -9,6 +9,10 @@
 
 typedef struct XenoActor XenoActor;
 
+/* XenoActor.drawFlags bits that ov02 sets: the actor is hidden, or fading (set by a fade's start). */
+#define ACTOR_STATE_HIDDEN 0x4
+#define ACTOR_STATE_FADING 0x10000
+
 /* Transform block at +0x70 of the motion hierarchy (the table at actor +0x710). */
 typedef struct XenoTransform {
     unsigned char unmodeled_00[4];

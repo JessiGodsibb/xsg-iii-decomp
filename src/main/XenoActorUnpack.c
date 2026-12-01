@@ -6,6 +6,7 @@
 #include "main/Packet.h"
 #include "main/xgl_2.h"
 #include "main/xgl_render.h"
+#include "main/xc_decode.h"
 
 /* One value of the scratchpad block at 0x70000000 (the effect work area). */
 #define SEF_SCRATCHPAD(type, offset) (*(type *) (0x70000000 + (offset)))
@@ -285,17 +286,6 @@ extern const char xenoActorUnpackFileName[32];
 
 const char itemLinksPointName[8] = "pChr";
 const char xenoActorUnpackFileName[32] = "XenoActorUnpack.euc.c";
-
-typedef struct XcPayloadLinks {
-    int firstOffset;
-    int firstPresent;
-    int secondOffset;
-    int secondPresent;
-    int thirdOffset;
-    int thirdPresent;
-    int fourthOffset;
-    int fourthPresent;
-} XcPayloadLinks;
 
 typedef struct ItemLinkEntry {
     u8 unmodeled_000[0x504];

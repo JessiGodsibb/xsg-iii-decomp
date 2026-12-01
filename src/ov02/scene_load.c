@@ -6,7 +6,6 @@ void gifStateEnableEffect(void);
 void nmlModelEnableSubWindow0(void);
 int sefCheckLoad(void);
 
-#define DATA_LOOKUP_CAPACITY 12 /* items in a DataLookup block */
 #define SAVE_STACK_LEVEL_CELLS 5  /* cells per SaveStack level */
 #define SAVE_STACK_LEVELS 4       /* levels of a SaveStack (a push to this depth is refused) */
 
@@ -309,14 +308,14 @@ typedef struct SpawnRecord {
 
 /* The scene state block (sceneStateGet, 0x6C bytes): sceneStateSpinWait counts spinCount down at +0x5C. */
 typedef struct SceneStateBlock {
-    unsigned char pad_00[0x5C];
+    unsigned char unmodeled_00[0x5C];
     s32 spinCount;
-    unsigned char pad_60[0xC];
+    unsigned char unmodeled_60[0xC];
 } SceneStateBlock;
 
 /* The script block at gSceneScriptHandlerBlock: battleStepSceneScript stores the script handler at +0x190. */
 typedef struct SceneScriptBlock {
-    unsigned char pad_00[0x190];
+    unsigned char unmodeled_00[0x190];
     void (*scriptHandler)(void);
 } SceneScriptBlock;
 s32 sceneScriptNoOp();
@@ -492,7 +491,7 @@ void battleStepWaitFrames(struct SaveStack *saveStack) {
 }
 
 void func_00A92CB0(void);
-void func_00A9D8E0(void);
+void soundSlotsInit(void);
 void func_00A9DD70(void);
 int sbImageLinkImports(void *key);
 void func_00A85E10(struct SaveStack *saveStack);
@@ -503,7 +502,7 @@ void battleStepSceneScript(struct SaveStack *saveStack)
     void *script_key;
 
     func_00A92CB0();
-    func_00A9D8E0();
+    soundSlotsInit();
     gSceneScriptHandlerBlock->scriptHandler = func_00A9DD70;
     script_key = sbScriptImageGet();
     if (sbImageLinkImports(script_key) == 0) {

@@ -43,7 +43,6 @@ enum XActRsrc {
 
 
 
-#define DATA_LOOKUP_CAPACITY 12 /* items in a DataLookup block */
 
 
 

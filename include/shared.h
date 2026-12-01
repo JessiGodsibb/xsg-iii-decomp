@@ -18,6 +18,9 @@ typedef int s32;
 
 typedef float f32;
 
+#define PI_F 3.1415927f
+#define HALF_PI_F 1.5707964f
+
 typedef struct Vector4 {
     float x;
     float y;

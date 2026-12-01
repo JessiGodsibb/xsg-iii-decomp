@@ -3,7 +3,9 @@
  */
 #include "common.h"
 #include "main/tu178.h"
+#include "ov02/tu009.h"
 #include "ov02/tu071.h"
+#include "ov02/robo_battle.h"
 
 typedef int s32;
 typedef unsigned char u8;
@@ -66,18 +68,16 @@ void unitSetCommandIndex(BattleActor *actor, s32 commandIndex)
     }
 }
 
-u8 *ov02BattleSlotGet(s32 commandIndex);
-
 void unitSetCommandTarget(BattleActor *actor, s32 commandIndex, s32 commandArg)
 {
     extern s32 unitCommandSlotActive();
     s32 *commandSlots;
-    u8 *battleStatEntry;
+    Ov02BattleSlot *battleStatEntry;
 
     commandSlots = gUnitCommandSlots;
     battleStatEntry = ov02BattleSlotGet(commandIndex);
     actor->selectedCommandIndex = commandIndex;
-    if (battleStatEntry[6] & 2)
+    if (battleStatEntry->flags & OV02_SLOT_TARGETS_ARG_A)
     {
         actor->commandArgA = commandArg;
         if (unitCommandSlotActive(actor) != 0)
@@ -124,6 +124,54 @@ s32 unitGetCommandIndex(BattleActor *actor) {
     return actor->selectedCommandIndex;
 }
 
-INCLUDE_ASM("asm/nonmatchings/ov02/tu082", func_00AACCE8);
+s32 roboCurrentIsEnemy(void);
+s32 battleActorHasUnitHandle(BattleActor *actor);
 
-INCLUDE_ASM("asm/nonmatchings/ov02/tu082", func_00AACDA8);
+/* Indexed by (current is enemy ? 2 : 0) | (side != 0). */
+extern RoboSlotRange gRoboCommandSlotRanges[4];
+extern const char gRoboHistorySourceFile[];          /* "robo_history.euc.c" */
+
+/* Returns the first slot of the selected range whose unit has a handle, or -1. The first parameter is not read. */
+s32 roboSideFirstSlot(s32 unused, s32 side) {
+    s32 index;
+    s32 slot;
+
+    index = 0;
+    if (roboCurrentIsEnemy() != 0) {
+        index = 2;
+    }
+    if (side != 0) {
+        index |= 1;
+    }
+    for (slot = gRoboCommandSlotRanges[index].firstSlot; slot < gRoboCommandSlotRanges[index].endSlot; slot++) {
+        if (battleActorHasUnitHandle(roboBattleUnitGet(slot, gRoboHistorySourceFile, 0xB2)) != 0) {
+            return slot;
+        }
+    }
+    return -1;
+}
+
+s32 battleActorFirstOpponentSlot(BattleActor *actor);
+s32 battleActorFirstAllySlot(BattleActor *actor);
+
+/* The stored command target (an opponent or ally slot, by the slot flag), else the first such unit with a handle. */
+s32 unitGetCommandTarget(BattleActor *actor, s32 slot) {
+    s32 *commandSlots;
+    s32 command;
+
+    commandSlots = gUnitCommandSlots;
+    /* The flag selects the first pair of command words (+0x2D4 and gUnitCommandSlots[2]). */
+    if ((ov02BattleSlotGet(slot)->flags & OV02_SLOT_TARGETS_ARG_A) != 0) {
+        command = unitCommandSlotActive(actor) != 0 ? commandSlots[2] : actor->commandArgA;
+        /* A combined guard with the fallback in one branch: returning the command first differs by 15 words. */
+        if (command == -1 || battleActorHasUnitHandle(roboBattleUnitGet(command, gRoboHistorySourceFile, 0xCD)) == 0) {
+            command = battleActorFirstOpponentSlot(actor);
+        }
+        return command;
+    }
+    command = unitCommandSlotActive(actor) != 0 ? commandSlots[3] : actor->commandArgB;
+    if (command == -1 || battleActorHasUnitHandle(roboBattleUnitGet(command, gRoboHistorySourceFile, 0xDD)) == 0) {
+        command = battleActorFirstAllySlot(actor);
+    }
+    return command;
+}
