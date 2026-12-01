@@ -9,10 +9,13 @@
 #include "shared.h"
 #include "ov02/tu009.h"
 
+/* The EquipRecord of an item as main reads it: only 2-aligned, so price (+0x08) reads compile to lwl/lwr. */
+typedef EquipRecord ItemEquipRecord __attribute__((aligned(2)));
+
 /* The record itemDataGet returns for an item: its layout is chosen by the category the item belongs to. */
 typedef union ItemData {
     CombatCommand consumable;           /* category 0 */
-    EquipItemRecord equipment;              /* categories 1..7 */
+    ItemEquipRecord equipment;          /* categories 1..7 */
 } ItemData;
 
 s32 inventoryHeldItemsCollect(u8 *itemIds, s32 category);

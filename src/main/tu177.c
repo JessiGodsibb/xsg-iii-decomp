@@ -169,7 +169,7 @@ ItemData *itemDataGet(s32 category, s32 itemId) {
     return item;
 }
 
-/* Item price (unaligned u32): category 0 at CombatCommand.price (+0x20), categories 1..7 at EquipItemRecord.price
+/* Item price (unaligned u32): category 0 at CombatCommand.price (+0x20), categories 1..7 at EquipRecord.price
  * (+0x08). NULL-safe. */
 s32 itemPriceGet(s32 category, ItemData *item) {
     if (item == 0) {

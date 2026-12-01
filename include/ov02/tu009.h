@@ -20,7 +20,7 @@
 /* CombatCommand.flags of an item or a slot entry: it is used on the whole party. */
 #define ITEM_TARGETS_PARTY 0x08
 
-/* CombatCommand.readyFlags and EquipItemRecord.flags: the item cannot be sold (the shop's sell list, main/tu187). */
+/* CombatCommand.readyFlags and EquipRecord.flags: the item cannot be sold (the shop's sell list, main/tu187). */
 #define ITEM_NOT_SELLABLE 0x20
 
 /* CombatCommand.classFlags of a category 0 item: what it restores. */
@@ -51,40 +51,33 @@ typedef struct StatDelta {
     s8 amount;
 } StatDelta;
 
-/* The head of an equipment record. The tables have strides of 0x14 to 0x1C bytes; what +0x10 holds depends on the table. */
+/* An equipment record. The tables have strides of 0x14 to 0x1C bytes; what +0x10 holds depends on the table. Main
+ * reads the item records of categories 1..7 through ItemData (main/tu177.h) as ItemEquipRecord, a 2-aligned view, so
+ * price reads there compile to lwl/lwr while ov02/tu014 still reads maxHp with lw. Category 6 entries are 0x14 bytes
+ * and category 7 entries 0x18, so cost ends inside the entry: the unit-skill install test reads both with lh, the
+ * skillCost sum adds the low byte of cost. */
 typedef struct EquipRecord {
-    u8 unmodeled_00[0xE];
-    s8 unk_0E;                          /* +0x0E: what ov02EntryByteByKind returns, not sure */
-    u8 unk_0F;
-    union {                             /* +0x10 */
-        StatDelta deltas[4];            /* template and profile entries */
-        u8 items[4];                    /* target and motion entries: numbers of pool entries */
-        s32 maxHp;                      /* def entries */
-        u16 maxEp;                      /* sequence entries */
-    };
-    u8 unmodeled_18[0x1A - 0x18];
-    s8 joint;                           /* +0x1A: template entries: the joint the weapon is attached to */
-} EquipRecord;
-
-/* The same records as main sees them: the item record of categories 1..7 (main/tu177 itemDataGet). Kept apart from
- * EquipRecord on purpose: EquipRecord's s32 maxHp makes it 4-aligned (ov02/tu014 reads it with lw), while main reads
- * price with lwl/lwr, which only a 2-aligned record gives. */
-typedef struct EquipItemRecord {
     u8 unmodeled_00[0x04];
     u16 flags;                          /* +0x04: ITEM_NOT_SELLABLE */
     u16 equipType;                      /* +0x06: category 3 compares it with gEquipKindTypes */
     UnalignedU32 price;                 /* +0x08 */
     u16 characterMask;                  /* +0x0C: bit (character - 1) = the character can equip the item */
-    u8 unmodeled_0E[0x10 - 0x0E];
+    s8 unk_0E;                          /* +0x0E: what ov02EntryByteByKind returns, not sure */
+    u8 unk_0F;
     union {                             /* +0x10 */
-        StatDelta deltas[4];            /* equipment: the stats it changes (seVoiceRecordTableDraw) */
+        StatDelta deltas[4];            /* template and profile entries: the stats an item changes */
+        u8 items[4];                    /* target and motion entries: numbers of pool entries */
+        s32 maxHp;                      /* def entries */
+        u16 maxEp;                      /* sequence entries */
         struct {
             s16 capacity;               /* +0x10: category 6 (E.S. parts), the skill cost it can carry */
             u8 unmodeled_12[0x14 - 0x12];
             s16 cost;                   /* +0x14: category 7, the cost of a skill */
         };
     };
-} EquipItemRecord;
+    u8 unmodeled_18[0x1A - 0x18];
+    s8 joint;                           /* +0x1A: template entries: the joint the weapon is attached to */
+} EquipRecord;
 
 /* An item of the pool; value is unaligned. */
 typedef struct ItemPoolEntry {
