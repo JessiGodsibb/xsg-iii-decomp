@@ -45018,25 +45018,25 @@
      2
     ],
     [
-     "func_00222848",
+     "equipItemIsWorn",
      2238536,
      156,
      2
     ],
     [
-     "func_002228E8",
+     "equipSlotItemSet",
      2238696,
      468,
      2
     ],
     [
-     "func_00222AC0",
+     "equipSlotCommand",
      2239168,
      312,
      2
     ],
     [
-     "func_00222BF8",
+     "equipPairSlotOpen",
      2239480,
      104,
      2
@@ -45096,25 +45096,25 @@
      2
     ],
     [
-     "func_002233A8",
+     "equipCandidatesCollect",
      2241448,
      336,
      2
     ],
     [
-     "func_002234F8",
+     "equipMenuTableFill",
      2241784,
      636,
      2
     ],
     [
-     "func_00223778",
+     "equipItemWearerCount",
      2242424,
      184,
      2
     ],
     [
-     "func_00223830",
+     "equipItemWornByParty",
      2242608,
      180,
      2
@@ -45198,43 +45198,43 @@
      2
     ],
     [
-     "func_00223F98",
+     "unitSkillsClear",
      2244504,
      188,
      2
     ],
     [
-     "func_00224058",
+     "unitSkillHas",
      2244696,
      192,
      2
     ],
     [
-     "func_00224118",
+     "unitSkillAnyHas",
      2244888,
      132,
      2
     ],
     [
-     "func_002241A0",
+     "unitSkillInstall",
      2245024,
      364,
      2
     ],
     [
-     "func_00224310",
+     "unitSkillInstallUnchecked",
      2245392,
      272,
      2
     ],
     [
-     "func_00224420",
+     "unitSkillRemove",
      2245664,
      228,
      2
     ],
     [
-     "func_00224508",
+     "unitSkillToggle",
      2245896,
      152,
      2

@@ -67,3 +67,4 @@ PROVIDE(battleEntrySlot = 0x00A982F0); /* ov02, called by tu187 seVoiceRecordTab
 PROVIDE(unitUseSlotOnTargets = 0x00A86F50); /* ov02, called by tu177 etherHealUse */
 PROVIDE(unitUseBattleSlot = 0x00A87090); /* ov02, called by tu177 itemPartyUse and itemCharacterUse */
 PROVIDE(ov02SlotFlagIsSet = 0x00A87608); /* ov02, called by tu177 characterSlotValuesCollect */
+PROVIDE(ov02EntryEquip = 0x00A86E28); /* ov02, called by tu177 unitSkillsClear */

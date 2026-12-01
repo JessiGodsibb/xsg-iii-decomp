@@ -7,6 +7,7 @@
 #include "main/tu065.h"
 #include "main/tu067.h"
 #include "main/rg_dispmodel.h"
+#include "main/tu177.h"
 #include "main/tu178.h"
 #include "main/tu060.h"
 #include "main/tu100.h"
@@ -231,7 +232,7 @@ int itemCountGet(int category, int itemId)
 }
 
 /*
- * func_002246E8 (tu178.h, still assembly): the original keeps its two arguments in a0/a1 (1..7 kind test, nonzero
+ * func_002246E8 (tu178.h): the original keeps its two arguments in a0/a1 (1..7 kind test, nonzero
  * index test), so it takes the category and item id.
  */
 
@@ -577,8 +578,6 @@ s32 func_001B9438(s32 forceDefault) {
     return 0;
 }
 
-s32 func_00222848(s32 kind, s32 mode, s32 index);
-
 s32 rndRollKind(s32 rollKind) {
     s32 rndTableIndex;
     s32 rolled;
@@ -593,7 +592,7 @@ s32 rndRollKind(s32 rollKind) {
             if (itemCountGet(2, rndTableIndex) != 0) {
                 return 1;
             }
-            rollValue = func_00222848(rollKind, 2, rndTableIndex);
+            rollValue = equipItemIsWorn(rollKind, 2, rndTableIndex);
         }
         rolled = rollValue != 0;
         return rolled;
@@ -601,12 +600,13 @@ s32 rndRollKind(s32 rollKind) {
     return rolled;
 }
 
-extern s32 D_003E4500[];
+/* gKeyRollRecords: {key, value, rollKind} triples, ended by a zero key. */
+extern s32 gKeyRollRecords[];
 
-/* Look up `key` in the {key, value, rollKind} record table; return the record value
+/* Look up `key` in gKeyRollRecords; return the record value
  * when the roll passes (or none is needed), else the key itself. */
 s32 func_001B9590(s32 key) {
-    s32 *rec = D_003E4500;
+    s32 *rec = gKeyRollRecords;
     s32 *flagWords = &GAME_LOOP_BLOCK->loopFlags;
     /* mask in a local keeps the constant in a callee-saved register as the original does */
     s32 mask = LOOP_SUBFLAG_ROLL_BYPASS;
