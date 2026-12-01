@@ -105,7 +105,7 @@ struct StatBlock {
     signed char level;                      /* +0x71: 0..3 (unitLevelAdd), compared with a record's required level */
     unsigned char effectFlag72;             /* +0x72: set to 4 by calcSkillInit */
     union {
-        unsigned char dirty;                /* cleared by calcTurnEnd */
+        unsigned char dirty;                /* cleared by unitTurnEndDrains */
         signed char keysSpent;              /* the same byte as the counter of keys the data panels spend (battle_init.c) */
     };                                      /* +0x73 */
     union {

@@ -1,30 +1,20 @@
 #include "common.h"
+#include "ov02/mons_slot_run.h"
+#include "ov02/unit_side_table.h"
+#include "ov02/tu036.h"
+#include "ov02/scene_load.h"
+#include "ov02/mons_slot.h"
 #include "shared.h"
+#include "main/tu065.h"
+#include "main/control_entry.h"
 
 unsigned short xglSRand(void);
-int battleRollPercent(int percent);
-int rnd(int max);
-
 #include "main/tu352.h"
 #include "main/xenoActor.h"
 #include "main/xgl_2.h"
 #include "ov02/tu018.h"
 
-MonsActorRecord *monsSlotClaim(void *initArgument);
-
-
-
-
-
-
-
-
 struct XenoActor;
-
-
-
-
-
 
 /* Indices of XenoActor.rsrc: the model pack (.pxy, xenoActor.c reads it as PxyModelHeader *), the texture (.txy), the
  * hierarchy (.xhr, XenoActorAllocMatrices builds the matrices from it), the motion tables (.xap: slot n is
@@ -46,13 +36,9 @@ enum XActRsrc {
     XAct_Rsrc_Count
 };
 
-
-
-
 struct XenoActor *XenoActorAlloc(void);
 
 struct MonsActorRecord;
-struct MonsActorRecord *monsterSpawn(void);
 
 /*
  * monsterClaimInit zeroes the actor's position through a float array, an alias-0 access that keeps the stores after the
@@ -71,21 +57,68 @@ typedef struct MonsActorPositionView {
  */
 extern struct MonsActorRecord *gMonsActiveSlot;
 extern int gMonsActiveSlotCount;
-struct MonsActorRecord *monsterClaimInit();
+struct MonsActorRecord *monsterClaimInit(void *initArgument);
 void monsSlotEmptyUpdate(void);
 int monsActiveInsert(struct MonsActorRecord *record);
 
-typedef int s32;
-typedef long long s64;
 extern s32 gMonsReadyCount;
 
 void monsReadyCountReset(void) {
     gMonsReadyCount = 0;
 }
 
-INCLUDE_ASM("asm/nonmatchings/ov02/mons_slot", func_00A88A18);
+extern s32 gBattleSceneLoopState;
+void pxySetHeaderScanEnabled(s32 enabled);
+void pxyEnableFlag8(void);
+void sbRunThreads(void);
+void slotSetAllEnableBits(s32 enabled);
+void func_002911C0(void);
+void sefFrameUpdate(void);
+void battleUpdateStep(void);
+void func_002912B0(void);
+void sceneFrameUpdate(void);
+void battleSceneLoop(void)
+{
+    gBattleSceneLoopState = 0;
+    while (battleSoftResetPressed() == 0) {
+        pxySetHeaderScanEnabled(1);
+        pxyEnableFlag8();
+        monsColorApply();
+        if (monsSlotNullUpdate() == 0) {
+            sbRunThreads();
+            menuSceneUnloadAssets();
+            slotSetAllEnableBits(0);
+            func_002911C0();
+            sefFrameUpdate();
+            battleUpdateStep();
+            func_002912B0();
+            sceneFrameUpdate();
+            if (battleSceneIsDone() != 0) {
+                break;
+            }
+            gMonsReadyCount++;
+        }
+        xglSleep();
+    }
+}
 
-INCLUDE_ASM("asm/nonmatchings/ov02/mons_slot", func_00A88AE0);
+#include "main/pad_data.h"
+
+extern s32 D_00551304;
+s32 battleSoftResetPressed(void)
+{
+    s32 mask;
+
+    if (PadData[0].pressed & PAD_START) {
+        mask = PAD_SOFT_RESET_HELD;
+        if ((PadData[0].directionHeld & mask) == mask) {
+            sefFlagSetBit26();
+            D_00551304 = 1;
+            return 1;
+        }
+    }
+    return 0;
+}
 
 s32 monsSlotNullUpdate(void) {
     return 0;
@@ -95,19 +128,24 @@ s32 monsReadyCountGet(void) {
     return gMonsReadyCount;
 }
 
-INCLUDE_ASM("asm/nonmatchings/ov02/mons_slot", func_00A88B50);
+extern DoublewordVector4 gMonsColor;
 
-extern s64 gMonsColor[2];
+void monsSlotsReset(void)
+{
+    gMonsColor.vector.x = gMonsColor.vector.y = gMonsColor.vector.z = gMonsColor.vector.w = 1.0f;
+    gMonsActiveSlot = 0;
+    gMonsActiveSlotCount = 0;
+}
 
-void monsColorStore(s64 *color) {
-    gMonsColor[0] = color[0];
-    gMonsColor[1] = color[1];
+void monsColorStore(DoublewordVector4 *color) {
+    gMonsColor.words[0] = color->words[0];
+    gMonsColor.words[1] = color->words[1];
 }
 
 void pxySetColorScale(void *);
 
 void monsColorApply(void) {
-    pxySetColorScale(gMonsColor);
+    pxySetColorScale(&gMonsColor);
 }
 
 /*
@@ -115,23 +153,23 @@ void monsColorApply(void) {
  * monsterClaimInit and inserts it with monsActiveInsert. Returns the record, or 0
  * when monsterClaimInit fails. Callers: battleStreamOpen, battleStepOpenHandles.
  */
-struct MonsActorRecord *monsterSpawn(void) {
+struct MonsActorRecord *monsterSpawn(void *initArgument) {
     struct MonsActorRecord *monster;
 
-    monster = monsterClaimInit();
+    monster = monsterClaimInit(initArgument);
     if (monster != 0) {
         monsActiveInsert(monster);
     }
     return monster;
 }
 
-void func_00A88C58(struct MonsActorRecord *slot);
+void monsSlotAllocActor(struct MonsActorRecord *slot);
 
 struct MonsActorRecord *monsterClaimInit(void *initArgument)
 {
     struct MonsActorRecord *monster;
 
-    monster = monsSlotClaim(initArgument);
+    monster = (MonsActorRecord *) monsSlotClaim();
     if (monster == 0) {
         return monster;
     }
@@ -139,13 +177,21 @@ struct MonsActorRecord *monsterClaimInit(void *initArgument)
     monster->callback = 0;
     monster->initWord08 = 0;
     monster->initWord0C = 0;
-    func_00A88C58(monster);
+    monsSlotAllocActor(monster);
     return monster;
 }
 
-INCLUDE_ASM("asm/nonmatchings/ov02/mons_slot", func_00A88C58);
+struct XenoActor *func_0028D670(void);
+void monsSlotAllocActor(struct MonsActorRecord *slot)
+{
+    struct XenoActor *actor = func_0028D670();
 
-void monsSlotReleaseRecord(void);
+    slot->actor = actor;
+    actor->drawFlags |= ACTOR_STATE_HIDDEN;
+    actor->position.x = actor->position.y = actor->position.z = 0.0f;
+    actor->rotation.y = unitTblGetCachedFloat();
+}
+
 void XenoActorRelease(struct XenoActor *actor);
 int monsActiveRemove(struct MonsActorRecord *slot);
 

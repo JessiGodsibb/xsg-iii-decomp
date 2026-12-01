@@ -3,6 +3,7 @@
  */
 #include "common.h"
 #include "ov02/tu071.h"
+#include "ov02/tu013.h"
 
 typedef signed char s8;
 typedef int s32;
@@ -173,7 +174,6 @@ void queueSkipCurrent(BattleActor *commandUnit) {
     queueAdvance(commandUnit);
 }
 
-s32 ov02AdjustRollDown(s32, s32);
 s32 roboCommandSubmitSlot(void *);
 
 void queueRunTertiaryAction(BattleActor *commandUnit) {
@@ -226,7 +226,7 @@ s16 queueGetSlotValue(BattleActor *commandUnit, s32 slotId) {
     if (unitSide != 0) {
         stats = unitSide->stats;
     }
-    return stats->parameterValues[queueSlotValueIndices[parameterIndex]];
+    return stats->weapons[queueSlotValueIndices[parameterIndex]];
 }
 
 INCLUDE_ASM("asm/nonmatchings/ov02/tu081", func_00AAC730);

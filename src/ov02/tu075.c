@@ -49,16 +49,16 @@ void battleStatsAddClamped38(BattleActor *actor, s32 delta) {
         beforeAddStats = owner->stats;
     }
     clampCheck = 0;
-    afterAddStats->currentAmount = beforeAddStats->currentAmount + delta;
+    afterAddStats->hp = beforeAddStats->hp + delta;
     if (owner != 0) {
         clampCheck = owner->stats;
     }
-    if (clampCheck->currentAmount < 0) {
+    if (clampCheck->hp < 0) {
         clampTarget = 0;
         if (owner != 0) {
             clampTarget = owner->stats;
         }
-        clampTarget->currentAmount = 0;
+        clampTarget->hp = 0;
         return;
     }
     capCompareStats = 0;
@@ -69,7 +69,7 @@ void battleStatsAddClamped38(BattleActor *actor, s32 delta) {
     if (owner != 0) {
         amountStats = owner->stats;
     }
-    if (capCompareStats->currentCap < amountStats->currentAmount) {
+    if (capCompareStats->maxHp < amountStats->hp) {
         clampedStats = 0;
         if (owner != 0) {
             clampedStats = owner->stats;
@@ -78,7 +78,7 @@ void battleStatsAddClamped38(BattleActor *actor, s32 delta) {
         if (owner != 0) {
             capValueStats = owner->stats;
         }
-        clampedStats->currentAmount = capValueStats->currentCap;
+        clampedStats->hp = capValueStats->maxHp;
     }
 }
 
@@ -103,16 +103,16 @@ void battleSecondaryAddClamped(BattleActor *actor, s32 delta) {
         beforeAddStats = owner->stats;
     }
     clampCheck = 0;
-    afterAddStats->secondaryAmount = beforeAddStats->secondaryAmount + delta;
+    afterAddStats->ep = beforeAddStats->ep + delta;
     if (owner != 0) {
         clampCheck = owner->stats;
     }
-    if (clampCheck->secondaryAmount < 0) {
+    if (clampCheck->ep < 0) {
         clampTarget = 0;
         if (owner != 0) {
             clampTarget = owner->stats;
         }
-        clampTarget->secondaryAmount = 0;
+        clampTarget->ep = 0;
         return;
     }
     capCompareStats = 0;
@@ -123,7 +123,7 @@ void battleSecondaryAddClamped(BattleActor *actor, s32 delta) {
     if (owner != 0) {
         amountStats = owner->stats;
     }
-    if (capCompareStats->secondaryCap < amountStats->secondaryAmount) {
+    if (capCompareStats->maxEp < amountStats->ep) {
         clampedStats = 0;
         if (owner != 0) {
             clampedStats = owner->stats;
@@ -132,6 +132,6 @@ void battleSecondaryAddClamped(BattleActor *actor, s32 delta) {
         if (owner != 0) {
             capValueStats = owner->stats;
         }
-        clampedStats->secondaryAmount = capValueStats->secondaryCap;
+        clampedStats->ep = capValueStats->maxEp;
     }
 }

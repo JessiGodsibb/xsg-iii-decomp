@@ -24,7 +24,7 @@
      1
     ],
     [
-     "func_00A80050",
+     "logoWaitPad",
      11010128,
      116,
      1
@@ -42,19 +42,19 @@
      1
     ],
     [
-     "func_00A800F8",
+     "mc_check",
      11010296,
      932,
      1
     ],
     [
-     "func_00A804A0",
+     "titlePictureDraw",
      11011232,
      452,
      1
     ],
     [
-     "func_00A80668",
+     "LogoFirst",
      11011688,
      560,
      1
@@ -66,7 +66,7 @@
      1
     ],
     [
-     "func_00A80A28",
+     "logoShowSlides",
      11012648,
      868,
      1
@@ -96,7 +96,7 @@
      1
     ],
     [
-     "func_00A80EF8",
+     "titleSendBackground",
      11013880,
      292,
      1
@@ -108,7 +108,7 @@
      1
     ],
     [
-     "func_00A810A0",
+     "titleDrawMenu",
      11014304,
      1072,
      1
@@ -126,7 +126,7 @@
      1
     ],
     [
-     "func_00A81718",
+     "Title",
      11015960,
      2488,
      1
@@ -162,19 +162,19 @@
      1
     ],
     [
-     "func_00A800A8",
+     "advanceStepPending",
      11010216,
      116,
      1
     ],
     [
-     "func_00A80120",
+     "advanceNextUnit",
      11010336,
      184,
      1
     ],
     [
-     "func_00A801D8",
+     "advanceTargetReady",
      11010520,
      96,
      1
@@ -186,31 +186,31 @@
      1
     ],
     [
-     "func_00A802E0",
+     "contextQueueEnd",
      11010784,
      56,
      1
     ],
     [
-     "func_00A80318",
+     "advanceEntryEnd",
      11010840,
      72,
      1
     ],
     [
-     "func_00A80360",
+     "advanceScriptWait",
      11010912,
      180,
      1
     ],
     [
-     "func_00A80418",
+     "advanceMenuUpdate",
      11011096,
      1920,
      1
     ],
     [
-     "func_00A80B98",
+     "advanceBoostInput",
      11013016,
      244,
      1
@@ -228,7 +228,7 @@
      1
     ],
     [
-     "func_00A80D30",
+     "advanceMainMenuUpdate",
      11013424,
      412,
      1
@@ -288,7 +288,7 @@
      1
     ],
     [
-     "func_00A80F60",
+     "advanceFillCommand",
      11013984,
      348,
      1
@@ -312,25 +312,25 @@
      1
     ],
     [
-     "func_00A811B8",
+     "contextFinishAdvance",
      11014584,
      100,
      1
     ],
     [
-     "func_00A81220",
+     "advanceIsFinished",
      11014688,
      40,
      1
     ],
     [
-     "func_00A81248",
+     "advanceCheckResult",
      11014728,
      148,
      1
     ],
     [
-     "func_00A812E0",
+     "advanceQueueResultMotion",
      11014880,
      612,
      1
@@ -342,19 +342,19 @@
      1
     ],
     [
-     "func_00A81558",
+     "boostGaugeTableInit",
      11015512,
      88,
      1
     ],
     [
-     "func_00A815B0",
+     "boostGaugeSave",
      11015600,
      36,
      1
     ],
     [
-     "func_00A815D8",
+     "boostGaugeGet",
      11015640,
      40,
      1
@@ -366,7 +366,7 @@
      1
     ],
     [
-     "func_00A81618",
+     "boostGaugeUpdateMax",
      11015704,
      296,
      1
@@ -378,7 +378,7 @@
      1
     ],
     [
-     "func_00A81770",
+     "boostGaugeAddStock",
      11016048,
      88,
      1
@@ -396,31 +396,31 @@
      1
     ],
     [
-     "func_00A81868",
+     "calcHp",
      11016296,
      52,
      1
     ],
     [
-     "func_00A818A0",
+     "calcEp",
      11016352,
      48,
      1
     ],
     [
-     "func_00A818D0",
+     "unitIsAtQuarter",
      11016400,
      76,
      1
     ],
     [
-     "func_00A81920",
+     "calcBreak",
      11016480,
      184,
      1
     ],
     [
-     "func_00A819D8",
+     "unitIsBroken",
      11016664,
      60,
      1
@@ -432,7 +432,7 @@
      1
     ],
     [
-     "func_00A81AB0",
+     "unitAddSkillPoints",
      11016880,
      48,
      1
@@ -444,7 +444,7 @@
      1
     ],
     [
-     "battleStateReset",
+     "unitStatTurn",
      11016952,
      20,
      1
@@ -462,31 +462,31 @@
      1
     ],
     [
-     "func_00A81B48",
+     "combatSessionTargetEvades",
      11017032,
      392,
      1
     ],
     [
-     "func_00A81CD0",
+     "combatSessionCanChain",
      11017424,
      368,
      1
     ],
     [
-     "func_00A81E40",
+     "combatSessionCanCounter",
      11017792,
      388,
      1
     ],
     [
-     "func_00A81FC8",
+     "calcHit",
      11018184,
      528,
      1
     ],
     [
-     "func_00A821D8",
+     "calcHitItem",
      11018712,
      88,
      1
@@ -498,25 +498,25 @@
      1
     ],
     [
-     "func_00A82260",
+     "calcHitParaGet",
      11018848,
      168,
      1
     ],
     [
-     "func_00A82308",
+     "calcEvadeRate",
      11019016,
      168,
      1
     ],
     [
-     "battleUnitGetStatsByte13",
+     "unitCritRateGet",
      11019184,
      12,
      1
     ],
     [
-     "func_00A823C0",
+     "calcHitRate",
      11019200,
      628,
      1
@@ -528,13 +528,13 @@
      1
     ],
     [
-     "func_00A82668",
+     "calcHitDmg",
      11019880,
      404,
      1
     ],
     [
-     "func_00A82800",
+     "calcHitDmgItem",
      11020288,
      168,
      1
@@ -546,37 +546,37 @@
      1
     ],
     [
-     "func_00A828D8",
+     "calcHitStateStep",
      11020504,
      212,
      1
     ],
     [
-     "func_00A829B0",
+     "calcAtk",
      11020720,
      176,
      1
     ],
     [
-     "battleUnitStatBonus",
+     "calcDef",
      11020896,
      52,
      1
     ],
     [
-     "func_00A82A98",
+     "calcDmg",
      11020952,
      1828,
      1
     ],
     [
-     "func_00A831C0",
+     "calcTypeFlags",
      11022784,
      148,
      1
     ],
     [
-     "func_00A83258",
+     "calcElementResist",
      11022936,
      108,
      1
@@ -588,25 +588,25 @@
      1
     ],
     [
-     "func_00A83310",
+     "calcCritRoll",
      11023120,
      260,
      1
     ],
     [
-     "func_00A83418",
+     "calcDrainAmount",
      11023384,
      136,
      1
     ],
     [
-     "func_00A834A0",
+     "calcHpDmg",
      11023520,
      372,
      1
     ],
     [
-     "func_00A83618",
+     "calcBoostGain",
      11023896,
      328,
      1
@@ -618,7 +618,7 @@
      1
     ],
     [
-     "func_00A837C0",
+     "unitCountCommandTargets",
      11024320,
      40,
      1
@@ -648,19 +648,19 @@
      1
     ],
     [
-     "func_00A839A8",
+     "kindIsEightToTen",
      11024808,
      36,
      1
     ],
     [
-     "func_00A839D0",
+     "reserveMembersGet",
      11024848,
      316,
      1
     ],
     [
-     "func_00A83B10",
+     "battleStartBoostAward",
      11025168,
      108,
      1
@@ -744,25 +744,25 @@
      1
     ],
     [
-     "func_00A83D50",
+     "recordQueueForUnit",
      11025744,
      40,
      1
     ],
     [
-     "func_00A83D78",
+     "recordQueueBuildTargets",
      11025784,
      424,
      1
     ],
     [
-     "func_00A83F20",
+     "recordQueueShowTargets",
      11026208,
      284,
      1
     ],
     [
-     "func_00A84040",
+     "recordQueueMoveCursor",
      11026496,
      164,
      1
@@ -792,19 +792,19 @@
      1
     ],
     [
-     "func_00A84190",
+     "ov02NameOrHelpGet",
      11026832,
      32,
      1
     ],
     [
-     "func_00A841B0",
+     "ov02NameOrHelpGetB",
      11026864,
      32,
      1
     ],
     [
-     "func_00A841D0",
+     "batUnitRecordGet",
      11026896,
      104,
      1
@@ -852,7 +852,7 @@
      1
     ],
     [
-     "func_00A84440",
+     "ov02PairEntryGet",
      11027520,
      72,
      1
@@ -948,91 +948,91 @@
      1
     ],
     [
-     "func_00A848C8",
+     "ov02EntryByteByKind",
      11028680,
      208,
      1
     ],
     [
-     "func_00A84998",
+     "batUnitNameGet",
      11028888,
      120,
      1
     ],
     [
-     "func_00A84A10",
+     "ov02ChunkedEntryTextGet",
      11029008,
      124,
      1
     ],
     [
-     "func_00A84A90",
+     "ov02ItemEntryTextGet",
      11029136,
      116,
      1
     ],
     [
-     "func_00A84B08",
+     "ov02SlotEntryTextGet",
      11029256,
      108,
      1
     ],
     [
-     "func_00A84B78",
+     "ov02ActionEntryTextGet",
      11029368,
      116,
      1
     ],
     [
-     "func_00A84BF0",
+     "ov02BattleSlotTextGet",
      11029488,
      116,
      1
     ],
     [
-     "func_00A84C68",
+     "ov02PoolEntryTextGet",
      11029608,
      116,
      1
     ],
     [
-     "func_00A84CE0",
+     "ov02TargetEntryTextGet",
      11029728,
      116,
      1
     ],
     [
-     "func_00A84D58",
+     "ov02TemplateEntryTextGet",
      11029848,
      116,
      1
     ],
     [
-     "func_00A84DD0",
+     "ov02ProfileEntryTextGet",
      11029968,
      116,
      1
     ],
     [
-     "func_00A84E48",
+     "ov02DefEntryTextGet",
      11030088,
      116,
      1
     ],
     [
-     "func_00A84EC0",
+     "ov02SequenceEntryTextGet",
      11030208,
      116,
      1
     ],
     [
-     "func_00A84F38",
+     "ov02EffectEntryTextGet",
      11030328,
      116,
      1
     ],
     [
-     "func_00A84FB0",
+     "ov02MotionEntryTextGet",
      11030448,
      116,
      1
@@ -1044,25 +1044,25 @@
      1
     ],
     [
-     "func_00A85070",
+     "ov02PairEntryTextGet",
      11030640,
      128,
      1
     ],
     [
-     "func_00A850F0",
+     "ov02SmallEntryTextGet",
      11030768,
      108,
      1
     ],
     [
-     "func_00A85160",
+     "ov02CommandNameByKind",
      11030880,
      164,
      1
     ],
     [
-     "func_00A85208",
+     "ov02RecordNameByKind",
      11031048,
      208,
      1
@@ -1074,7 +1074,7 @@
      1
     ],
     [
-     "func_00A852E0",
+     "commandSefBaseGet",
      11031264,
      124,
      1
@@ -1086,25 +1086,25 @@
      1
     ],
     [
-     "func_00A85398",
+     "combatSessionSpawnSef",
      11031448,
      316,
      1
     ],
     [
-     "func_00A854D8",
+     "unitSpawnSef",
      11031768,
      120,
      1
     ],
     [
-     "battleUnitSendSlotValue",
+     "unitReleaseSef",
      11031888,
      32,
      1
     ],
     [
-     "func_00A85570",
+     "statSefIndexOf",
      11031920,
      64,
      1
@@ -1116,7 +1116,7 @@
      1
     ],
     [
-     "func_00A855C8",
+     "unitUpdateStatSefs",
      11032008,
      440,
      1
@@ -1128,19 +1128,19 @@
      1
     ],
     [
-     "func_00A857F0",
+     "unitSendAttackSefs",
      11032560,
      164,
      1
     ],
     [
-     "func_00A85898",
+     "unitRestartAttackSefs",
      11032728,
      264,
      1
     ],
     [
-     "func_00A859A0",
+     "battleInit",
      11032992,
      128,
      1
@@ -1212,7 +1212,7 @@
      1
     ],
     [
-     "func_00A85E10",
+     "battleStepBuildFormation",
      11034128,
      92,
      1
@@ -1224,13 +1224,13 @@
      1
     ],
     [
-     "func_00A85FE0",
+     "battleStepShowUnits",
      11034592,
      296,
      1
     ],
     [
-     "func_00A86108",
+     "battleStepAwaitSounds",
      11034888,
      136,
      1
@@ -1242,7 +1242,7 @@
      1
     ],
     [
-     "func_00A86200",
+     "battleStepFirstTurn",
      11035136,
      100,
      1
@@ -1254,7 +1254,7 @@
      1
     ],
     [
-     "func_00A862B0",
+     "battleStepAwaitUnitsIdle",
      11035312,
      140,
      1
@@ -1284,7 +1284,7 @@
      1
     ],
     [
-     "func_00A86490",
+     "battleStepRelease",
      11035792,
      120,
      1
@@ -1296,7 +1296,7 @@
      1
     ],
     [
-     "func_00A86530",
+     "ov02ItemCountGet",
      11035952,
      60,
      1
@@ -1314,37 +1314,37 @@
      1
     ],
     [
-     "func_00A86638",
+     "entryWeaponEquip",
      11036216,
      136,
      1
     ],
     [
-     "func_00A866C0",
+     "unitApplyEquipment",
      11036352,
      216,
      1
     ],
     [
-     "func_00A86798",
+     "unitApplyStatDeltas",
      11036568,
      636,
      1
     ],
     [
-     "func_00A86A18",
+     "entryWearsDefaultArmor",
      11037208,
      168,
      1
     ],
     [
-     "func_00A86AC0",
+     "saveProgressIsLate",
      11037376,
      68,
      1
     ],
     [
-     "func_00A86B08",
+     "entryArmorModelGet",
      11037448,
      240,
      1
@@ -1368,13 +1368,13 @@
      1
     ],
     [
-     "func_00A86CB8",
+     "unitMotionResultGet",
      11037880,
      224,
      1
     ],
     [
-     "func_00A86D98",
+     "unitMotionFlagBitsGet",
      11038104,
      92,
      1
@@ -1386,7 +1386,7 @@
      1
     ],
     [
-     "func_00A86E28",
+     "ov02EntryEquip",
      11038248,
      228,
      1
@@ -1398,13 +1398,13 @@
      1
     ],
     [
-     "func_00A86F50",
+     "unitUseSlotOnTargets",
      11038544,
      320,
      1
     ],
     [
-     "func_00A87090",
+     "unitUseBattleSlot",
      11038864,
      284,
      1
@@ -1422,13 +1422,13 @@
      1
     ],
     [
-     "func_00A871E8",
+     "unitRollDrops",
      11039208,
      696,
      1
     ],
     [
-     "func_00A874A0",
+     "ov02ExpRecordsInit",
      11039904,
      172,
      1
@@ -1440,19 +1440,19 @@
      1
     ],
     [
-     "func_00A87590",
+     "ov02SlotFlagSet",
      11040144,
      116,
      1
     ],
     [
-     "func_00A87608",
+     "ov02SlotFlagIsSet",
      11040264,
      188,
      1
     ],
     [
-     "func_00A876C8",
+     "ov02ExpRecordFlagSet",
      11040456,
      116,
      1
@@ -1464,43 +1464,43 @@
      1
     ],
     [
-     "func_00A877A8",
+     "ov02ExpRecordFlagClear",
      11040680,
      120,
      1
     ],
     [
-     "func_00A87820",
+     "ov02ItemFlagSet",
      11040800,
      188,
      1
     ],
     [
-     "func_00A878E0",
+     "ov02ItemFlagIsSet",
      11040992,
      172,
      1
     ],
     [
-     "func_00A87990",
+     "ov02ActionKeyAdd",
      11041168,
      248,
      1
     ],
     [
-     "func_00A87A88",
+     "ov02ActionKeyIsHeld",
      11041416,
      224,
      1
     ],
     [
-     "func_00A87B68",
+     "ov02ActionCountGet",
      11041640,
      172,
      1
     ],
     [
-     "func_00A87C18",
+     "ov02ActionCountIncrement",
      11041816,
      288,
      1
@@ -1518,25 +1518,25 @@
      1
     ],
     [
-     "func_00A87DC0",
+     "ov02SlotLevelGet",
      11042240,
      72,
      1
     ],
     [
-     "func_00A87E08",
+     "ov02ExpAdd",
      11042312,
      220,
      1
     ],
     [
-     "func_00A87EE8",
+     "ov02GrowthApply",
      11042536,
      864,
      1
     ],
     [
-     "func_00A88248",
+     "ov02GroupEntryApply",
      11043400,
      276,
      1
@@ -1554,13 +1554,13 @@
      1
     ],
     [
-     "func_00A88418",
+     "battleSlotAmountGet",
      11043864,
      288,
      1
     ],
     [
-     "func_00A88538",
+     "battleSlotApply",
      11044152,
      1228,
      1
@@ -1572,13 +1572,13 @@
      1
     ],
     [
-     "func_00A88A18",
+     "battleSceneLoop",
      11045400,
      200,
      1
     ],
     [
-     "func_00A88AE0",
+     "battleSoftResetPressed",
      11045600,
      88,
      1
@@ -1596,7 +1596,7 @@
      1
     ],
     [
-     "func_00A88B50",
+     "monsSlotsReset",
      11045712,
      52,
      1
@@ -1626,7 +1626,7 @@
      1
     ],
     [
-     "func_00A88C58",
+     "monsSlotAllocActor",
      11045976,
      88,
      1
@@ -1698,19 +1698,19 @@
      1
     ],
     [
-     "func_00A88E68",
+     "targetingSlotsEnabled",
      11046504,
      16,
      1
     ],
     [
-     "func_00A88E78",
+     "targetingSlotSet",
      11046520,
      228,
      1
     ],
     [
-     "func_00A88F60",
+     "targetingSlotGet",
      11046752,
      212,
      1
@@ -1728,13 +1728,13 @@
      1
     ],
     [
-     "func_00A89128",
+     "vpadMenuInputVertical",
      11047208,
      200,
      1
     ],
     [
-     "func_00A891F0",
+     "vpadMenuInput",
      11047408,
      248,
      1
@@ -1764,13 +1764,13 @@
      1
     ],
     [
-     "func_00A89400",
+     "vpadMenuBuild",
      11047936,
      872,
      1
     ],
     [
-     "func_00A89768",
+     "vpadTaskStart",
      11048808,
      56,
      1
@@ -1782,7 +1782,7 @@
      1
     ],
     [
-     "func_00A897C8",
+     "vpadTaskStop",
      11048904,
      112,
      1
@@ -1800,25 +1800,25 @@
      1
     ],
     [
-     "func_00A89878",
+     "vpadStatSnapshotFill",
      11049080,
      248,
      1
     ],
     [
-     "func_00A89970",
+     "vpadPartyStatsUpdate",
      11049328,
      204,
      1
     ],
     [
-     "func_00A89A40",
+     "vpadTargetStatsUpdate",
      11049536,
      112,
      1
     ],
     [
-     "func_00A89AB0",
+     "vpadInfoLevelGet",
      11049648,
      236,
      1
@@ -1836,13 +1836,13 @@
      1
     ],
     [
-     "func_00A89C68",
+     "vpadTurnOrderPanelUpdate",
      11050088,
      256,
      1
     ],
     [
-     "func_00A89D68",
+     "vpadUnitPanelClear",
      11050344,
      192,
      1
@@ -1872,7 +1872,7 @@
      1
     ],
     [
-     "func_00A89EC8",
+     "vpadBoostGaugesUpdate",
      11050696,
      136,
      1
@@ -1890,7 +1890,7 @@
      1
     ],
     [
-     "func_00A89F98",
+     "vpadUnitPanelHighlight",
      11050904,
      240,
      1
@@ -1926,7 +1926,7 @@
      1
     ],
     [
-     "func_00A8A228",
+     "vpadItemMenuSelect",
      11051560,
      112,
      1
@@ -1938,13 +1938,13 @@
      1
     ],
     [
-     "func_00A8A2B0",
+     "vpadSlotMenuBuild",
      11051696,
      280,
      1
     ],
     [
-     "func_00A8A3C8",
+     "vpadSlotMenuSelect",
      11051976,
      112,
      1
@@ -1956,13 +1956,13 @@
      1
     ],
     [
-     "func_00A8A450",
+     "vpadBattleSlotMenuBuild",
      11052112,
      288,
      1
     ],
     [
-     "func_00A8A570",
+     "vpadBattleSlotMenuSelect",
      11052400,
      112,
      1
@@ -1974,13 +1974,13 @@
      1
     ],
     [
-     "func_00A8A5F8",
+     "vpadActionMenuBuild",
      11052536,
      384,
      1
     ],
     [
-     "func_00A8A778",
+     "vpadActionMenuSelect",
      11052920,
      112,
      1
@@ -1992,7 +1992,7 @@
      1
     ],
     [
-     "func_00A8A800",
+     "vpadReservePanelsUpdate",
      11053056,
      216,
      1
@@ -2028,7 +2028,7 @@
      1
     ],
     [
-     "func_00A8AA58",
+     "unitShowCommandName",
      11053656,
      344,
      1
@@ -2052,7 +2052,7 @@
      1
     ],
     [
-     "func_00A8AC10",
+     "unitResetMotion",
      11054096,
      196,
      1
@@ -2070,7 +2070,7 @@
      1
     ],
     [
-     "func_00A8AD20",
+     "unitSetMotionPhase",
      11054368,
      500,
      1
@@ -2082,7 +2082,7 @@
      1
     ],
     [
-     "func_00A8AF78",
+     "unitStartDeadMotion",
      11054968,
      216,
      1
@@ -2112,7 +2112,7 @@
      1
     ],
     [
-     "func_00A8B210",
+     "unitSetModeMotion",
      11055632,
      192,
      1
@@ -2328,19 +2328,19 @@
      1
     ],
     [
-     "func_00A8BB60",
+     "battleStartModeGet",
      11058016,
      76,
      1
     ],
     [
-     "func_00A8BBB0",
+     "calcWct",
      11058096,
      208,
      1
     ],
     [
-     "func_00A8BC80",
+     "battleTurnOrderInit",
      11058304,
      324,
      1
@@ -2352,37 +2352,37 @@
      1
     ],
     [
-     "func_00A8BDF8",
+     "battleTurnOrderAddSide",
      11058680,
      404,
      1
     ],
     [
-     "func_00A8BF90",
+     "battleTurnOrderIsDone",
      11059088,
      200,
      1
     ],
     [
-     "func_00A8C058",
+     "battleTurnOrderNext",
      11059288,
      380,
      1
     ],
     [
-     "func_00A8C1D8",
+     "battleTurnOrderInsert",
      11059672,
      148,
      1
     ],
     [
-     "func_00A8C270",
+     "battleTurnGridRemove",
      11059824,
      84,
      1
     ],
     [
-     "func_00A8C2C8",
+     "calcBoostChk",
      11059912,
      232,
      1
@@ -2466,25 +2466,25 @@
      1
     ],
     [
-     "func_00A8C648",
+     "sbNativeUnitCommand",
      11060808,
      212,
      1
     ],
     [
-     "func_00A8C720",
+     "sbNativePickTarget",
      11061024,
      300,
      1
     ],
     [
-     "func_00A8C850",
+     "sbNativeFindUnit",
      11061328,
      344,
      1
     ],
     [
-     "func_00A8C9A8",
+     "sbNativeSideIsOnly",
      11061672,
      164,
      1
@@ -2520,7 +2520,7 @@
      1
     ],
     [
-     "func_00A8CC08",
+     "sbNativeCommandUsable",
      11062280,
      104,
      1
@@ -2616,7 +2616,7 @@
      1
     ],
     [
-     "func_00A8D0F8",
+     "sbNativeVoiceBusy",
      11063544,
      72,
      1
@@ -2634,7 +2634,7 @@
      1
     ],
     [
-     "func_00A8D188",
+     "sbNativeVoicePosition",
      11063688,
      116,
      1
@@ -2652,7 +2652,7 @@
      1
     ],
     [
-     "func_00A8D330",
+     "monsActorSetFog",
      11064112,
      144,
      1
@@ -2682,7 +2682,7 @@
      1
     ],
     [
-     "func_00A8D4E8",
+     "batSetLight",
      11064552,
      552,
      1
@@ -2694,7 +2694,7 @@
      1
     ],
     [
-     "func_00A8D7B8",
+     "sbNativeRandomFacing",
      11065272,
      140,
      1
@@ -2718,13 +2718,13 @@
      1
     ],
     [
-     "func_00A8D928",
+     "formActionKeysAdd",
      11065640,
      292,
      1
     ],
     [
-     "func_00A8DA50",
+     "sbNativeSlotFlagsSet",
      11065936,
      212,
      1
@@ -2784,7 +2784,7 @@
      1
     ],
     [
-     "func_00A8DDB8",
+     "sbNativeSrsPrepare",
      11066808,
      100,
      1
@@ -2796,7 +2796,7 @@
      1
     ],
     [
-     "func_00A8DE58",
+     "sbNativeSrsSpawn",
      11066968,
      100,
      1
@@ -2892,31 +2892,31 @@
      1
     ],
     [
-     "func_00A8E198",
+     "formationTablesInit",
      11067800,
      344,
      1
     ],
     [
-     "func_00A8E2F0",
+     "formationPickEntry",
      11068144,
      636,
      1
     ],
     [
-     "func_00A8E570",
+     "formationBuild",
      11068784,
      180,
      1
     ],
     [
-     "func_00A8E628",
+     "formationPlaceRecords",
      11068968,
      420,
      1
     ],
     [
-     "func_00A8E7D0",
+     "formationEntryGap",
      11069392,
      92,
      1
@@ -2928,19 +2928,19 @@
      1
     ],
     [
-     "func_00A8E8C0",
+     "combatSessionPlaceUnits",
      11069632,
      364,
      1
     ],
     [
-     "func_00A8EA30",
+     "combatSessionPlaceNear",
      11070000,
      192,
      1
     ],
     [
-     "func_00A8EAF0",
+     "combatSessionPlaceFar",
      11070192,
      160,
      1
@@ -2952,7 +2952,7 @@
      1
     ],
     [
-     "func_00A8EBA8",
+     "combatSessionStartEvent",
      11070376,
      388,
      1
@@ -3012,19 +3012,19 @@
      1
     ],
     [
-     "func_00A8EED0",
+     "scriptImageBlocksAlloc",
      11071184,
      356,
      1
     ],
     [
-     "func_00A8F038",
+     "monsterModelLoad",
      11071544,
      140,
      1
     ],
     [
-     "func_00A8F0C8",
+     "monsterModelBind",
      11071688,
      144,
      1
@@ -3048,25 +3048,25 @@
      1
     ],
     [
-     "func_00A8F1B0",
+     "unitModelLoad",
      11071920,
      476,
      1
     ],
     [
-     "func_00A8F390",
+     "unitModelPreload",
      11072400,
      256,
      1
     ],
     [
-     "func_00A8F490",
+     "unitModelBind",
      11072656,
      516,
      1
     ],
     [
-     "func_00A8F698",
+     "unitChildModelBind",
      11073176,
      220,
      1
@@ -3090,19 +3090,19 @@
      1
     ],
     [
-     "func_00A8F7D8",
+     "actionModelLoad",
      11073496,
      248,
      1
     ],
     [
-     "func_00A8F8D0",
+     "actionModelBind",
      11073744,
      368,
      1
     ],
     [
-     "func_00A8FA40",
+     "scriptImageLoad",
      11074112,
      60,
      1
@@ -3120,7 +3120,7 @@
      1
     ],
     [
-     "func_00A8FAA0",
+     "ov02DataSectionsLoad",
      11074208,
      96,
      1
@@ -3132,7 +3132,7 @@
      1
     ],
     [
-     "func_00A8FBC8",
+     "monsCommandPush",
      11074504,
      164,
      1
@@ -3144,13 +3144,13 @@
      1
     ],
     [
-     "func_00A8FCB8",
+     "monsCommandPop",
      11074744,
      80,
      1
     ],
     [
-     "func_00A8FD08",
+     "monsSecondaryCommandPush",
      11074824,
      180,
      1
@@ -3162,13 +3162,13 @@
      1
     ],
     [
-     "func_00A8FE08",
+     "monsSecondaryCommandPop",
      11075080,
      80,
      1
     ],
     [
-     "func_00A8FE58",
+     "monsCommandQueueAdd",
      11075160,
      80,
      1
@@ -3180,7 +3180,7 @@
      1
     ],
     [
-     "func_00A8FED0",
+     "monsCommandQueueRun",
      11075280,
      740,
      1
@@ -3204,19 +3204,19 @@
      1
     ],
     [
-     "func_00A90290",
+     "monsSessionStart",
      11076240,
      492,
      1
     ],
     [
-     "func_00A90480",
+     "monsSessionSetOutcomes",
      11076736,
      116,
      1
     ],
     [
-     "func_00A904F8",
+     "monsSessionSetMisses",
      11076856,
      88,
      1
@@ -3228,37 +3228,37 @@
      1
     ],
     [
-     "func_00A90568",
+     "monsSessionSavePositions",
      11076968,
      412,
      1
     ],
     [
-     "func_00A90708",
+     "monsSessionEnd",
      11077384,
      784,
      1
     ],
     [
-     "func_00A90A18",
+     "battleUnitsFaceFront",
      11078168,
      240,
      1
     ],
     [
-     "func_00A90B08",
+     "monsApplyHits",
      11078408,
      960,
      1
     ],
     [
-     "func_00A90EC8",
+     "combatHitStateGet",
      11079368,
      116,
      1
     ],
     [
-     "func_00A90F40",
+     "monsQueueReaction",
      11079488,
      264,
      1
@@ -3270,7 +3270,7 @@
      1
     ],
     [
-     "func_00A910C8",
+     "monsApplySefFlags",
      11079880,
      224,
      1
@@ -3306,25 +3306,25 @@
      1
     ],
     [
-     "func_00A91308",
+     "monsSecondaryAddRequest",
      11080456,
      88,
      1
     ],
     [
-     "func_00A91360",
+     "monsSecondaryAddCommand",
      11080544,
      80,
      1
     ],
     [
-     "func_00A913B0",
+     "monsSecondaryAddVector",
      11080624,
      80,
      1
     ],
     [
-     "func_00A91400",
+     "monsSecondaryQueueRun",
      11080704,
      160,
      1
@@ -3354,25 +3354,25 @@
      1
     ],
     [
-     "func_00A91520",
+     "unitPayCommandCost",
      11080992,
      268,
      1
     ],
     [
-     "func_00A91630",
+     "actionStateStep",
      11081264,
      760,
      1
     ],
     [
-     "func_00A91928",
+     "combatSessionSetupChain",
      11082024,
      228,
      1
     ],
     [
-     "func_00A91A10",
+     "combatSessionSetupCounter",
      11082256,
      396,
      1
@@ -3396,19 +3396,19 @@
      1
     ],
     [
-     "func_00A91C18",
+     "battleExecDead",
      11082776,
      240,
      1
     ],
     [
-     "func_00A91D08",
+     "unitShowTurnDamage",
      11083016,
      368,
      1
     ],
     [
-     "func_00A91E78",
+     "battleTurnEndUpdate",
      11083384,
      252,
      1
@@ -3462,37 +3462,37 @@
      1
     ],
     [
-     "func_00A92278",
+     "menuWepSpPanelSetUnits",
      11084408,
      156,
      1
     ],
     [
-     "func_00A92318",
+     "unitApplyEquippedItems",
      11084568,
      444,
      1
     ],
     [
-     "func_00A924D8",
+     "unitApplyPoolItem",
      11085016,
      1064,
      1
     ],
     [
-     "func_00A92900",
+     "unitPoolBonusGet",
      11086080,
      676,
      1
     ],
     [
-     "func_00A92BA8",
+     "poolItemMatch",
      11086760,
      144,
      1
     ],
     [
-     "func_00A92C38",
+     "poolValueAccumulate",
      11086904,
      76,
      1
@@ -3504,13 +3504,13 @@
      1
     ],
     [
-     "func_00A92CB0",
+     "soundSlotSystemReset",
      11087024,
      152,
      1
     ],
     [
-     "func_00A92D48",
+     "soundSlotClaim",
      11087176,
      260,
      1
@@ -3528,7 +3528,7 @@
      1
     ],
     [
-     "func_00A92ED8",
+     "soundSlotLoadNext",
      11087576,
      184,
      1
@@ -3540,7 +3540,7 @@
      1
     ],
     [
-     "func_00A92FC8",
+     "soundSlotLoadUpdate",
      11087816,
      176,
      1
@@ -3570,13 +3570,13 @@
      1
     ],
     [
-     "func_00A93148",
+     "soundSlotLoadEvent",
      11088200,
      40,
      1
     ],
     [
-     "func_00A93170",
+     "soundSlotStopEvent",
      11088240,
      80,
      1
@@ -3660,25 +3660,25 @@
      1
     ],
     [
-     "func_00A93610",
+     "unitSoundPlayNamed",
      11089424,
      164,
      1
     ],
     [
-     "func_00A936B8",
+     "battleDropActionArm",
      11089592,
      148,
      1
     ],
     [
-     "battleUnitResetCounters",
+     "actorResourcesReset",
      11089744,
      28,
      1
     ],
     [
-     "func_00A93770",
+     "battleDropActionUpdate",
      11089776,
      1284,
      1
@@ -3702,7 +3702,7 @@
      1
     ],
     [
-     "func_00A93E00",
+     "battleDropMessageDone",
      11091456,
      76,
      1
@@ -3738,19 +3738,19 @@
      1
     ],
     [
-     "func_00A93F58",
+     "calcStatSet",
      11091800,
      140,
      1
     ],
     [
-     "func_00A93FE8",
+     "calcStatSetBit",
      11091944,
      252,
      1
     ],
     [
-     "func_00A940E8",
+     "calcStatReset",
      11092200,
      140,
      1
@@ -3768,13 +3768,13 @@
      1
     ],
     [
-     "func_00A94218",
+     "calcStatTurn",
      11092504,
      216,
      1
     ],
     [
-     "func_00A942F0",
+     "unitRollRandomStat",
      11092720,
      140,
      1
@@ -3786,7 +3786,7 @@
      1
     ],
     [
-     "func_00A943F8",
+     "unitTurnEndDrains",
      11092984,
      696,
      1
@@ -3798,13 +3798,13 @@
      1
     ],
     [
-     "func_00A947E8",
+     "calcStatAtk",
      11093992,
      452,
      1
     ],
     [
-     "func_00A949B0",
+     "battleSceneMain",
      11094448,
      356,
      1
@@ -3816,19 +3816,19 @@
      1
     ],
     [
-     "func_00A94C68",
+     "combatSessionPickTargets",
      11095144,
      340,
      1
     ],
     [
-     "func_00A94DC0",
+     "combatSessionCollectTargets",
      11095488,
      664,
      1
     ],
     [
-     "func_00A95058",
+     "unitCanBeTargeted",
      11096152,
      48,
      1
@@ -3852,49 +3852,49 @@
      1
     ],
     [
-     "func_00A950D8",
+     "unitScriptEventSend",
      11096280,
      136,
      1
     ],
     [
-     "func_00A95160",
+     "thinkDispatch",
      11096416,
      248,
      1
     ],
     [
-     "func_00A95258",
+     "thinkSendEnd",
      11096664,
      48,
      1
     ],
     [
-     "func_00A95288",
+     "unitThinkStart",
      11096712,
      116,
      1
     ],
     [
-     "func_00A95300",
+     "unitThinkBoost",
      11096832,
      76,
      1
     ],
     [
-     "func_00A95350",
+     "unitParaFieldGet",
      11096912,
      284,
      1
     ],
     [
-     "func_00A95470",
+     "unitParaFieldSet",
      11097200,
      360,
      1
     ],
     [
-     "func_00A955D8",
+     "boostGaugeGetSlot",
      11097560,
      68,
      1
@@ -3906,19 +3906,19 @@
      1
     ],
     [
-     "func_00A95678",
+     "unitCommandUsable",
      11097720,
      76,
      1
     ],
     [
-     "func_00A956C8",
+     "unitThinkParty",
      11097800,
      64,
      1
     ],
     [
-     "func_00A95708",
+     "unitThinkEnemy",
      11097864,
      456,
      1
@@ -3930,37 +3930,37 @@
      1
     ],
     [
-     "func_00A95908",
+     "triangularRoll",
      11098376,
      148,
      1
     ],
     [
-     "func_00A959A0",
+     "targetPickLinked",
      11098528,
      180,
      1
     ],
     [
-     "func_00A95A58",
+     "unitPickActionAscending",
      11098712,
      524,
      1
     ],
     [
-     "func_00A95C68",
+     "unitPickActionDescending",
      11099240,
      524,
      1
     ],
     [
-     "func_00A95E78",
+     "unitCollectUsableSlots",
      11099768,
      244,
      1
     ],
     [
-     "func_00A95F70",
+     "unitPickHealSlot",
      11100016,
      1324,
      1
@@ -3972,7 +3972,7 @@
      1
     ],
     [
-     "battleTargetPickRandomOrHighest38",
+     "battleTargetPickRandomOrHighestHp",
      11101424,
      92,
      1
@@ -3984,7 +3984,7 @@
      1
     ],
     [
-     "func_00A965D0",
+     "targetPickRolled",
      11101648,
      176,
      1
@@ -4002,55 +4002,55 @@
      1
     ],
     [
-     "battleTargetPickHighest80",
+     "battleTargetPickHighestBreak",
      11102080,
      168,
      1
     ],
     [
-     "battleTargetPickHighest38",
+     "battleTargetPickHighestHp",
      11102248,
      168,
      1
     ],
     [
-     "battleTargetPickLowest38",
+     "battleTargetPickLowestHp",
      11102416,
      168,
      1
     ],
     [
-     "func_00A96978",
+     "unitCountUsableSlots",
      11102584,
      144,
      1
     ],
     [
-     "func_00A96A08",
+     "targetPickMostSlots",
      11102728,
      248,
      1
     ],
     [
-     "battleTargetPickLastPassing",
+     "battleTargetPickLastBroken",
      11102976,
      196,
      1
     ],
     [
-     "battleTargetPickLastPassingAlt",
+     "battleTargetPickLastAtQuarter",
      11103176,
      196,
      1
     ],
     [
-     "battleTargetPickLowest80",
+     "battleTargetPickLowestBreak",
      11103376,
      168,
      1
     ],
     [
-     "func_00A96D38",
+     "unitRollBoost",
      11103544,
      104,
      1
@@ -4068,7 +4068,7 @@
      1
     ],
     [
-     "func_00A96E00",
+     "unitRollBoostByEntry",
      11103744,
      112,
      1
@@ -4086,7 +4086,7 @@
      1
     ],
     [
-     "func_00A96EA8",
+     "battleCountersAddBattle",
      11103912,
      568,
      1
@@ -4098,7 +4098,7 @@
      1
     ],
     [
-     "func_00A97168",
+     "battleCountersAddAction",
      11104616,
      200,
      1
@@ -4110,25 +4110,25 @@
      1
     ],
     [
-     "counterBlockIncrementEventA",
+     "counterBlockIncrementBoost",
      11104992,
      40,
      1
     ],
     [
-     "counterBlockIncrementEventB",
+     "counterBlockIncrementCharge",
      11105032,
      40,
      1
     ],
     [
-     "func_00A97330",
+     "battleCountersCollect",
      11105072,
      680,
      1
     ],
     [
-     "func_00A975D8",
+     "battleCountersDumpAll",
      11105752,
      76,
      1
@@ -4182,19 +4182,19 @@
      1
     ],
     [
-     "ov02ValidateKeyedValue",
+     "dumpWriteText",
      11106160,
      96,
      1
     ],
     [
-     "func_00A977D0",
+     "battleCountersDump",
      11106256,
      1932,
      1
     ],
     [
-     "func_00A97F60",
+     "battleCountersDumpMode",
      11108192,
      512,
      1
@@ -4206,7 +4206,7 @@
      1
     ],
     [
-     "func_00A981B8",
+     "eucToShiftJis",
      11108792,
      304,
      1
@@ -69696,7 +69696,7 @@
      1
     ],
     [
-     "func_00A80668",
+     "LogoFirst",
      11011688,
      560,
      1
@@ -69768,7 +69768,7 @@
      1
     ],
     [
-     "func_00A81718",
+     "Title",
      11015960,
      2488,
      1

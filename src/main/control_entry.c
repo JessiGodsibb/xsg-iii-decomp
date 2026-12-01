@@ -91,9 +91,9 @@ void xglCdOpenDevice(void);
 void xglRenderMovieBegin(void);
 void xglStudioInit(void);
 void seLoadMasterBank(void);
-void func_00A80668(void);
+void LogoFirst(void);
 void xglCdLoadOverlay(unsigned int overlay);
-unsigned int func_00A81718(void);
+unsigned int Title(void);
 
 /* An overlay entry word (low 24 bits: the code address) seen as an address or as the function it names. */
 typedef union OverlayEntry {
@@ -118,16 +118,16 @@ int gameBootAndScreenLoop(int argc, char **argv) {
     xglStudioUpdate();
     seLoadMasterBank();
     xglCdLoadOverlay(1);
-    func_00A80668();
+    LogoFirst();
 
     for (;;) {
         xglCdLoadOverlay(1);
-        selection = func_00A81718();
+        selection = Title();
         if (selection == 0) {
             continue;
         }
         chosenScreen.address = selection & 0xFFFFFF;
-        if (chosenScreen.call == func_00A81718) {
+        if (chosenScreen.call == Title) {
             continue;
         }
         if ((selection >> 24) == 1) {

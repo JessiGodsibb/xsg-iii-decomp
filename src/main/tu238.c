@@ -1,4 +1,5 @@
 #include "common.h"
+#include "main/tu238.h"
 #include "shared.h"
 
 void textFormatHanTag(char *dst, const char *src);

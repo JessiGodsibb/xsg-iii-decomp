@@ -1,18 +1,62 @@
-/* header_harvest: hand-maintained (X3 express integration; tools/header_harvest.py leaves it alone). */
+/* header_harvest: hand-maintained (the battle advance block of tu000, read by tu040, tu045, tu057 and data_vpad). */
 #ifndef INCLUDE_OV02_TU000_H
 #define INCLUDE_OV02_TU000_H
 
-/* The advance block of ov02/tu000 (gAdvanceBlock, handed out by advanceBlockGet). */
+#include "shared.h"
+#include "ov02/tu003.h"
+#include "ov02/tu071.h"
+#include "ov02/tu060.h"
+
 typedef struct AdvanceBlock {
-    int advanceStatus;                  /* +0x00 */
-    unsigned char unk_04[0x4];
-    int pending;                        /* +0x08 */
-    int advanceState;                   /* +0x0C */
-    unsigned char unk_10[0x30 - 0x10];
-    int releaseSide;                    /* +0x30: unitCmdFadeOut stores 1 for a player unit, 2 for an enemy unit */
-    unsigned char unk_34[0x3C - 0x34];
+    s32 advanceStatus;                  /* +0x00 */
+    s32 unk_04;
+    s32 pending;                        /* +0x08 */
+    s32 advanceState;                   /* +0x0C */
+    s32 step;                           /* +0x10: the step machine state */
+    s32 unk_14;
+    s32 entryKind;                      /* +0x18: selects the command (1..9) */
+    s32 entryIndex;                     /* +0x1C */
+    CombatCommand *entry;               /* +0x20: the selected entry */
+    BattleUnit *target;                 /* +0x24 */
+    BattleUnit *unk_28;                 /* +0x28: the unit whose turn ends (unitStatTurn) */
+    BattleUnit *pickedTarget;           /* +0x2C: the target the command menu picked */
+    s32 releaseSide;                    /* +0x30: 1 and 2 end the battle with status 3 and 4 */
+    BattleUnit *unk_34;
+    s32 blockEntryNumber;               /* +0x38: the picked formation entry (formationPickEntry) */
 } AdvanceBlock;
 
 AdvanceBlock *advanceBlockGet(void);
+
+void advanceInit(void);
+void advanceStepPending(void);
+void advanceNextUnit(void);
+s32 advanceTargetReady(void);
+void advanceRunCurrentEntry(s32 advanceArg);
+void contextQueueEnd(BattleUnit *entry);
+void advanceEntryEnd(BattleUnit *entry);
+s32 advanceScriptWait(BattleUnit *unit);
+s32 advanceMenuUpdate(BattleUnit *entry);
+s32 advanceBoostInput(void);
+void advanceReset(BattleUnit *entry);
+void advanceMainMenuUpdate(BattleUnit *entry);
+void contextSetPhaseNine(BattleUnit *entry);
+void advanceSetPhaseOne(BattleUnit *entry);
+void advanceSetPhaseTwo(BattleUnit *entry);
+void advanceSetPhaseThree(BattleUnit *entry);
+void contextSetPhaseFive(BattleUnit *entry);
+void contextSetPhaseFour(BattleUnit *entry);
+void contextSetPhaseSix(BattleUnit *entry);
+void contextSetPhaseSeven(BattleUnit *entry);
+void contextSetPhaseEight(BattleUnit *entry);
+void contextAdvanceState(void);
+void contextStartAdvance(void);
+s32 contextPollAdvance(void);
+s32 contextFinishAdvance(void);
+s32 advanceIsFinished(void);
+void advanceCheckResult(void);
+void advanceQueueResultMotion(void);
+s32 advanceStatusGet(void);
+void actorApplyLevelMode(BattleUnit *levelOwner, s32 vpadBindMode);
+s32 advanceUpdate(void);
 
 #endif /* INCLUDE_OV02_TU000_H */

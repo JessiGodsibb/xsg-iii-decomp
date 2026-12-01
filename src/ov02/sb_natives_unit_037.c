@@ -1,26 +1,86 @@
 #include "common.h"
+#include "ov02/tu065.h"
+#include "ov02/tu017.h"
+#include "ov02/sb_natives_unit_037.h"
+#include "ov02/tu071.h"
 #include "shared.h"
+#include "ov02/calc.h"
+#include "ov02/unit_tbl.h"
 
 struct SbThread;
 
-int bgmIndexGet(void);
 extern int bgmIndex;
 
-typedef int s32;
-s32 func_00A8D928(s32 index);
+int vmArgGet(struct SbThread *call, int index);
+int vmKeyedEntryGet(struct SbThread *thread, int key);
 
 s32 sbNativeIndexForward(struct SbThread *call) {
     int forwardedIndex;
     forwardedIndex = vmArgGet(call, 1);
-    func_00A8D928(forwardedIndex);
+    formActionKeysAdd(forwardedIndex);
     return 1;
 }
 
-INCLUDE_ASM("asm/nonmatchings/ov02/sb_natives_unit_037", func_00A8D928);
+void formActionKeysAdd(s32 index)
+{
+    switch (index) {
+    case 1:
+        ov02ActionKeyAdd(13, 0x17);
+        ov02ActionKeyAdd(14, 0x1A);
+        ov02ActionKeyAdd(15, 0x1D);
+        ov02ActionKeyAdd(16, 0x20);
+        battleEntrySlot(13)->modeNumber = 2;
+        battleEntrySlot(14)->modeNumber = 2;
+        battleEntrySlot(15)->modeNumber = 2;
+        battleEntrySlot(16)->modeNumber = 2;
+        break;
+    case 2:
+        ov02ActionKeyAdd(13, 0x18);
+        ov02ActionKeyAdd(14, 0x1B);
+        ov02ActionKeyAdd(15, 0x1E);
+        ov02ActionKeyAdd(16, 0x21);
+        battleEntrySlot(13)->modeNumber = 3;
+        battleEntrySlot(14)->modeNumber = 3;
+        battleEntrySlot(15)->modeNumber = 3;
+        battleEntrySlot(16)->modeNumber = 3;
+        break;
+    case 3:
+        ov02ActionKeyAdd(2, 6);
+        return;
+    case 4:
+        ov02ActionKeyAdd(5, 15);
+    }
+}
 
-INCLUDE_ASM("asm/nonmatchings/ov02/sb_natives_unit_037", func_00A8DA50);
+int sbNativeSlotFlagsSet(struct SbThread *call)
+{
+    int entry;
 
-int vmArgGet(struct SbThread *thread, int argIndex);
+    switch (vmArgGet(call, 1)) {
+    case 1:
+        entry = 0x41;
+        break;
+    case 2:
+        entry = 0x42;
+        break;
+    case 3:
+        entry = 0x43;
+        break;
+    case 4:
+        entry = 0x44;
+        break;
+    default:
+        return 1;
+    }
+    ov02SlotFlagSet(1, entry);
+    ov02SlotFlagSet(2, entry);
+    ov02SlotFlagSet(3, entry);
+    ov02SlotFlagSet(4, entry);
+    ov02SlotFlagSet(5, entry);
+    ov02SlotFlagSet(6, entry);
+    ov02SlotFlagSet(7, entry);
+    return 1;
+}
 
 int bgmPlay(struct SbThread *call)
 {
@@ -74,7 +134,6 @@ s32 sbNativeSoundSlot1Wait(s32 unused_arg0, s32 *done) {
 }
 
 void sceneMaskSet(int value);
-int vmKeyedEntryGet(struct SbThread *thread, int value);
 void func_00A9DFB0(int a, int b, int *c, int d);
 extern int gRunEffEntry;
 
@@ -87,8 +146,6 @@ int runEffSet(struct SbThread *call)
 }
 
 s32 func_00A9DA28();
-s32 soundSlotsAllFree();
-
 s32 runEffWait(s32 unused_arg0, s32 *done) {
     func_00A9DA28();
     if (soundSlotsAllFree() == 0) {
@@ -102,23 +159,15 @@ s32 runEffWait(s32 unused_arg0, s32 *done) {
 #include "main/xenoActor.h"
 #include "main/xgl_2.h"
 
-struct BattleUnitPartial {
-    unsigned char unmodeled_00[0x2b4];
-    struct XenoActor *actor;
-};
-
-
-struct BattleUnitPartial *unitTblEntryGet(int index);
-
 int batScale(struct SbThread *call)
 {
-    struct BattleUnitPartial *battleUnit;
+    BattleUnit *battleUnit;
     float scale;
 
     battleUnit = unitTblEntryGet(vmArgGet(call, 1));
     scale = vmArgGet(call, 2) / 100.0f;
-    ((Vector4Elements *)&battleUnit->actor->scale)->component[0] = scale;
-    ((Vector4Elements *)&battleUnit->actor->scale)->component[1] = scale;
-    ((Vector4Elements *)&battleUnit->actor->scale)->component[2] = scale;
+    ((Vector4Elements *)&battleUnit->motionActor->scale)->component[0] = scale;
+    ((Vector4Elements *)&battleUnit->motionActor->scale)->component[1] = scale;
+    ((Vector4Elements *)&battleUnit->motionActor->scale)->component[2] = scale;
     return 1;
 }

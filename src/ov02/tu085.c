@@ -471,7 +471,7 @@ void entryPublishCurrent(s32 battleUnitHandle) {
     extern s32 func_00AAB820(s32, s32, s32, s32 *, s32);
     BattleSourceTable *activeSourceTable = &gBattleSourceTable;
     s32 activeIndex;
-    Ov02BattleSlot *actionStat;
+    CombatCommand *actionStat;
 
     actionStat = ov02BattleSlotGet(activeSourceTable->currentActionKind);
     activeIndex = activeSourceTable->currentActiveIndex;

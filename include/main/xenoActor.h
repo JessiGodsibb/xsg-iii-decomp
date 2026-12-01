@@ -150,7 +150,7 @@ struct XenoActor {
     float selectorRangeMin;                 /* +0x4FC: cached range minimum of package B's entry */
     short selectedEntry;                    /* +0x500: selected entry of package B */
     unsigned char unmodeled_502[2];
-    int rsrc[12];                           /* +0x504: XAct_Rsrc_Count entries */
+    void *rsrc[12];                         /* +0x504: XAct_Rsrc_Count entries */
     unsigned char unmodeled_534[0x53C - 0x534];
     int xstHeader;                          /* +0x53C: the xst header word of package B (tiMRPackageSetXstHeader) */
     void *pLocalMat;                        /* +0x540: heap-5 buffers (names from the original asserts), one 0x40-byte matrix per hierarchy transform */

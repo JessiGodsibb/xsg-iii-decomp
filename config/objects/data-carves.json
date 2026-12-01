@@ -86085,6 +86085,255 @@
     }
    ]
   },
+  "ov01/tu001": {
+   ".rodata": [
+    {
+     "range": [
+      "0x00a85390",
+      "0x00a853ac"
+     ],
+     "generated": [
+      "0x00a85390",
+      "0x00a853ac"
+     ],
+     "generated_by": [
+      "Title"
+     ],
+     "c_owned_symbols": [
+      "jtbl_00A85390"
+     ],
+     "also_referenced_by_c": [],
+     "basis": {
+      "kind": "derived",
+      "tool": "tools/tu/data_carve.py derive",
+      "object": "build/ov01/build/scaffold/src/ov01/tu001.o"
+     }
+    }
+   ]
+  },
+  "ov02/tu000": {
+   ".rodata": [
+    {
+     "range": [
+      "0x00ab8520",
+      "0x00ab85b0"
+     ],
+     "generated": [
+      "0x00ab8520",
+      "0x00ab85a4"
+     ],
+     "generated_by": [
+      "advanceMenuUpdate",
+      "advanceFillCommand"
+     ],
+     "c_owned_symbols": [
+      "jtbl_00AB8520",
+      "jtbl_00AB8580"
+     ],
+     "also_referenced_by_c": [
+      "gHitResultPhases"
+     ],
+     "basis": {
+      "kind": "derived",
+      "tool": "tools/tu/data_carve.py derive",
+      "object": "build/ov02/build/scaffold/src/ov02/tu000.o"
+     }
+    }
+   ]
+  },
+  "ov02/tu003": {
+   ".rodata": [
+    {
+     "range": [
+      "0x00ab85b0",
+      "0x00ab8630"
+     ],
+     "generated": [
+      "0x00ab85b0",
+      "0x00ab8628"
+     ],
+     "generated_by": [
+      "calcHit",
+      "calcDmg",
+      "calcHpDmg"
+     ],
+     "c_owned_symbols": [
+      "jtbl_00AB85B0",
+      "jtbl_00AB85D0",
+      "jtbl_00AB8600"
+     ],
+     "also_referenced_by_c": [
+      "gHitTypeBonusFlags",
+      "gDamageTypeBonusFlags"
+     ],
+     "basis": {
+      "kind": "derived",
+      "tool": "tools/tu/data_carve.py derive",
+      "object": "build/ov02/build/scaffold/src/ov02/tu003.o"
+     }
+    }
+   ]
+  },
+  "ov02/tu009": {
+   ".rodata": [
+    {
+     "range": [
+      "0x00ab8630",
+      "0x00ab8658"
+     ],
+     "generated": [
+      "0x00ab8630",
+      "0x00ab8654"
+     ],
+     "generated_by": [
+      "ov02EntryByteByKind"
+     ],
+     "c_owned_symbols": [
+      "jtbl_00AB8630"
+     ],
+     "also_referenced_by_c": [],
+     "basis": {
+      "kind": "derived",
+      "tool": "tools/tu/data_carve.py derive",
+      "object": "build/ov02/build/scaffold/src/ov02/tu009.o"
+     }
+    }
+   ]
+  },
+  "ov02/tu010": {
+   ".rodata": [
+    {
+     "range": [
+      "0x00ab8660",
+      "0x00ab8690"
+     ],
+     "generated": [
+      "0x00ab8660",
+      "0x00ab8684"
+     ],
+     "generated_by": [
+      "ov02RecordNameByKind"
+     ],
+     "c_owned_symbols": [
+      "jtbl_00AB8660"
+     ],
+     "also_referenced_by_c": [
+      "gEmptyUnitName"
+     ],
+     "basis": {
+      "kind": "derived",
+      "tool": "tools/tu/data_carve.py derive",
+      "object": "build/ov02/build/scaffold/src/ov02/tu010.o"
+     }
+    }
+   ]
+  },
+  "ov02/tu014": {
+   ".rodata": [
+    {
+     "range": [
+      "0x00ab8690",
+      "0x00ab86e0"
+     ],
+     "generated": [
+      "0x00ab8690",
+      "0x00ab86e0"
+     ],
+     "generated_by": [
+      "unitApplyStatDeltas",
+      "entryWearsDefaultArmor"
+     ],
+     "c_owned_symbols": [
+      "jtbl_00AB8690",
+      "D_00AB86B8"
+     ],
+     "also_referenced_by_c": [],
+     "basis": {
+      "kind": "derived",
+      "tool": "tools/tu/data_carve.py derive",
+      "object": "build/ov02/build/scaffold/src/ov02/tu014.o"
+     }
+    }
+   ]
+  },
+  "ov02/tu015": {
+   ".rodata": [
+    {
+     "range": [
+      "0x00ab86e0",
+      "0x00ab8700"
+     ],
+     "generated": [
+      "0x00ab86e0",
+      "0x00ab86fc"
+     ],
+     "generated_by": [
+      "ov02EntryEquip"
+     ],
+     "c_owned_symbols": [
+      "jtbl_00AB86E0"
+     ],
+     "also_referenced_by_c": [],
+     "basis": {
+      "kind": "derived",
+      "tool": "tools/tu/data_carve.py derive",
+      "object": "build/ov02/build/scaffold/src/ov02/tu015.o"
+     }
+    }
+   ]
+  },
+  "ov02/tu017": {
+   ".rodata": [
+    {
+     "range": [
+      "0x00ab8700",
+      "0x00ab8730"
+     ],
+     "generated": [
+      "0x00ab8700",
+      "0x00ab872c"
+     ],
+     "generated_by": [
+      "ov02GrowthApply"
+     ],
+     "c_owned_symbols": [
+      "jtbl_00AB8700"
+     ],
+     "also_referenced_by_c": [],
+     "basis": {
+      "kind": "derived",
+      "tool": "tools/tu/data_carve.py derive",
+      "object": "build/ov02/build/scaffold/src/ov02/tu017.o"
+     }
+    }
+   ]
+  },
+  "ov02/tu022": {
+   ".rodata": [
+    {
+     "range": [
+      "0x00ab8790",
+      "0x00ab87b0"
+     ],
+     "generated": [
+      "0x00ab8790",
+      "0x00ab87a4"
+     ],
+     "generated_by": [
+      "unitShowCommandName"
+     ],
+     "c_owned_symbols": [
+      "jtbl_00AB8790"
+     ],
+     "also_referenced_by_c": [],
+     "basis": {
+      "kind": "derived",
+      "tool": "tools/tu/data_carve.py derive",
+      "object": "build/ov02/build/scaffold/src/ov02/tu022.o"
+     }
+    }
+   ]
+  },
   "ov02/tu025": {
    ".bss": [
     {
@@ -86241,6 +86490,178 @@
       "kind": "derived",
       "tool": "tools/tu/data_carve.py derive",
       "object": "build/ov02/build/scaffold/src/ov02/unit_side_table.o"
+     }
+    }
+   ]
+  },
+  "ov02/tu031": {
+   ".rodata": [
+    {
+     "range": [
+      "0x00ab87b0",
+      "0x00ab87d0"
+     ],
+     "generated": [
+      "0x00ab87b0",
+      "0x00ab87d0"
+     ],
+     "generated_by": [
+      "sbNativePickTarget"
+     ],
+     "c_owned_symbols": [
+      "jtbl_00AB87B0"
+     ],
+     "also_referenced_by_c": [],
+     "basis": {
+      "kind": "derived",
+      "tool": "tools/tu/data_carve.py derive",
+      "object": "build/ov02/build/scaffold/src/ov02/tu031.o"
+     }
+    }
+   ]
+  },
+  "ov02/tu035": {
+   ".rodata": [
+    {
+     "range": [
+      "0x00ab87d0",
+      "0x00ab87f0"
+     ],
+     "generated": [
+      "0x00ab87d0",
+      "0x00ab87f0"
+     ],
+     "generated_by": [
+      "batSetLight"
+     ],
+     "c_owned_symbols": [
+      "jtbl_00AB87D0"
+     ],
+     "also_referenced_by_c": [],
+     "basis": {
+      "kind": "derived",
+      "tool": "tools/tu/data_carve.py derive",
+      "object": "build/ov02/build/scaffold/src/ov02/sb_natives_unit_035.o"
+     }
+    }
+   ]
+  },
+  "ov02/tu044": {
+   ".rodata": [
+    {
+     "range": [
+      "0x00ab8ae0",
+      "0x00ab8b60"
+     ],
+     "generated": [
+      "0x00ab8ae0",
+      "0x00ab8b60"
+     ],
+     "generated_by": [
+      "monsCommandQueueRun",
+      "monsApplyHits",
+      "monsQueueReaction"
+     ],
+     "c_owned_symbols": [
+      "jtbl_00AB8AE0",
+      "jtbl_00AB8B10",
+      "jtbl_00AB8B40"
+     ],
+     "also_referenced_by_c": [
+      "gMonsSecondarySteps"
+     ],
+     "basis": {
+      "kind": "derived",
+      "tool": "tools/tu/data_carve.py derive",
+      "object": "build/ov02/build/scaffold/src/ov02/tu044.o"
+     }
+    }
+   ]
+  },
+  "ov02/tu045": {
+   ".rodata": [
+    {
+     "range": [
+      "0x00ab8b60",
+      "0x00ab8b78"
+     ],
+     "generated": [
+      "0x00ab8b60",
+      "0x00ab8b78"
+     ],
+     "generated_by": [
+      "actionStateStep"
+     ],
+     "c_owned_symbols": [
+      "jtbl_00AB8B60"
+     ],
+     "also_referenced_by_c": [],
+     "basis": {
+      "kind": "derived",
+      "tool": "tools/tu/data_carve.py derive",
+      "object": "build/ov02/build/scaffold/src/ov02/tu045.o"
+     }
+    }
+   ]
+  },
+  "ov02/tu049": {
+   ".rodata": [
+    {
+     "range": [
+      "0x00ab8c70",
+      "0x00ab8cc0"
+     ],
+     "generated": [
+      "0x00ab8c70",
+      "0x00ab8cc0"
+     ],
+     "generated_by": [
+      "battleDropActionUpdate"
+     ],
+     "c_owned_symbols": [
+      "jtbl_00AB8C70",
+      "jtbl_00AB8C90"
+     ],
+     "also_referenced_by_c": [
+      "gDropFirstScratchpadCommand",
+      "gDropSecondScratchpadCommand"
+     ],
+     "basis": {
+      "kind": "derived",
+      "tool": "tools/tu/data_carve.py derive",
+      "object": "build/ov02/build/scaffold/src/ov02/tu049.o"
+     }
+    }
+   ]
+  },
+  "ov02/tu053": {
+   ".rodata": [
+    {
+     "range": [
+      "0x00ab8ce0",
+      "0x00ab8db8"
+     ],
+     "generated": [
+      "0x00ab8ce0",
+      "0x00ab8db4"
+     ],
+     "generated_by": [
+      "unitParaFieldGet",
+      "unitParaFieldSet"
+     ],
+     "c_owned_symbols": [
+      "jtbl_00AB8CE0",
+      "jtbl_00AB8D40",
+      "jtbl_00AB8DA0"
+     ],
+     "also_referenced_by_c": [
+      "gValueThreadName",
+      "gUnitEventThreadName"
+     ],
+     "basis": {
+      "kind": "derived",
+      "tool": "tools/tu/data_carve.py derive",
+      "object": "build/ov02/build/scaffold/src/ov02/tu053.o"
      }
     }
    ]

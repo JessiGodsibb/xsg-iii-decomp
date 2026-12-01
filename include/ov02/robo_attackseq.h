@@ -23,10 +23,10 @@ typedef struct RoboAttackSeqHandler {
     const char *name;
 } RoboAttackSeqHandler;
 
-/* BattleStats.unk_10/unk_11 of one unit, kept while the sequence runs. */
+/* BattleStats.hitRate and evadeRate of one unit, kept while the sequence runs. */
 typedef struct RoboAttackSavedStats {
-    int unk_11;
-    int unk_10;
+    int evadeRate;
+    int hitRate;
 } RoboAttackSavedStats;
 
 /* Attack sequence state at gRoboAttackSeq (0xE8 bytes). */

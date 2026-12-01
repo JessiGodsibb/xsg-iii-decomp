@@ -48,7 +48,6 @@ void xglFontPrintDirect(const char *text);
 #define CAPTION_PNG_FILE_OFFSET 0x10000      /* from the work area: the png file is read here */
 #define CAPTION_MAGIC_MONO 0x6F6E6F6D        /* "mono" read as a little-endian word */
 #define CAPTION_MODE_MONO 1                  /* captionPlayMode.mode of a "mono" script */
-#define VIF_CODE_DIRECTHL 0x51000000         /* low halfword: quadword count */
 #define SYNOPSIS_TABLE_ADDRESS 0x1F00000     /* the synopsis screen is built here */
 #define SYNOPSIS_VIEWER_BUFFER_SIZE 0x100000
 #define SYNOPSIS_IMAGE_OFFSET 0x1FE00        /* decoded background */

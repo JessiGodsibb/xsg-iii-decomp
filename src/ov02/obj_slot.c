@@ -1,7 +1,7 @@
 #include "common.h"
 #include "shared.h"
-
-void *battleCallbackSlotClaim(void);
+#include "ov02/battle_slot.h"
+#include "ov02/obj_slot.h"
 
 #define SAVE_STACK_LEVEL_CELLS 5  /* cells per SaveStack level */
 #define SAVE_STACK_LEVELS 4       /* levels of a SaveStack (a push to this depth is refused) */
@@ -9,13 +9,6 @@ void *battleCallbackSlotClaim(void);
 struct SaveStack;
 
 #include "ov02/tu030.h"
-
-
-struct SaveStack *battleStackNew(void);
-
-void battleStackPop(struct SaveStack *stack);
-void battleStackPush(struct SaveStack *stack, SaveStackStep pushedStep);
-void battleStackSetSuccessorStep(struct SaveStack *stack, SaveStackStep successorStep);
 
 /* battleStackNew: takes a save stack from battleCallbackSlotClaim (battle_slot.h) and resets its depth and top. */
 struct SaveStack *battleStackNew(void) {

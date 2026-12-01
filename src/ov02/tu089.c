@@ -2,6 +2,7 @@
  * OV02 original TU 89: 0x00ab1310..0x00ab1918 (15 functions)
  */
 #include "common.h"
+#include "ov02/tu010.h"
 
 typedef signed char s8;
 typedef int s32;
@@ -107,20 +108,18 @@ void RgDispModelWaitIdle(void) {
     }
 }
 
-void func_00A84998();
 
-void RgDispModelFlush(void) {
-    func_00A84998();
+char *RgDispModelFlush(s32 entryNumber) {
+    return batUnitNameGet(entryNumber);
 }
 
-extern s32 gStringTableNullEntry;
-s32 *stringTableGet();
+extern char gStringTableNullEntry;
 
-s32 *stringTableEntryGet(s32 stringIndex) {
+char *stringTableEntryGet(s32 stringIndex) {
     if (stringIndex < 0) {
         return &gStringTableNullEntry;
     }
-    return stringTableGet();
+    return stringTableGet(stringIndex);
 }
 
 extern s32 gBattleResultBuffer;

@@ -2,51 +2,94 @@
  * OV02 original TU 19: 0x00a88e28..0x00a89128 (6 functions)
  */
 #include "common.h"
+#include "main/battle_shared.h"
+#include "shared.h"
+#include "ov02/tu013.h"
+#include "ov02/data_vpad.h"
+#include "ov02/tu071.h"
+#include "ov02/tu019.h"
 
-typedef int s32;
-typedef signed char s8;
-typedef short s16;
-typedef unsigned char u8;
-
-typedef struct TargetingInfo {
-    u8 unk_00[0x3E];
-    s16 lookupKey;
-    u8 unk_40[0x32];
-    s16 targetId;
-} TargetingInfo;
-
-typedef struct TargetingUnit {
-    u8 unk_000[0x2B0];
-    TargetingInfo *targetingInfo;
-} TargetingUnit;
-
-extern unsigned char gTargetingSlotTable[];
-extern s32 D_00ABFA68;
-s32 func_00A89768();
-s32 memset();
+extern TargetingSlot gTargetingSlotTable[3][5];
+extern TargetingSlot D_00ABFA68;
+void *memset(void *destination, int value, unsigned int count);
 
 void targetingSlotTablesReset(void) {
-    func_00A89768();
-    memset(&gTargetingSlotTable, 0, 0x78);
-    memset(&D_00ABFA68, 0, 8);
+    vpadTaskStart();
+    memset(gTargetingSlotTable, 0, sizeof(gTargetingSlotTable));
+    memset(&D_00ABFA68, 0, sizeof(D_00ABFA68));
 }
 
-INCLUDE_ASM("asm/nonmatchings/ov02/tu019", func_00A88E68);
+extern u8 D_004B3786;
 
-INCLUDE_ASM("asm/nonmatchings/ov02/tu019", func_00A88E78);
+s32 targetingSlotsEnabled(void)
+{
+    return D_004B3786 == 0;
+}
 
-INCLUDE_ASM("asm/nonmatchings/ov02/tu019", func_00A88F60);
+void targetingSlotSet(BattleUnit *unit, s32 mode, s32 first, s32 second)
+{
+    s32 id = unit->stats->tblSlot;
 
-s32 func_00A88E68();
-
-void slotEntryClearIfFlag(TargetingUnit *targetingUnit) {
-    if ((targetingUnit->targetingInfo->lookupKey < 0x12) && (func_00A88E68() != 0)) {
-        memset(gTargetingSlotTable + (targetingUnit->targetingInfo->targetId * 0x28), 0, 0x28);
+    if (unit->stats->lookupKey >= BATTLE_UNIT_COUNT) {
+        return;
+    }
+    if (mode == 0) {
+        gTargetingSlotTable[id][mode].line = first;
+        gTargetingSlotTable[id][mode].entryNumber = second;
+    } else if (targetingSlotsEnabled() != 0) {
+        switch (mode) {
+        case 1:
+        case 2:
+        case 4:
+            gTargetingSlotTable[id][mode].line = first;
+            gTargetingSlotTable[id][mode].entryNumber = second;
+            break;
+        case 3:
+            D_00ABFA68.line = first;
+            D_00ABFA68.entryNumber = second;
+            break;
+        }
     }
 }
 
-void slotEntryClearUnlessFlag(TargetingUnit *targetingUnit) {
-    if ((targetingUnit->targetingInfo->lookupKey < 0x12) && (func_00A88E68() == 0)) {
-        memset(gTargetingSlotTable + (targetingUnit->targetingInfo->targetId * 0x28), 0, 0x28);
+extern TargetingSlot gEmptyTargetingSlot;
+TargetingSlot *targetingSlotGet(BattleUnit *unit, s32 mode)
+{
+    s32 id = unit->stats->tblSlot;
+    TargetingSlot *shared;
+
+    if (unit->stats->lookupKey >= BATTLE_UNIT_COUNT) {
+        return &gEmptyTargetingSlot;
+    }
+    if (mode == 0) {
+        return &gTargetingSlotTable[id][mode];
+    }
+    if (targetingSlotsEnabled() == 0) {
+        return &gEmptyTargetingSlot;
+    }
+    switch (mode) {
+    case 1:
+    case 2:
+    case 4:
+        return &gTargetingSlotTable[id][mode];
+    case 3:
+        shared = &D_00ABFA68;
+        if (ov02ItemCountGet(shared->entryNumber) <= 0) {
+            return &gEmptyTargetingSlot;
+        }
+        return shared;
+    }
+    return 0;
+}
+
+void slotEntryClearIfFlag(BattleUnit *targetingUnit) {
+    if ((targetingUnit->stats->lookupKey < BATTLE_UNIT_COUNT) && (targetingSlotsEnabled() != 0)) {
+        memset(gTargetingSlotTable[targetingUnit->stats->tblSlot], 0, sizeof(gTargetingSlotTable[0]));
+    }
+}
+
+void slotEntryClearUnlessFlag(BattleUnit *targetingUnit) {
+    if ((targetingUnit->stats->lookupKey < BATTLE_UNIT_COUNT) && (targetingSlotsEnabled() == 0)) {
+        memset(gTargetingSlotTable[targetingUnit->stats->tblSlot], 0, sizeof(gTargetingSlotTable[0]));
     }
 }

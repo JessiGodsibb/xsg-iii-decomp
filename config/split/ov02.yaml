@@ -58,8 +58,7 @@ segments:
     subsegments:
       - [0x1000, c, ov02/tu000]
       - [0x2558, c, ov02/boost_gauge]
-      - [0x2920, c, ov02/tu002]
-      - [0x2B48, c, ov02/tu003]
+      - [0x2920, c, ov02/tu003]
       - [0x47C0, c, ov02/tu004]
       - [0x49A8, c, ov02/tu005]
       - [0x4B80, c, ov02/tu006]

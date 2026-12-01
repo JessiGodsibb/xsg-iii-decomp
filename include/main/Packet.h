@@ -69,4 +69,6 @@ struct XglPacket {
     u32 bufferSize;
 };
 
+#define VIF_CODE_DIRECTHL 0x51000000         /* low halfword: quadword count */
+
 #endif

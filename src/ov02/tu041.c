@@ -2,56 +2,113 @@
  * OV02 original TU 41: 0x00a8e830..0x00a8ed30 (6 functions)
  */
 #include "common.h"
+#include "main/tu238.h"
+#include "main/battle_shared.h"
+#include "ov02/tu041.h"
+#include "ov02/tu003.h"
+#include "ov02/tu060.h"
+#include "ov02/tu071.h"
+#include "ov02/tu061.h"
 
-typedef signed char s8;
-typedef unsigned char u8;
-typedef int s32;
-s32 func_00A8E8C0(void *actor, s32 variant);
-s32 func_00A8EA30(void *actor);
-s32 func_00A8EAF0(void *actor);
-s32 func_00A8EBA8(void *actor);
-
-/* Per-actor block reached through the pointer at +0x18 of the actor. */
-typedef struct ActorBlock {
-    u8 unk_00[0x06];
-    u8 actorUpdateFlags;   /* +0x06: bit 0 blocks the update, bit 5 selects func_00A8EAF0 */
-    u8 unk_07[0x1E - 0x07];
-    s8 handlerSelector;    /* +0x1E: high nibble selects func_00A8E8C0 */
-} ActorBlock;
-
-/* Actor whose only field used here is the block pointer at +0x18. */
-typedef struct ActorWithBlock {
-    u8 unk_00[0x18];
-    ActorBlock *actorBlock;
-} ActorWithBlock;
-
-void actorBlockUpdate(ActorWithBlock *actor) {
-    ActorBlock *actorBlock = actor->actorBlock;
-    s32 handlerSelect = actorBlock->handlerSelector & 0xF0;
+void actorBlockUpdate(CombatSession *session) {
+    CombatCommand *command = session->attackers[0].command;
+    s32 handlerSelect = (s8) command->unk_1E & 0xF0;
     s32 handled;
 
-    if (!(actorBlock->actorUpdateFlags & 1 & 0xFF)) {
+    if (!(command->flags & 1 & 0xFF)) {
         handled = 0;
         if (handlerSelect != 0) {
-            func_00A8E8C0(actor, handlerSelect);
+            combatSessionPlaceUnits(session, handlerSelect);
             handled = 1;
         }
         if (handled == 0) {
-            if (actorBlock->actorUpdateFlags & 0x20) {
-                func_00A8EAF0(actor);
+            if (command->flags & 0x20) {
+                combatSessionPlaceFar(session);
             } else {
-                func_00A8EA30(actor);
+                combatSessionPlaceNear(session);
             }
         }
     }
-    func_00A8EBA8(actor);
+    combatSessionStartEvent(session);
 }
 
-INCLUDE_ASM("asm/nonmatchings/ov02/tu041", func_00A8E8C0);
+void combatSessionPlaceUnits(CombatSession *actor, s32 variant)
+{
+    CombatSession *state = actor;
+    BattleUnit *target;
+    s32 offsets[2];
+    float facing;
+    s32 total;
 
-INCLUDE_ASM("asm/nonmatchings/ov02/tu041", func_00A8EA30);
+    switch (variant) {
+    case 0x10:
+        unitSetPositionPercent(state->attackers[0].unit, 0, 0);
+        facing = state->attackers[0].facing;
+        target = state->targets[0].unit;
+        unitSetPositionPercent(target, 0, 0);
+        if (state->attackers[0].unit->targetingFlags & 0x80) {
+            facing += PI_F;
+        }
+        unitSetFacing(target, facing);
+        break;
+    case 0x20:
+        unitSetPositionPercent(state->attackers[0].unit, 0, 0);
+        target = state->targets[0].unit;
+        unitSetPositionPercent(target, 0, target->stats->percent);
+        break;
+    case 0x30:
+        unitSetPositionPercent(state->attackers[0].unit, 0, 200);
+        total = state->targets[0].unit->stats->percent + state->targets[1].unit->stats->percent + 200;
+        offsets[0] = -(total / 2);
+        offsets[1] = total - total / 2;
+        target = state->targets[0].unit;
+        unitSetPositionPercent(target, offsets[0], -target->stats->percent);
+        target = state->targets[1].unit;
+        unitSetPositionPercent(target, offsets[1], -target->stats->percent);
+        break;
+    }
+}
 
-INCLUDE_ASM("asm/nonmatchings/ov02/tu041", func_00A8EAF0);
+void combatSessionPlaceNear(CombatSession *actor)
+{
+    s32 value = 0xC8;
+    BattleUnit *unit;
+
+    unit = actor->attackers[0].unit;
+    if (unit->stats->lookupKey >= BATTLE_UNIT_COUNT) {
+        value = -unit->stats->percent;
+    }
+    unitSetPositionPercent(actor->attackers[0].unit, 0, (actor->attackers[0].unit->targetingFlags & 0x80) ? -value : value);
+    value = 0xC8;
+    unit = actor->targets[0].unit;
+    if (!(actor->attackers[0].command->flags & 8)) {
+        if (unit->stats->lookupKey >= BATTLE_UNIT_COUNT) {
+            value = -unit->stats->percent;
+        }
+        unitSetPositionPercent(unit, 0, (actor->attackers[0].unit->targetingFlags & 0x80) ? -value : value);
+    }
+}
+
+void combatSessionPlaceFar(CombatSession *self) {
+    BattleUnit *unit;
+    s32 amount;
+
+    amount = 0x12C;
+    unit = self->attackers[0].unit;
+    if (unit->stats->lookupKey >= BATTLE_UNIT_COUNT) {
+        amount = -0x12C - unit->stats->percent;
+    }
+    unitSetPositionPercent(unit, 0, amount);
+
+    amount = 0x12C;
+    unit = self->targets[0].unit;
+    if (!(self->attackers[0].command->flags & 8)) {
+        if (unit->stats->lookupKey >= BATTLE_UNIT_COUNT) {
+            amount = -0x12C - unit->stats->percent;
+        }
+        unitSetPositionPercent(unit, 0, amount);
+    }
+}
 
 void textEndScene(void);
 
@@ -59,4 +116,63 @@ void ov02PendingCommit(void) {
     textEndScene();
 }
 
-INCLUDE_ASM("asm/nonmatchings/ov02/tu041", func_00A8EBA8);
+void combatSessionStartEvent(CombatSession *state)
+{
+    CombatCommand *command;
+    BattleUnit *attacker;
+    s32 targetEntry;
+    s32 attackerEntry;
+    s32 value;
+
+    command = state->attackers[0].command;
+    attacker = state->attackers[0].unit;
+    targetEntry = state->targets[0].unit->stats->tblSlot;
+    attackerEntry = attacker->stats->tblSlot;
+    value = state->attackers[0].commandId;
+    if (command->moveFlags & 0x400) {
+        if (command->kind == 2 && (unsigned int) (value - 0x41) < 4) {
+            func_0025D2D8();
+        }
+        return;
+    }
+    switch (command->kind) {
+    case 2:
+        if (command->actionKind == 1) {
+            if (command->flags & 8) {
+                func_0025D0B8(targetEntry);
+            } else {
+                textSubmitBandEntry1500(targetEntry);
+            }
+            break;
+        }
+        if (command->actionKind == 6) {
+            if (command->flags & 8) {
+                func_0025CD08(attackerEntry, targetEntry);
+            } else {
+                textSubmitIndexEntry(attackerEntry, targetEntry);
+            }
+            break;
+        }
+        /* fall through */
+    case 3:
+        if (command->flags & 8) {
+            func_0025D130(targetEntry);
+        } else {
+            textSubmitBandEntry1830(targetEntry);
+        }
+        break;
+    default:
+        if (attacker->targetingFlags & 0x80) {
+            textSubmitScoredEntry(attackerEntry, targetEntry);
+        } else if (command->flags & 8) {
+            func_0025CD08(attackerEntry, targetEntry);
+        } else if (command->flags & 4) {
+            textSubmitBandEntry1830(targetEntry);
+        } else if (command->flags & 0x20) {
+            textSubmitIndexEntry(attackerEntry, targetEntry);
+        } else {
+            textSubmitSlotPairByLevel(attackerEntry, targetEntry);
+        }
+        break;
+    }
+}

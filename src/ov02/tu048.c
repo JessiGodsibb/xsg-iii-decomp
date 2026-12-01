@@ -2,59 +2,93 @@
  * OV02 original TU 48: 0x00a92c88..0x00a936b8 (28 functions)
  */
 #include "common.h"
-
-typedef int s32;
+#include "main/sound_driver.h"
+#include "main/battle_shared.h"
+#include "main/xc_decode.h"
+#include "main/tu176.h"
+#include "ov02/tu014.h"
+#include "ov02/mons_slot.h"
+#include "ov02/tu048.h"
+#include "ov02/tu003.h"
 #include "ov02/tu060.h"
+#include "ov02/boost_gauge.h"
+#include "ov02/unit_tbl.h"
 
-/* 8-byte sound table record: the id is the only word this TU reads. */
+/* The sound ids of a slot. */
 typedef struct SoundSlotEntry {
-    s32 id;                             /* +0x00 */
-    unsigned char unmodeled_04[4];      /* +0x04 */
+    s32 id;                             /* +0x00: the driver slot */
+    s32 firstVoice;                     /* +0x04: the id of its voice 1 */
 } SoundSlotEntry;
+
+/* One 8-byte slot record of the driver state: the id and the handle of the running slot. */
+typedef struct SoundBankSlot {
+    s32 id;                             /* +0x00 */
+    void *bank;                         /* +0x04: the loaded bank, null when the slot is free */
+} SoundBankSlot;
 
 /* Sound driver state block (0x40 bytes), cleared by soundSlotSystemInit. */
 typedef struct SoundDriverState {
-    unsigned char unmodeled_00[0x30];
-    s32 currentSoundId;                 /* +0x30 */
-    s32 currentValue;                   /* +0x34 */
-    unsigned char unmodeled_38[0x8];
+    SoundBankSlot slots[8];           /* +0x00 */
 } SoundDriverState;
-
-/* The sound slot halfword of a unit pool entry at +0xDA (past what tu060.h claims). */
-typedef struct UnitPoolSoundSlot {
-    unsigned char unmodeled_00[0xDA];
-    short soundSlot;                    /* +0xDA */
-} UnitPoolSoundSlot;
-#define unitPoolSoundSlot(unit) (((UnitPoolSoundSlot *) (unit)->lookupKeyRecord)->soundSlot)
-
-/* Sound request record read by unitSoundStartRecord. */
-typedef struct SoundRequest {
-    unsigned char unmodeled_00[7];
-    unsigned char playMode;             /* +0x07 */
-    unsigned char unmodeled_08[0x14];
-    signed char number;                 /* +0x1C */
-} SoundRequest;
 
 extern s32 gSoundSlotHandles[8];
 extern SoundDriverState gSoundDriverState;
 extern s32 gCurrentSoundSlot;
 extern s32 D_00AC340C;
-extern SoundSlotEntry gSoundCurrentSlots[];
 extern SoundSlotEntry gSoundHandleSlots[];
-extern SoundSlotEntry gSoundVoiceSlots[];
 extern s32 gCurrentSoundId;
-extern s32 gSoundStartFlag;
 extern s32 gSoundAlternateToggle;
 int func_0018EC68(s32 soundId);
 
 void soundSlotTableClear(void) {
-    extern void *memset(void *, int, unsigned int);
+    extern void *memset(void *destination, int value, unsigned int count);
     memset(&gSoundSlotHandles, 0, 0x20);
 }
 
-INCLUDE_ASM("asm/nonmatchings/ov02/tu048", func_00A92CB0);
+void func_0018FAC8(int value);
+void soundSlotSystemReset(void)
+{
+    s32 i;
 
-INCLUDE_ASM("asm/nonmatchings/ov02/tu048", func_00A92D48);
+    for (i = 3; i < 8; i++) {
+        gSoundSlotHandles[i] = 0;
+    }
+    for (i = 0; i < 3; i++) {
+        if (gSoundSlotHandles[i] != battleRosterEntryIdGet(i, battleCurrentRosterIndexGet())) {
+            gSoundSlotHandles[i] = 0;
+        }
+    }
+    soundSlotSystemInit();
+    func_0018FAC8(1);
+}
+
+s32 soundSlotClaim(s32 key, void *bank) {
+    s32 start;
+    s32 end;
+    s32 i;
+
+    if (key < BATTLE_UNIT_COUNT) {
+        start = 0;
+        end = 2;
+    } else {
+        start = 3;
+        end = 5;
+    }
+    for (i = start; i <= end; i++) {
+        if (gSoundSlotHandles[i] == key) {
+            return i;
+        }
+    }
+    for (i = start; i <= end; i++) {
+        if (gSoundSlotHandles[i] == 0) {
+            gSoundSlotHandles[i] = key;
+            gSoundDriverState.slots[i].id = gSoundHandleSlots[i].id;
+            gSoundDriverState.slots[i].bank = bank;
+            return i;
+        }
+    }
+    return -1;
+}
 
 void soundSlotHandleClear(s32 soundSlot) {
     if ((soundSlot != -1) && (soundSlot < 8)) {
@@ -62,13 +96,11 @@ void soundSlotHandleClear(s32 soundSlot) {
     }
 }
 
-void soundSlotVoiceStop(s32 soundSlot, s32 idOffset);
-void soundSlotStop(s32 index);
 void soundSlotSetDriverParam(s32 index, s32 value);
 void soundDriverSetEnable(s32 unusedArg, s32 flag);
 
 void soundSlotSystemInit(void) {
-    extern void *memset(void *, int, unsigned int);
+    extern void *memset(void *destination, int value, unsigned int count);
     memset(&gSoundDriverState, 0, 0x40);
     gCurrentSoundSlot = 0;
     D_00AC340C = 0;
@@ -78,42 +110,85 @@ void soundSlotSystemInit(void) {
     soundSlotSetDriverParam(1, 1);
 }
 
-INCLUDE_ASM("asm/nonmatchings/ov02/tu048", func_00A92ED8);
+void func_0018E940(int id, void *bankAddress);
+
+s32 soundSlotLoadNext(void) {
+    s32 found;
+    void *bank;
+
+    found = 0;
+    if (gCurrentSoundSlot < 8) {
+        do {
+            bank = gSoundDriverState.slots[gCurrentSoundSlot].bank;
+            if (bank != 0) {
+                func_0018E940(gSoundDriverState.slots[gCurrentSoundSlot].id, bank);
+                gCurrentSoundSlot++;
+                found = 1;
+                break;
+            }
+            gCurrentSoundSlot++;
+        } while (gCurrentSoundSlot < 8);
+    }
+    if (found == 0) {
+        soundSlotSetDriverParam(1, 0);
+        soundDriverSetEnable(0, 1);
+        return 1;
+    }
+    return 0;
+}
 
 s32 func_0018EBE8();
 
 s32 soundSlotCurrentIdle(void) {
-    return func_0018EBE8(gSoundCurrentSlots[gCurrentSoundSlot].id) == 0;
+    return func_0018EBE8(gSoundDriverState.slots[gCurrentSoundSlot - 1].id) == 0;
 }
 
-INCLUDE_ASM("asm/nonmatchings/ov02/tu048", func_00A92FC8);
+s32 soundSlotLoadUpdate(void) {
+    s32 ready = 0;
 
-s32 func_00A92D48();
+    switch (D_00AC340C) {
+    case 0:
+        if (soundSlotLoadNext() != 0) {
+            D_00AC340C = 2;
+        } else {
+            D_00AC340C = 1;
+        }
+        break;
+    case 1:
+        if (soundSlotCurrentIdle() != 0) {
+            D_00AC340C = 0;
+        }
+        break;
+    case 2:
+        ready = 1;
+        break;
+    }
 
-void unitSoundSlotAssign(BattleUnit *battleUnit, s32 soundKind) {
+    return ready;
+}
+
+void unitSoundSlotAssign(BattleUnit *battleUnit, void *bank) {
     s32 soundSlot;
 
-    soundSlot = func_00A92D48(battleUnit->lookupKeyRecord->lookupKey, soundKind);
+    soundSlot = soundSlotClaim(battleUnit->stats->lookupKey, bank);
     if (soundSlot != -1) {
-        unitPoolSoundSlot(battleUnit) = soundSlot;
+        battleUnit->stats->soundSlot = soundSlot;
     }
 }
-
-void soundSlotHandleClear(s32 soundSlot);
 
 void unitSoundSlotRelease(BattleUnit *battleUnit) {
     s32 soundSlot;
 
-    soundSlot = unitPoolSoundSlot(battleUnit);
+    soundSlot = battleUnit->stats->soundSlot;
     func_0018EC68(gSoundHandleSlots[soundSlot].id);
     soundSlotHandleClear(soundSlot);
 }
 
-void soundSlotStateSet(s32 currentValue) {
+void soundSlotStateSet(void *currentValue) {
     SoundDriverState *driverState = &gSoundDriverState;
 
-    driverState->currentSoundId = gCurrentSoundId;
-    driverState->currentValue = currentValue;
+    driverState->slots[6].id = gCurrentSoundId;
+    driverState->slots[6].bank = currentValue;
 }
 
 void soundSlotReleaseCurrent(void) {
@@ -121,14 +196,27 @@ void soundSlotReleaseCurrent(void) {
     func_0018EC68(gCurrentSoundId);
 }
 
-INCLUDE_ASM("asm/nonmatchings/ov02/tu048", func_00A93148);
+void soundSlotLoadEvent(void *bank) {
+    gSoundDriverState.slots[7].id = gSoundHandleSlots[7].id;
+    gSoundDriverState.slots[7].bank = bank;
+    gSoundSlotHandles[7] = 1;
+}
 
-INCLUDE_ASM("asm/nonmatchings/ov02/tu048", func_00A93170);
+void soundSlotStopEvent(void) {
+    s32 *base;
+    s32 *slot;
 
-void seVoiceStartDefault();
+    base = gSoundSlotHandles;
+    slot = base + 7;
+    if (*slot != 0) {
+        soundSlotVoiceStop(7, 1);
+        func_0018EC68(gSoundHandleSlots[7].id);
+        *slot = 0;
+    }
+}
 
-void seVoiceStartDefaultCall(void) {
-    seVoiceStartDefault();
+void seVoiceStartDefaultCall(u32 voice) {
+    seVoiceStartDefault(voice);
 }
 
 s32 seVoiceStartDriver(s32 handle);
@@ -136,57 +224,47 @@ s32 seVoiceStartDriver(s32 handle);
 void soundSlotVoiceStart(s32 soundSlot, s32 idOffset) {
     if (soundSlot != -1) {
         if (soundSlot < 8) {
-            seVoiceStartDriver(gSoundVoiceSlots[soundSlot].id + idOffset - 1);
+            seVoiceStartDriver(gSoundHandleSlots[soundSlot].firstVoice + idOffset - 1);
         }
     }
 }
-
-/* As in main/sound_driver.h; this unit calls seVoiceStartDefault without its argument, so it cannot
- * include the header. */
-void func_0018F098(int id);
 
 void soundSlotVoiceStop(s32 soundSlot, s32 idOffset) {
     if (soundSlot != -1) {
         if (soundSlot < 8) {
-            func_0018F098(gSoundVoiceSlots[soundSlot].id + idOffset - 1);
+            func_0018F098(gSoundHandleSlots[soundSlot].firstVoice + idOffset - 1);
         }
     }
 }
-
-void soundSlotVoiceStart(s32 soundSlot, s32 idOffset);
 
 void unitSoundSlotStart(BattleUnit *battleUnit, s32 number) {
     u32 numberIndex;
 
     numberIndex = number - 1;
     if (numberIndex < 0x11U) {
-        soundSlotVoiceStart(unitPoolSoundSlot(battleUnit), number);
+        soundSlotVoiceStart(battleUnit->stats->soundSlot, number);
     }
 }
 
-void unitSoundSlotStart(BattleUnit *battleUnit, s32 number);
+void unitSoundStartRecord(BattleUnit *battleUnit, CombatCommand *command) {
+    s32 kind;
 
-void unitSoundStartRecord(BattleUnit *battleUnit, SoundRequest *soundRequest) {
-    s32 playMode;
-
-    playMode = soundRequest->playMode;
-    if (playMode < 2U) {
-        unitSoundSlotStart(battleUnit, soundRequest->number);
+    kind = (u8) command->kind;
+    if (kind < 2U) {
+        unitSoundSlotStart(battleUnit, command->soundCode);
         return;
     }
     soundSlotVoiceStart(6, 1);
 }
 
 void soundSlotStartIfFlag(void) {
-    if (gSoundStartFlag != 0) {
+    if (gSoundSlotHandles[7] != 0) {
         soundSlotVoiceStart(7, 1);
     }
 }
 
-void soundSlotStartNumbered(s32 index, s32 number);
-
-void soundSlotStartPrimary(s32 soundId) {
-    soundSlotStartNumbered(1, soundId);
+void soundSlotStartPrimary(const char *fileNumber) {
+    soundSlotStartNumbered(1, fileNumber);
 }
 
 s32 soundSlotStatus(s32 slot);
@@ -198,9 +276,6 @@ s32 soundSlotPrimaryActive(void) {
     return primarySlotStatus < 4U;
 }
 
-#include "ov02/tu060.h"
-
-
 extern char *gSoundNamePrefix;
 extern char *gSoundNameKeyTable[];
 extern char *gSoundNameKindTable[];
@@ -211,10 +286,6 @@ extern char gSoundNameSuffixHighRoll[];
 extern char gSoundNameBuffer[];
 char *strcpy(char *dst, const char *src);
 char *func_0030E3D0(char *dst, const char *src);
-int func_00A86AC0(void);
-int func_00A818D0(BattleUnit *unit);
-int rnd(int range);
-
 char *unitSoundNameGet(BattleUnit *battleUnit, int soundKind)
 {
     char *suffix;
@@ -223,7 +294,7 @@ char *unitSoundNameGet(BattleUnit *battleUnit, int soundKind)
     u32 zeroBasedKey;
     u32 zeroBasedKind;
 
-    key = battleUnit->lookupKeyRecord->lookupKey;
+    key = battleUnit->stats->lookupKey;
     zeroBasedKey = key - 1;
     if (zeroBasedKey >= 10) {
         return 0;
@@ -235,7 +306,7 @@ char *unitSoundNameGet(BattleUnit *battleUnit, int soundKind)
     strcpy(gSoundNameBuffer, gSoundNamePrefix);
     func_0030E3D0(gSoundNameBuffer, gSoundNameKeyTable[key]);
     if (key == 5) {
-        if (func_00A86AC0() != 0) {
+        if (saveProgressIsLate() != 0) {
             suffix = D_00AB8C48;
         } else {
             suffix = D_00AB8C50;
@@ -255,7 +326,7 @@ char *unitSoundNameGet(BattleUnit *battleUnit, int soundKind)
         }
         func_0030E3D0(gSoundNameBuffer, suffix);
     } else if (soundKind == 2) {
-        if (func_00A818D0(battleUnit) != 0) {
+        if (unitIsAtQuarter(battleUnit) != 0) {
             suffix = D_00AB8C48;
         } else {
             suffix = D_00AB8C50;
@@ -265,19 +336,14 @@ char *unitSoundNameGet(BattleUnit *battleUnit, int soundKind)
     return gSoundNameBuffer;
 }
 
-void soundSlotStartPrimary(s32 soundId);
-
 void unitSoundPlay(BattleUnit *battleUnit, s32 soundKind) {
     char *text;
 
     text = unitSoundNameGet(battleUnit, soundKind);
     if (text != 0) {
-        soundSlotStartPrimary((s32) text);
+        soundSlotStartPrimary(text);
     }
 }
-
-void unitSoundPlay(BattleUnit *battleUnit, s32 soundKind);
-s32 unitTblGet(s32 side, BattleUnit ***table);
 
 void unitSoundPlayRandom(s32 soundKind)
 {
@@ -295,7 +361,7 @@ void unitSoundPlayRandom(s32 soundKind)
         }
         while (pickedUnit == 0);
     }
-    while (pickedUnit->targetingFlags & 0x8000);
+    while (pickedUnit->targetingFlags & BATTLE_UNIT_UNTARGETABLE);
     unitSoundPlay(pickedUnit, soundKind);
 }
 
@@ -312,4 +378,21 @@ s32 soundSlotAlternateStart(void) {
     return nextToggle;
 }
 
-INCLUDE_ASM("asm/nonmatchings/ov02/tu048", func_00A93610);
+extern char gUnitSoundName[];
+
+void unitSoundPlayNamed(BattleUnit *battleUnit, CombatCommand *param) {
+    s32 kind;
+    s32 value;
+
+    kind = param->values[3];
+    if (kind != 0) {
+        value = kind;
+        if (battleUnit->stats->lookupKey == 5) {
+            value = (saveProgressIsLate() != 0) ? (value + 3) : value;
+        }
+        value += 0x5200000;
+        strcpy(gUnitSoundName, gSoundNamePrefix);
+        func_0030E3D0(gUnitSoundName, func_001B6DA0(value));
+        soundSlotStartPrimary(gUnitSoundName);
+    }
+}

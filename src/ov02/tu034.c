@@ -2,12 +2,23 @@
  * OV02 original TU 34: 0x00a8d0f8..0x00a8d218 (5 functions)
  */
 #include "common.h"
+#include "shared.h"
 #include "main/battle_shared.h"
 
-INCLUDE_ASM("asm/nonmatchings/ov02/tu034", func_00A8D0F8);
+#include "main/pad_data.h"
+#include "main/tu374.h"
 
-typedef int s32;
-s32 seVoiceDisable();
+int seVoiceIsEnabled(void);
+
+int sbNativeVoiceBusy(int thread, int *busyFlag)
+{
+    if (seVoiceIsEnabled() != 0 && !(PadData[0].directionPressed & PAD_CIRCLE)) {
+        *busyFlag = 1;
+    }
+    return 1;
+}
+
+void seVoiceDisable(void);
 
 s32 sbNativeSeVoiceStop(void) {
     seVoiceDisable();
@@ -21,9 +32,21 @@ s32 sbSavedThreadSlotGet(void) {
     return gSbThreadBlock.currentThreadSlot;
 }
 
-INCLUDE_ASM("asm/nonmatchings/ov02/tu034", func_00A8D188);
-
+int vmArgGet(int thread, int index);
 s32 seVoiceSetCurrent(s32);
+
+int sbNativeVoicePosition(int thread)
+{
+    SeVoiceOrigin position;
+    int x = vmArgGet(thread, 1);
+    int y = vmArgGet(thread, 2);
+
+    position.y = y;
+    position.x = x;
+    seVoiceBankSetOrigin(position);
+    seVoiceSetCurrent(1);
+    return 1;
+}
 
 void seVoiceClearCurrent(void) {
     seVoiceSetCurrent(0);

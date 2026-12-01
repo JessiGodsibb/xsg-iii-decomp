@@ -4,6 +4,20 @@
 #include "common.h"
 #include "ov02/robo_battle_table.h"
 #include "main/xgl_render.h"
+#include "ov02/tu000.h"
+#include "ov02/calc.h"
+#include "ov02/unit_side_table.h"
+#include "ov02/tu030.h"
+#include "ov02/boost_gauge.h"
+#include "ov02/tu044.h"
+#include "ov02/mons_slot.h"
+#include "ov02/tu008.h"
+#include "ov02/tu043.h"
+#include "ov02/tu016.h"
+#include "ov02/tu048.h"
+#include "ov02/tu019.h"
+#include "ov02/unit_tbl.h"
+#include "ov02/tu065.h"
 
 typedef int s32;
 s32 func_001B60B8();
@@ -37,22 +51,6 @@ void ov02SendCommandAndWait(void) {
 
 void battleResultReset();
 void gifStateResetTimings();
-void advanceInit();
-void func_00A81558();
-void ov02RecordQueueClear();
-void ov02RecordNoOp();
-void sceneStateReset();
-void monsReadyCountReset();
-void func_00A88B50();
-void targetingSlotTablesReset();
-void battleTablesReset();
-void battleVPadReset();
-void sbScriptImageInit();
-void monsCommandQueuesInit();
-void func_00A92CB0();
-void soundToggleReset();
-void battleEntryClearPools();
-void soundSlotsInit();
 void roboUnitTableSerialBump();
 void roboOrderReset();
 void roboAttackSeqClear();
@@ -62,8 +60,6 @@ void battleSourceTableInit();
 void seInitFlagClearThunk();
 void roboBattleFlowInit();
 void *memset(void *dest, s32 value, unsigned int count);
-void battleResetCallbacksAndTables();
-void unitInit();
 
 void ov02BattleStateReset(void) {
     memset(&gRoboBattleTable, 0, sizeof(RoboBattleTable));
@@ -71,12 +67,12 @@ void ov02BattleStateReset(void) {
     battleResetCallbacksAndTables();
     monsReadyCountReset();
     battleVPadReset();
-    func_00A92CB0();
+    soundSlotSystemReset();
     soundToggleReset();
     ov02RecordNoOp();
-    func_00A81558();
+    boostGaugeTableInit();
     battleEntryClearPools();
-    func_00A88B50();
+    monsSlotsReset();
     unitInit();
     battleTablesReset();
     sbScriptImageInit();
@@ -99,7 +95,6 @@ void ov02BattleStateReset(void) {
 
 extern XglRenderStateBlock D_004C8390;      /* main render state block */
 void roboScriptReleaseThreads(void);
-void calcPara2Org(void);
 void soundSlotsShutdown(void);
 void func_00AA2420(BattleActor *actor, s32 flag);
 void monsRecordDestroy(RoboBattleState *state);

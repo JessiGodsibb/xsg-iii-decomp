@@ -2,28 +2,18 @@
  * OV02 original TU 59: 0x00a982e8..0x00a98ec8 (16 functions)
  */
 #include "common.h"
+#include "ov02/tu017.h"
+#include "ov02/tu009.h"
+#include "ov02/calc.h"
 #include "main/battle_shared.h"
 #include "ov02/tu071.h"
+#include "ov02/tu014.h"
+#include "ov02/tu046.h"
 
-/* Owner record; its pool entry pointer sits at +688. */
-typedef struct BattlePoolOwner {
-    unsigned char unmodeled_00[688];
-    BattlePoolEntry *poolEntry;
-    unsigned char unmodeled_AC[92];
-} BattlePoolOwner;
+void func_00A988E0(BattleStats *entry, int keyA, int keyB);
+void *memset(void *destination, int value, unsigned int count);
 
-BattlePoolEntry *battleEntrySlot(int key);
-BattlePoolEntry *battleEntryFindByKey(int key);
-BattlePoolEntry *ov02GetExpRecord(int key);
-int ov02ExpRecordFlagIsSet(int key, int index);
-BattlePoolEntry *ov02PoolEntryGet(int index);
-void func_00A876C8(int key, int index);
-void func_00A988E0(BattlePoolEntry *entry, int keyA, int keyB);
-void calcPara2OrgSub(BattlePoolOwner *owner);
-void *memset(void *dst, int value, unsigned int size);
-
-/* Keys below BATTLE_KEY_LIMIT live in pool A (10 entries); the others in pool B (5 entries). */
-#define BATTLE_KEY_LIMIT 18
+/* Keys below BATTLE_UNIT_COUNT live in pool A (10 entries); the others in pool B (5 entries). */
 #define BATTLE_POOL_A_COUNT 10
 #define BATTLE_POOL_B_COUNT 5
 
@@ -31,8 +21,8 @@ void battleEntryNoop(void) {
 
 }
 
-BattlePoolEntry * battleEntrySlot(int key) {
-    if (!(key < BATTLE_KEY_LIMIT)) {
+BattleStats * battleEntrySlot(int key) {
+    if (!(key < BATTLE_UNIT_COUNT)) {
         return 0;
     }
     return gBattleKeySlots + (key - 1);
@@ -40,98 +30,85 @@ BattlePoolEntry * battleEntrySlot(int key) {
 
 INCLUDE_ASM("asm/nonmatchings/ov02/calc", func_00A98330);
 
-/* Bytes of the character record func_00A841D0 returns: the head of a pool entry, which the code reads as the unit's
+/* Bytes of the character record batUnitRecordGet returns: the head of a pool entry, which the code reads as the unit's
  * BattleStats. */
 #define BATTLE_BASE_RECORD_BYTES 0x38
 
 /* BattleStats.motionFlags bit that sets mode number 1 (BattleStats.modeNumber) in the new entry. */
 #define BATTLE_BASE_FLAG_MODE_ONE 0x20
 
-void *func_00A841D0(s32 characterId);
-
 /* Rebuilds a pool entry from the base record of the key. */
-void battleEntryLoadBase(BattlePoolEntry *entry, s32 key) {
-    BattleStats *stats;
-
-    memset(entry, 0, sizeof(BattlePoolEntry));
-    stats = (BattleStats *) entry;
+void battleEntryLoadBase(BattleStats *entry, s32 key) {
+    memset(entry, 0, sizeof(BattleStats));
     /* The builtin: plain memcpy is emitted as a call here (35 words differ). */
-    __builtin_memcpy(entry, func_00A841D0(key), BATTLE_BASE_RECORD_BYTES);
-    entry->keyBlock.key = key;
-    stats->currentAmount = stats->currentCap;
-    stats->secondaryAmount = stats->secondaryCap;
-    if (stats->motionFlags & BATTLE_BASE_FLAG_MODE_ONE) {
-        stats->modeNumber = 1;
+    __builtin_memcpy(entry, batUnitRecordGet(key), BATTLE_BASE_RECORD_BYTES);
+    entry->lookupKey = key;
+    entry->hp = entry->maxHp;
+    entry->ep = entry->maxEp;
+    if (entry->motionFlags & BATTLE_BASE_FLAG_MODE_ONE) {
+        entry->modeNumber = 1;
     }
 }
 
-s32 func_00A866C0();
-s32 func_00A92318();
-void battleEntryCopy(BattlePoolEntry *keySlot, BattlePoolEntry *ownerPoolEntry);
+void unitSideInitEntry(BattleUnit *owner, s32 key) {
+    BattleStats *ownerEntry;
+    BattleStats *keySlot;
 
-void unitSideInitEntry(BattlePoolOwner *owner, s32 key) {
-    BattlePoolEntry *ownerEntry;
-    BattlePoolEntry *keySlot;
-
-    ownerEntry = owner->poolEntry;
-    if (key < BATTLE_KEY_LIMIT) {
+    ownerEntry = owner->stats;
+    if (key < BATTLE_UNIT_COUNT) {
         keySlot = battleEntrySlot(key);
         battleEntryCopy(keySlot, ownerEntry);
     } else {
         battleEntryLoadBase(ownerEntry, key);
     }
-    func_00A866C0(owner);
-    func_00A92318(owner);
+    unitApplyEquipment(owner);
+    unitApplyEquippedItems(owner);
 }
 
-extern BattlePoolEntry gBattlePoolA[];
-extern BattlePoolEntry gBattlePoolB[];
+extern BattleStats gBattlePoolA[];
+extern BattleStats gBattlePoolB[];
 
 /* Clears both pools. */
 void battleEntryClearPools(void) {
-    memset(gBattlePoolA, 0, 0x910U);
-    memset(gBattlePoolB, 0, 0x488U);
+    memset(gBattlePoolA, 0, BATTLE_POOL_A_COUNT * sizeof(BattleStats));
+    memset(gBattlePoolB, 0, BATTLE_POOL_B_COUNT * sizeof(BattleStats));
 }
 
-extern BattlePoolEntry gBattlePoolA[];
-
-BattlePoolEntry *battleEntryFindByKey(int key)
+BattleStats *battleEntryFindByKey(int key)
 {
     int candidateIndex;
 
     for (candidateIndex = 0; candidateIndex < BATTLE_POOL_A_COUNT; candidateIndex++) {
-        if (gBattlePoolA[candidateIndex].keyBlock.key == key) {
+        if (gBattlePoolA[candidateIndex].lookupKey == key) {
             return &gBattlePoolA[candidateIndex];
         }
     }
     return 0;
 }
 
-extern BattlePoolEntry gBattlePoolB[];
-
 /* Attaches key to the first free entry of the pool it selects; keys below 18 first reuse the entry that already holds them. */
-BattlePoolEntry *battleEntryAcquire(void *unused, int key)
+BattleStats *battleEntryAcquire(void *unused, int key)
 {
-    BattlePoolEntry *acquiredEntry;
+    BattleStats *acquiredEntry;
     int candidateIndex;
 
     acquiredEntry = 0;
-    if (key < BATTLE_KEY_LIMIT) {
+    if (key < BATTLE_UNIT_COUNT) {
         acquiredEntry = battleEntryFindByKey(key);
         if (acquiredEntry != 0) {
             return acquiredEntry;
         }
         for (candidateIndex = 0; candidateIndex < BATTLE_POOL_A_COUNT; candidateIndex++) {
-            if (gBattlePoolA[candidateIndex].keyBlock.key == 0) {
-                gBattlePoolA[candidateIndex].keyBlock.key = key;
+            if (gBattlePoolA[candidateIndex].lookupKey == 0) {
+                gBattlePoolA[candidateIndex].lookupKey = key;
                 acquiredEntry = &gBattlePoolA[candidateIndex];
                 break;
             }
         }
     } else {
         for (candidateIndex = 0; candidateIndex < BATTLE_POOL_B_COUNT; candidateIndex++) {
-            if (gBattlePoolB[candidateIndex].keyBlock.key == 0) {
-                gBattlePoolB[candidateIndex].keyBlock.key = key;
+            if (gBattlePoolB[candidateIndex].lookupKey == 0) {
+                gBattlePoolB[candidateIndex].lookupKey = key;
                 acquiredEntry = &gBattlePoolB[candidateIndex];
                 break;
             }
@@ -141,23 +118,23 @@ BattlePoolEntry *battleEntryAcquire(void *unused, int key)
 }
 
 /* Clears the key of the owner's pool entry; returns 1 when the owner has one, else 0. */
-int battleEntryRelease(BattlePoolOwner *owner)
+int battleEntryRelease(BattleUnit *owner)
 {
-    BattlePoolEntry *ownerPoolEntry;
+    BattleStats *ownerPoolEntry;
 
-    ownerPoolEntry = owner->poolEntry;
+    ownerPoolEntry = owner->stats;
     if (ownerPoolEntry != 0) {
-        ownerPoolEntry->keyBlock.key = 0;
+        ownerPoolEntry->lookupKey = 0;
         return 1;
     }
     return 0;
 }
 
 /* Copies a pool entry and applies the per-key fix-up of keys 13..16. */
-void battleEntryCopy(BattlePoolEntry *keySlot, BattlePoolEntry *ownerPoolEntry)
+void battleEntryCopy(BattleStats *keySlot, BattleStats *ownerPoolEntry)
 {
     *ownerPoolEntry = *keySlot;
-    switch (ownerPoolEntry->keyBlock.key) {
+    switch (ownerPoolEntry->lookupKey) {
     case 13:
         func_00A988E0(ownerPoolEntry, 7, 6);
         return;
@@ -178,47 +155,47 @@ INCLUDE_ASM("asm/nonmatchings/ov02/calc", func_00A988E0);
 /* Attaches the pool entry of every key from 1 to 17 to a local owner and copies it. */
 void calcPara2Org(void)
 {
-    BattlePoolOwner owner;
-    BattlePoolEntry *foundEntry;
+    BattleUnit owner;
+    BattleStats *foundEntry;
     int key;
 
-    for (key = 1; key < BATTLE_KEY_LIMIT; key++) {
+    for (key = 1; key < BATTLE_UNIT_COUNT; key++) {
         foundEntry = battleEntryFindByKey(key);
         if (foundEntry != 0) {
-            owner.poolEntry = foundEntry;
+            owner.stats = foundEntry;
             calcPara2OrgSub(&owner);
         }
     }
 }
 
-/* Copies the owner's pool entry into the entry allocated for its key; a zero word56 becomes 1. */
-void calcPara2OrgSub(BattlePoolOwner *owner)
+/* Copies the owner's pool entry into the entry allocated for its key; zero HP becomes 1. */
+void calcPara2OrgSub(BattleUnit *owner)
 {
-    BattlePoolEntry *ownerPoolEntry;
-    BattlePoolEntry *keySlotEntry;
-    int ownerWord56;
+    BattleStats *ownerPoolEntry;
+    BattleStats *keySlotEntry;
+    int hp;
 
-    ownerPoolEntry = owner->poolEntry;
-    keySlotEntry = battleEntrySlot(ownerPoolEntry->keyBlock.key);
-    ownerWord56 = ownerPoolEntry->keyBlock.word56;
-    keySlotEntry->keyBlock.word56 = ownerWord56;
-    if (ownerWord56 == 0) {
-        keySlotEntry->keyBlock.word56 = 1;
+    ownerPoolEntry = owner->stats;
+    keySlotEntry = battleEntrySlot(ownerPoolEntry->lookupKey);
+    hp = ownerPoolEntry->hp;
+    keySlotEntry->hp = hp;
+    if (hp == 0) {
+        keySlotEntry->hp = 1;
     }
-    keySlotEntry->keyBlock.half60 = ownerPoolEntry->keyBlock.half60;
-    keySlotEntry->keyBlock.half130 = ownerPoolEntry->keyBlock.half130;
-    keySlotEntry->keyBlock.half142 = ownerPoolEntry->keyBlock.half142;
-    keySlotEntry->keyBlock.half136 = ownerPoolEntry->keyBlock.half136;
+    keySlotEntry->ep = ownerPoolEntry->ep;
+    keySlotEntry->skillPoints = ownerPoolEntry->skillPoints;
+    keySlotEntry->unk_8E = ownerPoolEntry->unk_8E;
+    keySlotEntry->currentPoints = ownerPoolEntry->currentPoints;
 }
 
 INCLUDE_ASM("asm/nonmatchings/ov02/calc", func_00A98D58);
 
-s32 func_00A98D58();
+BattleUnit *func_00A98D58(s32 unitId, s32 touch);
 
-s32 unitSideGet(s32 unitId) {
+BattleUnit *unitSideGet(s32 unitId) {
     return func_00A98D58(unitId, 0);
 }
 
-void unitSideTouch(s32 unitId) {
-    func_00A98D58(unitId, 1);
+BattleUnit *unitSideTouch(s32 unitId) {
+    return func_00A98D58(unitId, 1);
 }

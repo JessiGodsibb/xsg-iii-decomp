@@ -4,6 +4,9 @@
 #include "common.h"
 #include "ov02/tu071.h"
 #include "ov02/tu009.h"
+#include "ov02/tu013.h"
+#include "ov02/tu050.h"
+#include "ov02/tu004.h"
 
 typedef int s32;
 typedef unsigned char u8;
@@ -69,28 +72,25 @@ s32 roboPairStatDelta(s32 *leftId, s32 *rightId) {
     if (right_battle != 0) {
         right_stats = right_battle->stats;
     }
-    return left_stats->currentAmount - right_stats->currentAmount;
+    return left_stats->hp - right_stats->hp;
 }
 
 INCLUDE_ASM("asm/nonmatchings/ov02/tu094", func_00AB3780);
 
-s32 unitStatUsable(BattleUnitSide *);
-s32 func_00A86530(s32);
 
-Ov02BattleSlot *roboUnitOwnedStat(BattleActor *roboActor, s32 statId) {
+CombatCommand *roboUnitOwnedStat(BattleActor *roboActor, s32 statId) {
     s32 owner_ok;
-    Ov02BattleSlot *ownedStat;
+    CombatCommand *ownedStat;
 
-    owner_ok = unitStatUsable(roboActor->battleUnit);
+    owner_ok = unitStatUsable(roboActor->battleUnit, statId);
     ownedStat = ov02BattleSlotGet(statId);
-    if ((owner_ok != 0) && (func_00A86530(statId) > 0)) {
+    if ((owner_ok != 0) && (ov02ItemCountGet(statId) > 0)) {
         return ownedStat;
     }
     return 0;
 }
 
 extern s32 gRoboStatIds[];
-s32 calcStatGet();
 
 s32 roboUnitOwnedStatMask(BattleActor *roboActor) {
     s32 statIdIndex;
@@ -151,11 +151,11 @@ void roboUnitCalcHitThreshold(BattleActor *roboActor, s32 id, s32 actionMode, s3
         owner_stats = owner->stats;
     }
     owner_base = 0;
-    scaled_total = owner_stats->currentAmount * 0x64;
+    scaled_total = owner_stats->hp * 0x64;
     if (owner != 0) {
         owner_base = owner->stats;
     }
-    divisor = owner_base->currentCap;
+    divisor = owner_base->maxHp;
     percent = scaled_total / divisor;
     if (func_00A9B8D8(id, actionMode, &hitThreshold, (0x64 - percent)) == 0) {
         func_001936F0(D_00ABBBE0, 0x253, gRoboHitThresholdMessage, roboActor->messageParam);

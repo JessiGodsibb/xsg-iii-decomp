@@ -6,6 +6,8 @@
 #include "main/xgl_camera.h"
 #include "ov02/tu083.h"
 #include "ov02/robo_battle.h"
+#include "ov02/tu048.h"
+#include "ov02/mons_slot.h"
 
 typedef int s32;
 typedef float f32;
@@ -50,13 +52,11 @@ s32 curActorModeIsOneOrTwo(RoboBattleState *unused) {
 
 INCLUDE_ASM("asm/nonmatchings/ov02/tu083", func_00AACF58);
 
-void func_00A93170();
-void monsterRelease(MonsActorRecord *);
 
 void monsRecordDestroy(RoboBattleState *state) {
     MonsActorRecord *releasedMonster;
 
-    func_00A93170();
+    soundSlotStopEvent();
     releasedMonster = state->monster;
     if (releasedMonster != 0) {
         monsterRelease(releasedMonster);

@@ -1,13 +1,16 @@
 #include "common.h"
+#include "ov02/tu036.h"
+#include "ov02/sb_natives_unit_035.h"
 #include "shared.h"
+#include "main/sef_117.h"
 
 #include "main/xenoActor.h"
 #include "ov02/tu018.h"
 #include "ov02/tu060.h"
+#include "ov02/mons_slot.h"
+#include "ov02/unit_tbl.h"
 
 struct XenoLight;
-struct XenoLight *lightBlockGet(void);
-void runtimeFogPtrGet(union DoublewordVector4 **pos, union DoublewordVector4 **dir);
 /* The runtime position and direction; unit_cmd.c copies them whole into every battle actor's color and colorBlock. */
 extern DoublewordVector4 runtimePos;
 extern DoublewordVector4 runtimeDir;
@@ -15,21 +18,11 @@ extern XenoLight lightBlock;
 void func_001975C8(XenoLight *light);
 void pxyModelRenderStateLoadLight(XenoLight *light);
 
-
-
 struct BattleUnit;
 
-
-
-void monsActiveSlotsGet(struct MonsActorRecord ***slots);
-void sefSetFogOverride(Vector4 *pos, Vector4 *dir);
-int unitTblGet(int side, BattleUnit ***table);
 struct SbThread;
 int vmArgGet(struct SbThread *call, int index);
 float vmArgFloatGet(struct SbThread *call, int index);
-void func_00A8D330(DoublewordVector4 *pos, DoublewordVector4 *dir);
-void unitTblBodySetFog(DoublewordVector4 *pos, DoublewordVector4 *dir);
-
 /* Script command: fills the runtime position and direction from the call's arguments, then fogs the units that the
  * flags select. */
 int runtimeSetFog(struct SbThread *call)
@@ -45,7 +38,7 @@ int runtimeSetFog(struct SbThread *call)
     runtimeDir.vector.y = vmArgGet(call, 7);
     runtimeDir.vector.z = vmArgGet(call, 8);
     if (fogTargetFlags & 1) {
-        func_00A8D330(&runtimePos, &runtimeDir);
+        monsActorSetFog(&runtimePos, &runtimeDir);
     }
     if (fogTargetFlags & 2) {
         unitTblBodySetFog(&runtimePos, &runtimeDir);
@@ -53,7 +46,25 @@ int runtimeSetFog(struct SbThread *call)
     return 1;
 }
 
-INCLUDE_ASM("asm/nonmatchings/ov02/sb_natives_unit_035", func_00A8D330);
+void monsActorSetFog(DoublewordVector4 *pos, DoublewordVector4 *dir)
+{
+    struct MonsActorRecord **slots;
+    struct MonsActorRecord **active;
+    struct XenoActor *actor;
+
+    monsActiveSlotsGet(&slots);
+    active = slots;
+    actor = active[0]->actor;
+    actor->drawFlags |= 1;
+    actor->color[0] = pos->vector.x;
+    actor->color[1] = pos->vector.y;
+    actor->color[2] = pos->vector.z;
+    actor->color[3] = pos->vector.w;
+    actor->colorBlock[0] = dir->vector.x;
+    actor->colorBlock[1] = dir->vector.y;
+    actor->colorBlock[2] = dir->vector.z;
+    sefSetFogOverride(&pos->vector, &dir->vector);
+}
 
 /* Fogs every unit of side 2: each non-null unit's actor gets the flag bit and the pos and dir values. */
 void unitTblBodySetFog(DoublewordVector4 *pos, DoublewordVector4 *dir)
@@ -104,4 +115,88 @@ XenoLight *lightBlockGet(void) {
     return &lightBlock;
 }
 
-INCLUDE_ASM("asm/nonmatchings/ov02/sb_natives_unit_035", func_00A8D4E8);
+#include "quadword.h"
+#include "vu0_macro.h"
+#include "main/tu141.h"
+
+int vmArgTagIsZero(struct SbThread *call, int index);
+
+/* bat.setLight kinds: 0-2 the directional lights (sDir/sCol 0-2), 3 the view light (sDir 6, sCol 6), 4 the lower
+ * ambient colour (sCol 7), 5-7 the shadow directions (sSha 0-2). */
+#define LIGHT_KIND_VIEW 3
+#define LIGHT_KIND_AMBIENT_LOWER 4
+#define LIGHT_KIND_SHADOW 5
+
+/* One quadword copy. An inline function, not the macro directly: its asm keeps one source line for every caller, so
+ * the compiler merges the three identical bodies of kinds 0-2 after register allocation. */
+static inline void lightCopy(Vector4 *destination, AlignedVector4 *source)
+{
+    QuadwordCopyT0(destination, source);
+}
+
+int batSetLight(struct SbThread *call)
+{
+    XglLightSet *light;
+    AlignedVector4 color;
+    AlignedVector4 direction;
+    AlignedVector4 *dir;
+    int kind;
+    int index;
+
+    light = (XglLightSet *) lightBlockGet();
+    Vu0SetOrigin(&color);
+    Vu0SetOrigin(&direction);
+    kind = vmArgGet(call, 1);
+    color.x = vmArgGet(call, 2) * (1.0f / 255.0f);
+    color.y = vmArgGet(call, 3) * (1.0f / 255.0f);
+    color.z = vmArgGet(call, 4) * (1.0f / 255.0f);
+    direction.x = vmArgFloatGet(call, 5);
+    direction.y = vmArgFloatGet(call, 6);
+    direction.z = vmArgFloatGet(call, 7);
+    /* The copies below go through this pointer: the &direction above then stays a block-local pseudo in $16. */
+    dir = &direction;
+    if (vmArgTagIsZero(call, 2)) {
+        color.x = 0.5f;
+        color.y = 0.5f;
+        color.z = 0.5f;
+    }
+    if (vmArgTagIsZero(call, 5)) {
+        direction.x = 0.0f;
+        direction.y = 0.0f;
+        direction.z = 1.0f;
+    }
+    /* Kinds 0-2 as three identical bodies (merged by the compiler): their extra uses raise the priority of dir. */
+    switch (kind) {
+    case 0:
+        lightCopy((Vector4 *) light->directions[kind], dir);
+        lightCopy((Vector4 *) light->colors[kind], &color);
+        break;
+    case 1:
+        lightCopy((Vector4 *) light->directions[kind], dir);
+        lightCopy((Vector4 *) light->colors[kind], &color);
+        break;
+    case 2:
+        lightCopy((Vector4 *) light->directions[kind], dir);
+        lightCopy((Vector4 *) light->colors[kind], &color);
+        break;
+    case LIGHT_KIND_VIEW:
+        lightCopy(&light->viewDirection, dir);
+        lightCopy(&light->ambientColor, &color);
+        break;
+    case LIGHT_KIND_AMBIENT_LOWER:
+        lightCopy(&light->ambientColorLower, &color);
+        break;
+    case LIGHT_KIND_SHADOW:
+    case LIGHT_KIND_SHADOW + 1:
+    case LIGHT_KIND_SHADOW + 2:
+        index = kind - LIGHT_KIND_SHADOW;
+        lightCopy(&light->shadows[index], dir);
+        if (vmArgTagIsZero(call, 2) || vmArgTagIsZero(call, 5)) {
+            light->shadows[index].w = 0.0f;
+        }
+        break;
+    }
+    pxyModelRenderStateLoadLight((XenoLight *) light);
+    unitTblBodySetLight((XenoLight *) light);
+    return 1;
+}

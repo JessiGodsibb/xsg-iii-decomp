@@ -2,46 +2,148 @@
  * OV02 original TU 8: 0x00a83d10..0x00a84170 (8 functions)
  */
 #include "common.h"
-
-typedef int s32;
-extern s32 gRecordQueueTable;
-void *memset(void *, int, unsigned int);
-
-void ov02RecordQueueClear(void) {
-    memset(&gRecordQueueTable, 0, 0x38);
-    memset(&gRecordQueueTable, 0, 0x38);
-}
-
-INCLUDE_ASM("asm/nonmatchings/ov02/tu008", func_00A83D50);
-
-INCLUDE_ASM("asm/nonmatchings/ov02/tu008", func_00A83D78);
-
-INCLUDE_ASM("asm/nonmatchings/ov02/tu008", func_00A83F20);
-
-INCLUDE_ASM("asm/nonmatchings/ov02/tu008", func_00A84040);
+#include "main/battle_shared.h"
+#include "shared.h"
+#include "main/tu007.h"
+#include "ov02/tu052.h"
+#include "ov02/tu030.h"
+#include "ov02/tu021.h"
+#include "ov02/tu008.h"
+#include "ov02/tu003.h"
+#include "ov02/tu071.h"
+#include "ov02/tu048.h"
 
 typedef struct RecordQueue {
-    s32 queuedValues[9];
+    BattleUnit *queuedValues[9];
     s32 queuedCount;
     s32 valueCursor;
+    s32 flags;                          /* +0x2C */
+    BattleUnit *lastValueA;                     /* +0x30 */
+    BattleUnit *lastValueB;                     /* +0x34 */
 } RecordQueue;
 
-RecordQueue *func_00A83D50();
+extern RecordQueue gRecordQueueTable[2];
 
-s32 ov02RecordQueueCursorValue(s32 recordId) {
+void *memset(void *destination, int value, unsigned int count);
+
+void ov02RecordQueueClear(void) {
+    /* The original clears record 0 twice and never record 1. */
+    memset(&gRecordQueueTable[0], 0, sizeof(RecordQueue));
+    memset(&gRecordQueueTable[0], 0, sizeof(RecordQueue));
+}
+
+RecordQueue *recordQueueForUnit(BattleUnit *unit)
+{
+    if (unit->stats->lookupKey < BATTLE_UNIT_COUNT) {
+        return &gRecordQueueTable[0];
+    }
+    return &gRecordQueueTable[1];
+}
+
+void recordQueueBuildTargets(BattleUnit *unit, CombatCommand *entry)
+{
+    Combatant request;
+    CombatSession *block = battleRecordBlockGet();
+    RecordQueue *queue = recordQueueForUnit(unit);
+    s32 count;
+    BattleUnit *value;
+    s32 i;
+
+    request.unit = unit;
+    request.command = entry;
+    count = combatSessionCollectTargets(&request, 0);
+    queue->queuedCount = 0;
+    for (i = 0; i < count; i++) {
+        queue->queuedValues[queue->queuedCount++] = block->targets[i].unit;
+    }
+    queue->valueCursor = 0;
+    queue->flags = entry->flags;
+    if (queue->flags & 0x80) {
+        queue->queuedCount--;
+        sceneResetBlockFlags();
+        sceneRunDefault(queue->queuedValues[0]);
+        sceneRunDefault(queue->queuedValues[1]);
+        sceneEnableBlockFlags();
+    } else if (queue->flags & 8) {
+        for (i = 0; i < queue->queuedCount; i++) {
+            sceneActorResetFlags(queue->queuedValues[i]);
+        }
+        sceneEnableBlockFlags();
+    } else {
+        value = (queue->flags & 2) ? queue->lastValueA : queue->lastValueB;
+        for (i = 0; i < queue->queuedCount; i++) {
+            if (queue->queuedValues[i] == value) {
+                queue->valueCursor = i;
+                break;
+            }
+        }
+        value = ov02RecordQueueCursorValue(unit);
+        if (value != 0) {
+            sceneResetAndRun(value);
+            sceneEnableBlockFlags();
+        }
+    }
+}
+
+void recordQueueMoveCursor(BattleUnit *unit, RecordQueue *queue);
+void recordQueueShowTargets(BattleUnit *unit)
+{
+    RecordQueue *queue = recordQueueForUnit(unit);
+    s32 i;
+
+    if (queue->flags & 0x80) {
+        recordQueueMoveCursor(unit, queue);
+        sceneResetBlockFlags();
+        sceneRunDefault(ov02RecordQueueCursorValue(unit));
+        sceneRunDefault(ov02RecordPeekNext(unit));
+    } else if (queue->flags & 8) {
+        for (i = 0; i < queue->queuedCount; i++) {
+            sceneActorResetFlags(queue->queuedValues[i]);
+        }
+    } else {
+        recordQueueMoveCursor(unit, queue);
+        sceneResetAndRun(ov02RecordQueueCursorValue(unit));
+        if (queue->flags & 2) {
+            queue->lastValueA = ov02RecordQueueCursorValue(unit);
+        } else {
+            queue->lastValueB = ov02RecordQueueCursorValue(unit);
+        }
+    }
+}
+
+void recordQueueMoveCursor(BattleUnit *unit, RecordQueue *queue)
+{
+    s32 buttons = dataVPadReadButtons(1);
+    s32 cursor = queue->valueCursor;
+
+    if (buttons & PAD_LEFT) {
+        if (--queue->valueCursor < 0) {
+            queue->valueCursor = queue->queuedCount - 1;
+        }
+    } else if (buttons & PAD_RIGHT) {
+        if (++queue->valueCursor >= queue->queuedCount) {
+            queue->valueCursor = 0;
+        }
+    }
+    if (queue->valueCursor != cursor) {
+        seVoiceStartDefaultCall(1);
+    }
+}
+
+BattleUnit *ov02RecordQueueCursorValue(BattleUnit *unit) {
     RecordQueue *queue;
 
-    queue = func_00A83D50(recordId);
+    queue = recordQueueForUnit(unit);
     if (!(queue->queuedCount > 0)) {
         return 0;
     }
     return queue->queuedValues[queue->valueCursor];
 }
 
-s32 ov02RecordPeekNext(void) {
+BattleUnit *ov02RecordPeekNext(BattleUnit *unit) {
     RecordQueue *queue;
 
-    queue = func_00A83D50();
+    queue = recordQueueForUnit(unit);
     if (!(queue->queuedCount > 0)) {
         return 0;
     }

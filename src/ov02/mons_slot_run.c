@@ -1,17 +1,15 @@
 #include "common.h"
 #include "shared.h"
+#include "ov02/battle_slot.h"
+#include "ov02/mons_slot_run.h"
 
 void battleSlotRelease();
-void battleTaskRelease(void *task);
 
 /* Ends a task (battleTaskRelease): the fade steps, screenFlashTick, screenFillEnd and msgObjRelease call it. */
 void battleTaskRelease(void *task)
 {
     battleSlotRelease(task);
 }
-
-void battleSlotClear(void *slot);
-int battleSlotClaim(int *flags);
 
 /* Bits of a slot record's flags word: the claim bit of battleSlotClaim, and the update and draw sweeps skip a record with the matching bit. */
 #define BATTLE_SLOT_CLAIM 0x1
@@ -21,8 +19,6 @@ int battleSlotClaim(int *flags);
 #define BATTLE_CALLBACK_SLOT_COUNT 2
 
 #include "ov02/tu025.h"
-
-
 
 static CallbackSlot D_00ABFEB0[BATTLE_CALLBACK_SLOT_COUNT];
 

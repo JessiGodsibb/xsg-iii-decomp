@@ -1,7 +1,6 @@
 #include "common.h"
 #include "shared.h"
-
-void dataVPadModeSet(int mode);
+#include "ov02/tu030.h"
 
 int VPadEnable(void);
 int VPadDisable(void);
@@ -19,7 +18,6 @@ int VPadDisable(void)
 }
 
 typedef int s32;
-void dataVPadSet(int virtualPad);
 struct SbThread;
 int vmArgGet(struct SbThread *thread, int argIndex);
 

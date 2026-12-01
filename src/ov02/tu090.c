@@ -2,8 +2,9 @@
  * OV02 original TU 90: 0x00ab1918..0x00ab1a40 (8 functions)
  */
 #include "common.h"
-
-typedef int s32;
+#include "shared.h"
+#include "ov02/tu090.h"
+#include "ov02/tu048.h"
 
 /* Sound object record; the bound unit pointer sits at 0xA0. */
 typedef struct SeEmitter {
@@ -17,8 +18,6 @@ void seResetInitialized(void) {
     gSeInitialized = 0;
 }
 
-void soundSlotSystemInit();
-
 void seInitOnce(void) {
     if (gSeInitialized == 0) {
         soundSlotSystemInit();
@@ -26,35 +25,25 @@ void seInitOnce(void) {
     }
 }
 
-void unitSoundSlotAssign(void *, s32);
-void seInitOnce();
-
-void seBindObjectSound(SeEmitter *emitter, s32 soundId) {
+void seBindObjectSound(SeEmitter *emitter, void *bank) {
     seInitOnce();
-    unitSoundSlotAssign(emitter->boundUnit, soundId);
+    unitSoundSlotAssign(emitter->boundUnit, bank);
 }
 
-void soundSlotStateSet(s32);
-
-void seSetSoundStateValue(s32 soundStateValue) {
+void seSetSoundStateValue(void *bank) {
     seInitOnce();
-    soundSlotStateSet(soundStateValue);
+    soundSlotStateSet(bank);
 }
 
-s32 func_00A93148(s32);
-
-void seSetStateIndex(s32 index) {
+void seSetStateIndex(void *bank) {
     seInitOnce();
-    func_00A93148(index);
+    soundSlotLoadEvent(bank);
 }
-
-s32 func_00A92FC8();
-void seResetInitialized();
 
 s32 seReleaseIfReady(void) {
     s32 isReady;
 
-    isReady = func_00A92FC8();
+    isReady = soundSlotLoadUpdate();
     if (isReady != 0) {
         seResetInitialized();
         isReady = 1;

@@ -1,5 +1,6 @@
 #include "common.h"
 #include "shared.h"
+#include "ov02/battle_slot.h"
 
 /* Bits of a slot record's flags word (CallbackSlot, TaskRecord, MonsActorRecord, UnitSideSlot, DataObjectSlot, ObjSlot):
  * the claim bit of battleSlotClaim, the update sweep skips a record with SKIP_UPDATE, the draw sweep with SKIP_DRAW. */
@@ -8,20 +9,12 @@
 #define BATTLE_SLOT_SKIP_UPDATE 0x2
 #define BATTLE_SLOT_SKIP_DRAW 0x4
 
-int battleSlotClaim(int *flags);
-
-void battleSlotClear(void *slot);
 void battleSlotRelease();
-void *battleCallbackSlotClaim(void);
-void battleCallbackSlotRelease(void *slot);
-void battleCallbackSlotsClear(void);
-void battleCallbackSlotsRunUpdate(void);
 
 /* Entries in the two-entry callback slot table. */
 #define BATTLE_CALLBACK_SLOT_COUNT 2
 
 #include "ov02/tu025.h"
-
 
 static CallbackSlot battleCallbackSlotTable[BATTLE_CALLBACK_SLOT_COUNT];
 

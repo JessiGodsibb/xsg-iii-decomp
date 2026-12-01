@@ -114,7 +114,7 @@ s32 roboAttackSeqIsActive(void) {
     return roboAttackSeqGetState()->attackPhase == 1;
 }
 
-/* Saves BattleStats.unk_11/unk_10 of every unit. */
+/* Saves BattleStats.evadeRate and hitRate of every unit. */
 void roboAttackSeqSaveStats(void) {
     RoboAttackSeq *attackSeq;
     s32 index;
@@ -125,8 +125,8 @@ void roboAttackSeqSaveStats(void) {
     for (index = 0; index < ROBO_BATTLE_UNIT_COUNT; index++) {
         unit = roboBattleUnitGet(index, gRoboAttackSeqFileName, 0x103);
         if (battleActorHasUnitHandle(unit) != 0) {
-            attackSeq->savedStats[index].unk_11 = ROBO_ACTOR_STATS(unit)->unk_11;
-            attackSeq->savedStats[index].unk_10 = ROBO_ACTOR_STATS(unit)->unk_10;
+            attackSeq->savedStats[index].evadeRate = ROBO_ACTOR_STATS(unit)->evadeRate;
+            attackSeq->savedStats[index].hitRate = ROBO_ACTOR_STATS(unit)->hitRate;
         }
     }
 }
@@ -142,8 +142,8 @@ void roboAttackSeqRestoreStats(void) {
         for (index = 0; index < ROBO_BATTLE_UNIT_COUNT; index++) {
             unit = roboBattleUnitGet(index, gRoboAttackSeqFileName, 0x116);
             if (battleActorHasUnitHandle(unit) != 0) {
-                ROBO_ACTOR_STATS(unit)->unk_11 = attackSeq->savedStats[index].unk_11;
-                ROBO_ACTOR_STATS(unit)->unk_10 = attackSeq->savedStats[index].unk_10;
+                ROBO_ACTOR_STATS(unit)->evadeRate = attackSeq->savedStats[index].evadeRate;
+                ROBO_ACTOR_STATS(unit)->hitRate = attackSeq->savedStats[index].hitRate;
             }
         }
         attackSeq->hasSavedStats = 0;

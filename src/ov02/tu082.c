@@ -72,7 +72,7 @@ void unitSetCommandTarget(BattleActor *actor, s32 commandIndex, s32 commandArg)
 {
     extern s32 unitCommandSlotActive();
     s32 *commandSlots;
-    Ov02BattleSlot *battleStatEntry;
+    CombatCommand *battleStatEntry;
 
     commandSlots = gUnitCommandSlots;
     battleStatEntry = ov02BattleSlotGet(commandIndex);

@@ -1,5 +1,47 @@
 #include "common.h"
+#include "main/tu007.h"
+#include "main/xgl_render.h"
+#include "ov02/unit_tbl.h"
+#include "ov02/unit_side_table.h"
+#include "ov02/tu065.h"
+#include "ov02/tu061.h"
+#include "ov02/tu057.h"
+#include "ov02/tu044.h"
+#include "ov02/tu043.h"
+#include "ov02/tu042.h"
+#include "ov02/tu040.h"
+#include "ov02/tu023.h"
+#include "ov02/tu019.h"
+#include "ov02/tu017.h"
+#include "ov02/tu016.h"
+#include "ov02/tu015.h"
+#include "ov02/tu008.h"
+#include "ov02/tu007.h"
+#include "ov02/tu005.h"
+#include "ov02/tu000.h"
+#include "ov02/scene_load.h"
+#include "ov02/sb_natives_unit_037.h"
+#include "ov02/obj_slot.h"
+#include "ov02/mons_slot.h"
+#include "ov02/data_vpad.h"
+#include "ov02/calc.h"
+#include "ov02/boost_gauge.h"
+#include "ov02/battle_slot.h"
+#include "ov02/tu041.h"
+#include "ov02/tu048.h"
+#include "main/battle_shared.h"
 #include "shared.h"
+#include "main/control_entry.h"
+#include "main/sef_117.h"
+#include "main/res_get_path.h"
+#include "main/tu105.h"
+#include "ov02/tu012.h"
+#include "ov02/tu030.h"
+#include "ov02/tu060.h"
+#include "ov02/tu011.h"
+#include "ov02/tu053.h"
+#include "ov02/tu010.h"
+#include "ov02/tu024.h"
 
 struct XenoActor;
 void gifStateEnableEffect(void);
@@ -10,17 +52,6 @@ int sefCheckLoad(void);
 #define SAVE_STACK_LEVELS 4       /* levels of a SaveStack (a push to this depth is refused) */
 
 struct SaveStack;
-
-#include "main/res_get_path.h"
-#include "main/tu105.h"
-#include "ov02/tu012.h"
-#include "ov02/tu030.h"
-#include "ov02/tu060.h"
-
-struct SaveStack *battleStackNew(void);
-void battleStackPop(struct SaveStack *stack);
-void battleStackPush(struct SaveStack *stack, SaveStackStep step);
-void battleStackSetSuccessorStep(struct SaveStack *stack, SaveStackStep nextStep);
 
 struct DataFileRecord {
     int loaded_index;
@@ -97,7 +128,7 @@ struct BattleUnit;
 int dataCdSync(void);
 int battleHeapProbeLargeAlloc(void);
 struct BattleUnitFiles;
-int unitBindActors(struct BattleUnit *unit, struct BattleUnitFiles *slot);
+int unitBindActors(BattleUnit *unit, struct BattleUnitFiles *slot);
 
 /* A unit has three child units (and three slot flags, one per child); the command table has 40 handlers. */
 #define UNIT_CHILD_COUNT 3
@@ -140,7 +171,6 @@ void unitLoadSnapshot(BattleUnit *object, int id);
 void unitSetAngleDegrees(BattleUnit *object, int degrees);
 void unitCmdSet(BattleUnit *object, BattleUnitCommand *command);
 struct MonsActorRecord;
-struct MonsActorRecord *monsterSpawn(void);
 struct DataStreamEntry;
 int monsSlotCopyParams(struct MonsActorRecord *slot, struct DataStreamEntry *stream);
 void objEnCurCreateAtOrigin(void);
@@ -161,8 +191,7 @@ struct TgtSlot {
 int cfEventGet(void);
 TgtSlot *battlePartyListGet(void);
 void battleStartBonusApply(void);
-struct BattleUnit *selectPL(struct BattleUnit *keep);
-void battleStepChainStart(void);
+BattleUnit *selectPL(BattleUnit *keep);
 int battleLoadIsDone(void);
 void battleLoadRequest(struct BattleUnitFiles *owner);
 void battleStepRunCombat(struct SaveStack *saveStack);
@@ -176,7 +205,6 @@ void sbStartImage(struct SbImageHeader *image);
 void *monsTblGet(void);
 struct EffectPosRecord *posDataGet(void);
 void runtimeInit(void);
-int bgmIndexGet(void);
 void menuStatPreObjCreate(void);
 void menuStockObjCreate(void);
 void menuBoostObjCreate(void);
@@ -194,16 +222,8 @@ void menuPanelCreate(void);
 int handleStateGet(unsigned int handle);
 void seVoiceStartTagged(int tag, int id);
 void bgmPlayTrack(int track);
-void streamPlayByKey(struct BattleUnit *unit, int mode);
+void streamPlayByKey(BattleUnit *unit, int mode);
 
-/* The 16-byte record unitScriptEventSend takes: the unit and three words it passes on, with the selector, as a script
- * message (sbThreadEnqueue). */
-typedef struct UnitScriptEvent {
-    struct BattleUnit *messageUnit;
-    int messageArgs[3];
-} UnitScriptEvent;
-
-void unitScriptEventSend(int kind, UnitScriptEvent *event);
 void monsSlotShow(struct MonsActorRecord *slot);
 int monsTblMapNoGet(void);
 
@@ -294,32 +314,32 @@ void battleStepAwaitPartyLoad(struct SaveStack *saveStack);
 /* streamPlayByKey key of the line a party member says when the battle starts. */
 #define BATTLE_START_STREAM 6
 
-INCLUDE_ASM("asm/nonmatchings/ov02/scene_load", func_00A859A0);
+void func_00A98330(void);
 
-typedef int s32;
+void func_1D1300(void);
 
-/* One 0x10-byte spawn record of the party and enemy lists (battleStepPlaceUnits walks them 0x10 bytes apart). */
-typedef struct SpawnRecord {
-    int charaId;
-    int position;
-    int direction;
-    f32 scale;
-} SpawnRecord;
+void sbClearVmTables(void);
 
-/* The scene state block (sceneStateGet, 0x6C bytes): sceneStateSpinWait counts spinCount down at +0x5C. */
-typedef struct SceneStateBlock {
-    unsigned char unmodeled_00[0x5C];
-    s32 spinCount;
-    unsigned char unmodeled_60[0xC];
-} SceneStateBlock;
+extern int gSavedBoostStock;
 
-/* The script block at gSceneScriptHandlerBlock: battleStepSceneScript stores the script handler at +0x190. */
-typedef struct SceneScriptBlock {
-    unsigned char unmodeled_00[0x190];
-    void (*scriptHandler)(void);
-} SceneScriptBlock;
-s32 sceneScriptNoOp();
-s32 soundSlotTableClear();
+extern int gSavedBoostProgress;
+
+void battleInit(void) {
+    battleResetCallbacksAndTables();
+    sceneScriptNoOp();
+    soundSlotTableClear();
+    ov02DataSectionsLoad();
+    battleSceneDone = 0;
+    ov02ExpRecordsInit();
+    func_00A98330();
+    ov02BattleCountersClear();
+    sbClearVmTables();
+    func_1D1300();
+    bgmInitEntry();
+    formationTablesInit();
+    gSavedBoostStock = gSavedBoostProgress = 0;
+    unitActorTableBuild();
+}
 
 void sceneSetupPair(void) {
     sceneScriptNoOp();
@@ -339,25 +359,9 @@ s32 battleSceneIsDone(void) {
 }
 
 s32 sefSetSceneMode(s32);
-s32 gifStateResetTimings();
-s32 battleEnterModeZero();
-s32 sceneSystemsInit();
-s32 advanceInit();
-s32 func_00A81558();
-s32 ov02RecordQueueClear();
-s32 ov02RecordNoOp();
-s32 sceneStateReset();
-s32 monsReadyCountReset();
-s32 func_00A88B50();
-s32 targetingSlotTablesReset();
-s32 battleTablesReset();
-s32 battleVPadReset();
-s32 sbScriptImageInit();
-s32 monsCommandQueuesInit();
-s32 battleEntryClearPools();
-s32 battleResetCallbacksAndTables();
-s32 unitInit();
-
+void gifStateResetTimings(void);
+void battleEnterModeZero(void);
+void sceneSystemsInit(void);
 void battleSceneInit(void) {
     battleEnterModeZero();
     sceneSystemsInit();
@@ -367,9 +371,9 @@ void battleSceneInit(void) {
     monsReadyCountReset();
     battleVPadReset();
     ov02RecordNoOp();
-    func_00A81558();
+    boostGaugeTableInit();
     battleEntryClearPools();
-    func_00A88B50();
+    monsSlotsReset();
     unitInit();
     battleTablesReset();
     sbScriptImageInit();
@@ -381,26 +385,13 @@ void battleSceneInit(void) {
     battleStepChainStart();
 }
 
-s32 func_00A88A18();
-
 void sceneStartSubsystem(void) {
-    func_00A88A18();
+    battleSceneLoop();
 }
 
-s32 calcPara2Org();
 s32 srsReleaseEffectRecordsByKey(s32, s32);
-s32 sceneHookClear();
-s32 func_00A815B0();
-void unitReleaseResources(BattleUnit *unit);
-s32 monsActiveSlotsGet(struct MonsActorRecord ***table);
-s32 monsterRelease(struct MonsActorRecord *slot);
-s32 battleClearTaskAndSlotTables();
+void sceneHookClear(void);
 s32 sbThreadsRelease(void *);
-void sefSetFogOverride(Vector4 *fogParams, Vector4 *fogColor);
-s32 unitTblGet(s32, BattleUnit ***table);
-s32 xglSleep();
-
-void *sbScriptImageGet(void);
 
 void battleSceneTeardown(void) {
     BattleUnit **activeUnits;
@@ -440,17 +431,15 @@ void battleSceneTeardown(void) {
     battleClearTaskAndSlotTables();
     sceneHookClear();
     calcPara2Org();
-    func_00A815B0();
+    boostGaugeSave();
     xglSleep();
     xglSleep();
 }
 
-SceneStateBlock *sceneStateGet(void);
-
 void sceneStateSpinWait(void) {
     s32 spin_count;
 
-    spin_count = sceneStateGet()->spinCount;
+    spin_count = sceneStateGet()->itemCount;
     if (spin_count > 0) {
         do {
             spin_count -= 1;
@@ -466,18 +455,14 @@ void battleStepAwaitSoundIdle(struct SaveStack *saveStack) {
     }
 }
 
-int soundSlotCurrentIdle(struct SaveStack *saveStack);
-
 void battleStepAwaitLoads(struct SaveStack *saveStack)
 {
-    if (soundSlotCurrentIdle(saveStack)) {
+    if (soundSlotCurrentIdle()) {
         battleStackPop(saveStack);
     }
 }
 
 void battleStepWaitFrames(struct SaveStack *saveStack);
-s32 battleStackGetSlot();
-int battleStackSetSlot(struct SaveStack *stack, int slot, int value);
 
 void battleStepWaitFrames(struct SaveStack *saveStack) {
     s32 frames_left;
@@ -490,18 +475,15 @@ void battleStepWaitFrames(struct SaveStack *saveStack) {
     battleStackSetSlot(saveStack, 0, frames_left - 1);
 }
 
-void func_00A92CB0(void);
-void soundSlotsInit(void);
 void func_00A9DD70(void);
 int sbImageLinkImports(void *key);
-void func_00A85E10(struct SaveStack *saveStack);
-extern SceneScriptBlock gSceneScriptHandlerBlock[];
+void battleStepBuildFormation(struct SaveStack *saveStack);
 
 void battleStepSceneScript(struct SaveStack *saveStack)
 {
     void *script_key;
 
-    func_00A92CB0();
+    soundSlotSystemReset();
     soundSlotsInit();
     gSceneScriptHandlerBlock->scriptHandler = func_00A9DD70;
     script_key = sbScriptImageGet();
@@ -510,44 +492,41 @@ void battleStepSceneScript(struct SaveStack *saveStack)
         }
     }
     sbStartImage(script_key);
-    battleStackSetSuccessorStep(saveStack, func_00A85E10);
+    battleStackSetSuccessorStep(saveStack, battleStepBuildFormation);
 }
 
-INCLUDE_ASM("asm/nonmatchings/ov02/scene_load", func_00A85E10);
+void battleStepPlaceUnits(struct SaveStack *saveStack);
 
-s32 func_00A81618(s32);
-void func_00A85FE0(struct SaveStack *saveStack);
-void *partyRecordTableGet();
-void *enemyRecordTableGet();
-s32 func_00A8F490(s32, s32);
-s32 sbThreadPostValue(s32, s32);
-s32 unitPlayerCreate(s32);
-s32 unitEnemyCreate(s32);
-s32 unitSetPositionPercent(s32, s32, s32);
-s32 unitSetTargetPercent(s32, s32, s32);
-s32 unitSetFacing(s32, f32);
-s32 unitSetDrawFlagTree(s32);
-s32 unitRefreshPhase(s32);
+void battleStepBuildFormation(struct SaveStack *saveStack)
+{
+    if (monsterModelBind(monsterSpawn((void *) monsValueGet())) == 0) {
+        return;
+    }
+    formationBuild();
+    battleStackSetSuccessorStep(saveStack, battleStepPlaceUnits);
+}
+
+void battleStepShowUnits(struct SaveStack *saveStack);
 
 void battleStepPlaceUnits(struct SaveStack *saveStack) {
     s32 party_chara_id;
     s32 enemy_chara_id;
-    s32 party_unit;
-    s32 enemy_unit;
+    BattleUnit *party_unit;
+    BattleUnit *enemy_unit;
     s32 party_index;
     s32 enemy_index;
-    SpawnRecord *party_record;
-    SpawnRecord *enemy_record;
+    FormationRecord *party_record;
+    FormationRecord *enemy_record;
 
     party_record = partyRecordTableGet();
     for (party_index = 0; party_index < 3; party_index++) {
-        party_chara_id = party_record->charaId;
+        party_chara_id = party_record->entryId;
         if (party_chara_id != 0) {
             party_unit = unitPlayerCreate(party_chara_id);
-            unitSetTargetPercent(party_unit, party_record->position, party_record->direction);
-            unitSetPositionPercent(party_unit, party_record->position, party_record->direction);
-            unitSetFacing(party_unit, party_record->scale);
-            if (func_00A8F490(party_unit, party_chara_id) != 0) {
+            unitSetTargetPercent(party_unit, party_record->x, party_record->z);
+            unitSetPositionPercent(party_unit, party_record->x, party_record->z);
+            unitSetFacing(party_unit, party_record->facing);
+            if (unitModelBind(party_unit, party_chara_id) != 0) {
                 unitRefreshPhase(party_unit);
                 unitSetDrawFlagTree(party_unit);
             }
@@ -556,13 +535,13 @@ void battleStepPlaceUnits(struct SaveStack *saveStack) {
     }
     enemy_record = enemyRecordTableGet();
     for (enemy_index = 0; enemy_index < 5; enemy_index++) {
-        enemy_chara_id = enemy_record->charaId;
+        enemy_chara_id = enemy_record->entryId;
         if (enemy_chara_id != 0) {
             enemy_unit = unitEnemyCreate(enemy_chara_id);
-            unitSetTargetPercent(enemy_unit, enemy_record->position, enemy_record->direction);
-            unitSetPositionPercent(enemy_unit, enemy_record->position, enemy_record->direction);
-            unitSetFacing(enemy_unit, enemy_record->scale);
-            if (func_00A8F490(enemy_unit, enemy_chara_id) != 0) {
+            unitSetTargetPercent(enemy_unit, enemy_record->x, enemy_record->z);
+            unitSetPositionPercent(enemy_unit, enemy_record->x, enemy_record->z);
+            unitSetFacing(enemy_unit, enemy_record->facing);
+            if (unitModelBind(enemy_unit, enemy_chara_id) != 0) {
                 unitRefreshPhase(enemy_unit);
                 unitSetDrawFlagTree(enemy_unit);
             }
@@ -570,47 +549,133 @@ void battleStepPlaceUnits(struct SaveStack *saveStack) {
         enemy_record += 1;
     }
     sbThreadPostValue(3, 0);
-    func_00A81618(0);
-    func_00A81618(1);
-    battleStackSetSuccessorStep(saveStack, func_00A85FE0);
+    boostGaugeUpdateMax(0);
+    boostGaugeUpdateMax(1);
+    battleStackSetSuccessorStep(saveStack, battleStepShowUnits);
 }
 
-INCLUDE_ASM("asm/nonmatchings/ov02/scene_load", func_00A85FE0);
+void func_002ABB48(void);
 
-INCLUDE_ASM("asm/nonmatchings/ov02/scene_load", func_00A86108);
+void battleStepAwaitSounds(struct SaveStack *saveStack);
 
 extern s32 gBattleReadyCountBase;
-s32 stateIsReady();
-void func_00A86200(struct SaveStack *saveStack);
-s32 monsReadyCountGet();
 
+void battleStepShowUnits(struct SaveStack *saveStack)
+{
+    struct MonsActorRecord **slots;
+    BattleUnit **activeUnits;
+    s32 count;
+    s32 i;
+    s32 eventFlag;
+
+    gBattleReadyCountBase = monsReadyCountGet();
+    xglStudioMainCameraEnable();
+    func_002ABB48();
+
+    if (battleStartModeGet() & 4) {
+        eventFlag = 0x3A;
+    } else if (battleStartModeGet() & 1) {
+        eventFlag = 0x3B;
+    } else {
+        eventFlag = (battleStartModeGet() & 2) ? 0x3C : 0;
+    }
+    if (eventFlag != 0) {
+        ov02SetEventFlag(stringTableGet(eventFlag));
+    }
+
+    i = 0;
+    monsActiveSlotsGet(&slots);
+    monsSlotShowActor(slots[0]);
+    count = unitTblGet(2, &activeUnits);
+    if (count > 0) {
+        for (; i < count; i++) {
+            if (activeUnits[i] != 0) {
+                battleUnitRefreshActionCode(activeUnits[i]);
+                unitClearDrawFlagTree(activeUnits[i]);
+            }
+        }
+    }
+
+    unitTargetFinishScene();
+    battleStackSetSuccessorStep(saveStack, battleStepAwaitSounds);
+}
+
+void battleStepAwaitReadyThreshold(struct SaveStack *saveStack);
+
+void battleStepAwaitSounds(struct SaveStack *saveStack) {
+    if (soundSlotLoadNext() != 0) {
+        soundSlotStartIfFlag();
+        if ((gSbThreadBlock.threadFlags & 4) == 0) {
+            if ((battleStartModeGet() & 2) == 0) {
+                unitSoundPlayRandom(1);
+            }
+        }
+        battleStackSetSuccessorStep(saveStack, battleStepAwaitReadyThreshold);
+    } else {
+        battleStackPush(saveStack, battleStepAwaitLoads);
+    }
+}
+
+s32 stateIsReady(void);
+void battleStepFirstTurn(struct SaveStack *saveStack);
 void battleStepAwaitReadyThreshold(struct SaveStack *saveStack) {
     s32 readyCountBase;
 
     if (stateIsReady() != 0) {
         readyCountBase = gBattleReadyCountBase;
         if (monsReadyCountGet() >= (readyCountBase + 0x2D)) {
-            battleStackSetSuccessorStep(saveStack, func_00A86200);
+            battleStackSetSuccessorStep(saveStack, battleStepFirstTurn);
         }
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/ov02/scene_load", func_00A86200);
+void setValueAndFlush(s32 value);
 
-s32 advanceUpdate();
-void func_00A862B0(struct SaveStack *saveStack);
+void battleStepAwaitContextUpdate(struct SaveStack *saveStack);
+
+void battleStepFirstTurn(struct SaveStack *saveStack)
+{
+    s32 value;
+
+    ov02ResetEventFlagsNow();
+    value = battleStartBoostAward();
+    if (value > 0) {
+        setValueAndFlush(value);
+    }
+    battleTurnOrderInit();
+    dataVPadReset();
+    gSbThreadBlock.resumeAction = 0;
+    ov02PendingCommit();
+    battleStackSetSuccessorStep(saveStack, battleStepAwaitContextUpdate);
+}
+
+void battleStepAwaitUnitsIdle(struct SaveStack *saveStack);
 
 void battleStepAwaitContextUpdate(struct SaveStack *saveStack) {
     if (advanceUpdate() != 0) {
-        battleStackSetSuccessorStep(saveStack, func_00A862B0);
+        battleStackSetSuccessorStep(saveStack, battleStepAwaitUnitsIdle);
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/ov02/scene_load", func_00A862B0);
+void battleStepStartFrameWait(struct SaveStack *saveStack);
 
-void battleStepWaitFrames(struct SaveStack *saveStack);
+void battleStepCheckUnitsReady(struct SaveStack *saveStack);
+
+void battleStepAwaitUnitsIdle(struct SaveStack *saveStack)
+{
+    if (unitCountFlagged(2) != 0)
+        return;
+    if (soundSlotPrimaryActive() != 0)
+        return;
+    advanceQueueResultMotion();
+    if (gSbThreadBlock.threadFlags & 4) {
+        battleStackSetSuccessorStep(saveStack, battleStepStartFrameWait);
+        return;
+    }
+    battleStackSetSuccessorStep(saveStack, battleStepCheckUnitsReady);
+}
+
 void battleStepLoadScratchpadParams(struct SaveStack *saveStack);
-int battleStackSetSlot(struct SaveStack *stack, int slot, int value);
 
 void battleStepStartFrameWait(struct SaveStack *saveStack)
 {
@@ -621,30 +686,42 @@ void battleStepStartFrameWait(struct SaveStack *saveStack)
 
 extern s32 gSceneScratchpadParams;
 s32 scratchpadSendCmd23Mode1(s32 *);
-void battleStepAwaitPendingCount();
+void battleStepAwaitPendingCount(struct SaveStack *saveStack);
 
 void battleStepLoadScratchpadParams(struct SaveStack *saveStack) {
     scratchpadSendCmd23Mode1(&gSceneScratchpadParams);
     battleStackSetSuccessorStep(saveStack, battleStepAwaitPendingCount);
 }
 
-s32 slotRecord2CountDiff();
-void func_00A86490(struct SaveStack *saveStack);
+s32 slotRecord2CountDiff(void);
+void battleStepRelease(struct SaveStack *saveStack);
 
 void battleStepAwaitPendingCount(struct SaveStack *saveStack) {
     if (slotRecord2CountDiff() < 3) {
-        battleStackSetSuccessorStep(saveStack, func_00A86490);
+        battleStackSetSuccessorStep(saveStack, battleStepRelease);
     }
 }
-
-s32 advanceStatusGet();
-s32 dataVPadReadButtons(s32);
-s32 unitCountFlagged(s32);
 
 void battleStepCheckUnitsReady(struct SaveStack *saveStack) {
-    if ((unitCountFlagged(2) == 0) || ((advanceStatusGet() == 1) && ((dataVPadReadButtons(1) == 0x20) || (dataVPadReadButtons(1) == 0x40)))) {
-        battleStackSetSuccessorStep(saveStack, func_00A86490);
+    if ((unitCountFlagged(2) == 0) || ((advanceStatusGet() == 1) && ((dataVPadReadButtons(1) == PAD_CIRCLE) || (dataVPadReadButtons(1) == PAD_CROSS)))) {
+        battleStackSetSuccessorStep(saveStack, battleStepRelease);
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/ov02/scene_load", func_00A86490);
+void scratchpadSendCmd23Mode0(s32 *params);
+
+extern s32 gBattleEndScratchpadCommand[];
+
+extern XglRenderStateBlock D_004C8390;
+
+void battleStepRelease(struct SaveStack *saveStack) {
+    battleCallbackSlotRelease(saveStack);
+    battleSceneDone = 1;
+    gSbThreadBlock.resumeAction = advanceStatusGet();
+    D_004C8390.finalPacketCallbacks[RENDER_FINAL_CALLBACK_BATTLE] = 0;
+    soundSlotsShutdown();
+    soundSlotStopEvent();
+    if (gSbThreadBlock.threadFlags & 4) {
+        scratchpadSendCmd23Mode0(gBattleEndScratchpadCommand);
+    }
+}

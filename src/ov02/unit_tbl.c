@@ -7,18 +7,12 @@
 #include "main/xgl_cd.h"
 #include "ov02/tu012.h"
 #include "ov02/tu060.h"
-
-
-
-
-
+#include "ov02/tu071.h"
+#include "ov02/tu050.h"
+#include "ov02/tu057.h"
+#include "ov02/unit_tbl.h"
 
 struct XenoActor;
-
-
-
-
-
 
 /* Indices of XenoActor.rsrc: the model pack (.pxy, xenoActor.c reads it as PxyModelHeader *), the texture (.txy), the
  * hierarchy (.xhr, XenoActorAllocMatrices builds the matrices from it), the motion tables (.xap: slot n is
@@ -40,26 +34,12 @@ enum XActRsrc {
     XAct_Rsrc_Count
 };
 
-
-
-
-
-
-
-
 struct BattleUnit;
 
 /* A unit has three child units (and three slot flags, one per child); the command table has 40 handlers. */
 #define UNIT_CHILD_COUNT 3
 
-
 struct FadeTask;
-
-
-
-
-
-void counterBlockIncrementById(short key);
 
 /* Side argument of unitTblGet and the count helpers: players, enemies, or anything else for both tables. */
 enum {
@@ -67,10 +47,6 @@ enum {
     UNIT_SIDE_ENEMY = 1,
     UNIT_SIDE_ALL = 2
 };
-
-int unitTblGet(int side, BattleUnit ***sideUnitTable);
-int unitTblRemove(BattleUnit *battleUnit);
-BattleUnit *unitTblEntryGet(int index);
 
 /* Slot layout of unitTbl: players use slots 0 to UNIT_PL_SLOTS - 1, enemies the next UNIT_EN_SLOTS of UNIT_TBL_SLOTS. */
 #define UNIT_PL_SLOTS 3
@@ -84,12 +60,7 @@ static int unitEnNum;
 
 typedef struct ObjectTask ObjectTask;
 
-void unitInit(void);
 struct XenoLight;
-
-
-
-
 
 extern XglTaskPrefix *xglTaskEntryPrev(XglTaskScheduler *scheduler,
                                 int (*callback)(XglTaskPrefix *task),
@@ -103,7 +74,7 @@ struct ObjectTask {
     void *workAllocation; /* textEntryRemove passes this slot to objWorkFree. */
 };
 
-extern void *memset(void *destination, int value, unsigned int count);
+void *memset(void *destination, int value, unsigned int count);
 
 /*
  * Partial view of the unit record beyond the published ObjectTask prefix
@@ -177,7 +148,7 @@ int unitTblSet(int side, BattleUnit *battleUnit)
         if (unitTbl[i] == 0) {
             unitTbl[i] = battleUnit;
             if (i < UNIT_PL_SLOTS) {
-                counterBlockIncrementById(battleUnit->lookupKeyRecord->lookupKey);
+                counterBlockIncrementById(battleUnit->stats->lookupKey);
                 unitPlNum++;
             } else {
                 unitEnNum++;
@@ -207,8 +178,6 @@ int unitTblRemove(BattleUnit *battleUnit)
     return 0;
 }
 
-int calcStatGet(BattleUnit *unit, int row, int flag);
-
 /* Counts the units of side that are not flagged 0x8000, or that calcStatGet accepts for row 1 with flag 1 or 2. */
 int unitLiveNumGet(int side)
 {
@@ -223,7 +192,7 @@ int unitLiveNumGet(int side)
     if (sideUnitCount > 0) {
         do {
             if (sideUnitTable[i] != 0) {
-                if (!(sideUnitTable[i]->targetingFlags & 0x8000) || calcStatGet(sideUnitTable[i], 1, 1) != 0 ||
+                if (!(sideUnitTable[i]->targetingFlags & BATTLE_UNIT_UNTARGETABLE) || calcStatGet(sideUnitTable[i], 1, 1) != 0 ||
                     calcStatGet(sideUnitTable[i], 1, 2) != 0) {
                     acceptedCount++;
                 }
@@ -253,7 +222,7 @@ int unitCountFlagged(int side)
 
             cursor++;
             if (sideUnit != 0) {
-                flaggedUnitCount += sideUnit->targetingFlags & 1;
+                flaggedUnitCount += sideUnit->targetingFlags & BATTLE_UNIT_COMMAND_ACTIVE;
             }
             remaining--;
         } while (remaining != 0);

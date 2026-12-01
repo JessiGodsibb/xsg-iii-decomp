@@ -11,6 +11,8 @@ typedef struct XcPayloadLinks {
     int thirdPresent;
     int fourthOffset;
     int fourthPresent;
+    int fifthOffset;
+    int fifthPresent;
 } XcPayloadLinks;
 
 void xcBlockClear(void *clearedBlock);

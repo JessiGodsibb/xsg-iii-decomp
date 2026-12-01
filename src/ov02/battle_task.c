@@ -1,16 +1,10 @@
 #include "common.h"
 #include "shared.h"
+#include "ov02/battle_slot.h"
+#include "ov02/battle_task.h"
 
 #define BATTLE_SLOT_SKIP_UPDATE 0x2
 #define BATTLE_SLOT_SKIP_DRAW 0x4
-
-int battleSlotClaim(int *flags);
-
-void battleSlotClear(void *slot);
-void *battleTaskClaim(void);
-void battleTaskClearAll(void);
-void battleTaskRunDraw(void);
-void battleTaskRunUpdate(void);
 
 /* Entries in the 32-record task table battleTaskTable. */
 #define BATTLE_TASK_COUNT 32

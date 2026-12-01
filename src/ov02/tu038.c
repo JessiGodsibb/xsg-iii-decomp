@@ -2,10 +2,29 @@
  * OV02 original TU 38: 0x00a8ddb8..0x00a8dee8 (4 functions)
  */
 #include "common.h"
+#include "main/tu118.h"
+#include "shared.h"
+#include "main/srs.h"
+#include "main/tu060.h"
 
-INCLUDE_ASM("asm/nonmatchings/ov02/tu038", func_00A8DDB8);
+#include "main/tu054.h"
 
-typedef int s32;
+int sbNativeSrsPrepare(void)
+{
+    struct CdFileRequest request;
+
+    if ((unsigned int) (saveStateIndexGet() - 0xDA) >= 12) {
+        return 1;
+    }
+    request.path = (const char *) srsEffectPrepare(0x1003200A);
+    request.fileBuffer = (void *) 0xA7C000;
+    request.channel = 0;
+    request.callback = 0;
+    request.requestFlags = 0;
+    xglCdReadRecordPrepare(&request);
+    return 1;
+}
+
 s32 func_001B60B8(s32 channel);
 
 s32 cdChannelPollFlag(s32 unused, s32 *channelBusyFlag) {
@@ -15,7 +34,25 @@ s32 cdChannelPollFlag(s32 unused, s32 *channelBusyFlag) {
     return 1;
 }
 
-INCLUDE_ASM("asm/nonmatchings/ov02/tu038", func_00A8DE58);
+void srsStartResourceLoad(int address, int arg1);
+void sefObjectSetStateIdle(SefSpawnRequest *request);
+s32 sefSpawnEffectFromRequest(SefSpawnRequest *request);
+
+int sbNativeSrsSpawn(void)
+{
+    SefSpawnRequest request;
+    int resource;
+
+    if ((unsigned int) (saveStateIndexGet() - 0xDA) >= 12) {
+        return 1;
+    }
+    resource = 0x1003200A;
+    srsStartResourceLoad(0xA7C000, 0);
+    sefObjectSetStateIdle(&request);
+    request.groupId = resource;
+    sefSpawnEffectFromRequest(&request);
+    return 1;
+}
 
 s32 srsReleaseEffectRecordsByResource(s32 address, s32 enable);
 

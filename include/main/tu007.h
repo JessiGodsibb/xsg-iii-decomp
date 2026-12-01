@@ -80,7 +80,7 @@ struct PadRecord {
         };
         unsigned int axisState;
     };
-    unsigned char unmodeled_68[2];     /* +0x68: the held buttons of the group */
+    unsigned short groupHeld;          /* +0x68 */
     unsigned short groupPressed;       /* +0x6A */
     unsigned short groupRepeated;      /* +0x6C: the debug menu ORs it into the repeated buttons */
     unsigned char unmodeled_6E[0x12];

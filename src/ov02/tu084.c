@@ -5,16 +5,16 @@
 #include "shared.h"
 #include "ov02/tu071.h"
 #include "ov02/tu083.h"
+#include "ov02/sb_natives_unit_035.h"
 
 typedef int s32;
 typedef unsigned char u8;
-s32 pxyModelRenderStateLoadLight(s32);
-s32 lightBlockGet();
+void pxyModelRenderStateLoadLight(const void *lightSet);
 
 void xglVectorLookRotation(Vector4 *rotation, const Vector4 *from, const Vector4 *to);
 
 void pxyLoadCurrentLight(void) {
-    s32 currentLight;
+    XenoLight *currentLight;
     currentLight = lightBlockGet();
     pxyModelRenderStateLoadLight(currentLight);
 }

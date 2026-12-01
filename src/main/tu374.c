@@ -8,6 +8,7 @@ typedef unsigned long long u64;
 typedef unsigned int u32;
 typedef unsigned short u16;
 #include "main/njPlane.h"
+#include "main/tu374.h"
 
 /* The voice state block at D_005EF3E0. */
 typedef struct SeVoiceState {
@@ -929,12 +930,6 @@ s32 seVoiceCursorReset(void)
   return seVoiceEntryInit(cursor->subBlock);
 }
 
-typedef struct SeVoiceOrigin {
-    f32 x;
-    f32 y;
-    long long align[0];
-} SeVoiceOrigin;
-
 typedef struct SeVoicePoint {
     f32 x;
     f32 y;
@@ -1407,7 +1402,7 @@ extern SeVoiceBank seVoiceBank[];
 #define gSeVoiceBank (seVoiceBank[0])
 
 /* Stores the origin of the voice bank. */
-void seVoiceBankSetOrigin(SeVoicePoint origin) {
+void seVoiceBankSetOrigin(SeVoiceOrigin origin) {
     gSeVoiceBank.origin.x = origin.x;
     gSeVoiceBank.origin.y = origin.y;
 }
