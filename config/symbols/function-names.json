@@ -4267,6 +4267,7 @@
    "0x002239b0": "skillBoardRowAvailable",
    "0x00223b08": "skillBoardRowVisible",
    "0x00223ce0": "skillBoardNodeCostGet",
+   "0x00223d58": "skillBoardItemNodeApply",
    "0x00223dc0": "skillBoardNodeLearn",
    "0x00223f98": "unitSkillsClear",
    "0x00224058": "unitSkillHas",

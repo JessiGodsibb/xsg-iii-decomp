@@ -78701,9 +78701,9 @@
     },
     {
      "binding": "GLOBAL",
-     "name": "func_00223D58",
+     "name": "skillBoardItemNodeApply",
      "size": 104,
-     "splat_name": "func_00223D58",
+     "splat_name": "skillBoardItemNodeApply",
      "va": "0x00223d58",
      "name_basis": "address",
      "provenance": "estimated"
