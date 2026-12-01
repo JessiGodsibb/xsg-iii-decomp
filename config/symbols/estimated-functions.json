@@ -432,7 +432,7 @@
      1
     ],
     [
-     "unitAddLevelPoints",
+     "unitAddSkillPoints",
      11016880,
      48,
      1
@@ -444,7 +444,7 @@
      1
     ],
     [
-     "battleStateReset",
+     "unitStatTurn",
      11016952,
      20,
      1
@@ -510,7 +510,7 @@
      1
     ],
     [
-     "battleUnitGetStatsByte13",
+     "unitCritRateGet",
      11019184,
      12,
      1
@@ -552,13 +552,13 @@
      1
     ],
     [
-     "calcActionPower",
+     "calcAtk",
      11020720,
      176,
      1
     ],
     [
-     "battleUnitStatBonus",
+     "calcDef",
      11020896,
      52,
      1
@@ -588,7 +588,7 @@
      1
     ],
     [
-     "calcCrit",
+     "calcCritRoll",
      11023120,
      260,
      1
@@ -648,19 +648,19 @@
      1
     ],
     [
-     "func_00A839A8",
+     "kindIsEightToTen",
      11024808,
      36,
      1
     ],
     [
-     "func_00A839D0",
+     "reserveMembersGet",
      11024848,
      316,
      1
     ],
     [
-     "func_00A83B10",
+     "battleStartBoostAward",
      11025168,
      108,
      1
@@ -1062,7 +1062,7 @@
      1
     ],
     [
-     "ov02EquipmentNameByKind",
+     "ov02RecordNameByKind",
      11031048,
      208,
      1
@@ -1098,7 +1098,7 @@
      1
     ],
     [
-     "battleUnitSendSlotValue",
+     "unitReleaseSef",
      11031888,
      32,
      1
@@ -1296,7 +1296,7 @@
      1
     ],
     [
-     "ov02BattleSlotCountGet",
+     "ov02ItemCountGet",
      11035952,
      60,
      1
@@ -1314,37 +1314,37 @@
      1
     ],
     [
-     "func_00A86638",
+     "entryWeaponEquip",
      11036216,
      136,
      1
     ],
     [
-     "func_00A866C0",
+     "unitApplyEquipment",
      11036352,
      216,
      1
     ],
     [
-     "func_00A86798",
+     "unitApplyStatDeltas",
      11036568,
      636,
      1
     ],
     [
-     "func_00A86A18",
+     "entryWearsDefaultArmor",
      11037208,
      168,
      1
     ],
     [
-     "func_00A86AC0",
+     "saveProgressIsLate",
      11037376,
      68,
      1
     ],
     [
-     "func_00A86B08",
+     "entryArmorModelGet",
      11037448,
      240,
      1
@@ -3672,7 +3672,7 @@
      1
     ],
     [
-     "battleUnitResetCounters",
+     "actorResourcesReset",
      11089744,
      28,
      1
@@ -3786,7 +3786,7 @@
      1
     ],
     [
-     "calcTurnEnd",
+     "unitTurnEndDrains",
      11092984,
      696,
      1
@@ -3804,7 +3804,7 @@
      1
     ],
     [
-     "gameOverSceneEnter",
+     "battleSceneMain",
      11094448,
      356,
      1
@@ -3816,19 +3816,19 @@
      1
     ],
     [
-     "func_00A94C68",
+     "combatSessionPickTargets",
      11095144,
      340,
      1
     ],
     [
-     "func_00A94DC0",
+     "combatSessionCollectTargets",
      11095488,
      664,
      1
     ],
     [
-     "func_00A95058",
+     "unitCanBeTargeted",
      11096152,
      48,
      1
@@ -3972,7 +3972,7 @@
      1
     ],
     [
-     "battleTargetPickRandomOrHighest38",
+     "battleTargetPickRandomOrHighestHp",
      11101424,
      92,
      1
@@ -4002,19 +4002,19 @@
      1
     ],
     [
-     "battleTargetPickHighest80",
+     "battleTargetPickHighestBreak",
      11102080,
      168,
      1
     ],
     [
-     "battleTargetPickHighest38",
+     "battleTargetPickHighestHp",
      11102248,
      168,
      1
     ],
     [
-     "battleTargetPickLowest38",
+     "battleTargetPickLowestHp",
      11102416,
      168,
      1
@@ -4032,19 +4032,19 @@
      1
     ],
     [
-     "battleTargetPickLastPassing",
+     "battleTargetPickLastBroken",
      11102976,
      196,
      1
     ],
     [
-     "battleTargetPickLastPassingAlt",
+     "battleTargetPickLastAtQuarter",
      11103176,
      196,
      1
     ],
     [
-     "battleTargetPickLowest80",
+     "battleTargetPickLowestBreak",
      11103376,
      168,
      1
@@ -4110,13 +4110,13 @@
      1
     ],
     [
-     "counterBlockIncrementEventA",
+     "counterBlockIncrementBoost",
      11104992,
      40,
      1
     ],
     [
-     "counterBlockIncrementEventB",
+     "counterBlockIncrementCharge",
      11105032,
      40,
      1
@@ -4182,7 +4182,7 @@
      1
     ],
     [
-     "ov02ValidateKeyedValue",
+     "dumpWriteText",
      11106160,
      96,
      1

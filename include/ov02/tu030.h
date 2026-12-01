@@ -6,6 +6,7 @@
 
 #include "shared.h"
 #include "ov02/tu071.h"
+#include "ov02/tu060.h"
 
 struct SaveStack;
 
@@ -32,7 +33,7 @@ void battleTurnOrderInit(void);
 void battleCountersReset(void);
 void battleTurnOrderAddSide(s32 side);
 int battleTurnOrderIsDone(void);
-void battleTurnOrderInsert(BattleUnitSide *battleUnit);
+void battleTurnOrderInsert(BattleUnit *battleUnit);
 int battleCounterGetRemaining(void);
 int battleUnitCount(void);
 void battleEmptyHook(void);
@@ -41,5 +42,13 @@ void dataVPadModeSet(int newPadMode);
 void dataVPadSet(int virtualPad);
 unsigned short dataVPadReadButtons(int port);
 unsigned short dataVPadReadTailWord(int port);
+int battleStackGetSlot(struct SaveStack *stack, int cellInLevel);
+int battleStackSetSlot(struct SaveStack *stack, int cellInLevel, int cellValue);
+BattleUnit *battleTableCellGet(int row, int column);
+void battleTurnGridRemove(BattleUnit *battleUnit);
+BattleUnit *battleUnitGet(int unitNumber);
+int battleUnitTableStore(BattleUnit *battleUnit, int column);
+s32 calcBoostChk(BattleUnit *unit, s32 mode);
+BattleUnit *battleTurnOrderNext(s32 *cursor);
 
 #endif

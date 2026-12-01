@@ -467,10 +467,10 @@ void sceneMaskSet(s32 maskOn) {
     sceneMaskBits[0] = 0;
 }
 
-void mrPackGetCurrentField(void);
+s32 mrPackGetCurrentField(void);
 
-void sceneStateTick(void) {
-    mrPackGetCurrentField();
+s32 sceneStateTick(void) {
+    return mrPackGetCurrentField();
 }
 
 typedef struct PackQuad {

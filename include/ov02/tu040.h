@@ -3,11 +3,14 @@
 #define INCLUDE_OV02_TU040_H
 
 #include "shared.h"
+#include "main/battle_shared.h"
 
 void bgmInitEntry(void);
 void bgmResetState(void);
 void formationTablesInit(void);
 void formationBuild(void);
 s32 formationEntryGap(s32 entryId);
+FormationRecord *enemyRecordTableGet(void);
+FormationRecord *partyRecordTableGet(void);
 
 #endif /* INCLUDE_OV02_TU040_H */

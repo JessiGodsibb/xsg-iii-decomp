@@ -2,6 +2,7 @@
  * OV02 original TU 49: 0x00a936b8..0x00a93ea0 (8 functions)
  */
 #include "common.h"
+#include "main/tu007.h"
 #include "ov02/tu061.h"
 #include "ov02/tu050.h"
 #include "ov02/tu049.h"
@@ -18,6 +19,8 @@
 #include "ov02/tu071.h"
 #include "shared.h"
 #include "ov02/tu060.h"
+#include "ov02/tu024.h"
+#include "ov02/tu045.h"
 
 extern int gDropActionStep;
 
@@ -47,7 +50,7 @@ void battleDropActionArm(Combatant *unit) {
     }
 }
 
-void battleUnitResetCounters(XenoActor *battleUnit) {
+void actorResourcesReset(XenoActor *battleUnit) {
     battleUnit->rsrc[11] = 0;
     battleUnit->rsrc[4] = 0;
     battleUnit->rsrc[9] = 0;
@@ -68,22 +71,11 @@ s32 slotRecord2CountDiff(void);
 
 void sefReleaseGroupMatches(XenoActor *actor, s32 group);
 
-void unitSetDrawFlagTree(BattleUnit *battleUnit);
-
 void XenoActorReleaseChild(XenoActor *actor, XenoActor *child);
 
 int func_001B60B8(int mode);
-s32 unitModelBind(BattleUnitSide *unit, s32 index);
-
-void unitClearDrawFlagTree(BattleUnitSide *unit);
-
-void unitSetChildFlags(BattleUnitSide *unit);
-
-void battleActionBlockStart(CombatSession *session);
 
 void func_0028DE30(void);
-
-s32 monsActionReady(Combatant *attacker);
 
 void sefReleaseUnflaggedRecords(void);
 
@@ -92,12 +84,6 @@ void XenoActorSetChannelValueB(XenoActor *actor, float value);
 void XenoActorEnableChannelB(XenoActor *actor);
 
 void XenoActorSetSelector(XenoActor *actor, s32 selector);
-
-void battleUnitRefreshActionCode(BattleUnitSide *unit);
-
-void unitRefreshPhase(BattleUnitSide *unit);
-
-s32 unitIsActorDone(BattleUnitSide *unit);
 
 s32 battleDropActionUpdate(Combatant *attacker)
 {
@@ -116,7 +102,7 @@ s32 battleDropActionUpdate(Combatant *attacker)
         case 0x3F:
             if (gDropActionStep == 0) {
                 if (monsActorHasSefFlagOne(attacker, target) != 0) {
-                    battleUnitRollFirstDrop((BattleUnit *) target->unit, (attacker->commandId == 0x3E) ? 0x32 : 0x4B);
+                    battleUnitRollFirstDrop(target->unit, (attacker->commandId == 0x3E) ? 0x32 : 0x4B);
                     gDropActionStep++;
                 }
             } else {
@@ -143,17 +129,17 @@ s32 battleDropActionUpdate(Combatant *attacker)
                 break;
             case 3:
                 attacker->unit->targetingFlags |= 0x1000;
-                sefReleaseGroupMatches((XenoActor *) attacker->unit->motionActor, 0x136012);
+                sefReleaseGroupMatches(attacker->unit->motionActor, (ROBO_EFFECT_CATEGORY << 12) | 0x12);
                 unitSendAttackSefs(attacker->unit);
-                unitSetDrawFlagTree((BattleUnit *) attacker->unit);
+                unitSetDrawFlagTree(attacker->unit);
                 attacker->unit->motionActor->resetFlags |= 0x2000;
                 for (i = 0; i < 4; i++) {
                     if (attacker->unit->children[i] != 0) {
-                        XenoActorReleaseChild((XenoActor *) attacker->unit->motionActor, (XenoActor *) attacker->unit->children[i]);
+                        XenoActorReleaseChild(attacker->unit->motionActor, attacker->unit->children[i]);
                     }
                 }
-                battleUnitResetCounters((XenoActor *) attacker->unit->motionActor);
-                actionDispatchDefault(statCodeFromIndex(attacker->commandId), attacker->unit->stats->targetId);
+                actorResourcesReset(attacker->unit->motionActor);
+                actionDispatchDefault(statCodeFromIndex(attacker->commandId), attacker->unit->stats->tblSlot);
                 gDropActionStep++;
                 /* fall through */
             case 4:
@@ -165,7 +151,7 @@ s32 battleDropActionUpdate(Combatant *attacker)
                 /* fall through */
             case 5:
                 unitModelBind(attacker->unit, statCodeFromIndex(attacker->commandId));
-                actor = (XenoActor *) attacker->unit->motionActor;
+                actor = attacker->unit->motionActor;
                 actor->resetFlags &= ~0x2000;
                 actor->resetFlags |= 2;
                 actor->drawFlags |= 0x80000000;
@@ -193,10 +179,10 @@ s32 battleDropActionUpdate(Combatant *attacker)
             case 8:
                 sefReleaseUnflaggedRecords();
                 unitSendAttackSefs(attacker->unit);
-                unitSetDrawFlagTree((BattleUnit *) attacker->unit);
+                unitSetDrawFlagTree(attacker->unit);
                 attacker->unit->motionActor->resetFlags |= 0x2000;
-                battleUnitResetCounters((XenoActor *) attacker->unit->motionActor);
-                actionDispatchDefault(attacker->unit->stats->lookupKey, attacker->unit->stats->targetId);
+                actorResourcesReset(attacker->unit->motionActor);
+                actionDispatchDefault(attacker->unit->stats->lookupKey, attacker->unit->stats->tblSlot);
                 gDropActionStep++;
                 /* fall through */
             case 9:
@@ -208,7 +194,7 @@ s32 battleDropActionUpdate(Combatant *attacker)
                 return 0;
             case 10:
                 unitModelBind(attacker->unit, attacker->unit->stats->lookupKey);
-                actor = (XenoActor *) attacker->unit->motionActor;
+                actor = attacker->unit->motionActor;
                 actor->resetFlags &= ~0x2000;
                 actor->resetFlags &= ~2;
                 actor->drawFlags &= 0x7FFFFFFF;
@@ -242,7 +228,7 @@ s32 battleDropActionUpdate(Combatant *attacker)
         case 0x29:
             if (unitIsActorDone(attacker->unit) != 0) {
                 arguments.command = 0x17;
-                unitCommandQueuePush((BattleUnit *) attacker->unit, &arguments);
+                unitCommandQueuePush(attacker->unit, &arguments);
                 return 1;
             }
             break;
@@ -259,7 +245,7 @@ void battleDropRequestArm(int handle) {
 }
 
 s32 battleDropRequestConsume(void) {
-    if (!(dataVPadReadButtons(1) & 0x60)) {
+    if (!(dataVPadReadButtons(1) & (PAD_CIRCLE | PAD_CROSS))) {
         return 0;
     }
     seVoiceCursorSetEnable(0);
@@ -268,8 +254,6 @@ s32 battleDropRequestConsume(void) {
 
 #define UNIT_FLAG_DROP_FIRST 0x20
 
-char *stringTableGet(int textId);
-void ov02SetEventFlag(char *text);
 char *strcpy(char *destination, const char *source);
 char *func_0030E3D0(char *destination, const char *source);
 extern char battleDropMessage[];
@@ -282,7 +266,7 @@ void battleUnitRollFirstDrop(BattleUnit *battleUnit, int percent)
     int category;
     int id;
 
-    dropRecord = ov02DropRecordGet(battleUnit->lookupKeyRecord->lookupKey);
+    dropRecord = ov02DropRecordGet(battleUnit->stats->lookupKey);
     category = dropRecord->firstCategory;
     id = dropRecord->firstId;
     if (category == 0 || (battleUnit->targetingFlags & UNIT_FLAG_DROP_FIRST) != 0) {
@@ -294,7 +278,7 @@ void battleUnitRollFirstDrop(BattleUnit *battleUnit, int percent)
         battleUnit->targetingFlags |= UNIT_FLAG_DROP_FIRST;
         ov02AdjustRollUp(category, id);
         strcpy(battleDropMessage, stringTableGet(36));
-        name = ov02EquipmentNameByKind(category, id);
+        name = ov02RecordNameByKind(category, id);
         func_0030E3D0(battleDropMessage, name);
         func_0030E3D0(battleDropMessage, stringTableGet(37));
     } else {
@@ -308,7 +292,7 @@ s32 battleDropMessageDone(void) {
     s32 pad;
     s32 count;
 
-    pad = dataVPadReadButtons(1) & 0x60;
+    pad = dataVPadReadButtons(1) & (PAD_CIRCLE | PAD_CROSS);
     count = ++D_00AC34A0;
     if (pad || count >= 0x3D) {
         return 1;
@@ -326,5 +310,5 @@ void battleUnitSetActorFlag2000(BattleUnit *battleUnit, s32 actionSlot) {
     battleStats = battleUnit->stats;
     actorFlags = actor->resetFlags | 0x2000;
     actor->resetFlags = actorFlags;
-    actionDispatchDefault(actionSlot, battleStats->targetId);
+    actionDispatchDefault(actionSlot, battleStats->tblSlot);
 }

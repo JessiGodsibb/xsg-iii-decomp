@@ -1,4 +1,5 @@
 #include "common.h"
+#include "main/tu007.h"
 #include "main/xgl_render.h"
 #include "ov02/unit_tbl.h"
 #include "ov02/unit_side_table.h"
@@ -37,6 +38,10 @@
 #include "ov02/tu012.h"
 #include "ov02/tu030.h"
 #include "ov02/tu060.h"
+#include "ov02/tu011.h"
+#include "ov02/tu053.h"
+#include "ov02/tu010.h"
+#include "ov02/tu024.h"
 
 struct XenoActor;
 void gifStateEnableEffect(void);
@@ -47,10 +52,6 @@ int sefCheckLoad(void);
 #define SAVE_STACK_LEVELS 4       /* levels of a SaveStack (a push to this depth is refused) */
 
 struct SaveStack;
-
-void battleStackPop(struct SaveStack *stack);
-void battleStackPush(struct SaveStack *stack, SaveStackStep step);
-void battleStackSetSuccessorStep(struct SaveStack *stack, SaveStackStep nextStep);
 
 struct DataFileRecord {
     int loaded_index;
@@ -127,7 +128,7 @@ struct BattleUnit;
 int dataCdSync(void);
 int battleHeapProbeLargeAlloc(void);
 struct BattleUnitFiles;
-int unitBindActors(struct BattleUnit *unit, struct BattleUnitFiles *slot);
+int unitBindActors(BattleUnit *unit, struct BattleUnitFiles *slot);
 
 /* A unit has three child units (and three slot flags, one per child); the command table has 40 handlers. */
 #define UNIT_CHILD_COUNT 3
@@ -170,7 +171,6 @@ void unitLoadSnapshot(BattleUnit *object, int id);
 void unitSetAngleDegrees(BattleUnit *object, int degrees);
 void unitCmdSet(BattleUnit *object, BattleUnitCommand *command);
 struct MonsActorRecord;
-struct MonsActorRecord *monsterSpawn(s32 value);
 struct DataStreamEntry;
 int monsSlotCopyParams(struct MonsActorRecord *slot, struct DataStreamEntry *stream);
 void objEnCurCreateAtOrigin(void);
@@ -191,7 +191,7 @@ struct TgtSlot {
 int cfEventGet(void);
 TgtSlot *battlePartyListGet(void);
 void battleStartBonusApply(void);
-struct BattleUnit *selectPL(struct BattleUnit *keep);
+BattleUnit *selectPL(BattleUnit *keep);
 int battleLoadIsDone(void);
 void battleLoadRequest(struct BattleUnitFiles *owner);
 void battleStepRunCombat(struct SaveStack *saveStack);
@@ -222,16 +222,8 @@ void menuPanelCreate(void);
 int handleStateGet(unsigned int handle);
 void seVoiceStartTagged(int tag, int id);
 void bgmPlayTrack(int track);
-void streamPlayByKey(struct BattleUnit *unit, int mode);
+void streamPlayByKey(BattleUnit *unit, int mode);
 
-/* The 16-byte record unitScriptEventSend takes: the unit and three words it passes on, with the selector, as a script
- * message (sbThreadEnqueue). */
-typedef struct UnitScriptEvent {
-    struct BattleUnit *messageUnit;
-    int messageArgs[3];
-} UnitScriptEvent;
-
-void unitScriptEventSend(int kind, UnitScriptEvent *event);
 void monsSlotShow(struct MonsActorRecord *slot);
 int monsTblMapNoGet(void);
 
@@ -349,14 +341,6 @@ void battleInit(void) {
     unitActorTableBuild();
 }
 
-/* One 0x10-byte spawn record of the party and enemy lists (battleStepPlaceUnits walks them 0x10 bytes apart). */
-typedef struct SpawnRecord {
-    int charaId;
-    int position;
-    int direction;
-    f32 scale;
-} SpawnRecord;
-
 void sceneSetupPair(void) {
     sceneScriptNoOp();
     soundSlotTableClear();
@@ -407,11 +391,7 @@ void sceneStartSubsystem(void) {
 
 s32 srsReleaseEffectRecordsByKey(s32, s32);
 void sceneHookClear(void);
-s32 monsActiveSlotsGet(struct MonsActorRecord ***table);
-s32 monsterRelease(struct MonsActorRecord *slot);
 s32 sbThreadsRelease(void *);
-s32 unitTblGet(s32, BattleUnit ***table);
-void *sbScriptImageGet(void);
 
 void battleSceneTeardown(void) {
     BattleUnit **activeUnits;
@@ -456,8 +436,6 @@ void battleSceneTeardown(void) {
     xglSleep();
 }
 
-SceneState *sceneStateGet(void);
-
 void sceneStateSpinWait(void) {
     s32 spin_count;
 
@@ -477,18 +455,14 @@ void battleStepAwaitSoundIdle(struct SaveStack *saveStack) {
     }
 }
 
-int soundSlotCurrentIdle(struct SaveStack *saveStack);
-
 void battleStepAwaitLoads(struct SaveStack *saveStack)
 {
-    if (soundSlotCurrentIdle(saveStack)) {
+    if (soundSlotCurrentIdle()) {
         battleStackPop(saveStack);
     }
 }
 
 void battleStepWaitFrames(struct SaveStack *saveStack);
-int battleStackGetSlot(struct SaveStack *stack, int cellInLevel);
-int battleStackSetSlot(struct SaveStack *stack, int slot, int value);
 
 void battleStepWaitFrames(struct SaveStack *saveStack) {
     s32 frames_left;
@@ -501,7 +475,6 @@ void battleStepWaitFrames(struct SaveStack *saveStack) {
     battleStackSetSlot(saveStack, 0, frames_left - 1);
 }
 
-void soundSlotsInit(void);
 void func_00A9DD70(void);
 int sbImageLinkImports(void *key);
 void battleStepBuildFormation(struct SaveStack *saveStack);
@@ -522,13 +495,11 @@ void battleStepSceneScript(struct SaveStack *saveStack)
     battleStackSetSuccessorStep(saveStack, battleStepBuildFormation);
 }
 
-s32 monsterModelBind(struct MonsActorRecord *record);
-
 void battleStepPlaceUnits(struct SaveStack *saveStack);
 
 void battleStepBuildFormation(struct SaveStack *saveStack)
 {
-    if (monsterModelBind(monsterSpawn(monsValueGet())) == 0) {
+    if (monsterModelBind(monsterSpawn((void *) monsValueGet())) == 0) {
         return;
     }
     formationBuild();
@@ -536,36 +507,25 @@ void battleStepBuildFormation(struct SaveStack *saveStack)
 }
 
 void battleStepShowUnits(struct SaveStack *saveStack);
-void *partyRecordTableGet();
-void *enemyRecordTableGet();
-s32 unitModelBind(s32, s32);
-s32 sbThreadPostValue(s32, s32);
-s32 unitPlayerCreate(s32);
-s32 unitEnemyCreate(s32);
-s32 unitSetPositionPercent(s32, s32, s32);
-s32 unitSetTargetPercent(s32, s32, s32);
-s32 unitSetFacing(s32, f32);
-s32 unitSetDrawFlagTree(s32);
-s32 unitRefreshPhase(s32);
 
 void battleStepPlaceUnits(struct SaveStack *saveStack) {
     s32 party_chara_id;
     s32 enemy_chara_id;
-    s32 party_unit;
-    s32 enemy_unit;
+    BattleUnit *party_unit;
+    BattleUnit *enemy_unit;
     s32 party_index;
     s32 enemy_index;
-    SpawnRecord *party_record;
-    SpawnRecord *enemy_record;
+    FormationRecord *party_record;
+    FormationRecord *enemy_record;
 
     party_record = partyRecordTableGet();
     for (party_index = 0; party_index < 3; party_index++) {
-        party_chara_id = party_record->charaId;
+        party_chara_id = party_record->entryId;
         if (party_chara_id != 0) {
             party_unit = unitPlayerCreate(party_chara_id);
-            unitSetTargetPercent(party_unit, party_record->position, party_record->direction);
-            unitSetPositionPercent(party_unit, party_record->position, party_record->direction);
-            unitSetFacing(party_unit, party_record->scale);
+            unitSetTargetPercent(party_unit, party_record->x, party_record->z);
+            unitSetPositionPercent(party_unit, party_record->x, party_record->z);
+            unitSetFacing(party_unit, party_record->facing);
             if (unitModelBind(party_unit, party_chara_id) != 0) {
                 unitRefreshPhase(party_unit);
                 unitSetDrawFlagTree(party_unit);
@@ -575,12 +535,12 @@ void battleStepPlaceUnits(struct SaveStack *saveStack) {
     }
     enemy_record = enemyRecordTableGet();
     for (enemy_index = 0; enemy_index < 5; enemy_index++) {
-        enemy_chara_id = enemy_record->charaId;
+        enemy_chara_id = enemy_record->entryId;
         if (enemy_chara_id != 0) {
             enemy_unit = unitEnemyCreate(enemy_chara_id);
-            unitSetTargetPercent(enemy_unit, enemy_record->position, enemy_record->direction);
-            unitSetPositionPercent(enemy_unit, enemy_record->position, enemy_record->direction);
-            unitSetFacing(enemy_unit, enemy_record->scale);
+            unitSetTargetPercent(enemy_unit, enemy_record->x, enemy_record->z);
+            unitSetPositionPercent(enemy_unit, enemy_record->x, enemy_record->z);
+            unitSetFacing(enemy_unit, enemy_record->facing);
             if (unitModelBind(enemy_unit, enemy_chara_id) != 0) {
                 unitRefreshPhase(enemy_unit);
                 unitSetDrawFlagTree(enemy_unit);
@@ -595,16 +555,6 @@ void battleStepPlaceUnits(struct SaveStack *saveStack) {
 }
 
 void func_002ABB48(void);
-
-char *stringTableGet(s32 stringId);
-
-void ov02SetEventFlag(char *text);
-
-void monsSlotShowActor(struct MonsActorRecord *monster);
-
-void battleUnitRefreshActionCode(BattleUnit *battleUnit);
-
-void unitClearDrawFlagTree(BattleUnit *unit);
 
 void battleStepAwaitSounds(struct SaveStack *saveStack);
 
@@ -688,7 +638,7 @@ void battleStepFirstTurn(struct SaveStack *saveStack)
     s32 value;
 
     ov02ResetEventFlagsNow();
-    value = func_00A83B10();
+    value = battleStartBoostAward();
     if (value > 0) {
         setValueAndFlush(value);
     }
@@ -699,7 +649,6 @@ void battleStepFirstTurn(struct SaveStack *saveStack)
     battleStackSetSuccessorStep(saveStack, battleStepAwaitContextUpdate);
 }
 
-s32 advanceUpdate();
 void battleStepAwaitUnitsIdle(struct SaveStack *saveStack);
 
 void battleStepAwaitContextUpdate(struct SaveStack *saveStack) {
@@ -754,7 +703,7 @@ void battleStepAwaitPendingCount(struct SaveStack *saveStack) {
 }
 
 void battleStepCheckUnitsReady(struct SaveStack *saveStack) {
-    if ((unitCountFlagged(2) == 0) || ((advanceStatusGet() == 1) && ((dataVPadReadButtons(1) == 0x20) || (dataVPadReadButtons(1) == 0x40)))) {
+    if ((unitCountFlagged(2) == 0) || ((advanceStatusGet() == 1) && ((dataVPadReadButtons(1) == PAD_CIRCLE) || (dataVPadReadButtons(1) == PAD_CROSS)))) {
         battleStackSetSuccessorStep(saveStack, battleStepRelease);
     }
 }

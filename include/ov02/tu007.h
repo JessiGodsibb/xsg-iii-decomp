@@ -7,5 +7,6 @@
 void sceneScriptNoOp(void);
 void ov02CallbackNoOp(void);
 s32 ov02AlwaysTrue(void);
+s32 ov02AlwaysReady(void);
 
 #endif /* INCLUDE_OV02_TU007_H */

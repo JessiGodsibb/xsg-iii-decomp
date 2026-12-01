@@ -2,6 +2,8 @@
 #ifndef INCLUDE_MAIN_BATTLE_SHARED_H
 #define INCLUDE_MAIN_BATTLE_SHARED_H
 
+#include "main/battle_stats.h"
+
 /* Objects of src/main/battle_shared.c (and gSbThreadBlock of src/main/sb_thread_block.c), which the battle overlay (ov02)
  * and main read and write. */
 
@@ -39,38 +41,6 @@ typedef struct SbThreadBlock {
     SbThreadEntryTable *threadEntryTable; /* +0x28 */
 } SbThreadBlock;
 
-/* One 232-byte entry of the two lookup pools of src/ov02/calc.c; its lookup key is the halfword at +62. */
-typedef struct BattlePoolLookup {
-    unsigned char unmodeled_00[8];
-    int word56;
-    unsigned short half60;
-    short key;
-    unsigned char unmodeled_10[64];
-    unsigned char unmodeled_50[2];
-    unsigned short half130;
-    unsigned char unmodeled_54[4];
-    unsigned short half136;
-    unsigned char unmodeled_5C[4];
-    unsigned short half142;
-    unsigned char unmodeled_60[88];
-} BattlePoolLookup;
-
-typedef struct BattlePoolEntry {
-    unsigned char unmodeled_00[6];
-    short unk_06;
-    short unk_08;
-    short unk_0A;
-    short unk_0C;
-    unsigned char unmodeled_0E[2];
-    signed char unk_10;
-    signed char unk_11;
-    signed char unk_12;
-    signed char unk_13;
-    unsigned char unk_14;
-    unsigned char unmodeled_15[27];
-    BattlePoolLookup keyBlock;
-} BattlePoolEntry;
-
 typedef struct Ov02ExpRecord {
     int exp;                            /* +0x00 */
     int expToNext;                      /* +0x04: points left to the next level */
@@ -91,59 +61,69 @@ typedef struct Ov02ExpRecord {
 typedef struct Ov02PlayerCounter {
     signed char level;                  /* +0x00 */
     int battleEntryCount;               /* +0x04 */
-    int ownerSlotCount;                 /* +0x08 */
-    short unk_0C;                       /* +0x0C: BattleStats +0x40, +0x42 and +0x50..+0x56 */
-    short unk_0E;
-    short unk_10;
-    short targetEntries[3];             /* +0x12 */
+    int skillCount;                 /* +0x08 */
+    short weaponLeft;                   /* +0x0C: the left and right weapon, the armor and the accessories */
+    short weaponRight;
+    short armor;
+    short accessories[3];             /* +0x12 */
 } Ov02PlayerCounter;
 
-/* The battle counters of one of the units 13..16. */
-typedef struct Ov02WideCounter {
+/* The battle counters of one E.S. (units 13..16). */
+typedef struct Ov02EsCounter {
     int battleEntryCount;               /* +0x00 */
-    short unk_04;                       /* +0x04: BattleStats +0x40, +0x42 and +0x58..+0x70 */
-    short unk_06;
-    short unk_08;
-    short unk_0A;
-    short unk_0C;
-    short motionEntries[10];            /* +0x0E */
-} Ov02WideCounter;
+    short weaponLeft;                   /* +0x04: the left and right weapon, the parts and the disks */
+    short weaponRight;
+    short frame;
+    short generator;
+    short cpu;
+    short disks[10];            /* +0x0E */
+} Ov02EsCounter;
 
-/* The battles of one mode, then the ones with a formation of gListedFormationIds. */
+/* The battles of one mode, then the ones with a formation of gBossFormationIds (the bosses). */
 typedef struct Ov02ModeCounter {
     int count;                          /* +0x00 */
     int frames;                         /* +0x04 */
-    int value;                          /* +0x08 */
-    int listedCount;                    /* +0x0C */
-    int listedFrames;                   /* +0x10 */
-    int listedValue;                    /* +0x14 */
+    int turns;                          /* +0x08 */
+    int bossCount;                    /* +0x0C */
+    int bossFrames;                   /* +0x10 */
+    int bossTurns;                    /* +0x14 */
 } Ov02ModeCounter;
 
 typedef struct Ov02CounterBody {
     Ov02PlayerCounter players[10];      /* +0x000 */
-    Ov02WideCounter wides[4];           /* +0x0F0 */
+    Ov02EsCounter es[4];           /* +0x0F0 */
     Ov02ModeCounter modes[2];           /* +0x180 */
-    int itemUses[88];                   /* +0x1B0: the use count; the top bit is set when a unit owns the item */
-    int slotUses[88];                   /* +0x310 */
-    int actionUses[54];                 /* +0x470 */
+    int artsUses[88];                   /* +0x1B0: the use count; the top bit is set when a unit owns the item */
+    int etherUses[88];                   /* +0x310 */
+    int specialUses[54];                 /* +0x470 */
 } Ov02CounterBody;
 
 typedef struct Ov02BattleCounterBlock {
-    int unk_000;
-    int unk_004;
+    int startPosition;                  /* +0x000: a message number */
+    int endPosition;                    /* +0x004 */
     Ov02CounterBody body;               /* +0x008 */
-    int unk_550;
+    int playTime;                       /* +0x550: seconds */
     int battleCount;                    /* +0x554 */
-    int endedCount;                     /* +0x558: battles with the advance status 3 */
-    int random;                         /* +0x55C */
-    int unk_560;
-    int eventCountA;            /* +0x564 */
-    int eventCountB;            /* +0x568 */
+    int escapeCount;                     /* +0x558: battles with the advance status 3 */
+    int gold;                           /* +0x55C */
+    int segmentCount;                   /* +0x560 */
+    int boostCount;            /* +0x564 */
+    int chargeCount;            /* +0x568 */
 } Ov02BattleCounterBlock;
 
-/* One word per party / enemy record; the save code copies both tables whole. */
+/* Where a unit starts the battle. */
+typedef struct FormationRecord {
+    int entryId;                        /* +0x00: the unit key, 0 for none */
+    int x;                              /* +0x04: percent */
+    int z;                              /* +0x08: percent */
+    float facing;                       /* +0x0C */
+} FormationRecord;
+
+/* The save code copies both record tables whole, as words. */
 #define PARTY_RECORD_WORDS 16
 #define ENEMY_RECORD_WORDS 24
+#define PARTY_RECORD_COUNT 4
+#define ENEMY_RECORD_COUNT 6
 
 /* The battle status words the save code copies: +0x00 compared with 0x63 in ov02. */
 typedef struct BattleStatusBlock {
@@ -154,7 +134,7 @@ typedef struct BattleStatusBlock {
 #define BATTLE_DATA_BYTES 0x20000
 
 extern SbThreadBlock gSbThreadBlock;
-extern BattlePoolEntry gBattleKeySlots[];
+extern BattleStats gBattleKeySlots[];
 extern Ov02ExpRecord gOv02ExpRecords[];
 extern int partyRecordTable[];
 extern int enemyRecordTable[];

@@ -2,10 +2,13 @@
  * OV02 original TU 41: 0x00a8e830..0x00a8ed30 (6 functions)
  */
 #include "common.h"
+#include "main/tu238.h"
+#include "main/battle_shared.h"
 #include "ov02/tu041.h"
 #include "ov02/tu003.h"
 #include "ov02/tu060.h"
 #include "ov02/tu071.h"
+#include "ov02/tu061.h"
 
 void actorBlockUpdate(CombatSession *session) {
     CombatCommand *command = session->attackers[0].command;
@@ -29,14 +32,10 @@ void actorBlockUpdate(CombatSession *session) {
     combatSessionStartEvent(session);
 }
 
-void unitSetPositionPercent(BattleUnitSide *unit, s32 xPercent, s32 zPercent);
-
-void unitSetFacing(BattleUnitSide *unit, float facing);
-
 void combatSessionPlaceUnits(CombatSession *actor, s32 variant)
 {
     CombatSession *state = actor;
-    BattleUnitSide *target;
+    BattleUnit *target;
     s32 offsets[2];
     float facing;
     s32 total;
@@ -73,17 +72,17 @@ void combatSessionPlaceUnits(CombatSession *actor, s32 variant)
 void combatSessionPlaceNear(CombatSession *actor)
 {
     s32 value = 0xC8;
-    BattleUnitSide *unit;
+    BattleUnit *unit;
 
     unit = actor->attackers[0].unit;
-    if (unit->stats->lookupKey >= 0x12) {
+    if (unit->stats->lookupKey >= BATTLE_UNIT_COUNT) {
         value = -unit->stats->percent;
     }
     unitSetPositionPercent(actor->attackers[0].unit, 0, (actor->attackers[0].unit->targetingFlags & 0x80) ? -value : value);
     value = 0xC8;
     unit = actor->targets[0].unit;
     if (!(actor->attackers[0].command->flags & 8)) {
-        if (unit->stats->lookupKey >= 0x12) {
+        if (unit->stats->lookupKey >= BATTLE_UNIT_COUNT) {
             value = -unit->stats->percent;
         }
         unitSetPositionPercent(unit, 0, (actor->attackers[0].unit->targetingFlags & 0x80) ? -value : value);
@@ -91,23 +90,23 @@ void combatSessionPlaceNear(CombatSession *actor)
 }
 
 void combatSessionPlaceFar(CombatSession *self) {
-    BattleUnitSide *unit;
+    BattleUnit *unit;
     s32 amount;
 
     amount = 0x12C;
     unit = self->attackers[0].unit;
-    if (unit->stats->lookupKey >= 0x12) {
+    if (unit->stats->lookupKey >= BATTLE_UNIT_COUNT) {
         amount = -0x12C - unit->stats->percent;
     }
-    unitSetPositionPercent((BattleUnitSide *) unit, 0, amount);
+    unitSetPositionPercent(unit, 0, amount);
 
     amount = 0x12C;
     unit = self->targets[0].unit;
     if (!(self->attackers[0].command->flags & 8)) {
-        if (unit->stats->lookupKey >= 0x12) {
+        if (unit->stats->lookupKey >= BATTLE_UNIT_COUNT) {
             amount = -0x12C - unit->stats->percent;
         }
-        unitSetPositionPercent((BattleUnitSide *) unit, 0, amount);
+        unitSetPositionPercent(unit, 0, amount);
     }
 }
 
@@ -117,40 +116,22 @@ void ov02PendingCommit(void) {
     textEndScene();
 }
 
-void func_0025D2D8(s32 value, s32 targetEntry, s32 attackerEntry);
-
-void func_0025D0B8(s32 entry);
-
-void func_0025D130(s32 entry);
-
-void func_0025CD08(s32 entry);
-
-void textSubmitBandEntry1500(s32 entry);
-
-void textSubmitBandEntry1830(s32 entry);
-
-void textSubmitScoredEntry(s32 entry);
-
-void textSubmitIndexEntry(s32 entry);
-
-void textSubmitSlotPairByLevel(s32 entry);
-
 void combatSessionStartEvent(CombatSession *state)
 {
     CombatCommand *command;
-    BattleUnitSide *attacker;
+    BattleUnit *attacker;
     s32 targetEntry;
     s32 attackerEntry;
     s32 value;
 
     command = state->attackers[0].command;
     attacker = state->attackers[0].unit;
-    targetEntry = state->targets[0].unit->stats->targetId;
-    attackerEntry = attacker->stats->targetId;
+    targetEntry = state->targets[0].unit->stats->tblSlot;
+    attackerEntry = attacker->stats->tblSlot;
     value = state->attackers[0].commandId;
     if (command->moveFlags & 0x400) {
         if (command->kind == 2 && (unsigned int) (value - 0x41) < 4) {
-            func_0025D2D8(value, targetEntry, attackerEntry);
+            func_0025D2D8();
         }
         return;
     }
@@ -166,9 +147,9 @@ void combatSessionStartEvent(CombatSession *state)
         }
         if (command->actionKind == 6) {
             if (command->flags & 8) {
-                func_0025CD08(attackerEntry);
+                func_0025CD08(attackerEntry, targetEntry);
             } else {
-                textSubmitIndexEntry(attackerEntry);
+                textSubmitIndexEntry(attackerEntry, targetEntry);
             }
             break;
         }
@@ -182,15 +163,15 @@ void combatSessionStartEvent(CombatSession *state)
         break;
     default:
         if (attacker->targetingFlags & 0x80) {
-            textSubmitScoredEntry(attackerEntry);
+            textSubmitScoredEntry(attackerEntry, targetEntry);
         } else if (command->flags & 8) {
-            func_0025CD08(attackerEntry);
+            func_0025CD08(attackerEntry, targetEntry);
         } else if (command->flags & 4) {
             textSubmitBandEntry1830(targetEntry);
         } else if (command->flags & 0x20) {
-            textSubmitIndexEntry(attackerEntry);
+            textSubmitIndexEntry(attackerEntry, targetEntry);
         } else {
-            textSubmitSlotPairByLevel(attackerEntry);
+            textSubmitSlotPairByLevel(attackerEntry, targetEntry);
         }
         break;
     }

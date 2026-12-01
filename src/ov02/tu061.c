@@ -1,4 +1,5 @@
 #include "common.h"
+#include "ov02/tu071.h"
 #include "ov02/tu006.h"
 #include "shared.h"
 #include "main/res_get_path.h"
@@ -6,12 +7,18 @@
 #include "main/battle_shared.h"
 #include "main/xenoActor.h"
 #include "ov02/tu000.h"
-#include "ov02/tu006.h"
 #include "ov02/tu012.h"
 #include "ov02/tu009.h"
 #include "ov02/tu060.h"
 #include "ov02/tu061.h"
 #include "ov02/tu062.h"
+#include "ov02/tu011.h"
+#include "ov02/tu050.h"
+#include "ov02/boost_gauge.h"
+#include "ov02/tu024.h"
+#include "ov02/unit_side_table.h"
+#include "ov02/tu048.h"
+#include "ov02/unit_tbl.h"
 
 struct XenoActor;
 
@@ -49,11 +56,9 @@ struct FadeTask;
 int unitCurrentPhase(BattleUnit *battleUnit);
 void unitSetPhase(BattleUnit *battleUnit, int phase);
 void unitSetSelector(BattleUnit *battleUnit, int selector);
-void unitRefreshPhase(BattleUnit *battleUnit);
 struct XenoLight;
 int partyUnitHpLow(struct BattleUnit *owner);
 int unitCmdFinish(BattleUnit *battleUnit, BattleUnitCommand *command);
-int unitTblSet(int side, BattleUnit *battleUnit);
 BattleUnit *func_00A992D0(int id, int side);
 
 typedef int s32;
@@ -64,7 +69,7 @@ BattleUnit *unitPlayerCreate(int id) {
 
     playerUnit = func_00A992D0(id, 0);
     if (playerUnit != 0) {
-        playerUnit->lookupKeyRecord->tblSlot = unitTblSet(0, playerUnit);
+        playerUnit->stats->tblSlot = unitTblSet(0, playerUnit);
     }
     return playerUnit;
 }
@@ -77,7 +82,7 @@ BattleUnit *unitEnemyCreate(int id) {
     enemyUnit = func_00A992D0(id, 1);
     enemyUnit->targetingFlags |= 0xC;
     if (enemyUnit != 0) {
-        enemyUnit->lookupKeyRecord->tblSlot = unitTblSet(1, enemyUnit);
+        enemyUnit->stats->tblSlot = unitTblSet(1, enemyUnit);
     }
     return enemyUnit;
 }
@@ -87,40 +92,25 @@ INCLUDE_ASM("asm/nonmatchings/ov02/tu061", func_00A992D0);
 INCLUDE_ASM("asm/nonmatchings/ov02/tu061", func_00A99390);
 
 /* Callees of this file. The func_ names are the original's; the others are declared where the file needs them. */
-s32 unitSoundSlotRelease();
 void XenoActorRelease(XenoActor *actor);
 s32 srsReleaseEffectRecordsByKey(s32 gridX, s32 flag);
-void unitSendAttackSefs(BattleUnit *battleUnit);
-void unitSideRelease(BattleUnit *battleUnit);
-int unitTblRemove(BattleUnit *battleUnit);
 s32 scKeyRangeSample(XenoActor *actor, s16 lookupKey);
 void XenoActorWrapRotation(XenoActor *actor);
 s32 unitCommandQueueRun(BattleUnit *battleUnit);
-void unitSetMotionPhase(BattleUnit *battleUnit, s32 command);
-s32 unitIsActorDone(BattleUnit *battleUnit);
-void unitSoundSlotStart(BattleUnit *battleUnit, s32 value);
-void battleUnitRefreshActionCode(BattleUnit *battleUnit);
-s32 unitIsAtQuarter(BattleUnit *battleUnit);
-u32 unitActorKeyNext(void);
-void calcStatReset(BattleUnit *battleUnit, s32 slot, s32 value);
-void unitSpawnSef(BattleUnit *battleUnit, s32 a, s32 b);
-void unitSoundPlay(BattleUnit *battleUnit, s32 sound);
-void unitSetupPhaseActor(BattleUnit *battleUnit, s32 phase);
-void unitStartDeadMotion(BattleUnit *battleUnit);
 
 void unitReleaseSoundAndResources(BattleUnit *battleUnit) {
-    struct BattleUnitLookupKeyView *poolRow;
+    BattleStats *poolRow;
 
-    poolRow = battleUnit->lookupKeyRecord;
+    poolRow = battleUnit->stats;
     if (poolRow->lookupKey < BATTLE_UNIT_COUNT) {
-        unitSoundSlotRelease();
+        unitSoundSlotRelease(battleUnit);
     }
     unitReleaseResources(battleUnit);
 }
 
 void unitReleaseResources(BattleUnit *battleUnit) {
     int childIndex;
-    struct BattleUnitLookupKeyView *poolRow;
+    BattleStats *poolRow;
 
     unitSendAttackSefs(battleUnit);
     for (childIndex = 0; childIndex < UNIT_CHILD_ACTOR_COUNT; childIndex++) {
@@ -129,9 +119,9 @@ void unitReleaseResources(BattleUnit *battleUnit) {
         }
     }
     XenoActorRelease(battleUnit->motionActor);
-    poolRow = battleUnit->lookupKeyRecord;
+    poolRow = battleUnit->stats;
     if (poolRow->lookupKey < BATTLE_UNIT_COUNT) {
-        srsReleaseEffectRecordsByKey(poolRow->gridX << 0xC, 1);
+        srsReleaseEffectRecordsByKey(poolRow->sequenceIndex << 0xC, 1);
     }
     unitSideRelease(battleUnit);
     unitTblRemove(battleUnit);
@@ -143,7 +133,7 @@ s32 unitTickCommandQueues(BattleUnit *battleUnit) {
 }
 
 void unitActorSetKey(BattleUnit *battleUnit) {
-    scKeyRangeSample(battleUnit->motionActor, battleUnit->lookupKeyRecord->lookupKey);
+    scKeyRangeSample(battleUnit->motionActor, battleUnit->stats->lookupKey);
 }
 
 void unitSetPositionPercent(BattleUnit *battleUnit, s32 xPercent, s32 zPercent) {
@@ -158,9 +148,9 @@ void unitSetPositionPercent(BattleUnit *battleUnit, s32 xPercent, s32 zPercent) 
 }
 
 void unitSetTargetPercent(BattleUnit *battleUnit, s32 targetXPercent, s32 targetZPercent) {
-    struct BattleUnitLookupKeyView *poolRow;
+    BattleStats *poolRow;
 
-    poolRow = battleUnit->lookupKeyRecord;
+    poolRow = battleUnit->stats;
     poolRow->targetX = targetXPercent / 100.0f;
     poolRow->targetZ = targetZPercent / 100.0f;
 }
@@ -196,7 +186,6 @@ void unitClearChildFlags(BattleUnit *battleUnit) {
     }
 }
 
-void unitSetChildFlags(BattleUnit *battleUnit);
 
 void unitSetDrawFlagTree(BattleUnit *battleUnit) {
     XenoActor *actor;
@@ -222,14 +211,14 @@ void unitSetChildFlags(BattleUnit *battleUnit) {
 /* Nudges the actor's z by 2.0 while the pool row key is below 0x12, otherwise by -2 * scale.z. delta is negated in a
  * second statement: `delta = -(scale.z + scale.z)` differs by 2 words. */
 void unitActorNudgeZ(BattleUnit *battleUnit) {
-    struct BattleUnitLookupKeyView *poolRow;
+    BattleStats *poolRow;
     XenoActor *actor;
     float delta;
 
-    if (unitActorKeyNext() == 0x13) {
+    if (unitActorKeyNext(battleUnit) == 0x13) {
         return;
     }
-    poolRow = battleUnit->lookupKeyRecord;
+    poolRow = battleUnit->stats;
     actor = battleUnit->motionActor;
     if (poolRow->lookupKey < BATTLE_UNIT_COUNT) {
         delta = 2.0f;
@@ -241,10 +230,10 @@ void unitActorNudgeZ(BattleUnit *battleUnit) {
 }
 
 void unitSnapActorToTarget(BattleUnit *battleUnit) {
-    if (unitActorKeyNext() - 0xF < 2U) {
+    if (unitActorKeyNext(battleUnit) - 0xF < 2U) {
         unitSetMotionPhase(battleUnit, 0x13);
     }
-    battleUnit->motionActor->position.z = battleUnit->lookupKeyRecord->targetZ;
+    battleUnit->motionActor->position.z = battleUnit->stats->targetZ;
 }
 
 /* Sets up a half-unit z move of the actor (mirrored for pool row keys from 0x12 up, and when reverse). The vectors are
@@ -253,11 +242,13 @@ void unitSetupShortStep(BattleUnit *battleUnit, s32 reverse) {
     Vector4 *stepVectors;
     XenoActor *actor;
     float step;
+    BattleStats *stats;
 
     stepVectors = battleUnit->stepVectors;
+    stats = battleUnit->stats;
     actor = battleUnit->motionActor;
     step = 0.5f;
-    if (battleUnit->lookupKeyRecord->lookupKey >= BATTLE_UNIT_COUNT) {
+    if (stats->lookupKey >= BATTLE_UNIT_COUNT) {
         step = -0.5f;
     }
     if (reverse) {
@@ -448,7 +439,7 @@ s32 unitCmdRelease(BattleUnit *battleUnit) {
  * the active flag and record the side in the advance block. */
 s32 unitCmdFadeOut(BattleUnit *battleUnit) {
     if (battleUnit->commandQueue.commandSteps == 0) {
-        if (battleUnit->lookupKeyRecord->lookupKey < BATTLE_UNIT_COUNT) {
+        if (battleUnit->stats->lookupKey < BATTLE_UNIT_COUNT) {
             unitSetMotionPhase(battleUnit, 0xB);
         }
         unitFadeOutStart(battleUnit);
@@ -457,11 +448,11 @@ s32 unitCmdFadeOut(BattleUnit *battleUnit) {
         unitSendAttackSefs(battleUnit);
         battleUnit->commandQueue.commandSteps += 1;
     } else if (battleUnit->fade == 0) {
-        if (battleUnit->lookupKeyRecord->lookupKey < BATTLE_UNIT_COUNT) {
+        if (battleUnit->stats->lookupKey < BATTLE_UNIT_COUNT) {
             unitSetDrawFlagTree(battleUnit);
         }
         battleUnit->targetingFlags &= ~BATTLE_UNIT_COMMAND_ACTIVE;
-        if (battleUnit->lookupKeyRecord->lookupKey < BATTLE_UNIT_COUNT) {
+        if (battleUnit->stats->lookupKey < BATTLE_UNIT_COUNT) {
             advanceBlockGet()->releaseSide = 1;
         } else {
             advanceBlockGet()->releaseSide = 2;
@@ -527,7 +518,7 @@ s32 unitCmdShortStep(BattleUnit *battleUnit, BattleUnitCommand *command) {
         battleUnit->commandQueue.commandSteps += 1;
         break;
     case 1:
-        if (record != 0 && (record->flags & (OV02_SLOT_REFRESH_ON_DONE | OV02_SLOT_HOLD_STEP)) == 0
+        if (record != 0 && (record->flags & (OV02_SLOT_REFRESH_ON_DONE | OV02_SLOT_SINGLE_REACTION)) == 0
             && (record->moveFlags & OV02_SLOT_NO_SHORT_STEP) == 0) {
             if (unitUpdateShortStep(battleUnit) != 0) {
                 battleUnit->commandQueue.commandSteps += 1;
@@ -561,10 +552,10 @@ s32 unitCmdStartCode(BattleUnit *battleUnit, BattleUnitCommand *command) {
 }
 
 s32 unitCmdPoseArrive(BattleUnit *battleUnit) {
-    struct BattleUnitLookupKeyView *poolRow;
+    BattleStats *poolRow;
     s32 arriveFrameLimit;
 
-    poolRow = battleUnit->lookupKeyRecord;
+    poolRow = battleUnit->stats;
     if (battleUnit->commandQueue.commandSteps == 0) {
         if (poolRow->lookupKey < BATTLE_UNIT_COUNT) {
             if (unitIsAtQuarter(battleUnit) == 0) {
@@ -577,7 +568,7 @@ s32 unitCmdPoseArrive(BattleUnit *battleUnit) {
         unitSendAttackSefs(battleUnit);
         calcStatReset(battleUnit, 0, -1);
         calcStatReset(battleUnit, 1, -1);
-        battleUnit->lookupKeyRecord->moveState = 0;
+        battleUnit->stats->breakAmount = 0;
         battleUnit->commandQueue.commandSteps += 1;
     } else {
         arriveFrameLimit = 0x46;
@@ -618,7 +609,7 @@ s32 unitCmdSetupPhaseActor(BattleUnit *battleUnit) {
     if (battleUnit->commandQueue.commandSteps == 0) {
         unitSetMotionPhase(battleUnit, 9);
         unitSetupPhaseActor(battleUnit, 4);
-        unitSpawnSef(battleUnit, 0x136, 0x11);
+        unitSpawnSef(battleUnit, ROBO_EFFECT_CATEGORY, 0x11);
         unitSoundSlotStart(battleUnit, 3);
         battleUnit->commandQueue.commandSteps += 1;
     } else if (unitIsActorDone(battleUnit) != 0) {

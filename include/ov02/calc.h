@@ -3,10 +3,21 @@
 #define INCLUDE_OV02_CALC_H
 
 #include "main/battle_shared.h"
+#include "shared.h"
+#include "ov02/tu071.h"
+#include "ov02/tu060.h"
 
 void battleEntryClearPools(void);
 void calcPara2Org(void);
 
-void battleEntryCopy(BattlePoolEntry *keySlot, BattlePoolEntry *ownerPoolEntry);
+void battleEntryCopy(BattleStats *keySlot, BattleStats *ownerPoolEntry);
+BattleStats *battleEntryAcquire(void *unused, int key);
+int battleEntryRelease(BattleUnit *owner);
+void calcPara2OrgSub(BattleUnit *owner);
+void unitSideInitEntry(BattleUnit *owner, s32 key);
+BattleStats *battleEntryFindByKey(int key);
+BattleStats *battleEntrySlot(int key);
+BattleUnit *unitSideGet(s32 unitId);
+BattleUnit *unitSideTouch(s32 unitId);
 
 #endif /* INCLUDE_OV02_CALC_H */

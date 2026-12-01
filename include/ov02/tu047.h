@@ -4,9 +4,10 @@
 
 #include "ov02/tu071.h"
 #include "shared.h"
+#include "ov02/tu060.h"
 
-s32 unitPoolBonusGet(BattleUnitSide *unit, s32 kind, s32 subKind, s32 *out);
-s32 poolItemMatch(BattleUnitSide *unit, s32 index, s32 kind, s32 mask, s32 *out);
+s32 unitPoolBonusGet(BattleUnit *unit, s32 kind, s32 subKind, s32 *out);
+s32 poolItemMatch(BattleUnit *unit, s32 index, s32 kind, s32 mask, s32 *out);
 s32 poolValueAccumulate(s32 arg0, s32 arg1, s32 unused, s32 arg3);
 
 #endif /* INCLUDE_OV02_TU047_H */

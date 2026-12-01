@@ -3,11 +3,14 @@
 #define INCLUDE_OV02_TU021_H
 
 #include "ov02/tu071.h"
+#include "ov02/tu060.h"
+#include "shared.h"
 
 void sceneEnableBlockFlags(void);
 void sceneDisableBlockFlags(void);
-void sceneActorResetFlags(BattleUnitSide *sceneUnit);
+void sceneActorResetFlags(BattleUnit *sceneUnit);
 void sceneResetBlockFlags(void);
-void sceneRunDefault(BattleUnitSide *unit);
+void sceneRunDefault(BattleUnit *unit);
+void sceneResetAndRun(BattleUnit *unit);
 
 #endif /* INCLUDE_OV02_TU021_H */

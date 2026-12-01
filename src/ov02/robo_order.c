@@ -2,6 +2,7 @@
  * OV02 original TU 70: 0x00aa1908..0x00aa2268 (17 functions)
  */
 #include "common.h"
+#include "ov02/tu071.h"
 #include "ov02/robo_battle_table.h"
 #include "ov02/robo_battle.h"
 
@@ -50,7 +51,7 @@ s32 roboOrderStart(s32 mode) {
         for (slot = ROBO_BATTLE_PLAYER_COUNT; slot < ROBO_BATTLE_UNIT_COUNT; slot++) {
             actor = roboBattleUnitGet(slot, gRoboOrderCallerFile, 0x34);
             if (battleActorHasUnitHandle(actor) != 0) {
-                actor->battleUnit->targetingFlags |= BATTLE_UNIT_PENDING_HALF_TURN;
+                actor->battleUnit->targetingFlags |= BATTLE_UNIT_FACING_AWAY;
             }
         }
     }
@@ -58,7 +59,7 @@ s32 roboOrderStart(s32 mode) {
         for (slot = 0; slot < ROBO_BATTLE_PLAYER_COUNT; slot++) {
             actor = roboBattleUnitGet(slot, gRoboOrderCallerFile, 0x3E);
             if (battleActorHasUnitHandle(actor) != 0) {
-                actor->battleUnit->targetingFlags |= BATTLE_UNIT_PENDING_HALF_TURN;
+                actor->battleUnit->targetingFlags |= BATTLE_UNIT_FACING_AWAY;
             }
         }
     }

@@ -6,7 +6,6 @@
 #include "ov02/tu009.h"
 #include "ov02/tu071.h"
 #include "ov02/robo_battle.h"
-#include "ov02/tu009.h"
 
 typedef int s32;
 typedef unsigned char u8;

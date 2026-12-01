@@ -2,6 +2,10 @@
 #ifndef INCLUDE_OV02_TU005_H
 #define INCLUDE_OV02_TU005_H
 
-int func_00A83B10(void);
+#include "ov02/tu060.h"
+#include "shared.h"
+
+int battleStartBoostAward(void);
+int reserveMembersGet(BattleUnit *unit, int *found);
 
 #endif /* INCLUDE_OV02_TU005_H */

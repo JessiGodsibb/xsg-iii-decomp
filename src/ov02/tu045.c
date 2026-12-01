@@ -21,57 +21,35 @@
 #include "ov02/tu003.h"
 #include "ov02/tu060.h"
 #include "ov02/tu071.h"
+#include "ov02/tu030.h"
+#include "ov02/tu016.h"
+#include "ov02/tu022.h"
+#include "ov02/tu042.h"
+#include "ov02/data_vpad.h"
+#include "ov02/tu010.h"
+#include "ov02/tu057.h"
 
-int unitTblGet(int side, BattleUnit ***table);
-int calcStatGet(BattleUnit *unit, int row, int flag);
-/* Record whose +0x04 word is the unit the queued request is for. */
-typedef struct BattleTarget {
-    unsigned char unmodeled_00[0x4];
-    BattleUnit *queuedUnit;                   /* +0x04 */
-} BattleTarget;
-
-
-/* Record whose +0x10 holds the BattleCommand passed to unitSoundStartRecord. */
-typedef struct BattleActionBlock {
-    unsigned char unmodeled_00[0x10];
-    BattleCommand actionArgs;              /* +0x10 */
-} BattleActionBlock;
-
-void battleTargetUnitStep(s32 unused_arg0, BattleTarget *queuedTarget) {
-    unitCommandQueueDone((BattleUnit *) queuedTarget->queuedUnit);
+s32 battleTargetUnitStep(CommandQueue *queue, MonsStep *step) {
+    return unitCommandQueueDone(step->unit);
 }
 
-s32 combatSessionSpawnSef(void *);
-s32 unitSoundStartRecord(s32, s32);
-void battleActionBlockStart(BattleActionBlock *actionBlock) {
-    BattleCommand *actionArgs;
+void battleActionBlockStart(CombatSession *session) {
+    Combatant *attacker;
 
-    actionArgs = &actionBlock->actionArgs;
-    combatSessionSpawnSef(actionBlock);
+    attacker = &session->attackers[0];
+    combatSessionSpawnSef(session);
     soundToggleReset();
-    unitSoundStartRecord(actionArgs->kind, actionArgs->argument);
+    unitSoundStartRecord(attacker->unit, attacker->command);
 }
 
-typedef struct CostRequest {
-    s32 kind;                           /* +0x00 */
-    CombatCommand *target;                 /* +0x04 */
-    s32 value;                          /* +0x08 */
-} CostRequest;
-
-s32 entryCostGet(BattleUnitSide *unit, CombatCommand *target);
-
-void calcEp(BattleUnitSide *unit, s32 amount);
-
-void battleCountersAddAction(BattleUnitSide *unit, CombatCommand *target, s32 value);
-
-void unitPayCommandCost(BattleUnitSide *unit, CostRequest *request)
+void unitPayCommandCost(BattleUnit *unit, BattleCommand *request)
 {
     CombatCommand *target;
     s32 value;
 
     if (request->kind == 1 || request->kind == 3 || request->kind == 2 || request->kind == 5 || request->kind == 4) {
-        target = request->target;
-        value = request->value;
+        target = (CombatCommand *) request->command;
+        value = request->argument;
         switch (target->kind) {
         case 1:
         case 2:
@@ -79,7 +57,7 @@ void unitPayCommandCost(BattleUnitSide *unit, CostRequest *request)
             battleCountersAddAction(unit, target, value);
             break;
         case 4:
-            boostGaugeAddStockCurrent(unit, -target->unk_12);
+            boostGaugeAddStockCurrent(unit, -target->baseCost);
             ov02ActionCountIncrement(unit->stats->lookupKey, value);
             battleCountersAddAction(unit, target, value);
             break;
@@ -87,28 +65,15 @@ void unitPayCommandCost(BattleUnitSide *unit, CostRequest *request)
             ov02AdjustRollDown(1, value);
             break;
         }
-        unit->stats->unk_76 += target->unk_0E & 0xF;
+        unit->stats->waitWeight += target->unk_0E & 0xF;
     }
 }
 
-s16 *roboKeyTableGet(s32 key);
-
-typedef struct ActionState {
-    u8 unmodeled_00[0x10];
-    s32 step;                           /* +0x10 */
-} ActionState;
-
 extern s32 gActionStepDone;
-
-void unitShowCommandName(BattleUnitSide *unit, s32 slot, CombatCommand *command);
-
-s32 monsActionReady(Combatant *attacker);
-
-void unitUpdateStatSefs(BattleUnitSide *unit);
 
 void sceneStateTailReset(void);
 
-s32 actionStateStep(ActionState *state)
+s32 actionStateStep(CommandQueue *queue)
 {
     CombatSession *session;
     Combatant *attacker;
@@ -118,24 +83,24 @@ s32 actionStateStep(ActionState *state)
 
     session = battleRecordBlockGet();
     attacker = &session->attackers[0];
-    switch (state->step) {
+    switch (queue->commandSteps) {
     case 0:
         monsSessionSavePositions();
         gActionStepDone = 0;
-        state->step++;
+        queue->commandSteps++;
         /* fall through */
     case 1:
         actorBlockUpdate(session);
-        state->step++;
+        queue->commandSteps++;
         /* fall through */
     case 2:
         if (session->phase == 0) {
-            state->step++;
+            queue->commandSteps++;
         } else {
             if (monsSessionTryEnd() == 0) {
                 break;
             }
-            state->step++;
+            queue->commandSteps++;
         }
         /* fall through */
     case 3:
@@ -144,9 +109,9 @@ s32 actionStateStep(ActionState *state)
         }
         unitShowCommandName(attacker->unit, attacker->commandId, attacker->command);
         if (attacker->command->kind != 2 || (unsigned int) (attacker->commandId - 0x41) >= 4) {
-            battleActionBlockStart((BattleActionBlock *) session);
+            battleActionBlockStart(session);
         }
-        state->step++;
+        queue->commandSteps++;
         /* fall through */
     case 4:
         flag = attacker->command->moveFlags & 1;
@@ -172,19 +137,19 @@ s32 actionStateStep(ActionState *state)
         }
         ov02ResetEventFlags();
         sceneStateTailReset();
-        state->step++;
+        queue->commandSteps++;
         /* fall through */
     case 5:
         if (session->unk_42C != 0) {
-            battleStateEnterStep3((s32 *) session);
+            battleStateEnterStep3(session);
             session->unk_42C = 0;
-            state->step = 1;
+            queue->commandSteps = 1;
         } else if (combatSessionCanChain(session) != 0) {
-            combatSessionSetupChain((CombatSession *) session);
-            state->step = 1;
+            combatSessionSetupChain(session);
+            queue->commandSteps = 1;
         } else if (combatSessionCanCounter(session) != 0) {
-            battleStateEnterStep2((s32 *) session);
-            state->step = 1;
+            battleStateEnterStep2(session);
+            queue->commandSteps = 1;
         } else {
             monsSessionEnd();
             battleUnitsFaceFront();
@@ -203,7 +168,7 @@ void combatSessionSetupChain(CombatSession *state) {
     BattleUnitCommand args;
     Combatant *req;
     short *keyTable;
-    BattleUnitSide **otherPtr;
+    BattleUnit **otherPtr;
 
     req = &state->attackers[0];
     otherPtr = &state->targets[0].unit;
@@ -214,28 +179,26 @@ void combatSessionSetupChain(CombatSession *state) {
     req->command = ov02ChunkedEntryGet(*keyTable);
 
     args.command = 8;
-    unitCommandQueuePush((BattleUnit *) req->unit, &args);
+    unitCommandQueuePush(req->unit, &args);
     monsSessionBegin();
     args.command = 0x1A;
-    unitCommandQueuePush((BattleUnit *) req->unit, &args);
+    unitCommandQueuePush(req->unit, &args);
 
     args.command = req->commandKind;
     args.code = req->commandId;
     args.state = (s32) req->command;
-    args.arg.wait = (*otherPtr)->stats->targetId;
-    unitCommandQueuePush((BattleUnit *) req->unit, &args);
+    args.arg.wait = (*otherPtr)->stats->tblSlot;
+    unitCommandQueuePush(req->unit, &args);
     monsSessionSetOutcomes();
 }
-
-void monsDetachActor(BattleUnitSide *unit);
 
 void combatSessionSetupCounter(CombatSession *session)
 {
     BattleUnitCommand arguments;
-    DoublewordAlignedVector4 position;
+    DoublewordVector4 position;
     Combatant *attacker;
     CombatTarget *target;
-    BattleUnitSide *unit;
+    BattleUnit *unit;
     float facing;
     s16 *keys;
     s32 slot;
@@ -250,17 +213,20 @@ void combatSessionSetupCounter(CombatSession *session)
     facing = attacker->facing;
     attacker->facing = target->facing;
     target->facing = facing;
-    position = attacker->position.vector;
-    attacker->position.vector = target->position.vector;
-    target->position.vector = position;
+    position.words[0] = attacker->position.words[0];
+    position.words[1] = attacker->position.words[1];
+    attacker->position.words[0] = target->position.words[0];
+    attacker->position.words[1] = target->position.words[1];
+    target->position.words[0] = position.words[0];
+    target->position.words[1] = position.words[1];
     target->accumulated = 0;
     target->stepCount = 0;
-    unitCommandQueueReset((BattleUnit *) target->unit);
+    unitCommandQueueReset(target->unit);
     arguments.command = 0x19;
     arguments.code = 1;
-    unitCommandQueuePush((BattleUnit *) target->unit, &arguments);
+    unitCommandQueuePush(target->unit, &arguments);
     arguments.command = 8;
-    unitCommandQueuePush((BattleUnit *) target->unit, &arguments);
+    unitCommandQueuePush(target->unit, &arguments);
     monsDetachActor(target->unit);
     attacker->commandKind = 1;
     slot = session->phase;
@@ -272,26 +238,25 @@ void combatSessionSetupCounter(CombatSession *session)
     attacker->command = ov02ChunkedEntryGet(*keys);
     monsSessionBegin();
     arguments.command = 0x1A;
-    unitCommandQueuePush((BattleUnit *) attacker->unit, &arguments);
+    unitCommandQueuePush(attacker->unit, &arguments);
     arguments.command = attacker->commandKind;
     arguments.code = attacker->commandId;
     arguments.state = (s32) attacker->command;
-    arguments.arg.wait = target->unit->stats->targetId;
-    unitCommandQueuePush((BattleUnit *) attacker->unit, &arguments);
+    arguments.arg.wait = target->unit->stats->tblSlot;
+    unitCommandQueuePush(attacker->unit, &arguments);
     attacker->unit->targetingFlags &= ~0x300;
-    /* Read and written as pointers: as the ints of XenoActor.rsrc the load and the flag store swap. */
-    ((void **) target->unit->motionActor->rsrc)[6] = ((void **) attacker->unit->motionActor->rsrc)[4];
+    target->unit->motionActor->rsrc[6] = attacker->unit->motionActor->rsrc[4];
     monsSessionSetOutcomes();
 }
 
-void battleStateEnterStep2(s32 *battleStateStep) {
-    *battleStateStep = 2;
-    combatSessionSetupCounter((CombatSession *) battleStateStep);
+void battleStateEnterStep2(CombatSession *session) {
+    session->phase = 2;
+    combatSessionSetupCounter(session);
 }
 
-void battleStateEnterStep3(s32 *battleStateStep) {
-    *battleStateStep = 3;
-    combatSessionSetupCounter((CombatSession *) battleStateStep);
+void battleStateEnterStep3(CombatSession *session) {
+    session->phase = 3;
+    combatSessionSetupCounter(session);
 }
 
 s32 battleSetPendingFlag(s32);
@@ -302,12 +267,6 @@ s32 battleStatusQueueTryClose(void) {
     }
     return 0;
 }
-
-void unitRollDrops(void *);
-
-void vpadUnitPanelClear(BattleUnit *unit);
-
-void battleTurnGridRemove(BattleUnit *unit);
 
 s32 battleExecDead(void) {
     BattleUnitCommand args;
@@ -321,17 +280,17 @@ s32 battleExecDead(void) {
         if (units[i] == 0) {
             continue;
         }
-        if (units[i]->targetingFlags & 0x8000) {
+        if (units[i]->targetingFlags & BATTLE_UNIT_UNTARGETABLE) {
             continue;
         }
-        if (units[i]->stats->currentAmount != 0) {
+        if (units[i]->stats->hp != 0) {
             continue;
         }
         unitRollDrops(units[i]);
         args.command = 0xE;
-        unitCommandQueuePush((BattleUnit *) units[i], &args);
+        unitCommandQueuePush(units[i], &args);
         unit = units[i];
-        unit->targetingFlags |= 0x8001;
+        unit->targetingFlags |= BATTLE_UNIT_UNTARGETABLE | BATTLE_UNIT_COMMAND_ACTIVE;
         vpadUnitPanelClear(unit);
         battleTurnGridRemove(units[i]);
     }
@@ -352,7 +311,7 @@ static inline s32 hitAbs(s32 value)
     return value;
 }
 
-void unitShowTurnDamage(BattleUnitSide *unit, s32 value, s32 mode)
+void unitShowTurnDamage(BattleUnit *unit, s32 value, s32 mode)
 {
     CombatTarget hit;
     s32 kind;
@@ -409,15 +368,6 @@ void unitShowTurnDamage(BattleUnitSide *unit, s32 value, s32 mode)
     monsQueueReaction(0, &hit);
 }
 
-
-s32 calcStatRowMask(BattleUnit *unit, s32 row);
-
-void unitTargetApplyPrimary(BattleUnit *unit);
-
-u8 *stringTableGet(s32 id);
-
-void ov02SetEventFlag(char *text);
-
 s32 battleTurnEndUpdate(void) {
     BattleUnit *unit;
     BattleUnitCommand command;
@@ -425,20 +375,20 @@ s32 battleTurnEndUpdate(void) {
 
     unit = advanceBlockGet()->unk_28;
     if (unit != 0 && (calcStatRowMask(unit, 0) | calcStatRowMask(unit, 1)) != 0) {
-        if (unitCommandQueueDone((BattleUnit *) unit) == 0) {
+        if (unitCommandQueueDone(unit) == 0) {
             return 0;
         }
-        calcTurnEnd(unit, battleRecordBlockGet()->targets);
+        unitTurnEndDrains(unit, battleRecordBlockGet()->targets);
         value = calcStatGet(unit, 0, 0x1000);
         if (value >= 2) {
             unitTargetApplyPrimary(unit);
-            ov02SetEventFlag((char *)stringTableGet(value + 0x6A));
-            unit->targetingFlags |= 1;
+            ov02SetEventFlag(stringTableGet(value + 0x6A));
+            unit->targetingFlags |= BATTLE_UNIT_COMMAND_ACTIVE;
             command.command = 0x19;
             command.code = 0x3C;
-            unitCommandQueuePush((BattleUnit *) unit, &command);
+            unitCommandQueuePush(unit, &command);
             command.command = 9;
-            unitCommandQueuePush((BattleUnit *) unit, &command);
+            unitCommandQueuePush(unit, &command);
         }
     }
     return 1;
@@ -456,7 +406,7 @@ int battleStatusQueueWait(void)
         battleUnit = units[i];
         if (battleUnit != 0) {
             if (calcStatGet(battleUnit, 1, 1) != 0 || calcStatGet(battleUnit, 1, 2) != 0) {
-                if (unitCommandQueueDone((BattleUnit *) battleUnit) == 0) {
+                if (unitCommandQueueDone(battleUnit) == 0) {
                     return 0;
                 }
             }

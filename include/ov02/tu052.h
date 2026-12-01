@@ -5,8 +5,10 @@
 #include "ov02/tu003.h"
 #include "ov02/tu071.h"
 #include "shared.h"
+#include "ov02/tu060.h"
 
-s32 func_00A94DC0(Combatant *record, BattleUnitSide *value);
-s32 func_00A95058(Combatant *record, BattleUnitSide *unit);
+s32 combatSessionCollectTargets(Combatant *record, BattleUnit *value);
+s32 unitCanBeTargeted(Combatant *record, BattleUnit *unit);
+s32 combatSessionPickTargets(Combatant *record, BattleUnit *value);
 
 #endif /* INCLUDE_OV02_TU052_H */

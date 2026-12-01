@@ -71,25 +71,25 @@ void actorTableCreateEntry(s16 actorIndex, s16 character)
     MovingActorSlot *actor = &gMovingActorSlots.slots[actorIndex];
     ActorFileSet *files = &gActorFiles[character];
     XenoActor *model = func_0028D670();
-    int resource;
+    unsigned char *resource;
     int present;
 
     actor->model = model;
-    /* XenoActor.rsrc holds addresses as integers; the file offsets are in bytes. */
-    resource = files->headerACopy.words[1] ? (int) files->headerA + files->headerACopy.words[0] : 0;
+    /* The file offsets are in bytes. */
+    resource = files->headerACopy.words[1] ? (unsigned char *) files->headerA + files->headerACopy.words[0] : 0;
     present = files->headerACopy.words[3];
     model->rsrc[0] = resource;
-    resource = present ? (int) files->headerA + files->headerACopy.words[2] : 0;
+    resource = present ? (unsigned char *) files->headerA + files->headerACopy.words[2] : 0;
     present = files->headerACopy.words[5];
     model->rsrc[1] = resource;
-    resource = present ? (int) files->headerA + files->headerACopy.words[4] : 0;
+    resource = present ? (unsigned char *) files->headerA + files->headerACopy.words[4] : 0;
     present = files->headerACopy.words[7];
     model->rsrc[2] = resource;
-    resource = present ? (int) files->headerA + files->headerACopy.words[6] : 0;
+    resource = present ? (unsigned char *) files->headerA + files->headerACopy.words[6] : 0;
     present = files->headerBCopy.words[1];
     model->rsrc[11] = resource;
-    model->rsrc[4] = present ? (int) files->headerB + files->headerBCopy.words[0] : 0;
-    model->rsrc[9] = (int) gEmitterModelTable;
+    model->rsrc[4] = present ? (unsigned char *) files->headerB + files->headerBCopy.words[0] : 0;
+    model->rsrc[9] = gEmitterModelTable;
     XenoActorRebuildBuffers(model);
     XenoActorSetChannelValue(model, 0.0f);
     XenoActorSetMode(model, 0);

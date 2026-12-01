@@ -5,16 +5,16 @@
 #include "main/tu176.h"
 #include "ov02/tu071.h"
 #include "ov02/tu009.h"
+#include "ov02/tu050.h"
+#include "ov02/tu047.h"
+#include "ov02/tu017.h"
+#include "ov02/tu057.h"
 
 /* The actor key and the saveStateIndexGet range (first, one past the last) for which roboParamPointsAreFixed returns 1, so that
  * roboParamAdjustCurrent leaves the points alone. */
 #define ROBO_FIXED_POINTS_KEY 0xD
 #define ROBO_FIXED_POINTS_STATE_FIRST 0xBC
 #define ROBO_FIXED_POINTS_STATE_END 0xC0
-
-/* First entries of the two per-stat runs in the record of ov02GetExpRecord (roboKeyRecordStat, roboKeyRecordSecondStat). */
-#define ROBO_KEY_RECORD_STAT_FIRST 0x24
-#define ROBO_KEY_RECORD_SECOND_STAT_FIRST 0x28
 
 /* Unprototyped: roboParamAdjustCurrent passes a second argument that the definition does not take. */
 s32 roboParamCurrentModeCost();
@@ -100,22 +100,20 @@ void roboParamAddGauge(BattleActor *actor, s32 delta) {
     }
 }
 
-s32 roboKeyTableGet(s32);
 
 void roboParamTouchKey(BattleActor *actor) {
     roboKeyTableGet(actor->battle_key);
 }
 
-s16 *ov02GetExpRecord(s32);
 
 s16 roboKeyRecordStat(BattleActor *actor, s32 statNumber) {
-    s16 *keyRecord;
+    Ov02ExpRecord *keyRecord;
     BattleUnitSide *actorUnit;
     BattleStats *battleStats;
 
     keyRecord = ov02GetExpRecord(actor->battle_key);
     if (keyRecord != 0) {
-        return keyRecord[statNumber + ROBO_KEY_RECORD_STAT_FIRST];
+        return keyRecord->actionKeys[statNumber];
     }
     actorUnit = actor->battleUnit;
     battleStats = 0;
@@ -126,11 +124,11 @@ s16 roboKeyRecordStat(BattleActor *actor, s32 statNumber) {
 }
 
 s16 roboKeyRecordSecondStat(BattleActor *actor, s32 statNumber) {
-    s16 *keyRecord;
+    Ov02ExpRecord *keyRecord;
 
     keyRecord = ov02GetExpRecord(actor->battle_key);
     if (keyRecord != 0) {
-        return keyRecord[statNumber + ROBO_KEY_RECORD_SECOND_STAT_FIRST];
+        return keyRecord->actionCounts[statNumber].sv;
     }
     return 0;
 }
@@ -139,7 +137,6 @@ CombatCommand *roboParamTouchEntry(s32 entryNumber) {
     return ov02ChunkedEntryGet(entryNumber);
 }
 
-s32 unitPoolBonusGet(BattleUnitSide *actorUnit, s32 kind, s32 subKind, s32 *bonus);
 
 s32 roboParamGetScaledValue(BattleActor *actor) {
     s32 bonus;
@@ -157,7 +154,7 @@ s32 roboParamGetScaledValue(BattleActor *actor) {
     if (actorUnit != 0) {
         battleStats = actorUnit->stats;
     }
-    scaled = battleStats->currentCap * scale;
+    scaled = battleStats->maxHp * scale;
     return scaled / 100;
 }
 
@@ -199,16 +196,14 @@ s32 roboModeCostGet(BattleActor *unusedActor, s32 modeNumber) {
     return gRoboModeCostTable[modeNumber];
 }
 
-s32 ov02ActionCountIncrement(s32);
-s32 battleCountersAddAction(BattleUnitSide *actorUnit, s32 value, s32 id);
 
 void roboParamApplyId(BattleActor *actor, s32 id) {
-    s32 actionValue;
+    CombatCommand *command;
 
     actor->modeActive = 0;
-    ov02ActionCountIncrement(actor->battle_key);
-    actionValue = (s32) ov02ActionEntryGet(id);
-    battleCountersAddAction(actor->battleUnit, actionValue, id);
+    ov02ActionCountIncrement(actor->battle_key, id);
+    command = ov02ActionEntryGet(id);
+    battleCountersAddAction(actor->battleUnit, command, id);
 }
 
 s32 roboModeIsActive(BattleActor *actor, s32 mode) {
@@ -277,7 +272,6 @@ extern const char gRoboParamSourceFile[];
 extern const char gRoboModeNumberAssert[];
 extern const char gRoboModeNumberAssertFormat[];
 s32 func_001936A8();
-s32 calcStatReset();
 s32 func_00AA1300();
 s32 battleActorPostResetEvents();
 s32 func_00AA5B20();

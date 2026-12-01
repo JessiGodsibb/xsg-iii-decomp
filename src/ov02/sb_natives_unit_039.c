@@ -2,26 +2,24 @@
  * OV02 original TU 39: 0x00a8dee8..0x00a8e120 (9 functions)
  */
 #include "common.h"
+#include "shared.h"
 #include "ov02/unit_tbl.h"
 #include "ov02/tu065.h"
 #include "ov02/tu000.h"
+#include "ov02/tu024.h"
 
 struct SbThread;
 struct BattleUnit;
 int vmArgGet(struct SbThread *thread, int argIndex);
-struct BattleUnit *unitTblEntryGet(int index);
-void unitSetupPhaseActor(struct BattleUnit *unit, int value);
 
 int sbNativeUnitSetupPhase(struct SbThread *call)
 {
-    struct BattleUnit *battleUnit;
+    BattleUnit *battleUnit;
 
     battleUnit = unitTblEntryGet(vmArgGet(call, 1));
     unitSetupPhaseActor(battleUnit, vmArgGet(call, 2));
     return 1;
 }
-
-typedef int s32;
 
 s32 battleContextTailGet(void) {
     return advanceBlockGet()->blockEntryNumber;
@@ -36,7 +34,7 @@ void XenoActorHidePart(struct XenoActor *actor, int value);
 
 int partsHide(struct SbThread *call)
 {
-    struct BattleUnit *battleUnit;
+    BattleUnit *battleUnit;
     struct XenoActor *actor;
     int partName;
 
@@ -51,7 +49,7 @@ void XenoActorShowPart(struct XenoActor *actor, int value);
 
 int partsShow(struct SbThread *call)
 {
-    struct BattleUnit *battleUnit;
+    BattleUnit *battleUnit;
     struct XenoActor *actor;
     int partName;
 
@@ -75,8 +73,6 @@ s32 sbNativeSuspendLeave(void) {
     return 1;
 }
 
-s32 unitSetMotionPhase(BattleUnit *, s32);
-
 s32 sbNativeUnitSetMode(struct SbThread *call) {
     BattleUnit *battleUnit;
     int battleUnitIndex;
@@ -89,11 +85,9 @@ s32 sbNativeUnitSetMode(struct SbThread *call) {
     return 1;
 }
 
-s32 unitActorKeyNext(BattleUnit *);
-
 void sbNativeUnitRefreshPhase(struct SbThread *call) {
     int battleUnitIndex;
-    struct BattleUnit *battleUnit;
+    BattleUnit *battleUnit;
     battleUnitIndex = vmArgGet(call, 1);
     battleUnit = unitTblEntryGet(battleUnitIndex);
     unitActorKeyNext(battleUnit);

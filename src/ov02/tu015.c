@@ -8,9 +8,13 @@
 #include "ov02/tu003.h"
 #include "ov02/tu060.h"
 #include "ov02/tu071.h"
+#include "ov02/tu017.h"
+#include "ov02/boost_gauge.h"
+#include "ov02/tu015.h"
+#include "ov02/calc.h"
+#include "ov02/tu014.h"
 
 extern XenoActor *gUnitActorTable[];
-s32 unitTblGet(s32 tableId, BattleUnit ***units);
 
 XenoActor **unitActorTableBuild(void) {
     BattleUnit **units;
@@ -67,12 +71,12 @@ extern s32 XenoActorMulVector(s32 actor, s32 value, void *out, s32 count);
 
 void unitMotionResultGet(UnitMotionResult *result, s32 index) {
     Vector4 vector;
-    BattleUnitSide **units;
-    BattleUnitSide *unit;
+    BattleUnit **units;
+    BattleUnit *unit;
 
-    unitTblGet(2, (BattleUnit ***) &units);
+    unitTblGet(2, &units);
     unit = units[index];
-    if (index >= 8 || unit == 0 || unit->motionActor == 0 || ((XenoActor *) unit->motionActor)->rsrc[11] == 0 || (unit->stats->motionFlags & 0x400)) {
+    if (index >= 8 || unit == 0 || unit->motionActor == 0 || unit->motionActor->rsrc[11] == 0 || (unit->stats->motionFlags & 0x400)) {
         result->motionActorSlot = 0;
         return;
     }
@@ -95,21 +99,15 @@ s32 unitMotionFlagBitsGet(s32 index) {
     return 0;
 }
 
-BattleUnit *unitSideGet();
-
-BattleUnitLookupKeyView *unitGetValueById(s32 unitId) {
+BattleStats *unitGetValueById(s32 unitId) {
     u32 unitPoolId;
 
     unitPoolId = unitId - 1;
     if (!(unitPoolId < 0xC2U)) {
         return 0;
     }
-    return unitSideGet(unitId)->lookupKeyRecord;
+    return unitSideGet(unitId)->stats;
 }
-
-BattleStats *battleEntrySlot(s32 key);
-
-s32 func_00A86638(s32 arg0, s32 arg2, s32 arg3);
 
 void ov02EntryEquip(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
     BattleStats *entry;
@@ -117,52 +115,44 @@ void ov02EntryEquip(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
     entry = battleEntrySlot(arg0);
     switch (arg1) {
     case 2:
-        if (func_00A86638(arg0, arg2, arg3) != 0) {
+        /* The result, which the function does not return, is tested: a plain call becomes a tail call here. */
+        if (((s32 (*)(s32, s32, s32)) entryWeaponEquip)(arg0, arg2, arg3) != 0) {
             break;
         }
         break;
     case 3:
-        entry->unk_50 = arg2;
+        entry->armor = arg2;
         break;
     case 4:
         if (arg3 < 3) {
-            entry->targetEntries[arg3] = arg2;
+            entry->accessories[arg3] = arg2;
         }
         break;
     case 5:
-        entry->unk_58 = arg2;
+        entry->frame = arg2;
         break;
     case 6:
-        entry->unk_5A = arg2;
+        entry->generator = arg2;
         break;
     case 7:
-        entry->unk_5C = arg2;
+        entry->cpu = arg2;
         break;
     case 8:
         if (arg3 < 10) {
-            entry->motionEntries[arg3] = arg2;
+            entry->disks[arg3] = arg2;
         }
         break;
     }
 }
 
-s32 entryCostGet(BattleUnit *, s32);
-void unitEntryCostCheck(s32 unused, s32 entryId) {
+s32 unitEntryCostCheck(s32 unitId, s32 entryId) {
     BattleUnit *sideUnit;
-    s32 costSlotEntry;
 
-    sideUnit = unitSideGet();
-    costSlotEntry = (s32) ov02SlotEntryGet(entryId);
-    entryCostGet(sideUnit, costSlotEntry);
+    sideUnit = unitSideGet(unitId);
+    return entryCostGet(sideUnit, ov02SlotEntryGet(entryId));
 }
 
 extern s32 gSlotTargetIds[];
-
-void calcEp(BattleUnit *unit, s32 amount);
-
-void calcPara2OrgSub(BattleUnit *unit);
-
-BattleUnit *unitSideTouch(s32 id);
 
 void unitUseSlotOnTargets(s32 unitId, s32 targetId, s32 slotId)
 {
@@ -173,9 +163,9 @@ void unitUseSlotOnTargets(s32 unitId, s32 targetId, s32 slotId)
     s32 i;
 
     unit = unitSideGet(unitId);
-    calcEp(unit, -entryCostGet(unit, (s32) ov02SlotEntryGet(slotId)));
+    calcEp(unit, -entryCostGet(unit, ov02SlotEntryGet(slotId)));
     calcPara2OrgSub(unit);
-    attacker.unit = (BattleUnitSide *) unit;
+    attacker.unit = unit;
     attacker.commandKind = 3;
     attacker.command = ov02SlotEntryGet(slotId);
     attacker.commandId = slotId;
@@ -189,15 +179,13 @@ void unitUseSlotOnTargets(s32 unitId, s32 targetId, s32 slotId)
         gSlotTargetIds[0] = targetId;
     }
     for (i = 0; i < count; i++) {
-        target.unit = (BattleUnitSide *) unitSideTouch(gSlotTargetIds[i]);
+        target.unit = unitSideTouch(gSlotTargetIds[i]);
         battleUnitSetValueByKind(&attacker, &target);
         target.result = calcDmg(&attacker, &target);
         calcHpDmg(&attacker, &target);
-        calcPara2OrgSub((BattleUnit *) target.unit);
+        calcPara2OrgSub(target.unit);
     }
 }
-
-void battleSlotApply(s32, BattleUnit *, s32);
 
 extern s32 gBattleSlotTargetIds[18];
 

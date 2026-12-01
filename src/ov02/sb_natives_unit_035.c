@@ -7,6 +7,8 @@
 #include "main/xenoActor.h"
 #include "ov02/tu018.h"
 #include "ov02/tu060.h"
+#include "ov02/mons_slot.h"
+#include "ov02/unit_tbl.h"
 
 struct XenoLight;
 /* The runtime position and direction; unit_cmd.c copies them whole into every battle actor's color and colorBlock. */
@@ -18,8 +20,6 @@ void pxyModelRenderStateLoadLight(XenoLight *light);
 
 struct BattleUnit;
 
-int monsActiveSlotsGet(struct MonsActorRecord ***slots);
-int unitTblGet(int side, BattleUnit ***table);
 struct SbThread;
 int vmArgGet(struct SbThread *call, int index);
 float vmArgFloatGet(struct SbThread *call, int index);
@@ -116,11 +116,10 @@ XenoLight *lightBlockGet(void) {
 }
 
 #include "quadword.h"
+#include "vu0_macro.h"
 #include "main/tu141.h"
 
 int vmArgTagIsZero(struct SbThread *call, int index);
-#define VECTOR_ZERO_W(vector) \
-    __asm__ __volatile__("sqc2 vf0, 0(%0)\n" : : "r" (vector) : "memory")
 
 /* bat.setLight kinds: 0-2 the directional lights (sDir/sCol 0-2), 3 the view light (sDir 6, sCol 6), 4 the lower
  * ambient colour (sCol 7), 5-7 the shadow directions (sSha 0-2). */
@@ -145,8 +144,8 @@ int batSetLight(struct SbThread *call)
     int index;
 
     light = (XglLightSet *) lightBlockGet();
-    VECTOR_ZERO_W(&color);
-    VECTOR_ZERO_W(&direction);
+    Vu0SetOrigin(&color);
+    Vu0SetOrigin(&direction);
     kind = vmArgGet(call, 1);
     color.x = vmArgGet(call, 2) * (1.0f / 255.0f);
     color.y = vmArgGet(call, 3) * (1.0f / 255.0f);
@@ -198,6 +197,6 @@ int batSetLight(struct SbThread *call)
         break;
     }
     pxyModelRenderStateLoadLight((XenoLight *) light);
-    unitTblBodySetLight(light);
+    unitTblBodySetLight((XenoLight *) light);
     return 1;
 }

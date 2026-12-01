@@ -12,6 +12,11 @@ void calcStatSetBit(BattleUnit *battleUnit, s32 row, s32 statMask, s32 bitIndex)
 void calcStatClearBit(BattleUnit *battleUnit, s32 row, s32 unused_arg2, s32 bitIndex);
 void battleUnitsApplyStatDelta(void);
 
-void calcTurnEnd(BattleUnit *battleUnit, CombatTarget *target);
+void unitTurnEndDrains(BattleUnit *battleUnit, CombatTarget *target);
+int calcStatGet(BattleUnit *battleUnit, int row, int statMask);
+void calcStatReset(BattleUnit *battleUnit, int row, int statMask);
+s32 calcStatRowMask(BattleUnit *battleUnit, s32 row);
+void calcStatSet(BattleUnit *unit, s32 row, s32 statMask);
+void calcStatTurn(BattleUnit *battleUnit);
 
 #endif /* INCLUDE_OV02_TU050_H */

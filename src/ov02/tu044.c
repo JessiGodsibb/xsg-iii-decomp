@@ -2,6 +2,8 @@
  * OV02 original TU 44: 0x00a8fb00..0x00a914d0 (36 functions)
  */
 #include "common.h"
+#include "main/tu361.h"
+#include "main/battle_shared.h"
 #include "ov02/tu006.h"
 #include "ov02/tu061.h"
 #include "ov02/tu009.h"
@@ -16,90 +18,26 @@
 #include "main/tu176.h"
 #include "ov02/tu060.h"
 #include "ov02/tu071.h"
-#include "ov02/tu006.h"
-#include "ov02/tu061.h"
+#include "ov02/tu050.h"
+#include "ov02/tu052.h"
+#include "ov02/tu053.h"
+#include "ov02/tu024.h"
+#include "ov02/tu042.h"
+#include "ov02/mons_slot.h"
+#include "ov02/tu023.h"
+#include "ov02/tu010.h"
+#include "ov02/tu004.h"
+#include "ov02/unit_tbl.h"
+#include "ov02/tu045.h"
 
-
-/* An actor of the monster set; the sef handle sits at +0x2B4, bit 0x200 of the word at +0x0C
- * records that monsQueueReaction ran. */
-typedef struct MonsActor {
-    u8 unmodeled_00[0x0C];
-    s32 unk_0C;                      /* +0x0C */
-    u8 unmodeled_10[0x2B4 - 0x10];
-    union {
-        s32 sefActorHandle;          /* +0x2B4 */
-        XenoActor *sefActor;
-    };
-} MonsActor;
-
-/* Template data of a monster slot (the pointer at +0x2B0 of MonsActorSlot). */
-typedef struct MonsTemplate {
-    u8 unk_00[0x1A];
-    u8 field_1A;
-    u8 unk_1B[0x46 - 0x1B];
-    s16 templateId;
-    u8 unk_48[0x4E - 0x48];
-    s16 field_4E;
-} MonsTemplate;
-
-/* Catalogue entry returned by ov02TemplateEntryGet (u8 at +0x1A). */
-typedef struct MonsCatalogEntry {
-    u8 unk_00[0x1A];
-    s8 field_1A;
-} MonsCatalogEntry;
-
-/* A monster slot record: its actor, its template and its actor handle. */
-typedef struct MonsActorSlot {
-    MonsActor *actor;                 /* 0x00 */
-    u8 unk_04[4];
-    s32 unk_08;                       /* 0x08 */
-    u8 unk_0C[0x2B0 - 0x0C];
-    MonsTemplate *templateData;       /* 0x2B0 */
-    u8 unk_2B4[0x2C4 - 0x2B4];
-    s32 actorHandle;                 /* 0x2C4 */
-} MonsActorSlot;
-
-/* Argument of monsActorTickCallback: the unit at +0x04 and the command it is given at +0x08. */
-typedef struct MonsActorTickArg {
-    u8 unk_00[4];
-    BattleUnit *battleUnit;
-    BattleUnitCommand command;
-} MonsActorTickArg;
-
-/* Command argument built by monsSecondaryAddCommand: the handle at +0x00 and a vector at +0x04. */
-typedef struct MonsCommandArg {
-    s32 actorHandle;        /* +0x00 */
-    Vector4 vec;            /* +0x04 */
-} MonsCommandArg;
-
-/* One 0x18-byte entry of the table at monsCommandSlots (indexed by the queue slot). */
-typedef struct MonsCommandSlot {
-    Vector4 vector;                    /* +0x00 */
-    float x;                           /* +0x10 */
-    float y;                           /* +0x14 */
-} MonsCommandSlot;
-
-/* Payload of a secondary command: the vector at +0x00 and the value at +0x10. */
-typedef struct MonsSecondaryCommandPayload {
-    Vector4 vector;                   /* +0x00 */
-    s32 value;                        /* +0x10 */
-} MonsSecondaryCommandPayload;
-
-/* One 0x1C-byte entry of the table at monsSecondaryCommandSlots (indexed by the queue slot). */
-typedef struct MonsSecondaryCommandSlot {
-    s32 command;                      /* +0x00 */
-    s32 argument;                     /* +0x04 */
-    MonsSecondaryCommandPayload payload; /* +0x08 */
-} MonsSecondaryCommandSlot;
-
+extern MonsQueuedCommand monsCommandSlots[];
+extern MonsStep monsSecondaryCommandSlots[];
 extern CommandQueue monsCommandQueueCursor;
 extern s32 monsCommandQueueStorage;
 extern CommandQueue monsSecondaryCommandQueueCursor;
 extern s32 monsSecondaryCommandQueueStorage;
-s32 memset(void *dest, s32 value, s32 size);
+void *memset(void *destination, int value, unsigned int count);
 void monsCommandQueuesInit(void) {
-    extern MonsCommandSlot monsCommandSlots[];
-    extern MonsSecondaryCommandSlot monsSecondaryCommandSlots[];
     memset(&monsCommandQueueCursor, 0, 0x20);
     memset(&monsCommandQueueStorage, 0, 0x500);
     memset(&monsCommandSlots, 0, 0x600);
@@ -110,16 +48,13 @@ void monsCommandQueuesInit(void) {
     commandQueueInit(&monsSecondaryCommandQueueCursor, &monsSecondaryCommandQueueStorage, 0x30);
 }
 
-void monsCommandPush(CommandQueue *cursor, MonsCommandSlot *commandData) {
-    extern MonsCommandSlot monsCommandSlots[];
-
+void monsCommandPush(CommandQueue *cursor, MonsQueuedCommand *commandData) {
     commandQueuePush(cursor, 0);
     monsCommandSlots[cursor->limit] = *commandData;
 }
 
-MonsCommandSlot *monsCommandSlotFor(CommandQueue *cursor) {
-    extern MonsCommandSlot monsCommandSlots[];
-    MonsCommandSlot *commandSlot;
+MonsQueuedCommand *monsCommandSlotFor(CommandQueue *cursor) {
+    MonsQueuedCommand *commandSlot;
 
     commandSlot = commandQueueNext(cursor);
     if (commandSlot != 0) {
@@ -128,9 +63,8 @@ MonsCommandSlot *monsCommandSlotFor(CommandQueue *cursor) {
     return commandSlot;
 }
 
-MonsCommandSlot *monsCommandPop(CommandQueue *cursor) {
-    extern MonsCommandSlot monsCommandSlots[];
-    MonsCommandSlot *commandSlot;
+MonsQueuedCommand *monsCommandPop(CommandQueue *cursor) {
+    MonsQueuedCommand *commandSlot;
 
     commandSlot = commandQueueNext(cursor);
     if (commandSlot == 0) {
@@ -139,16 +73,13 @@ MonsCommandSlot *monsCommandPop(CommandQueue *cursor) {
     return &monsCommandSlots[cursor->cursor++];
 }
 
-void monsSecondaryCommandPush(CommandQueue *queue, MonsSecondaryCommandSlot *source) {
-    extern MonsSecondaryCommandSlot monsSecondaryCommandSlots[];
-
+void monsSecondaryCommandPush(CommandQueue *queue, MonsStep *source) {
     commandQueuePush(queue, 0);
     monsSecondaryCommandSlots[queue->limit] = *source;
 }
 
-MonsSecondaryCommandSlot *monsSecondaryEntryFor(CommandQueue *cursor) {
-    extern MonsSecondaryCommandSlot monsSecondaryCommandSlots[];
-    MonsSecondaryCommandSlot *secondaryCommandSlot;
+MonsStep *monsSecondaryEntryFor(CommandQueue *cursor) {
+    MonsStep *secondaryCommandSlot;
 
     secondaryCommandSlot = commandQueueNext(cursor);
     if (secondaryCommandSlot != 0) {
@@ -157,166 +88,117 @@ MonsSecondaryCommandSlot *monsSecondaryEntryFor(CommandQueue *cursor) {
     return secondaryCommandSlot;
 }
 
-MonsSecondaryCommandSlot *monsSecondaryCommandPop(CommandQueue *cursor) {
-    extern MonsSecondaryCommandSlot monsSecondaryCommandSlots[];
-
+MonsStep *monsSecondaryCommandPop(CommandQueue *cursor) {
     if (commandQueueNext(cursor) == 0) {
         return 0;
     }
     return &monsSecondaryCommandSlots[cursor->cursor++];
 }
 
-/* Entry handed to monsCommandPush: the argument word and the payload. */
-typedef struct MonsCommandEntry {
-    s32 unk_00;                     /* 0x00 */
-    MonsSecondaryCommandPayload data;           /* 0x04 */
-} MonsCommandEntry;
+void monsCommandQueueAdd(BattleUnit *unit, BattleCommand *command) {
+    MonsQueuedCommand entry;
 
-void monsCommandQueueAdd(s32 arg0, MonsSecondaryCommandPayload *data) {
-    MonsCommandEntry entry;
-
-    entry.unk_00 = arg0;
-    entry.data = *data;
-    monsCommandPush(&monsCommandQueueCursor, (MonsCommandSlot *) &entry);
+    /* Stored as an int: a pointer store changes the order of the copy. */
+    *(s32 *) &entry.unit = (s32) unit;
+    entry.command = *command;
+    monsCommandPush(&monsCommandQueueCursor, &entry);
 }
-
-MonsCommandSlot *monsCommandSlotFor(CommandQueue *cursor);
 
 s32 monsSlotQueueEmpty(void) {
     return monsCommandSlotFor(&monsCommandQueueCursor) == 0;
 }
 
-/* The actor members this unit copies. */
-typedef struct MonsActorView {
-    u8 unmodeled_000[0x20];
-    CombatVector position;             /* +0x020 */
-    u8 unmodeled_030[0x50 - 0x30];
-    CombatVector rotation;              /* +0x050 */
-    u8 unmodeled_060[0x504 - 0x60];
-    void *resources[12];                /* +0x504 */
-} MonsActorView;
-
-
-/* A command request. */
-typedef struct MonsRequest {
-    s32 kind;                           /* +0x00 */
-    s32 target;                         /* +0x04 */
-    s32 unk_08;                         /* +0x08 */
-    s32 unk_0C;                         /* +0x0C */
-} MonsRequest;
-
-void monsSecondaryAddRequest(s32 argument, MonsSecondaryCommandPayload *payload);
-
-int unitTblGet(int side, BattleUnitSide ***table);
-
-typedef struct MonsSwapEvent {
-    s32 unk_00;                         /* +0x00 */
-    s32 unk_04;                         /* +0x04 */
-    float unk_08;                       /* +0x08 */
-    float unk_0C;                       /* +0x0C */
-} MonsSwapEvent;
-
-s32 calcStatGet(BattleUnitSide *unit, s32 row, s32 statMask);
-
-s32 unitRecordSlotUsable(BattleUnitSide *unit, s32 slot);
-
-s32 stringTableGet(s32 index);
-
-void ov02SetEventFlag(s32 value);
-
-void monsSessionStart(BattleUnitSide *unit, MonsRequest *request);
-
 s32 battleSetPendingFlag(s32);
 
 s32 monsCommandQueueRun(void)
 {
-    s32 info[4];
+    MonsActionArgs info;
     BattleUnitCommand arguments;
-    MonsSwapEvent event;
-    BattleUnitSide *list[4];
-    BattleUnitSide **units;
-    Combatant *queued;
+    MonsSwapArgs event;
+    BattleUnit *list[4];
+    BattleUnit **units;
+    MonsQueuedCommand *queued;
     s32 count;
     s32 i;
-    BattleUnitSide *unit;
+    BattleUnit *unit;
 
-    queued = (Combatant *) monsCommandPop(&monsCommandQueueCursor);
+    queued = monsCommandPop(&monsCommandQueueCursor);
     if (queued == 0) {
         return 0;
     }
     unit = queued->unit;
-    if (!(unit->targetingFlags & 0x8000)) {
-    switch (queued->commandKind) {
-    case 3:
-    case 4:
-    case 5:
-        if (queued->commandKind == 3) {
-            if (calcStatGet(queued->unit, 0, 0x400) != 0) {
-                ov02SetEventFlag(stringTableGet(0x3F));
-                arguments.command = 0x14;
-                unitCommandQueuePush((BattleUnit *) queued->unit, &arguments);
-                break;
+    if (!(unit->targetingFlags & BATTLE_UNIT_UNTARGETABLE)) {
+        switch (queued->command.kind) {
+        case 3:
+        case 4:
+        case 5:
+            if (queued->command.kind == 3) {
+                if (calcStatGet(queued->unit, 0, 0x400) != 0) {
+                    ov02SetEventFlag(stringTableGet(0x3F));
+                    arguments.command = 0x14;
+                    unitCommandQueuePush(queued->unit, &arguments);
+                    break;
+                }
+                if (unitRecordSlotUsable(queued->unit, queued->command.argument) == 0) {
+                    ov02SetEventFlag(stringTableGet(0x40));
+                    arguments.command = 0x14;
+                    unitCommandQueuePush(queued->unit, &arguments);
+                    break;
+                }
             }
-            if (unitRecordSlotUsable(queued->unit, queued->commandId) == 0) {
-                ov02SetEventFlag(stringTableGet(0x40));
-                arguments.command = 0x14;
-                unitCommandQueuePush((BattleUnit *) queued->unit, &arguments);
-                break;
+            info.kind = queued->command.kind;
+            info.id = queued->command.argument;
+            info.unit = (s32) queued->unit;
+            monsSecondaryAddCommand(0xB, &info);
+            monsSecondaryAddCommand(0xA, 0);
+            monsSecondaryAddCommand(0xC, &info);
+            monsSecondaryAddCommand(0xD, 0);
+            unit = queued->unit;
+            /* fall through */
+        case 1:
+        case 2:
+            monsSessionStart(unit, &queued->command);
+            break;
+        case 6:
+            monsSecondaryAddRequest(queued->unit, &queued->command);
+            list[0] = queued->unit;
+            monsSecondaryAddCommand(2, list);
+            event.entryId = queued->command.argument;
+            event.slot = queued->unit->stats->tblSlot;
+            event.x = queued->unit->stats->targetX;
+            event.z = queued->unit->stats->targetZ;
+            monsSecondaryAddVector(8, &event);
+            monsSecondaryAddCommand(0xA, 0);
+            monsSecondaryAddVector(9, &event);
+            monsSecondaryAddCommand(0xD, 0);
+            monsSecondaryAddVector(0xE, &event);
+            arguments.command = 0xA;
+            monsSecondaryAddRequest(queued->unit, (BattleCommand *) &arguments);
+            monsSecondaryAddVector(0xF, &event);
+            monsLinkActorToTarget(event.entryId, queued->unit->stats->lookupKey);
+            battleSetPendingFlag(1);
+            break;
+        case 9:
+            monsSecondaryAddRequest(queued->unit, &queued->command);
+            monsSecondaryAddCommand(6, 0);
+            monsSecondaryAddCommand(5, 0);
+            monsSecondaryAddCommand(7, 0);
+            monsSecondaryAddCommand(4, 0);
+            break;
+        case 7:
+            count = unitTblGet(queued->unit->stats->lookupKey >= BATTLE_UNIT_COUNT, &units);
+            for (i = 0; i < count; i++) {
+                if (units[i] != 0 && !(units[i]->targetingFlags & BATTLE_UNIT_UNTARGETABLE)) {
+                    monsSecondaryAddRequest(units[i], &queued->command);
+                }
             }
+            ov02PendingCommit();
+            ov02SetEventFlag(stringTableGet(0xD));
+            break;
+        default:
+            monsSecondaryAddRequest(queued->unit, &queued->command);
+            break;
         }
-        info[0] = queued->commandKind;
-        info[1] = queued->commandId;
-        info[2] = (s32) queued->unit;
-        monsSecondaryAddCommand(0xB, (Vector4 *) info);
-        monsSecondaryAddCommand(0xA, 0);
-        monsSecondaryAddCommand(0xC, (Vector4 *) info);
-        monsSecondaryAddCommand(0xD, 0);
-        unit = queued->unit;
-        /* fall through */
-    case 1:
-    case 2:
-        monsSessionStart(unit, (MonsRequest *) &queued->commandKind);
-        break;
-    case 6:
-        monsSecondaryAddRequest((s32) queued->unit, (MonsSecondaryCommandPayload *) &queued->commandKind);
-        list[0] = queued->unit;
-        monsSecondaryAddCommand(2, (Vector4 *) list);
-        event.unk_00 = queued->commandId;
-        event.unk_04 = queued->unit->stats->targetId;
-        event.unk_08 = queued->unit->stats->unk_78;
-        event.unk_0C = queued->unit->stats->unk_7C;
-        monsSecondaryAddVector(8, (Vector4 *) &event);
-        monsSecondaryAddCommand(0xA, 0);
-        monsSecondaryAddVector(9, (Vector4 *) &event);
-        monsSecondaryAddCommand(0xD, 0);
-        monsSecondaryAddVector(0xE, (Vector4 *) &event);
-        arguments.command = 0xA;
-        monsSecondaryAddRequest((s32) queued->unit, (MonsSecondaryCommandPayload *) &arguments);
-        monsSecondaryAddVector(0xF, (Vector4 *) &event);
-        monsLinkActorToTarget(event.unk_00, queued->unit->stats->lookupKey);
-        battleSetPendingFlag(1);
-        break;
-    case 9:
-        monsSecondaryAddRequest((s32) queued->unit, (MonsSecondaryCommandPayload *) &queued->commandKind);
-        monsSecondaryAddCommand(6, 0);
-        monsSecondaryAddCommand(5, 0);
-        monsSecondaryAddCommand(7, 0);
-        monsSecondaryAddCommand(4, 0);
-        break;
-    case 7:
-        count = unitTblGet(queued->unit->stats->lookupKey >= 0x12, &units);
-        for (i = 0; i < count; i++) {
-            if (units[i] != 0 && !(units[i]->targetingFlags & 0x8000)) {
-                monsSecondaryAddRequest((s32) units[i], (MonsSecondaryCommandPayload *) &queued->commandKind);
-            }
-        }
-        ov02PendingCommit();
-        ov02SetEventFlag(stringTableGet(0xD));
-        break;
-    default:
-        monsSecondaryAddRequest((s32) queued->unit, (MonsSecondaryCommandPayload *) &queued->commandKind);
-        break;
-    }
     }
     return 1;
 }
@@ -333,7 +215,6 @@ void monsLinkActorToTarget(s32 actorEntryId, s32 targetActorHandle) {
 }
 
 void scratchpadClearSendCmd29(void);
-s32 seVoiceStartDefaultCall(s32);
 
 void monsSessionBegin(void) {
     scratchpadClearSendCmd29();
@@ -352,60 +233,52 @@ s32 monsSessionTryEnd(void) {
     return 0;
 }
 
-void unitTargetApplySecondary(BattleUnitSide *unit);
-
-void unitTargetApplyLatched(BattleUnitSide *unit);
-
-void unitTargetApplyLatchedSecond(BattleUnitSide *unit);
-
-void unitPayCommandCost(BattleUnitSide *unit, MonsRequest *request);
-
-void monsSessionStart(BattleUnitSide *unit, MonsRequest *request)
+void monsSessionStart(BattleUnit *unit, BattleCommand *request)
 {
-    BattleUnitSide *units[4];
+    BattleUnit *units[4];
     BattleUnitCommand arguments;
     CombatSession *session;
     Combatant *entry;
 
     session = battleRecordBlockGet();
     units[0] = unit;
-    monsSecondaryAddCommand(2, (Vector4 *) units);
+    monsSecondaryAddCommand(2, units);
     session->phase = 0;
     entry = &session->attackers[session->count++];
     entry->unit = unit;
     entry->commandKind = request->kind;
-    entry->commandId = request->unk_08;
-    entry->command = (CombatCommand *) request->target;
-    if (monsSessionStep((s32 *) entry, (s32) request->unk_0C) == 0) {
+    entry->commandId = request->argument;
+    entry->command = (CombatCommand *) request->command;
+    if (monsSessionStep(entry, (BattleUnit *) request->target) == 0) {
         return;
     }
     switch (request->kind) {
     case 1:
         if (!(entry->command->flags & 0x20)) {
             arguments.command = 0x16;
-            unitCommandQueuePush((BattleUnit *) unit, &arguments);
+            unitCommandQueuePush(unit, &arguments);
         }
         break;
     case 2:
         arguments.command = 0x13;
-        unitCommandQueuePush((BattleUnit *) unit, &arguments);
+        unitCommandQueuePush(unit, &arguments);
         unitTargetApplySecondary(unit);
         break;
     case 3:
         arguments.command = 0x14;
-        arguments.code = request->unk_08;
-        unitCommandQueuePush((BattleUnit *) unit, &arguments);
+        arguments.code = request->argument;
+        unitCommandQueuePush(unit, &arguments);
         unitTargetApplyLatched(unit);
         break;
     case 4:
         arguments.command = 0x15;
-        arguments.code = request->unk_08;
-        arguments.arg.wait = (s32) request->unk_0C;
-        unitCommandQueuePush((BattleUnit *) unit, &arguments);
+        arguments.code = request->argument;
+        arguments.arg.wait = request->target;
+        unitCommandQueuePush(unit, &arguments);
         unitTargetApplyLatchedSecond(unit);
         break;
     }
-    monsSecondaryAddRequest((s32) unit, (MonsSecondaryCommandPayload *) request);
+    monsSecondaryAddRequest(unit, request);
     if (combatSessionTargetEvades(session) != 0) {
         session->unk_42C = 1;
         monsSessionSetMisses();
@@ -451,23 +324,19 @@ void monsSessionSetMisses(void) {
     }
 }
 
-s32 func_00A94C68(Combatant *record, BattleUnitSide *value);
-
-s32 monsSessionStep(s32 *entry, s32 value) {
-    return func_00A94C68((Combatant *) entry, (BattleUnitSide *) value);
+s32 monsSessionStep(Combatant *attacker, BattleUnit *target) {
+    return combatSessionPickTargets(attacker, target);
 }
 
 void objectApplyLinkedValue(s32 handle, s32 value);
 
 void objectApplyLinkedFlag(s32 handle, s32 flag);
 
-void unitSetDrawFlagTree(BattleUnitSide *unit);
-
 void monsSessionSavePositions(void)
 {
-    BattleUnitSide **units[1];
+    BattleUnit **units[1];
     CombatSession *session;
-    CombatVector *position;
+    DoublewordVector4 *position;
     s32 count;
     s32 found;
     s32 i;
@@ -482,28 +351,28 @@ void monsSessionSavePositions(void)
             found = 0;
             for (j = 0; j < session->count; j++) {
                 if (units[0][i] == session->attackers[j].unit) {
-                    MonsActorView *actor;
+                    XenoActor *actor;
 
                     found = 1;
                     position = &session->attackers[j].position;
-                    actor = (MonsActorView *) units[0][i]->motionActor;
-                    position->doublewords[0] = actor->position.doublewords[0];
-                    position->doublewords[1] = actor->position.doublewords[1];
+                    actor = units[0][i]->motionActor;
+                    position->words[0] = ((DoublewordVector4 *) &actor->position)->words[0];
+                    position->words[1] = ((DoublewordVector4 *) &actor->position)->words[1];
                     session->attackers[j].facing = units[0][i]->motionActor->rotation.y;
                     units[0][i]->stats->lastDamage = 0;
                     break;
                 }
             }
             for (j = 0; j < session->targetCount; j++) {
-                ((MonsActorView *) session->targets[j].unit->motionActor)->resources[6] = ((MonsActorView *) session->attackers[0].unit->motionActor)->resources[4];
+                session->targets[j].unit->motionActor->rsrc[6] = session->attackers[0].unit->motionActor->rsrc[4];
                 if (units[0][i] == session->targets[j].unit) {
-                    MonsActorView *actor;
+                    XenoActor *actor;
 
                     found = 1;
                     position = &session->targets[j].position;
-                    actor = (MonsActorView *) units[0][i]->motionActor;
-                    position->doublewords[0] = actor->position.doublewords[0];
-                    position->doublewords[1] = actor->position.doublewords[1];
+                    actor = units[0][i]->motionActor;
+                    position->words[0] = ((DoublewordVector4 *) &actor->position)->words[0];
+                    position->words[1] = ((DoublewordVector4 *) &actor->position)->words[1];
                     session->targets[j].facing = units[0][i]->motionActor->rotation.y;
                     break;
                 }
@@ -515,48 +384,24 @@ void monsSessionSavePositions(void)
     }
 }
 
-typedef struct MonsUnitFlagView {
-    u8 unmodeled_00[0xC];
-    s32 targetingFlags;                 /* +0x0C */
-} __attribute__((aligned(8))) MonsUnitFlagView;
-
 /* A target entry seen from a pointer that starts at the session: the loop steps that pointer, not one into targets. */
 typedef struct MonsTargetSlot {
     u8 unmodeled_000[0x1A0];
     CombatTarget target;           /* +0x1A0 */
 } MonsTargetSlot;
 
-typedef struct MonsTargetEvent {
-    BattleUnitSide *target;             /* +0x00 */
-    BattleUnitSide *attacker;           /* +0x04 */
-    void *command;                      /* +0x08 */
-    s32 unk_0C;                         /* +0x0C */
-} MonsTargetEvent;
-
-void unitClearSlotCounters(BattleUnitSide *unit);
-
 void XenoActorSetFirstWord(struct XenoActor *actor, s32 word);
-
-void unitScriptEventSend(s32 kind, MonsTargetEvent *event);
-
-void unitSnapActorToTarget(BattleUnitSide *unit);
-
-void unitClearDrawFlagTree(BattleUnitSide *unit);
 
 void func_002ACD50(s32 value);
 
-void seVoiceEntriesReset(void);
-
 void sefReleaseUnflaggedRecords(void);
-
-void monsDetachActor(MonsActorSlot *monsterSlot);
 
 void monsSessionEnd(void)
 {
     BattleUnitCommand arguments;
-    MonsTargetEvent event;
+    ScriptEvent event;
     BattleUnitCommand targetArguments;
-    BattleUnitSide **units[1];
+    BattleUnit **units[1];
     CombatSession *session;
     Combatant *attacker;
     CommandQueue *queue;
@@ -568,36 +413,36 @@ void monsSessionEnd(void)
 
     session = battleRecordBlockGet();
     for (i = 0; i < session->count; i++) {
-        BattleUnitSide *unit;
-        MonsActorView *actor;
-        CombatVector *position;
+        BattleUnit *unit;
+        XenoActor *actor;
+        DoublewordVector4 *position;
 
         unit = session->attackers[i].unit;
         position = &session->attackers[i].position;
-        actor = (MonsActorView *) unit->motionActor;
-        actor->position.doublewords[0] = position->doublewords[0];
-        actor->position.doublewords[1] = position->doublewords[1];
+        actor = unit->motionActor;
+        ((DoublewordVector4 *) &actor->position)->words[0] = position->words[0];
+        ((DoublewordVector4 *) &actor->position)->words[1] = position->words[1];
         unit->motionActor->rotation.y = session->attackers[i].facing;
-        unitCommandQueueReset((BattleUnit *) unit);
+        unitCommandQueueReset(unit);
         arguments.command = 8;
-        unitCommandQueuePush((BattleUnit *) unit, &arguments);
+        unitCommandQueuePush(unit, &arguments);
         unit->targetingFlags &= ~0x80;
         unitClearSlotCounters(unit);
-        monsDetachActor((MonsActorSlot *) unit);
+        monsDetachActor(unit);
         soundSlotReleaseCurrent();
         XenoActorSetFirstWord(unit->motionActor, 0x14);
     }
     for (i = 0; i < session->targetCount; i++) {
-        BattleUnitSide *unit;
-        MonsActorView *actor;
+        BattleUnit *unit;
+        XenoActor *actor;
         MonsTargetSlot *slot;
 
         slot = (MonsTargetSlot *) ((u8 *) session + i * sizeof(CombatTarget));
         unit = slot->target.unit;
-        actor = (MonsActorView *) unit->motionActor;
-        actor->position.doublewords[0] = slot->target.position.doublewords[0];
-        actor->position.doublewords[1] = slot->target.position.doublewords[1];
-        ((MonsActorView *) unit->motionActor)->rotation.vector.y = slot->target.facing;
+        actor = unit->motionActor;
+        ((DoublewordVector4 *) &actor->position)->words[0] = slot->target.position.words[0];
+        ((DoublewordVector4 *) &actor->position)->words[1] = slot->target.position.words[1];
+        ((DoublewordVector4 *) &unit->motionActor->rotation)->vector.y = slot->target.facing;
         before = boostGaugeGet(session->attackers[0].unit)->stock;
         attacker = &session->attackers[0];
         calcBoostGain(attacker, &slot->target);
@@ -612,16 +457,16 @@ void monsSessionEnd(void)
             commandQueueAdvance(queue);
         }
         targetArguments.command = 8;
-        unitCommandQueuePush((BattleUnit *) unit, &targetArguments);
+        unitCommandQueuePush(unit, &targetArguments);
         XenoActorSetFirstWord(unit->motionActor, 0x14);
         unit->targetingFlags &= ~0x300;
         unitClearSlotCounters(unit);
         unitRestartAttackSefs(unit);
         if ((slot->target.kindWord & 0xFF) != 0) {
-            event.target = unit;
+            event.unit = unit;
             event.command = session->attackers[0].command;
             event.attacker = session->attackers[0].unit;
-            event.unk_0C = session->attackers[0].commandId;
+            event.commandId = session->attackers[0].commandId;
             unitScriptEventSend(2, &event);
         }
     }
@@ -629,7 +474,7 @@ void monsSessionEnd(void)
     for (k = 0; k < count; k++) {
         if (units[0][k] != 0) {
             unitSnapActorToTarget(units[0][k]);
-            if ((((MonsUnitFlagView *) units[0][k])->targetingFlags & 2) && !(((MonsUnitFlagView *) units[0][k])->targetingFlags & 0x4000)) {
+            if ((units[0][k]->targetingFlags & 2) && !(units[0][k]->targetingFlags & 0x4000)) {
                 unitClearDrawFlagTree(units[0][k]);
             }
         }
@@ -641,8 +486,6 @@ void monsSessionEnd(void)
     objectApplyLinkedFlag(-1, 1);
 }
 
-void unitSetFacing(BattleUnit *battleUnit, f32 rotationY);
-
 void battleUnitsFaceFront(void)
 {
     BattleUnit **records[1];
@@ -651,34 +494,26 @@ void battleUnitsFaceFront(void)
     f32 angle;
 
     if (battleTurnOrderIsDone() != 0 && advanceBlockGet()->unk_04 == 0) {
-        count = unitTblGet(2, (BattleUnitSide ***) records);
+        count = unitTblGet(2, records);
         for (i = 0; i < count; i++) {
-            if (records[0][i] != 0 && (records[0][i]->targetingFlags & 0x400) != 0) {
-                if (records[0][i]->lookupKeyRecord->lookupKey < 0x12) {
+            if (records[0][i] != 0 && (records[0][i]->targetingFlags & BATTLE_UNIT_FACING_AWAY) != 0) {
+                if (records[0][i]->stats->lookupKey < BATTLE_UNIT_COUNT) {
                     angle = PI_F;
                 } else {
                     angle = 0.0f;
                 }
                 unitSetFacing(records[0][i], angle);
-                records[0][i]->targetingFlags &= ~0x400;
+                records[0][i]->targetingFlags &= ~BATTLE_UNIT_FACING_AWAY;
             }
         }
     }
 }
-
-#define HIT_ABS(value) (((value) < 0) ? -(value) : (value))
-
-void sceneStateFlush(struct XenoActor *actor, s32 state);
 
 void blockSubmitPlain(struct XenoActor *actor, s32 value, s32 style);
 
 void blockSubmitWithLevel(struct XenoActor *actor, s32 value, s32 style, s32 level);
 
 void listSubmitPlain(s32 value, s32 hits, s32 negative);
-
-void sceneTableSettle(struct XenoActor *actor);
-
-s32 unitIsBroken(BattleUnitSide *unit);
 
 static inline s32 hitAbs(s32 value)
 {
@@ -688,15 +523,6 @@ static inline s32 hitAbs(s32 value)
     return value;
 }
 
-static inline s32 hitIsNegative(s32 value)
-{
-    if (value < 0) {
-        return 1;
-    }
-    return 0;
-}
-
-struct MonsActor;
 void monsApplyHits(Combatant *attacker)
 {
     CombatSession *session;
@@ -727,7 +553,7 @@ void monsApplyHits(Combatant *attacker)
         }
         monsQueueReaction(attacker, target);
         level = 1;
-        sceneStateFlush(target->unit->motionActor, combatHitStateGet((Combatant *) attacker, (CombatTarget *) target));
+        sceneStateFlush(target->unit->motionActor, combatHitStateGet(attacker, target));
         style = ((target->kindWord >> 8) & 1) << 1;
         if ((target->kindWord >> 8) & 0x10) {
             style |= 1;
@@ -751,10 +577,10 @@ void monsApplyHits(Combatant *attacker)
             if (session->total < 0) {
                 negative = 1;
             }
-            listSubmitPlain(HIT_ABS(session->total), session->hits, negative);
+            listSubmitPlain(hitAbs(session->total), session->hits, negative);
             func_002ACD50(1);
-            if (monsActorSefFlagBit28(attacker, target) != 0 && attacker->unit->stats->lookupKey < 0x12 &&
-                target->unit->stats->currentAmount == 0 && attacker->command->kind == 4) {
+            if (monsActorSefFlagBit28(attacker, target) != 0 && attacker->unit->stats->lookupKey < BATTLE_UNIT_COUNT &&
+                target->unit->stats->hp == 0 && attacker->command->kind == 4) {
                 sceneTableSettle(target->unit->motionActor);
             }
             break;
@@ -819,20 +645,11 @@ s32 combatHitStateGet(Combatant *arg0, CombatTarget *arg1) {
     return result;
 }
 
-/* One queued command: the command kind at +0x00. */
-typedef struct MonsTickEntry {
-    s32 command;                /* +0x00 */
-    u8 unmodeled_04[0x14];
-} MonsTickEntry;
-
-
-s32 unitActorKeyNext(BattleUnitSide *unit);
-
 /* Command kinds 0xB and 0xD carry a payload word; the other queued kinds do not. */
 void monsQueueReaction(Combatant *attacker, CombatTarget *target) {
     BattleUnitCommand argument;
     CommandQueue *queue;
-    MonsTickEntry *entry;
+    BattleUnitCommand *entry;
 
     if ((u32)(unitActorKeyNext(target->unit) - 0x1C) < 0xA) {
         return;
@@ -866,24 +683,19 @@ void monsQueueReaction(Combatant *attacker, CombatTarget *target) {
         queue->commandSteps = 0;
         commandQueueAdvance(queue);
     }
-    target->unit->targetingFlags |= 1;
-    unitCommandQueuePush((BattleUnit *) target->unit, &argument);
+    target->unit->targetingFlags |= BATTLE_UNIT_COMMAND_ACTIVE;
+    unitCommandQueuePush(target->unit, &argument);
 }
-
-s32 monsSlotShowActor();
-s32 monsSlotHideActor();
-void unitSoundPlayNamed(BattleUnit *battleUnit, CombatCommand *param);
-s32 monsActiveSlotsGet(s32 **slots);
 
 void monsApplyActorFlags(Combatant *attacker) {
     extern int sefActorFlagsGet(int entryId);
-    s32 *activeSlots;
+    struct MonsActorRecord **activeSlots;
     s32 actorFlags;
 
     monsActiveSlotsGet(&activeSlots);
     actorFlags = sefActorFlagsGet((s32) attacker->unit->motionActor);
     if (actorFlags & 0x20) {
-        unitSoundPlayNamed((BattleUnit *) attacker->unit, attacker->command);
+        unitSoundPlayNamed(attacker->unit, attacker->command);
     }
     if (actorFlags & 0x80) {
         monsSlotShowActor(activeSlots[0]);
@@ -901,7 +713,7 @@ void monsApplySefFlags(Combatant *attacker, CombatTarget *target) {
     if (actorFlags & 0x20000000) {
         soundSlotAlternateStart();
     }
-    if (attacker->command->flags & 0x40) {
+    if (attacker->command->flags & OV02_SLOT_SINGLE_REACTION) {
         if (!(target->unit->targetingFlags & 0x200)) {
             monsQueueReaction(attacker, target);
             target->unit->targetingFlags |= 0x200;
@@ -926,17 +738,17 @@ s32 monsActorHasSefFlagOne(Combatant *attacker, CombatTarget *target)
 }
 
 s32 sefGroupHasMatch(s32 groupKey, s32 ownerKey);
-s32 monsActionReady(MonsActorSlot *monsterSlot) {
+s32 monsActionReady(Combatant *attacker) {
     extern int sefActorFlagsGet(int entryId);
     s32 sefFlagBits;
     CombatSession *sessionState;
 
-    sefFlagBits = sefActorFlagsGet(monsterSlot->actor->sefActorHandle) & 0x08000000;
+    sefFlagBits = sefActorFlagsGet((s32) attacker->unit->motionActor) & 0x08000000;
     if (sefFlagBits != 0) {
         return 1;
     }
     sessionState = battleRecordBlockGet();
-    return sefGroupHasMatch(monsterSlot->actor->sefActorHandle, sessionState->unk_428) == 0;
+    return sefGroupHasMatch((s32) attacker->unit->motionActor, sessionState->unk_428) == 0;
 }
 
 s32 monsActorSefFlagBit28(Combatant *attacker, CombatTarget *target)
@@ -950,79 +762,72 @@ s32 monsActorSefFlagBit28(Combatant *attacker, CombatTarget *target)
 }
 
 XenoActor *func_0028D670(void);
-MonsCatalogEntry *ov02TemplateEntryGet(s16);
 
-void monsAttachActor(MonsActorSlot *monsterSlot, s32 spawnId) {
+void monsAttachActor(BattleUnit *unit, s32 spawnId) {
     s32 templateId;
 
     templateId = ov02ActionEntryGet(spawnId)->templateId;
     if (templateId != 0) {
-        monsterSlot->actorHandle = (s32) func_0028D670();
-        monsterSlot->templateData->templateId = templateId;
-        monsterSlot->templateData->field_4E = ov02TemplateEntryGet(templateId)->field_1A;
+        unit->children[3] = func_0028D670();
+        unit->stats->weapons[3] = templateId;
+        unit->stats->joints[3] = ov02TemplateEntryGet(templateId)->joint;
     }
 }
 
-void XenoActorRelease(s32);
+void XenoActorRelease(XenoActor *actor);
 
-void monsDetachActor(MonsActorSlot *monsterSlot) {
-    s32 actorHandle;
+void monsDetachActor(BattleUnit *unit) {
+    XenoActor *actor;
 
-    actorHandle = monsterSlot->actorHandle;
-    if (actorHandle != 0) {
-        XenoActorRelease(actorHandle);
-        monsterSlot->actorHandle = 0;
-        monsterSlot->templateData->templateId = 0;
+    actor = unit->children[3];
+    if (actor != 0) {
+        XenoActorRelease(actor);
+        unit->children[3] = 0;
+        unit->stats->weapons[3] = 0;
     }
 }
 
-void monsSecondaryAddRequest(s32 argument, MonsSecondaryCommandPayload *payload) {
-    MonsSecondaryCommandSlot command;
+void monsSecondaryAddRequest(BattleUnit *unit, BattleCommand *command) {
+    MonsStep step;
 
-    command.command = 1;
-    command.argument = argument;
-    command.payload = *payload;
-    monsSecondaryCommandPush(&monsSecondaryCommandQueueCursor, &command);
+    step.step = 1;
+    step.queued.unit = unit;
+    step.queued.command = *command;
+    monsSecondaryCommandPush(&monsSecondaryCommandQueueCursor, &step);
 }
 
-void monsSecondaryAddCommand(s32 arg0, Vector4 *arg1) {
-    MonsCommandArg commandArg;
+void monsSecondaryAddCommand(s32 stepNumber, const void *args) {
+    MonsStep step;
 
-    commandArg.actorHandle = arg0;
-    if (arg1 != 0) {
-        commandArg.vec = *arg1;
+    step.step = stepNumber;
+    if (args != 0) {
+        step.args = *(const Vector4 *) args;
     }
-    monsSecondaryCommandPush(&monsSecondaryCommandQueueCursor, (MonsSecondaryCommandSlot *) &commandArg);
+    monsSecondaryCommandPush(&monsSecondaryCommandQueueCursor, &step);
 }
 
-/* The 0x14-byte command monsSecondaryCommandPush takes: an id word and a vector at +0x04. */
-typedef struct MonsSecondaryCommand {
-    s32 id;             /* +0x00 */
-    Vector4 vector;     /* +0x04 */
-} MonsSecondaryCommand;
+void monsSecondaryAddVector(s32 stepNumber, const void *args) {
+    MonsStep step;
 
-void monsSecondaryAddVector(s32 id, Vector4 *vector) {
-    MonsSecondaryCommand command;
-
-    command.id = id;
-    if (vector != 0) {
-        command.vector = *vector;
+    step.step = stepNumber;
+    if (args != 0) {
+        step.args = *(const Vector4 *) args;
     }
-    monsSecondaryCommandPush(&monsSecondaryCommandQueueCursor, (MonsSecondaryCommandSlot *) &command);
+    monsSecondaryCommandPush(&monsSecondaryCommandQueueCursor, &step);
 }
 
-typedef s32 (*MonsSecondaryStep)(CommandQueue *, MonsSecondaryCommandSlot *);
+typedef s32 (*MonsSecondaryStep)(CommandQueue *, MonsStep *);
 
 extern MonsSecondaryStep gMonsSecondarySteps[];
 
 s32 monsSecondaryQueueRun(void) {
     CommandQueue *queue;
-    MonsSecondaryCommandSlot *entry;
+    MonsStep *entry;
     s32 command;
 
     queue = &monsSecondaryCommandQueueCursor;
     while ((entry = monsSecondaryEntryFor(queue)) != 0) {
-        command = entry->command;
+        command = entry->step;
         if (command >= 0x10) {
             return 0;
         }
@@ -1041,7 +846,7 @@ s32 monsAlwaysReady(void) {
     return 1;
 }
 
-s32 monsActorTickCallback(s32 unusedValue, MonsActorTickArg *actorTickArg) {
-    unitCommandQueuePush(actorTickArg->battleUnit, &actorTickArg->command);
+s32 monsActorTickCallback(CommandQueue *queue, MonsStep *step) {
+    unitCommandQueuePush(step->queued.unit, (BattleUnitCommand *) &step->queued.command);
     return 1;
 }

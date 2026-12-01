@@ -2,21 +2,21 @@
  * OV02 original TU 13: 0x00a86508..0x00a86638 (4 functions)
  */
 #include "common.h"
+#include "shared.h"
 #include "main/tu060.h"
 #include "main/battle_shared.h"
+#include "ov02/tu013.h"
 
-typedef unsigned short u16;
-typedef int s32;
 extern u16 D_00AB7AAE[];
 
 u16 ov02GetU16Entry(s32 tableRow) {
-    if (!(tableRow < 0x12)) {
+    if (!(tableRow < BATTLE_UNIT_COUNT)) {
         return 0;
     }
     return D_00AB7AAE[tableRow];
 }
 
-s32 ov02BattleSlotCountGet(s32 dropId)
+s32 ov02ItemCountGet(s32 dropId)
 {
     if (D_004CC320.statusWords[0] == 1) {
         return 99;

@@ -1,7 +1,11 @@
 /*
  * OV02 original TU 3: 0x00a81920..0x00a837c0 (34 functions)
+ * Its first part was split off as TU 2, but calcHitDmg only matches with unitAddSkillPoints defined before it in the same
+ * file.
  */
 #include "common.h"
+#include "main/battle_shared.h"
+#include "ov02/tu060.h"
 #include "ov02/tu009.h"
 #include "ov02/tu050.h"
 #include "ov02/tu047.h"
@@ -11,11 +15,11 @@
 #include "ov02/tu003.h"
 #include "shared.h"
 #include "ov02/tu071.h"
+#include "ov02/tu015.h"
+#include "ov02/calc.h"
 
-s32 calcStatGet(BattleUnitSide *unit, s32 row, s32 flag);
-void calcStatSet(BattleUnitSide *unit, s32 row, s32 flag);
-
-void calcBreak(BattleUnitSide *unit, s32 amount)
+/* X2's unitPercentAdd: the gauge is X2's counterGauge, with maxBreak in place of 100. */
+void calcBreak(BattleUnit *unit, s32 amount)
 {
     s32 value;
 
@@ -39,22 +43,22 @@ void calcBreak(BattleUnitSide *unit, s32 amount)
     unit->stats->breakAmount = value;
 }
 
-s32 unitIsBroken(BattleUnitSide *unit)
+s32 unitIsBroken(BattleUnit *unit)
 {
-    if (!(unit->targetingFlags & 0x8000) && calcStatGet(unit, 0, 1) != 0) {
+    if (!(unit->targetingFlags & BATTLE_UNIT_UNTARGETABLE) && calcStatGet(unit, 0, 1) != 0) {
         return 1;
     }
     return 0;
 }
 
-s8 entryCostGet(BattleUnitSide *unit, CombatCommand *costEntry) {
+s32 entryCostGet(BattleUnit *unit, CombatCommand *costEntry) {
     s32 halvedCost;
     s8 entryCost;
     u32 valueSignBits;
     u32 costKindIndex;
     u8 baseCost;
 
-    baseCost = (u8) costEntry->unk_12;
+    baseCost = costEntry->baseCost;
     costKindIndex = (u8) costEntry->kind - 1;
     valueSignBits = baseCost << 0x18;
     entryCost = baseCost;
@@ -70,7 +74,7 @@ s8 entryCostGet(BattleUnitSide *unit, CombatCommand *costEntry) {
     return entryCost;
 }
 
-void unitAddLevelPoints(BattleUnitSide *unit, s32 amount)
+void unitAddSkillPoints(BattleUnit *unit, s32 amount)
 {
     s32 value = unit->stats->skillPoints + amount;
 
@@ -82,46 +86,29 @@ void unitAddLevelPoints(BattleUnitSide *unit, s32 amount)
     unit->stats->skillPoints = value;
 }
 
-void battleEntryClearFlag2000(BattleUnitSide *unit) {
+void battleEntryClearFlag2000(BattleUnit *unit) {
     unit->targetingFlags &= ~0x2000;
 }
 
-s32 calcStatTurn();
-
-void battleStateReset(void) {
-    calcStatTurn();
+void unitStatTurn(BattleUnit *unit) {
+    calcStatTurn(unit);
 }
 
-extern s32 gBattleSessionState;
-s32 memset(s32 *, s32, s32);
+extern CombatSession gBattleSessionState;
+void *memset(void *destination, int value, unsigned int count);
 
 void battleRecordBlockClear(void) {
-    memset(&gBattleSessionState, 0, 0x430);
+    memset(&gBattleSessionState, 0, sizeof(gBattleSessionState));
 }
 
-struct CombatSession *battleRecordBlockGet(void) {
-    return (CombatSession *) &gBattleSessionState;
+CombatSession *battleRecordBlockGet(void) {
+    return &gBattleSessionState;
 }
-
-typedef struct StatRowRecord {
-    u8 unmodeled_00[4];
-    s16 unk_04;                         /* +0x04 */
-} StatRowRecord;
 
 #define CLAMP_VALUE(value, low, high) ((value) < (low) ? ((value) = (low)) : (value) > (high) ? ((value) = (high)) : (value))
 
 extern s32 gHitTypeBonusFlags[];
 extern s32 gDamageTypeBonusFlags[];
-
-s16 *roboKeyTableGet(s32 key);
-s32 ov02GetRecordClass(BattleUnitSide *unit, BattleUnitSide *target, s32 slotNumber);
-void battleSlotApply(BattleUnitSide *unit, BattleUnitSide *target, s32 slotNumber);
-void calcHp(BattleUnitSide *unit, s32 amount);
-void calcEp(BattleUnitSide *unit, s32 amount);
-StatRowRecord *ov02PairEntryGet(s32 row, s32 index);
-BattleStats *unitGetValueById(s32 slot);
-BattleStats *battleEntrySlot(s32 key);
-s32 ov02GetClampedLevel(s32 recordNumber, s32 key, CombatCommand *command);
 
 s32 combatSessionTargetEvades(CombatSession *session)
 {
@@ -134,7 +121,7 @@ s32 combatSessionTargetEvades(CombatSession *session)
     if (unitPoolBonusGet(target->unit, 7, 1, 0) == 0) {
         return 0;
     }
-    if (target->unit->targetingFlags & 0x400) {
+    if (target->unit->targetingFlags & BATTLE_UNIT_FACING_AWAY) {
         return 0;
     }
     if (attacker->command->flags & 0x68) {
@@ -147,8 +134,8 @@ s32 combatSessionTargetEvades(CombatSession *session)
         return 0;
     }
     if (!(target->unit->stats->motionFlags & 0x800)) {
-        if (ov02ChunkedEntryGet(roboKeyTableGet(target->unit->stats->lookupKey)[1])->flags & 0x40) {
-            if (!(attacker->unit->stats->motionFlags & 0x10) || (attacker->unit->targetingFlags & 0x400)) {
+        if (ov02ChunkedEntryGet(roboKeyTableGet(target->unit->stats->lookupKey)[1])->flags & OV02_SLOT_SINGLE_REACTION) {
+            if (!(attacker->unit->stats->motionFlags & 0x10) || (attacker->unit->targetingFlags & BATTLE_UNIT_FACING_AWAY)) {
                 return 0;
             }
         }
@@ -188,20 +175,20 @@ s32 combatSessionCanChain(CombatSession *session)
     if (session->phase == 3) {
         return 0;
     }
-    if (*(u16 *) &attacker->command->flags & 0x28) {
+    if (attacker->command->flagsHalfword & 0x28) {
         return 0;
     }
     if ((target->kindWord & 0xFF) != 1 && (target->kindWord & 0xFF) != 3 && (target->kindWord & 0xFF) != 0xB) {
         return 0;
     }
-    if (target->unit->stats->currentAmount == 0) {
+    if (target->unit->stats->hp == 0) {
         return 0;
     }
     slot = (attacker->command->unk_1E & 0xF) - 1;
     if (!(attacker->unit->stats->motionFlags & 0x800)) {
         keys = roboKeyTableGet(attacker->unit->stats->lookupKey) + slot;
-        if (ov02ChunkedEntryGet(*keys)->flags & 0x40) {
-            if (!(target->unit->stats->motionFlags & 0x10) || (target->unit->targetingFlags & 0x400)) {
+        if (ov02ChunkedEntryGet(*keys)->flags & OV02_SLOT_SINGLE_REACTION) {
+            if (!(target->unit->stats->motionFlags & 0x10) || (target->unit->targetingFlags & BATTLE_UNIT_FACING_AWAY)) {
                 return 0;
             }
         }
@@ -224,10 +211,10 @@ s32 combatSessionCanCounter(CombatSession *session)
     s32 penalty;
     s32 bonus;
 
-    if (target->unit->stats->currentAmount == 0) {
+    if (target->unit->stats->hp == 0) {
         return 0;
     }
-    if (target->unit->targetingFlags & 0x400) {
+    if (target->unit->targetingFlags & BATTLE_UNIT_FACING_AWAY) {
         return 0;
     }
     if (unitIsBroken(target->unit) != 0) {
@@ -246,8 +233,8 @@ s32 combatSessionCanCounter(CombatSession *session)
         return 0;
     }
     if (!(target->unit->stats->motionFlags & 0x800)) {
-        if (ov02ChunkedEntryGet(roboKeyTableGet(target->unit->stats->lookupKey)[2])->flags & 0x40) {
-            if (!(attacker->unit->stats->motionFlags & 0x10) || (attacker->unit->targetingFlags & 0x400)) {
+        if (ov02ChunkedEntryGet(roboKeyTableGet(target->unit->stats->lookupKey)[2])->flags & OV02_SLOT_SINGLE_REACTION) {
+            if (!(attacker->unit->stats->motionFlags & 0x10) || (attacker->unit->targetingFlags & BATTLE_UNIT_FACING_AWAY)) {
                 return 0;
             }
         }
@@ -376,7 +363,7 @@ void battleUnitSetValueByKind(Combatant *attacker, CombatTarget *target)
 
 s32 calcHitParaGet(Combatant *attacker, CombatTarget *target)
 {
-    BattleUnitSide *unit;
+    BattleUnit *unit;
     s32 value;
 
     unit = attacker->unit;
@@ -392,7 +379,7 @@ s32 calcHitParaGet(Combatant *attacker, CombatTarget *target)
 
 s32 calcEvadeRate(Combatant *attacker, CombatTarget *target)
 {
-    BattleUnitSide *unit;
+    BattleUnit *unit;
     s32 value;
 
     unit = target->unit;
@@ -406,7 +393,7 @@ s32 calcEvadeRate(Combatant *attacker, CombatTarget *target)
     return value;
 }
 
-s8 battleUnitGetStatsByte13(BattleUnitSide *unit)
+s8 unitCritRateGet(BattleUnit *unit)
 {
     return unit->stats->critRate;
 }
@@ -423,7 +410,7 @@ s32 calcHitRate(Combatant *attacker, CombatTarget *target)
     s32 spread;
     s32 rank;
 
-    if (target->unit->stats->currentAmount == 0) {
+    if (target->unit->stats->hp == 0) {
         return 0;
     }
     if (unitIsBroken(target->unit) != 0) {
@@ -443,9 +430,9 @@ s32 calcHitRate(Combatant *attacker, CombatTarget *target)
         }
     }
     hit = calcHitParaGet(attacker, target);
-    rank = battleUnitGetStatsByte13(attacker->unit);
+    rank = unitCritRateGet(attacker->unit);
     avoid = calcEvadeRate(attacker, target);
-    bias = rank - battleUnitGetStatsByte13(target->unit);
+    bias = rank - unitCritRateGet(target->unit);
     CLAMP_VALUE(bias, 0, 99);
     diff = hit - avoid;
     roll = rnd(100);
@@ -483,7 +470,7 @@ s32 battleUnitPairFlagTest(Combatant *attacker, CombatTarget *target)
     pairFlagsMatch = 1;
     if (!(attacker->unit->targetingFlags & 0x80))
     {
-        pairFlagsMatch = 0x400;
+        pairFlagsMatch = BATTLE_UNIT_FACING_AWAY;
         pairFlagsMatch = (target->unit->targetingFlags & pairFlagsMatch) != 0;
     }
     return pairFlagsMatch;
@@ -514,14 +501,14 @@ void calcHitDmg(Combatant *attacker, CombatTarget *target)
     calcHpDmg(attacker, target);
     target->unit->stats->mainEntryUnit = (s32) attacker->unit;
     target->unit->stats->mainEntryLink = (s32) attacker->command;
-    if (target->unit->stats->currentAmount == 0 && !(target->unit->targetingFlags & 0x40)) {
+    if (target->unit->stats->hp == 0 && !(target->unit->targetingFlags & 0x40)) {
         state = target->unit->stats->motionFlags & 3;
         if ((attacker->command->moveFlags & 0x10) && state == 0) {
-            unitAddLevelPoints(attacker->unit, 1);
+            unitAddSkillPoints(attacker->unit, 1);
             target->unit->targetingFlags |= 0x40;
         }
         if ((attacker->command->moveFlags & 0x20) && state == 1) {
-            unitAddLevelPoints(attacker->unit, 1);
+            unitAddSkillPoints(attacker->unit, 1);
             target->unit->targetingFlags |= 0x40;
         }
     }
@@ -562,9 +549,9 @@ void calcHitStateStep(Combatant *attacker, CombatTarget *target)
         if (unitIsBroken(target->unit) != 0) {
             state = 2;
             target->kindWord |= 0x1000;
-            target->unit->stats->unk_76 += 0xF;
+            target->unit->stats->waitWeight += 0xF;
         }
-        if (target->unit->stats->currentAmount == 0) {
+        if (target->unit->stats->hp == 0) {
             target->outcome = 0xB;
             state = 2;
             target->kindWord &= ~0x200;
@@ -573,7 +560,8 @@ void calcHitStateStep(Combatant *attacker, CombatTarget *target)
     }
 }
 
-s32 calcActionPower(Combatant *attacker)
+/* X2's calcAtkPhy and calcAtkMag in one. */
+s32 calcAtk(Combatant *attacker)
 {
     CombatCommand *command;
     s32 value;
@@ -585,21 +573,23 @@ s32 calcActionPower(Combatant *attacker)
         value = attacker->unit->stats->magAttack;
     }
     if (command->kind == 4) {
-        if (attacker->unit->stats->lookupKey < 0x12) {
+        if (attacker->unit->stats->lookupKey < BATTLE_UNIT_COUNT) {
             if (command->moveFlags & 4) {
                 value += ov02SlotLevelGet(attacker->unit->stats->lookupKey) * 10;
             } else {
-                value += ov02GetClampedLevel(attacker->unit->stats->lookupKey, attacker->commandId, command) * 5;
+                /* The call passes a third argument that the function does not take: without it command is not kept in a2. */
+                value += ((s32 (*)(s32, s32, CombatCommand *)) ov02GetClampedLevel)(attacker->unit->stats->lookupKey, attacker->commandId, command) * 5;
             }
         }
     }
     return value * 4;
 }
 
-s32 battleUnitStatBonus(Combatant *attacker, CombatTarget *target)
+/* X2's calcDefPhy and calcDefMag in one. */
+s32 calcDef(Combatant *attacker, CombatTarget *target)
 {
     s32 bonusBase;
-    BattleUnitSide *unit;
+    BattleUnit *unit;
 
     unit = target->unit;
     if (attacker->command->handlerKind == 0) {
@@ -621,8 +611,8 @@ s32 calcDmg(Combatant *attacker, CombatTarget *target)
     s32 dummy;
     s32 kind;
 
-    base = calcActionPower(attacker);
-    defense = battleUnitStatBonus(attacker, target);
+    base = calcAtk(attacker);
+    defense = calcDef(attacker, target);
 
     switch ((target->kindWord & 0xFF)) {
     case 1:
@@ -702,7 +692,7 @@ s32 calcDmg(Combatant *attacker, CombatTarget *target)
             value += value / 2;
             break;
         }
-        if (calcCrit(attacker, target, flags) != 0) {
+        if (calcCritRoll(attacker, target, flags) != 0) {
             value *= 2;
             target->kindWord |= 0x100;
         } else {
@@ -710,6 +700,7 @@ s32 calcDmg(Combatant *attacker, CombatTarget *target)
         }
         param = target->unit->stats->unk_D8;
         if (param >= 2) {
+            /* The original clamps to 1..20; the lower bound cannot be hit here. */
             if (param <= 0) {
                 param = 1;
             } else if (param >= 0x15) {
@@ -781,7 +772,7 @@ s32 calcDmg(Combatant *attacker, CombatTarget *target)
 
 s32 calcTypeFlags(Combatant *attacker, CombatTarget *target)
 {
-    BattleUnitSide *unit;
+    BattleUnit *unit;
     CombatCommand *command;
     s32 select;
     s32 value;
@@ -843,7 +834,7 @@ s32 flagsFirstSetBit(s32 bitField)
     return bitIndex;
 }
 
-s32 calcCrit(Combatant *attacker, CombatTarget *target, s32 flags)
+s32 calcCritRoll(Combatant *attacker, CombatTarget *target, s32 flags)
 {
     s32 value;
     s32 attackerRoll;
@@ -878,7 +869,7 @@ s32 calcCrit(Combatant *attacker, CombatTarget *target, s32 flags)
     return 1;
 }
 
-s32 calcDrainAmount(BattleUnitSide *unit, s32 amount, s32 kind)
+s32 calcDrainAmount(BattleUnit *unit, s32 amount, s32 kind)
 {
     s32 limit;
 
@@ -887,7 +878,7 @@ s32 calcDrainAmount(BattleUnitSide *unit, s32 amount, s32 kind)
         if (amount < 0) {
             amount = 0;
         } else {
-            limit = unit->stats->currentAmount;
+            limit = unit->stats->hp;
             if (limit < amount) {
                 amount = limit;
             }
@@ -896,7 +887,7 @@ s32 calcDrainAmount(BattleUnitSide *unit, s32 amount, s32 kind)
         if (amount < 0) {
             amount = 0;
         } else {
-            limit = unit->stats->secondaryAmount;
+            limit = unit->stats->ep;
             if (limit < amount) {
                 amount = limit;
             }
@@ -963,7 +954,7 @@ void calcBoostGain(Combatant *attacker, CombatTarget *target)
     multiplier += (target->kindWord >> 8) & 1;
     index = statFlagBitIndex(1);
     value = calcStatGet(target->unit, 0, 1);
-    if (value == ov02PairEntryGet(0, index)->unk_04) {
+    if (value == ov02PairEntryGet(0, index)->turns) {
         multiplier++;
     }
     amount = multiplier * 20;
@@ -987,12 +978,12 @@ void battleEntriesCopyStats(s32 reserved0, s32 reserved1) {
 
     battleEntryKey = 1;
     do {
-        battleEntry = (BattleStats *) battleEntrySlot(battleEntryKey);
-        sourceBattleStats = (BattleStats *) unitGetValueById(battleEntryKey);
+        battleEntry = battleEntrySlot(battleEntryKey);
+        sourceBattleStats = unitGetValueById(battleEntryKey);
         battleEntryKey += 1;
-        copiedStatValue = sourceBattleStats->currentCap;
-        hasMoreSlots = battleEntryKey < 0x12;
-        battleEntry->secondaryAmount = sourceBattleStats->secondaryCap;
-        battleEntry->currentAmount = copiedStatValue;
+        copiedStatValue = sourceBattleStats->maxHp;
+        hasMoreSlots = battleEntryKey < BATTLE_UNIT_COUNT;
+        battleEntry->ep = sourceBattleStats->maxEp;
+        battleEntry->hp = copiedStatValue;
     } while (hasMoreSlots != 0);
 }

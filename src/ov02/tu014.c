@@ -2,58 +2,42 @@
  * OV02 original TU 14: 0x00a86638..0x00a86bf8 (6 functions)
  */
 #include "common.h"
+#include "ov02/calc.h"
 #include "ov02/tu009.h"
 #include "ov02/tu071.h"
 #include "shared.h"
+#include "ov02/tu014.h"
 
-extern void *battleEntrySlot(s32 key);
-
-extern u8 *ov02TemplateEntryGet(s32 entryNumber);
-
-void func_00A86638(s32 key, s32 value, s32 index) {
-    u8 *base;
-    s32 off;
-
+void entryWeaponEquip(s32 key, s32 value, s32 index) {
     if (index < 4) {
-        base = (u8 *)battleEntrySlot(key);
-        off = index * 2 + 0x40;
-        *(s16 *)(base + off) = value;
+        battleEntrySlot(key)->weapons[index] = value;
         if (value != 0) {
-            base = (u8 *)battleEntrySlot(key);
-            *(s16 *)(base + off + 8) = (s8)ov02TemplateEntryGet(value)[0x1A];
+            battleEntrySlot(key)->joints[index] = ov02TemplateEntryGet(value)->joint;
         }
     }
 }
 
-struct StatDelta;
-void func_00A86798(BattleUnitSide *unit, struct StatDelta *deltas);
-
-void func_00A866C0(BattleUnitSide *unit)
+void unitApplyEquipment(BattleUnit *unit)
 {
     s32 i;
 
     for (i = 0; i < 4; i++) {
-        if (unit->stats->parameterValues[i] != 0) {
-            func_00A86798(unit, (struct StatDelta *) (ov02TemplateEntryGet(unit->stats->parameterValues[i]) + 0x10));
+        if (unit->stats->weapons[i] != 0) {
+            unitApplyStatDeltas(unit, ov02TemplateEntryGet(unit->stats->weapons[i])->deltas);
         }
     }
-    if (unit->stats->unk_50 != 0) {
-        func_00A86798(unit, (struct StatDelta *) (ov02ProfileEntryGet(unit->stats->unk_50) + 0x10));
+    if (unit->stats->armor != 0) {
+        unitApplyStatDeltas(unit, ov02ProfileEntryGet(unit->stats->armor)->deltas);
     }
-    if (unit->stats->unk_58 != 0) {
-        unit->stats->currentCap = *(int *)(ov02DefEntryGet(unit->stats->unk_58) + 0x10);
+    if (unit->stats->frame != 0) {
+        unit->stats->maxHp = ov02DefEntryGet(unit->stats->frame)->maxHp;
     }
-    if (unit->stats->unk_5A != 0) {
-        unit->stats->secondaryCap = *(unsigned short *)(ov02SequenceEntryGet(unit->stats->unk_5A) + 0x10);
+    if (unit->stats->generator != 0) {
+        unit->stats->maxEp = ov02SequenceEntryGet(unit->stats->generator)->maxEp;
     }
 }
 
-typedef struct StatDelta {
-    s8 kind;
-    s8 amount;
-} StatDelta;
-
-void func_00A86798(BattleUnitSide *unit, StatDelta *deltas)
+void unitApplyStatDeltas(BattleUnit *unit, StatDelta *deltas)
 {
     BattleStats *stats = unit->stats;
     s32 i;
@@ -141,19 +125,19 @@ void func_00A86798(BattleUnitSide *unit, StatDelta *deltas)
     }
 }
 
-int func_00A86A18(int key) {
+int entryWearsDefaultArmor(int key) {
     int letters[10] = {'A', 'B', 'C', 'D', 'E', 'F', 'G', 'H', 'I', 'J'};
     int result = 0;
 
     if ((unsigned int) (key - 1) >= 10U) {
         return result;
     }
-    return ((BattleStats *) battleEntrySlot(key))->unk_50 == letters[key - 1];
+    return battleEntrySlot(key)->armor == letters[key - 1];
 }
 
 int saveProgressTierGet(void);
 
-int func_00A86AC0(void)
+int saveProgressIsLate(void)
 {
     switch (saveProgressTierGet()) {
     case 0:
@@ -166,14 +150,14 @@ int func_00A86AC0(void)
     return 0;
 }
 
-s32 func_00A86B08(s32 key)
+s32 entryArmorModelGet(s32 key)
 {
     if ((u32) (key - 1) >= 10) {
         return 0;
     }
     {
         if (key == 1) {
-            switch (((BattleStats *) battleEntrySlot(key))->unk_50) {
+            switch (battleEntrySlot(key)->armor) {
             case 0x4B:
                 return 0x02000004;
             case 0x4C:
@@ -184,11 +168,11 @@ s32 func_00A86B08(s32 key)
                 return 0x0200000A;
             }
         } else if (key == 6) {
-            if (((BattleStats *) battleEntrySlot(key))->unk_50 == 0x4E) {
+            if (battleEntrySlot(key)->armor == 0x4E) {
                 return 0x02000023;
             }
         } else if (key == 5) {
-            if (((BattleStats *) battleEntrySlot(key))->unk_50 == 0x4F) {
+            if (battleEntrySlot(key)->armor == 0x4F) {
                 return 0x02000048;
             }
         }

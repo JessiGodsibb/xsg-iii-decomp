@@ -2,6 +2,8 @@
  * OV02 original TU 8: 0x00a83d10..0x00a84170 (8 functions)
  */
 #include "common.h"
+#include "main/battle_shared.h"
+#include "shared.h"
 #include "main/tu007.h"
 #include "ov02/tu052.h"
 #include "ov02/tu030.h"
@@ -9,55 +11,47 @@
 #include "ov02/tu008.h"
 #include "ov02/tu003.h"
 #include "ov02/tu071.h"
-
-typedef int s32;
+#include "ov02/tu048.h"
 
 typedef struct RecordQueue {
-    BattleUnitSide *queuedValues[9];
+    BattleUnit *queuedValues[9];
     s32 queuedCount;
     s32 valueCursor;
     s32 flags;                          /* +0x2C */
-    BattleUnitSide *lastValueA;                     /* +0x30 */
-    BattleUnitSide *lastValueB;                     /* +0x34 */
+    BattleUnit *lastValueA;                     /* +0x30 */
+    BattleUnit *lastValueB;                     /* +0x34 */
 } RecordQueue;
 
 extern RecordQueue gRecordQueueTable[2];
 
-void *memset(void *, int, unsigned int);
+void *memset(void *destination, int value, unsigned int count);
 
 void ov02RecordQueueClear(void) {
+    /* The original clears record 0 twice and never record 1. */
     memset(&gRecordQueueTable[0], 0, sizeof(RecordQueue));
     memset(&gRecordQueueTable[0], 0, sizeof(RecordQueue));
 }
 
-RecordQueue *recordQueueForUnit(BattleUnitSide *unit)
+RecordQueue *recordQueueForUnit(BattleUnit *unit)
 {
-    if (unit->stats->lookupKey < 0x12) {
+    if (unit->stats->lookupKey < BATTLE_UNIT_COUNT) {
         return &gRecordQueueTable[0];
     }
     return &gRecordQueueTable[1];
 }
 
-struct QueueEntry {
-    u8 unmodeled_00[6];
-    u8 flags;                           /* +0x06 */
-};
-
-void sceneResetAndRun(BattleUnitSide *unit);
-BattleUnitSide *ov02RecordQueueCursorValue(BattleUnitSide *unit);
-
-void recordQueueBuildTargets(BattleUnitSide *unit, struct QueueEntry *entry)
+void recordQueueBuildTargets(BattleUnit *unit, CombatCommand *entry)
 {
     Combatant request;
     CombatSession *block = battleRecordBlockGet();
     RecordQueue *queue = recordQueueForUnit(unit);
     s32 count;
-    BattleUnitSide *value;
+    BattleUnit *value;
     s32 i;
 
     request.unit = unit;
-    request.command = (CombatCommand *) entry;
-    count = func_00A94DC0(&request, 0);
+    request.command = entry;
+    count = combatSessionCollectTargets(&request, 0);
     queue->queuedCount = 0;
     for (i = 0; i < count; i++) {
         queue->queuedValues[queue->queuedCount++] = block->targets[i].unit;
@@ -91,8 +85,8 @@ void recordQueueBuildTargets(BattleUnitSide *unit, struct QueueEntry *entry)
     }
 }
 
-void recordQueueMoveCursor(BattleUnitSide *unit, RecordQueue *queue);
-void recordQueueShowTargets(BattleUnitSide *unit)
+void recordQueueMoveCursor(BattleUnit *unit, RecordQueue *queue);
+void recordQueueShowTargets(BattleUnit *unit)
 {
     RecordQueue *queue = recordQueueForUnit(unit);
     s32 i;
@@ -117,9 +111,7 @@ void recordQueueShowTargets(BattleUnitSide *unit)
     }
 }
 
-void seVoiceStartDefaultCall(s32 voice);
-
-void recordQueueMoveCursor(BattleUnitSide *unit, RecordQueue *queue)
+void recordQueueMoveCursor(BattleUnit *unit, RecordQueue *queue)
 {
     s32 buttons = dataVPadReadButtons(1);
     s32 cursor = queue->valueCursor;
@@ -138,7 +130,7 @@ void recordQueueMoveCursor(BattleUnitSide *unit, RecordQueue *queue)
     }
 }
 
-BattleUnitSide *ov02RecordQueueCursorValue(BattleUnitSide *unit) {
+BattleUnit *ov02RecordQueueCursorValue(BattleUnit *unit) {
     RecordQueue *queue;
 
     queue = recordQueueForUnit(unit);
@@ -148,7 +140,7 @@ BattleUnitSide *ov02RecordQueueCursorValue(BattleUnitSide *unit) {
     return queue->queuedValues[queue->valueCursor];
 }
 
-BattleUnitSide *ov02RecordPeekNext(BattleUnitSide *unit) {
+BattleUnit *ov02RecordPeekNext(BattleUnit *unit) {
     RecordQueue *queue;
 
     queue = recordQueueForUnit(unit);

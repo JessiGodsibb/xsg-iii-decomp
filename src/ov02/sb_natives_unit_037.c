@@ -4,13 +4,15 @@
 #include "ov02/sb_natives_unit_037.h"
 #include "ov02/tu071.h"
 #include "shared.h"
+#include "ov02/calc.h"
+#include "ov02/unit_tbl.h"
 
 struct SbThread;
 
 extern int bgmIndex;
 
-typedef int s32;
 int vmArgGet(struct SbThread *call, int index);
+int vmKeyedEntryGet(struct SbThread *thread, int key);
 
 s32 sbNativeIndexForward(struct SbThread *call) {
     int forwardedIndex;
@@ -18,8 +20,6 @@ s32 sbNativeIndexForward(struct SbThread *call) {
     formActionKeysAdd(forwardedIndex);
     return 1;
 }
-
-BattleStats *battleEntrySlot(int slot);
 
 void formActionKeysAdd(s32 index)
 {
@@ -82,8 +82,6 @@ int sbNativeSlotFlagsSet(struct SbThread *call)
     return 1;
 }
 
-int vmArgGet(struct SbThread *thread, int argIndex);
-
 int bgmPlay(struct SbThread *call)
 {
     bgmIndex = vmArgGet(call, 1);
@@ -136,7 +134,6 @@ s32 sbNativeSoundSlot1Wait(s32 unused_arg0, s32 *done) {
 }
 
 void sceneMaskSet(int value);
-int vmKeyedEntryGet(struct SbThread *thread, int value);
 void func_00A9DFB0(int a, int b, int *c, int d);
 extern int gRunEffEntry;
 
@@ -162,22 +159,15 @@ s32 runEffWait(s32 unused_arg0, s32 *done) {
 #include "main/xenoActor.h"
 #include "main/xgl_2.h"
 
-struct BattleUnitPartial {
-    unsigned char unmodeled_00[0x2b4];
-    struct XenoActor *actor;
-};
-
-struct BattleUnitPartial *unitTblEntryGet(int index);
-
 int batScale(struct SbThread *call)
 {
-    struct BattleUnitPartial *battleUnit;
+    BattleUnit *battleUnit;
     float scale;
 
     battleUnit = unitTblEntryGet(vmArgGet(call, 1));
     scale = vmArgGet(call, 2) / 100.0f;
-    ((Vector4Elements *)&battleUnit->actor->scale)->component[0] = scale;
-    ((Vector4Elements *)&battleUnit->actor->scale)->component[1] = scale;
-    ((Vector4Elements *)&battleUnit->actor->scale)->component[2] = scale;
+    ((Vector4Elements *)&battleUnit->motionActor->scale)->component[0] = scale;
+    ((Vector4Elements *)&battleUnit->motionActor->scale)->component[1] = scale;
+    ((Vector4Elements *)&battleUnit->motionActor->scale)->component[2] = scale;
     return 1;
 }

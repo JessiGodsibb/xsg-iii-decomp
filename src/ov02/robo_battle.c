@@ -5,6 +5,7 @@
 #include "main/battle_shared.h"
 #include "ov02/robo_battle_table.h"
 #include "ov02/robo_battle.h"
+#include "ov02/unit_tbl.h"
 
 INCLUDE_ASM("asm/nonmatchings/ov02/robo_battle", func_00AA00F8);
 
@@ -31,7 +32,6 @@ void func_001936F0(const char *file, s32 line, const char *message, s32 value);
 void func_001936A8();
 void func_00A9DD70(void);
 /* Unprototyped: it takes a unit index, which roboCurrentBattleUnitGet leaves in $a0 from its own caller. */
-BattleUnitSide *unitTblEntryGet();
 u32 func_00AA1300(void);
 s32 roboCurrentIsPlayer(void);
 s32 battleActorHasUnitHandle(void *unit);
@@ -155,16 +155,16 @@ BattleActor *roboBattleActorFindByUnit(BattleUnitSide *entry) {
     return 0;
 }
 
-void *roboCurrentBattleUnitGet(void) {
+void *roboCurrentBattleUnitGet(s32 index) {
     BattleUnitSide *entry;
-    entry = unitTblEntryGet();
+
+    entry = unitTblEntryGet(index);
     return roboBattleActorFindByUnit(entry);
 }
 
-s32 unitTblGet(s32 side, void ***table);
 
 s32 roboUnitTblIndexFind(BattleActor *unit) {
-    void **table;
+    BattleUnit **table;
     s32 count;
     s32 index;
 
@@ -272,10 +272,10 @@ s32 roboEnemyAliveScan(s32 *aliveCount) {
     return gRoboBattleTable.enemyResult;
 }
 
-void *roboCurrentMotionActorGet(void) {
+void *roboCurrentMotionActorGet(s32 index) {
     BattleActor *currentBattleActor;
 
-    currentBattleActor = roboCurrentBattleUnitGet();
+    currentBattleActor = roboCurrentBattleUnitGet(index);
     if (currentBattleActor != 0) {
         /* Ternary: nested ifs or a combined guard with separate returns differ by 6 words (13 words instead of 14). */
         return currentBattleActor->battleUnit != 0 ? currentBattleActor->battleUnit->motionActor : 0;
@@ -283,22 +283,22 @@ void *roboCurrentMotionActorGet(void) {
     return 0;
 }
 
-s32 roboCurrentBattleKeyGet(void)
+s32 roboCurrentBattleKeyGet(s32 index)
 {
     BattleActor *currentBattleActor;
 
-    currentBattleActor = roboCurrentBattleUnitGet();
+    currentBattleActor = roboCurrentBattleUnitGet(index);
     if (currentBattleActor != 0) {
         return currentBattleActor->battle_key;
     }
 }
 
-void roboCurrentPercentRatio(s32 unused_arg0, f32 *ratio, f32 *limit) {
+void roboCurrentPercentRatio(s32 index, f32 *ratio, f32 *limit) {
     BattleActor *currentBattleActor;
     BattleUnitSide *battleUnit;
     BattleStats *battleStats;
 
-    currentBattleActor = roboCurrentBattleUnitGet();
+    currentBattleActor = roboCurrentBattleUnitGet(index);
     if ((currentBattleActor != 0) && (battleUnit = currentBattleActor->battleUnit, (battleUnit != 0)) && (battleStats = battleUnit->stats, (battleStats != 0))) {
         if (ratio != 0) {
             *ratio = battleStats->percent / 100.0f;

@@ -2,20 +2,19 @@
  * OV02 original TU 33: 0x00a8d018..0x00a8d0f8 (3 functions)
  */
 #include "common.h"
+#include "ov02/tu023.h"
 
 struct SbThread;
 int vmArgGet(struct SbThread *thread, int argIndex);
 int vmKeyedEntryGet(struct SbThread *thread, int key);
-void ov02SetEventFlag(int eventFlagId);
 
 int sbNativeFlagSetByKey(struct SbThread *call)
 {
-    ov02SetEventFlag(vmKeyedEntryGet(call, vmArgGet(call, 1)));
+    ov02SetEventFlag((char *) vmKeyedEntryGet(call, vmArgGet(call, 1)));
     return 1;
 }
 
 typedef int s32;
-s32 ov02ResetEventFlagsNow();
 
 s32 sbNativeFlagReset(void) {
     ov02ResetEventFlagsNow();

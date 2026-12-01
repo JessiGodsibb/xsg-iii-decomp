@@ -7,6 +7,10 @@
 #include "main/xenoActor.h"
 #include "ov02/tu060.h"
 #include "ov02/tu062.h"
+#include "ov02/battle_task.h"
+#include "ov02/mons_slot_run.h"
+#include "ov02/tu044.h"
+#include "ov02/tu024.h"
 
 INCLUDE_ASM("asm/nonmatchings/ov02/tu062", func_00A9A978);
 
@@ -23,14 +27,11 @@ s32 counterReachesLimit(BattleUnit *battleUnit, BattleUnitCommand *command)
   return 1;
 }
 
-s32 monsSessionTryEnd();
 
 s32 unitTryStartPending(void) {
     return monsSessionTryEnd() != 0;
 }
 
-void unitSetMotionPhase(BattleUnit *battleUnit, s32 command);
-void unitRefreshPhase(BattleUnit *battleUnit);
 
 /* Starts the command once (unitSetMotionPhase with 7, sets targetingFlags bit 0x2000), then refreshes the phase and reports
  * done once the count has reached UNIT_CMD_START_WAIT_FRAMES. */
@@ -60,8 +61,6 @@ void unitPollBusyState(void) {
 /* Fade progress per frame: 1/15 as a single-precision word (0x3D888889). */
 #define FADE_DEFAULT_STEP (1.0f / 15.0f)
 
-struct FadeTask *battleTaskClaim(void);
-void battleTaskRelease(struct FadeTask *task);
 void unitFadeOutStep(struct FadeTask *task);
 
 struct FadeTask *unitFadeOutStart(BattleUnit *battleUnit)

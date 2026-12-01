@@ -2,6 +2,7 @@
  * OV02 original TU 51: 0x00a947e8..0x00a94c68 (3 functions)
  */
 #include "common.h"
+#include "main/tu361.h"
 #include "main/battle_shared.h"
 #include "ov02/scene_load.h"
 #include "main/xgl_render.h"
@@ -10,7 +11,6 @@
 #include "ov02/tu043.h"
 #include "ov02/tu010.h"
 #include "ov02/tu007.h"
-#include "ov02/scene_load.h"
 #include "ov02/mons_slot.h"
 #include "ov02/tu000.h"
 #include "ov02/tu003.h"
@@ -19,15 +19,14 @@
 #include "shared.h"
 #include "main/control_entry.h"
 #include "main/tu055.h"
-
-void calcStatSet(BattleUnitSide *unit, int row, int mask);
-
-void calcStatReset(BattleUnitSide *unit, int row, int mask);
-
-void sceneStateFlush(struct XenoActor *actor, int state);
+#include "ov02/tu050.h"
+#include "ov02/tu017.h"
+#include "ov02/calc.h"
+#include "ov02/tu016.h"
 
 void func_002ACD50(int value);
 
+/* Applies the statuses of the command to the target, as X2's calcStatAtk, but with one roll for all bits. */
 void calcStatAtk(Combatant *attacker, CombatTarget *target)
 {
     int chance;
@@ -44,7 +43,7 @@ void calcStatAtk(Combatant *attacker, CombatTarget *target)
     if ((target->kindWord & 0xFF) == 0) {
         return;
     }
-    if (target->unit->stats->currentAmount == 0) {
+    if (target->unit->stats->hp == 0) {
         return;
     }
     if (attacker->command->actionKind == 5) {
@@ -87,14 +86,10 @@ void calcStatAtk(Combatant *attacker, CombatTarget *target)
     if (battleRollPercent(chance) != 0) {
         calcStatSet(target->unit, row, mask);
         if (row == 0 && mask == 2) {
-            target->unit->stats->linkedUnit = attacker->unit->stats->targetId;
+            target->unit->stats->linkedUnit = attacker->unit->stats->tblSlot;
         }
     }
 }
-
-/* Clear-environment block: the bytes at +0x40..+0x43 are the colours. */
-
-
 
 void xglRenderClearFrame(void);
 
@@ -122,7 +117,7 @@ void sbClearVmTables(void);
 unsigned char *XenoActorPoolInitDefault(void);
 void soundSetFullVolume(void);
 
-void gameOverSceneEnter(void)
+void battleSceneMain(void)
 {
     s32 size;
 
@@ -145,8 +140,11 @@ void gameOverSceneEnter(void)
     D_004CC320.statusWords[0] = 1;
     D_004CC320.statusWords[6] = 1;
     D_004B377F = 1;
-    while (battleSceneInit(), ov02AlwaysTrue() != 0)
-    {
+    for (;;) {
+        battleSceneInit();
+        if (ov02AlwaysTrue() == 0) {
+            break;
+        }
         func_001B6AB0();
         sceneStartSubsystem();
         battleSceneTeardown();
@@ -164,24 +162,6 @@ void gameOverSceneEnter(void)
     soundSetFullVolume();
 }
 
-/* Battle entry header: the first slot number of the entry sits at +0x14. */
-typedef struct BattleEntry {
-    unsigned char unk_00[0x14];
-    signed char firstItemSlotNumber;
-} BattleEntry;
-
-/* One item of an entry: its kind and count, the two bytes at the start of the item record. */
-typedef struct BattleItem {
-    unsigned char itemId;
-    unsigned char quantity;
-} BattleItem;
-
-s32 *sceneStateGet(s32);
-s32 ov02ExpAdd(s32, s32);
-BattleItem *ov02GroupEntryApply(s32, s32);
-void ov02AddRecordPoints(s32, s32);
-BattleEntry *battleEntrySlot(s32);
-
 void battleAwardEntryItems(void)
 {
     s32 entry_id;
@@ -193,25 +173,25 @@ void battleAwardEntryItems(void)
     s32 recordPointAward;
     s32 itemSlotNumber;
     s32 firstItemSlotNumber;
-    s32 *awardStats;
-    BattleItem *awardedItem;
+    SceneState *sceneState;
+    Ov02GroupEntry *awardedItem;
     if (advanceBlockGet()->advanceStatus != 2)
     {
         awardIndex = 0;
-        awardStats = sceneStateGet(2);
+        sceneState = sceneStateGet();
         while (awardIndex < battleCurrentRosterEntryCountGet())
         {
             entry_id = battleCurrentRosterEntryIdGet(awardIndex);
-            firstItemSlotNumber = battleEntrySlot(entry_id)->firstItemSlotNumber;
+            firstItemSlotNumber = battleEntrySlot(entry_id)->expLevel;
             if (awardIndex >= 3)
             {
-                itemAwardBase = (awardStats[0] * 0x50) / 100;
-                recordPointAward = (awardStats[1] * 0x50) / 100;
+                itemAwardBase = (sceneState->exp * 0x50) / 100;
+                recordPointAward = (sceneState->skillPoints * 0x50) / 100;
             }
             else
             {
-                itemAwardBase = awardStats[0];
-                recordPointAward = awardStats[1];
+                itemAwardBase = sceneState->exp;
+                recordPointAward = sceneState->skillPoints;
             }
             ov02AddRecordPoints(entry_id, recordPointAward);
             awardedItemCount = ov02ExpAdd(entry_id, itemAwardBase);
@@ -226,10 +206,9 @@ void battleAwardEntryItems(void)
                     awardedItem = ov02GroupEntryApply(entry_id, itemSlotNumber);
                     if (awardedItem != 0)
                     {
-                        ov02CommandNameByKind(awardedItem->itemId, awardedItem->quantity);
+                        ov02CommandNameByKind(awardedItem->kind, awardedItem->id);
                     }
                     remaining -= 1;
-                    itemSlotNumber = nextItemSlotNumber;
                 }
                 while (remaining != 0);
             }

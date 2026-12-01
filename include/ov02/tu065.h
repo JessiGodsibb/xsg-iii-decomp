@@ -8,5 +8,6 @@ void soundSlotsShutdown(void);
 s32 soundSlotsAllFree(void);
 void soundGroupOnClearFlag(void);
 void soundGroupOffSetFlag(void);
+void soundSlotsInit(void);
 
 #endif /* INCLUDE_OV02_TU065_H */

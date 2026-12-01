@@ -3,11 +3,12 @@
 #define INCLUDE_OV02_TU016_H
 
 #include "shared.h"
+#include "ov02/tu060.h"
 
 /* What the battle has dropped so far. */
 typedef struct SceneState {
-    s32 unk_00;
-    s32 unk_04;
+    s32 exp;                            /* +0x00 */
+    s32 skillPoints;                    /* +0x04 */
     s32 unk_08;
     s32 items[10];                      /* +0x0C */
     s32 counts[10];                     /* +0x34 */
@@ -18,5 +19,7 @@ typedef struct SceneState {
 } SceneState;
 
 void sceneStateReset(void);
+void unitRollDrops(BattleUnit *unit);
+SceneState *sceneStateGet(void);
 
 #endif /* INCLUDE_OV02_TU016_H */

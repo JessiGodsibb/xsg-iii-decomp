@@ -12,7 +12,7 @@ void sceneStartSubsystem(void);
 void battleSceneTeardown(void);
 void sceneStateSpinWait(void);
 
-/* The script block at gSceneScriptHandlerBlock: battleStepSceneScript stores the script handler, gameOverSceneEnter the
+/* The script block at gSceneScriptHandlerBlock: battleStepSceneScript stores the script handler, battleSceneMain the
  * clear colour. */
 typedef struct SceneScriptBlock {
     unsigned char unmodeled_00[0x40];

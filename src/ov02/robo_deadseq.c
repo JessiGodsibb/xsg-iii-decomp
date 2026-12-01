@@ -3,6 +3,7 @@
  */
 #include "common.h"
 #include "ov02/tu071.h"
+#include "ov02/tu016.h"
 
 typedef int s32;
 typedef unsigned short u16;
@@ -18,7 +19,6 @@ void roboDeadseqSetFirstMotion(BattleActor *robo) {
     roboDeadseqSetMotion(robo, 0);
 }
 
-s32 unitRollDrops(void *);
 s32 roboActorModeEnd();
 
 void roboDeadseqStart(BattleActor *robo)

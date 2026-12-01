@@ -1,5 +1,7 @@
 #include "common.h"
-#include "main/tu007.h"
+#include "ov01/tu002.h"
+#include "main/xgl_jpeg.h"
+#include "main/pad_data.h"
 #include "shared.h"
 #include "main/xgl_2.h"
 #include "gs.h"
@@ -11,7 +13,6 @@
 
 int xglMcMain(void);
 void xglSleep(void);
-void deviceCheckStepEmpty(void);
 void xglFontPrintDirect(const char *text);
 extern const char gDeviceCheckText[];
 
@@ -26,7 +27,6 @@ int device_check_sync(void) {
     return memoryCardStatus;
 }
 
-extern PadRecord PadData[2];
 extern unsigned char gVsyncsPerFrame;
 
 int logoWaitPad(void)
@@ -46,8 +46,6 @@ int hdd_check(void) {
     return 1;
 }
 
-typedef int s32;
-typedef signed char s8;
 void xglMcReset();
 
 s32 logoMcStatusCheck(s32 memoryCardStatus) {
@@ -118,7 +116,7 @@ void mc_check(void)
         directory_request.statusCheck = logoMcStatusCheck;
         xglMcRequest(0, 3, request, &save_count[0]);
         xglMcRequest(1, 3, request, &save_count[1]);
-        /* Nine stable polls in a row; the reset is outside the inner loop, as in the original's block order. */
+        /* Nine stable polls in a row. A goto: the reset is outside the inner loop, as in the original's block order. */
         for (;;) {
         do {
             screen_state[0].value = device_check_sync();
@@ -263,7 +261,7 @@ void titlePictureDraw(FontDrawCursor *cursor, s32 second)
         texture = gTitlePictureTextureA;
     }
     sceVif1PkRef(cursor->packet, gTitlePictureUploadPacket, 7, 0, 0, 0);
-    sceVif1PkRef(cursor->packet, texture, 0x3C, 0, 0x5100003C, 0);
+    sceVif1PkRef(cursor->packet, texture, 0x3C, 0, VIF_CODE_DIRECTHL | 0x3C, 0);
     sceVif1PkCnt(cursor->packet, 0);
     sceVif1PkOpenDirectHLCode(cursor->packet, 0);
     x0 = (((s16) cursor->offset_x + (s16) cursor->x) << 4) - 8;
@@ -296,7 +294,7 @@ void titlePictureDraw(FontDrawCursor *cursor, s32 second)
 }
 
 extern s8 gLogoShown;
-extern char gLogoTextLanguage[];
+extern char gLogoTextPath[];
 extern const char gLogoFontModeText[];
 
 int logoWaitPad(void);
@@ -314,8 +312,6 @@ void LogoFirst(void)
     u32 *limit;
     u8 *dst;
     u8 *src;
-    u32 base;
-    u32 *first;
     s16 code; /* 16-bit character code: the original does its arithmetic in HImode */
 
     gLogoShown = 1;
@@ -323,9 +319,9 @@ void LogoFirst(void)
     xglRenderClearColor(0x80000000);
     xglSleep();
     xglRenderDispEnvFlagSet();
-    xglGetLanguageCode(gLogoTextLanguage);
+    xglGetLanguageCode(gLogoTextPath + 4);
     gLogoTexts = (const char **) 0xE00000;
-    xglCdReadFile(gLogoTextLanguage - 4, (void *) 0xE00000, 0, 0);
+    xglCdReadFile(gLogoTextPath, (void *) 0xE00000, 0, 0);
     limit = (u32 *) gLogoTexts + 0x400;
     words = (u32 *) gLogoTexts;
     while (words < limit) {
@@ -369,7 +365,7 @@ void LogoFirst(void)
                         code = (s8) *src++;
                     } while ((u32) (code - '0') < 8);
                     src--;
-                    code = (s16) (octal + 0x100);
+                    code = octal + 0x100;
                 }
             } else if ((s8) code < 0) {
                 *dst++ = code;
@@ -470,9 +466,9 @@ void logoDrawCreditBand(CreditHalf *creditBand, int rowsDrawn) {
         sceVif1PkCnt(packet, 0);
         sceVif1PkAddDataN(packet, gCreditHeaderPacket, 0x18);
         sceVif1PkRef(packet, gCreditSpacerPacket, 2, 0, 0, 0);
-        sceVif1PkRef(packet, creditBand, 0x7000, 0, 0x51007000, 0);
+        sceVif1PkRef(packet, creditBand, 0x7000, 0, VIF_CODE_DIRECTHL | 0x7000, 0);
         sceVif1PkRef(packet, gCreditSpacerPacket, 2, 0, 0, 0);
-        sceVif1PkRef(packet, creditBand + 1, 0x7000, 0, 0x51007000, 0);
+        sceVif1PkRef(packet, creditBand + 1, 0x7000, 0, VIF_CODE_DIRECTHL | 0x7000, 0);
         sceVif1PkRef(packet, gCreditFooterPacket, 3, 0, 0, 0);
     }
     if (rowsDrawn < 128) {
@@ -486,21 +482,6 @@ void logoDrawCreditBand(CreditHalf *creditBand, int rowsDrawn) {
 }
 
 /* Reads mnu\credit.bin, decodes its JPEG frames and scrolls the credits in. */
-typedef struct CreditJpegControl {
-    u32 source;                              /* +0x00: compressed data address */
-    u32 target;                              /* +0x04: decoded frame destination */
-    u32 unmodeled_08[6];
-} CreditJpegControl;
-
-/* The command built for func_001B70F0: a flag, a size tag and the data it names. */
-typedef struct CreditCommand {
-    u32 flag;                                /* +0x00 */
-    u32 size;                                /* +0x04 */
-    void *data;                              /* +0x08 */
-    u32 unmodeled_0c[5];
-} CreditCommand;
-
-extern s8 gLogoShown;
 extern const char gCreditPath[];
 extern u8 gEmitterModelTable[];
 extern u8 gFontBuffer[];
@@ -514,12 +495,11 @@ void xglRenderClearDepth(void);
 void xglCdReadQueueClear(void);
 void func_001B6BD8(void);
 void func_001B5F28(int channel, int debugPrint, void (*callback)(int));
-int xglJpegDecode(void *control);
 void *memset(void *destination, int value, unsigned int count);
 
 void logoShowSlides(void) {
-    CreditJpegControl control;
-    CreditCommand command;
+    JpegDecodeControl control;
+    XcLoadCommand command;
     u32 *table;
     u32 size;
     int count;
@@ -546,9 +526,9 @@ void logoShowSlides(void) {
         i = count;
         do {
             i--;
-            memset(&control, 0, 0x20);
-            control.source = imageBase + ((*table + 0x3F) & alignMask);
-            control.target = dest;
+            memset(&control, 0, sizeof(control));
+            control.jpegBytes = (u8 *) (imageBase + ((*table + 0x3F) & alignMask));
+            control.decodedBuffer = (u8 *) dest;
             xglJpegDecode(&control);
             *table = dest;
             dest += 0x100000;
@@ -560,28 +540,28 @@ void logoShowSlides(void) {
         xglCdReadQueueClear();
         func_001B6BD8();
         xcBlockClear(&command);
-        command.flag = 2;
-        command.size = 0x03100001;
-        command.data = gEmitterModelTable;
-        func_001B70F0((XcLoadCommand *) &command);
-        command.size = 0x09000001;
-        command.data = gFontBuffer;
-        func_001B70F0((XcLoadCommand *) &command);
-        command.size = 0x04000002;
-        command.data = D_3635C0;
-        func_001B70F0((XcLoadCommand *) &command);
-        command.size = 0x04000001;
-        command.data = D_3935C0;
-        func_001B70F0((XcLoadCommand *) &command);
-        command.size = 0x09000004;
-        command.data = gBufferArena;
-        func_001B70F0((XcLoadCommand *) &command);
-        command.size = 0x09010004;
-        command.data = D_3C75C0;
-        func_001B70F0((XcLoadCommand *) &command);
-        command.size = 0x09010003;
-        command.data = D_3D15C0;
-        func_001B70F0((XcLoadCommand *) &command);
+        command.channel = 2;
+        command.key = 0x03100001;
+        command.buffer = gEmitterModelTable;
+        func_001B70F0(&command);
+        command.key = 0x09000001;
+        command.buffer = gFontBuffer;
+        func_001B70F0(&command);
+        command.key = 0x04000002;
+        command.buffer = D_3635C0;
+        func_001B70F0(&command);
+        command.key = 0x04000001;
+        command.buffer = D_3935C0;
+        func_001B70F0(&command);
+        command.key = 0x09000004;
+        command.buffer = gBufferArena;
+        func_001B70F0(&command);
+        command.key = 0x09010004;
+        command.buffer = D_3C75C0;
+        func_001B70F0(&command);
+        command.key = 0x09010003;
+        command.buffer = D_3D15C0;
+        func_001B70F0(&command);
     }
 
     i = 0;
@@ -690,7 +670,6 @@ void titleSendDirectBlock(void) {
     sceVif1PkAddDataN(packet, &gTitleDirectBlock, 0x20U);
 }
 
-extern short gTitleBackgroundAlpha;
 extern int gTitleBackgroundPacket[];
 extern unsigned char gTitleBackgroundUploadPacket[];
 
@@ -699,7 +678,7 @@ void titleSendBackground(XglPacket *packet, s32 tagValue, s32 mode)
     int offset = 0;
     int row;
 
-    gTitleBackgroundPacket[27] = gTitleBackgroundAlpha;
+    gTitleBackgroundPacket[27] = gTitleState.menuAlpha;
     gTitleBackgroundPacket[34] = mode;
     gTitleBackgroundPacket[42] = mode;
     for (row = -0xE0; row < 0xE0; row += 0x70) {
@@ -707,7 +686,7 @@ void titleSendBackground(XglPacket *packet, s32 tagValue, s32 mode)
             gTitleBackgroundPacket[27] = 0x80;
         }
         sceVif1PkRef(packet, gTitleBackgroundUploadPacket, 7, 0, 0, 0);
-        sceVif1PkRef(packet, (void *) (tagValue + offset), 0x3800, 0, 0x51003800, 0);
+        sceVif1PkRef(packet, (void *) (tagValue + offset), 0x3800, 0, VIF_CODE_DIRECTHL | 0x3800, 0);
         offset += 0x38000;
         gTitleBackgroundPacket[33] = row * 16 + 0x7FF7;
         gTitleBackgroundPacket[41] = row * 16 + 0x86F7;
@@ -729,7 +708,7 @@ void titleVifPacketReopen(XglPacket **packetSlot) {
         if (openTagWord != 0) {
             sceVif1PkCloseDirectHLCode(slotPacket);
             reopenedPacket = *packetSlot;
-            if (*openTagWord == 0x51000000) {
+            if (*openTagWord == VIF_CODE_DIRECTHL) {
                 reopenedPacket->write_cursor -= 4;
             }
         }
@@ -737,7 +716,6 @@ void titleVifPacketReopen(XglPacket **packetSlot) {
     titleSendBackground(*packetSlot, gTitleState.tagValue, -1);
     sceVif1PkOpenDirectHLCode(*packetSlot, 0);
 }
-
 
 extern u32 gTitleMenuPacket[];
 /* The sprite packet of the title's menu entries (0xD0 bytes). */
@@ -862,10 +840,10 @@ void titleDrawMenu(void)
     titleSendBackground(packet, gTitleState.backgroundTag, 0);
     xglFontPrintExtFunc(0, titleVifPacketReopen, 0);
     if (gTitleState.menuAlpha < 0x80) {
-        gTitleState.actor->drawFlags |= 0x10000;
+        gTitleState.actor->drawFlags |= ACTOR_STATE_FADING;
         gTitleState.actor->alpha = gTitleState.menuAlpha * 0.0078125f;
     } else {
-        gTitleState.actor->drawFlags &= ~0x10000;
+        gTitleState.actor->drawFlags &= ~ACTOR_STATE_FADING;
         gTitleState.actor->alpha = 1.0f;
     }
     if (gTitleState.fade_level > 0) {
@@ -951,24 +929,20 @@ void titleAdvanceMovie(s32 movie, s32 restartMovie) {
     moviePlayerStartFile(movie, gTitleMovieSlot);
 }
 
+/* The two vectors Title clears, as unions: an alias-0 store keeps the resource stores behind them, and a pointer to a member
+ * of XenoActor would be computed first. */
+typedef struct TitleActorAxes {
+    unsigned char unmodeled_000[0x20];
+    DoublewordVector4 position;             /* +0x20: XenoActor.position */
+    unsigned char unmodeled_030[0x20];
+    DoublewordVector4 rotation;             /* +0x50: XenoActor.rotation */
+} TitleActorAxes;
+
 typedef struct PngContext {
     u8 *source;
     void *pixels;
     u8 unmodeled_08[0x58];
 } PngContext;
-
-/* titleRun zeroes the actor's position and rotation through float arrays (an alias-0 access). */
-typedef union VectorElements {
-    float elements[4];
-    Vector4 vector;
-} VectorElements;
-
-typedef struct TitleActorAxesView {
-    unsigned char unmodeled_000[0x20];
-    VectorElements position;                /* +0x20 */
-    unsigned char unmodeled_030[0x20];
-    VectorElements rotation;                /* +0x50 */
-} TitleActorAxesView;
 
 void func_00193028(PngContext *context, void *workBuffer);
 void func_001930A8(PngContext *context);
@@ -1114,16 +1088,16 @@ unsigned int Title(void)
         gTitleState.modelB = base + ((s32 *) base)[2];
         gTitleState.modelC = base + ((s32 *) base)[4];
     }
-    xglCdReadFile(gTitleMotionPath, (void *) gTitleState.motion, 0, 0);
+    xglCdReadFile(gTitleMotionPath, gTitleState.motion, 0, 0);
     XenoActorPoolInitDefault();
     actor = func_0028D670();
     gTitleState.actor = actor;
-    ((TitleActorAxesView *) actor)->position.elements[0] = ((TitleActorAxesView *) actor)->position.elements[1] = ((TitleActorAxesView *) actor)->position.elements[2] = 0.0f;
-    ((TitleActorAxesView *) actor)->rotation.elements[0] = ((TitleActorAxesView *) actor)->rotation.elements[1] = ((TitleActorAxesView *) actor)->rotation.elements[2] = 0.0f;
-    actor->rsrc[0] = (int) gTitleState.model;
-    actor->rsrc[1] = (s32) gTitleState.modelB;
-    actor->rsrc[2] = (s32) gTitleState.modelC;
-    actor->rsrc[4] = (s32) gTitleState.motion;
+    ((TitleActorAxes *) actor)->position.vector.x = ((TitleActorAxes *) actor)->position.vector.y = ((TitleActorAxes *) actor)->position.vector.z = 0.0f;
+    ((TitleActorAxes *) actor)->rotation.vector.x = ((TitleActorAxes *) actor)->rotation.vector.y = ((TitleActorAxes *) actor)->rotation.vector.z = 0.0f;
+    actor->rsrc[0] = gTitleState.model;
+    actor->rsrc[1] = gTitleState.modelB;
+    actor->rsrc[2] = gTitleState.modelC;
+    actor->rsrc[4] = gTitleState.motion;
     XenoActorRebuildBuffers(actor);
     XenoActorSetMode(actor, 0);
     travel = &xglStudioGetCamera2(0)->travel;
@@ -1196,7 +1170,7 @@ unsigned int Title(void)
             if (inputLockout > 0) {
                 inputLockout--;
             } else if (gTitleState.fade_level == 0 && (PadData[0].pressed & (PAD_START | PAD_CIRCLE)) != 0 && (PadData[0].held & PAD_SOFT_RESET_HELD) == 0) {
-                goto accepted;
+                goto accepted; /* a break changes the code */
             }
             moveDir = 0;
             padRepeat = PadData[0].directionRepeated;

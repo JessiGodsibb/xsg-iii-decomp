@@ -6,6 +6,7 @@
 #include "main/sound_driver.h"
 #include "main/tu054.h"
 #include "main/xgl_jpeg.h"
+#include "ov02/tu065.h"
 
 typedef signed char s8;
 typedef int s32;

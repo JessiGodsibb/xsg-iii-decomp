@@ -1,11 +1,15 @@
 #include "common.h"
+#include "ov02/tu060.h"
 #include "ov02/mons_slot.h"
 #include "main/battle_shared.h"
 #include "ov02/boost_gauge.h"
 #include "ov02/tu071.h"
 #include "shared.h"
 #include "ov02/tu030.h"
-#include "main/tu007.h"
+#include "main/pad_data.h"
+#include "ov02/tu050.h"
+#include "ov02/tu003.h"
+#include "ov02/unit_tbl.h"
 
 extern int padMode;
 extern short padData;
@@ -37,10 +41,8 @@ int battleStackGetSlot(struct SaveStack *stack, int cellInLevel)
     return *slotCell;
 }
 
-/* Stock-count block of a battle unit (reached through BattleUnitSide.stats at 0x2B0). */
-
-extern BattleUnitSide *gBattleUnitTable[];
-extern BattleUnitSide *gBattleUnitGrid[];
+extern BattleUnit *gBattleUnitTable[];
+extern BattleUnit *gBattleUnitGrid[];
 
 /* Zeroes the 32-word table at gBattleUnitTable (walked from its last word down), the two rows of
  * two words at gBattleUnitGrid (each row written from its second word down), and the words
@@ -52,9 +54,9 @@ void battleTablesReset(void)
     int rowsPerPass;
     int columnsLeft;
     int clearedCount;
-    BattleUnitSide **tableCell;
-    BattleUnitSide **rowCellCursor;
-    BattleUnitSide **rowCursor;
+    BattleUnit **tableCell;
+    BattleUnit **rowCellCursor;
+    BattleUnit **rowCursor;
 
     tableCell = gBattleUnitTable;
     tableCell += 31;
@@ -69,6 +71,7 @@ void battleTablesReset(void)
         rowsPerPass = 1;
         columnsLeft = rowsPerPass;
         rowCellCursor = rowCursor + 1;
+        /* A goto: a plain loop over the two columns does not match. */
     loop_column:
         columnsLeft -= 1;
         *rowCellCursor = 0;
@@ -101,19 +104,15 @@ int battleStartModeGet(void)
     return 0;
 }
 
-/* Stock-count block of a battle unit (reached through BattleUnitSide.stats at 0x2B0). */
-
-int calcStatGet(BattleUnitSide *battleUnit, int row, int statMask);
-
-/* Rolled value: (100 - rollBias) * unk_76 + rnd(8) + 1, then the stat responses of calcStatGet
+/* The wait count, as X2's calcWct, with another formula (X2: (waitWeight - valueBias) * 9 + 180): (100 - rollBias) * waitWeight + rnd(8) + 1, then the stat responses of calcStatGet
  * for (row 0, mask 0x2000), (row 0, mask 0x100) and (row 1, mask 0x20) add or subtract shares of it. */
-int calcWct(BattleUnitSide *battleUnit)
+int calcWct(BattleUnit *battleUnit)
 {
     int derived;
     int adjust;
 
     adjust = 0;
-    derived = (100 - battleUnit->stats->rollBias) * battleUnit->stats->unk_76 + rnd(8) + 1;
+    derived = (100 - battleUnit->stats->rollBias) * battleUnit->stats->waitWeight + rnd(8) + 1;
     if (calcStatGet(battleUnit, 0, 0x2000) != 0) {
         adjust = derived / 2;
     } else if (calcStatGet(battleUnit, 0, 0x100) != 0) {
@@ -125,16 +124,14 @@ int calcWct(BattleUnitSide *battleUnit)
     return derived + adjust;
 }
 
-s32 unitTblGet(s32 side, BattleUnitSide ***units);
-
 extern s32 gBattleUnitCount;
 
 extern s32 gBattleCounter;
 
 void battleTurnOrderInit(void)
 {
-    BattleUnitSide **units[1];
-    BattleUnitSide *unit;
+    BattleUnit **units[1];
+    BattleUnit *unit;
     s32 mode;
     s32 count;
     s32 i;
@@ -148,7 +145,7 @@ void battleTurnOrderInit(void)
         for (i = 0; i < count; i++) {
             unit = units[0][i];
             if (unit != 0) {
-                unit->targetingFlags |= 0x400;
+                unit->targetingFlags |= BATTLE_UNIT_FACING_AWAY;
             }
         }
     } else if (mode & 2) {
@@ -157,7 +154,7 @@ void battleTurnOrderInit(void)
         for (i = 0; i < count; i++) {
             unit = units[0][i];
             if (unit != 0) {
-                unit->targetingFlags |= 0x400;
+                unit->targetingFlags |= BATTLE_UNIT_FACING_AWAY;
             }
         }
     } else if (mode & 4) {
@@ -183,8 +180,8 @@ void battleCountersReset(void) {
 
 void battleTurnOrderAddSide(s32 side)
 {
-    BattleUnitSide **units[1];
-    BattleUnitSide *unit;
+    BattleUnit **units[1];
+    BattleUnit *unit;
     s32 start;
     s32 count;
     s32 i;
@@ -195,10 +192,10 @@ void battleTurnOrderAddSide(s32 side)
     for (i = 0; i < count; i++) {
         unit = units[0][i];
         /* The single-pass loop keeps the original's register allocation. */
-        if (unit != 0 && !(unit->targetingFlags & 0x8000)) do {
+        if (unit != 0 && !(unit->targetingFlags & BATTLE_UNIT_UNTARGETABLE)) do {
             s32 priority = calcWct(unit);
             units[0][i]->stats->turnPriority = priority;
-            units[0][i]->stats->unk_76 = 1;
+            units[0][i]->stats->waitWeight = 1;
             if (gBattleUnitCount >= 0x20) {
                 return;
             }
@@ -207,8 +204,8 @@ void battleTurnOrderAddSide(s32 side)
     }
     for (i = start; i < gBattleUnitCount - 1; i++) {
         for (j = i + 1; j < gBattleUnitCount; j++) {
-            BattleUnitSide *a = gBattleUnitTable[i];
-            BattleUnitSide *b = gBattleUnitTable[j];
+            BattleUnit *a = gBattleUnitTable[i];
+            BattleUnit *b = gBattleUnitTable[j];
             if (b->stats->turnPriority < a->stats->turnPriority) {
                 gBattleUnitTable[i] = b;
                 gBattleUnitTable[j] = a;
@@ -216,12 +213,6 @@ void battleTurnOrderAddSide(s32 side)
         }
     }
 }
-
-/* The part of a battle unit this file reads: the flags word at +0x0C. */
-struct BattleUnitFlagView {
-    u8 unmodeled_00[0xC];
-    unsigned int targetingFlags;        /* +0x0C: bit 0x8000 */
-};
 
 /* Counts the units of gBattleUnitTable[gBattleCounter..gBattleUnitCount) with bit 0x8000 of
  * targetingFlags set; when none, walks the 2x2 table at gBattleUnitGrid and returns 0 if it holds
@@ -236,7 +227,7 @@ int battleTurnOrderIsDone(void)
 
     count = 0;
     for (i = gBattleCounter; i < gBattleUnitCount; i++) {
-        if (gBattleUnitTable[i] != 0 && !(((struct BattleUnitFlagView *) gBattleUnitTable[i])->targetingFlags & 0x8000)) {
+        if (gBattleUnitTable[i] != 0 && !(gBattleUnitTable[i]->targetingFlags & BATTLE_UNIT_UNTARGETABLE)) {
             count++;
         }
     }
@@ -245,7 +236,7 @@ int battleTurnOrderIsDone(void)
     }
     for (i = 0; i < 2; i++) {
         for (column = 0; column < 2; column++) {
-            if (gBattleUnitGrid[i * 2 + column] != 0 && !(((struct BattleUnitFlagView *) gBattleUnitGrid[i * 2 + column])->targetingFlags & 0x8000)) {
+            if (gBattleUnitGrid[i * 2 + column] != 0 && !(gBattleUnitGrid[i * 2 + column]->targetingFlags & BATTLE_UNIT_UNTARGETABLE)) {
                 return 0;
             }
         }
@@ -253,9 +244,9 @@ int battleTurnOrderIsDone(void)
     return 1;
 }
 
-BattleUnitSide *battleTurnOrderNext(s32 *cursor)
+BattleUnit *battleTurnOrderNext(s32 *cursor)
 {
-    BattleUnitSide *unit = 0;
+    BattleUnit *unit = 0;
     s32 row;
     s32 column;
 
@@ -266,7 +257,7 @@ BattleUnitSide *battleTurnOrderNext(s32 *cursor)
                 if (gBattleUnitGrid[column * 2 + row] != 0) {
                     unit = gBattleUnitGrid[column * 2 + row];
                     gBattleUnitGrid[column * 2 + row] = 0;
-                    if (unit->targetingFlags & 0x8000) {
+                    if (unit->targetingFlags & BATTLE_UNIT_UNTARGETABLE) {
                         unit = 0;
                     } else {
                         *cursor = column * 10 + (row + 11);
@@ -284,7 +275,7 @@ BattleUnitSide *battleTurnOrderNext(s32 *cursor)
             }
             unit = gBattleUnitTable[gBattleCounter++];
         }
-        if (unit == 0 || (unit->targetingFlags & 0x8000)) unit = 0;
+        if (unit == 0 || (unit->targetingFlags & BATTLE_UNIT_UNTARGETABLE)) unit = 0;
     } while (unit == 0);
     if (*cursor != 0) {
         unit->targetingFlags |= 0x800;
@@ -294,7 +285,7 @@ BattleUnitSide *battleTurnOrderNext(s32 *cursor)
     return unit;
 }
 
-void battleTurnOrderInsert(BattleUnitSide *battleUnit)
+void battleTurnOrderInsert(BattleUnit *battleUnit)
 {
     extern int gBattleUnitCount;
     extern int gBattleCounter;
@@ -315,43 +306,34 @@ void battleTurnOrderInsert(BattleUnitSide *battleUnit)
 
 /* Clears every cell of the 2x2 table at gBattleUnitGrid that holds battleUnit (cells are
  * visited column-major: row r, column c is element r + c*2). */
-void battleTurnGridRemove(BattleUnitSide *battleUnit)
+void battleTurnGridRemove(BattleUnit *battleUnit)
 {
     int rowsPerPass;
     int columnsLeft;
     int clearedCount;
-    BattleUnitSide **rowCellCursor;
+    BattleUnit **rowCellCursor;
 
     clearedCount = 0;
     do {
-        rowsPerPass = 1;
-        columnsLeft = rowsPerPass;
-        rowCellCursor = &gBattleUnitGrid[clearedCount];
-    loop_column:
-        if (*rowCellCursor == battleUnit) {
-            *rowCellCursor = 0;
+        for (columnsLeft = 0; columnsLeft < 2; columnsLeft++) {
+            if (gBattleUnitGrid[columnsLeft * 2 + clearedCount] == battleUnit) {
+                gBattleUnitGrid[columnsLeft * 2 + clearedCount] = 0;
+            }
         }
-        columnsLeft -= 1;
-        rowCellCursor += 2;
-        if (columnsLeft >= 0) {
-            goto loop_column;
-        }
-        clearedCount += rowsPerPass;
+        clearedCount++;
     } while (clearedCount < 2);
 }
-
-s32 unitIsBroken(BattleUnitSide *unit);
 
 s32 scenePollStatus(void);
 
 /* 1 when the unit can be given the effect: no blocker flag, not on the battle grid and the
  * action poll succeeds; for mode 1 only while the gauge is up. */
-s32 calcBoostChk(BattleUnitSide *unit, s32 mode)
+s32 calcBoostChk(BattleUnit *unit, s32 mode)
 {
     struct BoostGauge *gauge;
     int overLimit;
 
-    if (unit == 0 || (unit->targetingFlags & 0x8000) || unitIsBroken(unit) != 0 || (unit->targetingFlags & 0x1400) || calcStatGet(unit, 0, 0x800) != 0 || scenePollStatus() != 0) {
+    if (unit == 0 || (unit->targetingFlags & BATTLE_UNIT_UNTARGETABLE) || unitIsBroken(unit) != 0 || (unit->targetingFlags & 0x1400) || calcStatGet(unit, 0, 0x800) != 0 || scenePollStatus() != 0) {
         return 0;
     }
     overLimit = unit->stats->lookupKey <= (0x12 - 1);
@@ -368,7 +350,7 @@ s32 calcBoostChk(BattleUnitSide *unit, s32 mode)
 
 /* Stores record into the 2x2 table at gBattleUnitGrid, in the column given by index and the row
  * chosen from the 16-bit count at record->0x2B0->0x3E; returns that cell's byte offset. */
-int battleUnitTableStore(BattleUnitSide *battleUnit, int column)
+int battleUnitTableStore(BattleUnit *battleUnit, int column)
 {
     int cellIndex;
     int overLimit;
@@ -384,13 +366,13 @@ int battleUnitTableStore(BattleUnitSide *battleUnit, int column)
 }
 
 /* Battle unit pointer at index of the table at gBattleUnitTable (data_vpad.c reads the units with it). */
-BattleUnitSide *battleUnitGet(int unitNumber)
+BattleUnit *battleUnitGet(int unitNumber)
 {
     return gBattleUnitTable[unitNumber];
 }
 
 /* Battle unit pointer at row, column of the 2x2 table at gBattleUnitGrid. */
-BattleUnitSide *battleTableCellGet(int row, int column)
+BattleUnit *battleTableCellGet(int row, int column)
 {
     return gBattleUnitGrid[row * 2 + column];
 }
@@ -440,17 +422,6 @@ void dataVPadSet(int virtualPad)
     padData = convertedPad;
 }
 
-struct PadRecordView {
-    unsigned char unmodeled_00[0x30];
-    unsigned short directionHeld;
-    unsigned short directionPressed;
-    unsigned short directionRepeated;
-    unsigned char unmodeled_36[0x32];
-    unsigned short tailHalfword[3];
-};
-
-extern struct PadRecordView gPadPortRecords[2];
-
 /* Reads the pad word of the current mode: while padMode is zero, the directionHeld, directionPressed or
  * directionRepeated halfword of port 0 (ports 0 to 2); otherwise the padData word. */
 unsigned short dataVPadReadButtons(int port)
@@ -461,13 +432,13 @@ unsigned short dataVPadReadButtons(int port)
     if (padMode == 0) {
         switch (port) {
         case 0:
-            padButtons = gPadPortRecords[0].directionHeld;
+            padButtons = PadData[0].directionHeld;
             break;
         case 1:
-            padButtons = gPadPortRecords[0].directionPressed;
+            padButtons = PadData[0].directionPressed;
             break;
         case 2:
-            padButtons = gPadPortRecords[0].directionRepeated;
+            padButtons = PadData[0].directionRepeated;
             break;
         }
     } else {
@@ -476,10 +447,7 @@ unsigned short dataVPadReadButtons(int port)
     return padButtons;
 }
 
-/* Port record of the pad table as this TU reads it: the direction halfwords at +0x30 and the three
- * halfwords at +0x68 that PadRecord leaves unmodeled. */
-
-/* Reads the same pad word as dataVPadReadButtons for the three halfwords at +0x68 of the port 0 record. */
+/* Reads the same pad word as dataVPadReadButtons for the button group of the port 0 record. */
 unsigned short dataVPadReadTailWord(int port)
 {
     unsigned short padButtons;
@@ -488,13 +456,13 @@ unsigned short dataVPadReadTailWord(int port)
     if (padMode == 0) {
         switch (port) {
         case 0:
-            padButtons = gPadPortRecords[0].tailHalfword[0];
+            padButtons = PadData[0].groupHeld;
             break;
         case 1:
-            padButtons = gPadPortRecords[0].tailHalfword[1];
+            padButtons = PadData[0].groupPressed;
             break;
         case 2:
-            padButtons = gPadPortRecords[0].tailHalfword[2];
+            padButtons = PadData[0].groupRepeated;
             break;
         }
     } else {

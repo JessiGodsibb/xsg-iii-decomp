@@ -3,7 +3,6 @@
  */
 #include "common.h"
 #include "quadword.h"
-#include "ov02/tu002.h"
 #include "ov02/tu003.h"
 #include "ov02/tu009.h"
 #include "ov02/tu067.h"
@@ -11,6 +10,7 @@
 #include "ov02/tu081.h"
 #include "ov02/robo_attackseq.h"
 #include "ov02/robo_battle.h"
+#include "ov02/tu010.h"
 
 void scSampleEnableSet();
 CombatCommand *roboParamTouchEntry(s32 entryNumber);
@@ -90,12 +90,11 @@ void roboCommandSubmitQueued(BattleActor *commandUnit) {
 }
 
 void assertFailed(const char *message, const char *file, int line);
-s32 ov02ActionEntryTextGet(s32, s32);
 s32 roboKeyRecordStat(BattleActor *, s32);
 
 void roboCommandSubmitLookup(BattleActor *commandUnit, s32 paramIndex) {
-    extern s32 func_00AAAAA0(s32, void *, s32, s32, s32, s32, s32, s32, s32);
-    s32 submitExtra;
+    extern s32 func_00AAAAA0(s32, void *, s32, s32, char *, s32, s32, s32, s32);
+    char *submitExtra;
     s32 unitResource;
     s32 paramObject;
     s32 actionHandle;
@@ -111,13 +110,12 @@ void roboCommandSubmitLookup(BattleActor *commandUnit, s32 paramIndex) {
     func_00AAAAA0(2, commandUnit, unitResource, actionHandle, submitExtra, 0, paramObject, 0, 0);
 }
 
-s32 ov02BattleSlotTextGet(s32, s32);
 
 void roboCommandSubmitSlot(BattleActor *commandUnit) {
-    extern s32 func_00AAAAA0(s32, void *, s32, void *, s32, s32, s32, s32, s32);
+    extern s32 func_00AAAAA0(s32, void *, s32, void *, char *, s32, s32, s32, s32);
     extern s32 func_00AAAF48();
     CombatCommand *statEntry;
-    s32 submitExtra;
+    char *submitExtra;
     s32 unitResource;
 
     unitResource = (s32) roboBattleUnitGet(commandUnit->secondarySlot, gRoboSourceFile, 0xCB);

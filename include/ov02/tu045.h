@@ -4,9 +4,13 @@
 
 #include "ov02/tu003.h"
 #include "shared.h"
+#include "ov02/tu060.h"
 
 void combatSessionSetupChain(CombatSession *state);
-void battleStateEnterStep2(s32 *battleStateStep);
-void battleStateEnterStep3(s32 *battleStateStep);
+void battleStateEnterStep2(CombatSession *session);
+void battleStateEnterStep3(CombatSession *session);
+void unitShowTurnDamage(BattleUnit *unit, s32 value, s32 mode);
+void unitPayCommandCost(BattleUnit *unit, BattleCommand *request);
+void battleActionBlockStart(CombatSession *session);
 
 #endif /* INCLUDE_OV02_TU045_H */

@@ -2,10 +2,9 @@
  * OV02 original TU 90: 0x00ab1918..0x00ab1a40 (8 functions)
  */
 #include "common.h"
+#include "shared.h"
 #include "ov02/tu090.h"
 #include "ov02/tu048.h"
-
-typedef int s32;
 
 /* Sound object record; the bound unit pointer sits at 0xA0. */
 typedef struct SeEmitter {
@@ -26,10 +25,9 @@ void seInitOnce(void) {
     }
 }
 
-void unitSoundSlotAssign(void *, s32);
-void seBindObjectSound(SeEmitter *emitter, s32 soundId) {
+void seBindObjectSound(SeEmitter *emitter, void *bank) {
     seInitOnce();
-    unitSoundSlotAssign(emitter->boundUnit, soundId);
+    unitSoundSlotAssign(emitter->boundUnit, bank);
 }
 
 void seSetSoundStateValue(void *bank) {

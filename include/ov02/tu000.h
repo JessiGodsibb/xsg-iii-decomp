@@ -5,6 +5,7 @@
 #include "shared.h"
 #include "ov02/tu003.h"
 #include "ov02/tu071.h"
+#include "ov02/tu060.h"
 
 typedef struct AdvanceBlock {
     s32 advanceStatus;                  /* +0x00 */
@@ -16,11 +17,11 @@ typedef struct AdvanceBlock {
     s32 entryKind;                      /* +0x18: selects the command (1..9) */
     s32 entryIndex;                     /* +0x1C */
     CombatCommand *entry;               /* +0x20: the selected entry */
-    void *target;                       /* +0x24 */
-    void *unk_28;
-    s32 queueCursor;                    /* +0x2C */
+    BattleUnit *target;                 /* +0x24 */
+    BattleUnit *unk_28;                 /* +0x28: the unit whose turn ends (unitStatTurn) */
+    BattleUnit *pickedTarget;           /* +0x2C: the target the command menu picked */
     s32 releaseSide;                    /* +0x30: 1 and 2 end the battle with status 3 and 4 */
-    void *unk_34;
+    BattleUnit *unk_34;
     s32 blockEntryNumber;               /* +0x38: the picked formation entry (formationPickEntry) */
 } AdvanceBlock;
 
@@ -31,22 +32,22 @@ void advanceStepPending(void);
 void advanceNextUnit(void);
 s32 advanceTargetReady(void);
 void advanceRunCurrentEntry(s32 advanceArg);
-s32 contextQueueEnd(void *entry);
-s32 advanceEntryEnd(void *arg0);
-s32 advanceScriptWait(void *arg0);
-s32 advanceMenuUpdate(BattleUnitSide *entry);
+void contextQueueEnd(BattleUnit *entry);
+void advanceEntryEnd(BattleUnit *entry);
+s32 advanceScriptWait(BattleUnit *unit);
+s32 advanceMenuUpdate(BattleUnit *entry);
 s32 advanceBoostInput(void);
-void advanceReset(BattleUnitSide *entry);
-void advanceMainMenuUpdate(BattleUnitSide *entry);
-void contextSetPhaseNine(BattleUnitSide *entry);
-void advanceSetPhaseOne(BattleUnitSide *entry);
-void advanceSetPhaseTwo(BattleUnitSide *entry);
-void advanceSetPhaseThree(BattleUnitSide *entry);
-void contextSetPhaseFive(BattleUnitSide *entry);
-void contextSetPhaseFour(BattleUnitSide *entry);
-void contextSetPhaseSix(BattleUnitSide *entry);
-void contextSetPhaseSeven(BattleUnitSide *entry);
-void contextSetPhaseEight(BattleUnitSide *entry);
+void advanceReset(BattleUnit *entry);
+void advanceMainMenuUpdate(BattleUnit *entry);
+void contextSetPhaseNine(BattleUnit *entry);
+void advanceSetPhaseOne(BattleUnit *entry);
+void advanceSetPhaseTwo(BattleUnit *entry);
+void advanceSetPhaseThree(BattleUnit *entry);
+void contextSetPhaseFive(BattleUnit *entry);
+void contextSetPhaseFour(BattleUnit *entry);
+void contextSetPhaseSix(BattleUnit *entry);
+void contextSetPhaseSeven(BattleUnit *entry);
+void contextSetPhaseEight(BattleUnit *entry);
 void contextAdvanceState(void);
 void contextStartAdvance(void);
 s32 contextPollAdvance(void);
@@ -55,5 +56,7 @@ s32 advanceIsFinished(void);
 void advanceCheckResult(void);
 void advanceQueueResultMotion(void);
 s32 advanceStatusGet(void);
+void actorApplyLevelMode(BattleUnit *levelOwner, s32 vpadBindMode);
+s32 advanceUpdate(void);
 
 #endif /* INCLUDE_OV02_TU000_H */

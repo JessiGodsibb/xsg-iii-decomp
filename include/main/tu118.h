@@ -41,11 +41,9 @@ void sefResetDrawState(void);
 
 /* One spawn request (the argument of sefSpawnEffectFromRequest); the unk_ words keep their offsets. */
 typedef struct SefSpawnRequest {
-    int unk_00;
-    int unk_04;
-    int unk_08;
-    int unk_0C;
-    int unk_10;
+    int actor;                      /* +0x00: the XenoActor, an int in main like the next four */
+    int target;                     /* +0x04 */
+    int children[3];                /* +0x08: children 0, 1 and 3 of the actor */
     int unk_14;
     int unk_18;
     int unk_1C;

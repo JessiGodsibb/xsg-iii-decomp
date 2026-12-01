@@ -2,7 +2,10 @@
  * OV02 original TU 46: 0x00a92030..0x00a92900 (10 functions)
  */
 #include "common.h"
+#include "ov02/tu009.h"
+#include "main/battle_shared.h"
 #include "ov02/tu043.h"
+#include "ov02/tu044.h"
 #include "ov02/tu030.h"
 #include "ov02/tu017.h"
 #include "ov02/boost_gauge.h"
@@ -11,43 +14,30 @@
 #include "ov02/tu046.h"
 #include "ov02/tu071.h"
 #include "ov02/tu060.h"
+#include "ov02/tu011.h"
+#include "ov02/tu061.h"
+#include "ov02/unit_tbl.h"
+#include "ov02/tu024.h"
 
-
-/* Placement record read by unitPlaceAt: placed unit slot and two position floats. */
-typedef struct UnitPlaceRecord {
-    u8 unk_00[4];
-    s32 placedUnitSlot;                 /* +0x04 */
-    u8 unk_08[4];
-    f32 positionX;                      /* +0x0C */
-    f32 positionY;                      /* +0x10 */
-} UnitPlaceRecord;
-
-s32 unitStepSendPairA(s32 unused_arg0, BattleCommand *actionRecord) {
-    actionDispatchDefault(actionRecord->value, actionRecord->argument);
+s32 unitStepSendPairA(CommandQueue *queue, MonsStep *step) {
+    actionDispatchDefault(step->swap.entryId, step->swap.slot);
     return 1;
 }
 
 s32 battleClearEntryFlags(void);
-s32 unitModelBind(s32 unit, s32 unitIndex);
-s32 unitPlayerCreate(s32 unitIndex);
-s32 unitSetPositionPercent(s32 unit, s32 firstPercent, s32 secondPercent);
-s32 unitSetTargetPercent(s32 unit, s32 firstPercent, s32 secondPercent);
-s32 unitSetFacing(s32 unit, f32 angle);
-s32 unitSetDrawFlagTree(s32 unit);
-s32 unitRefreshPhase(s32 unit);
 
-s32 unitPlaceAt(s32 unused_arg0, UnitPlaceRecord *placeRecord)
+s32 unitPlaceAt(CommandQueue *queue, MonsStep *step)
 {
     f32 xScaled;
     f32 yScaled;
     s32 placedUnitIndex;
-    s32 battleUnit;
+    BattleUnit *battleUnit;
     s32 yInt;
     s32 xInt;
 
-    placedUnitIndex = placeRecord->placedUnitSlot;
-    xScaled = placeRecord->positionX * 100.0f;
-    yScaled = placeRecord->positionY * 100.0f;
+    placedUnitIndex = step->swap.entryId;
+    xScaled = step->swap.x * 100.0f;
+    yScaled = step->swap.z * 100.0f;
     battleUnit = unitPlayerCreate(placedUnitIndex);
     yInt = yScaled;
     xInt = xScaled;
@@ -61,7 +51,10 @@ s32 unitPlaceAt(s32 unused_arg0, UnitPlaceRecord *placeRecord)
         unitSetDrawFlagTree(battleUnit);
         battleClearEntryFlags();
     }
-    do { return 1; } while (0);
+    /* The loop keeps the return value load after the first restore, as in the original. */
+    do {
+        return 1;
+    } while (0);
 }
 
 s32 func_001B60B8(s32 slot);
@@ -72,28 +65,25 @@ s32 unitStepCanAdvance(void) {
     return func_001B60B8(3) == 0;
 }
 
-s32 unitStepSendPairB(s32 unused_arg0, BattleCommand *actionRecord) {
-    actionModelLoad(actionRecord->value, actionRecord->argument);
+s32 unitStepSendPairB(CommandQueue *queue, MonsStep *step) {
+    actionModelLoad(step->action.kind, step->action.id);
     return 1;
 }
 
-s32 actionModelBind(s32 id, s32 kind, s32 value);
-s32 monsAttachActor(s32 id, s32 value);
-
-s32 unitActionApply(s32 unused_arg0, BattleCommand *actionRecord)
+s32 unitActionApply(CommandQueue *queue, MonsStep *step)
 {
-    s32 actorId;
+    BattleUnit *unit;
     s32 actionValue;
     s32 actionKind;
 
-    actorId = actionRecord->target;
-    actionValue = actionRecord->argument;
-    actionKind = actionRecord->value;
+    unit = (BattleUnit *) step->action.unit;
+    actionValue = step->action.id;
+    actionKind = step->action.kind;
     if (actionKind == 5)
     {
-        monsAttachActor(actorId, actionValue);
+        monsAttachActor(unit, actionValue);
     }
-    actionModelBind(actorId, actionKind, actionValue);
+    actionModelBind(unit, actionKind, actionValue);
     return 1;
 }
 
@@ -101,16 +91,12 @@ s32 unitStepHasPending(void) {
     return soundSlotLoadUpdate() != 0;
 }
 
-void battleUnitRefreshActionCode(BattleUnit *battleUnit);
-void unitClearDrawFlagTree(BattleUnit *battleUnit);
-s32 unitTblGet(s32 side, BattleUnit ***table);
-
-s32 unitActionInitFromTable(s32 unused_arg0, BattleCommand *actionRecord) {
+s32 unitActionInitFromTable(CommandQueue *queue, MonsStep *step) {
     BattleUnit **battleUnitTable;
     BattleUnit *battleUnit;
 
     unitTblGet(2, &battleUnitTable);
-    battleUnit = battleUnitTable[actionRecord->argument];
+    battleUnit = battleUnitTable[step->swap.slot];
     battleUnitRefreshActionCode(battleUnit);
     unitClearDrawFlagTree(battleUnit);
     return 1;
@@ -118,17 +104,15 @@ s32 unitActionInitFromTable(s32 unused_arg0, BattleCommand *actionRecord) {
 
 extern s32 gMenuUnitKeys[32];
 
-extern struct BattleUnit *battleUnitGet(int index);
-
 extern void menuWepSpPanelApplySlots(s32 *list);
 
-extern void *memset(void *destination, int value, unsigned int count);
+void *memset(void *destination, int value, unsigned int count);
 
 s32 menuWepSpPanelSetUnits(void)
 {
     s32 *dst;
     s32 i;
-    struct BattleUnit *unit;
+    BattleUnit *unit;
 
     memset(gMenuUnitKeys, 0, 0x80);
     dst = gMenuUnitKeys;
@@ -137,7 +121,7 @@ s32 menuWepSpPanelSetUnits(void)
         unit = battleUnitGet(i);
         if (unit != 0)
         {
-            *dst = unit->lookupKeyRecord->lookupKey;
+            *dst = unit->stats->lookupKey;
             dst++;
         }
     }
@@ -146,9 +130,7 @@ s32 menuWepSpPanelSetUnits(void)
     return 1;
 }
 
-/* The entry lists of a unit's stats record. */
-
-void unitApplyEquippedItems(BattleUnitSide *unit)
+void unitApplyEquippedItems(BattleUnit *unit)
 {
     s32 i;
     s32 j;
@@ -157,7 +139,7 @@ void unitApplyEquippedItems(BattleUnitSide *unit)
 
     if (unit->stats->lookupKey >= 1 && unit->stats->lookupKey <= 12) {
         for (i = 0; i < 3; i++) {
-            entry = unit->stats->targetEntries[i];
+            entry = unit->stats->accessories[i];
             if (entry != 0) {
                 for (j = 0; j < 4; j++) {
                     item = ov02TargetEntryGet(entry)->items[j];
@@ -174,7 +156,7 @@ void unitApplyEquippedItems(BattleUnitSide *unit)
         }
     } else if (unit->stats->lookupKey >= 13 && unit->stats->lookupKey <= 17) {
         for (i = 0; i < 10; i++) {
-            entry = unit->stats->motionEntries[i];
+            entry = unit->stats->disks[i];
             if (entry != 0) {
                 for (j = 0; j < 4; j++) {
                     item = ov02MotionEntryGet(entry)->items[j];
@@ -184,7 +166,7 @@ void unitApplyEquippedItems(BattleUnitSide *unit)
                 }
             }
         }
-    } else if (unit->stats->lookupKey >= 0x12) {
+    } else if (unit->stats->lookupKey >= BATTLE_UNIT_COUNT) {
         for (i = 0; i < 3; i++) {
             item = unit->stats->extraEntries[i];
             if (item != 0) {
@@ -194,7 +176,7 @@ void unitApplyEquippedItems(BattleUnitSide *unit)
     }
 }
 
-void unitApplyPoolItem(BattleUnitSide *unit, s32 item)
+void unitApplyPoolItem(BattleUnit *unit, s32 item)
 {
     ItemPoolEntry *entry;
     BattleStats *stats;
@@ -281,26 +263,26 @@ void unitApplyPoolItem(BattleUnitSide *unit, s32 item)
             stats->critRate = value2;
         }
         if (entry->flags & 0x100) {
-            stats->currentCap += value;
+            stats->maxHp += value;
             if (stats->lookupKey < 13) {
                 limit = 9999;
-            } else if (stats->lookupKey < 0x12) {
+            } else if (stats->lookupKey < BATTLE_UNIT_COUNT) {
                 limit = 99999;
             } else {
                 limit = 999999;
             }
-            if (stats->currentCap < 0) {
-                stats->currentCap = 0;
-            } else if (stats->currentCap > limit) {
-                stats->currentCap = limit;
+            if (stats->maxHp < 0) {
+                stats->maxHp = 0;
+            } else if (stats->maxHp > limit) {
+                stats->maxHp = limit;
             }
         }
         if (entry->flags & 0x200) {
-            stats->secondaryCap += value;
-            if (stats->secondaryCap < 0) {
-                stats->secondaryCap = 0;
-            } else if (stats->secondaryCap >= 1000) {
-                stats->secondaryCap = 999;
+            stats->maxEp += value;
+            if (stats->maxEp < 0) {
+                stats->maxEp = 0;
+            } else if (stats->maxEp >= 1000) {
+                stats->maxEp = 999;
             }
         }
         if (entry->flags & 0x400) {
@@ -312,11 +294,11 @@ void unitApplyPoolItem(BattleUnitSide *unit, s32 item)
             }
         }
         if (entry->flags & 0x800) {
-            stats->unk_86 += value;
-            if (stats->unk_86 < 0) {
-                stats->unk_86 = 0;
-            } else if (stats->unk_86 >= 101) {
-                stats->unk_86 = 100;
+            stats->gaugePercent += value;
+            if (stats->gaugePercent < 0) {
+                stats->gaugePercent = 0;
+            } else if (stats->gaugePercent >= 101) {
+                stats->gaugePercent = 100;
             }
         }
         break;

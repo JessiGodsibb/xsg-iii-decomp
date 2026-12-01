@@ -8,6 +8,11 @@
 #include "ov02/tu003.h"
 #include "ov02/tu060.h"
 #include "ov02/tu071.h"
+#include "ov02/tu055.h"
+#include "ov02/tu050.h"
+#include "ov02/boost_gauge.h"
+#include "ov02/tu053.h"
+#include "ov02/unit_tbl.h"
 
 s32 triangularNumber(s32 lastTerm) {
     s32 i;
@@ -23,10 +28,6 @@ s32 triangularNumber(s32 lastTerm) {
     }
     return triangleSum;
 }
-
-/* Header of an item list: the item count at +0x00 and a second counter at +0x38. */
-
-/* Owner whose item list hangs off +0x2B0. */
 
 s32 triangularRoll(s32 arg0) {
     s32 i;
@@ -48,15 +49,6 @@ s32 triangularRoll(s32 arg0) {
     return result;
 }
 
-
-extern int calcStatGet(BattleUnit *battleUnit, int row, int statMask);
-
-extern BattleUnit *unitTblEntryGet(int index);
-
-extern void battleTargetPickRandom(BattleUnit *attacker, BattleCommand *targetChoice);
-
-extern void thinkDispatch(BattleUnit *unit, BattleCommand *result);
-
 void targetPickLinked(BattleUnit *unit, BattleCommand *choice) {
     BattleUnit *target;
     s16 index;
@@ -66,7 +58,7 @@ void targetPickLinked(BattleUnit *unit, BattleCommand *choice) {
     }
     index = unit->stats->linkedUnit;
     target = unitTblEntryGet(index);
-    if (target == 0 || (target->targetingFlags & 0x8000) != 0) {
+    if (target == 0 || (target->targetingFlags & BATTLE_UNIT_UNTARGETABLE) != 0) {
         battleTargetPickRandom(unit, choice);
     } else {
         choice->target = index;
@@ -75,7 +67,6 @@ void targetPickLinked(BattleUnit *unit, BattleCommand *choice) {
     choice->kind = 1;
     thinkDispatch(unit, choice);
 }
-
 
 extern s32 gPickChunkIndexes[8];
 
@@ -87,10 +78,6 @@ extern s32 gPickSlotCount;
 
 extern s32 gPickTargetCount;
 
-s16 *roboKeyTableGet(s32 key);
-
-s32 entryCostGet(BattleUnit *unit, s32 entry);
-
 void unitPickActionAscending(BattleUnit *unit, BattleCommand *result)
 {
     s32 i;
@@ -99,23 +86,23 @@ void unitPickActionAscending(BattleUnit *unit, BattleCommand *result)
     s32 key;
     s16 *keys;
 
-    if (unitPickHealSlot((BattleUnitSide *) unit, result) != 0) {
+    if (unitPickHealSlot(unit, result) != 0) {
         return;
     }
     gPickChunkCount = gPickSlotCount = gPickTargetCount = 0;
     for (i = 0; i < 7; i++) {
-        keys = roboKeyTableGet(((BattleStats *) unit->stats)->lookupKey) + i;
+        keys = roboKeyTableGet(unit->stats->lookupKey) + i;
         key = *keys;
         if (key != 0) {
-            if (((BattleStats *) unit->stats)->secondaryAmount >= entryCostGet(unit, (s32) ov02ChunkedEntryGet(key))) {
+            if (unit->stats->ep >= entryCostGet(unit, ov02ChunkedEntryGet(key))) {
                 gPickChunkIndexes[gPickChunkCount++] = i;
             }
         }
     }
     for (i = 0; i < 5; i++) {
-        id = ((BattleStats *) unit->stats)->entryNumbers[i];
+        id = unit->stats->entryNumbers[i];
         if (id != 0) {
-            if (((BattleStats *) unit->stats)->secondaryAmount >= entryCostGet(unit, (s32) ov02SlotEntryGet(id))) {
+            if (unit->stats->ep >= entryCostGet(unit, ov02SlotEntryGet(id))) {
                 kind = ov02SlotEntryGet(id)->actionKind;
                 if (kind == 1 || kind == 6) {
                     gPickSlotNumbers[gPickSlotCount++] = id;
@@ -140,23 +127,23 @@ void unitPickActionDescending(BattleUnit *unit, BattleCommand *result)
     s32 key;
     s16 *keys;
 
-    if (unitPickHealSlot((BattleUnitSide *) unit, result) != 0) {
+    if (unitPickHealSlot(unit, result) != 0) {
         return;
     }
     gPickChunkCount = gPickSlotCount = gPickTargetCount = 0;
     for (i = 6; i >= 0; i--) {
-        keys = roboKeyTableGet(((BattleStats *) unit->stats)->lookupKey) + i;
+        keys = roboKeyTableGet(unit->stats->lookupKey) + i;
         key = *keys;
         if (key != 0) {
-            if (((BattleStats *) unit->stats)->secondaryAmount >= entryCostGet(unit, (s32) ov02ChunkedEntryGet(key))) {
+            if (unit->stats->ep >= entryCostGet(unit, ov02ChunkedEntryGet(key))) {
                 gPickChunkIndexes[gPickChunkCount++] = i;
             }
         }
     }
     for (i = 4; i >= 0; i--) {
-        id = ((BattleStats *) unit->stats)->entryNumbers[i];
+        id = unit->stats->entryNumbers[i];
         if (id != 0) {
-            if (((BattleStats *) unit->stats)->secondaryAmount >= entryCostGet(unit, (s32) ov02SlotEntryGet(id))) {
+            if (unit->stats->ep >= entryCostGet(unit, ov02SlotEntryGet(id))) {
                 kind = ov02SlotEntryGet(id)->actionKind;
                 if (kind == 1 || kind == 6) {
                     gPickSlotNumbers[gPickSlotCount++] = id;
@@ -173,7 +160,7 @@ void unitPickActionDescending(BattleUnit *unit, BattleCommand *result)
     }
 }
 
-s32 unitCollectUsableSlots(BattleUnitSide *owner, s32 kind, s32 mask) {
+s32 unitCollectUsableSlots(BattleUnit *owner, s32 kind, s32 mask) {
     CombatCommand *entry;
     s32 *out;
     s32 count;
@@ -188,7 +175,7 @@ s32 unitCollectUsableSlots(BattleUnitSide *owner, s32 kind, s32 mask) {
         if (number == 0) {
             continue;
         }
-        if (owner->stats->secondaryAmount < entryCostGet((BattleUnit *) owner, (s32) entry)) {
+        if (owner->stats->ep < entryCostGet(owner, entry)) {
             continue;
         }
         if (entry->actionKind != kind) {
@@ -206,15 +193,9 @@ s32 unitCollectUsableSlots(BattleUnitSide *owner, s32 kind, s32 mask) {
 
 extern s32 gPickTargetIds[];
 
-int unitTblGet(int side, BattleUnitSide ***table);
-
-s32 unitIsAtQuarter(BattleUnitSide *unit);
-
-s32 calcStatRowMask(BattleUnitSide *unit, s32 row);
-
-s32 unitPickHealSlot(BattleUnitSide *unit, BattleCommand *result)
+s32 unitPickHealSlot(BattleUnit *unit, BattleCommand *result)
 {
-    BattleUnitSide **units;
+    BattleUnit **units;
     s32 count;
     s32 picked;
     s32 i;
@@ -224,9 +205,9 @@ s32 unitPickHealSlot(BattleUnitSide *unit, BattleCommand *result)
     gPickSlotCount = unitCollectUsableSlots(unit, 2, 1);
     if (gPickSlotCount > 0) {
         for (i = 0; i < count; i++) {
-            if (units[i] != 0 && !(units[i]->targetingFlags & 0x8000)) {
+            if (units[i] != 0 && !(units[i]->targetingFlags & BATTLE_UNIT_UNTARGETABLE)) {
                 if (unitIsAtQuarter(units[i]) != 0) {
-                    gPickTargetIds[gPickTargetCount++] = units[i]->stats->targetId;
+                    gPickTargetIds[gPickTargetCount++] = units[i]->stats->tblSlot;
                 }
             }
         }
@@ -246,10 +227,10 @@ s32 unitPickHealSlot(BattleUnitSide *unit, BattleCommand *result)
         for (j = 0; j < gPickSlotCount; j++) {
             CombatCommand *entry = ov02SlotEntryGet(gPickSlotNumbers[j]);
             for (i = 0; i < count; i++) {
-                if (units[i] != 0 && !(units[i]->targetingFlags & 0x8000)) {
-                    if (calcStatGet((BattleUnit *) units[i], entry->statRow, entry->statMask) == 0) {
+                if (units[i] != 0 && !(units[i]->targetingFlags & BATTLE_UNIT_UNTARGETABLE)) {
+                    if (calcStatGet(units[i], entry->statRow, entry->statMask) == 0) {
                         picked = j;
-                        gPickTargetIds[gPickTargetCount++] = units[i]->stats->targetId;
+                        gPickTargetIds[gPickTargetCount++] = units[i]->stats->tblSlot;
                     }
                 }
             }
@@ -268,9 +249,9 @@ s32 unitPickHealSlot(BattleUnitSide *unit, BattleCommand *result)
     gPickSlotCount = unitCollectUsableSlots(unit, 5, 1);
     if (gPickSlotCount > 0) {
         for (i = 0; i < count; i++) {
-            if (units[i] != 0 && !(units[i]->targetingFlags & 0x8000)) {
+            if (units[i] != 0 && !(units[i]->targetingFlags & BATTLE_UNIT_UNTARGETABLE)) {
                 if (calcStatRowMask(units[i], 0) & ~1) {
-                    gPickTargetIds[gPickTargetCount++] = units[i]->stats->targetId;
+                    gPickTargetIds[gPickTargetCount++] = units[i]->stats->tblSlot;
                 }
             }
         }
@@ -291,10 +272,10 @@ s32 unitPickHealSlot(BattleUnitSide *unit, BattleCommand *result)
         for (j = 0; j < gPickSlotCount; j++) {
             CombatCommand *entry = ov02SlotEntryGet(gPickSlotNumbers[j]);
             for (i = 0; i < count; i++) {
-                if (units[i] != 0 && !(units[i]->targetingFlags & 0x8000)) {
-                    if (calcStatGet((BattleUnit *) units[i], entry->statRow, entry->statMask) == 0) {
+                if (units[i] != 0 && !(units[i]->targetingFlags & BATTLE_UNIT_UNTARGETABLE)) {
+                    if (calcStatGet(units[i], entry->statRow, entry->statMask) == 0) {
                         picked = j;
-                        gPickTargetIds[gPickTargetCount++] = units[i]->stats->targetId;
+                        gPickTargetIds[gPickTargetCount++] = units[i]->stats->tblSlot;
                     }
                 }
             }
@@ -312,17 +293,17 @@ s32 unitPickHealSlot(BattleUnitSide *unit, BattleCommand *result)
     return 0;
 }
 
-void listOwnerPickState(BattleUnitSide *owner, s32 *pickedState) {
+void listOwnerPickState(BattleUnit *owner, BattleCommand *pickedState) {
     s32 listLength;
     s32 isBelowHalf;
     BattleStats *ownerList;
 
     ownerList = owner->stats;
-    listLength = ownerList->currentCap;
-    isBelowHalf = ownerList->currentAmount < (listLength / 2);
+    listLength = ownerList->maxHp;
+    isBelowHalf = ownerList->hp < (listLength / 2);
     if (isBelowHalf != 0) {
-        *pickedState = 7;
+        pickedState->kind = 7;
         return;
     }
-    unitPickActionDescending((BattleUnit *) owner, (BattleCommand *) pickedState);
+    unitPickActionDescending(owner, pickedState);
 }

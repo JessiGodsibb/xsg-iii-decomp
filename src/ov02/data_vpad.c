@@ -16,6 +16,11 @@
 #include "ov02/tu060.h"
 #include "main/battle_shared.h"
 #include "ov02/tu071.h"
+#include "ov02/tu050.h"
+#include "ov02/tu048.h"
+#include "ov02/tu005.h"
+#include "ov02/tu019.h"
+#include "ov02/unit_tbl.h"
 
 /* Rebuilds the key list: zeroes the buffer, copies the lookup key of every live unit into it in table order, then walks it. */ void keyBuffClear(void);
 void counterSetNonNegative(int mode);
@@ -32,8 +37,6 @@ void mrPackDispatchMode(s32 mode);
 
 s32 sceneStateTick(void);
 
-s32 seVoiceStartDefaultCall(s32);
-
 s32 vpadMenuInputVertical(void) {
     s32 buttons;
     s32 tail;
@@ -47,9 +50,9 @@ s32 vpadMenuInputVertical(void) {
         mrPackDispatchMode(1);
     } else if (buttons & PAD_DOWN) {
         mrPackDispatchMode(2);
-    } else if (tail & 0x20) {
+    } else if (tail & PAD_CIRCLE) {
         mrPackDispatchMode(5);
-    } else if (tail & 0x80) {
+    } else if (tail & PAD_SQUARE) {
         mrPackDispatchMode(6);
     }
     state = sceneStateTick();
@@ -77,9 +80,9 @@ int vpadMenuInput(void) {
         mrPackDispatchMode(4);
     } else if (buttons & PAD_RIGHT) {
         mrPackDispatchMode(3);
-    } else if (tail & 0x20) {
+    } else if (tail & PAD_CIRCLE) {
         mrPackDispatchMode(5);
-    } else if (tail & 0x80) {
+    } else if (tail & PAD_SQUARE) {
         mrPackDispatchMode(6);
     }
 
@@ -95,32 +98,25 @@ int func_002ACAB0(int);
 int stateFlag0010Set(int);
 int stateFlag0080Set(int);
 void vpadActorSet(int value);
-int *targetingSlotGet(void *, int);
 
-void battleUnitVPadEnable(BattleUnitSide *battleUnit) {
+void battleUnitVPadEnable(BattleUnit *battleUnit) {
     vpadMenuBuild(battleUnit);
     func_002ACAB0(1);
     stateFlag0010Set(1);
     stateFlag0080Set(1);
     vpadActorSet((int) battleUnit->motionActor);
-    sceneStateDispatch(*targetingSlotGet(battleUnit, 0));
+    sceneStateDispatch(targetingSlotGet(battleUnit, 0)->line);
 }
 
-/* One 0x10-byte record of the slot table gVPadSlots (splat name, no config symbol); only the word at +0x00 is read here. */
-typedef struct VPadSlot {
-    int active;                         /* +0x00 */
-    unsigned char pad_04[0xC];
-} VPadSlot;
-extern VPadSlot gVPadSlots[];
+extern VPadMenuSlot gVPadMenuSlots[8];
 extern s8 gVPadSlotIds[];
-void targetingSlotSet(BattleUnitSide *unit, s32 mode, s32 first, s32 second);
 
-signed char vpadSlotValueGet(int unitId) {
+s8 vpadSlotValueGet(BattleUnit *unit) {
     int vpadSlotIndex;
 
     vpadSlotIndex = vpadMenuInputVertical();
-    if (gVPadSlots[vpadSlotIndex].active != 0) {
-        targetingSlotSet((BattleUnitSide *) unitId, 0, vpadSlotIndex, 0);
+    if (gVPadMenuSlots[vpadSlotIndex].isUsable != 0) {
+        targetingSlotSet(unit, 0, vpadSlotIndex, 0);
         return gVPadSlotIds[vpadSlotIndex];
     }
     return 0;
@@ -149,28 +145,13 @@ typedef struct VPadMenuTable {
     VPadMenuEntry entries[8];
 } VPadMenuTable;
 
-typedef struct VPadMenuSlot {
-    char *name;
-    char *help;
-    int cost;
-    int isUsable;
-} VPadMenuSlot;
-
 extern VPadMenuTable gVPadMenuTable;
-
-extern VPadMenuSlot gVPadMenuSlots[8];
-
-char *stringTableGet(int);
-
-int calcStatGet(BattleUnitSide *battleUnit, int row, int statMask);
-
-int func_00A839D0(BattleUnitSide *battleUnit, int);
 
 void *memset(void *destination, int value, unsigned int count);
 
 int func_002AC328(VPadMenuSlot *, int);
 
-void vpadMenuBuild(BattleUnitSide *battleUnit)
+void vpadMenuBuild(BattleUnit *battleUnit)
 {
     VPadMenuTable table = gVPadMenuTable;
     int key;
@@ -178,7 +159,7 @@ void vpadMenuBuild(BattleUnitSide *battleUnit)
     int n;
 
     key = battleUnit->stats->lookupKey;
-    memset(gVPadMenuSlots, 0, 0x80);
+    memset(gVPadMenuSlots, 0, sizeof(gVPadMenuSlots));
     for (i = 0; i < 8; i++) {
         gVPadSlotIds[i] = table.entries[i].id;
         gVPadMenuSlots[i].name = stringTableGet(table.entries[i].nameId);
@@ -206,14 +187,14 @@ void vpadMenuBuild(BattleUnitSide *battleUnit)
     for (n = 1; n < 0x40; n++) {
         int mask = 0xA;
 
-        if (ov02BattleSlotCountGet(n) != 0) {
+        if (ov02ItemCountGet(n) != 0) {
             if ((ov02BattleSlotGet(n)->readyFlags & mask) == mask) {
                 gVPadMenuSlots[4].isUsable = 1;
                 break;
             }
         }
     }
-    if (battleUnit->stats->lookupKey >= 0x12) {
+    if (battleUnit->stats->lookupKey >= BATTLE_UNIT_COUNT) {
         gVPadMenuSlots[4].isUsable = 0;
     }
     for (n = 1; n < 0x36; n++) {
@@ -223,12 +204,12 @@ void vpadMenuBuild(BattleUnitSide *battleUnit)
         }
     }
     gVPadMenuSlots[5].isUsable = 1;
-    if (battleUnit->stats->lookupKey < 0x12) {
-        gVPadMenuSlots[6].isUsable = func_00A839D0(battleUnit, 0) > 0;
+    if (battleUnit->stats->lookupKey < BATTLE_UNIT_COUNT) {
+        gVPadMenuSlots[6].isUsable = reserveMembersGet(battleUnit, 0) > 0;
     } else {
         gVPadMenuSlots[6].isUsable = 0;
     }
-    if ((gSbThreadBlock.threadFlags & 2) || (battleUnit->targetingFlags & 0x400)) {
+    if ((gSbThreadBlock.threadFlags & 2) || (battleUnit->targetingFlags & BATTLE_UNIT_FACING_AWAY)) {
         gVPadMenuSlots[7].isUsable = 0;
     } else {
         gVPadMenuSlots[7].isUsable = 1;
@@ -286,35 +267,12 @@ void xglStudioMainCameraMove(void) {
     stateFlag0020Set(0);
 }
 
-typedef struct VPadStatSnapshot {
-    u8 *name;                /* +0x00 */
-    int currentAmount;       /* +0x04 */
-    int currentCap;          /* +0x08 */
-    int secondaryAmount;     /* +0x0C */
-    int secondaryCap;        /* +0x10 */
-    int field14;             /* +0x14 */
-    int field18;             /* +0x18 */
-    int field1C;             /* +0x1C */
-    int field20;             /* +0x20 */
-    int rowMask1;            /* +0x24 */
-    int rowMask0;            /* +0x28 */
-    unsigned char byte2C;    /* +0x2C */
-    unsigned char byte2D;    /* +0x2D */
-    unsigned char byte2E;    /* +0x2E */
-    unsigned char byte2F;    /* +0x2F */
-    unsigned char byte30;    /* +0x30 */
-} VPadStatSnapshot;
-
-int calcStatRowMask(BattleUnitSide *battleUnit, int row);
-
-void vpadStatSnapshotFill(BattleUnitSide *battleUnit, VPadStatSnapshot *out);
-
-void vpadStatSnapshotFill(BattleUnitSide *battleUnit, VPadStatSnapshot *out) {
+void vpadStatSnapshotFill(BattleUnit *battleUnit, VPadStatSnapshot *out) {
     out->name = batUnitNameGet(battleUnit->stats->lookupKey);
-    out->currentAmount = battleUnit->stats->currentAmount;
-    out->currentCap = battleUnit->stats->currentCap;
-    out->secondaryAmount = battleUnit->stats->secondaryAmount;
-    out->secondaryCap = battleUnit->stats->secondaryCap;
+    out->hp = battleUnit->stats->hp;
+    out->maxHp = battleUnit->stats->maxHp;
+    out->ep = battleUnit->stats->ep;
+    out->maxEp = battleUnit->stats->maxEp;
     out->field14 = battleUnit->stats->breakAmount;
     out->field18 = battleUnit->stats->maxBreak;
     out->field1C = battleUnit->stats->lookupKey;
@@ -328,17 +286,15 @@ void vpadStatSnapshotFill(BattleUnitSide *battleUnit, VPadStatSnapshot *out) {
     out->field20 = battleUnit->stats->unk_24;
 }
 
-int unitTblGet(int side, struct BattleUnit ***sideUnitTable);
-
-void sceneSlotParamApply(int slotIndex, void *slotParams);
+void sceneSlotParamApply(int slotIndex, VPadStatSnapshot *slotParams);
 
 void sceneCellBytesSet(s8 cellByte);
 
-extern unsigned char gVPadPartyStats[0x38];
+extern VPadStatSnapshot gVPadPartyStats;
 
 void vpadPartyStatsUpdate(void) {
-    struct BattleUnit **records;
-    struct BattleUnit *record;
+    BattleUnit **records;
+    BattleUnit *record;
     int count;
     int i;
 
@@ -350,38 +306,34 @@ void vpadPartyStatsUpdate(void) {
             if (record == 0 || (record->targetingFlags & 0x4000)) {
                 func_002ACAE8(i + 1, 0);
             } else {
-                vpadStatSnapshotFill((BattleUnitSide *) record, (VPadStatSnapshot *) gVPadPartyStats);
+                vpadStatSnapshotFill(record, &gVPadPartyStats);
                 func_002ACAE8(i + 1, 1);
-                sceneSlotParamApply(i + 1, gVPadPartyStats);
+                sceneSlotParamApply(i + 1, &gVPadPartyStats);
             }
             i++;
         } while (i < count);
     }
-    sceneCellBytesSet((dataVPadReadButtons(0) & 5) != 0);
+    sceneCellBytesSet((dataVPadReadButtons(0) & (PAD_L2 | PAD_L1)) != 0);
 }
 
-struct VPadSceneSlotParam {
-    unsigned char unmodeled_00[0x38];
-};
-
-extern struct VPadSceneSlotParam gVPadTargetStats;
+extern VPadStatSnapshot gVPadTargetStats;
 
 void sceneDataByteSet(signed char value);
 
 void vpadTargetStatsUpdate(void) {
-    int temp;
+    BattleUnit *target;
 
-    temp = advanceBlockGet()->queueCursor;
-    if (temp != 0) {
-        vpadStatSnapshotFill((BattleUnitSide *) temp, (VPadStatSnapshot *) &gVPadTargetStats);
+    target = advanceBlockGet()->pickedTarget;
+    if (target != 0) {
+        vpadStatSnapshotFill(target, &gVPadTargetStats);
         sceneSlotParamApply(5, &gVPadTargetStats);
         sceneDataByteSet(vpadInfoLevelGet());
     }
 }
 
 s32 vpadInfoLevelGet(void) {
-    struct BattleUnit **units;
-    struct BattleUnit *unit;
+    BattleUnit **units;
+    BattleUnit *unit;
     int count;
     int i;
     s32 result;
@@ -396,11 +348,11 @@ s32 vpadInfoLevelGet(void) {
         unit = units[i];
         if (unit == 0)
             continue;
-        if (unitPoolBonusGet((BattleUnitSide *) unit, 0xB, 2, 0) != 0) {
+        if (unitPoolBonusGet(unit, 0xB, 2, 0) != 0) {
             result = 3;
             break;
         }
-        if (unitPoolBonusGet((BattleUnitSide *) units[i], 0xB, 1, 0) != 0) {
+        if (unitPoolBonusGet(units[i], 0xB, 1, 0) != 0) {
             result = 2;
             break;
         }
@@ -418,21 +370,20 @@ void dataVPadReset(void) {
 /* Zero-filled 128-byte key list written by keyBuffClear; splat name, no config symbol. */
 extern int gBattleUnitLookupKeys[32];
 
-struct BattleUnit *battleUnitGet(int index);
 void menuWepSpPanelApplySlots(int *list);
 
 /* Rebuilds the key list: zeroes the buffer, copies the lookup key of every live unit into it in table order, then walks it. */
 void keyBuffClear(void) {
     int *keyListCursor;
     int i;
-    struct BattleUnit *battleUnit;
+    BattleUnit *battleUnit;
 
     memset(gBattleUnitLookupKeys, 0, 0x80);
     keyListCursor = gBattleUnitLookupKeys;
     for (i = 0; i < battleUnitCount(); i++) {
         battleUnit = battleUnitGet(i);
-        if (battleUnit != 0 && !(battleUnit->targetingFlags & 0x8000)) {
-            *keyListCursor = battleUnit->lookupKeyRecord->lookupKey;
+        if (battleUnit != 0 && !(battleUnit->targetingFlags & BATTLE_UNIT_UNTARGETABLE)) {
+            *keyListCursor = battleUnit->stats->lookupKey;
             keyListCursor++;
         }
     }
@@ -440,8 +391,6 @@ void keyBuffClear(void) {
 }
 
 void menuWepSpPanelResetTable(int entry, int kind);
-
-int unitIsBroken();
 
 /* Walks the unit table once: remembers the table slot of the counter unit, feeds one record per live
  * unit to menuWepSpPanelResetTable with a kind (4 normally, 3 when a flag is set, 2 before / 1 after
@@ -452,7 +401,7 @@ void vpadTurnOrderPanelUpdate(int arg0) {
     int result;
     int remaining;
     int kind;
-    struct BattleUnit *unit;
+    BattleUnit *unit;
 
     i = 0;
     count = 0;
@@ -465,7 +414,7 @@ void vpadTurnOrderPanelUpdate(int arg0) {
                 result = count;
             }
             kind = 4;
-            if (!(unit->targetingFlags & 0x8000)) {
+            if (!(unit->targetingFlags & BATTLE_UNIT_UNTARGETABLE)) {
                 if (unitIsBroken(unit) != 0) {
                     kind = 3;
                 } else {
@@ -479,11 +428,9 @@ void vpadTurnOrderPanelUpdate(int arg0) {
     counterSetNonNegative(arg0 > 0 ? remaining : result);
 }
 
-struct BattleUnit *battleTableCellGet(int row, int column);
-
 void menuWepSpPanelSetAltState(int requestedState);
 
-void vpadUnitPanelClear(struct BattleUnit *unit) {
+void vpadUnitPanelClear(BattleUnit *unit) {
     int i;
     int col;
 
@@ -496,7 +443,7 @@ void vpadUnitPanelClear(struct BattleUnit *unit) {
     for (i = 0; i < 2; i++) {
         for (col = 0; col < 2; col++) {
             if (battleTableCellGet(i, col) == unit) {
-                menuWepSpPanelSetAltState(unit->lookupKeyRecord->lookupKey >= 0x12);
+                menuWepSpPanelSetAltState(unit->stats->lookupKey >= BATTLE_UNIT_COUNT);
             }
         }
     }
@@ -512,8 +459,8 @@ void vpadActionDisable(void) {
 
 int menuWepSpPanelSetActive(int, short, int);
 
-void vpadBindLookupKey(struct BattleUnit *battleUnit, int wepSpPanelIndex, int mode) {
-    menuWepSpPanelSetActive(wepSpPanelIndex, battleUnit->lookupKeyRecord->lookupKey, mode != 1);
+void vpadBindLookupKey(BattleUnit *battleUnit, int wepSpPanelIndex, int mode) {
+    menuWepSpPanelSetActive(wepSpPanelIndex, battleUnit->stats->lookupKey, mode != 1);
 }
 
 int menuWepSpPanelSetLimitState(int);
@@ -521,13 +468,13 @@ int menuWepSpPanelSetLimitIndex(int);
 
 /* Selects the 0x12-threshold flag of the record at 0x2B0 (1 when its 16-bit count is at least 0x12),
  * then calls menuWepSpPanelSetLimitState or menuWepSpPanelSetLimitIndex with it, chosen by unitIsBroken. */
-void vpadApplyCountLimit(struct BattleUnit *battleUnit)
+void vpadApplyCountLimit(BattleUnit *battleUnit, s32 count)
 {
     int limitReached;
 
     limitReached = 0;
-    limitReached = (battleUnit->lookupKeyRecord->lookupKey < 0x12) == limitReached;
-    if (unitIsBroken() != 0)
+    limitReached = (battleUnit->stats->lookupKey < BATTLE_UNIT_COUNT) == limitReached;
+    if (unitIsBroken(battleUnit) != 0)
     {
         menuWepSpPanelSetLimitState(limitReached);
         return;

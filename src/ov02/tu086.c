@@ -38,7 +38,7 @@ s32 slotGetReadyValue(s32 id, s32 *readyValue) {
 
     isReady = (ov02BattleSlotGet(id)->readyFlags & 0x12) == 0x12;
     if ((isReady != 0) && (readyValue != 0)) {
-        *readyValue = ov02BattleSlotCountGet(id);
+        *readyValue = ov02ItemCountGet(id);
     }
     return isReady;
 }

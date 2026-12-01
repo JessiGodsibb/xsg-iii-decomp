@@ -7,29 +7,12 @@
 #include "ov02/mons_slot.h"
 #include "ov02/tu003.h"
 #include "ov02/tu060.h"
-
-struct BattleUnit;
-
-struct UnitBitTable {
-    int storedStatDelta;                /* +0x00 */
-    unsigned char unmodeled_004[0x16];
-    unsigned short motionFlags;         /* +0x1A */
-    unsigned char unmodeled_01C[0x80 - 0x1C];
-    short unk_80;                       /* +0x80 */
-    unsigned char unmodeled_082[0x86 - 0x82];
-    short unk_86;                       /* +0x86 */
-    unsigned char unmodeled_088[0x8A - 0x88];
-    short unk_8A;                       /* +0x8A */
-    short unk_8C;                       /* +0x8C */
-    unsigned char unmodeled_08E[0x90 - 0x8E];
-    signed char byBit[2][32];           /* +0x90 */
-};
-
-int unitTblGet(int side, BattleUnit ***table);
-int calcStatGet(BattleUnit *battleUnit, int row, int statMask);
-void calcStatReset(BattleUnit *battleUnit, int row, int statMask);
-void calcHp(BattleUnit *battleUnit, int delta);
-void unitShowTurnDamage(BattleUnit *battleUnit, int delta, int kind);
+#include "ov02/tu071.h"
+#include "ov02/boost_gauge.h"
+#include "ov02/tu045.h"
+#include "ov02/tu011.h"
+#include "ov02/tu009.h"
+#include "ov02/unit_tbl.h"
 
 s32 statCodeFromIndex(s32 statNumber) {
     return statNumber + 0x7A;
@@ -77,7 +60,7 @@ int calcStatGet(BattleUnit *battleUnit, int row, int statMask)
         return 0;
     }
     bitIndex = statFlagBitIndex(statMask);
-    return battleUnit->bitTable->byBit[row][bitIndex];
+    return battleUnit->stats->byBit[row][bitIndex];
 }
 
 void calcStatSet(BattleUnit *unit, s32 row, s32 statMask)
@@ -96,37 +79,35 @@ void calcStatSet(BattleUnit *unit, s32 row, s32 statMask)
     }
 }
 
-s16 *ov02PairEntryGet(s32 row, s32 bitIndex);
-
 void calcStatSetBit(BattleUnit *battleUnit, s32 row, s32 statMask, s32 bitIndex)
 {
     s16 value;
 
     if (row == 0) {
         if (statMask == 0x2000) {
-            if ((battleUnit->bitTable->motionFlags & 3) == 0) {
+            if ((battleUnit->stats->motionFlags & 3) == 0) {
                 return;
             }
         }
         if (statMask == 0x1000) {
-            if (battleUnit->bitTable->byBit[0][bitIndex] > 0) {
+            if (battleUnit->stats->byBit[0][bitIndex] > 0) {
                 return;
             }
-            if (battleRollPercent(battleUnit->bitTable->unk_86) != 0) {
+            if (battleRollPercent(battleUnit->stats->gaugePercent) != 0) {
                 return;
             }
         }
     }
-    if (battleUnit->bitTable->unk_8A > 0 && battleUnit->bitTable->unk_8C > 0) {
+    if (battleUnit->stats->modeNumber > 0 && battleUnit->stats->activeMode > 0) {
         return;
     }
     if (row == 0 && statMask == 0x4000) {
-        if (battleUnit->bitTable->byBit[0][bitIndex] > 0) {
+        if (battleUnit->stats->byBit[0][bitIndex] > 0) {
             return;
         }
     }
-    value = ov02PairEntryGet(row, bitIndex)[2];
-    battleUnit->bitTable->byBit[row][bitIndex] = value;
+    value = ov02PairEntryGet(row, bitIndex)->turns;
+    battleUnit->stats->byBit[row][bitIndex] = value;
 }
 
 void calcStatReset(BattleUnit *battleUnit, int row, int statMask)
@@ -148,7 +129,7 @@ void calcStatReset(BattleUnit *battleUnit, int row, int statMask)
 }
 
 void calcStatClearBit(BattleUnit *battleUnit, s32 row, s32 unused_arg2, s32 bitIndex) {
-    battleUnit->bitTable->byBit[row][bitIndex] = 0;
+    battleUnit->stats->byBit[row][bitIndex] = 0;
 }
 
 s32 calcStatRowMask(BattleUnit *battleUnit, s32 row) {
@@ -168,31 +149,29 @@ s32 calcStatRowMask(BattleUnit *battleUnit, s32 row) {
     return mask;
 }
 
-extern void unitUpdateStatSefs(BattleUnit *battleUnit);
-
 void calcStatTurn(BattleUnit *battleUnit)
 {
-    struct UnitBitTable *bitTable;
+    BattleStats *stats;
     s32 row;
     s32 bit;
     s32 count;
     BattleUnitCommand arg;
 
-    bitTable = battleUnit->bitTable;
+    stats = battleUnit->stats;
     for (row = 0; row < 2; row++) {
         for (bit = 0; bit < 0x20; bit++) {
-            count = bitTable->byBit[row][bit];
+            count = stats->byBit[row][bit];
             if (count > 0) {
                 count = count - 1;
                 if (count <= 0) {
                     count = 0;
                     if (row == 0 && bit == statFlagBitIndex(1)) {
-                        battleUnit->bitTable->unk_80 = 0;
+                        battleUnit->stats->breakAmount = 0;
                         arg.command = 9;
-                        unitCommandQueuePush((BattleUnit *) battleUnit, &arg);
+                        unitCommandQueuePush(battleUnit, &arg);
                     }
                 }
-                bitTable->byBit[row][bit] = count;
+                stats->byBit[row][bit] = count;
             }
         }
     }
@@ -207,8 +186,8 @@ void unitRollRandomStat(BattleUnit *battleUnit)
 
     if (calcStatGet(battleUnit, 0, 0x1000) == 1) {
         buffer.command = 0x18;
-        unitCommandQueuePush((BattleUnit *) battleUnit, &buffer);
-        battleUnit->targetingFlags |= 1;
+        unitCommandQueuePush(battleUnit, &buffer);
+        battleUnit->targetingFlags |= BATTLE_UNIT_COMMAND_ACTIVE;
     } else {
         calcStatSet(battleUnit, 0, gRandomStatMasks[rnd(5)]);
     }
@@ -218,18 +197,12 @@ void battleUnitApplyFlagDamage(BattleUnit *battleUnit) {
     s32 damage;
 
     if (calcStatGet(battleUnit, 0, 0x4000) == 1) {
-        damage = *(s32 *) battleUnit->lookupKeyRecord * 0x28;
+        damage = *(s32 *) battleUnit->stats * 0x28;
         calcHp(battleUnit, -(damage / 100));
     }
 }
 
-#define turnStats ((BattleStats *) battleUnit->bitTable)
-
-void calcEp(BattleUnit *battleUnit, s32 amount);
-
-void calcBreak(BattleUnit *battleUnit, s32 amount);
-
-void calcTurnEnd(BattleUnit *battleUnit, CombatTarget *target)
+void unitTurnEndDrains(BattleUnit *battleUnit, CombatTarget *target)
 {
     s32 damage;
     s32 secondary;
@@ -239,44 +212,44 @@ void calcTurnEnd(BattleUnit *battleUnit, CombatTarget *target)
     points = 0;
     secondary = 0;
     if (calcStatGet(battleUnit, 0, 0x8000) != 0 && target->unit != 0 && (u8) target->kindWord == 1) {
-        if (turnStats->lastDamage > 0) {
-            damage = turnStats->lastDamage;
+        if (battleUnit->stats->lastDamage > 0) {
+            damage = battleUnit->stats->lastDamage;
         }
     }
     if (calcStatGet(battleUnit, 0, 4) != 0) {
-        damage += turnStats->currentCap / 5;
+        damage += battleUnit->stats->maxHp / 5;
     }
     if (calcStatGet(battleUnit, 1, 4) != 0) {
-        damage -= turnStats->currentCap / 10;
+        damage -= battleUnit->stats->maxHp / 10;
     }
     if (calcStatGet(battleUnit, 1, 8) != 0) {
-        secondary = -(turnStats->secondaryCap / 20);
+        secondary = -(battleUnit->stats->maxEp / 20);
     }
     if (calcStatGet(battleUnit, 1, 0x10) != 0) {
-        points = -(turnStats->maxBreak / 6);
+        points = -(battleUnit->stats->maxBreak / 6);
     }
     if (calcStatGet(battleUnit, 1, 0x100000) != 0) {
-        turnStats->physAttack += 5;
+        battleUnit->stats->physAttack += 5;
     }
     if (calcStatGet(battleUnit, 1, 0x200000) != 0) {
-        turnStats->magAttack += 5;
+        battleUnit->stats->magAttack += 5;
     }
     if (calcStatGet(battleUnit, 1, 0x400000) != 0) {
-        turnStats->physDefence += 5;
+        battleUnit->stats->physDefence += 5;
     }
     if (calcStatGet(battleUnit, 1, 0x800000) != 0) {
-        turnStats->magDefence += 5;
+        battleUnit->stats->magDefence += 5;
     }
     if (damage != 0) {
-        if (damage >= turnStats->currentAmount) {
-            damage = turnStats->currentAmount - 1;
+        if (damage >= battleUnit->stats->hp) {
+            damage = battleUnit->stats->hp - 1;
             if (damage < 0) {
                 damage = 0;
             }
         }
         calcHp(battleUnit, -damage);
         unitShowTurnDamage(battleUnit, damage, 0);
-        turnStats->mainEntryUnit = 0;
+        battleUnit->stats->mainEntryUnit = 0;
     }
     if (secondary != 0) {
         calcEp(battleUnit, -secondary);
@@ -306,12 +279,12 @@ void battleUnitsApplyStatDelta(void)
         if (affectedUnit == 0) {
             continue;
         }
-        if (affectedUnit->targetingFlags & 0x8000) {
+        if (affectedUnit->targetingFlags & BATTLE_UNIT_UNTARGETABLE) {
             if (calcStatGet(affectedUnit, 1, 2) != 0) {
-                statDelta = -affectedUnit->bitTable->storedStatDelta;
+                statDelta = -affectedUnit->stats->maxHp;
                 calcStatReset(affectedUnit, 1, 2);
             } else if (calcStatGet(affectedUnit, 1, 1) != 0) {
-                statDelta = affectedUnit->bitTable->storedStatDelta / 2;
+                statDelta = affectedUnit->stats->maxHp / 2;
                 statDelta = -statDelta;
                 calcStatReset(affectedUnit, 1, 1);
             }

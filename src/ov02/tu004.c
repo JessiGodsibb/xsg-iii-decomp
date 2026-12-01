@@ -8,33 +8,29 @@
 #include "ov02/tu003.h"
 #include "ov02/tu071.h"
 #include "shared.h"
+#include "ov02/tu004.h"
 
 struct BattleUnit;
 
-s32 unitCountCommandTargets(struct BattleUnit *unit, void *entry)
+s32 unitCountCommandTargets(BattleUnit *unit, void *entry)
 {
     Combatant request;
 
-    request.unit = (BattleUnitSide *) unit;
+    request.unit = unit;
     request.command = entry;
-    return func_00A94DC0(&request, 0);
+    return combatSessionCollectTargets(&request, 0);
 }
 
 #include "main/xenoActor.h"
 #include "ov02/tu060.h"
-#include "ov02/tu009.h"
 
-typedef signed char s8;
-typedef int s32;
-
-s32 entryCostGet();
 s32 unitSlotUsable(BattleUnit *battleUnit, s32 itemNumber)
 {
     CombatCommand *itemSlotDetail;
     s32 slotUsableFlags;
     s32 flagMask;
     itemSlotDetail = ov02ItemEntryGet(itemNumber);
-    if (!(battleUnit->stats->secondaryAmount >= entryCostGet(battleUnit, itemSlotDetail)))
+    if (!(battleUnit->stats->ep >= entryCostGet(battleUnit, itemSlotDetail)))
     {
         return 0;
     }
@@ -48,7 +44,7 @@ s32 unitRecordSlotUsable(BattleUnit *battleUnit, s32 slotNumber)
     CombatCommand *slotDetail;
 
     slotDetail = ov02SlotEntryGet(slotNumber);
-    if (!(battleUnit->stats->secondaryAmount >= entryCostGet(battleUnit, slotDetail))) {
+    if (!(battleUnit->stats->ep >= entryCostGet(battleUnit, slotDetail))) {
         return 0;
     }
     return unitCountCommandTargets(battleUnit, slotDetail) > 0;
@@ -60,7 +56,7 @@ s32 unitStockSlotUsable(BattleUnit *battleUnit, s32 actionNumber)
     s32 boostStock;
 
     actionSlotDetail = ov02ActionEntryGet(actionNumber);
-    boostStock = boostGaugeGet((BattleUnitSide *) battleUnit)->stock;
+    boostStock = boostGaugeGet(battleUnit)->stock;
     if (!(boostStock >= entryCostGet(battleUnit, actionSlotDetail))) {
         return 0;
     }

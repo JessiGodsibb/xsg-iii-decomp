@@ -7,8 +7,11 @@
 #include "main/battle_shared.h"
 #include "ov02/tu060.h"
 #include "ov02/mons_slot.h"
+#include "ov02/calc.h"
+#include "ov02/tu005.h"
+#include "ov02/unit_tbl.h"
 
-int func_00A839A8(int kind)
+int kindIsEightToTen(int kind)
 {
     switch (kind) {
     case 8:
@@ -19,27 +22,12 @@ int func_00A839A8(int kind)
     return 0;
 }
 
-/* Minimal view of the entry returned by battleEntryFindByKey/battleEntrySlot:
- * only the signed word at +0x38 is read here. */
-typedef struct BattleEntry BattleEntry;
+void *memset(void *destination, int value, unsigned int count);
 
-struct BattleEntry {
-    unsigned char unmodeled_00[0x38];
-    int unk_38;
-};
-
-extern int unitTblGet(int side, BattleUnit ***sideUnitTable);
-
-extern BattleEntry *battleEntryFindByKey(int key);
-
-extern BattleEntry *battleEntrySlot(s32 key);
-
-extern void *memset(void *destination, int value, unsigned int count);
-
-int func_00A839D0(s32 arg0, int *found)
+int reserveMembersGet(BattleUnit *unit, int *found)
 {
     BattleUnit **table;
-    BattleEntry *entry;
+    BattleStats *entry;
     int count;
     int total;
     int result;
@@ -60,7 +48,7 @@ int func_00A839D0(s32 arg0, int *found)
         for (; i < total; i++) {
             key = battleCurrentRosterEntryIdGet(i);
             for (j = 0; j < count; j++) {
-                if (table[j] != 0 && table[j]->lookupKeyRecord->lookupKey == key) {
+                if (table[j] != 0 && table[j]->stats->lookupKey == key) {
                     break;
                 }
             }
@@ -69,7 +57,7 @@ int func_00A839D0(s32 arg0, int *found)
                 if (entry == 0) {
                     entry = battleEntrySlot(key);
                 }
-                if (entry->unk_38 > 0) {
+                if (entry->hp > 0) {
                     if (found != 0) {
                         *out = key;
                     }
@@ -82,7 +70,7 @@ int func_00A839D0(s32 arg0, int *found)
     return result;
 }
 
-int func_00A83B10(void) {
+int battleStartBoostAward(void) {
     int gauge;
     int roll;
 

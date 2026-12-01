@@ -2,21 +2,22 @@
  * OV02 original TU 52: 0x00a94c68..0x00a95088 (3 functions)
  */
 #include "common.h"
+#include "main/battle_shared.h"
+#include "ov02/tu060.h"
 #include "ov02/tu052.h"
 #include "ov02/tu003.h"
 #include "ov02/tu071.h"
 #include "shared.h"
+#include "ov02/unit_tbl.h"
 
-int unitTblGet(int side, BattleUnitSide ***table);
-
-s32 func_00A94C68(Combatant *record, BattleUnitSide *value)
+s32 combatSessionPickTargets(Combatant *record, BattleUnit *value)
 {
     CombatSession *session;
     s32 i;
     CombatSession *slot;
 
     session = battleRecordBlockGet();
-    func_00A94DC0(record, value);
+    combatSessionCollectTargets(record, value);
     if (record->command->flags & 0x80) {
         if (value != 0) {
             for (i = 0; i < session->targetCount; i++) {
@@ -34,12 +35,12 @@ s32 func_00A94C68(Combatant *record, BattleUnitSide *value)
     return session->targetCount;
 }
 
-s32 func_00A94DC0(Combatant *record, BattleUnitSide *value)
+s32 combatSessionCollectTargets(Combatant *record, BattleUnit *value)
 {
-    BattleUnitSide *singleTarget[1];
-    BattleUnitSide **sideUnits;
+    BattleUnit *singleTarget[1];
+    BattleUnit **sideUnits;
     CombatSession *session;
-    BattleUnitSide *attacker;
+    BattleUnit *attacker;
     s32 actionFlags;
     s32 accepted;
     s32 sideCount;
@@ -52,22 +53,22 @@ s32 func_00A94DC0(Combatant *record, BattleUnitSide *value)
     session->targetCount = 0;
     if ((actionFlags & 0x88) == 0) {
         accepted = 0;
-        if (value != 0 && func_00A95058(record, value)) {
+        if (value != 0 && unitCanBeTargeted(record, value)) {
             if (actionFlags & 4) {
                 if (attacker == value) {
                     accepted = 1;
                 }
             } else if (actionFlags & 0x10) {
-                if (value->targetingFlags & 0x8000) {
+                if (value->targetingFlags & BATTLE_UNIT_UNTARGETABLE) {
                     accepted = 1;
                 }
             } else {
-                if (!(value->targetingFlags & 0x8000)) {
+                if (!(value->targetingFlags & BATTLE_UNIT_UNTARGETABLE)) {
                     accepted = 1;
                 }
             }
             if (actionFlags & 0x40) {
-                if ((value->stats->motionFlags & 0x10) && !(value->targetingFlags & 0x400)) {
+                if ((value->stats->motionFlags & 0x10) && !(value->targetingFlags & BATTLE_UNIT_FACING_AWAY)) {
                     accepted = 1;
                 } else {
                     accepted = 0;
@@ -87,32 +88,32 @@ s32 func_00A94DC0(Combatant *record, BattleUnitSide *value)
         if ((actionFlags & 3) == 3) {
             side = 2;
         } else if (actionFlags & 1) {
-            if (attacker->stats->lookupKey >= 0x12) {
+            if (attacker->stats->lookupKey >= BATTLE_UNIT_COUNT) {
                 side = 1;
             } else {
                 side = 0;
             }
         } else {
-            side = attacker->stats->lookupKey < 0x12;
+            side = attacker->stats->lookupKey < BATTLE_UNIT_COUNT;
         }
         sideCount = unitTblGet(side, &sideUnits);
     }
     for (unitIndex = 0; unitIndex < sideCount; unitIndex++) {
-        if (sideUnits[unitIndex] == 0 || !func_00A95058(record, sideUnits[unitIndex])) {
+        if (sideUnits[unitIndex] == 0 || !unitCanBeTargeted(record, sideUnits[unitIndex])) {
             continue;
         }
         if (actionFlags & 0x10) {
-            if (!(sideUnits[unitIndex]->targetingFlags & 0x8000)) {
+            if (!(sideUnits[unitIndex]->targetingFlags & BATTLE_UNIT_UNTARGETABLE)) {
                 continue;
             }
-        } else if (sideUnits[unitIndex]->targetingFlags & 0x8000) {
+        } else if (sideUnits[unitIndex]->targetingFlags & BATTLE_UNIT_UNTARGETABLE) {
             continue;
         }
         if (actionFlags & 0x40) {
             if (!(sideUnits[unitIndex]->stats->motionFlags & 0x10)) {
                 continue;
             }
-            if (sideUnits[unitIndex]->targetingFlags & 0x400) {
+            if (sideUnits[unitIndex]->targetingFlags & BATTLE_UNIT_FACING_AWAY) {
                 continue;
             }
         }
@@ -121,7 +122,7 @@ s32 func_00A94DC0(Combatant *record, BattleUnitSide *value)
     return session->targetCount;
 }
 
-s32 func_00A95058(Combatant *record, BattleUnitSide *unit)
+s32 unitCanBeTargeted(Combatant *record, BattleUnit *unit)
 {
     if (!(unit->stats->motionFlags & 0x400)) {
         if (!(unit->targetingFlags & 0x4000)) {

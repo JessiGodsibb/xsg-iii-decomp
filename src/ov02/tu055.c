@@ -2,69 +2,42 @@
  * OV02 original TU 55: 0x00a964f0..0x00a96d38 (13 functions)
  */
 #include "common.h"
+#include "main/battle_shared.h"
+#include "ov02/tu060.h"
+#include "ov02/tu071.h"
 #include "ov02/tu003.h"
 #include "ov02/tu009.h"
 #include "ov02/tu017.h"
 #include "ov02/mons_slot.h"
 #include "shared.h"
+#include "ov02/tu055.h"
+#include "ov02/boost_gauge.h"
+#include "ov02/unit_tbl.h"
 
-typedef struct BattleUnitLookup BattleUnitLookup;
-typedef struct BattleUnit BattleUnit;
-typedef BattleCommand BattleCommand;
-
-/* The battle unit record that the target tables point at. */
-struct BattleUnit {
-    u8 unk_00[0x0C];
-    u32 targetingFlags;                          /* +0x0C: 0x8000 excludes the motionActor from targeting */
-    u8 unk_10[0x2B0 - 0x10];
-    BattleUnitLookup *lookupKeyRecord;                   /* +0x2B0 */
-};
-
-/* The lookup key record that BattleUnit.lookupKeyRecord points at. */
-struct BattleUnitLookup {
-    u8 unk_00[0x38];
-    s32 unk_38;                         /* +0x38: compared by the 0x38 pickers */
-    s16 unk_3C;                         /* +0x3C: compared with the slot entry cost */
-    s16 lookupKey;                      /* +0x3E: the unit filter is lookupKey < 0x12 */
-    u8 unk_40[0x72 - 0x40];
-    s16 targetId;                       /* +0x72: the id written to the result */
-    u8 unk_74[0x80 - 0x74];
-    s16 unk_80;                         /* +0x80: compared by the 0x80 pickers */
-};
-
-
-void battleTargetPickRandom(BattleUnit *attacker, BattleCommand *targetChoice);
-void battleTargetPickHighest38(BattleUnit *attacker, BattleCommand *targetChoice);
-
-/* 30% a random target, otherwise the highest 0x38 (battleTargetPickHighest38). */
-void battleTargetPickRandomOrHighest38(BattleUnit *attacker, BattleCommand *targetChoice) {
+/* 30% a random target, otherwise the highest 0x38 (battleTargetPickHighestHp). */
+void battleTargetPickRandomOrHighestHp(BattleUnit *attacker, BattleCommand *targetChoice) {
     if (rnd(0x64) < 0x1E) {
         battleTargetPickRandom(attacker, targetChoice);
         return;
     }
-    battleTargetPickHighest38(attacker, targetChoice);
+    battleTargetPickHighestHp(attacker, targetChoice);
 }
 
-void battleTargetPickHighest80(BattleUnit *attacker, BattleCommand *targetChoice);
-
-/* Rolled: under 20 the highest 0x38, under 50 a random target, otherwise the highest 0x80 (battleTargetPickHighest80). */
+/* Rolled: under 20 the highest 0x38, under 50 a random target, otherwise the highest 0x80 (battleTargetPickHighestBreak). */
 void battleTargetPickRolledHighest(BattleUnit *attacker, BattleCommand *targetChoice) {
     s32 roll;
 
     roll = rnd(0x64);
     if (roll < 0x14) {
-        battleTargetPickHighest38(attacker, targetChoice);
+        battleTargetPickHighestHp(attacker, targetChoice);
         return;
     }
     if (roll < 0x32) {
         battleTargetPickRandom(attacker, targetChoice);
         return;
     }
-    battleTargetPickHighest80(attacker, targetChoice);
+    battleTargetPickHighestBreak(attacker, targetChoice);
 }
-
-void battleTargetPickLowest38(BattleUnit *attacker, BattleCommand *targetChoice);
-void targetPickMostSlots(BattleUnit *attacker, BattleCommand *targetChoice);
 
 /* Rolled: under 10 a random target, under 30 the highest 0x80, under 80 targetPickMostSlots, otherwise the lowest 0x38. */
 void targetPickRolled(BattleUnit *attacker, BattleCommand *targetChoice) {
@@ -76,33 +49,31 @@ void targetPickRolled(BattleUnit *attacker, BattleCommand *targetChoice) {
         return;
     }
     if (roll < 0x1E) {
-        battleTargetPickHighest80(attacker, targetChoice);
+        battleTargetPickHighestBreak(attacker, targetChoice);
         return;
     }
     if (roll < 0x50) {
         targetPickMostSlots(attacker, targetChoice);
         return;
     }
-    battleTargetPickLowest38(attacker, targetChoice);
+    battleTargetPickLowestHp(attacker, targetChoice);
 }
 
-/* Rolled: under 20 the highest 0x80 (battleTargetPickHighest80), under 50 targetPickMostSlots, otherwise the lowest 0x38. */
+/* Rolled: under 20 the highest 0x80 (battleTargetPickHighestBreak), under 50 targetPickMostSlots, otherwise the lowest 0x38. */
 void battleTargetPickRolledHighestOrLowest(BattleUnit *attacker, BattleCommand *targetChoice) {
     s32 roll;
 
     roll = rnd(0x64);
     if (roll < 0x14) {
-        battleTargetPickHighest80(attacker, targetChoice);
+        battleTargetPickHighestBreak(attacker, targetChoice);
         return;
     }
     if (roll < 0x32) {
         targetPickMostSlots(attacker, targetChoice);
         return;
     }
-    battleTargetPickLowest38(attacker, targetChoice);
+    battleTargetPickLowestHp(attacker, targetChoice);
 }
-
-s32 unitTblGet(s32 side, BattleUnit ***table);
 
 /* A random target among the unit table entries of the attacker's filter, skipping empty and excluded units. */
 void battleTargetPickRandom(BattleUnit *attacker, BattleCommand *targetChoice) {
@@ -111,16 +82,16 @@ void battleTargetPickRandom(BattleUnit *attacker, BattleCommand *targetChoice) {
     BattleUnit *candidateUnit;
     s32 targetId;
 
-    candidateCount = unitTblGet(attacker->lookupKeyRecord->lookupKey < 0x12, &units) - 1;
+    candidateCount = unitTblGet(attacker->stats->lookupKey < BATTLE_UNIT_COUNT, &units) - 1;
     do {
         candidateUnit = units[rnd(candidateCount)];
-    } while ((candidateUnit == 0) || (candidateUnit->targetingFlags & 0x8000));
-    targetId = candidateUnit->lookupKeyRecord->targetId;
+    } while ((candidateUnit == 0) || (candidateUnit->targetingFlags & BATTLE_UNIT_UNTARGETABLE));
+    targetId = candidateUnit->stats->tblSlot;
     targetChoice->target = targetId;
 }
 
 /* The highest unk_80 of the filtered units, skipping empty and excluded ones. */
-void battleTargetPickHighest80(BattleUnit *attacker, BattleCommand *targetChoice)
+void battleTargetPickHighestBreak(BattleUnit *attacker, BattleCommand *targetChoice)
 {
     BattleUnit **units;
     s32 targetId;
@@ -130,7 +101,7 @@ void battleTargetPickHighest80(BattleUnit *attacker, BattleCommand *targetChoice
     BattleUnit *candidateUnit;
     BattleUnit *best;
     best = 0;
-    candidateCount = unitTblGet((attacker->lookupKeyRecord->lookupKey) < 0x12, &units);
+    candidateCount = unitTblGet((attacker->stats->lookupKey) < BATTLE_UNIT_COUNT, &units);
     if (candidateCount > 0)
     {
         cursor = units;
@@ -139,7 +110,7 @@ void battleTargetPickHighest80(BattleUnit *attacker, BattleCommand *targetChoice
         {
             candidateUnit = *cursor;
             cursor += 1;
-            if ((candidateUnit != 0) && !(candidateUnit->targetingFlags & 0x8000))
+            if ((candidateUnit != 0) && !(candidateUnit->targetingFlags & BATTLE_UNIT_UNTARGETABLE))
             {
                 if (best == 0)
                 {
@@ -147,7 +118,7 @@ void battleTargetPickHighest80(BattleUnit *attacker, BattleCommand *targetChoice
                 }
                 else
                 {
-                    if ((best->lookupKeyRecord->unk_80) < (candidateUnit->lookupKeyRecord->unk_80))
+                    if ((best->stats->breakAmount) < (candidateUnit->stats->breakAmount))
                     {
                         best = candidateUnit;
                     }
@@ -157,12 +128,12 @@ void battleTargetPickHighest80(BattleUnit *attacker, BattleCommand *targetChoice
         }
         while (remaining != 0);
     }
-    targetId = best->lookupKeyRecord->targetId;
+    targetId = best->stats->tblSlot;
     targetChoice->target = targetId;
 }
 
 /* The highest 0x38 of the filtered units, skipping empty and excluded ones. */
-void battleTargetPickHighest38(BattleUnit *attacker, BattleCommand *targetChoice)
+void battleTargetPickHighestHp(BattleUnit *attacker, BattleCommand *targetChoice)
 {
     BattleUnit **units;
     s32 targetId;
@@ -172,7 +143,7 @@ void battleTargetPickHighest38(BattleUnit *attacker, BattleCommand *targetChoice
     BattleUnit *candidateUnit;
     BattleUnit *best;
     best = 0;
-    candidateCount = unitTblGet((attacker->lookupKeyRecord->lookupKey) < 0x12, &units);
+    candidateCount = unitTblGet((attacker->stats->lookupKey) < BATTLE_UNIT_COUNT, &units);
     if (candidateCount > 0)
     {
         cursor = units;
@@ -181,7 +152,7 @@ void battleTargetPickHighest38(BattleUnit *attacker, BattleCommand *targetChoice
         {
             candidateUnit = *cursor;
             cursor += 1;
-            if ((candidateUnit != 0) && !(candidateUnit->targetingFlags & 0x8000))
+            if ((candidateUnit != 0) && !(candidateUnit->targetingFlags & BATTLE_UNIT_UNTARGETABLE))
             {
                 if (best == 0)
                 {
@@ -189,7 +160,7 @@ void battleTargetPickHighest38(BattleUnit *attacker, BattleCommand *targetChoice
                 }
                 else
                 {
-                    if ((best->lookupKeyRecord->unk_38) < (candidateUnit->lookupKeyRecord->unk_38))
+                    if ((best->stats->hp) < (candidateUnit->stats->hp))
                     {
                         best = candidateUnit;
                     }
@@ -199,12 +170,12 @@ void battleTargetPickHighest38(BattleUnit *attacker, BattleCommand *targetChoice
         }
         while (remaining != 0);
     }
-    targetId = best->lookupKeyRecord->targetId;
+    targetId = best->stats->tblSlot;
     targetChoice->target = targetId;
 }
 
 /* The lowest 0x38 of the filtered units, skipping empty and excluded ones. */
-void battleTargetPickLowest38(BattleUnit *attacker, BattleCommand *targetChoice)
+void battleTargetPickLowestHp(BattleUnit *attacker, BattleCommand *targetChoice)
 {
     BattleUnit **units;
     s32 targetId;
@@ -214,7 +185,7 @@ void battleTargetPickLowest38(BattleUnit *attacker, BattleCommand *targetChoice)
     BattleUnit *candidateUnit;
     BattleUnit *best;
     best = 0;
-    candidateCount = unitTblGet((attacker->lookupKeyRecord->lookupKey) < 0x12, &units);
+    candidateCount = unitTblGet((attacker->stats->lookupKey) < BATTLE_UNIT_COUNT, &units);
     if (candidateCount > 0)
     {
         cursor = units;
@@ -223,7 +194,7 @@ void battleTargetPickLowest38(BattleUnit *attacker, BattleCommand *targetChoice)
         {
             candidateUnit = *cursor;
             cursor += 1;
-            if ((candidateUnit != 0) && !(candidateUnit->targetingFlags & 0x8000))
+            if ((candidateUnit != 0) && !(candidateUnit->targetingFlags & BATTLE_UNIT_UNTARGETABLE))
             {
                 if (best == 0)
                 {
@@ -231,7 +202,7 @@ void battleTargetPickLowest38(BattleUnit *attacker, BattleCommand *targetChoice)
                 }
                 else
                 {
-                    if ((candidateUnit->lookupKeyRecord->unk_38) < (best->lookupKeyRecord->unk_38))
+                    if ((candidateUnit->stats->hp) < (best->stats->hp))
                     {
                         best = candidateUnit;
                     }
@@ -241,11 +212,9 @@ void battleTargetPickLowest38(BattleUnit *attacker, BattleCommand *targetChoice)
         }
         while (remaining != 0);
     }
-    targetId = best->lookupKeyRecord->targetId;
+    targetId = best->stats->tblSlot;
     targetChoice->target = targetId;
 }
-
-s32 entryCostGet(BattleUnit *attacker, u8 *slot);
 
 /* How many of the slots 1..9 the attacker's unit covers the entry cost of. */
 s32 unitCountUsableSlots(BattleUnit *attacker)
@@ -257,10 +226,10 @@ s32 unitCountUsableSlots(BattleUnit *attacker)
     count = 0;
     for (i = 1; i < 0xA; i++)
     {
-        if (ov02SlotFlagIsSet(attacker->lookupKeyRecord->lookupKey, i) != 0)
+        if (ov02SlotFlagIsSet(attacker->stats->lookupKey, i) != 0)
         {
-            value = attacker->lookupKeyRecord->unk_3C;
-            if (value >= entryCostGet(attacker, (void *) ov02SlotEntryGet(i)))
+            value = attacker->stats->ep;
+            if (value >= entryCostGet(attacker, ov02SlotEntryGet(i)))
             {
                 count++;
             }
@@ -280,13 +249,13 @@ void targetPickMostSlots(BattleUnit *attacker, BattleCommand *targetChoice)
     BattleUnit *chosen;
     candidateIndex = 0;
     chosen = 0;
-    candidateCount = unitTblGet((attacker->lookupKeyRecord->lookupKey) < 0x12, &units);
+    candidateCount = unitTblGet((attacker->stats->lookupKey) < BATTLE_UNIT_COUNT, &units);
     if (candidateCount > 0)
     {
         do
         {
             candidateUnit = units[candidateIndex];
-            if ((candidateUnit != 0) && !(candidateUnit->targetingFlags & 0x8000))
+            if ((candidateUnit != 0) && !(candidateUnit->targetingFlags & BATTLE_UNIT_UNTARGETABLE))
             {
                 if (chosen == 0)
                 {
@@ -304,14 +273,12 @@ void targetPickMostSlots(BattleUnit *attacker, BattleCommand *targetChoice)
         }
         while (candidateIndex < candidateCount);
     }
-    targetId = chosen->lookupKeyRecord->targetId;
+    targetId = chosen->stats->tblSlot;
     targetChoice->target = targetId;
 }
 
-s32 unitIsBroken(BattleUnit *candidateUnit);
-
 /* The last filtered unit that unitIsBroken accepts; the target id, or -1 when none. */
-void battleTargetPickLastPassing(BattleUnit *attacker, BattleCommand *targetChoice)
+void battleTargetPickLastBroken(BattleUnit *attacker, BattleCommand *targetChoice)
 {
     BattleUnit **units;
     s32 targetId;
@@ -321,13 +288,13 @@ void battleTargetPickLastPassing(BattleUnit *attacker, BattleCommand *targetChoi
     BattleUnit *chosen;
     candidateIndex = 0;
     chosen = 0;
-    candidateCount = unitTblGet((attacker->lookupKeyRecord->lookupKey) < 0x12, &units);
+    candidateCount = unitTblGet((attacker->stats->lookupKey) < BATTLE_UNIT_COUNT, &units);
     if (candidateCount > 0)
     {
         do
         {
             candidateUnit = units[candidateIndex];
-            if (((candidateUnit != 0) && (!(candidateUnit->targetingFlags & 0x8000))) && (unitIsBroken(candidateUnit) != 0))
+            if (((candidateUnit != 0) && (!(candidateUnit->targetingFlags & BATTLE_UNIT_UNTARGETABLE))) && (unitIsBroken(candidateUnit) != 0))
             {
                 chosen = units[candidateIndex];
             }
@@ -337,7 +304,7 @@ void battleTargetPickLastPassing(BattleUnit *attacker, BattleCommand *targetChoi
     }
     if (chosen != 0)
     {
-        targetId = chosen->lookupKeyRecord->targetId;
+        targetId = chosen->stats->tblSlot;
     }
     else
     {
@@ -346,10 +313,8 @@ void battleTargetPickLastPassing(BattleUnit *attacker, BattleCommand *targetChoi
     targetChoice->target = targetId;
 }
 
-s32 unitIsAtQuarter(BattleUnit *candidateUnit);
-
 /* The last filtered unit that unitIsAtQuarter accepts; the target id, or -1 when none. */
-void battleTargetPickLastPassingAlt(BattleUnit *attacker, BattleCommand *targetChoice)
+void battleTargetPickLastAtQuarter(BattleUnit *attacker, BattleCommand *targetChoice)
 {
     BattleUnit **units;
     s32 targetId;
@@ -359,13 +324,13 @@ void battleTargetPickLastPassingAlt(BattleUnit *attacker, BattleCommand *targetC
     BattleUnit *chosen;
     candidateIndex = 0;
     chosen = 0;
-    candidateCount = unitTblGet((attacker->lookupKeyRecord->lookupKey) < 0x12, &units);
+    candidateCount = unitTblGet((attacker->stats->lookupKey) < BATTLE_UNIT_COUNT, &units);
     if (candidateCount > 0)
     {
         do
         {
             candidateUnit = units[candidateIndex];
-            if (((candidateUnit != 0) && (!(candidateUnit->targetingFlags & 0x8000))) && (unitIsAtQuarter(candidateUnit) != 0))
+            if (((candidateUnit != 0) && (!(candidateUnit->targetingFlags & BATTLE_UNIT_UNTARGETABLE))) && (unitIsAtQuarter(candidateUnit) != 0))
             {
                 chosen = units[candidateIndex];
             }
@@ -375,7 +340,7 @@ void battleTargetPickLastPassingAlt(BattleUnit *attacker, BattleCommand *targetC
     }
     if (chosen != 0)
     {
-        targetId = chosen->lookupKeyRecord->targetId;
+        targetId = chosen->stats->tblSlot;
     }
     else
     {
@@ -385,7 +350,7 @@ void battleTargetPickLastPassingAlt(BattleUnit *attacker, BattleCommand *targetC
 }
 
 /* The lowest unk_80 of the filtered units, skipping empty and excluded ones. */
-void battleTargetPickLowest80(BattleUnit *attacker, BattleCommand *targetChoice)
+void battleTargetPickLowestBreak(BattleUnit *attacker, BattleCommand *targetChoice)
 {
     BattleUnit **units;
     s32 targetId;
@@ -395,7 +360,7 @@ void battleTargetPickLowest80(BattleUnit *attacker, BattleCommand *targetChoice)
     BattleUnit *candidateUnit;
     BattleUnit *best;
     best = 0;
-    candidateCount = unitTblGet((attacker->lookupKeyRecord->lookupKey) < 0x12, &units);
+    candidateCount = unitTblGet((attacker->stats->lookupKey) < BATTLE_UNIT_COUNT, &units);
     if (candidateCount > 0)
     {
         cursor = units;
@@ -404,7 +369,7 @@ void battleTargetPickLowest80(BattleUnit *attacker, BattleCommand *targetChoice)
         {
             candidateUnit = *cursor;
             cursor += 1;
-            if ((candidateUnit != 0) && !(candidateUnit->targetingFlags & 0x8000))
+            if ((candidateUnit != 0) && !(candidateUnit->targetingFlags & BATTLE_UNIT_UNTARGETABLE))
             {
                 if (best == 0)
                 {
@@ -412,7 +377,7 @@ void battleTargetPickLowest80(BattleUnit *attacker, BattleCommand *targetChoice)
                 }
                 else
                 {
-                    if ((candidateUnit->lookupKeyRecord->unk_80) < (best->lookupKeyRecord->unk_80))
+                    if ((candidateUnit->stats->breakAmount) < (best->stats->breakAmount))
                     {
                         best = candidateUnit;
                     }
@@ -422,6 +387,6 @@ void battleTargetPickLowest80(BattleUnit *attacker, BattleCommand *targetChoice)
         }
         while (remaining != 0);
     }
-    targetId = best->lookupKeyRecord->targetId;
+    targetId = best->stats->tblSlot;
     targetChoice->target = targetId;
 }

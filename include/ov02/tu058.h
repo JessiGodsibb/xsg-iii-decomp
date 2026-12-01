@@ -4,9 +4,9 @@
 
 #include "shared.h"
 
-void battleCountersDump(s32 arg0);
-void battleCountersDumpMode(s32 key, s32 slot);
+void battleCountersDump(s32 fileNumber);
+void battleCountersDumpMode(s32 descriptor, s32 slot);
 void splitSecondsToHms(s32 total_seconds, s32 *hours, s32 *minutes, s32 *seconds);
-s32 eucToShiftJis(s32 text);
+char *eucToShiftJis(const char *text);
 
 #endif /* INCLUDE_OV02_TU058_H */

@@ -5,15 +5,13 @@
 #include "ov02/tu003.h"
 #include "ov02/mons_slot.h"
 #include "ov02/tu060.h"
+#include "ov02/tu000.h"
+#include "ov02/tu030.h"
+#include "ov02/tu056.h"
+#include "ov02/tu009.h"
+#include "ov02/tu053.h"
 
-
-void thinkDispatch(int owner, BattleCommand *params);
-
-s32 calcBoostChk(s32 owner, s32 mode);
-
-void actorApplyLevelMode(s32 owner, s32 mode);
-
-void unitRollBoost(int owner, int percent) {
+void unitRollBoost(BattleUnit *owner, s32 percent) {
     BattleCommand params;
 
     if ((battleRollPercent(percent) != 0) && (calcBoostChk(owner, 1) != 0)) {
@@ -24,30 +22,28 @@ void unitRollBoost(int owner, int percent) {
     }
 }
 
-void unitRollChanceApply(s32 battleUnit, s32 percent) {
+void unitRollChanceApply(BattleUnit *battleUnit, s32 percent) {
     if ((battleRollPercent(percent) != 0) && (calcBoostChk(battleUnit, 1) != 0)) {
         actorApplyLevelMode(battleUnit, 1);
     }
 }
 
-void ov02EmptyHook(void) {
+void ov02EmptyHook(BattleUnit *unit) {
 
 }
-
-s16 *ov02ShortEntryGet(s32 entryNumber);
 
 void unitRollBoostByEntry(BattleUnit *unit) {
     s16 *entry;
     s16 kind;
 
-    entry = ov02ShortEntryGet(unit->lookupKeyRecord->lookupKey);
+    entry = ov02ShortEntryGet(unit->stats->lookupKey);
     kind = entry[0];
     switch (kind & 0xF00) {
     case 0x400:
-        unitRollChanceApply((s32)unit, 0x14);
+        unitRollChanceApply(unit, 0x14);
         return;
     case 0x500:
-        unitRollChanceApply((s32)unit, 0x32);
+        unitRollChanceApply(unit, 0x32);
         break;
     }
 }

@@ -75,7 +75,7 @@ s32 roboActorCompareOrder(BattleActor **firstBattleUnitSlot, BattleActor **secon
   {
     second_owner = secondUnitSide->stats;
   }
-  if (!(first_owner->currentAmount >= second_owner->currentAmount))
+  if (!(first_owner->hp >= second_owner->hp))
   {
     return -1;
   }
@@ -89,8 +89,8 @@ s32 roboActorCompareOrder(BattleActor **firstBattleUnitSlot, BattleActor **secon
   {
     second_owner_2 = secondUnitSide->stats;
   }
-  firstOrder = first_owner_2->currentAmount;
-  return second_owner_2->currentAmount < firstOrder;
+  firstOrder = first_owner_2->hp;
+  return second_owner_2->hp < firstOrder;
 }
 
 INCLUDE_ASM("asm/nonmatchings/ov02/robo_script", func_00AB1D58);

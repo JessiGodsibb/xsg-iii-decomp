@@ -2,17 +2,17 @@
  * OV02 original TU 10: 0x00a84998..0x00a852d8 (19 functions)
  */
 #include "common.h"
+#include "main/battle_shared.h"
+#include "shared.h"
 #include "ov02/tu009.h"
+#include "ov02/tu010.h"
 
-typedef unsigned char u8;
-typedef short s16;
-typedef int s32;
-extern u8 gEmptyUnitName[];
+extern char gEmptyUnitName[];
 
 typedef struct Text14 { s16 name; s16 description; u8 unmodeled_04[0x10]; } Text14;
 typedef struct Text8 { s16 name; s16 description; u8 unmodeled_04[4]; } Text8;
 
-u8 *batUnitNameGet(s32 entryNumber)
+char *batUnitNameGet(s32 entryNumber)
 {
     s32 index;
     s32 section;
@@ -21,21 +21,21 @@ u8 *batUnitNameGet(s32 entryNumber)
     if (entryNumber == 0) {
         return gEmptyUnitName;
     }
-    if (entryNumber < 0x12) {
+    if (entryNumber < BATTLE_UNIT_COUNT) {
         index = entryNumber - 1;
         section = 8;
     } else {
         if (entryNumber >= 0xBB) {
             return 0;
         }
-        index = entryNumber - 0x12;
+        index = entryNumber - BATTLE_UNIT_COUNT;
         section = 0xC;
     }
     table = ov02DataSectionGet(section);
-    return table + *(s16 *) (table + index * 0x38 + 0x16);
+    return (char *) table + *(s16 *) (table + index * 0x38 + 0x16);
 }
 
-u8 *ov02ChunkedEntryTextGet(s32 entryNumber, s32 field)
+char *ov02ChunkedEntryTextGet(s32 entryNumber, s32 field)
 {
     u8 *table;
     s32 section;
@@ -54,7 +54,7 @@ u8 *ov02ChunkedEntryTextGet(s32 entryNumber, s32 field)
     return ov02NameOrHelpGet(table, (s16 *) (table + entryNumber * 0x20), field);
 }
 
-u8 *ov02ItemEntryTextGet(s32 entryNumber, s32 field)
+char *ov02ItemEntryTextGet(s32 entryNumber, s32 field)
 {
     u8 *table;
 
@@ -65,7 +65,7 @@ u8 *ov02ItemEntryTextGet(s32 entryNumber, s32 field)
     return ov02NameOrHelpGet(table, (s16 *) (table + (entryNumber - 1) * 0x28), field);
 }
 
-u8 *ov02SlotEntryTextGet(s32 entryNumber, s32 field)
+char *ov02SlotEntryTextGet(s32 entryNumber, s32 field)
 {
     u8 *table;
 
@@ -76,7 +76,7 @@ u8 *ov02SlotEntryTextGet(s32 entryNumber, s32 field)
     return ov02NameOrHelpGet(table, (s16 *) (table + (entryNumber - 1) * 0x20), field);
 }
 
-u8 *ov02ActionEntryTextGet(s32 entryNumber, s32 field)
+char *ov02ActionEntryTextGet(s32 entryNumber, s32 field)
 {
     u8 *table;
 
@@ -87,7 +87,7 @@ u8 *ov02ActionEntryTextGet(s32 entryNumber, s32 field)
     return ov02NameOrHelpGet(table, (s16 *) (table + (entryNumber - 1) * 0x28), field);
 }
 
-u8 *ov02BattleSlotTextGet(s32 entryNumber, s32 field)
+char *ov02BattleSlotTextGet(s32 entryNumber, s32 field)
 {
     u8 *table;
 
@@ -98,7 +98,7 @@ u8 *ov02BattleSlotTextGet(s32 entryNumber, s32 field)
     return ov02NameOrHelpGet(table, (s16 *) (table + (entryNumber - 1) * 0x28), field);
 }
 
-u8 *ov02PoolEntryTextGet(s32 entryNumber, s32 field)
+char *ov02PoolEntryTextGet(s32 entryNumber, s32 field)
 {
     u8 *table;
 
@@ -107,12 +107,12 @@ u8 *ov02PoolEntryTextGet(s32 entryNumber, s32 field)
     }
     table = ov02DataSectionGet(0x38);
     if (field == 1) {
-        return table + ((Text14 *) table)[entryNumber - 1].description;
+        return (char *) table + ((Text14 *) table)[entryNumber - 1].description;
     }
-    return table + ((Text14 *) table)[entryNumber - 1].name;
+    return (char *) table + ((Text14 *) table)[entryNumber - 1].name;
 }
 
-u8 *ov02TargetEntryTextGet(s32 entryNumber, s32 field)
+char *ov02TargetEntryTextGet(s32 entryNumber, s32 field)
 {
     u8 *table;
 
@@ -123,7 +123,7 @@ u8 *ov02TargetEntryTextGet(s32 entryNumber, s32 field)
     return ov02NameOrHelpGetB(table, (s16 *) (table + (entryNumber - 1) * 0x14), field);
 }
 
-u8 *ov02TemplateEntryTextGet(s32 entryNumber, s32 field)
+char *ov02TemplateEntryTextGet(s32 entryNumber, s32 field)
 {
     u8 *table;
 
@@ -134,7 +134,7 @@ u8 *ov02TemplateEntryTextGet(s32 entryNumber, s32 field)
     return ov02NameOrHelpGetB(table, (s16 *) (table + (entryNumber - 1) * 0x1C), field);
 }
 
-u8 *ov02ProfileEntryTextGet(s32 entryNumber, s32 field)
+char *ov02ProfileEntryTextGet(s32 entryNumber, s32 field)
 {
     u8 *table;
 
@@ -145,7 +145,7 @@ u8 *ov02ProfileEntryTextGet(s32 entryNumber, s32 field)
     return ov02NameOrHelpGetB(table, (s16 *) (table + (entryNumber - 1) * 0x18), field);
 }
 
-u8 *ov02DefEntryTextGet(s32 entryNumber, s32 field)
+char *ov02DefEntryTextGet(s32 entryNumber, s32 field)
 {
     u8 *table;
 
@@ -156,7 +156,7 @@ u8 *ov02DefEntryTextGet(s32 entryNumber, s32 field)
     return ov02NameOrHelpGetB(table, (s16 *) (table + (entryNumber - 1) * 0x14), field);
 }
 
-u8 *ov02SequenceEntryTextGet(s32 entryNumber, s32 field)
+char *ov02SequenceEntryTextGet(s32 entryNumber, s32 field)
 {
     u8 *table;
 
@@ -167,7 +167,7 @@ u8 *ov02SequenceEntryTextGet(s32 entryNumber, s32 field)
     return ov02NameOrHelpGetB(table, (s16 *) (table + (entryNumber - 1) * 0x14), field);
 }
 
-u8 *ov02EffectEntryTextGet(s32 entryNumber, s32 field)
+char *ov02EffectEntryTextGet(s32 entryNumber, s32 field)
 {
     u8 *table;
 
@@ -178,7 +178,7 @@ u8 *ov02EffectEntryTextGet(s32 entryNumber, s32 field)
     return ov02NameOrHelpGetB(table, (s16 *) (table + (entryNumber - 1) * 0x14), field);
 }
 
-u8 *ov02MotionEntryTextGet(s32 entryNumber, s32 field)
+char *ov02MotionEntryTextGet(s32 entryNumber, s32 field)
 {
     u8 *table;
 
@@ -190,7 +190,7 @@ u8 *ov02MotionEntryTextGet(s32 entryNumber, s32 field)
 }
 
 /* Returns the string with the given id (0 for id 0); the table of s16 offsets sits at base + id * 2 - 2. */
-u8 *stringTableGet(s32 stringId)
+char *stringTableGet(s32 stringId)
 {
     u8 *stringTableBase;
     if (stringId == 0)
@@ -198,10 +198,10 @@ u8 *stringTableGet(s32 stringId)
         return 0;
     }
     stringTableBase = ov02DataSectionGet(0x64);
-    return stringTableBase + ((s16 *) stringTableBase)[stringId - 1];
+    return (char *) stringTableBase + ((s16 *) stringTableBase)[stringId - 1];
 }
 
-u8 *ov02PairEntryTextGet(s32 set, s32 entryNumber, s32 field)
+char *ov02PairEntryTextGet(s32 set, s32 entryNumber, s32 field)
 {
     u8 *table;
 
@@ -210,12 +210,12 @@ u8 *ov02PairEntryTextGet(s32 set, s32 entryNumber, s32 field)
     }
     table = ov02DataSectionGet(set == 1 ? 0x34 : 0x30);
     if (field == 1) {
-        return table + ((Text8 *) table)[entryNumber].description;
+        return (char *) table + ((Text8 *) table)[entryNumber].description;
     }
-    return table + ((Text8 *) table)[entryNumber].name;
+    return (char *) table + ((Text8 *) table)[entryNumber].name;
 }
 
-u8 *ov02SmallEntryTextGet(s32 entryNumber, s32 field)
+char *ov02SmallEntryTextGet(s32 entryNumber, s32 field)
 {
     u8 *table;
 
@@ -224,14 +224,14 @@ u8 *ov02SmallEntryTextGet(s32 entryNumber, s32 field)
     }
     table = ov02DataSectionGet(0x74);
     if (field == 1) {
-        return table + ((Text8 *) table)[entryNumber - 1].description;
+        return (char *) table + ((Text8 *) table)[entryNumber - 1].description;
     }
-    return table + ((Text8 *) table)[entryNumber - 1].name;
+    return (char *) table + ((Text8 *) table)[entryNumber - 1].name;
 }
 
-u8 *ov02CommandNameByKind(s32 kind, s32 entryNumber)
+char *ov02CommandNameByKind(s32 kind, s32 entryNumber)
 {
-    u8 *result;
+    char *result;
 
     switch (kind) {
     case 1:
@@ -253,9 +253,9 @@ u8 *ov02CommandNameByKind(s32 kind, s32 entryNumber)
     return result;
 }
 
-u8 *ov02EquipmentNameByKind(s32 kind, s32 entryNumber)
+char *ov02RecordNameByKind(s32 kind, s32 entryNumber)
 {
-    u8 *result;
+    char *result;
 
     switch (kind) {
     case 1:

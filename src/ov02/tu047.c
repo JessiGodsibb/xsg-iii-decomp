@@ -2,15 +2,15 @@
  * OV02 original TU 47: 0x00a92900..0x00a92c88 (3 functions)
  */
 #include "common.h"
+#include "ov02/tu009.h"
+#include "main/battle_shared.h"
 #include "ov02/tu047.h"
 #include "ov02/tu017.h"
 #include "ov02/tu046.h"
 #include "ov02/tu071.h"
 #include "shared.h"
 
-/* The entry lists of a unit's stats record. */
-
-s32 unitPoolBonusGet(BattleUnitSide *unit, s32 kind, s32 subKind, s32 *out)
+s32 unitPoolBonusGet(BattleUnit *unit, s32 kind, s32 subKind, s32 *out)
 {
     s32 value;
     s32 total;
@@ -24,7 +24,7 @@ s32 unitPoolBonusGet(BattleUnitSide *unit, s32 kind, s32 subKind, s32 *out)
     count = 0;
     if (unit->stats->lookupKey >= 1 && unit->stats->lookupKey <= 12) {
         for (i = 0; i < 3; i++) {
-            entry = unit->stats->targetEntries[i];
+            entry = unit->stats->accessories[i];
             if (entry != 0) {
                 for (j = 0; j < 4; j++) {
                     item = ov02TargetEntryGet(entry)->items[j];
@@ -43,7 +43,7 @@ s32 unitPoolBonusGet(BattleUnitSide *unit, s32 kind, s32 subKind, s32 *out)
         }
     } else if (unit->stats->lookupKey >= 13 && unit->stats->lookupKey <= 17) {
         for (i = 0; i < 10; i++) {
-            entry = unit->stats->motionEntries[i];
+            entry = unit->stats->disks[i];
             if (entry != 0) {
                 for (j = 0; j < 4; j++) {
                     item = ov02MotionEntryGet(entry)->items[j];
@@ -54,7 +54,7 @@ s32 unitPoolBonusGet(BattleUnitSide *unit, s32 kind, s32 subKind, s32 *out)
                 }
             }
         }
-    } else if (unit->stats->lookupKey >= 0x12) {
+    } else if (unit->stats->lookupKey >= BATTLE_UNIT_COUNT) {
         for (i = 0; i < 3; i++) {
             item = unit->stats->extraEntries[i];
             if (item != 0) {
@@ -69,7 +69,7 @@ s32 unitPoolBonusGet(BattleUnitSide *unit, s32 kind, s32 subKind, s32 *out)
     return count != 0;
 }
 
-s32 poolItemMatch(BattleUnitSide *unit, s32 index, s32 kind, s32 mask, s32 *out) {
+s32 poolItemMatch(BattleUnit *unit, s32 index, s32 kind, s32 mask, s32 *out) {
     ItemPoolEntry *entry = ov02PoolEntryGet(index);
 
     if (entry != 0 && entry->kind == kind && (entry->flags & mask)) {

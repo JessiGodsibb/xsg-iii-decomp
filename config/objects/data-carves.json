@@ -86212,7 +86212,7 @@
       "0x00ab8684"
      ],
      "generated_by": [
-      "ov02EquipmentNameByKind"
+      "ov02RecordNameByKind"
      ],
      "c_owned_symbols": [
       "jtbl_00AB8660"
@@ -86240,8 +86240,8 @@
       "0x00ab86e0"
      ],
      "generated_by": [
-      "func_00A86798",
-      "func_00A86A18"
+      "unitApplyStatDeltas",
+      "entryWearsDefaultArmor"
      ],
      "c_owned_symbols": [
       "jtbl_00AB8690",

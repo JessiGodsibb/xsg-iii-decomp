@@ -424,9 +424,9 @@
       "asm/nonmatchings/ov02/tu003/calcBreak.s",
       "asm/nonmatchings/ov02/tu003/unitIsBroken.s",
       "asm/nonmatchings/ov02/tu003/entryCostGet.s",
-      "asm/nonmatchings/ov02/tu003/unitAddLevelPoints.s",
+      "asm/nonmatchings/ov02/tu003/unitAddSkillPoints.s",
       "asm/nonmatchings/ov02/tu003/battleEntryClearFlag2000.s",
-      "asm/nonmatchings/ov02/tu003/battleStateReset.s",
+      "asm/nonmatchings/ov02/tu003/unitStatTurn.s",
       "asm/nonmatchings/ov02/tu003/battleRecordBlockClear.s",
       "asm/nonmatchings/ov02/tu003/battleRecordBlockGet.s",
       "asm/nonmatchings/ov02/tu003/combatSessionTargetEvades.s",
@@ -437,20 +437,20 @@
       "asm/nonmatchings/ov02/tu003/battleUnitSetValueByKind.s",
       "asm/nonmatchings/ov02/tu003/calcHitParaGet.s",
       "asm/nonmatchings/ov02/tu003/calcEvadeRate.s",
-      "asm/nonmatchings/ov02/tu003/battleUnitGetStatsByte13.s",
+      "asm/nonmatchings/ov02/tu003/unitCritRateGet.s",
       "asm/nonmatchings/ov02/tu003/calcHitRate.s",
       "asm/nonmatchings/ov02/tu003/battleUnitPairFlagTest.s",
       "asm/nonmatchings/ov02/tu003/calcHitDmg.s",
       "asm/nonmatchings/ov02/tu003/calcHitDmgItem.s",
       "asm/nonmatchings/ov02/tu003/battleUnitSetValueByKindSecondary.s",
       "asm/nonmatchings/ov02/tu003/calcHitStateStep.s",
-      "asm/nonmatchings/ov02/tu003/calcActionPower.s",
-      "asm/nonmatchings/ov02/tu003/battleUnitStatBonus.s",
+      "asm/nonmatchings/ov02/tu003/calcAtk.s",
+      "asm/nonmatchings/ov02/tu003/calcDef.s",
       "asm/nonmatchings/ov02/tu003/calcDmg.s",
       "asm/nonmatchings/ov02/tu003/calcTypeFlags.s",
       "asm/nonmatchings/ov02/tu003/calcElementResist.s",
       "asm/nonmatchings/ov02/tu003/flagsFirstSetBit.s",
-      "asm/nonmatchings/ov02/tu003/calcCrit.s",
+      "asm/nonmatchings/ov02/tu003/calcCritRoll.s",
       "asm/nonmatchings/ov02/tu003/calcDrainAmount.s",
       "asm/nonmatchings/ov02/tu003/calcHpDmg.s",
       "asm/nonmatchings/ov02/tu003/calcBoostGain.s",
@@ -572,9 +572,9 @@
       "g_basis": "no gp-relative instruction in the whole overlay"
      },
      "include_asm_files": [
-      "asm/nonmatchings/ov02/tu005/func_00A839A8.s",
-      "asm/nonmatchings/ov02/tu005/func_00A839D0.s",
-      "asm/nonmatchings/ov02/tu005/func_00A83B10.s"
+      "asm/nonmatchings/ov02/tu005/kindIsEightToTen.s",
+      "asm/nonmatchings/ov02/tu005/reserveMembersGet.s",
+      "asm/nonmatchings/ov02/tu005/battleStartBoostAward.s"
      ],
      "accepted_asm_files": [],
      "c_functions": [],
@@ -921,7 +921,7 @@
       "asm/nonmatchings/ov02/tu010/ov02PairEntryTextGet.s",
       "asm/nonmatchings/ov02/tu010/ov02SmallEntryTextGet.s",
       "asm/nonmatchings/ov02/tu010/ov02CommandNameByKind.s",
-      "asm/nonmatchings/ov02/tu010/ov02EquipmentNameByKind.s"
+      "asm/nonmatchings/ov02/tu010/ov02RecordNameByKind.s"
      ],
      "accepted_asm_files": [],
      "c_functions": [],
@@ -983,7 +983,7 @@
       "asm/nonmatchings/ov02/tu011/battleAttackCodeFromFlags.s",
       "asm/nonmatchings/ov02/tu011/combatSessionSpawnSef.s",
       "asm/nonmatchings/ov02/tu011/unitSpawnSef.s",
-      "asm/nonmatchings/ov02/tu011/battleUnitSendSlotValue.s",
+      "asm/nonmatchings/ov02/tu011/unitReleaseSef.s",
       "asm/nonmatchings/ov02/tu011/statSefIndexOf.s",
       "asm/nonmatchings/ov02/tu011/battleWordTableGet.s",
       "asm/nonmatchings/ov02/tu011/unitUpdateStatSefs.s",
@@ -1128,7 +1128,7 @@
      },
      "include_asm_files": [
       "asm/nonmatchings/ov02/tu013/ov02GetU16Entry.s",
-      "asm/nonmatchings/ov02/tu013/ov02BattleSlotCountGet.s",
+      "asm/nonmatchings/ov02/tu013/ov02ItemCountGet.s",
       "asm/nonmatchings/ov02/tu013/ov02AdjustRollDown.s",
       "asm/nonmatchings/ov02/tu013/ov02AdjustRollUp.s"
      ],
@@ -1187,12 +1187,12 @@
       "g_basis": "no gp-relative instruction in the whole overlay"
      },
      "include_asm_files": [
-      "asm/nonmatchings/ov02/tu014/func_00A86638.s",
-      "asm/nonmatchings/ov02/tu014/func_00A866C0.s",
-      "asm/nonmatchings/ov02/tu014/func_00A86798.s",
-      "asm/nonmatchings/ov02/tu014/func_00A86A18.s",
-      "asm/nonmatchings/ov02/tu014/func_00A86AC0.s",
-      "asm/nonmatchings/ov02/tu014/func_00A86B08.s"
+      "asm/nonmatchings/ov02/tu014/entryWeaponEquip.s",
+      "asm/nonmatchings/ov02/tu014/unitApplyEquipment.s",
+      "asm/nonmatchings/ov02/tu014/unitApplyStatDeltas.s",
+      "asm/nonmatchings/ov02/tu014/entryWearsDefaultArmor.s",
+      "asm/nonmatchings/ov02/tu014/saveProgressIsLate.s",
+      "asm/nonmatchings/ov02/tu014/entryArmorModelGet.s"
      ],
      "accepted_asm_files": [],
      "c_functions": [],
@@ -3540,7 +3540,7 @@
      },
      "include_asm_files": [
       "asm/nonmatchings/ov02/tu049/battleDropActionArm.s",
-      "asm/nonmatchings/ov02/tu049/battleUnitResetCounters.s",
+      "asm/nonmatchings/ov02/tu049/actorResourcesReset.s",
       "asm/nonmatchings/ov02/tu049/battleDropActionUpdate.s",
       "asm/nonmatchings/ov02/tu049/battleDropRequestArm.s",
       "asm/nonmatchings/ov02/tu049/battleDropRequestConsume.s",
@@ -3615,7 +3615,7 @@
       "asm/nonmatchings/ov02/tu050/calcStatTurn.s",
       "asm/nonmatchings/ov02/tu050/unitRollRandomStat.s",
       "asm/nonmatchings/ov02/tu050/battleUnitApplyFlagDamage.s",
-      "asm/nonmatchings/ov02/tu050/calcTurnEnd.s",
+      "asm/nonmatchings/ov02/tu050/unitTurnEndDrains.s",
       "asm/nonmatchings/ov02/tu050/battleUnitsApplyStatDelta.s"
      ],
      "accepted_asm_files": [],
@@ -3674,7 +3674,7 @@
      },
      "include_asm_files": [
       "asm/nonmatchings/ov02/tu051/calcStatAtk.s",
-      "asm/nonmatchings/ov02/tu051/gameOverSceneEnter.s",
+      "asm/nonmatchings/ov02/tu051/battleSceneMain.s",
       "asm/nonmatchings/ov02/tu051/battleAwardEntryItems.s"
      ],
      "accepted_asm_files": [],
@@ -3732,9 +3732,9 @@
       "g_basis": "no gp-relative instruction in the whole overlay"
      },
      "include_asm_files": [
-      "asm/nonmatchings/ov02/tu052/func_00A94C68.s",
-      "asm/nonmatchings/ov02/tu052/func_00A94DC0.s",
-      "asm/nonmatchings/ov02/tu052/func_00A95058.s"
+      "asm/nonmatchings/ov02/tu052/combatSessionPickTargets.s",
+      "asm/nonmatchings/ov02/tu052/combatSessionCollectTargets.s",
+      "asm/nonmatchings/ov02/tu052/unitCanBeTargeted.s"
      ],
      "accepted_asm_files": [],
      "c_functions": [],
@@ -3926,19 +3926,19 @@
       "g_basis": "no gp-relative instruction in the whole overlay"
      },
      "include_asm_files": [
-      "asm/nonmatchings/ov02/tu055/battleTargetPickRandomOrHighest38.s",
+      "asm/nonmatchings/ov02/tu055/battleTargetPickRandomOrHighestHp.s",
       "asm/nonmatchings/ov02/tu055/battleTargetPickRolledHighest.s",
       "asm/nonmatchings/ov02/tu055/targetPickRolled.s",
       "asm/nonmatchings/ov02/tu055/battleTargetPickRolledHighestOrLowest.s",
       "asm/nonmatchings/ov02/tu055/battleTargetPickRandom.s",
-      "asm/nonmatchings/ov02/tu055/battleTargetPickHighest80.s",
-      "asm/nonmatchings/ov02/tu055/battleTargetPickHighest38.s",
-      "asm/nonmatchings/ov02/tu055/battleTargetPickLowest38.s",
+      "asm/nonmatchings/ov02/tu055/battleTargetPickHighestBreak.s",
+      "asm/nonmatchings/ov02/tu055/battleTargetPickHighestHp.s",
+      "asm/nonmatchings/ov02/tu055/battleTargetPickLowestHp.s",
       "asm/nonmatchings/ov02/tu055/unitCountUsableSlots.s",
       "asm/nonmatchings/ov02/tu055/targetPickMostSlots.s",
-      "asm/nonmatchings/ov02/tu055/battleTargetPickLastPassing.s",
-      "asm/nonmatchings/ov02/tu055/battleTargetPickLastPassingAlt.s",
-      "asm/nonmatchings/ov02/tu055/battleTargetPickLowest80.s"
+      "asm/nonmatchings/ov02/tu055/battleTargetPickLastBroken.s",
+      "asm/nonmatchings/ov02/tu055/battleTargetPickLastAtQuarter.s",
+      "asm/nonmatchings/ov02/tu055/battleTargetPickLowestBreak.s"
      ],
      "accepted_asm_files": [],
      "c_functions": [],
@@ -4061,8 +4061,8 @@
       "asm/nonmatchings/ov02/tu057/counterBlockIncrementById.s",
       "asm/nonmatchings/ov02/tu057/battleCountersAddAction.s",
       "asm/nonmatchings/ov02/tu057/counterCountOwnerSlots.s",
-      "asm/nonmatchings/ov02/tu057/counterBlockIncrementEventA.s",
-      "asm/nonmatchings/ov02/tu057/counterBlockIncrementEventB.s",
+      "asm/nonmatchings/ov02/tu057/counterBlockIncrementBoost.s",
+      "asm/nonmatchings/ov02/tu057/counterBlockIncrementCharge.s",
       "asm/nonmatchings/ov02/tu057/battleCountersCollect.s"
      ],
      "accepted_asm_files": [],
@@ -4129,7 +4129,7 @@
       "asm/nonmatchings/ov02/tu058/ov02FindEntryOrDefaultF.s",
       "asm/nonmatchings/ov02/tu058/ov02FindEntryOrDefaultG.s",
       "asm/nonmatchings/ov02/tu058/messageGetOrEmpty.s",
-      "asm/nonmatchings/ov02/tu058/ov02ValidateKeyedValue.s",
+      "asm/nonmatchings/ov02/tu058/dumpWriteText.s",
       "asm/nonmatchings/ov02/tu058/battleCountersDump.s",
       "asm/nonmatchings/ov02/tu058/battleCountersDumpMode.s",
       "asm/nonmatchings/ov02/tu058/splitSecondsToHms.s",

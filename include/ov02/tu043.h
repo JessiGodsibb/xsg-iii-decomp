@@ -3,6 +3,10 @@
 #define INCLUDE_OV02_TU043_H
 
 #include "shared.h"
+#include "ov02/tu018.h"
+#include "ov02/tu060.h"
+
+struct SbImageHeader;
 
 void sbScriptImageInit(void);
 void scriptImageBlocksAlloc(void);
@@ -15,5 +19,10 @@ s32 RgBxxGetAltTexBase(s32 unusedId);
 void actionModelLoad(s32 kind, s32 value);
 s32 handleMakeType06(s32 battleHandleIndex);
 void ov02DataSectionsLoad(void);
+s32 monsterModelBind(struct MonsActorRecord *monster);
+struct SbImageHeader *sbScriptImageGet(void);
+s32 unitModelBind(BattleUnit *unit, s32 key);
+s32 RgBxxGetTexBase(s32 kind);
+s32 actionModelBind(BattleUnit *unit, s32 kind, s32 id);
 
 #endif /* INCLUDE_OV02_TU043_H */

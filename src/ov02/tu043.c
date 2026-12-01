@@ -2,39 +2,28 @@
  * OV02 original TU 43: 0x00a8ee98..0x00a8fb00 (20 functions)
  */
 #include "common.h"
+#include "main/battle_shared.h"
 #include "ov02/tu009.h"
 #include "main/xc_decode.h"
 #include "main/control_entry.h"
 #include "main/tu054.h"
 #include "ov02/tu043.h"
+#include "ov02/tu018.h"
 #include "ov02/tu048.h"
 #include "ov02/tu003.h"
 #include "ov02/tu071.h"
 #include "main/xenoActor.h"
+#include "ov02/tu024.h"
+#include "ov02/calc.h"
 
-/* Called with and without its unused argument. */
-s32 RgBxxGetTexBase();
+s32 unitChildModelBind(BattleUnit *unit, s32 index, void *handle);
 
-typedef struct ScriptJointTable {
-    unsigned char unmodeled_00[0x48];
-    short joints[8];
-} ScriptJointTable;
-
-typedef struct ScriptUnitView {
-    unsigned char unmodeled_000[0x2B0];
-    ScriptJointTable *jointTable;       /* +0x2B0 */
-    struct XenoActor *motionActor;      /* +0x2B4 */
-    struct XenoActor *children[4];      /* +0x2B8 */
-} ScriptUnitView;
-
-s32 unitChildModelBind(ScriptUnitView *unit, s32 index, void *handle);
-
-extern s32 gSbScriptImageHandle;
-s32 sbNativeBufferGet(s32);
+extern struct SbImageHeader *gSbScriptImageHandle;
+unsigned char *sbNativeBufferGet(s32 nativeBufferId);
 
 void sbScriptImageInit(void) {
     gSbScriptImageHandle = 0;
-    gSbScriptImageHandle = sbNativeBufferGet(1);
+    gSbScriptImageHandle = (struct SbImageHeader *) sbNativeBufferGet(1);
 }
 
 extern s32 func_001B6520(s32 size);
@@ -96,39 +85,17 @@ void monsterModelLoad(s32 arg0) {
         return;
     }
     func_001B70F0(&cmd);
-    poolBlockTagWordSet((void *) cmd.buffer, 0, cmd.key);
+    poolBlockTagWordSet(cmd.buffer, 0, cmd.key);
 }
-
-typedef struct SbPayload {
-    s32 offset0;
-    s32 unk_04;
-    s32 offset8;
-    s32 unk_0C;
-    s32 unk_10;
-    s32 unk_14;
-    s32 offset18;
-    s32 count;
-} SbPayload;
-
-/* XenoActor.rsrc as pointers: with the int stores of XenoActor, unitModelBind differs. */
-typedef struct ActorResources {
-    u8 unmodeled_000[0x504];
-    void *resources[12];                /* +0x504: XenoActor.rsrc */
-} ActorResources;
-
-typedef struct SbScriptContext {
-    unsigned char unmodeled_00[0x14];
-    XenoActor *actor;
-} SbScriptContext;
 
 int xcLocatePayload(void *payload, void *source);
 
 int XenoActorRebuildBuffers(struct XenoActor *actor);
-s32 monsterModelBind(SbScriptContext *arg0)
+s32 monsterModelBind(struct MonsActorRecord *monster)
 {
-    SbPayload *payload;
-    SbPayload *data;
-    ActorResources *actor;
+    XcPayloadLinks *payload;
+    XcPayloadLinks *data;
+    XenoActor *actor;
     s32 resource;
     s32 found;
 
@@ -136,18 +103,18 @@ s32 monsterModelBind(SbScriptContext *arg0)
     if (resource == 0) {
         return resource;
     }
-    actor = (ActorResources *) arg0->actor;
+    actor = monster->actor;
     found = xcLocatePayload(&payload, (void *) resource);
     if (found == 0) {
         return found;
     }
     data = payload;
-    actor->resources[0] = (u8 *) data + data->offset0;
-    actor->resources[1] = (u8 *) data + data->offset8;
-    if (data->count > 0) {
-        soundSlotLoadEvent((u8 *) data + data->offset18);
+    actor->rsrc[0] = (u8 *) data + data->firstOffset;
+    actor->rsrc[1] = (u8 *) data + data->secondOffset;
+    if (data->fourthPresent > 0) {
+        soundSlotLoadEvent((u8 *) data + data->fourthOffset);
     }
-    XenoActorRebuildBuffers((XenoActor *) actor);
+    XenoActorRebuildBuffers(actor);
     return 1;
 }
 
@@ -167,69 +134,52 @@ void actionDispatchDefault(s32 kind, s32 value) {
     unitModelLoad(kind, value);
 }
 
-typedef struct TexRequest {
-    s32 unk_00;
-    s32 texture;                        /* +0x04 */
-    s32 handle;                         /* +0x08 */
-    s32 unk_0C;
-    s32 unk_10;
-    s32 unk_14;
-    s32 unk_18[2];
-} TexRequest;
-
-typedef struct TexEntry {
-    unsigned char unmodeled_00[0x40];
-    s16 unk_40[4];                      /* +0x40 */
-} TexEntry;
-
-TexEntry *battleEntrySlot(s32 kind);
-
 void unitModelLoad(s32 kind, s32 value)
 {
-    TexRequest request;
-    TexEntry *entry;
+    XcLoadCommand request;
+    BattleStats *entry;
     s32 handle;
     s32 id;
     s32 i;
 
-    request.unk_00 = 0;
-    request.unk_0C = 0;
-    request.unk_14 = 0;
+    request.channel = 0;
+    request.completionCallback = 0;
+    request.flags = 0;
     handle = func_001B6918(0, 1, value + 0xCF010100, -1);
     if (handle == 0) {
         return;
     }
-    request.handle = handle;
-    request.texture = RgBxxGetTexBase(kind);
-    if (func_001B6918(0, 0, request.texture, -1) != request.handle) {
-        func_001B70F0((XcLoadCommand *) &request);
-        poolBlockTagWordSet((void *) request.handle, 0, request.texture);
+    request.buffer = (void *) handle;
+    request.key = RgBxxGetTexBase(kind);
+    if (func_001B6918(0, 0, request.key, -1) != (s32) request.buffer) {
+        func_001B70F0(&request);
+        poolBlockTagWordSet(request.buffer, 0, request.key);
     }
     handle = func_001B6918(0, 1, value + 0xCF020000, -1);
     if (handle == 0) {
         return;
     }
-    request.handle = handle;
-    request.texture = RgBxxGetTexNum(kind);
-    if (func_001B6918(0, 0, request.texture, -1) != request.handle) {
-        func_001B70F0((XcLoadCommand *) &request);
-        poolBlockTagWordSet((void *) request.handle, 0, request.texture);
+    request.buffer = (void *) handle;
+    request.key = RgBxxGetTexNum(kind);
+    if (func_001B6918(0, 0, request.key, -1) != (s32) request.buffer) {
+        func_001B70F0(&request);
+        poolBlockTagWordSet(request.buffer, 0, request.key);
     }
     for (i = 0; i < 4; i++) {
         entry = battleEntrySlot(kind);
         if (entry != 0) {
-            id = entry->unk_40[i];
+            id = entry->weapons[i];
             if (id != 0) {
                 handle = func_001B6918(0, 1, value * 16 + 0xCF010200 + i, -1);
                 if (handle == 0) {
                     return;
                 }
-                request.texture = RgBxxGetAltTexBase(id);
-                if (request.texture != 0) {
-                    request.handle = handle;
-                    if (func_001B6918(0, 0, request.texture, -1) != request.handle) {
-                        func_001B70F0((XcLoadCommand *) &request);
-                        poolBlockTagWordSet((void *) request.handle, 0, request.texture);
+                request.key = RgBxxGetAltTexBase(id);
+                if (request.key != 0) {
+                    request.buffer = (void *) handle;
+                    if (func_001B6918(0, 0, request.key, -1) != (s32) request.buffer) {
+                        func_001B70F0(&request);
+                        poolBlockTagWordSet(request.buffer, 0, request.key);
                     }
                 }
             }
@@ -247,7 +197,7 @@ void unitModelPreload(s32 actionKind, s32 actionValue) {
     command.channel = 0;
     command.completionCallback = 0;
     command.flags = 0;
-    texAddr = RgBxxGetTexBase();
+    texAddr = RgBxxGetTexBase(actionKind);
     if (func_001B6918(0, 0, texAddr, -1) == 0 && func_001B6118(3, texAddr) == 0) {
         command.key = texAddr;
         handle = func_001B7190(&command);
@@ -269,20 +219,16 @@ void unitModelPreload(s32 actionKind, s32 actionValue) {
 
 extern u8 gEmitterModelTable[];
 
-void unitResetMotion(BattleUnitSide *unit);
-
 void srsStartResourceLoad(u8 *resource, s32 flag);
 
 s32 poolBlockTagWordGet(s32 block, s32 fieldNumber);
 
-void unitSoundSlotAssign(BattleUnitSide *unit, u8 *sound);
-
-s32 unitModelBind(BattleUnitSide *unit, s32 key)
+s32 unitModelBind(BattleUnit *unit, s32 key)
 {
-    SbPayload *payload;
-    SbPayload *data;
-    SbPayload *motionPayload;
-    ActorResources *actor;
+    XcPayloadLinks *payload;
+    XcPayloadLinks *data;
+    XcPayloadLinks *motionPayload;
+    XenoActor *actor;
     s32 model;
     s32 motion;
     s32 entry;
@@ -300,123 +246,103 @@ s32 unitModelBind(BattleUnitSide *unit, s32 key)
     if (motion == 0) {
         return 0;
     }
-    actor = (ActorResources *) unit->motionActor;
+    actor = unit->motionActor;
     if (xcLocatePayload(&payload, (void *) model) == 0) {
         return 0;
     }
     data = payload;
     extra = 0;
-    actor->resources[0] = (u8 *) data + data->offset0;
-    actor->resources[1] = (u8 *) data + data->offset8;
-    actor->resources[2] = (u8 *) data + data->unk_10;
-    if (data->count != 0) {
-        extra = (u8 *) data + data->offset18;
+    actor->rsrc[0] = (u8 *) data + data->firstOffset;
+    actor->rsrc[1] = (u8 *) data + data->secondOffset;
+    actor->rsrc[2] = (u8 *) data + data->thirdOffset;
+    if (data->fourthPresent != 0) {
+        extra = (u8 *) data + data->fourthOffset;
     }
-    actor->resources[11] = extra;
+    actor->rsrc[11] = extra;
     if (xcLocatePayload(&motionPayload, (void *) motion) == 0) {
         return 0;
     }
-    actor->resources[4] = (u8 *) motionPayload + motionPayload->offset0;
-    actor->resources[9] = gEmitterModelTable;
+    actor->rsrc[4] = (u8 *) motionPayload + motionPayload->firstOffset;
+    actor->rsrc[9] = gEmitterModelTable;
     unitResetMotion(unit);
-    if (motionPayload->unk_0C > 0) {
-        srsStartResourceLoad((u8 *) motionPayload + motionPayload->offset8, 0);
+    if (motionPayload->secondPresent > 0) {
+        srsStartResourceLoad((u8 *) motionPayload + motionPayload->secondOffset, 0);
     }
-    if (key < 0x12) {
-        slot = unit->stats->targetId;
+    if (key < BATTLE_UNIT_COUNT) {
+        slot = unit->stats->tblSlot;
         for (i = 0; i < 4; i++) {
-            entry = unit->stats->parameterValues[i];
+            entry = unit->stats->weapons[i];
             if (entry != 0) {
                 texture = RgBxxGetAltTexBase(entry);
                 if (texture != 0) {
                     handle = func_001B6918(0, 1, slot * 16 + i + 0xCF010200, -1);
                     if (handle != 0 && poolBlockTagWordGet(handle, 0) == texture) {
-                        unitChildModelBind((ScriptUnitView *) unit, i, (void *) handle);
+                        unitChildModelBind(unit, i, (void *) handle);
                     }
                 }
             }
         }
     }
-    if (motionPayload->unk_14 > 0) {
-        unitSoundSlotAssign(unit, (u8 *) motionPayload + motionPayload->unk_10);
+    if (motionPayload->thirdPresent > 0) {
+        unitSoundSlotAssign(unit, (u8 *) motionPayload + motionPayload->thirdOffset);
     }
     return 1;
 }
 
 struct XenoActor;
 
-/* The payload located by xcLocatePayload: words relative to its own address (offset/size pairs). */
-typedef struct ScriptPayload {
-    int unk_00;
-    int unk_04;
-    int unk_08;
-    int unk_0C;
-    int unk_10;
-    int unk_14;
-    int unk_18;
-    int unk_1C;
-    int unk_20;
-    int unk_24;
-} ScriptPayload;
-
-/* The joint ids the script attaches children to (at +0x48). */
-
-/* The unit a script entry drives: joint table, motion actor and the four child slots. */
-
-void unitResetActor(struct XenoActor *actor);
-
 s32 XenoActorAttachChildToJoint(struct XenoActor *parent, struct XenoActor *child, s32 jointId);
 
-s32 unitChildModelBind(ScriptUnitView *unit, s32 index, void *handle) {
-    ActorResources *child;
-    ScriptPayload *payload;
-    ScriptPayload *data;
+s32 unitChildModelBind(BattleUnit *unit, s32 index, void *handle) {
+    XenoActor *child;
+    XcPayloadLinks *payload;
+    XcPayloadLinks *data;
     s32 result;
-    struct XenoActor *slot;
+    unsigned char *slot;
 
-    child = (ActorResources *)unit->children[index];
+    child = unit->children[index];
     result = xcLocatePayload(&payload, handle);
     if (result != 0) {
         data = payload;
         slot = 0;
-        child->resources[0] = ((unsigned char *)data + data->unk_00);
-        child->resources[1] = ((unsigned char *)data + data->unk_08);
-        if (data->unk_14 != 0) {
-            slot = (struct XenoActor *)((unsigned char *)data + data->unk_10);
+        child->rsrc[0] = (unsigned char *) data + data->firstOffset;
+        child->rsrc[1] = (unsigned char *) data + data->secondOffset;
+        if (data->thirdPresent != 0) {
+            slot = ((unsigned char *) data + data->thirdOffset);
         }
-        child->resources[2] = slot;
+        child->rsrc[2] = slot;
         slot = 0;
-        if (data->unk_1C != 0) {
-            slot = (struct XenoActor *)((unsigned char *)data + data->unk_18);
+        if (data->fourthPresent != 0) {
+            slot = ((unsigned char *) data + data->fourthOffset);
         }
-        child->resources[11] = slot;
+        child->rsrc[11] = slot;
         slot = 0;
-        if (data->unk_24 != 0) {
-            slot = (struct XenoActor *)((unsigned char *)data + data->unk_20);
+        if (data->fifthPresent != 0) {
+            slot = ((unsigned char *) data + data->fifthOffset);
         }
-        child->resources[4] = slot;
-        unitResetActor((struct XenoActor *)child);
-        XenoActorAttachChildToJoint(unit->motionActor, (struct XenoActor *)child,
-                                    unit->jointTable->joints[index]);
+        child->rsrc[4] = slot;
+        unitResetActor(child);
+        XenoActorAttachChildToJoint(unit->motionActor, child,
+                                    unit->stats->joints[index]);
         result = 1;
     }
     return result;
 }
 
-s32 * func_001B5C68();
+s32 *func_001B5C68(s32 kind);
 
-s32 RgBxxGetTexBase(s32 unusedKind) {
-    return *func_001B5C68();
+s32 RgBxxGetTexBase(s32 kind) {
+    return *func_001B5C68(kind);
 }
 
-s32 RgBxxGetTexNum(s32 unusedKind) {
-    return func_001B5C68()[1];
+s32 RgBxxGetTexNum(s32 kind) {
+    return func_001B5C68(kind)[1];
 }
 
-s32 *gameOverSlotAt();
+s32 *gameOverSlotAt(s32 id);
 
-s32 RgBxxGetAltTexBase(s32 unusedId) {
-    return *gameOverSlotAt();
+s32 RgBxxGetAltTexBase(s32 id) {
+    return *gameOverSlotAt(id);
 }
 
 void actionModelLoad(s32 kind, s32 value) {
@@ -444,18 +370,18 @@ void actionModelLoad(s32 kind, s32 value) {
     cmd.completionCallback = 0;
     cmd.flags = 0;
 
-    func_001B70F0((XcLoadCommand *) &cmd);
+    func_001B70F0(&cmd);
 
     if (kind == 5 && ov02ActionEntryGet(value)->templateId != 0) {
         cmd.buffer = (void *) 0xA19000;
         cmd.key = *gameOverSlotAt(ov02ActionEntryGet(value)->templateId);
-        func_001B70F0((XcLoadCommand *) &cmd);
+        func_001B70F0(&cmd);
     }
 }
 
-s32 actionModelBind(BattleUnitSide *unit, s32 kind, s32 id)
+s32 actionModelBind(BattleUnit *unit, s32 kind, s32 id)
 {
-    SbPayload *payload;
+    XcPayloadLinks *payload;
     u8 *model;
     s32 i;
     XenoActor *child;
@@ -463,78 +389,66 @@ s32 actionModelBind(BattleUnitSide *unit, s32 kind, s32 id)
     if (xcLocatePayload(&payload, (void *) 0x980000) == 0) {
         return 0;
     }
-    if (payload->unk_04 > 0) {
-        model = (u8 *) payload + payload->offset0;
-        child = (XenoActor *) unit->motionActor;
-        child->rsrc[5] = (int) model;
+    if (payload->firstPresent > 0) {
+        model = (u8 *) payload + payload->firstOffset;
+        child = unit->motionActor;
+        child->rsrc[5] = model;
         for (i = 0; i < 4; i++) {
-            if (unit->stats->parameterValues[i] != 0 && RgBxxGetAltTexBase(unit->stats->parameterValues[i]) != 0) {
-                child = (XenoActor *) unit->children[i];
-                child->rsrc[5] = (int) model;
+            if (unit->stats->weapons[i] != 0 && RgBxxGetAltTexBase(unit->stats->weapons[i]) != 0) {
+                child = unit->children[i];
+                child->rsrc[5] = model;
             }
         }
     }
-    if (payload->unk_0C > 0) {
-        srsStartResourceLoad((u8 *) payload + payload->offset8, 1);
+    if (payload->secondPresent > 0) {
+        srsStartResourceLoad((u8 *) payload + payload->secondOffset, 1);
     }
     if (kind == 5) {
         if (ov02ActionEntryGet(id)->templateId != 0) {
-            if (unitChildModelBind((ScriptUnitView *) unit, 3, (void *) 0xA19000) == 0) {
+            if (unitChildModelBind(unit, 3, (void *) 0xA19000) == 0) {
                 return 0;
             }
             unitResetActor(unit->children[3]);
             unit->children[3]->drawFlags |= ACTOR_STATE_HIDDEN;
         }
     }
-    if (payload->unk_14 > 0) {
+    if (payload->thirdPresent > 0) {
         soundSlotSystemInit();
-        soundSlotStateSet((u8 *) payload + payload->unk_10);
+        soundSlotStateSet((u8 *) payload + payload->thirdOffset);
     }
     return 1;
 }
 
-typedef struct LoadCommandBlock {
-    s32 kind;         /* +0x00 */
-    s32 handle;       /* +0x04: the type-06 handle made from the argument */
-    s32 imageHandle;  /* +0x08 */
-    s32 unk_0C;
-    s32 unk_10;
-    s32 unk_14;
-    s32 unk_18;
-    s32 unk_1C;
-} LoadCommandBlock;
-
 void scriptImageLoad(s32 handleIndex) {
-    LoadCommandBlock command;
+    XcLoadCommand command;
 
-    command.kind = 0;
-    command.imageHandle = gSbScriptImageHandle;
-    command.handle = handleMakeType06(handleIndex);
-    command.unk_0C = 0;
-    command.unk_14 = 0;
-    func_001B70F0((XcLoadCommand *) &command);
+    command.channel = 0;
+    command.buffer = gSbScriptImageHandle;
+    command.key = handleMakeType06(handleIndex);
+    command.completionCallback = 0;
+    command.flags = 0;
+    func_001B70F0(&command);
 }
 
 s32 handleMakeType06(s32 battleHandleIndex) {
     return battleHandleIndex + 0x06010000;
 }
 
-s32 sbScriptImageGet(void) {
+struct SbImageHeader *sbScriptImageGet(void) {
     return gSbScriptImageHandle;
 }
 
 int func_001B60B8(int mode);
-extern unsigned char ov02DataSectionTable[];
 
 void ov02DataSectionsLoad(void) {
-    int command[6];
+    XcLoadCommand command;
 
-    command[2] = (int)ov02DataSectionTable;
-    command[1] = 0x06010045;
-    command[0] = 0;
-    command[3] = 0;
-    command[5] = 0;
-    func_001B70F0((XcLoadCommand *) command);
+    command.buffer = ov02DataSectionTable;
+    command.key = 0x06010045;
+    command.channel = 0;
+    command.completionCallback = 0;
+    command.flags = 0;
+    func_001B70F0(&command);
     while (func_001B60B8(3) != 0) {
         xglSleep();
     }

@@ -490,11 +490,11 @@ void *sefSpawnEffectFromRequest(SefSpawnRequest *spawnRequest) {
         return 0;
     }
     memset(&requestKey, 0, sizeof(requestKey));
-    requestKey.unk_00 = spawnRequest->unk_00;
-    requestKey.unk_04 = spawnRequest->unk_04;
-    requestKey.unk_08 = spawnRequest->unk_08;
-    requestKey.unk_0C = spawnRequest->unk_0C;
-    requestKey.unk_10 = spawnRequest->unk_10;
+    requestKey.unk_00 = spawnRequest->actor;
+    requestKey.unk_04 = spawnRequest->target;
+    requestKey.unk_08 = spawnRequest->children[0];
+    requestKey.unk_0C = spawnRequest->children[1];
+    requestKey.unk_10 = spawnRequest->children[2];
     requestKey.unk_14 = spawnRequest->unk_14;
     requestKey.groupId = (s32 *) groupId;
     requestKey.scale = spawnRequest->scale;
@@ -594,15 +594,15 @@ void *sefSpawnEffectFromRequest(SefSpawnRequest *spawnRequest) {
     }
     schedSlot->spawnCounter = spawnRequest->spawnCounter;
     if (spawnRequest->earlyMode == 0) {
-        sefRequestKeyBlock.unk_00 = spawnRequest->unk_00;
+        sefRequestKeyBlock.unk_00 = spawnRequest->actor;
         sefRequestKeyBlock.unk_20 = spawnRequest->unk_3A;
-        sefRequestKeyBlock.unk_04 = spawnRequest->unk_04;
+        sefRequestKeyBlock.unk_04 = spawnRequest->target;
         sefRequestKeyBlock.unk_22 = spawnRequest->unk_3C;
-        sefRequestKeyBlock.unk_08 = spawnRequest->unk_08;
+        sefRequestKeyBlock.unk_08 = spawnRequest->children[0];
         sefRequestKeyBlock.groupId = (s32 *) groupId;
         sefRequestKeyBlock.scale = spawnRequest->scale;
-        sefRequestKeyBlock.unk_0C = spawnRequest->unk_0C;
-        sefRequestKeyBlock.unk_10 = spawnRequest->unk_10;
+        sefRequestKeyBlock.unk_0C = spawnRequest->children[1];
+        sefRequestKeyBlock.unk_10 = spawnRequest->children[2];
         sefRequestKeyBlock.unk_14 = spawnRequest->unk_14;
     } else {
         QuadwordCopyT0(&schedSlot->vector10, &spawnRequest->vector40);

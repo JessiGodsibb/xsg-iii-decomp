@@ -2,26 +2,14 @@
  * OV02 original TU 24: 0x00a8ac10..0x00a8b2d0 (11 functions)
  */
 #include "common.h"
+#include "main/battle_shared.h"
 #include "ov02/tu048.h"
 #include "ov02/tu003.h"
 #include "ov02/tu071.h"
 #include "ov02/tu060.h"
 #include "main/xenoActor.h"
-
-/* Views of the unmodeled parts of the unit's actor and its stats record. */
-typedef struct ActorCurveView {
-    unsigned char unmodeled_00[8];
-    float min;                              /* +0x08 */
-    float max;                              /* +0x0C */
-} ActorCurveView;
-
-typedef struct ActorStateView {
-    unsigned char unmodeled_000[0x4F0];
-    float value;                            /* +0x4F0 */
-    unsigned char unmodeled_4F4[0x570 - 0x4F4];
-    unsigned char solverState[0xB0];        /* +0x570: passed to tiMRStateSetPosition */
-    ActorCurveView *curve;                  /* +0x620 */
-} ActorStateView;
+#include "ov02/tu024.h"
+#include "ov02/boost_gauge.h"
 
 s32 XenoActorSetChannelValue(struct XenoActor *, f32);
 
@@ -30,33 +18,31 @@ s32 XenoActorSetFirstWord(struct XenoActor *, s32);
 
 void tiMRStateSetPosition(void *, s16, f32);
 
-void unitResetMotion(struct BattleUnit *battleUnit)
+void unitResetMotion(BattleUnit *battleUnit)
 {
     extern int XenoActorRebuildBuffers(XenoActor *actor);
     extern void XenoActorSetMode(XenoActor *actor, int motionSlot);
     struct XenoActor *actor;
-    ActorStateView *state;
-    ActorCurveView *curve;
+    struct TiOffsetEntry *curve;
     s16 index;
     float value;
 
     actor = battleUnit->motionActor;
-    state = (ActorStateView *) actor;
     XenoActorRebuildBuffers(actor);
     XenoActorSetChannelValue(actor, 0.0f);
     XenoActorSetMode(actor, 0);
     XenoActorResetSolverBodies(actor);
     if (!(battleUnit->targetingFlags & 0x1000)) {
         XenoActorSetFirstWord(battleUnit->motionActor, 0x14);
-        index = battleUnit->stats->targetId;
-        curve = state->curve;
-        value = curve->min + (float) index * ((curve->max - curve->min) * 0.125f);
-        state->value = value;
-        tiMRStateSetPosition(state->solverState, index, value);
+        index = battleUnit->stats->tblSlot;
+        curve = actor->motionKeys[0];
+        value = curve->rangeMin + (float) index * ((curve->rangeMax - curve->rangeMin) * 0.125f);
+        actor->frame = value;
+        tiMRStateSetPosition(&actor->stateFlags, index, value);
     }
 }
 
-s32 unitActorKeyNext(struct BattleUnit *battleUnit) {
+s32 unitActorKeyNext(BattleUnit *battleUnit) {
     return battleUnit->motionActor->currentMotionSlot + 1;
 }
 
@@ -70,7 +56,7 @@ void unitResetActor(struct XenoActor *actor) {
     XenoActorSetMode(actor, 0);
 }
 
-void unitSetMotionPhase(struct BattleUnit *battleUnit, s32 phase)
+void unitSetMotionPhase(BattleUnit *battleUnit, s32 phase)
 {
     extern void XenoActorEnableChannel(XenoActor *actor);
     extern s32 XenoActorSetChannelValue(struct XenoActor *, f32);
@@ -112,15 +98,13 @@ void unitSetMotionPhase(struct BattleUnit *battleUnit, s32 phase)
     }
 }
 
-/* Partial battle unit: the stats record at +0x2B0 and the actor at +0x2B4. */
-
 void XenoActorSetChannelValueB(struct XenoActor *actor, float scale);
 void XenoActorEnableChannelB(struct XenoActor *actor);
 int XenoActorSetSelector(struct XenoActor *actor, int arg);
 
 /* Sets the unit's actor up for the phase: unless its flag word has bit 0x200, it is set to scale 7.0 and
  * updated, then the phase call returns the XenoActorSetSelector result. */
-int unitSetupPhaseActor(struct BattleUnit *battleUnit, int selector)
+int unitSetupPhaseActor(BattleUnit *battleUnit, int selector)
 {
     struct XenoActor *actor;
 
@@ -132,14 +116,8 @@ int unitSetupPhaseActor(struct BattleUnit *battleUnit, int selector)
     return XenoActorSetSelector(actor, selector);
 }
 
-/* View of a XenoActor word at +0x90: bit 2 is cleared for the fourth child. */
-struct XenoActorSlotFlags {
-    unsigned char unmodeled_00[0x90];
-    int flags90;
-};
-
 /* Sets the unit and its child actors to mode slot 1: the unit to slot 0, child i to slot i + 1. */
-void unitStartDeadMotion(struct BattleUnit *battleUnit) {
+void unitStartDeadMotion(BattleUnit *battleUnit) {
     extern void XenoActorEnableChannel(XenoActor *actor);
     extern void XenoActorSetModeInSlot(XenoActor *actor, u32 motionTableIndex, int motionSlot);
     struct XenoActor *actor;
@@ -153,7 +131,7 @@ void unitStartDeadMotion(struct BattleUnit *battleUnit) {
         actor = battleUnit->children[i];
         if ((actor != 0) && (actor->rsrc[5] != 0)) {
             if (i == 3) {
-                ((struct XenoActorSlotFlags *)actor)->flags90 &= ~4;
+                actor->drawFlags &= ~ACTOR_STATE_HIDDEN;
             }
             actor->resetFlags |= 2;
             XenoActorSetModeInSlot(actor, 1, i + 1);
@@ -161,7 +139,7 @@ void unitStartDeadMotion(struct BattleUnit *battleUnit) {
     }
 }
 
-void unitClearSlotCounters(struct BattleUnit *battleUnit) {
+void unitClearSlotCounters(BattleUnit *battleUnit) {
     s32 childIndex;
     struct XenoActor **childSlot;
     struct XenoActor *actor;
@@ -183,7 +161,7 @@ void unitClearSlotCounters(struct BattleUnit *battleUnit) {
 void XenoActorEnableChannel(XenoActor *actor);
 void XenoActorSetModeInSlot(XenoActor *actor, u32 motionTableIndex, int motionSlot);
 
-void unitSetSlotMode(struct BattleUnit *battleUnit, s32 slotNumber) {
+void unitSetSlotMode(BattleUnit *battleUnit, s32 slotNumber) {
     extern s32 XenoActorSetChannelValue(struct XenoActor *, f32);
     s32 updatedResetFlags;
     struct XenoActor *actor;
@@ -200,21 +178,17 @@ void unitSetSlotMode(struct BattleUnit *battleUnit, s32 slotNumber) {
 
 s32 XenoActorIsDone(struct XenoActor *actor);
 
-void unitIsActorDone(struct BattleUnit *battleUnit) {
-    XenoActorIsDone(battleUnit->motionActor);
+s32 unitIsActorDone(BattleUnit *battleUnit) {
+    return XenoActorIsDone(battleUnit->motionActor);
 }
 
-s32 unitIsAtQuarter(struct BattleUnit *battleUnit);
-
-s32 unitIsBroken(struct BattleUnit *battleUnit);
-
-void unitRefreshPhase(struct BattleUnit *battleUnit)
+void unitRefreshPhase(BattleUnit *battleUnit)
 {
     s32 key;
     s32 command;
     s32 value;
 
-    if (battleUnit->stats->currentAmount == 0) {
+    if (battleUnit->stats->hp == 0) {
         if ((u32) (unitActorKeyNext(battleUnit) - 0x1C) < 0xA) {
             unitSetMotionPhase(battleUnit, 0x13);
         }
@@ -224,7 +198,7 @@ void unitRefreshPhase(struct BattleUnit *battleUnit)
     if (unitIsBroken(battleUnit) != 0) {
         command = 3;
         value = 5;
-    } else if (unitIsAtQuarter(battleUnit) != 0 && (battleUnit->stats->lookupKey < 0x12 || (u32) (key - 0x98) < 0x23)) {
+    } else if (unitIsAtQuarter(battleUnit) != 0 && (battleUnit->stats->lookupKey < BATTLE_UNIT_COUNT || (u32) (key - 0x98) < 0x23)) {
         command = 2;
         value = 5;
     } else {
@@ -235,7 +209,7 @@ void unitRefreshPhase(struct BattleUnit *battleUnit)
     unitSetupPhaseActor(battleUnit, value);
 }
 
-void unitSetModeMotion(struct BattleUnit *battleUnit, CombatCommand *command, s32 mode, s32 flag)
+void unitSetModeMotion(BattleUnit *battleUnit, CombatCommand *command, s32 mode, s32 flag)
 {
     s32 kind;
     s32 sound;
@@ -256,17 +230,17 @@ void unitSetModeMotion(struct BattleUnit *battleUnit, CombatCommand *command, s3
         sound = 4;
         break;
     case 1:
-    kind = (flag == 0) ? 0xD : 0xE;
-    sound = 5;
+        kind = (flag == 0) ? 0xD : 0xE;
+        sound = 5;
         break;
     case 2:
         if (flag == 0) {
-                    kind = 0xF;
-                    sound = 6;
-                } else {
-                    kind = 0x10;
-                    sound = 7;
-                }
+            kind = 0xF;
+            sound = 6;
+        } else {
+            kind = 0x10;
+            sound = 7;
+        }
         break;
     default:
         kind = 1;

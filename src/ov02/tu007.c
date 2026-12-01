@@ -2,6 +2,7 @@
  * OV02 original TU 7: 0x00a83ce0..0x00a83d10 (6 functions)
  */
 #include "common.h"
+#include "ov02/tu007.h"
 
 typedef int s32;
 

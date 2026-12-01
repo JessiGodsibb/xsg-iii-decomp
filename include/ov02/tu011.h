@@ -4,10 +4,15 @@
 
 #include "ov02/tu071.h"
 #include "shared.h"
+#include "ov02/tu060.h"
+#include "ov02/tu003.h"
 
 s32 battleAttackCodeFromFlags(s32 attackFlags);
-void unitSpawnSef(BattleUnitSide *battleUnit, s32 category, s32 event);
-void unitSendAttackSefs(BattleUnitSide *battleUnit);
-void unitRestartAttackSefs(BattleUnitSide *battleUnit);
+void unitSpawnSef(BattleUnit *battleUnit, s32 category, s32 event);
+void unitSendAttackSefs(BattleUnit *battleUnit);
+void unitRestartAttackSefs(BattleUnit *battleUnit);
+void battleUnitRefreshActionCode(BattleUnit *battleUnit);
+void unitUpdateStatSefs(BattleUnit *battleUnit);
+void combatSessionSpawnSef(CombatSession *session);
 
 #endif /* INCLUDE_OV02_TU011_H */

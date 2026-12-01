@@ -2,14 +2,17 @@
  * OV02 original TU 1: 0x00a81558..0x00a81920 (12 functions)
  */
 #include "common.h"
+#include "main/battle_shared.h"
+#include "ov02/tu060.h"
 #include "ov02/tu047.h"
 #include "ov02/tu003.h"
 #include "ov02/boost_gauge.h"
 #include "ov02/tu071.h"
+#include "ov02/unit_tbl.h"
 
 extern s32 gSavedBoostStock;
 extern s32 gSavedBoostProgress;
-void *memset(void *, s32, unsigned int);
+void *memset(void *destination, int value, unsigned int count);
 void boostGaugeTableInit(void)
 {
     memset(gBoostGaugeTable, 0, sizeof(gBoostGaugeTable));
@@ -26,9 +29,9 @@ void boostGaugeSave(void)
     gSavedBoostProgress = gBoostGaugeTable[0].progress;
 }
 
-struct BoostGauge *boostGaugeGet(BattleUnitSide *unit)
+struct BoostGauge *boostGaugeGet(BattleUnit *unit)
 {
-    if (unit->stats->lookupKey < 0x12) {
+    if (unit->stats->lookupKey < BATTLE_UNIT_COUNT) {
         return &gBoostGaugeTable[0];
     }
     return &gBoostGaugeTable[1];
@@ -40,10 +43,9 @@ struct BoostGauge *boostGaugeAt(s32 gaugeIndex) {
     return &gBoostGaugeTable[gaugeIndex];
 }
 
-s32 unitTblGet(s32 side, BattleUnitSide ***units);
 void boostGaugeUpdateMax(s32 side)
 {
-    BattleUnitSide **units;
+    BattleUnit **units;
     s32 amount;
     s32 count;
     s32 i;
@@ -69,7 +71,7 @@ void boostGaugeUpdateMax(s32 side)
     }
 }
 
-void boostGaugeAddStockCurrent(BattleUnitSide *unit, s32 amount) {
+void boostGaugeAddStockCurrent(BattleUnit *unit, s32 amount) {
     struct BoostGauge *gauge;
     gauge = boostGaugeGet(unit);
     boostGaugeAddStock(gauge, amount);
@@ -96,13 +98,11 @@ void boostGaugeAddStock(struct BoostGauge *gauge, int amount)
     }
 }
 
-void boostGaugeAddProgressCurrent(BattleUnitSide *unit, s32 amount) {
+void boostGaugeAddProgressCurrent(BattleUnit *unit, s32 amount) {
     struct BoostGauge *gauge;
     gauge = boostGaugeGet(unit);
     boostGaugeAddProgress(gauge, amount);
 }
-
-/* Boost gauge of one battle unit: maximum stock, stock and progress toward the next stock. */
 
 void boostGaugeAddProgress(struct BoostGauge *gauge, int amount)
 {
@@ -121,35 +121,35 @@ void boostGaugeAddProgress(struct BoostGauge *gauge, int amount)
     gauge->progress = nextProgress;
 }
 
-s32 calcHp(BattleUnitSide *unit, s32 amount)
+s32 calcHp(BattleUnit *unit, s32 amount)
 {
-    s32 value = unit->stats->currentAmount + amount;
+    s32 value = unit->stats->hp + amount;
 
     if (value < 0) {
         value = 0;
-    } else if (unit->stats->currentCap < value) {
-        value = unit->stats->currentCap;
+    } else if (unit->stats->maxHp < value) {
+        value = unit->stats->maxHp;
     }
-    unit->stats->currentAmount = value;
+    unit->stats->hp = value;
     return value != 0;
 }
 
-void calcEp(BattleUnitSide *unit, s32 amount)
+void calcEp(BattleUnit *unit, s32 amount)
 {
-    s32 value = unit->stats->secondaryAmount + amount;
+    s32 value = unit->stats->ep + amount;
 
     if (value < 0) {
         value = 0;
-    } else if (unit->stats->secondaryCap < value) {
-        value = unit->stats->secondaryCap;
+    } else if (unit->stats->maxEp < value) {
+        value = unit->stats->maxEp;
     }
-    unit->stats->secondaryAmount = value;
+    unit->stats->ep = value;
 }
 
-s32 unitIsAtQuarter(BattleUnitSide *unit)
+s32 unitIsAtQuarter(BattleUnit *unit)
 {
-    if (!(unit->targetingFlags & 0x8000) && unit->stats->currentAmount != 0
-        && unit->stats->currentCap / 4 >= unit->stats->currentAmount) {
+    if (!(unit->targetingFlags & BATTLE_UNIT_UNTARGETABLE) && unit->stats->hp != 0
+        && unit->stats->maxHp / 4 >= unit->stats->hp) {
         return 1;
     }
     return 0;

@@ -2,6 +2,7 @@
  * OV02 original TU 58: 0x00a975d8..0x00a982e8 (14 functions)
  */
 #include "common.h"
+#include "main/runtime.h"
 #include "ov02/tu058.h"
 #include "ov02/tu057.h"
 #include "ov02/tu010.h"
@@ -24,9 +25,9 @@ void battleCountersDumpAll(void) {
     }
 }
 
-extern unsigned char gEmptyEntry[];
-u8 *ov02FindEntryOrDefaultA(s32 id) {
-    u8 *entryOrEmpty;
+extern char gEmptyEntry[];
+char *ov02FindEntryOrDefaultA(s32 id) {
+    char *entryOrEmpty;
 
     entryOrEmpty = ov02TemplateEntryTextGet(id, 0);
     if (entryOrEmpty == 0) {
@@ -35,8 +36,8 @@ u8 *ov02FindEntryOrDefaultA(s32 id) {
     return entryOrEmpty;
 }
 
-u8 *ov02FindEntryOrDefaultB(s32 id) {
-    u8 *entryOrEmpty;
+char *ov02FindEntryOrDefaultB(s32 id) {
+    char *entryOrEmpty;
 
     entryOrEmpty = ov02ProfileEntryTextGet(id, 0);
     if (entryOrEmpty == 0) {
@@ -45,8 +46,8 @@ u8 *ov02FindEntryOrDefaultB(s32 id) {
     return entryOrEmpty;
 }
 
-u8 *ov02FindEntryOrDefaultC(s32 id) {
-    u8 *entryOrEmpty;
+char *ov02FindEntryOrDefaultC(s32 id) {
+    char *entryOrEmpty;
 
     entryOrEmpty = ov02TargetEntryTextGet(id, 0);
     if (entryOrEmpty == 0) {
@@ -55,8 +56,8 @@ u8 *ov02FindEntryOrDefaultC(s32 id) {
     return entryOrEmpty;
 }
 
-u8 *ov02FindEntryOrDefaultD(s32 id) {
-    u8 *entryOrEmpty;
+char *ov02FindEntryOrDefaultD(s32 id) {
+    char *entryOrEmpty;
 
     entryOrEmpty = ov02DefEntryTextGet(id, 0);
     if (entryOrEmpty == 0) {
@@ -65,8 +66,8 @@ u8 *ov02FindEntryOrDefaultD(s32 id) {
     return entryOrEmpty;
 }
 
-u8 *ov02FindEntryOrDefaultE(s32 id) {
-    u8 *entryOrEmpty;
+char *ov02FindEntryOrDefaultE(s32 id) {
+    char *entryOrEmpty;
 
     entryOrEmpty = ov02SequenceEntryTextGet(id, 0);
     if (entryOrEmpty == 0) {
@@ -75,8 +76,8 @@ u8 *ov02FindEntryOrDefaultE(s32 id) {
     return entryOrEmpty;
 }
 
-u8 *ov02FindEntryOrDefaultF(s32 id) {
-    u8 *entryOrEmpty;
+char *ov02FindEntryOrDefaultF(s32 id) {
+    char *entryOrEmpty;
 
     entryOrEmpty = ov02EffectEntryTextGet(id, 0);
     if (entryOrEmpty == 0) {
@@ -85,8 +86,8 @@ u8 *ov02FindEntryOrDefaultF(s32 id) {
     return entryOrEmpty;
 }
 
-u8 *ov02FindEntryOrDefaultG(s32 id) {
-    u8 *entryOrEmpty;
+char *ov02FindEntryOrDefaultG(s32 id) {
+    char *entryOrEmpty;
 
     entryOrEmpty = ov02MotionEntryTextGet(id, 0);
     if (entryOrEmpty == 0) {
@@ -95,102 +96,71 @@ u8 *ov02FindEntryOrDefaultG(s32 id) {
     return entryOrEmpty;
 }
 
-extern s32 gEmptyMessageRecord;
-s32 *messageTextGet();
+extern char gEmptyMessage[];
+char *messageTextGet(int index);
 
-/* Message id 0 selects the shared empty message record; any other id goes to the message table. */
-s32 *messageGetOrEmpty(s32 messageId) {
-    s32 *messageRecord;
+/* Message 0 is the empty text. */
+char *messageGetOrEmpty(s32 messageId) {
+    char *text;
 
     if (messageId == 0) {
-        return &gEmptyMessageRecord;
+        text = gEmptyMessage;
+    } else {
+        text = messageTextGet(messageId);
     }
-    return messageRecord = messageTextGet();
+    return text;
 }
 
-s32 sceWrite(s32, s32, s32);
-s32 strlen(s32);
+int sceWrite(int descriptor, const void *buffer, int size);
 
-/* Derives a key from seed, then checks that value matches the keyed expectation for it. */
-s32 ov02ValidateKeyedValue(s32 keyedValue, s32 seed) {
-    s32 recomputedValue;
-    s32 key;
-    s32 expected;
+/* Writes an EUC-JP text to the file as Shift-JIS; returns 1 when all of it was written. */
+s32 dumpWriteText(s32 descriptor, const char *text) {
+    char *shiftJis;
+    s32 length;
+    s32 written;
 
-    key = eucToShiftJis(seed);
-    expected = strlen(key);
-    recomputedValue = sceWrite(keyedValue, key, expected);
-    return recomputedValue == strlen(key);
+    shiftJis = eucToShiftJis(text);
+    length = strlen(shiftJis);
+    written = sceWrite(descriptor, shiftJis, length);
+    return written == strlen(shiftJis);
 }
 
 extern char gDumpLine[];
-
 extern char gDumpCell[];
-
 extern char *gDumpDirectory;
-
 extern char *gDumpExtension;
-
 extern char gDumpPathFormat[];
-
 extern char gDumpTitle[];
-
-extern char gDumpMessageFormatA[];
-
-extern char gDumpMessageFormatB[];
-
+extern char gDumpStartPositionFormat[];
+extern char gDumpEndPositionFormat[];
 extern char gDumpPlayersTitle[];
-
 extern char gDumpPlayersHeader[];
-
 extern char gDumpPlayerFormat[];
-
-extern char gDumpWidesTitle[];
-
-extern char gDumpWidesHeader[];
-
-extern char gDumpWideFormat[];
-
-extern char gDumpBattlesTitle[];
-
-extern char gDumpTimeFormat[];
-
+extern char gDumpEsTitle[];
+extern char gDumpEsHeader[];
+extern char gDumpEsFormat[];
+extern char gDumpTotalsTitle[];
+extern char gDumpPlayTimeFormat[];
 extern char gDumpBattleCountFormat[];
-
-extern char gDumpEndedCountFormat[];
-
-extern char gDumpRandomFormat[];
-
-extern char gDumpUnk560Format[];
-
-extern char gDumpEventAFormat[];
-
-extern char gDumpEventBFormat[];
-
+extern char gDumpEscapeCountFormat[];
+extern char gDumpGoldFormat[];
+extern char gDumpSegmentCountFormat[];
+extern char gDumpBoostCountFormat[];
+extern char gDumpChargeCountFormat[];
 extern char gDumpUsesHeader[];
-
 extern char gDumpIndexFormat[];
-
 extern char gDumpUseFormat[];
-
 extern char gDumpNoUse[];
-
 extern char gDumpLineEnd[];
-
-extern int sprintf();
 
 int sceOpen(const char *path, int flags, ...);
 
 extern int func_0030E3D0();
 
-u8 *ov02ItemEntryTextGet(s32 entryNumber, s32 field);
-
-u8 *ov02SlotEntryTextGet(s32 entryNumber, s32 field);
-
 int sceClose(int descriptor);
 
 /* Dumps the battle counter block to a numbered file, one sprintf line at a time. */
-void battleCountersDump(s32 arg0) {
+void battleCountersDump(s32 fileNumber) {
     s32 hours;
     s32 minutes;
     s32 seconds;
@@ -199,107 +169,107 @@ void battleCountersDump(s32 arg0) {
     s32 i;
 
     counters = ov02BattleCountersGet();
-    sprintf(gDumpLine, gDumpPathFormat, gDumpDirectory, arg0, gDumpExtension);
+    sprintf(gDumpLine, gDumpPathFormat, gDumpDirectory, fileNumber, gDumpExtension);
     fd = sceOpen(gDumpLine, 0x602, 0x1FF);
     if (fd >= 0) {
         sprintf(gDumpLine, gDumpTitle);
-        ov02ValidateKeyedValue(fd, (s32)gDumpLine);
-        sprintf(gDumpLine, gDumpMessageFormatA, messageGetOrEmpty(counters->unk_000));
-        ov02ValidateKeyedValue(fd, (s32)gDumpLine);
-        sprintf(gDumpLine, gDumpMessageFormatB, messageGetOrEmpty(counters->unk_004));
-        ov02ValidateKeyedValue(fd, (s32)gDumpLine);
+        dumpWriteText(fd, gDumpLine);
+        sprintf(gDumpLine, gDumpStartPositionFormat, messageGetOrEmpty(counters->startPosition));
+        dumpWriteText(fd, gDumpLine);
+        sprintf(gDumpLine, gDumpEndPositionFormat, messageGetOrEmpty(counters->endPosition));
+        dumpWriteText(fd, gDumpLine);
         sprintf(gDumpLine, gDumpPlayersTitle);
-        ov02ValidateKeyedValue(fd, (s32)gDumpLine);
+        dumpWriteText(fd, gDumpLine);
         sprintf(gDumpLine, gDumpPlayersHeader);
-        ov02ValidateKeyedValue(fd, (s32)gDumpLine);
+        dumpWriteText(fd, gDumpLine);
 
         for (i = 0; i < 10; i++) {
             sprintf(gDumpLine, gDumpPlayerFormat,
                     batUnitNameGet(i + 1),
                     counters->body.players[i].level,
                     counters->body.players[i].battleEntryCount,
-                    counters->body.players[i].ownerSlotCount,
-                    ov02FindEntryOrDefaultA(counters->body.players[i].unk_0C),
-                    ov02FindEntryOrDefaultA(counters->body.players[i].unk_0E),
-                    ov02FindEntryOrDefaultB(counters->body.players[i].unk_10),
-                    ov02FindEntryOrDefaultC(counters->body.players[i].targetEntries[0]),
-                    ov02FindEntryOrDefaultC(counters->body.players[i].targetEntries[1]),
-                    ov02FindEntryOrDefaultC(counters->body.players[i].targetEntries[2]));
-            ov02ValidateKeyedValue(fd, (s32)gDumpLine);
+                    counters->body.players[i].skillCount,
+                    ov02FindEntryOrDefaultA(counters->body.players[i].weaponLeft),
+                    ov02FindEntryOrDefaultA(counters->body.players[i].weaponRight),
+                    ov02FindEntryOrDefaultB(counters->body.players[i].armor),
+                    ov02FindEntryOrDefaultC(counters->body.players[i].accessories[0]),
+                    ov02FindEntryOrDefaultC(counters->body.players[i].accessories[1]),
+                    ov02FindEntryOrDefaultC(counters->body.players[i].accessories[2]));
+            dumpWriteText(fd, gDumpLine);
         }
 
         battleCountersDumpMode(fd, 0);
-        sprintf(gDumpLine, gDumpWidesTitle);
-        ov02ValidateKeyedValue(fd, (s32)gDumpLine);
-        sprintf(gDumpLine, gDumpWidesHeader);
-        ov02ValidateKeyedValue(fd, (s32)gDumpLine);
+        sprintf(gDumpLine, gDumpEsTitle);
+        dumpWriteText(fd, gDumpLine);
+        sprintf(gDumpLine, gDumpEsHeader);
+        dumpWriteText(fd, gDumpLine);
 
         for (i = 0; i < 4; i++) {
-            sprintf(gDumpLine, gDumpWideFormat,
+            sprintf(gDumpLine, gDumpEsFormat,
                     batUnitNameGet(i + 13),
-                    counters->body.wides[i].battleEntryCount,
-                    ov02FindEntryOrDefaultA(counters->body.wides[i].unk_04),
-                    ov02FindEntryOrDefaultA(counters->body.wides[i].unk_06),
-                    ov02FindEntryOrDefaultD(counters->body.wides[i].unk_08),
-                    ov02FindEntryOrDefaultE(counters->body.wides[i].unk_0A),
-                    ov02FindEntryOrDefaultF(counters->body.wides[i].unk_0C),
-                    ov02FindEntryOrDefaultG(counters->body.wides[i].motionEntries[0]),
-                    ov02FindEntryOrDefaultG(counters->body.wides[i].motionEntries[1]),
-                    ov02FindEntryOrDefaultG(counters->body.wides[i].motionEntries[2]),
-                    ov02FindEntryOrDefaultG(counters->body.wides[i].motionEntries[3]),
-                    ov02FindEntryOrDefaultG(counters->body.wides[i].motionEntries[4]),
-                    ov02FindEntryOrDefaultG(counters->body.wides[i].motionEntries[5]),
-                    ov02FindEntryOrDefaultG(counters->body.wides[i].motionEntries[6]),
-                    ov02FindEntryOrDefaultG(counters->body.wides[i].motionEntries[7]),
-                    ov02FindEntryOrDefaultG(counters->body.wides[i].motionEntries[8]),
-                    ov02FindEntryOrDefaultG(counters->body.wides[i].motionEntries[9]));
-            ov02ValidateKeyedValue(fd, (s32)gDumpLine);
+                    counters->body.es[i].battleEntryCount,
+                    ov02FindEntryOrDefaultA(counters->body.es[i].weaponLeft),
+                    ov02FindEntryOrDefaultA(counters->body.es[i].weaponRight),
+                    ov02FindEntryOrDefaultD(counters->body.es[i].frame),
+                    ov02FindEntryOrDefaultE(counters->body.es[i].generator),
+                    ov02FindEntryOrDefaultF(counters->body.es[i].cpu),
+                    ov02FindEntryOrDefaultG(counters->body.es[i].disks[0]),
+                    ov02FindEntryOrDefaultG(counters->body.es[i].disks[1]),
+                    ov02FindEntryOrDefaultG(counters->body.es[i].disks[2]),
+                    ov02FindEntryOrDefaultG(counters->body.es[i].disks[3]),
+                    ov02FindEntryOrDefaultG(counters->body.es[i].disks[4]),
+                    ov02FindEntryOrDefaultG(counters->body.es[i].disks[5]),
+                    ov02FindEntryOrDefaultG(counters->body.es[i].disks[6]),
+                    ov02FindEntryOrDefaultG(counters->body.es[i].disks[7]),
+                    ov02FindEntryOrDefaultG(counters->body.es[i].disks[8]),
+                    ov02FindEntryOrDefaultG(counters->body.es[i].disks[9]));
+            dumpWriteText(fd, gDumpLine);
         }
 
         battleCountersDumpMode(fd, 1);
-        sprintf(gDumpLine, gDumpBattlesTitle);
-        ov02ValidateKeyedValue(fd, (s32)gDumpLine);
+        sprintf(gDumpLine, gDumpTotalsTitle);
+        dumpWriteText(fd, gDumpLine);
 
-        splitSecondsToHms(counters->unk_550, &hours, &minutes, &seconds);
-        sprintf(gDumpLine, gDumpTimeFormat, hours, minutes, seconds);
-        ov02ValidateKeyedValue(fd, (s32)gDumpLine);
+        splitSecondsToHms(counters->playTime, &hours, &minutes, &seconds);
+        sprintf(gDumpLine, gDumpPlayTimeFormat, hours, minutes, seconds);
+        dumpWriteText(fd, gDumpLine);
         sprintf(gDumpLine, gDumpBattleCountFormat, counters->battleCount);
-        ov02ValidateKeyedValue(fd, (s32)gDumpLine);
-        sprintf(gDumpLine, gDumpEndedCountFormat, counters->endedCount);
-        ov02ValidateKeyedValue(fd, (s32)gDumpLine);
-        sprintf(gDumpLine, gDumpRandomFormat, counters->random);
-        ov02ValidateKeyedValue(fd, (s32)gDumpLine);
-        sprintf(gDumpLine, gDumpUnk560Format, counters->unk_560);
-        ov02ValidateKeyedValue(fd, (s32)gDumpLine);
-        sprintf(gDumpLine, gDumpEventAFormat, counters->eventCountA);
-        ov02ValidateKeyedValue(fd, (s32)gDumpLine);
-        sprintf(gDumpLine, gDumpEventBFormat, counters->eventCountB);
-        ov02ValidateKeyedValue(fd, (s32)gDumpLine);
+        dumpWriteText(fd, gDumpLine);
+        sprintf(gDumpLine, gDumpEscapeCountFormat, counters->escapeCount);
+        dumpWriteText(fd, gDumpLine);
+        sprintf(gDumpLine, gDumpGoldFormat, counters->gold);
+        dumpWriteText(fd, gDumpLine);
+        sprintf(gDumpLine, gDumpSegmentCountFormat, counters->segmentCount);
+        dumpWriteText(fd, gDumpLine);
+        sprintf(gDumpLine, gDumpBoostCountFormat, counters->boostCount);
+        dumpWriteText(fd, gDumpLine);
+        sprintf(gDumpLine, gDumpChargeCountFormat, counters->chargeCount);
+        dumpWriteText(fd, gDumpLine);
         sprintf(gDumpLine, gDumpUsesHeader);
-        ov02ValidateKeyedValue(fd, (s32)gDumpLine);
+        dumpWriteText(fd, gDumpLine);
 
         for (i = 0; i < 0x58; i++) {
             sprintf(gDumpLine, gDumpIndexFormat, i + 1);
-            if (i < 0x58 && (counters->body.itemUses[i] & 0x80000000)) {
-                sprintf(gDumpCell, gDumpUseFormat, ov02ItemEntryTextGet(i + 1, 0), counters->body.itemUses[i] & 0x7FFFFFFF);
+            if (i < 0x58 && (counters->body.artsUses[i] & 0x80000000)) {
+                sprintf(gDumpCell, gDumpUseFormat, ov02ItemEntryTextGet(i + 1, 0), counters->body.artsUses[i] & 0x7FFFFFFF);
             } else {
                 sprintf(gDumpCell, gDumpNoUse);
             }
             func_0030E3D0(gDumpLine, gDumpCell);
-            if (i < 0x58 && (counters->body.slotUses[i] & 0x80000000)) {
-                sprintf(gDumpCell, gDumpUseFormat, ov02SlotEntryTextGet(i + 1, 0), counters->body.slotUses[i] & 0x7FFFFFFF);
+            if (i < 0x58 && (counters->body.etherUses[i] & 0x80000000)) {
+                sprintf(gDumpCell, gDumpUseFormat, ov02SlotEntryTextGet(i + 1, 0), counters->body.etherUses[i] & 0x7FFFFFFF);
             } else {
                 sprintf(gDumpCell, gDumpNoUse);
             }
             func_0030E3D0(gDumpLine, gDumpCell);
-            if (i < 0x36 && (counters->body.actionUses[i] & 0x80000000)) {
-                sprintf(gDumpCell, gDumpUseFormat, ov02ActionEntryTextGet(i + 1, 0), counters->body.actionUses[i] & 0x7FFFFFFF);
+            if (i < 0x36 && (counters->body.specialUses[i] & 0x80000000)) {
+                sprintf(gDumpCell, gDumpUseFormat, ov02ActionEntryTextGet(i + 1, 0), counters->body.specialUses[i] & 0x7FFFFFFF);
             } else {
                 sprintf(gDumpCell, gDumpNoUse);
             }
             func_0030E3D0(gDumpLine, gDumpCell);
             func_0030E3D0(gDumpLine, gDumpLineEnd);
-            ov02ValidateKeyedValue(fd, (s32)gDumpLine);
+            dumpWriteText(fd, gDumpLine);
         }
 
         sceClose(fd);
@@ -308,18 +278,18 @@ void battleCountersDump(s32 arg0) {
 
 extern const char gDumpAverageTimeFormat[];
 
-extern const char gDumpListedTimeFormat[];
+extern const char gDumpBossTimeFormat[];
 
-extern const char gDumpAverageValueFormat[];
+extern const char gDumpAverageTurnsFormat[];
 
-extern const char gDumpListedValueFormat[];
+extern const char gDumpBossTurnsFormat[];
 
 static inline s32 counterSeconds(s32 frames, s32 rate)
 {
     return frames / rate;
 }
 
-void battleCountersDumpMode(s32 key, s32 slot)
+void battleCountersDumpMode(s32 descriptor, s32 slot)
 {
     s32 hours;
     s32 minutes;
@@ -335,26 +305,26 @@ void battleCountersDumpMode(s32 key, s32 slot)
     }
     splitSecondsToHms(value, &hours, &minutes, &seconds);
     sprintf(gDumpLine, gDumpAverageTimeFormat, hours, minutes, seconds);
-    ov02ValidateKeyedValue(key, (s32) gDumpLine);
-    value = counterSeconds(counters->body.modes[slot].listedFrames, 30);
-    if (counters->body.modes[slot].listedCount > 0) {
-        value /= counters->body.modes[slot].listedCount;
+    dumpWriteText(descriptor, gDumpLine);
+    value = counterSeconds(counters->body.modes[slot].bossFrames, 30);
+    if (counters->body.modes[slot].bossCount > 0) {
+        value /= counters->body.modes[slot].bossCount;
     }
     splitSecondsToHms(value, &hours, &minutes, &seconds);
-    sprintf(gDumpLine, gDumpListedTimeFormat, hours, minutes, seconds);
-    ov02ValidateKeyedValue(key, (s32) gDumpLine);
-    average = counters->body.modes[slot].value;
+    sprintf(gDumpLine, gDumpBossTimeFormat, hours, minutes, seconds);
+    dumpWriteText(descriptor, gDumpLine);
+    average = counters->body.modes[slot].turns;
     if (counters->body.modes[slot].count > 0) {
         average /= counters->body.modes[slot].count;
     }
-    sprintf(gDumpLine, gDumpAverageValueFormat, average);
-    ov02ValidateKeyedValue(key, (s32) gDumpLine);
-    value = counters->body.modes[slot].listedValue;
-    if (counters->body.modes[slot].listedCount > 0) {
-        value /= counters->body.modes[slot].listedCount;
+    sprintf(gDumpLine, gDumpAverageTurnsFormat, average);
+    dumpWriteText(descriptor, gDumpLine);
+    value = counters->body.modes[slot].bossTurns;
+    if (counters->body.modes[slot].bossCount > 0) {
+        value /= counters->body.modes[slot].bossCount;
     }
-    sprintf(gDumpLine, gDumpListedValueFormat, value);
-    ov02ValidateKeyedValue(key, (s32) gDumpLine);
+    sprintf(gDumpLine, gDumpBossTurnsFormat, value);
+    dumpWriteText(descriptor, gDumpLine);
 }
 
 /* Splits a count of seconds into hours, minutes and seconds (0xE10 = 3600 s, 0x3C = 60 s). */
@@ -378,14 +348,14 @@ void splitSecondsToHms(s32 total_seconds, s32 *hours, s32 *minutes, s32 *seconds
 extern u8 gShiftJisBuffer[];
 
 /* Converts an EUC-JP string to Shift-JIS in gShiftJisBuffer. */
-s32 eucToShiftJis(s32 text)
+char *eucToShiftJis(const char *text)
 {
     const u8 *source = (const u8 *) text;
     int length;
     int in;
     int out;
 
-    length = strlen((s32) source);
+    length = strlen(text);
     out = 0;
     in = 0;
     while (in < length) {
@@ -416,5 +386,5 @@ s32 eucToShiftJis(s32 text)
         }
     }
     gShiftJisBuffer[out] = 0;
-    return (s32) gShiftJisBuffer;
+    return (char *) gShiftJisBuffer;
 }

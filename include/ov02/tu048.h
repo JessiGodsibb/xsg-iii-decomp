@@ -4,6 +4,7 @@
 
 #include "ov02/tu060.h"
 #include "shared.h"
+#include "ov02/tu003.h"
 
 void soundSlotTableClear(void);
 void soundSlotSystemReset(void);
@@ -19,10 +20,17 @@ void soundSlotVoiceStart(s32 soundSlot, s32 idOffset);
 void soundSlotVoiceStop(s32 soundSlot, s32 idOffset);
 void unitSoundSlotStart(BattleUnit *battleUnit, s32 number);
 void soundSlotStartIfFlag(void);
-void soundSlotStartPrimary(s32 soundId);
+void soundSlotStartPrimary(const char *fileNumber);
 s32 soundSlotPrimaryActive(void);
 void unitSoundPlayRandom(s32 soundKind);
 void soundToggleReset(void);
 s32 soundSlotAlternateStart(void);
+void seVoiceStartDefaultCall(u32 voice);
+void unitSoundPlay(BattleUnit *battleUnit, s32 soundKind);
+void unitSoundPlayNamed(BattleUnit *battleUnit, CombatCommand *param);
+s32 soundSlotCurrentIdle(void);
+void unitSoundSlotAssign(BattleUnit *battleUnit, void *bank);
+void unitSoundSlotRelease(BattleUnit *battleUnit);
+void unitSoundStartRecord(BattleUnit *battleUnit, CombatCommand *command);
 
 #endif /* INCLUDE_OV02_TU048_H */

@@ -1,8 +1,5 @@
 #include "common.h"
-
-typedef int s32;
-
-typedef unsigned char u8;
+#include "main/tu361.h"
 
 s32 stateTailReset();
 
@@ -10,10 +7,10 @@ void sceneStateTailReset(void) {
     stateTailReset();
 }
 
-s32 auxSlotRegisterActor();
+void auxSlotRegisterActor(struct XenoActor *actor, s32 channelMask);
 
-void sceneStateFlush(void) {
-    auxSlotRegisterActor();
+void sceneStateFlush(struct XenoActor *actor, s32 channelMask) {
+    auxSlotRegisterActor(actor, channelMask);
 }
 
 s32 markerSlotRegisterActor();
@@ -27,11 +24,11 @@ s32 drawSceneLayoutSetText();
 s32 drawSetFlagA(s32);
 s32 drawSetFlagB(s32);
 
-void sceneStateSetup(s32 sceneSlot, s32 drawFlagB, s32 drawFlagA) {
+void sceneStateSetup(char *text, s32 drawFlagB, s32 drawFlagA) {
     drawPlaneBlockInit();
     drawSetFlagA(drawFlagA);
     drawSetFlagB(drawFlagB);
-    drawSceneLayoutSetText(sceneSlot);
+    drawSceneLayoutSetText(text);
 }
 
 void sceneStateClear(void) {
@@ -39,10 +36,10 @@ void sceneStateClear(void) {
     drawSceneLayoutSetText(0);
 }
 
-s32 seVoiceSlotBind();
+void seVoiceSlotBind(struct XenoActor *actor);
 
-void sceneTableSettle(void) {
-    seVoiceSlotBind();
+void sceneTableSettle(struct XenoActor *actor) {
+    seVoiceSlotBind(actor);
 }
 
 s32 seVoiceSlotsReset();

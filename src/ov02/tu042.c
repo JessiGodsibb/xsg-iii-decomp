@@ -5,42 +5,43 @@
 #include "shared.h"
 #include "ov02/tu060.h"
 #include "ov02/tu071.h"
+#include "ov02/tu042.h"
+#include "ov02/unit_tbl.h"
 
 s32 textSubmitEntry0408(s16 targetId);
 
 void unitTargetApplyPrimary(BattleUnit *targetBattleUnit) {
-    textSubmitEntry0408(targetBattleUnit->stats->targetId);
+    textSubmitEntry0408(targetBattleUnit->stats->tblSlot);
 }
 
 s32 textSubmitTargetSecondary(s16 targetId);
 
 void unitTargetApplySecondary(BattleUnit *targetBattleUnit) {
-    textSubmitTargetSecondary(targetBattleUnit->stats->targetId);
+    textSubmitTargetSecondary(targetBattleUnit->stats->tblSlot);
 }
 
 s32 textSubmitEntry1100(s16 targetId);
 
 void unitTargetApplyLatched(BattleUnit *targetBattleUnit) {
-    textSubmitEntry1100(targetBattleUnit->stats->targetId);
+    textSubmitEntry1100(targetBattleUnit->stats->tblSlot);
 }
 
 s32 textSubmitTargetLatchedSecond(s16 targetId);
 
 void unitTargetApplyLatchedSecond(BattleUnit *targetBattleUnit) {
-    textSubmitTargetLatchedSecond(targetBattleUnit->stats->targetId);
+    textSubmitTargetLatchedSecond(targetBattleUnit->stats->tblSlot);
 }
 
 s32 textSubmitTargetIfSet(s16 targetId);
 
 void unitTargetApplyIfSet(BattleUnit *targetBattleUnit) {
     if (targetBattleUnit != 0) {
-        textSubmitTargetIfSet(targetBattleUnit->stats->targetId);
+        textSubmitTargetIfSet(targetBattleUnit->stats->tblSlot);
     }
 }
 
 s32 textSubmitNotAllFlagged(void);
 s32 textSubmitAllFlagged(void);
-s32 unitTblGet();
 
 void unitTableUpdateFlagged(void) {
     BattleUnit **units;
@@ -80,5 +81,5 @@ void unitTargetFinishScene(void) {
 s32 textSubmitTargetTertiary(s16 targetId);
 
 void unitTargetApplyTertiary(BattleUnit *targetBattleUnit) {
-    textSubmitTargetTertiary(targetBattleUnit->stats->targetId);
+    textSubmitTargetTertiary(targetBattleUnit->stats->tblSlot);
 }

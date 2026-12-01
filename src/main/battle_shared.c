@@ -1,7 +1,7 @@
 #include "common.h"
 #include "main/battle_shared.h"
 
-BattlePoolEntry gBattleKeySlots[BATTLE_UNIT_COUNT] = { { { 0 } } };
+BattleStats gBattleKeySlots[BATTLE_UNIT_COUNT] = { { 0 } };
 
 Ov02ExpRecord gOv02ExpRecords[BATTLE_UNIT_COUNT] = { { { 0 } } };
 

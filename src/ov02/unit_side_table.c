@@ -1,13 +1,11 @@
 #include "common.h"
 #include "shared.h"
+#include "ov02/battle_slot.h"
+#include "ov02/unit_side_table.h"
+#include "ov02/battle_task.h"
+#include "ov02/mons_slot_run.h"
 
-void battleSlotClear(void *slot);
-void battleCallbackSlotsClear(void);
-void battleTaskClearAll(void);
-void monsSlotClearAll(void);
 void unitSideClearAll(void);
-void battleClearTaskAndSlotTables(void);
-void battleResetCallbacksAndTables(void);
 void dataObjResetAll(void);
 
 #define OBJ_SLOT_COUNT 64         /* slots in objSlotTable */
@@ -27,9 +25,7 @@ struct ObjSlot {
 extern struct ObjSlot objSlotTable[OBJ_SLOT_COUNT];
 void objSlotClearAll(void);
 void battleSlotRelease();
-void monsSlotReleaseRecord(void);
 struct BattleUnit;
-void unitSideRelease(struct BattleUnit *battleUnit);
 
 /*
  * Releases one MonsActorRecord record (monsSlotReleaseRecord): the only caller is monsterRelease (mons_slot.c,
@@ -92,9 +88,7 @@ void unitSideRunDraw(void)
     }
 }
 
-int battleSlotClaim(int *claimFlags);
-
-struct UnitSideSlot *unitSideClaim(void)
+BattleUnit *unitSideClaim(void)
 {
     struct UnitSideSlot *unitSideSlot;
     int i;
@@ -102,7 +96,7 @@ struct UnitSideSlot *unitSideClaim(void)
     unitSideSlot = gUnitSideSlotTable;
     for (i = 0; i < UNIT_SIDE_COUNT; i++) {
         if (battleSlotClaim(&unitSideSlot->claimAndSkipFlags)) {
-            return unitSideSlot;
+            return (BattleUnit *) unitSideSlot;
         }
         unitSideSlot++;
     }
@@ -114,7 +108,6 @@ void unitSideRelease(struct BattleUnit *battleUnit) {
     battleSlotRelease(battleUnit);
 }
 
-void monsSlotClearAll(void);
 void unitSideClearAll(void);
 
 void battleClearTaskAndSlotTables(void)
@@ -130,9 +123,6 @@ void battleResetCallbacksAndTables(void) {
     battleClearTaskAndSlotTables();
 }
 
-void battleCallbackSlotsRunUpdate(void);
-void battleTaskRunUpdate(void);
-void monsSlotRunUpdate(void);
 void unitSideRunUpdate(void);
 
 void menuSceneUnloadAssets(void)
@@ -143,9 +133,7 @@ void menuSceneUnloadAssets(void)
     unitSideRunUpdate();
 }
 
-void monsSlotRunDraw(void);
 void unitSideRunDraw(void);
-void battleTaskRunDraw(void);
 
 void battleRunDrawAll(void)
 {

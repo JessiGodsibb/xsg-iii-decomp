@@ -1,4 +1,5 @@
 #include "common.h"
+#include "ov02/mons_slot_run.h"
 #include "ov02/unit_side_table.h"
 #include "ov02/tu036.h"
 #include "ov02/scene_load.h"
@@ -12,8 +13,6 @@ unsigned short xglSRand(void);
 #include "main/xenoActor.h"
 #include "main/xgl_2.h"
 #include "ov02/tu018.h"
-
-MonsActorRecord *monsSlotClaim(void *initArgument);
 
 struct XenoActor;
 
@@ -40,7 +39,6 @@ enum XActRsrc {
 struct XenoActor *XenoActorAlloc(void);
 
 struct MonsActorRecord;
-struct MonsActorRecord *monsterSpawn(void);
 
 /*
  * monsterClaimInit zeroes the actor's position through a float array, an alias-0 access that keeps the stores after the
@@ -59,12 +57,10 @@ typedef struct MonsActorPositionView {
  */
 extern struct MonsActorRecord *gMonsActiveSlot;
 extern int gMonsActiveSlotCount;
-struct MonsActorRecord *monsterClaimInit();
+struct MonsActorRecord *monsterClaimInit(void *initArgument);
 void monsSlotEmptyUpdate(void);
 int monsActiveInsert(struct MonsActorRecord *record);
 
-typedef int s32;
-typedef long long s64;
 extern s32 gMonsReadyCount;
 
 void monsReadyCountReset(void) {
@@ -106,17 +102,16 @@ void battleSceneLoop(void)
     }
 }
 
-#include "main/tu007.h"
+#include "main/pad_data.h"
 
-extern PadRecord gPadPortRecords[2];
 extern s32 D_00551304;
 s32 battleSoftResetPressed(void)
 {
     s32 mask;
 
-    if (gPadPortRecords[0].pressed & PAD_START) {
-        mask = 0x10C;
-        if ((gPadPortRecords[0].directionHeld & mask) == mask) {
+    if (PadData[0].pressed & PAD_START) {
+        mask = PAD_SOFT_RESET_HELD;
+        if ((PadData[0].directionHeld & mask) == mask) {
             sefFlagSetBit26();
             D_00551304 = 1;
             return 1;
@@ -133,24 +128,24 @@ s32 monsReadyCountGet(void) {
     return gMonsReadyCount;
 }
 
-extern s64 gMonsColor[2];
+extern DoublewordVector4 gMonsColor;
 
 void monsSlotsReset(void)
 {
-    ((float *) gMonsColor)[0] = ((float *) gMonsColor)[1] = ((float *) gMonsColor)[2] = ((float *) gMonsColor)[3] = 1.0f;
+    gMonsColor.vector.x = gMonsColor.vector.y = gMonsColor.vector.z = gMonsColor.vector.w = 1.0f;
     gMonsActiveSlot = 0;
     gMonsActiveSlotCount = 0;
 }
 
-void monsColorStore(s64 *color) {
-    gMonsColor[0] = color[0];
-    gMonsColor[1] = color[1];
+void monsColorStore(DoublewordVector4 *color) {
+    gMonsColor.words[0] = color->words[0];
+    gMonsColor.words[1] = color->words[1];
 }
 
 void pxySetColorScale(void *);
 
 void monsColorApply(void) {
-    pxySetColorScale(gMonsColor);
+    pxySetColorScale(&gMonsColor);
 }
 
 /*
@@ -158,10 +153,10 @@ void monsColorApply(void) {
  * monsterClaimInit and inserts it with monsActiveInsert. Returns the record, or 0
  * when monsterClaimInit fails. Callers: battleStreamOpen, battleStepOpenHandles.
  */
-struct MonsActorRecord *monsterSpawn(void) {
+struct MonsActorRecord *monsterSpawn(void *initArgument) {
     struct MonsActorRecord *monster;
 
-    monster = monsterClaimInit();
+    monster = monsterClaimInit(initArgument);
     if (monster != 0) {
         monsActiveInsert(monster);
     }
@@ -174,7 +169,7 @@ struct MonsActorRecord *monsterClaimInit(void *initArgument)
 {
     struct MonsActorRecord *monster;
 
-    monster = monsSlotClaim(initArgument);
+    monster = (MonsActorRecord *) monsSlotClaim();
     if (monster == 0) {
         return monster;
     }

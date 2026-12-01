@@ -10,11 +10,12 @@
 #include "ov02/tu003.h"
 #include "ov02/tu071.h"
 #include "main/battle_shared.h"
-#include "ov02/tu009.h"
+#include "ov02/boost_gauge.h"
+#include "ov02/tu050.h"
+#include "ov02/tu015.h"
+#include "ov02/calc.h"
 
-void *batUnitRecordGet(int index);
-
-void *memset();
+void *memset(void *destination, int value, unsigned int count);
 
 void ov02ExpRecordsInit(void)
 {
@@ -42,12 +43,12 @@ void ov02ExpRecordsInit(void)
             ov02ActionKeyAdd(i, *extraKind);
         }
         i++;
-    } while (i < 0x12);
+    } while (i < BATTLE_UNIT_COUNT);
 }
 
 /* Returns the 0x58-byte record recordNumber (1-based) of gOv02ExpRecords, or null when recordNumber is out of range. */
 Ov02ExpRecord *ov02GetExpRecord(s32 recordNumber) {
-    if (!(recordNumber < 0x12)) {
+    if (!(recordNumber < BATTLE_UNIT_COUNT)) {
         return 0;
     }
     return &gOv02ExpRecords[recordNumber - 1];
@@ -62,7 +63,7 @@ s32 ov02SlotFlagSet(s32 recordNumber, s32 flagNumber)
         return 0;
     }
     flagBitPosition = flagNumber;
-    flagNumber = 0;
+    flagNumber = 0; /* dead store: the code does not match without it */
     ov02GetExpRecord(recordNumber)->slotFlags[flagBitPosition / 8] |= 1 << (flagBitPosition % 8);
     return 1;
 }
@@ -76,16 +77,15 @@ s32 ov02SlotFlagIsSet(s32 recordNumber, s32 flagNumber)
     if ((unsigned int) flagIndex >= 0x58) {
         return 0;
     }
-    if (recordNumber >= 0x12) {
+    if (recordNumber >= BATTLE_UNIT_COUNT) {
         for (i = 0; i < 5; i++) {
-            if (((BattleStats *) batUnitRecordGet(recordNumber))->entryNumbers[i] == flagNumber) {
+            if (batUnitRecordGet(recordNumber)->entryNumbers[i] == flagNumber) {
                 return 1;
             }
         }
         return 0;
     }
     flagNumber = flagIndex;
-    flagIndex = 0;
     return ((unsigned int) ov02GetExpRecord(recordNumber)->slotFlags[flagNumber / 8] >> (flagNumber % 8)) & 1;
 }
 
@@ -99,7 +99,7 @@ s32 ov02ExpRecordFlagSet(s32 recordNumber, s32 flagNumber)
         return 0;
     }
     flagBitPosition = flagNumber;
-    flagNumber = 0;
+    flagNumber = 0; /* dead store: the code does not match without it */
     ov02GetExpRecord(recordNumber)->flagBits[flagBitPosition / 8] |= 1 << (flagBitPosition % 8);
     return 1;
 }
@@ -115,7 +115,7 @@ s32 ov02ExpRecordFlagIsSet(s32 recordNumber, s32 flagNumber)
         return 0;
     }
     flagBitPosition = flagNumber;
-    flagNumber = 0;
+    flagNumber = 0; /* dead store: the code does not match without it */
     expRecord = ov02GetExpRecord(recordNumber);
     return ((unsigned int)expRecord->flagBits[flagBitPosition / 8] >> (flagBitPosition % 8)) & 1;
 }
@@ -132,7 +132,7 @@ s32 ov02ExpRecordFlagClear(s32 recordNumber, s32 flagNumber)
         return 0;
     }
     flagBitPosition = flagNumber;
-    flagNumber = 0;
+    flagNumber = 0; /* dead store: the code does not match without it */
     expRecord = ov02GetExpRecord(recordNumber);
     expRecord->flagBits[flagBitPosition / 8] &= ~(1 << (flagBitPosition % 8));
     return 1;
@@ -219,9 +219,10 @@ s32 ov02ActionKeyIsHeld(s32 recordNumber, s32 ownerSlot)
     if ((u32) (ownerSlot - 1) >= 0x36) {
         return 0;
     }
-    if (recordNumber >= 0x12) {
+    if (recordNumber >= BATTLE_UNIT_COUNT) {
+        /* A loop of one pass: the plain test does not match. */
         for (count = 0; count < 1; count++) {
-            if (((BattleStats *) batUnitRecordGet(recordNumber))->fallbackValue == ownerSlot) {
+            if (batUnitRecordGet(recordNumber)->fallbackValue == ownerSlot) {
                 return 1;
             }
         }
@@ -247,14 +248,12 @@ short ov02ActionCountGet(s32 recordNumber, s32 key)
     if ((unsigned int) (key - 1) >= 0x36) {
         return 0;
     }
-    if (recordNumber >= 0x12) {
+    if (recordNumber >= BATTLE_UNIT_COUNT) {
         return 0;
     }
-    {
-        for (i = 0; i < 4; i++) {
-            if (ov02GetExpRecord(recordNumber)->actionKeys[i] == key) {
-                return ov02GetExpRecord(recordNumber)->actionCounts[i].sv;
-            }
+    for (i = 0; i < 4; i++) {
+        if (ov02GetExpRecord(recordNumber)->actionKeys[i] == key) {
+            return ov02GetExpRecord(recordNumber)->actionCounts[i].sv;
         }
     }
     return 0;
@@ -267,7 +266,7 @@ void ov02ActionCountIncrement(s32 recordNumber, s32 key)
     if ((unsigned int)(key - 1) >= 0x36) {
         return;
     }
-    if (recordNumber >= 0x12) {
+    if (recordNumber >= BATTLE_UNIT_COUNT) {
         return;
     }
     for (i = 0; i < 4; i++) {
@@ -278,7 +277,7 @@ void ov02ActionCountIncrement(s32 recordNumber, s32 key)
             } else if (ov02GetExpRecord(recordNumber)->actionCounts[i].sv > 999) {
                 ov02GetExpRecord(recordNumber)->actionCounts[i].sv = 999;
             } else {
-                ov02GetExpRecord(recordNumber);
+                ov02GetExpRecord(recordNumber); /* the original calls it here too and drops the result */
             }
         }
     }
@@ -330,13 +329,11 @@ s32 ov02GetClampedLevel(s32 recordNumber, s32 key)
     return level;
 }
 
-void *battleEntrySlot(s32 key);
-
 s32 ov02SlotLevelGet(s32 slotNumber)
 {
     s32 level;
 
-    level = ov02LevelFromPoints(((BattleStats *) battleEntrySlot(slotNumber))->skillPoints);
+    level = ov02LevelFromPoints(battleEntrySlot(slotNumber)->skillPoints);
     if (level <= 0)
     {
         level = 1;
@@ -351,16 +348,9 @@ s32 ov02SlotLevelGet(s32 slotNumber)
     return level;
 }
 
-typedef struct Ov02BattleEntryLevel {
-    unsigned char unmodeled_00[0x14];
-    unsigned char level; /* +0x14 */
-} Ov02BattleEntryLevel;
-
 typedef struct Ov02PackedWord {
     s32 value;
 } __attribute__((packed)) Ov02PackedWord;
-
-struct BattleStats *unitGetValueById(s32 slot);
 
 s32 ov02ExpAdd(s32 key, s32 gain)
 {
@@ -370,12 +360,12 @@ s32 ov02ExpAdd(s32 key, s32 gain)
     s32 newPoints;
     s32 newCounter;
     Ov02ExpRecord *record;
-    Ov02BattleEntryLevel *slot;
+    BattleStats *slot;
 
     count = 0;
     record = ov02GetExpRecord(key);
-    slot = (Ov02BattleEntryLevel *)battleEntrySlot(key);
-    if (((BattleStats *)slot)->expLevel >= 0x63) {
+    slot = battleEntrySlot(key);
+    if (slot->expLevel >= 0x63) {
         return 0;
     }
     newPoints = record->exp + gain;
@@ -386,27 +376,17 @@ s32 ov02ExpAdd(s32 key, s32 gain)
         return 0;
     }
     do {
-        level = slot->level;
+        level = (u8) slot->expLevel;
         count++;
         level++;
-        slot->level = level;
+        slot->expLevel = level;
         exp = ((Ov02PackedWord *)ov02WordEntryGet((signed char)level))->value;
         record->expToNext = record->expToNext + exp;
         ov02GrowthApply(key);
-        unitGetValueById(key);
+        unitGetValueById(key); /* the original drops the result */
     } while (record->expToNext <= 0);
     return count;
 }
-
-typedef struct Ov02FormEntry {
-    u8 unmodeled_00[6];
-    struct {
-        u8 unmodeled_00[0x10];
-        u16 target[11];
-    } growth;
-} Ov02FormEntry;
-
-Ov02FormEntry *ov02FormEntryGet(s32 key);
 
 void ov02GrowthApply(s32 key)
 {
@@ -423,7 +403,7 @@ void ov02GrowthApply(s32 key)
 
     form = ov02FormEntryGet(key);
     record = ov02GetExpRecord(key);
-    stats = (BattleStats *) battleEntrySlot(key);
+    stats = battleEntrySlot(key);
     for (i = 0; i < 11; i++) {
         goal = form->growth.target[i];
         current = record->growth[i];
@@ -491,26 +471,26 @@ void ov02GrowthApply(s32 key)
             stats->rollBias = value;
             break;
         case 9:
-            stats->currentCap += step;
+            stats->maxHp += step;
             if (stats->lookupKey < 13) {
                 cap = 9999;
-            } else if (stats->lookupKey < 18) {
+            } else if (stats->lookupKey < BATTLE_UNIT_COUNT) {
                 cap = 99999;
             } else {
                 cap = 999999;
             }
-            if (stats->currentCap < 0) {
-                stats->currentCap = 0;
-            } else if (stats->currentCap > cap) {
-                stats->currentCap = cap;
+            if (stats->maxHp < 0) {
+                stats->maxHp = 0;
+            } else if (stats->maxHp > cap) {
+                stats->maxHp = cap;
             }
             break;
         case 10:
-            stats->secondaryCap += step;
-            if (stats->secondaryCap < 0) {
-                stats->secondaryCap = 0;
-            } else if (stats->secondaryCap > 999) {
-                stats->secondaryCap = 999;
+            stats->maxEp += step;
+            if (stats->maxEp < 0) {
+                stats->maxEp = 0;
+            } else if (stats->maxEp > 999) {
+                stats->maxEp = 999;
             }
             break;
         case 7:
@@ -534,17 +514,6 @@ void ov02GrowthApply(s32 key)
     }
 }
 
-typedef struct Ov02GroupEntry {
-    u8 kind;
-    u8 id;
-} Ov02GroupEntry;
-
-typedef struct Ov02Group {
-    Ov02GroupEntry entries[12];
-} Ov02Group;
-
-Ov02Group *ov02GroupEntryGet(s32 groupNumber);
-
 Ov02GroupEntry *ov02GroupEntryApply(s32 key, s32 groupNumber)
 {
     Ov02Group *group;
@@ -552,22 +521,22 @@ Ov02GroupEntry *ov02GroupEntryApply(s32 key, s32 groupNumber)
     if (key != 0 && key < 0xD) {
         group = ov02GroupEntryGet(groupNumber);
         if (group != 0) {
-    switch (group->entries[key - 1].kind) {
-    case 1:
-        ov02SlotFlagSet(key, group->entries[key - 1].id);
-        break;
-    case 2:
-        ov02ItemFlagSet(key, group->entries[key - 1].id);
-        break;
-    case 3:
-        ov02ActionKeyAdd(key, group->entries[key - 1].id);
-        break;
-    case 4:
-        ov02ExpRecordFlagSet(key, group->entries[key - 1].id);
-        break;
-    default:
-        return 0;
-    }
+            switch (group->entries[key - 1].kind) {
+            case 1:
+                ov02SlotFlagSet(key, group->entries[key - 1].id);
+                break;
+            case 2:
+                ov02ItemFlagSet(key, group->entries[key - 1].id);
+                break;
+            case 3:
+                ov02ActionKeyAdd(key, group->entries[key - 1].id);
+                break;
+            case 4:
+                ov02ExpRecordFlagSet(key, group->entries[key - 1].id);
+                break;
+            default:
+                return 0;
+            }
         } else {
             return 0;
         }
@@ -594,7 +563,7 @@ void ov02AddRecordPoints(s32 recordNumber, s32 pointsDelta) {
     }
 }
 
-s32 ov02GetRecordClass(s32 unused_first, s32 unused_second, s32 slotNumber)
+s32 ov02GetRecordClass(BattleUnit *unit, BattleUnit *target, s32 slotNumber)
 {
     s32 recordClass;
     u8 classFlags;
@@ -616,21 +585,21 @@ s32 ov02GetRecordClass(s32 unused_first, s32 unused_second, s32 slotNumber)
     return recordClass;
 }
 
-s32 battleSlotAmountGet(BattleUnitSide *attacker, BattleUnitSide *unit, s32 slotNumber, s32 kind)
+s32 battleSlotAmountGet(BattleUnit *attacker, BattleUnit *unit, s32 slotNumber, s32 kind)
 {
     s32 value;
     s32 result = 0;
     s32 bonus;
 
-    ov02BattleSlotGet(slotNumber);
+    ov02BattleSlotGet(slotNumber); /* the original calls it twice and drops this result */
     value = ov02BattleSlotGet(slotNumber)->statBits;
     if (kind & 5) {
-        result = unit->stats->currentCap * value / 4;
+        result = unit->stats->maxHp * value / 4;
         if (unitPoolBonusGet(unit, 0xC, 2, &bonus) != 0) {
             result += result * bonus / 100;
         }
     } else if (kind & 2) {
-        result = unit->stats->secondaryCap * value / 4;
+        result = unit->stats->maxEp * value / 4;
         if (unitPoolBonusGet(unit, 0xC, 2, &bonus) != 0) {
             result += result * bonus / 100;
         }
@@ -649,15 +618,7 @@ s32 battleSlotAmountGet(BattleUnitSide *attacker, BattleUnitSide *unit, s32 slot
 
 #define CLAMP_FIELD(field, low, high) ((field) < (low) ? ((field) = (low)) : (field) > (high) ? ((field) = (high)) : (field))
 
-void calcHp(BattleUnitSide *unit, s32 amount);
-
-void calcEp(BattleUnitSide *unit, s32 amount);
-
-void calcStatReset(BattleUnitSide *unit, s32 row, s32 mask);
-
-void calcStatSet(BattleUnitSide *unit, s32 row, s32 mask);
-
-void battleSlotApply(BattleUnitSide *attacker, BattleUnitSide *unit, s32 slotNumber)
+void battleSlotApply(BattleUnit *attacker, BattleUnit *unit, s32 slotNumber)
 {
     CombatCommand *slot;
     BattleStats *stats;
@@ -719,23 +680,23 @@ void battleSlotApply(BattleUnitSide *attacker, BattleUnitSide *unit, s32 slotNum
             stats->critRate = value;
         }
         if (bits & 0x1000) {
-            stats->currentCap += amount;
+            stats->maxHp += amount;
             if (stats->lookupKey < 13) {
                 cap = 9999;
-            } else if (stats->lookupKey < 18) {
+            } else if (stats->lookupKey < BATTLE_UNIT_COUNT) {
                 cap = 99999;
             } else {
                 cap = 999999;
             }
-            CLAMP_FIELD(stats->currentCap, 0, cap);
+            CLAMP_FIELD(stats->maxHp, 0, cap);
         }
         if (bits & 0x2000) {
-            stats->secondaryCap += amount;
-            CLAMP_FIELD(stats->secondaryCap, 0, 999);
+            stats->maxEp += amount;
+            CLAMP_FIELD(stats->maxEp, 0, 999);
         }
         if (bits & 0x4000) {
-            stats->unk_86 += amount;
-            CLAMP_FIELD(stats->unk_86, 0, 100);
+            stats->gaugePercent += amount;
+            CLAMP_FIELD(stats->gaugePercent, 0, 100);
         }
     }
     if (flags & 0x20) {

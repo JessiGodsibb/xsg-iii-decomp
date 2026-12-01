@@ -10,8 +10,9 @@
 #include "ov02/tu000.h"
 #include "main/battle_shared.h"
 #include "ov02/tu071.h"
+#include "ov02/calc.h"
 
-void *memset(void *, s32, s32);
+void *memset(void *destination, int value, unsigned int count);
 
 /* The battle counter block at gOv02BattleCounters (0x56C bytes): two event counts at +0x564 and +0x568. */
 void ov02BattleCountersClear(void) {
@@ -26,7 +27,7 @@ typedef struct BattleIdList {
     s32 ids[30];
 } BattleIdList;
 
-extern BattleIdList gListedFormationIds;
+extern BattleIdList gBossFormationIds;
 
 void battleCountersAddBattle(s32 arg0) {
     BattleIdList localIds;
@@ -37,7 +38,7 @@ void battleCountersAddBattle(s32 arg0) {
     s32 mode;
 
     counters = ov02BattleCountersGet();
-    localIds = gListedFormationIds;
+    localIds = gBossFormationIds;
 
     found = 0;
     p = localIds.ids;
@@ -51,7 +52,7 @@ void battleCountersAddBattle(s32 arg0) {
 
     counters->battleCount += 1;
     if (advanceStatusGet() == 3) {
-        counters->endedCount += 1;
+        counters->escapeCount += 1;
     }
 
     if (arg0 == 0) {
@@ -64,11 +65,11 @@ void battleCountersAddBattle(s32 arg0) {
 
     counters->body.modes[arg0].count += 1;
     counters->body.modes[arg0].frames += ready;
-    counters->body.modes[arg0].value += mode;
+    counters->body.modes[arg0].turns += mode;
     if (found) {
-        counters->body.modes[arg0].listedCount += 1;
-        counters->body.modes[arg0].listedFrames += ready;
-        counters->body.modes[arg0].listedValue += mode;
+        counters->body.modes[arg0].bossCount += 1;
+        counters->body.modes[arg0].bossFrames += ready;
+        counters->body.modes[arg0].bossTurns += mode;
     }
 }
 
@@ -81,24 +82,24 @@ void counterBlockIncrementById(s32 counterId) {
         return;
     }
     if (counterId - 0xD < 4U) {
-        battleCounters->body.wides[counterId - 0xD].battleEntryCount += 1;
+        battleCounters->body.es[counterId - 0xD].battleEntryCount += 1;
     }
 }
 
-void battleCountersAddAction(BattleUnitSide *actorUnit, signed char *actionValue, s32 id) {
+void battleCountersAddAction(BattleUnit *actorUnit, CombatCommand *command, s32 id) {
     Ov02BattleCounterBlock *battleCounters;
 
     battleCounters = ov02BattleCountersGet();
-    if (((BattleStats *) actorUnit->stats)->lookupKey < 0x12) {
-        switch (actionValue[7]) {
+    if (actorUnit->stats->lookupKey < BATTLE_UNIT_COUNT) {
+        switch (command->kind) {
         case 1:
-            battleCounters->body.itemUses[id - 1] += 1;
+            battleCounters->body.artsUses[id - 1] += 1;
             break;
         case 2:
-            battleCounters->body.slotUses[id - 1] += 1;
+            battleCounters->body.etherUses[id - 1] += 1;
             break;
         case 4:
-            battleCounters->body.actionUses[id - 1] += 1;
+            battleCounters->body.specialUses[id - 1] += 1;
             break;
         }
     }
@@ -141,21 +142,19 @@ s32 counterCountOwnerSlots(s32 owner) {
     return matchingSlotCount;
 }
 
-void counterBlockIncrementEventA(void) {
+void counterBlockIncrementBoost(void) {
     Ov02BattleCounterBlock *battleCounters;
 
     battleCounters = ov02BattleCountersGet();
-    battleCounters->eventCountA += 1;
+    battleCounters->boostCount += 1;
 }
 
-void counterBlockIncrementEventB(void) {
+void counterBlockIncrementCharge(void) {
     Ov02BattleCounterBlock *battleCounters;
 
     battleCounters = ov02BattleCountersGet();
-    battleCounters->eventCountB += 1;
+    battleCounters->chargeCount += 1;
 }
-
-BattleStats *battleEntrySlot(s32 key);
 
 void battleCountersCollect(void)
 {
@@ -169,40 +168,40 @@ void battleCountersCollect(void)
     for (id = 1, i = 0; id < 0xB; id++, i++) {
         entry = battleEntrySlot(id);
         block->body.players[i].level = entry->expLevel;
-        block->body.players[i].ownerSlotCount = counterCountOwnerSlots(id);
-        block->body.players[i].unk_0C = entry->parameterValues[0];
-        block->body.players[i].unk_0E = entry->parameterValues[1];
-        block->body.players[i].unk_10 = entry->unk_50;
+        block->body.players[i].skillCount = counterCountOwnerSlots(id);
+        block->body.players[i].weaponLeft = entry->weapons[0];
+        block->body.players[i].weaponRight = entry->weapons[1];
+        block->body.players[i].armor = entry->armor;
         for (j = 0; j < 3; j++) {
-            block->body.players[i].targetEntries[j] = entry->targetEntries[j];
+            block->body.players[i].accessories[j] = entry->accessories[j];
         }
     }
     for (i = 0, id = 0xD; id < 0x11; id++, i++) {
         entry = battleEntrySlot(id);
-        block->body.wides[i].unk_04 = entry->parameterValues[0];
-        block->body.wides[i].unk_06 = entry->parameterValues[1];
-        block->body.wides[i].unk_08 = entry->unk_58;
-        block->body.wides[i].unk_0A = entry->unk_5A;
-        block->body.wides[i].unk_0C = entry->unk_5C;
+        block->body.es[i].weaponLeft = entry->weapons[0];
+        block->body.es[i].weaponRight = entry->weapons[1];
+        block->body.es[i].frame = entry->frame;
+        block->body.es[i].generator = entry->generator;
+        block->body.es[i].cpu = entry->cpu;
         for (j = 0; j < 10; j++) {
-            block->body.wides[i].motionEntries[j] = entry->motionEntries[j];
+            block->body.es[i].disks[j] = entry->disks[j];
         }
     }
-    block->random = Get_Rnd_001B8CD0(10, 0);
+    block->gold = Get_Rnd_001B8CD0(10, 0);
     for (id = 1; id < 0x11; id++) {
         for (j = 0; j < 0x58; j++) {
             if (ov02ItemFlagIsSet(id, j + 1) != 0) {
-                block->body.itemUses[j] |= 0x80000000;
+                block->body.artsUses[j] |= 0x80000000;
             }
         }
         for (j = 0; j < 0x58; j++) {
             if (ov02SlotFlagIsSet(id, j + 1) != 0) {
-                block->body.slotUses[j] |= 0x80000000;
+                block->body.etherUses[j] |= 0x80000000;
             }
         }
         for (j = 0; j < 0x36; j++) {
             if (ov02ActionKeyIsHeld(id, j + 1) != 0) {
-                block->body.actionUses[j] |= 0x80000000;
+                block->body.specialUses[j] |= 0x80000000;
             }
         }
     }

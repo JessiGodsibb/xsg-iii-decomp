@@ -10,6 +10,7 @@
 #include "shared.h"
 #include "main/tu176.h"
 #include "main/battle_shared.h"
+#include "ov02/tu009.h"
 
 extern s32 bgmNativeTable;
 extern s32 bgmModuleName;
@@ -32,38 +33,22 @@ void bgmResetState(void) {
     bgmIndex = 0;
 }
 
-s32 *partyRecordTableGet(void) {
-    return partyRecordTable;
+FormationRecord *partyRecordTableGet(void) {
+    return (FormationRecord *) partyRecordTable;
 }
 
-s32 *enemyRecordTableGet(void) {
-    return enemyRecordTable;
+FormationRecord *enemyRecordTableGet(void) {
+    return (FormationRecord *) enemyRecordTable;
 }
 
-/* The 0x40-byte block copied into the party record table: four 0x10-byte entries. */
-typedef struct PartyRecordEntry {
-    int unk_00;
-    int unk_04;
-    int unk_08;
-    int unk_0C;
-} PartyRecordEntry;
-
+/* The whole tables, copied from their defaults. The enemy copy is large enough that GCC emits a loop with an alignment test
+ * (ld/sd fast path, ldl/ldr fallback). */
 typedef struct PartyRecordTable {
-    PartyRecordEntry entries[4];
+    FormationRecord entries[PARTY_RECORD_COUNT];
 } PartyRecordTable;
 
-/* The 0x60-byte block copied into the enemy record table: six 0x10-byte entries. 4-aligned like the
- * party block; the copy is large enough that GCC emits a loop with an alignment test (ld/sd fast
- * path, ldl/ldr fallback). */
-typedef struct EnemyRecordEntry {
-    int unk_00;
-    int unk_04;
-    int unk_08;
-    int unk_0C;
-} EnemyRecordEntry;
-
 typedef struct EnemyRecordTable {
-    EnemyRecordEntry entries[6];
+    FormationRecord entries[ENEMY_RECORD_COUNT];
 } EnemyRecordTable;
 
 extern PartyRecordTable gPartyRecordDefaults;
@@ -75,22 +60,13 @@ void formationTablesInit(void) {
     *(EnemyRecordTable *)enemyRecordTableGet() = gEnemyRecordDefaults;
 }
 
-typedef struct BlockEntry {
-    u8 ids[5];
-    s8 unk_05;
-    u8 unk_06;
-} BlockEntry;
-
 extern s32 gFormationCandidates[];
 
-
-BlockEntry *ov02BlockEntryGet(s32 entryNumber);
-
-void *memset(void *, int, u32);
+void *memset(void *destination, int value, unsigned int count);
 
 s32 formationPickEntry(void)
 {
-    EnemyRecordEntry *records;
+    FormationRecord *records;
     BlockEntry *entry;
     s32 count;
     s32 rank;
@@ -101,10 +77,10 @@ s32 formationPickEntry(void)
     s32 entryNumber;
 
     count = 0;
-    records = (EnemyRecordEntry *) enemyRecordTableGet();
+    records = enemyRecordTableGet();
     memset(gFormationCandidates, 0, 0x100);
     for (i = 0; i < 5; i++) {
-        records[i].unk_00 = 0;
+        records[i].entryId = 0;
     }
     rank = 0;
     if ((u32) GAME_LOOP_BLOCK->activeHandle > 0x1010000) {
@@ -132,30 +108,30 @@ s32 formationPickEntry(void)
         }
     }
     if (count <= 0) {
+        /* An empty loop, as in the original. */
         for (i = 0; i < gSbThreadBlock.unk_04; i++) {
         }
-        records[0].unk_00 = gSbThreadBlock.unk_00;
+        records[0].entryId = gSbThreadBlock.unk_00;
         return 0;
     }
     entryNumber = gFormationCandidates[rnd(count - 1)];
     entry = ov02BlockEntryGet(entryNumber);
     for (i = 0; i < 5; i++) {
-        records[i].unk_00 = entry->ids[i];
+        records[i].entryId = entry->ids[i];
     }
     advanceBlockGet()->blockEntryNumber = entryNumber;
     return entry->unk_05;
 }
 
-struct FormationRecord;
-void formationPlaceRecords(struct FormationRecord *records, s32 side, s32 count);
+void formationPlaceRecords(FormationRecord *records, s32 side, s32 count);
 
 void formationBuild(void)
 {
-    PartyRecordEntry *records;
+    FormationRecord *records;
     s32 count;
     s32 i;
 
-    records = (PartyRecordEntry *) partyRecordTableGet();
+    records = partyRecordTableGet();
     count = battleRosterEntryIdCountGet(0);
     if (count < 0) {
         count = 0;
@@ -163,27 +139,11 @@ void formationBuild(void)
         count = (count >= 4) ? 3 : count;
     }
     for (i = 0; i < count; i++) {
-        records[i].unk_00 = battleRosterEntryIdGet(i, 0);
+        records[i].entryId = battleRosterEntryIdGet(i, 0);
     }
-    formationPlaceRecords((struct FormationRecord *) partyRecordTableGet(), 0, 3);
-    formationPlaceRecords((struct FormationRecord *) enemyRecordTableGet(), 1, 5);
+    formationPlaceRecords(partyRecordTableGet(), 0, 3);
+    formationPlaceRecords(enemyRecordTableGet(), 1, 5);
 }
-
-/* One formation record (16 bytes). */
-typedef struct FormationRecord {
-    s32 entryId;                        /* +0x00 */
-    s32 x;                              /* +0x04 */
-    s32 z;                              /* +0x08 */
-    float facing;                       /* +0x0C */
-} FormationRecord;
-
-typedef struct FormationEntry {
-    unsigned char unmodeled_00[0x18];
-    short width;                        /* +0x18 */
-    unsigned short flags;               /* +0x1A */
-} FormationEntry;
-
-FormationEntry *batUnitRecordGet(s32 entryId);
 
 void formationPlaceRecords(FormationRecord *records, s32 side, s32 count)
 {
@@ -199,7 +159,7 @@ void formationPlaceRecords(FormationRecord *records, s32 side, s32 count)
     offset = 0;
     for (i = 0; i < count; i++) {
         if (records[i].entryId != 0 && records[i].entryId != 0xAA) {
-            s32 width = batUnitRecordGet(records[i].entryId)->width;
+            s32 width = batUnitRecordGet(records[i].entryId)->percent;
             if (previous == 0) {
                 records[i].x = 0;
             } else {
@@ -241,7 +201,7 @@ s32 formationEntryGap(s32 entryId)
 {
     s32 result;
 
-    switch (batUnitRecordGet(entryId)->flags & 0x300) {
+    switch (batUnitRecordGet(entryId)->motionFlags & 0x300) {
     case 0x100:
         result = 0x15E;
         break;
