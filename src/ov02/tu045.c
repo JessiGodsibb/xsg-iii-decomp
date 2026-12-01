@@ -14,20 +14,20 @@ typedef int s32;
 
 /* Record whose +0x04 word is the unit the queued request is for. */
 typedef struct BattleTarget {
-    unsigned char pad_00[0x4];
+    unsigned char unmodeled_00[0x4];
     BattleUnit *queuedUnit;                   /* +0x04 */
 } BattleTarget;
 
 /* Two words of an action record: the id at +0x00 and the argument at +0x08 of the record. */
 typedef struct BattleActionArgs {
     s32 actionId;                       /* +0x00 */
-    unsigned char pad_04[0x4];
+    unsigned char unmodeled_04[0x4];
     s32 actionArg;                      /* +0x08 */
 } BattleActionArgs;
 
 /* Record whose +0x10 holds the BattleActionArgs passed to unitSoundStartRecord. */
 typedef struct BattleActionBlock {
-    unsigned char pad_00[0x10];
+    unsigned char unmodeled_00[0x10];
     BattleActionArgs actionArgs;              /* +0x10 */
 } BattleActionBlock;
 

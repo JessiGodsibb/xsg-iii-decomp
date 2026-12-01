@@ -525,7 +525,7 @@ void startActorEntry(EntryActor *actor) {
 }
 
 s32 entryRecordIsMarked(s32 entryNumber) {
-    return (ov02BattleSlotGet(entryNumber)->flags >> 1) & 1;
+    return (ov02BattleSlotGet(entryNumber)->flags & OV02_SLOT_TARGETS_ARG_A) != 0;
 }
 
 void setActorState(EntryActor *actor, s32 actionState) {
