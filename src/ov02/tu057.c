@@ -187,7 +187,7 @@ void battleCountersCollect(void)
             block->body.es[i].disks[j] = entry->disks[j];
         }
     }
-    block->gold = Get_Rnd_001B8CD0(10, 0);
+    block->gold = itemCountGet(10, 0);
     for (id = 1; id < 0x11; id++) {
         for (j = 0; j < 0x58; j++) {
             if (ov02ItemFlagIsSet(id, j + 1) != 0) {

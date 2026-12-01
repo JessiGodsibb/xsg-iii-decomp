@@ -34,11 +34,7 @@ extern s32 gSaveWordTable[];
 
 extern s32 gSaveBitmapB[];
 
-extern s8 gSaveRndTable[];
-
 extern s32 gSaveStateIndex;
-
-extern s32 gSaveRndState;
 
 void *memset(void *destination, int value, unsigned int count);
 
@@ -69,8 +65,8 @@ typedef struct StateSaveImage {
     u8 saveFlagBytes[0x20];                 /* 0x98: copy of gSaveFlagBytes */
     u8 saveWordTable[0x200];                 /* 0xB8: copy of gSaveWordTable */
     u8 bitmapB[0x80];                   /* 0x2B8: copy of gSaveBitmapB */
-    u8 rndTable[0x6C0];                 /* 0x338: copy of gSaveRndTable */
-    s32 rndState;                       /* 0x9F8: copy of gSaveRndState */
+    u8 inventoryTable[0x6C0];           /* 0x338: copy of gInventoryTable */
+    s32 money;                          /* 0x9F8: copy of gInventoryMoney */
     u8 tail[0x44];                      /* 0x9FC: copy of D_0031A560 */
 } StateSaveImage;
 
@@ -80,8 +76,8 @@ void clearSaveTables(void) {
     memset(gSaveFlagBytes, 0, 0x20);
     memset(gSaveWordTable, 0, 0x200);
     memset(gSaveBitmapB, 0, 0x80);
-    memset(gSaveRndTable, 0, 0x6C0);
-    gSaveRndState = 0;
+    memset(gInventoryTable, 0, 0x6C0);
+    gInventoryMoney = 0;
 }
 
 s32 saveStateIndexGet(void) {
@@ -223,46 +219,46 @@ s32 bitmapSecondSetBit(s32 bitIndex, s32 newBit) {
     return bitValue;
 }
 
-s32 Get_Rnd_001B8CD0(s32 rndKind, s32 rndIndex)
+s32 itemCountGet(s32 category, s32 itemId)
 {
-  s32 rndTableValue;
-  if (rndKind == RND_KIND_STATE)
+  s32 count;
+  if (category == INVENTORY_KIND_MONEY)
   {
-    return gSaveRndState;
+    return gInventoryMoney;
   }
-  rndTableValue = gSaveRndTable[rndIndex + (rndKind * RND_TABLE_STRIDE)];
-  return rndTableValue;
+  count = gInventoryTable[itemId + (category * INVENTORY_CATEGORY_CAPACITY)];
+  return count;
 }
 
 /*
  * func_002246E8 (tu178.h, still assembly): the original keeps its two arguments in a0/a1 (1..7 kind test, nonzero
- * index test), so it takes the rnd kind and index.
+ * index test), so it takes the category and item id.
  */
 
-#define RND_STATE_MAX    99999999
-#define RND_TABLE_MAX    99
+#define INVENTORY_MONEY_MAX    99999999
+#define INVENTORY_COUNT_MAX    99
 
-/* Stores a clamped roll value: kind 10 keeps the 32-bit state, other kinds a byte table entry (0..99). */
-s32 func_001B8D08(s32 rndKind, s32 rndIndex, s32 value)
+/* Stores a clamped item count (0..99); category INVENTORY_KIND_MONEY stores the money (0..99999999). */
+s32 itemCountSet(s32 category, s32 itemId, s32 count)
 {
-    if (value < 0) {
-        value = 0;
+    if (count < 0) {
+        count = 0;
     }
-    if (rndKind == RND_KIND_STATE) {
-        if (value > RND_STATE_MAX) {
-            value = RND_STATE_MAX;
+    if (category == INVENTORY_KIND_MONEY) {
+        if (count > INVENTORY_MONEY_MAX) {
+            count = INVENTORY_MONEY_MAX;
         }
-        gSaveRndState = value;
-        return value;
+        gInventoryMoney = count;
+        return count;
     }
-    if (value > RND_TABLE_MAX) {
-        value = RND_TABLE_MAX;
+    if (count > INVENTORY_COUNT_MAX) {
+        count = INVENTORY_COUNT_MAX;
     }
-    if (gSaveRndTable[rndIndex + rndKind * RND_TABLE_STRIDE] < value) {
-        func_002246E8(rndKind, rndIndex);
+    if (gInventoryTable[itemId + category * INVENTORY_CATEGORY_CAPACITY] < count) {
+        func_002246E8(category, itemId);
     }
-    gSaveRndTable[rndIndex + rndKind * RND_TABLE_STRIDE] = value;
-    return (s8)value;
+    gInventoryTable[itemId + category * INVENTORY_CATEGORY_CAPACITY] = count;
+    return (s8)count;
 }
 
 #define RUNTIME_ROSTER_MAX_ENTRIES 3   /* GameLoopBlock.rosterIds capacity */
@@ -592,9 +588,9 @@ s32 rndRollKind(s32 rollKind) {
     rndTableIndex = rollKind + 0x40;
     if (rollKind - 1 < 0xAU) {
         if (rollKind == 0xA) {
-            rollValue = Get_Rnd_001B8CD0(8, 0x31);
+            rollValue = itemCountGet(8, 0x31);
         } else {
-            if (Get_Rnd_001B8CD0(2, rndTableIndex) != 0) {
+            if (itemCountGet(2, rndTableIndex) != 0) {
                 return 1;
             }
             rollValue = func_00222848(rollKind, 2, rndTableIndex);
@@ -650,9 +646,9 @@ s32 stateSave(StateSaveImage *saveImage) {
     bcopy(gSaveFlagBytes, saveImage->saveFlagBytes, 0x20);
     bcopy(gSaveWordTable, saveImage->saveWordTable, 0x200);
     bcopy(gSaveBitmapB, saveImage->bitmapB, 0x80);
-    bcopy(gSaveRndTable, saveImage->rndTable, 0x6C0);
-    savedCount = gSaveRndState;
-    saveImage->rndState = savedCount;
+    bcopy(gInventoryTable, saveImage->inventoryTable, 0x6C0);
+    savedCount = gInventoryMoney;
+    saveImage->money = savedCount;
     bcopy(D_0031A560, saveImage->tail, 0x44);
     return 1;
 }
@@ -667,9 +663,9 @@ s32 stateRestore(StateSaveImage *saveImage) {
     bcopy(saveImage->saveFlagBytes, gSaveFlagBytes, 0x20);
     bcopy(saveImage->saveWordTable, gSaveWordTable, 0x200);
     bcopy(saveImage->bitmapB, gSaveBitmapB, 0x80);
-    bcopy(saveImage->rndTable, gSaveRndTable, 0x6C0);
-    savedCount = saveImage->rndState;
-    gSaveRndState = savedCount;
+    bcopy(saveImage->inventoryTable, gInventoryTable, 0x6C0);
+    savedCount = saveImage->money;
+    gInventoryMoney = savedCount;
     bcopy(saveImage->tail, D_0031A560, 0x44);
     return 1;
 }

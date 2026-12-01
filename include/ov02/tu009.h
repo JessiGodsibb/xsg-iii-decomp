@@ -17,6 +17,34 @@
 /* CombatCommand.moveFlags: the command neither sets up nor runs its short z move. */
 #define OV02_SLOT_NO_SHORT_STEP 0x80
 
+/* CombatCommand.flags of an item or a slot entry: it is used on the whole party. */
+#define ITEM_TARGETS_PARTY 0x08
+
+/* CombatCommand.readyFlags and EquipItemRecord.flags: the item cannot be sold (the shop's sell list, main/tu187). */
+#define ITEM_NOT_SELLABLE 0x20
+
+/* CombatCommand.classFlags of a category 0 item: what it restores. */
+#define ITEM_RESTORES_HP 0x01
+#define ITEM_RESTORES_EP 0x02
+#define ITEM_RESTORES_STATS 0x10
+#define ITEM_RESTORES_EXPERIENCE 0x20
+/* The item can always be used. */
+#define ITEM_ALWAYS_USABLE 0x80
+
+/* CombatCommand.actionMask of an ITEM_RESTORES_STATS item: the BattleStats fields it raises (caps 999 for the shorts,
+ * 99 for the bytes, 9999 for maxHp, 999 for maxEp, 100 for gaugePercent). */
+#define ITEM_RAISES_PHYS_ATTACK 0x0010
+#define ITEM_RAISES_PHYS_DEFENCE 0x0020
+#define ITEM_RAISES_HIT_RATE 0x0040
+#define ITEM_RAISES_EVADE_RATE 0x0080
+#define ITEM_RAISES_MAG_ATTACK 0x0100
+#define ITEM_RAISES_MAG_DEFENCE 0x0200
+#define ITEM_RAISES_ROLL_BIAS 0x0400
+#define ITEM_RAISES_CRIT_RATE 0x0800
+#define ITEM_RAISES_MAX_HP 0x1000
+#define ITEM_RAISES_MAX_EP 0x2000
+#define ITEM_RAISES_GAUGE 0x4000
+
 /* A stat and what an equipped item adds to it. */
 typedef struct StatDelta {
     s8 kind;
@@ -37,6 +65,26 @@ typedef struct EquipRecord {
     u8 unmodeled_18[0x1A - 0x18];
     s8 joint;                           /* +0x1A: template entries: the joint the weapon is attached to */
 } EquipRecord;
+
+/* The same records as main sees them: the item record of categories 1..7 (main/tu177 itemDataGet). Kept apart from
+ * EquipRecord on purpose: EquipRecord's s32 maxHp makes it 4-aligned (ov02/tu014 reads it with lw), while main reads
+ * price with lwl/lwr, which only a 2-aligned record gives. */
+typedef struct EquipItemRecord {
+    u8 unmodeled_00[0x04];
+    u16 flags;                          /* +0x04: ITEM_NOT_SELLABLE */
+    u16 equipType;                      /* +0x06: category 3 compares it with gEquipKindTypes */
+    UnalignedU32 price;                 /* +0x08 */
+    u16 characterMask;                  /* +0x0C: bit (character - 1) = the character can equip the item */
+    u8 unmodeled_0E[0x10 - 0x0E];
+    union {                             /* +0x10 */
+        StatDelta deltas[4];            /* equipment: the stats it changes (seVoiceRecordTableDraw) */
+        struct {
+            s16 capacity;               /* +0x10: category 6 (E.S. parts), the skill cost it can carry */
+            u8 unmodeled_12[0x14 - 0x12];
+            s16 cost;                   /* +0x14: category 7, the cost of a skill */
+        };
+    };
+} EquipItemRecord;
 
 /* An item of the pool; value is unaligned. */
 typedef struct ItemPoolEntry {

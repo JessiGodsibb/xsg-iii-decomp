@@ -5,7 +5,7 @@
 /* Functions of main/tu060 used by other TUs. */
 
 int rndRollKind(int rollKind);
-int Get_Rnd_001B8CD0(int rndKind, int rndIndex);
+int itemCountGet(int category, int itemId);
 int bitmapTestBit(int bitIndex);
 int bitmapSetBit(int bitIndex, int newBit);
 int bitmapSecondTestBit(int bitIndex);
@@ -16,12 +16,15 @@ unsigned char saveFlagByteGet(int flagNumber);
 int saveFlagByteSet(int flagNumber, int storedFlagByte);
 int func_001B8B58(int bitIndex, int useSecondHalf);
 int func_001B8BA0(int bitIndex, int useSecondHalf, int newBit);
-int func_001B8D08(int rndKind, int rndIndex, int value);
+int itemCountSet(int category, int itemId, int count);
 int func_001B9590(int key);
 
-/* Get_Rnd_001B8CD0 / func_001B8D08: the save random table has RND_TABLE_STRIDE entries per kind; kind RND_KIND_STATE
- * is stored in gSaveRndState instead. */
-#define RND_KIND_STATE 10
-#define RND_TABLE_STRIDE 0xC0
+/* itemCountGet / itemCountSet: the inventory gInventoryTable holds INVENTORY_CATEGORY_CAPACITY item counts per category
+ * ([category * INVENTORY_CATEGORY_CAPACITY + itemId]); category INVENTORY_KIND_MONEY is the money, gInventoryMoney. */
+#define INVENTORY_KIND_MONEY 10
+#define INVENTORY_CATEGORY_CAPACITY 0xC0
+
+extern signed char gInventoryTable[];
+extern int gInventoryMoney;
 
 #endif

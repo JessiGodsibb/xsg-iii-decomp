@@ -9,7 +9,7 @@
 /* A command record (Combatant.command). */
 typedef struct CombatCommand {
     u8 unmodeled_00[4];
-    u16 readyFlags;                     /* +0x04: not sure; tested by vpadMenuBuild and func_00A86F00 */
+    u16 readyFlags;                     /* +0x04: not sure; tested by vpadMenuBuild and func_00A86F00; ITEM_NOT_SELLABLE */
     union {                             /* +0x06 */
         struct {
             u8 flags;                   /* +0x06: OV02_SLOT_* (ov02/tu009.h) */
@@ -24,7 +24,7 @@ typedef struct CombatCommand {
         };
         struct {
             u8 unk_08;
-            u8 classFlags;              /* +0x09: bits 1, 2, 4 and 8 */
+            u8 classFlags;              /* +0x09: bits 1, 2, 4 and 8; for an item ITEM_RESTORES_* */
         };
         u16 kindHalfword;               /* both bytes, tested together by calcHitDmgItem */
     };
@@ -44,9 +44,12 @@ typedef struct CombatCommand {
     s8 code;                            /* +0x1D: the command code passed to unitSetMotionPhase */
     u8 unk_1E;                          /* +0x1E: the low nibble is a slot number, 0 for none */
     u8 unk_1F;
-    s8 values[4];                       /* +0x20 */
+    union {                             /* +0x20 */
+        s8 values[4];
+        UnalignedU32 price;             /* a category 0 item (main/tu177 itemDataGet): its price */
+    };
     union {                             /* +0x24: read signed and unsigned */
-        u16 actionMask;
+        u16 actionMask;                 /* a category 0 item: the stats it raises (ITEM_RAISES_*, ov02/tu009.h) */
         s16 statBits;
     };
     s16 templateId;                     /* +0x26 */

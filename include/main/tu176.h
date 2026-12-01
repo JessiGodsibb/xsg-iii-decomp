@@ -33,7 +33,7 @@ typedef struct BattleRosterPair {
     BattleRoster rosters[2];                                  /* +0x00 */
 } BattleRosterPair;
 
-/* 0x24-byte per-character record of gBattleRosterTable, from +0x48. func_00222768 returns the address of s16
+/* 0x24-byte per-character record of gBattleRosterTable, from +0x48. equipSlotGet returns the address of s16
    slot n of a record. The stride-0x24 skill accessors use other bases into the same array: the skill count
    and cost of character c sit at table +0x28 + c * 0x24 (+0x04/+0x05 of record c - 1), and the skill-board nibbles
    at table +0x28 + c * 0x24 + (page >> 1) * 8 + row. */

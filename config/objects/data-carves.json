@@ -4201,7 +4201,7 @@
      ],
      "generated_by": [],
      "c_owned_symbols": [
-      "gSaveRndTable"
+      "gInventoryTable"
      ],
      "c_input_spans": [
       {
@@ -4215,7 +4215,7 @@
         2592
        ],
        "symbols": [
-        "gSaveRndTable"
+        "gInventoryTable"
        ]
       }
      ],
@@ -26738,7 +26738,7 @@
      ],
      "generated_by": [],
      "c_owned_symbols": [
-      "D_003E71C0"
+      "gEquipKindTypes"
      ],
      "c_input_spans": [
       {
@@ -26752,7 +26752,7 @@
         16
        ],
        "symbols": [
-        "D_003E71C0"
+        "gEquipKindTypes"
        ]
       }
      ],
@@ -87696,6 +87696,42 @@
       "kind": "derived",
       "tool": "tools/tu/data_carve.py derive",
       "object": "build/ov04/build/scaffold/src/ov04/tu022.o"
+     }
+    }
+   ]
+  },
+  "main/tu177": {
+   ".rodata": [
+    {
+     "range": [
+      "0x00537e00",
+      "0x00537e80"
+     ],
+     "generated": [
+      "0x00537e00",
+      "0x00537e80"
+     ],
+     "generated_by": [
+      "equipSlotGet",
+      "itemDataGet",
+      "itemTextGet",
+      "characterSlotValuesCollect",
+      "skillBoardNodeTypeGet",
+      "skillBoardNodeValueGet"
+     ],
+     "c_owned_symbols": [
+      "jtbl_00537E00",
+      "jtbl_00537E30",
+      "jtbl_00537E50",
+      "gCharacterSlotValues"
+     ],
+     "also_referenced_by_c": [
+      "gSkillBoardUpperNodes"
+     ],
+     "basis": {
+      "kind": "derived",
+      "tool": "tools/tu/data_carve.py derive",
+      "object": "build/main/build/c/tu177.o"
      }
     }
    ]

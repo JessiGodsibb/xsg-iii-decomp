@@ -1302,13 +1302,13 @@
      1
     ],
     [
-     "ov02AdjustRollDown",
+     "ov02InventoryTakeOne",
      11036016,
      92,
      1
     ],
     [
-     "ov02AdjustRollUp",
+     "ov02InventoryAddOne",
      11036112,
      100,
      1
@@ -6036,13 +6036,13 @@
      1
     ],
     [
-     "battleStatsAddClamped38",
+     "battleHpAddClamped",
      11166648,
      172,
      1
     ],
     [
-     "battleSecondaryAddClamped",
+     "battleEpAddClamped",
      11166824,
      172,
      1
@@ -35880,13 +35880,13 @@
      2
     ],
     [
-     "Get_Rnd_001B8CD0",
+     "itemCountGet",
      1805520,
      52,
      2
     ],
     [
-     "func_001B8D08",
+     "itemCountSet",
      1805576,
      172,
      2
@@ -38184,7 +38184,7 @@
      2
     ],
     [
-     "mathRandom",
+     "scriptGetItem",
      1888712,
      124,
      2
@@ -44988,7 +44988,7 @@
      2
     ],
     [
-     "func_00222598",
+     "inventoryHeldItemsCollect",
      2237848,
      120,
      2
@@ -45000,19 +45000,19 @@
      2
     ],
     [
-     "func_00222630",
+     "itemEquipSlotGet",
      2238000,
      220,
      2
     ],
     [
-     "func_00222710",
+     "itemCharacterCanEquip",
      2238224,
      84,
      2
     ],
     [
-     "func_00222768",
+     "equipSlotGet",
      2238312,
      224,
      2
@@ -45042,55 +45042,55 @@
      2
     ],
     [
-     "func_00222C60",
+     "itemDataGet",
      2239584,
      180,
      2
     ],
     [
-     "func_00222D18",
+     "itemPriceGet",
      2239768,
      48,
      2
     ],
     [
-     "func_00222D48",
+     "itemTextGet",
      2239816,
      204,
      2
     ],
     [
-     "rndSkipOne",
+     "inventoryCountGet",
      2240024,
      20,
      2
     ],
     [
-     "func_00222E30",
+     "inventoryCountAdd",
      2240048,
      112,
      2
     ],
     [
-     "func_00222EA0",
+     "itemPartyUse",
      2240160,
      280,
      2
     ],
     [
-     "func_00222FB8",
+     "itemCharacterUse",
      2240440,
      620,
      2
     ],
     [
-     "func_00223228",
+     "characterSlotValuesCollect",
      2241064,
      140,
      2
     ],
     [
-     "func_002232B8",
+     "etherHealUse",
      2241208,
      236,
      2
@@ -45162,13 +45162,13 @@
      2
     ],
     [
-     "func_00223BC8",
+     "skillBoardNodeTypeGet",
      2243528,
      140,
      2
     ],
     [
-     "func_00223C58",
+     "skillBoardNodeValueGet",
      2243672,
      136,
      2
@@ -45192,7 +45192,7 @@
      2
     ],
     [
-     "func_00223F70",
+     "equipDescriptorGet",
      2244464,
      36,
      2

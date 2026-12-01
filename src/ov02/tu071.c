@@ -379,7 +379,7 @@ void battleActorApplyPendingHalfTurn(BattleActor *actor) {
     }
 }
 
-void battleSecondaryAddClamped();
+void battleEpAddClamped();
 s32 func_00AADBA0();
 s32 func_00AADFC8();
 s32 func_00AAE040();
@@ -396,7 +396,7 @@ void battleActorBeginEntry(BattleActor *actor) {
     unitFlagsCleared = unitSide->targetingFlags & ~0x2000;
     unitSide->targetingFlags = unitFlagsCleared;
     battleEntry = ROBO_ACTOR_STATS(actor);
-    battleSecondaryAddClamped(actor, battleEntry->maxEp);
+    battleEpAddClamped(actor, battleEntry->maxEp);
     queueClearCommands(actor);
     publishEntryRecords();
     func_00AADBA0(actor);

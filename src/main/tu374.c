@@ -1,4 +1,6 @@
 #include "common.h"
+#include "shared.h"
+
 typedef signed char s8;
 typedef int s32;
 typedef unsigned char u8;
@@ -994,8 +996,6 @@ extern SeVoiceStatusRecord gFallbackSlotRecord;
 
 /* The character entry func_00A84758 returns: a counter, two values and three item slots. The record is
  * only halfword aligned, so its leading word is read unaligned. */
-typedef unsigned int UnalignedU32 __attribute__((aligned(1)));
-
 typedef struct SeVoiceCharacterStats {
     UnalignedU32 counter;               /* +0x00 */
     s16 valueA;                         /* +0x04 */
