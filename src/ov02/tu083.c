@@ -42,7 +42,8 @@ void actorSetRotationXY(RoboBattleState *actor, f32 rotationX, f32 rotationY) {
     actor->rotation.y = rotationY;
 }
 
-
+/* Reads the current state block itself, not the one passed in (every call site passes one). Tried: the plain
+ * `return (u32)(state->battleMode - 1) < 2;` is 4 words, the original is 10 (it calls roboBattleStateBlockGet). */
 s32 curActorModeIsOneOrTwo(RoboBattleState *unused) {
     return (roboBattleStateBlockGet()->battleMode - 1) < 2U;
 }

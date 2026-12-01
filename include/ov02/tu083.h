@@ -24,7 +24,7 @@ typedef struct RoboBattleState {
     unsigned char unk_1BC[0x4];
 } RoboBattleState;
 
-/* True while the battle mode is 1 or 2. The parameter is not read (callers pass the state block). */
+/* True while the battle mode of roboBattleStateBlockGet() is 1 or 2. The parameter is not read. */
 int curActorModeIsOneOrTwo(RoboBattleState *state);
 
 #endif /* INCLUDE_OV02_TU083_H */
