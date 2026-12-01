@@ -1920,6 +1920,7 @@
    "0x004c7668": "gSoundVoices",
    "0x004b3740": "gXglMcAgedEntries",
    "0x005412b0": "gDefaultSpringOffset",
+   "0x004c8b00": "pxyCameraEnabled",
    "0x0055129c": "xglDirectQueueCount",
    "0x005512a0": "xglDirectQueueBuffer",
    "0x00ab7fc0": "gUnitCommandHandlers",

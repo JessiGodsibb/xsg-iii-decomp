@@ -11440,6 +11440,7 @@ gSoundVoices = 0x004C7668;
 gXglMcAgedEntries = 0x004B3740;
 gDefaultSpringOffset = 0x005412B0;
 D_004C8390 = 0x004C8390;
+pxyCameraEnabled = 0x004C8B00;
 xglDirectQueueCount = 0x0055129C;
 xglDirectQueueBuffer = 0x005512A0;
 gUnitCommandHandlers = 0x00AB7FC0;
