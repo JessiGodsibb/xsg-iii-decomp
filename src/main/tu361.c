@@ -39,10 +39,10 @@ void sceneStateClear(void) {
     drawSceneLayoutSetText(0);
 }
 
-s32 func_002C45E8();
+s32 seVoiceSlotBind();
 
 void sceneTableSettle(void) {
-    func_002C45E8();
+    seVoiceSlotBind();
 }
 
 s32 seVoiceSlotsReset();
@@ -185,13 +185,13 @@ void sceneCellPlaneFollow(void) {
     }
 }
 
-s32 func_002CFFF0(void *, s32, s32);
+s32 njPlaneDrawGlyph(void *, s32, s32);
 
 void sceneCellUpdateIfEnabled(void)
 {
   if (D_005C1240.cellUpdateEnabled != 0)
   {
-    func_002CFFF0(D_005C1240.cell, 0x2A, 0);
+    njPlaneDrawGlyph(D_005C1240.cell, 0x2A, 0);
   }
 }
 

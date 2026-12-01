@@ -29,7 +29,7 @@ void njPlaneSetLevel(void *plane, f32 level);
 void njPlaneSetMode(void *plane, s32 mode);
 void njPlaneSetOrigin(void *plane, f32 x, f32 y);
 void njPlaneSetOffset(void *plane, f32 x, f32 y);
-void func_002D10D0(void *plane);
+void njPlaneSubmitGsRecords(void *plane);
 ScenePlaneRecord *slotRecordFetch(s32 index);
 extern f32 sceneTimer;
 static f32 menuWepSpPanelRingLevel;
@@ -71,12 +71,12 @@ void menuWepSpPanelGlowDraw(s32 panelIndex) {
         if (panel->gaugeCurrent == panel->gaugeMaximum) {
             for (i = 0; i < 8; i++) {
                 njPlaneSetTint(&ringPlanes[i], 128.0f, 0.0f, 0.0f);
-                func_002D10D0(&ringPlanes[i]);
+                njPlaneSubmitGsRecords(&ringPlanes[i]);
             }
         } else if ((f32) panel->gaugeMaximum * 0.8f <= (f32) panel->gaugeCurrent) {
             for (i = 0; i < 8; i++) {
                 njPlaneSetTint(&ringPlanes[i], 64.0f, 64.0f, 64.0f);
-                func_002D10D0(&ringPlanes[i]);
+                njPlaneSubmitGsRecords(&ringPlanes[i]);
             }
         }
     } else {
@@ -92,12 +92,12 @@ void menuWepSpPanelGlowDraw(s32 panelIndex) {
             if (panel->gaugeCurrent == panel->gaugeMaximum) {
                 for (i = 0; i < 8; i++) {
                     njPlaneSetTint(&ringPlanes[i], 128.0f, 0.0f, 0.0f);
-                    func_002D10D0(&ringPlanes[i]);
+                    njPlaneSubmitGsRecords(&ringPlanes[i]);
                 }
             } else if ((f32) panel->gaugeMaximum * 0.8f <= (f32) panel->gaugeCurrent) {
                 for (i = 0; i < 8; i++) {
                     njPlaneSetTint(&ringPlanes[i], 64.0f, 64.0f, 64.0f);
-                    func_002D10D0(&ringPlanes[i]);
+                    njPlaneSubmitGsRecords(&ringPlanes[i]);
                 }
             }
         }

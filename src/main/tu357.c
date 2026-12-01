@@ -65,7 +65,7 @@ typedef struct SceneLinkPairs {
     s32 secondLinkId;
 } SceneLinkPairs;
 
-extern void (*D_004C83D4[])(void);
+extern void (*gGameLoopCallbacks[])(void);
 static unsigned char sceneLinkPairBlock[16];
 extern unsigned char D_005C1240[];
 extern f32 sceneTimer;
@@ -95,11 +95,11 @@ void auxBufferClearA(void);
 void auxBufferClearB(void);
 void planeSlotsReset(void);
 void drawPlaneBlockInit(void);
-void func_002C1C70(s32 mode);
+void digitDisplayInit(s32 mode);
 void seVoiceStateInit(void);
 void seVoiceSlotsClear(void);
 void seVoiceCursorReset(void);
-void func_002C6098(void);
+void seVoiceBankPlanesInit(void);
 void sceneLinkStateClear(void);
 void sceneLinkSetFlag45(s32 mode);
 s32 sceneLinkLookupEntry(s32 index);
@@ -133,13 +133,13 @@ void sceneSystemsInit(void)
     planeSlotsReset();
     auxBufferClearA();
     auxBufferClearB();
-    func_002C1C70(0);
+    digitDisplayInit(0);
     drawPlaneBlockInit();
     seVoiceSlotsClear();
     sceneCellPlaneReset();
     seVoiceCursorReset();
     seVoiceStateInit();
-    func_002C6098();
+    seVoiceBankPlanesInit();
     sceneLinkStateClear();
     sceneLinkSetFlag45(0);
     sceneTimer = 0.0f;
@@ -150,11 +150,11 @@ void sceneSystemsInit(void)
     sineWavesReset();
     sceneFrameUpdate();
     func_002ABB48();
-    D_004C83D4[0] = sceneDrawLayers;
+    gGameLoopCallbacks[0] = sceneDrawLayers;
 }
 
 void sceneHookClear(void) {
-    D_004C83D4[0] = 0;
+    gGameLoopCallbacks[0] = 0;
 }
 
 void effectPoolClearTails(void);
@@ -291,12 +291,12 @@ void func_002BC7D8(void);
 void markerSlotTick(void);
 void planeSlotsStep(s32 mode);
 void drawLevelRampUpdate(void);
-void func_002C20A0(void);
-void func_002C3700(void);
+void digitDisplayUpdate(void);
+void seVoiceLayoutBox(void);
 void seVoiceSlotsRefresh(void);
-void func_002C47A0(void);
-void func_002C61E8(void);
-void func_002C6B50(void);
+void seVoiceCursorUpdate(void);
+void seVoiceBankUpdateRing(void);
+void sceneLinkSlideUpdate(void);
 void sineWavesAdvance(void);
 
 /* Advances the scene timer (wrapping at 2*pi) and runs the per-frame update chain. */
@@ -321,18 +321,18 @@ void sceneFrameUpdate(void) {
     drawLevelRampUpdate();
     planeSlotsStep(1);
     func_002BC7D8();
-    func_002C20A0();
+    digitDisplayUpdate();
     markerSlotTick();
     seVoiceSlotsRefresh();
     sceneCellPlaneFollow();
-    func_002C47A0();
-    func_002C3700();
+    seVoiceCursorUpdate();
+    seVoiceLayoutBox();
     func_00220E00();
     currentSheetIndex = mrPackCurrentValue();
     sheetSetIndex(currentSheetIndex);
     func_002209C0();
-    func_002C6B50();
-    func_002C61E8();
+    sceneLinkSlideUpdate();
+    seVoiceBankUpdateRing();
     func_002ABBA8();
 }
 
@@ -365,7 +365,7 @@ void seVoiceSlotsRelease(void);
 void seVoiceCursorDrawStatusPanel(s32 mode);
 void seVoiceUpdate(void);
 void seVoiceBankRelease(void);
-void func_002C6C00(void);
+void sceneLinkDraw(void);
 void sceneHookRunStep(void);
 
 /* Runs the per-frame scene layers; most are gated by a sceneFlags bit and a non-zero mask. */
@@ -452,7 +452,7 @@ void sceneDrawLayers(void) {
     seVoiceCursorDrawStatusPanel(0);
     seVoiceUpdate();
     seVoiceBankRelease();
-    func_002C6C00();
+    sceneLinkDraw();
     sceneHookRunStep();
     xglFontFlush();
 }

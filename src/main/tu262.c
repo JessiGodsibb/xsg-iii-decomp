@@ -1,10 +1,10 @@
 #include "common.h"
 #include "main/find_native_method.h"
-
 #include "shared.h"
 #include "main/xgl_2.h"
 #include "main/xenoActor.h"
 #include "main/undulate.h"
+
 typedef signed char s8;
 
 typedef unsigned char u8;
@@ -547,7 +547,6 @@ void cameraSourcesCopyFromObject(ObjectTransform *transform) {
 }
 
 extern f32 D_003E3810[4];
-
 void xglStudioSetActiveCameraMatrices(void);
 void xglVectorScaleAdd(Vector4 *out, Vector4 *base, Vector4 *direction, f32 scale);
 s32 _CurRotTransPersClipScreen(ScreenVector4 *screenOut, const Vector4 *point);

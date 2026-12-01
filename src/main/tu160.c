@@ -216,7 +216,7 @@ void initScratchpadBuffers(void) {
     func_00225780();
 }
 
-extern void (*D_004C83D4[])(void);
+extern void (*gGameLoopCallbacks[])(void);
 
 void completionFlagsReset(void);
 void completionCallbacksRun(void);
@@ -228,7 +228,7 @@ void completionBlockClear(void) {
     completionFlagsReset();
     padStatusMasksClear();
     gBlockStatusBits = 0;
-    D_004C83D4[0] = completionCallbacksRun;
+    gGameLoopCallbacks[0] = completionCallbacksRun;
 }
 
 float xglSin(float);

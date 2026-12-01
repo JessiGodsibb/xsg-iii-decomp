@@ -1,8 +1,8 @@
 #include "common.h"
-
 #include "shared.h"
 #include "vu0_macro.h"
 #include "main/tu306.h"
+
 typedef unsigned short u16;
 
 typedef struct StreamLoadRequest {

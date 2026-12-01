@@ -1,10 +1,10 @@
 #include "common.h"
-
 #include "shared.h"
 #include "vu0_macro.h"
 #include "main/tu307.h"
 #include "main/tu350.h"
 #include "main/undulate.h"
+
 typedef signed char s8;
 
 typedef int s32;

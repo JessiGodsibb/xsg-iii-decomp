@@ -84,25 +84,12 @@ void drawEntrySetFlag(DrawEntry *drawEntry, s8 drawFlag) {
 
 INCLUDE_ASM("asm/main/nonmatchings/tu370", func_002BE480);
 
-typedef struct DrawPlaneSlot {
-    NjPlane plane; /* 0x00 */
-    u8 unmodeled_80[0x40];
-} DrawPlaneSlot;
+#include "main/tu371.h"
 
-typedef struct DrawPlaneBlock {
-    f32 extentX; /* 0x00 */
-    f32 extentY; /* 0x04 */
-    u8 unmodeled_08[0x8];
-    DrawPlaneSlot planeSlots[19]; /* 0x10 */
-    u8 unmodeled_E50[0x40];
-    f32 clearVector[4]; /* 0xE90 */
-    s32 stateWord;      /* 0xEA0 */
-} DrawPlaneBlock;
 
-extern DrawPlaneBlock gHudPlaneBlock;
 void njPlaneInit(NjPlane *plane);
 void njPlaneSetMode(NjPlane *plane, s32 count);
-void func_002CFDD0(void *plane, unsigned long long color);
+void njPlaneSetTintWord(void *plane, unsigned long long color);
 void func_002D6978(void *string);
 void njStringSetFlags(void *string, s32 flags);
 
@@ -129,15 +116,15 @@ void drawPlaneBlockInit(void) {
     njPlaneSetMode(&planeBlock->planeSlots[7].plane, 4);
     njPlaneInit(&planeBlock->planeSlots[8].plane);
     njPlaneSetMode(&planeBlock->planeSlots[8].plane, 4);
-    func_002CFDD0(&planeBlock->planeSlots[0].plane, 0x80808080);
-    func_002CFDD0(&planeBlock->planeSlots[1].plane, 0x80808080);
-    func_002CFDD0(&planeBlock->planeSlots[2].plane, 0x80808080);
-    func_002CFDD0(&planeBlock->planeSlots[3].plane, 0x80808080);
-    func_002CFDD0(&planeBlock->planeSlots[4].plane, 0x80808080);
-    func_002CFDD0(&planeBlock->planeSlots[5].plane, 0x80808080);
-    func_002CFDD0(&planeBlock->planeSlots[6].plane, 0x80808080);
-    func_002CFDD0(&planeBlock->planeSlots[7].plane, 0x80808080);
-    func_002CFDD0(&planeBlock->planeSlots[8].plane, 0x80808080);
+    njPlaneSetTintWord(&planeBlock->planeSlots[0].plane, 0x80808080);
+    njPlaneSetTintWord(&planeBlock->planeSlots[1].plane, 0x80808080);
+    njPlaneSetTintWord(&planeBlock->planeSlots[2].plane, 0x80808080);
+    njPlaneSetTintWord(&planeBlock->planeSlots[3].plane, 0x80808080);
+    njPlaneSetTintWord(&planeBlock->planeSlots[4].plane, 0x80808080);
+    njPlaneSetTintWord(&planeBlock->planeSlots[5].plane, 0x80808080);
+    njPlaneSetTintWord(&planeBlock->planeSlots[6].plane, 0x80808080);
+    njPlaneSetTintWord(&planeBlock->planeSlots[7].plane, 0x80808080);
+    njPlaneSetTintWord(&planeBlock->planeSlots[8].plane, 0x80808080);
     njPlaneInit(&planeBlock->planeSlots[9].plane);
     njPlaneSetTint(&planeBlock->planeSlots[9].plane, 153.0f, 153.0f, 153.0f);
     njPlaneSetMode(&planeBlock->planeSlots[9].plane, 32);
@@ -362,15 +349,15 @@ void drawSceneLayoutSetText(s32 visibleCount) {
         njPlaneSetOrigin(gSceneLayout.planes[13],
                          (f32) (gSceneLayout.cursorX - 7),
                          (f32) gSceneLayout.cursorStep);
-        func_002CFDD0(gSceneLayout.planes[0], 0x80808080);
-        func_002CFDD0(gSceneLayout.planes[1], 0x80808080);
-        func_002CFDD0(gSceneLayout.planes[2], 0x80808080);
-        func_002CFDD0(gSceneLayout.planes[3], 0x80808080);
-        func_002CFDD0(gSceneLayout.planes[4], 0x80808080);
-        func_002CFDD0(gSceneLayout.planes[5], 0x80808080);
-        func_002CFDD0(gSceneLayout.planes[6], 0x80808080);
-        func_002CFDD0(gSceneLayout.planes[7], 0x80808080);
-        func_002CFDD0(gSceneLayout.planes[8], 0x80808080);
+        njPlaneSetTintWord(gSceneLayout.planes[0], 0x80808080);
+        njPlaneSetTintWord(gSceneLayout.planes[1], 0x80808080);
+        njPlaneSetTintWord(gSceneLayout.planes[2], 0x80808080);
+        njPlaneSetTintWord(gSceneLayout.planes[3], 0x80808080);
+        njPlaneSetTintWord(gSceneLayout.planes[4], 0x80808080);
+        njPlaneSetTintWord(gSceneLayout.planes[5], 0x80808080);
+        njPlaneSetTintWord(gSceneLayout.planes[6], 0x80808080);
+        njPlaneSetTintWord(gSceneLayout.planes[7], 0x80808080);
+        njPlaneSetTintWord(gSceneLayout.planes[8], 0x80808080);
         njPlaneSetTint(gSceneLayout.planes[9], 153.0f, 153.0f, 153.0f);
         njPlaneSetTint(gSceneLayout.planes[17], 153.0f, 153.0f, 153.0f);
         njPlaneSetTint(gSceneLayout.planes[10], 204.0f, 204.0f, 204.0f);
@@ -472,12 +459,12 @@ typedef struct GaugeMenu {
 #define gGaugeMenu (*(GaugeMenu *) &gHudPlaneBlock)
 
 s32 fontQueueColorState(s32 value);
-void func_002CFFF0(u8 *target, s32 a, s32 b);
+void njPlaneDrawGlyph(u8 *target, s32 a, s32 b);
 f32 xglSin(f32 angle);
 
 /* While gGaugeMenu.header is set: four passes compute sin(step * pi/6) (step = stage minus 9, 7, 5 or 3, clamped
  * to 0..6) scaled to an alpha byte and write the bar colours of kind 1, 2 or 0/other onto the bar pairs 0/8,
- * 1/7, 2/6 and 3/4/5, then func_002CFFF0 runs on bars 0-8 with arguments 0x84-0x86. */
+ * 1/7, 2/6 and 3/4/5, then njPlaneDrawGlyph runs on bars 0-8 with arguments 0x84-0x86. */
 void drawGaugeBarsUpdate(void) {
     s32 sinStep;
     s32 alpha;
@@ -495,22 +482,22 @@ void drawGaugeBarsUpdate(void) {
         alpha = (s32) (xglSin((f32) sinStep * 0.5235987902f) * 128.0f * 0.6f);
         switch (gGaugeMenu.kind) {
         case 1:
-            func_002CFDD0(gGaugeMenu.bars[0],
+            njPlaneSetTintWord(gGaugeMenu.bars[0],
                           ((unsigned long long) alpha << 0x18) | 0x453050);
-            func_002CFDD0(gGaugeMenu.bars[8],
+            njPlaneSetTintWord(gGaugeMenu.bars[8],
                           ((unsigned long long) alpha << 0x18) | 0x453050);
             break;
         case 2:
-            func_002CFDD0(gGaugeMenu.bars[0],
+            njPlaneSetTintWord(gGaugeMenu.bars[0],
                           ((unsigned long long) alpha << 0x18) | 0x544C2C);
-            func_002CFDD0(gGaugeMenu.bars[8],
+            njPlaneSetTintWord(gGaugeMenu.bars[8],
                           ((unsigned long long) alpha << 0x18) | 0x544C2C);
             break;
         case 0:
         default:
-            func_002CFDD0(gGaugeMenu.bars[0],
+            njPlaneSetTintWord(gGaugeMenu.bars[0],
                           ((unsigned long long) alpha << 0x18) | 0x2B3A54);
-            func_002CFDD0(gGaugeMenu.bars[8],
+            njPlaneSetTintWord(gGaugeMenu.bars[8],
                           ((unsigned long long) alpha << 0x18) | 0x2B3A54);
             break;
         }
@@ -525,22 +512,22 @@ void drawGaugeBarsUpdate(void) {
         alpha = (s32) (xglSin((f32) sinStep * 0.5235987902f) * 128.0f * 0.8f);
         switch (gGaugeMenu.kind) {
         case 1:
-            func_002CFDD0(gGaugeMenu.bars[1],
+            njPlaneSetTintWord(gGaugeMenu.bars[1],
                           ((unsigned long long) alpha << 0x18) | 0x453050);
-            func_002CFDD0(gGaugeMenu.bars[7],
+            njPlaneSetTintWord(gGaugeMenu.bars[7],
                           ((unsigned long long) alpha << 0x18) | 0x453050);
             break;
         case 2:
-            func_002CFDD0(gGaugeMenu.bars[1],
+            njPlaneSetTintWord(gGaugeMenu.bars[1],
                           ((unsigned long long) alpha << 0x18) | 0x544C2C);
-            func_002CFDD0(gGaugeMenu.bars[7],
+            njPlaneSetTintWord(gGaugeMenu.bars[7],
                           ((unsigned long long) alpha << 0x18) | 0x544C2C);
             break;
         case 0:
         default:
-            func_002CFDD0(gGaugeMenu.bars[1],
+            njPlaneSetTintWord(gGaugeMenu.bars[1],
                           ((unsigned long long) alpha << 0x18) | 0x2B3A54);
-            func_002CFDD0(gGaugeMenu.bars[7],
+            njPlaneSetTintWord(gGaugeMenu.bars[7],
                           ((unsigned long long) alpha << 0x18) | 0x2B3A54);
             break;
         }
@@ -555,22 +542,22 @@ void drawGaugeBarsUpdate(void) {
         alpha = (s32) (xglSin((f32) sinStep * 0.5235987902f) * 128.0f);
         switch (gGaugeMenu.kind) {
         case 1:
-            func_002CFDD0(gGaugeMenu.bars[2],
+            njPlaneSetTintWord(gGaugeMenu.bars[2],
                           ((unsigned long long) alpha << 0x18) | 0x453050);
-            func_002CFDD0(gGaugeMenu.bars[6],
+            njPlaneSetTintWord(gGaugeMenu.bars[6],
                           ((unsigned long long) alpha << 0x18) | 0x453050);
             break;
         case 2:
-            func_002CFDD0(gGaugeMenu.bars[2],
+            njPlaneSetTintWord(gGaugeMenu.bars[2],
                           ((unsigned long long) alpha << 0x18) | 0x544C2C);
-            func_002CFDD0(gGaugeMenu.bars[6],
+            njPlaneSetTintWord(gGaugeMenu.bars[6],
                           ((unsigned long long) alpha << 0x18) | 0x544C2C);
             break;
         case 0:
         default:
-            func_002CFDD0(gGaugeMenu.bars[2],
+            njPlaneSetTintWord(gGaugeMenu.bars[2],
                           ((unsigned long long) alpha << 0x18) | 0x2B3A54);
-            func_002CFDD0(gGaugeMenu.bars[6],
+            njPlaneSetTintWord(gGaugeMenu.bars[6],
                           ((unsigned long long) alpha << 0x18) | 0x2B3A54);
             break;
         }
@@ -585,41 +572,41 @@ void drawGaugeBarsUpdate(void) {
         alpha = (s32) (xglSin((f32) sinStep * 0.5235987902f) * 128.0f);
         switch (gGaugeMenu.kind) {
         case 1:
-            func_002CFDD0(gGaugeMenu.bars[3],
+            njPlaneSetTintWord(gGaugeMenu.bars[3],
                           ((unsigned long long) alpha << 0x18) | 0x453050);
-            func_002CFDD0(gGaugeMenu.bars[4],
+            njPlaneSetTintWord(gGaugeMenu.bars[4],
                           ((unsigned long long) alpha << 0x18) | 0x453050);
-            func_002CFDD0(gGaugeMenu.bars[5],
+            njPlaneSetTintWord(gGaugeMenu.bars[5],
                           ((unsigned long long) alpha << 0x18) | 0x453050);
             break;
         case 2:
-            func_002CFDD0(gGaugeMenu.bars[3],
+            njPlaneSetTintWord(gGaugeMenu.bars[3],
                           ((unsigned long long) alpha << 0x18) | 0x544C2C);
-            func_002CFDD0(gGaugeMenu.bars[5],
+            njPlaneSetTintWord(gGaugeMenu.bars[5],
                           ((unsigned long long) alpha << 0x18) | 0x544C2C);
-            func_002CFDD0(gGaugeMenu.bars[4],
+            njPlaneSetTintWord(gGaugeMenu.bars[4],
                           ((unsigned long long) alpha << 0x18) | 0x544C2C);
             break;
         case 0:
         default:
-            func_002CFDD0(gGaugeMenu.bars[3],
+            njPlaneSetTintWord(gGaugeMenu.bars[3],
                           ((unsigned long long) alpha << 0x18) | 0x2B3A54);
-            func_002CFDD0(gGaugeMenu.bars[5],
+            njPlaneSetTintWord(gGaugeMenu.bars[5],
                           ((unsigned long long) alpha << 0x18) | 0x2B3A54);
-            func_002CFDD0(gGaugeMenu.bars[4],
+            njPlaneSetTintWord(gGaugeMenu.bars[4],
                           ((unsigned long long) alpha << 0x18) | 0x2B3A54);
             break;
         }
 
-        func_002CFFF0(gGaugeMenu.bars[0], 0x86, 0);
-        func_002CFFF0(gGaugeMenu.bars[8], 0x86, 0);
-        func_002CFFF0(gGaugeMenu.bars[1], 0x86, 0);
-        func_002CFFF0(gGaugeMenu.bars[7], 0x86, 0);
-        func_002CFFF0(gGaugeMenu.bars[2], 0x86, 0);
-        func_002CFFF0(gGaugeMenu.bars[6], 0x86, 0);
-        func_002CFFF0(gGaugeMenu.bars[3], 0x85, 0);
-        func_002CFFF0(gGaugeMenu.bars[5], 0x85, 0);
-        func_002CFFF0(gGaugeMenu.bars[4], 0x84, 0);
+        njPlaneDrawGlyph(gGaugeMenu.bars[0], 0x86, 0);
+        njPlaneDrawGlyph(gGaugeMenu.bars[8], 0x86, 0);
+        njPlaneDrawGlyph(gGaugeMenu.bars[1], 0x86, 0);
+        njPlaneDrawGlyph(gGaugeMenu.bars[7], 0x86, 0);
+        njPlaneDrawGlyph(gGaugeMenu.bars[2], 0x86, 0);
+        njPlaneDrawGlyph(gGaugeMenu.bars[6], 0x86, 0);
+        njPlaneDrawGlyph(gGaugeMenu.bars[3], 0x85, 0);
+        njPlaneDrawGlyph(gGaugeMenu.bars[5], 0x85, 0);
+        njPlaneDrawGlyph(gGaugeMenu.bars[4], 0x84, 0);
     }
 }
 
@@ -650,7 +637,7 @@ typedef struct DrawCallParams {
 
 s32 func_002D8358(u8 *);
 void njStringSetAlpha(u8 *, s32);
-void func_002C3C20(DrawCallParams *params);
+void seVoiceLabelDraw(DrawCallParams *params);
 
 /* While gGaugeMenuView.header is set: colours rows 0-8 (alpha from fade[3..0], palette from kind), sets the
  * header alpha, runs drawGaugeBarsUpdate and draws the mode icon (mode 1, 2 or 3 = icon 7, 8 or 9) at x = min(posX,
@@ -668,22 +655,22 @@ void drawGaugeMenuDraw(void) {
         }
         switch (gGaugeMenuView.kind) {
         case 1:
-            func_002CFDD0(gGaugeMenuView.rows[0],
+            njPlaneSetTintWord(gGaugeMenuView.rows[0],
                           ((unsigned long long) alpha << 0x18) | 0x453050);
-            func_002CFDD0(gGaugeMenuView.rows[8],
+            njPlaneSetTintWord(gGaugeMenuView.rows[8],
                           ((unsigned long long) alpha << 0x18) | 0x453050);
             break;
         case 2:
-            func_002CFDD0(gGaugeMenuView.rows[0],
+            njPlaneSetTintWord(gGaugeMenuView.rows[0],
                           ((unsigned long long) alpha << 0x18) | 0x544C2C);
-            func_002CFDD0(gGaugeMenuView.rows[8],
+            njPlaneSetTintWord(gGaugeMenuView.rows[8],
                           ((unsigned long long) alpha << 0x18) | 0x544C2C);
             break;
         case 0:
         default:
-            func_002CFDD0(gGaugeMenuView.rows[0],
+            njPlaneSetTintWord(gGaugeMenuView.rows[0],
                           ((unsigned long long) alpha << 0x18) | 0x2B3A54);
-            func_002CFDD0(gGaugeMenuView.rows[8],
+            njPlaneSetTintWord(gGaugeMenuView.rows[8],
                           ((unsigned long long) alpha << 0x18) | 0x2B3A54);
             break;
         }
@@ -694,22 +681,22 @@ void drawGaugeMenuDraw(void) {
         }
         switch (gGaugeMenuView.kind) {
         case 1:
-            func_002CFDD0(gGaugeMenuView.rows[1],
+            njPlaneSetTintWord(gGaugeMenuView.rows[1],
                           ((unsigned long long) alpha << 0x18) | 0x453050);
-            func_002CFDD0(gGaugeMenuView.rows[7],
+            njPlaneSetTintWord(gGaugeMenuView.rows[7],
                           ((unsigned long long) alpha << 0x18) | 0x453050);
             break;
         case 2:
-            func_002CFDD0(gGaugeMenuView.rows[1],
+            njPlaneSetTintWord(gGaugeMenuView.rows[1],
                           ((unsigned long long) alpha << 0x18) | 0x544C2C);
-            func_002CFDD0(gGaugeMenuView.rows[7],
+            njPlaneSetTintWord(gGaugeMenuView.rows[7],
                           ((unsigned long long) alpha << 0x18) | 0x544C2C);
             break;
         case 0:
         default:
-            func_002CFDD0(gGaugeMenuView.rows[1],
+            njPlaneSetTintWord(gGaugeMenuView.rows[1],
                           ((unsigned long long) alpha << 0x18) | 0x2B3A54);
-            func_002CFDD0(gGaugeMenuView.rows[7],
+            njPlaneSetTintWord(gGaugeMenuView.rows[7],
                           ((unsigned long long) alpha << 0x18) | 0x2B3A54);
             break;
         }
@@ -720,22 +707,22 @@ void drawGaugeMenuDraw(void) {
         }
         switch (gGaugeMenuView.kind) {
         case 1:
-            func_002CFDD0(gGaugeMenuView.rows[2],
+            njPlaneSetTintWord(gGaugeMenuView.rows[2],
                           ((unsigned long long) alpha << 0x18) | 0x453050);
-            func_002CFDD0(gGaugeMenuView.rows[6],
+            njPlaneSetTintWord(gGaugeMenuView.rows[6],
                           ((unsigned long long) alpha << 0x18) | 0x453050);
             break;
         case 2:
-            func_002CFDD0(gGaugeMenuView.rows[2],
+            njPlaneSetTintWord(gGaugeMenuView.rows[2],
                           ((unsigned long long) alpha << 0x18) | 0x544C2C);
-            func_002CFDD0(gGaugeMenuView.rows[6],
+            njPlaneSetTintWord(gGaugeMenuView.rows[6],
                           ((unsigned long long) alpha << 0x18) | 0x544C2C);
             break;
         case 0:
         default:
-            func_002CFDD0(gGaugeMenuView.rows[2],
+            njPlaneSetTintWord(gGaugeMenuView.rows[2],
                           ((unsigned long long) alpha << 0x18) | 0x2B3A54);
-            func_002CFDD0(gGaugeMenuView.rows[6],
+            njPlaneSetTintWord(gGaugeMenuView.rows[6],
                           ((unsigned long long) alpha << 0x18) | 0x2B3A54);
             break;
         }
@@ -746,43 +733,43 @@ void drawGaugeMenuDraw(void) {
         }
         switch (gGaugeMenuView.kind) {
         case 1:
-            func_002CFDD0(gGaugeMenuView.rows[3],
+            njPlaneSetTintWord(gGaugeMenuView.rows[3],
                           ((unsigned long long) alpha << 0x18) | 0x453050);
-            func_002CFDD0(gGaugeMenuView.rows[5],
+            njPlaneSetTintWord(gGaugeMenuView.rows[5],
                           ((unsigned long long) alpha << 0x18) | 0x453050);
-            func_002CFDD0(gGaugeMenuView.rows[4],
+            njPlaneSetTintWord(gGaugeMenuView.rows[4],
                           ((unsigned long long) alpha << 0x18) | 0x453050);
             break;
         case 2:
-            func_002CFDD0(gGaugeMenuView.rows[3],
+            njPlaneSetTintWord(gGaugeMenuView.rows[3],
                           ((unsigned long long) alpha << 0x18) | 0x544C2C);
-            func_002CFDD0(gGaugeMenuView.rows[5],
+            njPlaneSetTintWord(gGaugeMenuView.rows[5],
                           ((unsigned long long) alpha << 0x18) | 0x544C2C);
-            func_002CFDD0(gGaugeMenuView.rows[4],
+            njPlaneSetTintWord(gGaugeMenuView.rows[4],
                           ((unsigned long long) alpha << 0x18) | 0x544C2C);
             break;
         case 0:
         default:
-            func_002CFDD0(gGaugeMenuView.rows[3],
+            njPlaneSetTintWord(gGaugeMenuView.rows[3],
                           ((unsigned long long) alpha << 0x18) | 0x2B3A54);
-            func_002CFDD0(gGaugeMenuView.rows[5],
+            njPlaneSetTintWord(gGaugeMenuView.rows[5],
                           ((unsigned long long) alpha << 0x18) | 0x2B3A54);
-            func_002CFDD0(gGaugeMenuView.rows[4],
+            njPlaneSetTintWord(gGaugeMenuView.rows[4],
                           ((unsigned long long) alpha << 0x18) | 0x2B3A54);
             break;
         }
 
         njStringSetAlpha(gGaugeMenuView.header,
                          (s32) gGaugeMenuView.fade[0]);
-        func_002CFFF0(gGaugeMenuView.rows[0], 0x86, 0);
-        func_002CFFF0(gGaugeMenuView.rows[8], 0x86, 0);
-        func_002CFFF0(gGaugeMenuView.rows[1], 0x86, 0);
-        func_002CFFF0(gGaugeMenuView.rows[7], 0x86, 0);
-        func_002CFFF0(gGaugeMenuView.rows[2], 0x86, 0);
-        func_002CFFF0(gGaugeMenuView.rows[6], 0x86, 0);
-        func_002CFFF0(gGaugeMenuView.rows[3], 0x85, 0);
-        func_002CFFF0(gGaugeMenuView.rows[5], 0x85, 0);
-        func_002CFFF0(gGaugeMenuView.rows[4], 0x84, 0);
+        njPlaneDrawGlyph(gGaugeMenuView.rows[0], 0x86, 0);
+        njPlaneDrawGlyph(gGaugeMenuView.rows[8], 0x86, 0);
+        njPlaneDrawGlyph(gGaugeMenuView.rows[1], 0x86, 0);
+        njPlaneDrawGlyph(gGaugeMenuView.rows[7], 0x86, 0);
+        njPlaneDrawGlyph(gGaugeMenuView.rows[2], 0x86, 0);
+        njPlaneDrawGlyph(gGaugeMenuView.rows[6], 0x86, 0);
+        njPlaneDrawGlyph(gGaugeMenuView.rows[3], 0x85, 0);
+        njPlaneDrawGlyph(gGaugeMenuView.rows[5], 0x85, 0);
+        njPlaneDrawGlyph(gGaugeMenuView.rows[4], 0x84, 0);
         func_002D8358(gGaugeMenuView.header);
         drawGaugeBarsUpdate();
 
@@ -798,7 +785,7 @@ void drawGaugeMenuDraw(void) {
             iconParams.iconSize = 18;
             iconParams.alpha = gGaugeMenuView.fade[0];
             iconParams.icon = 7;
-            func_002C3C20(&iconParams);
+            seVoiceLabelDraw(&iconParams);
         }
         if (gGaugeMenuView.mode == 2) {
             iconParams.x = alpha;
@@ -807,7 +794,7 @@ void drawGaugeMenuDraw(void) {
             iconParams.iconSize = 18;
             iconParams.alpha = gGaugeMenuView.fade[0];
             iconParams.icon = 8;
-            func_002C3C20(&iconParams);
+            seVoiceLabelDraw(&iconParams);
         }
         if (gGaugeMenuView.mode == 3) {
             iconParams.x = alpha;
@@ -816,7 +803,7 @@ void drawGaugeMenuDraw(void) {
             iconParams.alpha = gGaugeMenuView.fade[0];
             iconParams.z = 0;
             iconParams.iconSize = 18;
-            func_002C3C20(&iconParams);
+            seVoiceLabelDraw(&iconParams);
         }
     }
 }

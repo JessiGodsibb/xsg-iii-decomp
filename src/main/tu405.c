@@ -21,10 +21,10 @@ void sceneEntryStopCurrent(void) {
     drawSceneLayoutSetText(0);
 }
 
-s32 func_002C45E8();
+s32 seVoiceSlotBind();
 
 void entrySyncStep(void) {
-    func_002C45E8();
+    seVoiceSlotBind();
 }
 
 s32 seVoiceSlotsReset();

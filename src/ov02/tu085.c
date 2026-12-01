@@ -90,7 +90,7 @@ INCLUDE_ASM("asm/nonmatchings/ov02/tu085", func_00AAD2A0);
 s32 padPressedAll();
 s32 padHeldAll();
 s32 seVoiceIsEnabled();
-s32 func_002C3668();
+s32 seVoiceAdvanceText();
 s32 mainSetPlaybackFlag();
 s32 func_00AA1928();
 
@@ -105,7 +105,7 @@ void seVoiceUpdateFlags(s32 padButtonsRecord) {
     }
     if (seVoiceIsEnabled() != 0) {
         if ((padPressedAll(padButtonsRecord, 0x800) != 0) || (padPressedAll(padButtonsRecord, 0x20) != 0) || (padPressedAll(padButtonsRecord, 0x40) != 0)) {
-            func_002C3668();
+            seVoiceAdvanceText();
         }
     }
     if ((padHeldAll(padButtonsRecord, 4) != 0) || (padHeldAll(padButtonsRecord, 1) != 0)) {

@@ -1,20 +1,13 @@
 #include "common.h"
-
 typedef signed char s8;
-
 typedef int s32;
-
 typedef unsigned char u8;
-
 typedef float f32;
-
 typedef short s16;
-
-extern s32 seVoiceEnabled[];
-
-s32 seVoiceIsEnabled(void) {
-    return seVoiceEnabled[0];
-}
+typedef unsigned long long u64;
+typedef unsigned int u32;
+typedef unsigned short u16;
+#include "main/njPlane.h"
 
 /* The voice state block at D_005EF3E0. */
 typedef struct SeVoiceState {
@@ -24,20 +17,27 @@ typedef struct SeVoiceState {
     u8 planeHostState[0x110 - 0x10];          /* +0x10: passed to planeHostInit, planeHostSetWordE0 and planeHostSetWordE4 */
     u8 voiceEntry[0x210 - 0x110];       /* +0x110: passed to njStringSetCounter and func_002D8358 */
     s32 unk_210;
-    s32 unk_214;
-    s32 unk_218;
+    u8 *textSource;                     /* the text seVoiceLayoutText lays out */
+    u8 *textNext;                       /* the text after the last voice mark */
     s32 unk_21C;
-    s32 unk_220;                        /* -1 after init */
+    s32 requestedX;                        /* -1 after init */
     s32 spawnOffsetX;
-    s32 unk_228;
+    s32 boxWidth;
     s32 spawnRow;
-    s32 isBusy;                        /* non-zero: the voice is busy */
-    s32 spawnPairEnabled;
+    s32 voiceFlags[2];             /* +0x230: the flag seVoiceEnable and seVoiceDisable set ([0]); seVoiceUpdate reads it as busy */
     u8 stringBuffer[0x800];
     s8 spawnPriority;
+    u8 unk_A39[0xA40 - 0xA39];
 } SeVoiceState;
 
 extern SeVoiceState D_005EF3E0[];
+
+#define gVoiceState (D_005EF3E0[0])
+
+s32 seVoiceIsEnabled(void) {
+    return gVoiceState.voiceFlags[0];
+}
+
 s32 planeHostInit();
 s32 planeHostSetWordE4();
 s32 planeHostSetWordE0();
@@ -52,31 +52,311 @@ void seVoiceStateInit(void)
   voiceState->x = -1.0f;
   voiceState->unk_210 = 0;
   voiceState->y = -1.0f;
-  voiceState->unk_220 = -1;
-  voiceState->unk_214 = 0;
-  voiceState->unk_218 = 0;
+  voiceState->requestedX = -1;
+  voiceState->textSource = 0;
+  voiceState->textNext = 0;
   voiceState->unk_21C = 0;
   voiceState->spawnRow = 0;
-  voiceState->unk_228 = 0;
-  voiceState->spawnPairEnabled = 0;
+  voiceState->boxWidth = 0;
+  voiceState->voiceFlags[1] = 0;
   voiceState->spawnPriority = 0;
-  voiceState->isBusy = 0;
+  voiceState->voiceFlags[0] = 0;
   memset(voiceState->stringBuffer, 0, 0x800);
   planeHostInit(planeHostState);
   planeHostSetWordE0(planeHostState, 0x18);
   planeHostSetWordE4(planeHostState, 2);
 }
 
-INCLUDE_ASM("asm/main/nonmatchings/tu374", func_002C2E58);
+s32 njStringLayoutCount();
+s32 xglFontCopyTextUnit();
+extern s32 seVoiceHeaderBytes[];
 
-INCLUDE_ASM("asm/main/nonmatchings/tu374", func_002C3590);
+extern s32 seVoicePrefixBytes[];
 
-INCLUDE_ASM("asm/main/nonmatchings/tu374", func_002C3668);
+typedef struct {
+    u8 bytes[4];
+} Block4Copy;
 
-INCLUDE_ASM("asm/main/nonmatchings/tu374", func_002C3700);
+typedef struct {
+    u8 bytes[3];
+} Block3Copy;
 
-s32 func_002C3700();
-s32 func_002C91B8(void *);
+s32 seVoiceLayoutText(u8 *textStart);
+
+/* Mark bytes of a voice mark: stored at the same offset in the voice string buffer and in the layout line. */
+#define SE_VOICE_MARK_BYTE(index, value) \
+    (gVoiceState.stringBuffer[outLength + (index)] = layoutLine[layoutLength + (index)] = (value))
+
+/* Lays out one voice text: copies its characters into the voice string buffer with the line breaks and the mark
+ * control codes, stops at the first voice mark (A1FC, A2A5 or A2A3) and returns the widest line width. */
+s32 seVoiceLayoutText(u8 *textStart) {
+    u8 layoutLine[0x100];
+    u8 headerBytes[4];
+    u8 prefixBytes[3];
+    u8 unitBuffer[16];
+    s32 unitLength;
+    s32 maxLineWidth;
+    s32 layoutLength;
+    s32 outLength;
+    s32 lineWidth;
+    u8 *nextText;
+    u8 *cursor;
+
+    *(Block4Copy *) headerBytes = *(Block4Copy *) seVoiceHeaderBytes;
+    *(Block3Copy *) prefixBytes = *(Block3Copy *) seVoicePrefixBytes;
+    maxLineWidth = 0;
+    layoutLength = 5;
+    outLength = 0;
+    memset(layoutLine, 0, 0x80);
+    cursor = textStart;
+    memset(gVoiceState.stringBuffer, 0, 0x800);
+    gVoiceState.textSource = cursor;
+    gVoiceState.textNext = 0;
+    gVoiceState.voiceFlags[1] = 0;
+    gVoiceState.spawnRow = 0;
+    layoutLine[0] = headerBytes[0];
+    layoutLine[1] = headerBytes[1];
+    layoutLine[2] = headerBytes[2];
+    layoutLine[3] = prefixBytes[0];
+    layoutLine[4] = prefixBytes[1];
+
+    if (*cursor != 0) {
+        do {
+            xglFontCopyTextUnit(unitBuffer, cursor, &unitLength);
+            if (unitLength == 2) {
+                if (cursor[0] == 0xA1 && cursor[1] == 0xFC) {
+                    layoutLine[layoutLength] = 0;
+                    lineWidth = njStringLayoutCount(layoutLine, (s32) (gVoiceState.x + 15.0f),
+                                                    (s32) gVoiceState.y);
+                    gVoiceState.spawnOffsetX = lineWidth;
+                    SE_VOICE_MARK_BYTE(0, 0x15);
+                    SE_VOICE_MARK_BYTE(1, 2);
+                    SE_VOICE_MARK_BYTE(2, 2);
+                    SE_VOICE_MARK_BYTE(3, 0x14);
+                    SE_VOICE_MARK_BYTE(4, 0x20);
+                    SE_VOICE_MARK_BYTE(5, 0x15);
+                    SE_VOICE_MARK_BYTE(6, 2);
+                    SE_VOICE_MARK_BYTE(7, 2);
+                    SE_VOICE_MARK_BYTE(8, 4);
+                    SE_VOICE_MARK_BYTE(9, 0);
+                    layoutLength += 10;
+                    cursor += 2;
+                    if (cursor[0] == 0xA) {
+                        cursor += 1;
+                    }
+                    gVoiceState.voiceFlags[1] = 1;
+                    nextText = cursor;
+                    gVoiceState.textNext = nextText;
+                    goto finish;
+                } else if (cursor[0] == 0xA2 && cursor[1] == 0xA5) {
+                    layoutLine[layoutLength] = 0;
+                    lineWidth = njStringLayoutCount(layoutLine, (s32) (gVoiceState.x + 15.0f),
+                                                    (s32) gVoiceState.y);
+                    gVoiceState.spawnOffsetX = lineWidth;
+                    SE_VOICE_MARK_BYTE(0, 0x15);
+                    SE_VOICE_MARK_BYTE(1, 2);
+                    SE_VOICE_MARK_BYTE(2, 2);
+                    SE_VOICE_MARK_BYTE(3, 0x14);
+                    SE_VOICE_MARK_BYTE(4, 0x20);
+                    SE_VOICE_MARK_BYTE(5, 0x15);
+                    SE_VOICE_MARK_BYTE(6, 2);
+                    SE_VOICE_MARK_BYTE(7, 2);
+                    SE_VOICE_MARK_BYTE(8, 4);
+                    SE_VOICE_MARK_BYTE(9, 0);
+                    layoutLength += 10;
+                    cursor += 2;
+                    if (cursor[0] == 0xA) {
+                        cursor += 1;
+                    }
+                    gVoiceState.voiceFlags[1] = 3;
+                    nextText = cursor;
+                    gVoiceState.textNext = nextText;
+                    goto finish;
+                } else if (cursor[0] == 0xA2 && cursor[1] == 0xA3) {
+                    layoutLine[layoutLength] = 0;
+                    lineWidth = njStringLayoutCount(layoutLine, (s32) (gVoiceState.x + 15.0f),
+                                                    (s32) gVoiceState.y);
+                    gVoiceState.spawnOffsetX = lineWidth;
+                    SE_VOICE_MARK_BYTE(0, 0x15);
+                    SE_VOICE_MARK_BYTE(1, 2);
+                    SE_VOICE_MARK_BYTE(2, 2);
+                    SE_VOICE_MARK_BYTE(3, 0x14);
+                    SE_VOICE_MARK_BYTE(4, 0x20);
+                    SE_VOICE_MARK_BYTE(5, 0x15);
+                    SE_VOICE_MARK_BYTE(6, 2);
+                    SE_VOICE_MARK_BYTE(7, 2);
+                    SE_VOICE_MARK_BYTE(8, 4);
+                    SE_VOICE_MARK_BYTE(9, 0);
+                    layoutLength += 10;
+                    cursor += 2;
+                    if (cursor[0] == 0xA) {
+                        cursor += 1;
+                    }
+                    gVoiceState.voiceFlags[1] = 2;
+                    nextText = cursor;
+                    gVoiceState.textNext = nextText;
+                    goto finish;
+                } else {
+                    gVoiceState.stringBuffer[outLength] = cursor[0];
+                    gVoiceState.stringBuffer[outLength + 1] = cursor[1];
+                    layoutLine[layoutLength] = cursor[0];
+                    layoutLine[layoutLength + 1] = cursor[1];
+                    outLength += 2;
+                    layoutLength += 2;
+                    cursor += 2;
+                }
+            } else {
+                if (cursor[0] == 0x5C && cursor[1] == 0x6E) {
+                    layoutLine[layoutLength] = 0;
+                    lineWidth = njStringLayoutCount(layoutLine, (s32) (gVoiceState.x + 15.0f),
+                                                    (s32) gVoiceState.y);
+                    gVoiceState.stringBuffer[outLength] = 0x5C;
+                    gVoiceState.stringBuffer[outLength + 1] = 0x6E;
+                    outLength += 2;
+                    if (maxLineWidth < lineWidth) {
+                        maxLineWidth = lineWidth;
+                    }
+                    memset(layoutLine, 0, 0x100);
+                    layoutLength = 5;
+                    cursor += 2;
+                    layoutLine[0] = headerBytes[0];
+                    layoutLine[1] = headerBytes[1];
+                    layoutLine[2] = headerBytes[2];
+                    layoutLine[3] = prefixBytes[0];
+                    layoutLine[4] = prefixBytes[1];
+                    gVoiceState.spawnRow = gVoiceState.spawnRow + 1;
+                } else {
+                    gVoiceState.stringBuffer[outLength] = cursor[0];
+                    layoutLine[layoutLength] = cursor[0];
+                    outLength += 1;
+                    layoutLength += 1;
+                    cursor += 1;
+                }
+            }
+        } while (*cursor != 0);
+    }
+
+finish:
+    layoutLine[layoutLength] = 0;
+    lineWidth = njStringLayoutCount(layoutLine, (s32) (gVoiceState.x + 15.0f), (s32) gVoiceState.y);
+    gVoiceState.stringBuffer[outLength] = 0;
+    gVoiceState.spawnRow = gVoiceState.spawnRow + 1;
+    return (maxLineWidth < lineWidth) ? lineWidth : maxLineWidth;
+}
+
+void func_002D6978(u8 *text);
+void func_002D6AA8(u8 *text, u64 color);
+void njStringSetZoom(u8 *text, s32 zoomX, s32 zoomY);
+void njStringSetFlags(u8 *text, s32 styleFlags);
+void njStringSetPosition(u8 *text, f32 x, f32 y);
+
+/* Starts a voice text at (x, y): stores the requested x and the placement, clamps a negative x to 0 for the box,
+ * lays out the box strings and points the text source at textSource. */
+void func_002C3590(s32 x, s32 y, u8 *textSource) {
+    gVoiceState.requestedX = x;
+    gVoiceState.y = (f32) y;
+    if (x < 0) {
+        x = 0;
+    }
+    gVoiceState.x = (f32) x;
+    func_002D6978(gVoiceState.voiceEntry);
+    func_002D6AA8(gVoiceState.voiceEntry, 0x80808080);
+    njStringSetZoom(gVoiceState.voiceEntry, 15, 15);
+    njStringSetFlags(gVoiceState.voiceEntry, 12);
+    njStringSetPosition(gVoiceState.voiceEntry, gVoiceState.x + 15.0f, gVoiceState.y + 4.0f);
+    gVoiceState.unk_210 = (s32) textSource;
+    gVoiceState.textSource = textSource;
+}
+
+/* Advances the voice text when its mark was reached: with no text left the voice is disabled and the state
+ * re-initialised; otherwise the text source moves to the text after the mark. */
+void seVoiceAdvanceText(void) {
+    s8 *cursor;
+
+    if (gVoiceState.voiceFlags[1] == 0) {
+        return;
+    }
+    /* kept: the signed byte cursor makes the zero test a signed load */
+    cursor = (s8 *) gVoiceState.textNext;
+    if (*cursor == 0) {
+        seVoiceDisable();
+        seVoiceStateInit();
+        return;
+    }
+    switch (gVoiceState.voiceFlags[1]) {
+    case 1:
+        gVoiceState.textSource = (u8 *) cursor;
+        gVoiceState.unk_21C = 0;
+        break;
+    case 2:
+        gVoiceState.textSource = (u8 *) cursor;
+        gVoiceState.unk_21C = 0;
+        break;
+    case 3:
+        gVoiceState.textSource = (u8 *) cursor;
+        gVoiceState.unk_21C = 0;
+        break;
+    default:
+        gVoiceState.unk_21C = 0;
+        gVoiceState.textSource = gVoiceState.textNext;
+        break;
+    }
+}
+
+void planeHostSetLevel(u8 *planeHost, f32 level);
+void planeHostSetOffset(u8 *planeHost, f32 x, f32 y);
+void planeHostSetWordFC(u8 *planeHost, s32 value);
+s32 planeHostGetSecondaryValue(u8 *planeHost);
+void seVoiceHeaderSetPlane(u8 *planeHost);
+void seVoiceLayoutBox(void);
+
+/* Lays out the voice box for the current text: centres it when x is negative, keeps it inside the 512 x 448 screen
+ * band and updates the plane and string positions. */
+void seVoiceLayoutBox(void) {
+    s32 width;
+
+    if (gVoiceState.textSource == 0) {
+        return;
+    }
+    width = seVoiceLayoutText(gVoiceState.textSource);
+    gVoiceState.boxWidth = width + 0x20;
+    if (gVoiceState.requestedX < 0) {
+        gVoiceState.x = (f32) (0x100 - gVoiceState.boxWidth / 2);
+    }
+    if (gVoiceState.x < 0.0f) {
+        gVoiceState.x = 0.0f;
+    } else if (gVoiceState.x + (f32) gVoiceState.boxWidth > 512.0f) {
+        gVoiceState.x = (f32) (0x200 - gVoiceState.boxWidth);
+    }
+    planeHostSetLevel(gVoiceState.planeHostState, (f32) gVoiceState.boxWidth);
+    planeHostSetOffset(gVoiceState.planeHostState, gVoiceState.x, gVoiceState.y);
+    planeHostSetWordFC(gVoiceState.planeHostState, gVoiceState.spawnRow);
+    /* kept: the flags word is read through the base pointer; the typed member form changes the load */
+    {
+        u8 *base = (u8 *) D_005EF3E0;
+        if ((*(s32 *) (base + 0x128) & 0x80) != 0) {
+        njStringSetPosition(gVoiceState.voiceEntry, 256.0f, gVoiceState.y + 4.0f);
+    } else {
+        njStringSetPosition(gVoiceState.voiceEntry, gVoiceState.x + 15.0f, gVoiceState.y + 4.0f);
+        }
+    }
+    seVoiceHeaderSetPlane(gVoiceState.planeHostState);
+    if (gVoiceState.y < 0.0f) {
+        gVoiceState.y = 0.0f;
+        planeHostSetOffset(gVoiceState.planeHostState, gVoiceState.x, gVoiceState.y);
+        seVoiceHeaderSetPlane(gVoiceState.planeHostState);
+        njStringSetPosition(gVoiceState.voiceEntry, gVoiceState.x + 15.0f, gVoiceState.y + 4.0f);
+    } else if (gVoiceState.y + (f32) planeHostGetSecondaryValue(gVoiceState.planeHostState) > 448.0f) {
+        gVoiceState.y = (f32) (0x1C0 - planeHostGetSecondaryValue(gVoiceState.planeHostState));
+        planeHostSetOffset(gVoiceState.planeHostState, gVoiceState.x, gVoiceState.y);
+        seVoiceHeaderSetPlane(gVoiceState.planeHostState);
+        njStringSetPosition(gVoiceState.voiceEntry, gVoiceState.x + 15.0f, gVoiceState.y + 4.0f);
+    }
+    gVoiceState.unk_21C = (s32) gVoiceState.textSource;
+    gVoiceState.spawnPriority = (gVoiceState.spawnPriority + 1) & 0x1F;
+}
+
+s32 seVoiceHeaderDraw(void *);
 s32 njPlaneSpawnPair(s32, s32, s8);
 s32 njStringSetCounter(void *, void *);
 s32 func_002D8358(void *);
@@ -88,15 +368,15 @@ s32 seVoiceUpdate(void)
   void *voiceEntry;
 
   voiceState = D_005EF3E0;
-  voiceStatus = voiceState->isBusy;
+  voiceStatus = voiceState->voiceFlags[0];
   voiceEntry = voiceState->voiceEntry;
   if (voiceStatus != 0)
   {
-    func_002C3700();
-    func_002C91B8(voiceState->planeHostState);
+    seVoiceLayoutBox();
+    seVoiceHeaderDraw(voiceState->planeHostState);
     njStringSetCounter(voiceEntry, voiceState->stringBuffer);
     func_002D8358(voiceEntry);
-    voiceStatus = voiceState->spawnPairEnabled;
+    voiceStatus = voiceState->voiceFlags[1];
     if (voiceStatus != 0)
     {
       return njPlaneSpawnPair((voiceState->x + 20.0f) + voiceState->spawnOffsetX, (voiceState->y + 13.0f) + ((voiceState->spawnRow * 0x18) - 0x18), voiceState->spawnPriority);
@@ -108,23 +388,20 @@ s32 seVoiceUpdate(void)
 void seVoiceEnable(void) {
     extern s32 seVoiceStartDefault();
     seVoiceStartDefault(4);
-    seVoiceEnabled[0] = 1;
+    gVoiceState.voiceFlags[0] = 1;
 }
 
 void seVoiceDisable(void) {
     extern void seVoiceStartDefault();
     seVoiceStartDefault(5);
-    seVoiceEnabled[0] = 0;
+    gVoiceState.voiceFlags[0] = 0;
 }
 
 void njPlaneInit();
-
-#include "main/njPlane.h"
-
 void njPlaneSetOffset(NjPlane *, f32, f32);
 void njPlaneSetOrigin(NjPlane *, f32, f32);
 void njPlaneSetLevel(NjPlane *, f32);
-void func_002D10D0();
+void njPlaneSubmitGsRecords();
 
 /* A plane record with the 0xC0-byte transform buffer around it: the plane is the first 0x80 bytes. */
 typedef struct SeVoicePlane {
@@ -148,11 +425,161 @@ void seVoiceDrawShadowPair(s32 x, s32 y, s32 z, s32 level) {
     njPlaneSetOrigin(&transformB.plane, z - 4, 1.0f);
     njPlaneSetTint(&transformB.plane, 165.0f, 165.0f, 165.0f);
     njPlaneSetLevel(&transformB.plane, levelF);
-    func_002D10D0(&transformA.plane);
-    func_002D10D0(&transformB.plane);
+    njPlaneSubmitGsRecords(&transformA.plane);
+    njPlaneSubmitGsRecords(&transformB.plane);
 }
 
-INCLUDE_ASM("asm/main/nonmatchings/tu374", func_002C3C20);
+typedef struct SeVoiceLabelDraw {
+    s32 x; /* +0x00 */
+    s32 y; /* +0x04 */
+    s32 sizeX; /* +0x08 */
+    s32 sizeY; /* +0x0C */
+    u8 *text;  /* +0x10: looked up by scene link index */
+    f32 r;     /* +0x14 */
+    f32 g;     /* +0x18 */
+    f32 b;     /* +0x1C */
+    f32 alpha; /* +0x20 */
+} SeVoiceLabelDraw;
+
+typedef struct SeVoiceLabel {
+    SeVoiceLabelDraw draw; /* +0x00 */
+    s32 kind;              /* +0x24 */
+} SeVoiceLabel;
+
+u8 *sceneLinkLookupEntry(s32 index);
+long long func_003098D0(f32 value);
+s32 njPlaneDrawTextRecordCentred(void *spec);
+
+/* Draws one voice label by kind: kinds 1 to 9 set the colour and the scene link text of a single line; kinds 10
+ * and 11 draw a line with a shadow copy one step down-right; kinds 12 to 15 queue one of the four text strings. */
+void seVoiceLabelDraw(SeVoiceLabel label) {
+    SeVoiceLabelDraw shadow;
+    u8 labelText[4][0x100];
+
+    switch (label.kind) {
+    case 0:
+        break;
+    case 1:
+        label.draw.r = 174.0f;
+        label.draw.g = 67.0f;
+        label.draw.b = 80.0f;
+        label.draw.text = sceneLinkLookupEntry(0x11);
+        njPlaneDrawTextRecordCentred(&label.draw);
+        break;
+    case 2:
+        label.draw.r = 196.0f;
+        label.draw.g = 178.0f;
+        label.draw.b = 89.0f;
+        label.draw.text = sceneLinkLookupEntry(0x12);
+        njPlaneDrawTextRecordCentred(&label.draw);
+        break;
+    case 3:
+        label.draw.r = 90.0f;
+        label.draw.g = 91.0f;
+        label.draw.b = 172.0f;
+        label.draw.text = sceneLinkLookupEntry(0x13);
+        njPlaneDrawTextRecordCentred(&label.draw);
+        break;
+    case 4:
+        label.draw.r = 148.0f;
+        label.draw.g = 117.0f;
+        label.draw.b = 167.0f;
+        label.draw.text = sceneLinkLookupEntry(0x14);
+        njPlaneDrawTextRecordCentred(&label.draw);
+        break;
+    case 5:
+        label.draw.r = 90.0f;
+        label.draw.g = 91.0f;
+        label.draw.b = 172.0f;
+        label.draw.text = sceneLinkLookupEntry(0x15);
+        njPlaneDrawTextRecordCentred(&label.draw);
+        break;
+    case 6:
+        label.draw.r = 148.0f;
+        label.draw.g = 117.0f;
+        label.draw.b = 167.0f;
+        label.draw.text = sceneLinkLookupEntry(0x16);
+        njPlaneDrawTextRecordCentred(&label.draw);
+        break;
+    case 7:
+        label.draw.r = 196.0f;
+        label.draw.g = 178.0f;
+        label.draw.b = 89.0f;
+        label.draw.text = sceneLinkLookupEntry(0x17);
+        njPlaneDrawTextRecordCentred(&label.draw);
+        break;
+    case 8:
+        label.draw.r = 174.0f;
+        label.draw.g = 67.0f;
+        label.draw.b = 80.0f;
+        label.draw.text = sceneLinkLookupEntry(0x18);
+        njPlaneDrawTextRecordCentred(&label.draw);
+        break;
+    case 9:
+        label.draw.r = 52.0f;
+        label.draw.g = 89.0f;
+        label.draw.b = 84.0f;
+        label.draw.text = sceneLinkLookupEntry(0x19);
+        njPlaneDrawTextRecordCentred(&label.draw);
+        break;
+    case 10:
+        label.draw.r = 255.0f;
+        label.draw.g = 255.0f;
+        label.draw.b = 255.0f;
+        label.draw.text = sceneLinkLookupEntry(0x1A);
+        shadow = label.draw;
+        shadow.x = label.draw.x + 8;
+        shadow.y = label.draw.y + 0x10;
+        shadow.text = sceneLinkLookupEntry(0x1B);
+        njPlaneDrawTextRecordCentred(&label.draw);
+        njPlaneDrawTextRecordCentred(&shadow);
+        break;
+    case 11:
+        label.draw.r = 255.0f;
+        label.draw.g = 255.0f;
+        label.draw.b = 100.0f;
+        label.draw.text = sceneLinkLookupEntry(0x1A);
+        shadow = label.draw;
+        shadow.x = label.draw.x + 8;
+        shadow.y = label.draw.y + 0x10;
+        shadow.text = sceneLinkLookupEntry(0x1B);
+        njPlaneDrawTextRecordCentred(&label.draw);
+        njPlaneDrawTextRecordCentred(&shadow);
+        break;
+    case 12:
+        func_002D6978(labelText[0]);
+        njStringSetPosition(labelText[0], (f32) label.draw.x, (f32) label.draw.y);
+        func_002D6AA8(labelText[0], ((unsigned long long) func_003098D0(label.draw.alpha) << 24) | 0x808080);
+        njStringSetFlags(labelText[0], 0x88C);
+        njStringSetCounter(labelText[0], sceneLinkLookupEntry(0x1c));
+        func_002D8358(labelText[0]);
+        break;
+    case 13:
+        func_002D6978(labelText[1]);
+        njStringSetPosition(labelText[1], (f32) label.draw.x, (f32) label.draw.y);
+        func_002D6AA8(labelText[1], ((unsigned long long) func_003098D0(label.draw.alpha) << 24) | 0x808080);
+        njStringSetFlags(labelText[1], 0x88C);
+        njStringSetCounter(labelText[1], sceneLinkLookupEntry(0x1d));
+        func_002D8358(labelText[1]);
+        break;
+    case 14:
+        func_002D6978(labelText[2]);
+        njStringSetPosition(labelText[2], (f32) label.draw.x, (f32) label.draw.y);
+        func_002D6AA8(labelText[2], ((unsigned long long) func_003098D0(label.draw.alpha) << 24) | 0x808080);
+        njStringSetFlags(labelText[2], 0x88C);
+        njStringSetCounter(labelText[2], sceneLinkLookupEntry(0x1e));
+        func_002D8358(labelText[2]);
+        break;
+    case 15:
+        func_002D6978(labelText[3]);
+        njStringSetPosition(labelText[3], (f32) label.draw.x, (f32) label.draw.y);
+        func_002D6AA8(labelText[3], ((unsigned long long) func_003098D0(label.draw.alpha) << 24) | 0x808080);
+        njStringSetFlags(labelText[3], 0x88C);
+        njStringSetCounter(labelText[3], sceneLinkLookupEntry(0x1f));
+        func_002D8358(labelText[3]);
+        break;
+    }
+}
 
 void seVoiceSlotClear(void *voiceSlot) {
     memset(voiceSlot, 0, 0x40);
@@ -177,12 +604,185 @@ void seVoiceSlotSetActor(SeVoiceSlot *voiceSlot, s32 actor) {
     }
 }
 
-INCLUDE_ASM("asm/main/nonmatchings/tu374", func_002C40D8);
+typedef struct SeVoiceSprite {
+    s32 actor; /* +0x00 */
+    u8 unmodeled_04[0x10 - 0x04];
+    u8 point[0x18 - 0x10]; /* +0x10: passed to _CurRotTransPersClipScreen */
+    f32 baseLevel;         /* +0x18 */
+    f32 offsetLevel;       /* +0x1C */
+    f32 fadeLevel;         /* +0x20 */
+    f32 spreadLevel;       /* +0x24 */
+    f32 phase;             /* +0x28 */
+    s32 screenX;           /* +0x2C */
+    s32 screenY;           /* +0x30 */
+    s32 linked;            /* +0x34 */
+} SeVoiceSprite;
 
-INCLUDE_ASM("asm/main/nonmatchings/tu374", func_002C4368);
+extern f32 seVoiceSpriteFadeStep;
+void *xglStudioGetActiveCamera(void);
+void _CurMatrixSet(void *matrix);
+void _CurSetViewScaleTrans(void *scale, void *translation);
+s32 _CurRotTransPersClipScreen(s32 *screenOut, void *point);
+void seVoiceSpriteUpdate(SeVoiceSprite *sprite);
+
+/* Per-frame update of one voice sprite while it is linked: an empty sprite is unlinked; a linked one advances its
+ * phase, fades out after frame 60, grows its spread after frame 6 and recomputes its screen position from the
+ * active camera (the camera block offsets 0x470, 0x80 and 0x70 have no struct in include/). */
+void seVoiceSpriteUpdate(SeVoiceSprite *sprite) {
+    void *camera;
+    s32 screen[2];
+    f32 phase;
+
+    if (sprite->actor == 0) {
+        sprite->linked = 0;
+    }
+    if (sprite->linked != 0) {
+        if (sprite->spreadLevel >= 128.0f) {
+            sprite->spreadLevel = 128.0f;
+        }
+        phase = sprite->phase + 1.0f;
+        sprite->phase = phase;
+        if (phase <= 16.0f) {
+            sprite->fadeLevel = 128.0f;
+        } else if (60.0f < phase) {
+            sprite->fadeLevel -= seVoiceSpriteFadeStep;
+            if (sprite->fadeLevel < 0.0f) {
+                sprite->fadeLevel = 0.0f;
+                sprite->linked = 0;
+            }
+        }
+        phase = sprite->phase;
+        if (!(phase <= 6.0f)) {
+            if (phase <= 14.0f) {
+                sprite->offsetLevel += 4.0f;
+                sprite->spreadLevel += 4.0f;
+            } else {
+                sprite->spreadLevel -= 4.0f;
+                if (sprite->baseLevel < 0.0f) {
+                    sprite->spreadLevel = 0.0f;
+                }
+            }
+        }
+        camera = xglStudioGetActiveCamera();
+        _CurMatrixSet((u8 *) camera + 0x470);
+        _CurSetViewScaleTrans((u8 *) camera + 0x80, (u8 *) camera + 0x70);
+        if (_CurRotTransPersClipScreen(screen, sprite->point) == 0) {
+            _CurRotTransPersClipScreen(screen, sprite->point);
+            sprite->screenX = screen[0] / 16 - 0x700;
+            sprite->screenY = screen[1] / 16 - 0x720;
+            if ((f32) sprite->screenX < 60.0f) {
+                sprite->screenX = 0x3C;
+            } else if (452.0f < (f32) sprite->screenX) {
+                sprite->screenX = 0x1C4;
+            }
+            if ((f32) sprite->screenY < 130.0f) {
+                sprite->screenY = 0x82;
+            } else if (318.0f < (f32) sprite->screenY) {
+                sprite->screenY = 0x13E;
+            }
+        } else {
+            sprite->screenX = 0x3C;
+            sprite->screenY = 0xE0;
+        }
+    }
+}
+
+typedef struct SeVoiceColor {
+    f32 r;
+    f32 g;
+    f32 b;
+    f32 alpha;
+} SeVoiceColor;
+
+typedef struct SeVoiceLabelDrawView {
+    s32 x;              /* +0x00 */
+    s32 y;              /* +0x04 */
+    s32 sizeX;          /* +0x08 */
+    s32 sizeY;          /* +0x0C */
+    u8 *text;           /* +0x10: looked up by scene link index */
+    SeVoiceColor color; /* +0x14 */
+} SeVoiceLabelDrawView;
+
+typedef enum SeVoiceLabelKind {
+    SE_VOICE_LABEL_NONE = 0,
+    SE_VOICE_LABEL_WHITE = 10, /* r = g = b = 255 */
+    SE_VOICE_LABEL_YELLOW = 11 /* r = g = 255, b = 100 */
+} SeVoiceLabelKind;
+
+/* The label of the marker loop: its colour is four separate floats. Kept apart from SeVoiceLabel: the label type
+ * of that loop changes the emitted code (checked). */
+typedef struct SeVoiceLabelView {
+    SeVoiceLabelDrawView draw; /* +0x00 */
+    SeVoiceLabelKind kind;        /* +0x24 */
+} SeVoiceLabelView;
+
+s32 xglFontFreeBuffer();
+void seVoiceSpriteDraw(SeVoiceSprite *sprite);
+
+/* Draws the marker of one voice sprite while it is linked: a white centre label that grows while the phase is 6 or
+ * less, and eight yellow labels on a ring of offsets around it; labels 1 to 8 take their kind from the loop. */
+void seVoiceSpriteDraw(SeVoiceSprite *sprite) {
+    SeVoiceLabelView labels[9];
+    s32 halfGrow;
+    s32 growPixels;
+    s32 i;
+
+    if (sprite->linked == 0) {
+        return;
+    }
+    xglFontFreeBuffer();
+    for (i = 0; i < 9; i++) {
+        labels[i].draw.x = sprite->screenX;
+        labels[i].draw.y = sprite->screenY;
+        labels[i].draw.color.alpha = sprite->spreadLevel;
+        labels[i].draw.sizeX = 0x20;
+        labels[i].draw.sizeY = 0x18;
+        labels[i].kind = SE_VOICE_LABEL_YELLOW;
+    }
+    if (sprite->phase <= 6.0f) {
+        growPixels = (s32) ((6.0f - sprite->phase) * 8.0f);
+        labels[0].draw.sizeY = growPixels + 0x12;
+        halfGrow = growPixels / 2;
+        labels[0].draw.x = sprite->screenX - halfGrow;
+        labels[0].draw.y = sprite->screenY - halfGrow;
+    } else {
+        labels[0].draw.sizeY = 0x12;
+    }
+    if (sprite->linked == 0) {
+        return;
+    }
+    labels[0].draw.sizeX = 0;
+    labels[0].kind = SE_VOICE_LABEL_WHITE;
+    labels[0].draw.color.alpha = sprite->fadeLevel;
+    seVoiceLabelDraw(*(SeVoiceLabel *) &labels[0]);
+    labels[1].draw.x = sprite->screenX - 5;
+    labels[1].draw.y = sprite->screenY - 3;
+    seVoiceLabelDraw(*(SeVoiceLabel *) &labels[1]);
+    labels[2].draw.x = sprite->screenX - 3;
+    labels[2].draw.y = sprite->screenY - 5;
+    seVoiceLabelDraw(*(SeVoiceLabel *) &labels[2]);
+    labels[3].draw.x = sprite->screenX - 1;
+    labels[3].draw.y = sprite->screenY - 3;
+    seVoiceLabelDraw(*(SeVoiceLabel *) &labels[3]);
+    labels[4].draw.x = sprite->screenX - 3;
+    labels[4].draw.y = sprite->screenY - 1;
+    seVoiceLabelDraw(*(SeVoiceLabel *) &labels[4]);
+    labels[5].draw.x = sprite->screenX - 4;
+    labels[5].draw.y = sprite->screenY - 4;
+    seVoiceLabelDraw(*(SeVoiceLabel *) &labels[5]);
+    labels[6].draw.x = sprite->screenX - 2;
+    labels[6].draw.y = sprite->screenY - 4;
+    seVoiceLabelDraw(*(SeVoiceLabel *) &labels[6]);
+    labels[7].draw.x = sprite->screenX - 2;
+    labels[7].draw.y = sprite->screenY - 2;
+    seVoiceLabelDraw(*(SeVoiceLabel *) &labels[7]);
+    labels[8].draw.x = sprite->screenX - 4;
+    labels[8].draw.y = sprite->screenY - 2;
+    seVoiceLabelDraw(*(SeVoiceLabel *) &labels[8]);
+}
 
 void seVoiceSlotClear(void *voiceSlot);
-extern unsigned char seVoiceSlots[];
+static SeVoiceSlot seVoiceSlots[5];
 
 void seVoiceSlotsClear(void)
 {
@@ -200,7 +800,32 @@ void seVoiceSlotsClear(void)
 
 }
 
-INCLUDE_ASM("asm/main/nonmatchings/tu374", func_002C45E8);
+/* Binds actor to the first free voice slot, unless a slot already holds that actor. */
+void seVoiceSlotBind(s32 actor) {
+    s32 slotIndex;
+    s32 alreadyBound;
+
+    alreadyBound = 0;
+    for (slotIndex = 0; slotIndex < 5; slotIndex++) {
+        if (seVoiceSlots[slotIndex].linked != 0 && seVoiceSlots[slotIndex].actor == actor) {
+            alreadyBound = 1;
+        }
+    }
+    if (alreadyBound == 0) {
+        /* kept: the goto scan is the matched form of the free slot search */
+        slotIndex = 0;
+    scanSlot:
+        if (slotIndex >= 5) {
+            return;
+        }
+        if (seVoiceSlots[slotIndex].linked == 0) {
+            seVoiceSlotSetActor(&seVoiceSlots[slotIndex], actor);
+        } else {
+            slotIndex++;
+            goto scanSlot;
+        }
+    }
+}
 
 void seVoiceSlotsReset(void)
 {
@@ -218,8 +843,6 @@ void seVoiceSlotsReset(void)
 
 }
 
-s32 func_002C40D8();
-
 void seVoiceSlotsRefresh(void)
 {
   s32 voiceSlotIndex;
@@ -229,14 +852,12 @@ void seVoiceSlotsRefresh(void)
   voiceSlot = seVoiceSlots;
   for (voiceSlotIndex = 0; voiceSlotIndex < 5; voiceSlotIndex++)
   {
-    func_002C40D8(voiceSlot);
+    seVoiceSpriteUpdate(voiceSlot);
     nextVoiceSlot += 0x40;
     voiceSlot = nextVoiceSlot;
   }
 
 }
-
-s32 func_002C4368();
 
 void seVoiceSlotsRelease(void)
 {
@@ -247,7 +868,7 @@ void seVoiceSlotsRelease(void)
   voiceSlot = seVoiceSlots;
   for (voiceSlotIndex = 0; voiceSlotIndex < 5; voiceSlotIndex++)
   {
-    func_002C4368(voiceSlot);
+    seVoiceSpriteDraw(voiceSlot);
     nextVoiceSlot += 0x40;
     voiceSlot = nextVoiceSlot;
   }
@@ -258,7 +879,7 @@ typedef struct SeVoiceCursor {
     f32 x;                              /* +0x00 */
     f32 y;                              /* +0x04 */
     u8 unk_08[0x80 - 0x08];
-    u8 subBlock[0x460 - 0x80];          /* +0x80: passed to func_002C66D0 */
+    u8 subBlock[0x460 - 0x80];          /* +0x80: passed to seVoiceEntryInit */
     s32 pageTimer;                      /* +0x460: frames on the current page */
     s32 page;                           /* +0x464: page shown by seVoiceCursorDrawStatusPanel */
     s32 alpha;                          /* +0x468 */
@@ -278,7 +899,21 @@ void seVoiceCursorSetEnable(s32 enableCursor)
 }
 
 extern f32 seVoiceCursorStartPos[];
-s32 func_002C66D0(void *);
+
+/* The voice entry: its position, five planes from +0x10 and the id halfword, five-byte name and priority byte at
+ * +0x3D0 to +0x3D7. */
+typedef struct SeVoiceEntry {
+    f32 x; /* +0x00 */
+    f32 y; /* +0x04 */
+    u8 unk_08[0x10 - 0x08];
+    SeVoicePlane planes[5]; /* +0x10 */
+    s16 id;                 /* +0x3D0 */
+    u8 name[0x3D7 - 0x3D2]; /* +0x3D2 */
+    s8 priority;            /* +0x3D7 */
+    u8 unk_3D8[0x3E0 - 0x3D8];
+} SeVoiceEntry;
+
+s32 seVoiceEntryInit(SeVoiceEntry *entry);
 
 s32 seVoiceCursorReset(void)
 {
@@ -291,16 +926,55 @@ s32 seVoiceCursorReset(void)
   cursor->alpha = 0;
   cursor->cursorEnabled = 0;
   cursor->y = posY;
-  return func_002C66D0(cursor->subBlock);
+  return seVoiceEntryInit(cursor->subBlock);
 }
 
-INCLUDE_ASM("asm/main/nonmatchings/tu374", func_002C47A0);
+typedef struct SeVoiceOrigin {
+    f32 x;
+    f32 y;
+    long long align[0];
+} SeVoiceOrigin;
 
-typedef unsigned int u32;
+typedef struct SeVoicePoint {
+    f32 x;
+    f32 y;
+} SeVoicePoint;
 
-typedef unsigned short u16;
+void seVoicePointCopy(SeVoicePoint *dst, SeVoicePoint pos);
 
-typedef unsigned long long u64;
+static inline void seVoiceCursorSetAlpha(SeVoiceCursor *cursor, s32 alpha) {
+    cursor->alpha = alpha;
+    if (alpha > 0x80) {
+        cursor->alpha = 0x80;
+    }
+    if (cursor->alpha < 0) {
+        cursor->alpha = 0;
+    }
+}
+
+/* Per-frame update of the voice cursor: its alpha moves 16 toward on or off, then its entry is moved to the cursor
+ * position offset by layout points 60 and 61 and gets the alpha as its id. */
+void seVoiceCursorUpdate(void) {
+    SeVoiceCursor *cursor;
+    s32 alpha;
+    SeVoiceOrigin entryPosArg;
+    SeVoiceOrigin entryPos;
+    extern void seVoiceEntrySetId();
+
+    cursor = seVoiceCursor;
+    if (cursor->cursorEnabled != 0) {
+        seVoiceCursorSetAlpha(cursor, cursor->alpha + 0x10);
+    } else {
+        seVoiceCursorSetAlpha(cursor, cursor->alpha - 0x10);
+    }
+    alpha = seVoiceCursor->alpha;
+    entryPos.x = seVoiceCursor->x + seVoiceCursorStartPos[60];
+    entryPos.y = seVoiceCursor->y + seVoiceCursorStartPos[61];
+    entryPosArg = entryPos;
+    seVoiceEntrySetId(&seVoiceCursor->subBlock, alpha);
+    /* kept: the cast passes the origin to seVoicePointCopy as a SeVoiceOrigin argument (matched call form) */
+    ((void (*)(void *, SeVoiceOrigin)) seVoicePointCopy)(&seVoiceCursor->subBlock, entryPosArg);
+}
 
 /* The status record the voice cursor screen reads (gFallbackSlotRecord): its title, the character id, three
  * current/maximum gauges, the bitmask of the pages to cycle through and the name passed to the cursor entry. */
@@ -352,24 +1026,20 @@ void xglFontSetDigitStep(s32 step);
 s32 xglFontGetColorIndex(void);
 s32 xglFontGetStateMask(void);
 void xglFontSetColorIndex(s32 colorIndex);
-void func_002D6978(u8 *text);
-void func_002D6AA8(u8 *text, u64 color);
 s32 func_002D6BA0(u8 *text);
-void njStringSetZoom(u8 *text, s32 zoomX, s32 zoomY);
 void njStringSetAlpha(u8 *text, s32 alpha);
-void njStringSetFlags(u8 *text, s32 styleFlags);
-void njStringSetPosition(u8 *text, f32 x, f32 y);
 void njPlaneSetMode(NjPlane *plane, s32 mode);
 void *func_00A84758(s32 characterId);
 s16 *func_00A847F0(s32 characterId);
 void *func_00A841D0(s32 characterId);
 u8 *func_00A85028(s32 messageIndex);
 u8 *func_00A85070(s32 group, s32 index, s32 variant);
-u8 *func_002C7A98(s32 itemIndex, s32 variant);
-u8 *sceneLinkLookupEntry(s32 index);
+u8 *commandStatByKind(s32 itemIndex, s32 variant);
+
 struct SeVoiceEntry;
 void seVoiceEntrySetName(struct SeVoiceEntry *voiceEntry, u8 *nameBytes);
-void func_002C6840(struct SeVoiceEntry *voiceEntry);
+
+void seVoiceEntryDraw(SeVoiceEntry *entry);
 
 /* Layout point n of seVoiceCursorStartPos, relative to the cursor. */
 #define SE_VOICE_LAYOUT_X(point) (seVoiceCursor->x + seVoiceCursorStartPos[(point) * 2])
@@ -396,7 +1066,6 @@ static __inline__ s32 seVoiceGsY(s32 y)
 #define SE_VOICE_TEXT_Y_BELOW(point, pixels) SE_VOICE_GS_Y((s32) SE_VOICE_LAYOUT_Y(point) + (pixels))
 #define SE_VOICE_TEXT_X_SHIFTED(point, shift) SE_VOICE_GS_X((s32) (SE_VOICE_LAYOUT_X(point) + (shift)))
 #define SE_VOICE_TEXT_X_SHIFTED_INT(point, pixels) SE_VOICE_GS_X((s32) SE_VOICE_LAYOUT_X(point) + (pixels))
-
 #define SE_VOICE_COLOR(rgb) (((u64) seVoiceCursor->alpha << 24) | (rgb))
 
 /* Draws the character status panel of the voice cursor from gFallbackSlotRecord: shaded halves, title, kind, the
@@ -572,7 +1241,7 @@ void seVoiceCursorDrawStatusPanel(s8 compact)
     if (characterStats != 0) {
         u8 missingName[2] = "-";
 
-        itemName = func_002C7A98(characterStats->itemIndex[0] - 1, characterStats->itemVariant[0]);
+        itemName = commandStatByKind(characterStats->itemIndex[0] - 1, characterStats->itemVariant[0]);
         if (itemName == 0) {
             itemName = missingName;
         }
@@ -582,7 +1251,7 @@ void seVoiceCursorDrawStatusPanel(s8 compact)
         njStringSetCounter(valueText, itemName);
         func_002D8358(valueText);
 
-        itemName = func_002C7A98(characterStats->itemIndex[1] - 1, characterStats->itemVariant[1]);
+        itemName = commandStatByKind(characterStats->itemIndex[1] - 1, characterStats->itemVariant[1]);
         if (itemName == 0) {
             itemName = missingName;
         }
@@ -592,7 +1261,7 @@ void seVoiceCursorDrawStatusPanel(s8 compact)
         func_002D8358(valueText);
 
         if (compact == 0) {
-            itemName = func_002C7A98(characterStats->itemIndex[2] - 1, characterStats->itemVariant[2]);
+            itemName = commandStatByKind(characterStats->itemIndex[2] - 1, characterStats->itemVariant[2]);
             if (itemName == 0) {
                 itemName = missingName;
             }
@@ -668,40 +1337,204 @@ void seVoiceCursorDrawStatusPanel(s8 compact)
     njPlaneSetOffset(&arrows[1].plane, SE_VOICE_LAYOUT_X(33) - 24.0f, SE_VOICE_LAYOUT_Y(32) + 4.0f);
     njPlaneSetOffset(&arrows[2].plane, SE_VOICE_LAYOUT_X(32) - 24.0f, SE_VOICE_LAYOUT_Y(33) + 4.0f);
     njPlaneSetOffset(&arrows[3].plane, SE_VOICE_LAYOUT_X(33) - 24.0f, SE_VOICE_LAYOUT_Y(33) + 4.0f);
-    func_002CFFF0(&arrows[0].plane, 0x79, 0);
-    func_002CFFF0(&arrows[1].plane, 0x78, 0);
-    func_002CFFF0(&arrows[2].plane, 0x76, 0);
-    func_002CFFF0(&arrows[3].plane, 0x77, 0);
+    njPlaneDrawGlyph(&arrows[0].plane, 0x79, 0);
+    njPlaneDrawGlyph(&arrows[1].plane, 0x78, 0);
+    njPlaneDrawGlyph(&arrows[2].plane, 0x76, 0);
+    njPlaneDrawGlyph(&arrows[3].plane, 0x77, 0);
     xglFontDrawStringScaled(SE_VOICE_TEXT_X_SHIFTED_INT(32, -8), SE_VOICE_TEXT_Y_BELOW(32, 6), ":", 13);
     xglFontDrawStringScaled(SE_VOICE_TEXT_X_SHIFTED_INT(33, -8), SE_VOICE_TEXT_Y_BELOW(32, 6), ":", 13);
     xglFontDrawStringScaled(SE_VOICE_TEXT_X_SHIFTED_INT(32, -8), SE_VOICE_TEXT_Y_BELOW(33, 6), ":", 13);
     xglFontDrawStringScaled(SE_VOICE_TEXT_X_SHIFTED_INT(33, -8), SE_VOICE_TEXT_Y_BELOW(33, 6), ":", 13);
     seVoiceEntrySetName((struct SeVoiceEntry *) seVoiceCursor->subBlock, gFallbackSlotRecord.name);
-    func_002C6840((struct SeVoiceEntry *) seVoiceCursor->subBlock);
+    seVoiceEntryDraw((struct SeVoiceEntry *) seVoiceCursor->subBlock);
     fontQueueColorState(savedStateMask);
     xglFontSetColorIndex(savedColorIndex);
 }
 
-INCLUDE_ASM("asm/main/nonmatchings/tu374", func_002C6098);
+extern u8 D_005EEA50[];
+extern u8 D_005EEB10[];
 
-INCLUDE_ASM("asm/main/nonmatchings/tu374", func_002C61C0);
+/* Resets the twelve planes at D_005EEA50 (origin 40, 40, tint and level 128) and sets the mode of the planes at
+ * D_005EEB10; the last block gets a zero offset and a cleared flag word. */
+void seVoiceBankPlanesInit(void) {
+    SeVoicePlane *planeRecord;
+    u8 *base;
+    s32 countdown;
+    f32 zero;
 
-INCLUDE_ASM("asm/main/nonmatchings/tu374", func_002C61E8);
+    planeRecord = (SeVoicePlane *) D_005EEA50;
+    countdown = 0xB;
+    do {
+        njPlaneInit(&planeRecord->plane);
+        njPlaneSetOrigin(&planeRecord->plane, 40.0f, 40.0f);
+        countdown--;
+        njPlaneSetTint(&planeRecord->plane, 128.0f, 54.0f, 0.0f);
+        njPlaneSetLevel(&planeRecord->plane, 128.0f);
+        planeRecord++;
+    } while (countdown >= 0);
 
-/* The block at seVoiceBank; its flag at +0x994 gates the cleanup in seVoiceBankRelease. */
+    base = D_005EEB10;
+    njPlaneSetMode((NjPlane *) base, 4);
+    njPlaneSetMode((NjPlane *) (base + 0xC0), 8);
+    njPlaneSetMode((NjPlane *) (base + 0x180), 0xC);
+    njPlaneSetMode((NjPlane *) (base + 0x300), 4);
+    njPlaneSetMode((NjPlane *) (base + 0x3C0), 8);
+    njPlaneSetMode((NjPlane *) (base + 0x480), 0xC);
+    njPlaneSetMode((NjPlane *) (base + 0x600), 4);
+    njPlaneSetMode((NjPlane *) (base + 0x6C0), 8);
+    njPlaneSetMode((NjPlane *) (base + 0x780), 0xC);
+    base -= 0xD0;
+    zero = 0.0f;
+    ((NjPlane *) base)->offset_y = zero;
+    *(s32 *) (base + 0x994) = 0;
+    ((NjPlane *) base)->offset_x = zero;
+}
+
+/* The voice bank: its origin, twelve plane records of 0xC0 bytes at +0x10, two rotation matrices and the angle,
+ * and the active voice flag at +0x994 (also seCurrentVoice[0] through seVoiceSetCurrent). */
 typedef struct SeVoiceBank {
-    u8 unk_000[0x10];
-    u8 planeRecords[12][0xC0];              /* +0x10: twelve sub-blocks, 0xC0 apart */
-    u8 unk_910[0x994 - 0x910];
+    SeVoicePoint origin;                /* +0x00 */
+    u8 unk_008[0x10 - 0x08];
+    u8 planeRecords[12][0xC0];          /* +0x10: twelve sub-blocks, 0xC0 apart */
+    f32 matrix[2][16];                  /* +0x910: rotation matrices, rotated by the angle and by the angle plus a quarter turn */
+    f32 angle;                          /* +0x990: wrapped at a full turn */
     s32 active;                         /* +0x994 */
+    s32 unk_998[2];                     /* +0x998 */
 } SeVoiceBank;
 
 extern SeVoiceBank seVoiceBank[];
 
 #define gSeVoiceBank (seVoiceBank[0])
 
-s32 xglFontFreeBuffer();
-s32 func_002CFFF0();
+/* Stores the origin of the voice bank. */
+void seVoiceBankSetOrigin(SeVoicePoint origin) {
+    gSeVoiceBank.origin.x = origin.x;
+    gSeVoiceBank.origin.y = origin.y;
+}
+
+typedef struct SeCorner {
+    f32 xy[2];
+    u8 unk_08[0x8];
+} SeCorner;
+
+typedef struct SeCornerQuad {
+    SeCorner corner[4];
+} SeCornerQuad;
+
+void xglVectorMulMat(SeCorner *destination, f32 *matrix, SeCorner *source);
+void xglMatrixUnit(f32 *matrix);
+void xglMatrixRotZ(f32 *destination, f32 *source, f32 angle);
+void njPlaneSetMatrix(void *plane, SeCornerQuad *quad);
+
+/* Lays out the voice bank ring: advances the bank angle by 3 degrees (wrapped at a full turn), fills the twelve
+ * corner quads, rotates the two groups of four by the bank matrices and moves them by the bank origin. The first
+ * four plane records take the corner offset, the rest take their quads. */
+void seVoiceBankUpdateRing(void) {
+    SeCornerQuad cornerQuads[12];
+    SeCornerQuad *quadCursor;
+    f32 angle;
+    s32 i;
+
+    angle = gSeVoiceBank.angle + 0.05235988f;
+    gSeVoiceBank.angle = angle;
+    if (6.2831855f < angle) {
+        gSeVoiceBank.angle = angle - 6.2831855f;
+    }
+
+    quadCursor = cornerQuads;
+    for (i = 0; i < 3; i++) {
+        quadCursor[0].corner[0].xy[0] = -39.5f;
+        quadCursor[1].corner[0].xy[0] = -0.5f;
+        quadCursor[0].corner[0].xy[1] = -39.5f;
+        quadCursor[1].corner[0].xy[1] = -39.5f;
+        quadCursor[0].corner[1].xy[0] = -39.5f;
+        quadCursor[1].corner[1].xy[0] = -0.5f;
+        quadCursor[0].corner[1].xy[1] = 0.5f;
+        quadCursor[1].corner[1].xy[1] = 0.5f;
+        quadCursor[0].corner[2].xy[0] = 0.5f;
+        quadCursor[1].corner[2].xy[0] = 39.5f;
+        quadCursor[0].corner[2].xy[1] = -39.5f;
+        quadCursor[1].corner[2].xy[1] = -39.5f;
+        quadCursor[0].corner[3].xy[0] = 0.5f;
+        quadCursor[1].corner[3].xy[0] = 39.5f;
+        quadCursor[0].corner[3].xy[1] = 0.5f;
+        quadCursor[1].corner[3].xy[1] = 0.5f;
+        quadCursor[2].corner[0].xy[0] = -39.5f;
+        quadCursor[3].corner[0].xy[0] = -0.5f;
+        quadCursor[2].corner[0].xy[1] = -0.5f;
+        quadCursor[3].corner[0].xy[1] = -0.5f;
+        quadCursor[2].corner[1].xy[0] = -39.5f;
+        quadCursor[3].corner[1].xy[0] = -0.5f;
+        quadCursor[2].corner[1].xy[1] = 39.5f;
+        quadCursor[3].corner[1].xy[1] = 39.5f;
+        quadCursor[2].corner[2].xy[0] = 0.5f;
+        quadCursor[3].corner[2].xy[0] = 39.5f;
+        quadCursor[2].corner[2].xy[1] = -0.5f;
+        quadCursor[3].corner[2].xy[1] = -0.5f;
+        quadCursor[2].corner[3].xy[0] = 0.5f;
+        quadCursor[3].corner[3].xy[0] = 39.5f;
+        quadCursor[2].corner[3].xy[1] = 39.5f;
+        quadCursor[3].corner[3].xy[1] = 39.5f;
+        quadCursor += 4;
+    }
+
+    xglMatrixUnit(gSeVoiceBank.matrix[0]);
+    xglMatrixUnit(gSeVoiceBank.matrix[1]);
+    xglMatrixRotZ(gSeVoiceBank.matrix[0],
+                  gSeVoiceBank.matrix[0],
+                  gSeVoiceBank.angle);
+    xglMatrixRotZ(gSeVoiceBank.matrix[1],
+                  gSeVoiceBank.matrix[1],
+                  gSeVoiceBank.angle + 1.5707964f);
+
+    for (i = 0; i < 4; i++) {
+        xglVectorMulMat(&cornerQuads[4 + i].corner[0], gSeVoiceBank.matrix[0],
+                        &cornerQuads[4 + i].corner[0]);
+        xglVectorMulMat(&cornerQuads[4 + i].corner[1], gSeVoiceBank.matrix[0],
+                        &cornerQuads[4 + i].corner[1]);
+        xglVectorMulMat(&cornerQuads[4 + i].corner[2], gSeVoiceBank.matrix[0],
+                        &cornerQuads[4 + i].corner[2]);
+        xglVectorMulMat(&cornerQuads[4 + i].corner[3], gSeVoiceBank.matrix[0],
+                        &cornerQuads[4 + i].corner[3]);
+        cornerQuads[4 + i].corner[0].xy[0] += gSeVoiceBank.origin.x;
+        cornerQuads[4 + i].corner[0].xy[1] += gSeVoiceBank.origin.y;
+        cornerQuads[4 + i].corner[1].xy[0] += gSeVoiceBank.origin.x;
+        cornerQuads[4 + i].corner[1].xy[1] += gSeVoiceBank.origin.y;
+        cornerQuads[4 + i].corner[2].xy[0] += gSeVoiceBank.origin.x;
+        cornerQuads[4 + i].corner[2].xy[1] += gSeVoiceBank.origin.y;
+        cornerQuads[4 + i].corner[3].xy[0] += gSeVoiceBank.origin.x;
+        cornerQuads[4 + i].corner[3].xy[1] += gSeVoiceBank.origin.y;
+        xglVectorMulMat(&cornerQuads[8 + i].corner[0], gSeVoiceBank.matrix[1],
+                        &cornerQuads[8 + i].corner[0]);
+        xglVectorMulMat(&cornerQuads[8 + i].corner[1], gSeVoiceBank.matrix[1],
+                        &cornerQuads[8 + i].corner[1]);
+        xglVectorMulMat(&cornerQuads[8 + i].corner[2], gSeVoiceBank.matrix[1],
+                        &cornerQuads[8 + i].corner[2]);
+        xglVectorMulMat(&cornerQuads[8 + i].corner[3], gSeVoiceBank.matrix[1],
+                        &cornerQuads[8 + i].corner[3]);
+        cornerQuads[8 + i].corner[0].xy[0] += gSeVoiceBank.origin.x;
+        cornerQuads[8 + i].corner[0].xy[1] += gSeVoiceBank.origin.y;
+        cornerQuads[8 + i].corner[1].xy[0] += gSeVoiceBank.origin.x;
+        cornerQuads[8 + i].corner[1].xy[1] += gSeVoiceBank.origin.y;
+        cornerQuads[8 + i].corner[2].xy[0] += gSeVoiceBank.origin.x;
+        cornerQuads[8 + i].corner[2].xy[1] += gSeVoiceBank.origin.y;
+        cornerQuads[8 + i].corner[3].xy[0] += gSeVoiceBank.origin.x;
+        cornerQuads[8 + i].corner[3].xy[1] += gSeVoiceBank.origin.y;
+    }
+
+    for (i = 0; i < 12; i++) {
+        if (i < 4) {
+            njPlaneSetOffset((NjPlane *) gSeVoiceBank.planeRecords[i],
+                             gSeVoiceBank.origin.x + cornerQuads[i].corner[0].xy[0],
+                             gSeVoiceBank.origin.y +
+                                 cornerQuads[i].corner[0].xy[1]);
+        } else {
+            njPlaneSetMatrix(gSeVoiceBank.planeRecords[i], &cornerQuads[i]);
+        }
+    }
+}
+
+s32 njPlaneDrawGlyph();
 s32 func_002D0828();
 
 void seVoiceBankRelease(void)
@@ -711,10 +1544,10 @@ void seVoiceBankRelease(void)
     return;
   }
   xglFontFreeBuffer();
-  func_002CFFF0(gSeVoiceBank.planeRecords[0], 0x25, 0);
-  func_002CFFF0(gSeVoiceBank.planeRecords[1], 0x25, 0);
-  func_002CFFF0(gSeVoiceBank.planeRecords[2], 0x25, 0);
-  func_002CFFF0(gSeVoiceBank.planeRecords[3], 0x25, 0);
+  njPlaneDrawGlyph(gSeVoiceBank.planeRecords[0], 0x25, 0);
+  njPlaneDrawGlyph(gSeVoiceBank.planeRecords[1], 0x25, 0);
+  njPlaneDrawGlyph(gSeVoiceBank.planeRecords[2], 0x25, 0);
+  njPlaneDrawGlyph(gSeVoiceBank.planeRecords[3], 0x25, 0);
   func_002D0828(gSeVoiceBank.planeRecords[4], 0x26, 0);
   func_002D0828(gSeVoiceBank.planeRecords[5], 0x26, 0);
   func_002D0828(gSeVoiceBank.planeRecords[6], 0x26, 0);
@@ -725,26 +1558,35 @@ void seVoiceBankRelease(void)
   func_002D0828(gSeVoiceBank.planeRecords[11], 0x26, 0);
 }
 
-extern s32 seCurrentVoice[];
-
 void seVoiceSetCurrent(s32 voiceId) {
     s32 currentVoice;
 
     currentVoice = voiceId;
-    seCurrentVoice[0] = currentVoice;
+    gSeVoiceBank.active = currentVoice;
 }
 
-INCLUDE_ASM("asm/main/nonmatchings/tu374", func_002C66D0);
+/* Resets a voice entry: its five planes get mode 2 and a zero origin, the name is cleared and the priority is 24. */
+s32 seVoiceEntryInit(SeVoiceEntry *entry) {
+    s32 planeIndex;
 
-INCLUDE_ASM("asm/main/nonmatchings/tu374", func_002C6758);
+    for (planeIndex = 0; planeIndex < 5; planeIndex++) {
+        njPlaneInit(&entry->planes[planeIndex].plane);
+        njPlaneSetMode(&entry->planes[planeIndex].plane, 2);
+    }
+    {
+        f32 zero = 0.0f;
+        entry->y = zero;
+        entry->x = zero;
+    }
+    memset(entry->name, 0, 5);
+    entry->priority = 24;
+}
 
-/* The voice entry block at +0x3D0: the id halfword, a five-byte name and the priority byte at +0x3D7. */
-typedef struct SeVoiceEntry {
-    u8 unk_000[0x3D0];
-    s16 id;                             /* +0x3D0 */
-    u8 name[0x3D7 - 0x3D2];             /* +0x3D2 */
-    s8 priority;                        /* +0x3D7 */
-} SeVoiceEntry;
+/* Copies a point into destination. */
+void seVoicePointCopy(SeVoicePoint *destination, SeVoicePoint source) {
+    destination->x = source.x;
+    destination->y = source.y;
+}
 
 void seVoiceEntrySetPriority(SeVoiceEntry *voiceEntry, s8 priority) {
     voiceEntry->priority = priority;
@@ -769,6 +1611,100 @@ void seVoiceEntrySetName(SeVoiceEntry *voiceEntry, u8 *nameBytes) {
     } while (charIndex < 5);
 }
 
-INCLUDE_ASM("asm/main/nonmatchings/tu374", func_002C67B8);
+/* Draws one glyph (0 to 4) of a voice entry name into plane: glyphs 0 to 3 are atlas cells 0x76 to 0x79 of
+ * njPlaneDrawGlyph; any other value draws nothing. The goto table is the matched form. */
+void seVoiceNameGlyphDraw(s32 plane, s32 glyph) {
+    switch (glyph) {
+    case 0:
+        goto drawNothing;
+    case 1:
+        goto glyphCell0;
+    case 2:
+        goto glyphCell1;
+    case 3:
+        goto glyphCell2;
+    case 4:
+        goto glyphCell3;
+    default:
+        goto drawNothing;
+    }
+glyphCell0:
+    njPlaneDrawGlyph(plane, 0x76, 0);
+    return;
+glyphCell1:
+    njPlaneDrawGlyph(plane, 0x77, 0);
+    return;
+glyphCell2:
+    njPlaneDrawGlyph(plane, 0x78, 0);
+    return;
+glyphCell3:
+    njPlaneDrawGlyph(plane, 0x79, 0);
+drawNothing:;
+}
 
-INCLUDE_ASM("asm/main/nonmatchings/tu374", func_002C6840);
+void fontDrawAtlasCell(s32 x, s32 y, s32 cell);
+void njPlaneSetTintWord(NjPlane *plane, u64 colour);
+
+/* Draws one voice entry: a transform plane takes the entry colour, five planes are placed at the entry origin with a
+ * priority step each and show their name glyph, then the atlas cells of the name are queued. */
+void seVoiceEntryDraw(SeVoiceEntry *entry) {
+    SeVoicePlane transform;
+    NjPlane *plane;
+    s32 index;
+    s32 level;
+    f32 offsetX;
+    f32 offsetY;
+
+    njPlaneInit(&transform.plane);
+    njPlaneSetMode(&transform.plane, 2);
+    njPlaneSetTintWord(&transform.plane, SE_VOICE_COLOR(0x808080));
+    for (index = 0; index < 5; index++) {
+        plane = &entry->planes[index].plane;
+        level = entry->id;
+        if (level >= 0x41) {
+            level = 0x40;
+        }
+        njPlaneSetOffset(plane, entry->x + (f32) (entry->priority * index), entry->y);
+        njPlaneSetLevel(plane, (f32) level);
+        njPlaneDrawGlyph(plane, 0x7A, 0);
+        offsetX = plane->offset_x + 2.0f;
+        offsetY = plane->offset_y + 21.0f;
+        njPlaneSetOffset(&transform.plane, offsetX, offsetY);
+        seVoiceNameGlyphDraw((s32) &transform.plane, (s8) entry->name[index]);
+    }
+    fontQueueColorState(SE_VOICE_COLOR(0x808080));
+    fontDrawAtlasCell((((s32) entry->planes[0].plane.offset_x << 4) + 0x70B8) & 0xFFF8,
+                      (((s32) entry->planes[0].plane.offset_y << 4) + 0x7248) & 0xFFF8, 0);
+    fontDrawAtlasCell((((s32) entry->planes[1].plane.offset_x << 4) + 0x7098) & 0xFFF8,
+                      (((s32) entry->planes[1].plane.offset_y << 4) + 0x7248) & 0xFFF8, 1);
+    fontDrawAtlasCell((((s32) entry->planes[2].plane.offset_x << 4) + 0x70A8) & 0xFFF8,
+                      (((s32) entry->planes[2].plane.offset_y << 4) + 0x7248) & 0xFFF8, 2);
+    fontDrawAtlasCell((((s32) entry->planes[3].plane.offset_x << 4) + 0x70A8) & 0xFFF8,
+                      (((s32) entry->planes[3].plane.offset_y << 4) + 0x7248) & 0xFFF8, 3);
+    fontDrawAtlasCell((((s32) entry->planes[4].plane.offset_x << 4) + 0x70A8) & 0xFFF8,
+                      (((s32) entry->planes[4].plane.offset_y << 4) + 0x7248) & 0xFFF8, 4);
+}
+
+SeVoiceBank seVoiceBank[1];
+SeVoiceState D_005EF3E0[1];
+u32 gSceneLinkStateStorage[9];
+
+u8 gSceneLinkPhase[11];
+
+s32 seVoiceHeaderBytes[1] = { 0x000F0F12 };
+
+s32 seVoicePrefixBytes[1] = { 0x00000319 };
+
+f32 seVoiceCursorStartPos[72] = {
+    0.0f, 101.0f, 12.0f, 7.0f, 44.0f, 0.0f, 12.0f, 36.0f,
+    12.0f, 53.0f, 12.0f, 70.0f, 12.0f, 77.0f, 12.0f, 98.0f,
+    12.0f, 119.0f, 12.0f, 136.0f, 12.0f, 153.0f, 67.0f, 92.0f,
+    131.0f, 33.0f, 131.0f, 33.0f, 142.0f, 33.0f, 131.0f, 50.0f,
+    131.0f, 50.0f, 142.0f, 50.0f, 131.0f, 67.0f, 131.0f, 67.0f,
+    142.0f, 67.0f, 67.0f, 77.0f, 67.0f, 116.0f, 67.0f, 133.0f,
+    67.0f, 150.0f, 319.0f, 16.0f, 335.0f, 36.0f, 335.0f, 56.0f,
+    335.0f, 76.0f, 320.0f, 109.0f, 335.0f, 133.0f, 320.0f, 215.0f,
+    355.0f, 176.0f, 431.0f, 195.0f, 370.0f, 215.0f, 0.0f, 0.0f
+};
+
+SeVoiceCursor seVoiceCursor[1];

@@ -409,11 +409,11 @@ void gameStartSavedPlacement() {
     sbNativeValueSlotSet(func_001BC918, 0);
 }
 
-extern u16 D_003E46A8[];
+extern u16 gDecodeSlotWords[];
 
-/* Starts the map requested through D_003E46A8 (map id and two flag bits), restores the saved state and continues in func_001BC918. */
+/* Starts the map requested through gDecodeSlotWords (map id and two flag bits), restores the saved state and continues in func_001BC918. */
 void func_001BC808(void) {
-    u16 *mapRequest = D_003E46A8;
+    u16 *mapRequest = gDecodeSlotWords;
     s32 requestBits;
 
     gGameLoopResetComboHalves.resetComboHalves[1] = -1;

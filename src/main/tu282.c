@@ -367,7 +367,9 @@ s32 msgPutWait(s32 unused_arg0, s32 *done) {
 }
 
 u8 gMovieDebugEditorActive = 0;
+
 signed char gDebugValueDigit = 0;
+
 s16 gDebugValue = 0;
 
 typedef struct MoviePadState {
@@ -659,10 +661,6 @@ void movieLayerShutdown(void) {
     func_0026C638();
 }
 
-
-
-
-
 /* kept apart from MovieSlot: the same slot read from +0x10 (tagFlags at +0x00 here), so the field offsets differ. The entry = effectSlotTable + 0x10 + k * 0xD0. */
 typedef struct MovieSlotView {
     s32 tagFlags;                       /* +0x00 (effectSlot +0x10) */
@@ -718,7 +716,6 @@ void movieSlotStart(s32 effectStartArg, s32 stepStateMode, s32 slotParam, s32 bl
 }
 
 s32 blendStateResetMode();
-
 
 void movieSlotsSetForOwner(s32 owner, s32 blendResetMode)
 {
@@ -1341,7 +1338,6 @@ u8 D_0055B270[11];
 u8 D_0055B27B[117];
 extern const unsigned char D_00531050[48];
 extern const unsigned char D_00531080[32];
-
 /* Start of the chosen entry in D_0055B270 (debug text selector). */
 static s32 D_005513F4;
 /* Cursor index of the debug text selector inside D_0055B270. */

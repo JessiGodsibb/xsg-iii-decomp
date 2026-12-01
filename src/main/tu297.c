@@ -1,11 +1,10 @@
 #include "common.h"
-
 #include "shared.h"
 #include "vu0_macro.h"
 #include "main/undulate.h"
-
 /* One value of the scratchpad block at 0x70000000 (the effect work area). */
 #define SEF_SCRATCHPAD(type, offset) (*(type *) (0x70000000 + (offset)))
+
 typedef float f32;
 
 typedef short s16;
@@ -1311,7 +1310,6 @@ void func_00277E48(TrackActorCursorStep *actor) {
     }
 }
 
-
 /*
  * One probe for stateFlags 0x80000: runs func_00276398 once. The result sets
  * 0x20000 (and clears 0x10000) when it returns 0.0f, otherwise 0x40000.
@@ -1573,7 +1571,6 @@ ChannelEntry *pointSegmentSystemInitBuffer(u8 *auxBuffer) {
     return gStreamChannelTable + 128;
 }
 
-
 /*
  * Allocates the first free point segment (segmentBits == 0), links it to
  * linkedSegment and sets its anchors from anchorIndex. Returns the slot, or -1.
@@ -1615,7 +1612,6 @@ s32 pointSegmentAllocate(s32 linkedSegment, s32 anchorIndex) {
     }
     return -1;
 }
-
 
 /*
  * Resets one point segment to the default cursor state (cursorF 1, segmentBits
@@ -1864,7 +1860,6 @@ u8 *pointSegmentGetSubRecord(s32 pointSegmentIndex) {
     return gPointSegmentTable[pointSegmentIndex].subRecord;
 }
 
-
 /*
  * Queues a pending vector on a point segment whose kind (segmentBits & 0xF0) is
  * 0x20, 0x30, 0x40 or 0x50: copies source to pendingVector, saves toPoint into
@@ -1907,7 +1902,6 @@ void slotRecordCommitPending(s32 pointSegmentIndex) {
     }
 }
 
-
 /* Copies source into pendingVector when the pending bit 0x400 is set. */
 void pointSegmentStorePending(s32 pointSegmentIndex, Vector4 *newVector) {
     s32 offset = pointSegmentIndex * sizeof(PointSegment);
@@ -1923,7 +1917,6 @@ void slotRecordSetLimit(s32 pointSegmentIndex, s16 limit) {
         gPointSegmentTable[pointSegmentIndex].limit = limit;
     }
 }
-
 
 /* Sets bit 0x20000 on a point segment whose low segmentBits are 3. */
 void func_00279FB8(s32 pointSegmentIndex) {

@@ -3,10 +3,10 @@
 INCLUDE_ASM("asm/main/nonmatchings/tu400", func_002E3850);
 
 typedef float f32;
-extern int D_004C83D4[];
+extern int gGameLoopCallbacks[];
 
 void mainCallbackHookClear(void) {
-    D_004C83D4[0] = 0;
+    gGameLoopCallbacks[0] = 0;
 }
 
 int effectPoolClearTails();
@@ -69,12 +69,12 @@ int effectPoolTick();
 int func_002BC7D8();
 int planeSlotsStep(int);
 int drawLevelRampUpdate();
-int func_002C20A0();
-int func_002C3700();
+int digitDisplayUpdate();
+int seVoiceLayoutBox();
 int seVoiceSlotsRefresh();
-int func_002C47A0();
-int func_002C61E8();
-int func_002C6B50();
+int seVoiceCursorUpdate();
+int seVoiceBankUpdateRing();
+int sceneLinkSlideUpdate();
 int sineWavesAdvance();
 int func_002E3A60();
 int func_002E51F0();
@@ -101,14 +101,14 @@ void mainFrameUpdate(void) {
     func_002209C0();
     planeSlotsStep(0);
     func_002BC7D8();
-    func_002C20A0();
+    digitDisplayUpdate();
     seVoiceSlotsRefresh();
     drawLevelRampUpdate();
-    func_002C47A0();
-    func_002C3700();
+    seVoiceCursorUpdate();
+    seVoiceLayoutBox();
     func_00220E00();
-    func_002C6B50();
-    func_002C61E8();
+    sceneLinkSlideUpdate();
+    seVoiceBankUpdateRing();
 }
 
 INCLUDE_ASM("asm/main/nonmatchings/tu400", func_002E3D60);

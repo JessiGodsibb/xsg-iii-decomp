@@ -49,10 +49,10 @@ void recordListFlush(void) {
     sceneRecordsFill();
 }
 
-s32 func_002C1E08();
+s32 digitDisplayStartPhase();
 
 void recordQueueSetup(void) {
-    func_002C1E08();
+    digitDisplayStartPhase();
 }
 
 s32 planeSlotSubmit();
@@ -65,16 +65,16 @@ void recordSubmitRelease(s32 id, s32 submitValue, s32 submitFlags) {
     planeSlotSubmit(id, submitValue, 2, submitFlags);
 }
 
-s32 func_002C1E28();
+s32 digitDisplayCountDigits();
 
 void recordQueueService(void) {
-    func_002C1E28();
+    digitDisplayCountDigits();
 }
 
-s32 func_002C1ED0();
+s32 digitDisplaySetValue();
 
 void recordSubmitQueued(s32 id, s32 submitValue, s32 submitFlags) {
-    func_002C1ED0(id, submitValue, 1, submitFlags);
+    digitDisplaySetValue(id, submitValue, 1, submitFlags);
 }
 
 s32 stateTailReset();

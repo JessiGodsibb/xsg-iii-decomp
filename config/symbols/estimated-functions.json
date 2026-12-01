@@ -60282,13 +60282,13 @@
      2
     ],
     [
-     "func_002C0D90",
+     "drawTwoPanelHeader",
      2887056,
      664,
      2
     ],
     [
-     "func_002C1028",
+     "drawThreeColumnPanel",
      2887720,
      928,
      2
@@ -60300,7 +60300,7 @@
      2
     ],
     [
-     "func_002C13E0",
+     "hudIsModeTwo",
      2888672,
      72,
      2
@@ -60330,37 +60330,37 @@
      2
     ],
     [
-     "func_002C14E8",
+     "selectPanelRefresh",
      2888936,
      960,
      2
     ],
     [
-     "func_002C18A8",
+     "wavePanelDraw",
      2889896,
      968,
      2
     ],
     [
-     "func_002C1C70",
+     "digitDisplayInit",
      2890864,
      408,
      2
     ],
     [
-     "func_002C1E08",
+     "digitDisplayStartPhase",
      2891272,
      28,
      2
     ],
     [
-     "func_002C1E28",
+     "digitDisplayCountDigits",
      2891304,
      168,
      2
     ],
     [
-     "func_002C1ED0",
+     "digitDisplaySetValue",
      2891472,
      400,
      2
@@ -60372,7 +60372,7 @@
      2
     ],
     [
-     "func_002C20A0",
+     "digitDisplayUpdate",
      2891936,
      1424,
      2
@@ -60396,7 +60396,7 @@
      2
     ],
     [
-     "func_002C2E58",
+     "seVoiceLayoutText",
      2895448,
      1848,
      2
@@ -60408,13 +60408,13 @@
      2
     ],
     [
-     "func_002C3668",
+     "seVoiceAdvanceText",
      2897512,
      152,
      2
     ],
     [
-     "func_002C3700",
+     "seVoiceLayoutBox",
      2897664,
      680,
      2
@@ -60444,7 +60444,7 @@
      2
     ],
     [
-     "func_002C3C20",
+     "seVoiceLabelDraw",
      2898976,
      1096,
      2
@@ -60462,13 +60462,13 @@
      2
     ],
     [
-     "func_002C40D8",
+     "seVoiceSpriteUpdate",
      2900184,
      652,
      2
     ],
     [
-     "func_002C4368",
+     "seVoiceSpriteDraw",
      2900840,
      568,
      2
@@ -60480,7 +60480,7 @@
      2
     ],
     [
-     "func_002C45E8",
+     "seVoiceSlotBind",
      2901480,
      136,
      2
@@ -60516,7 +60516,7 @@
      2
     ],
     [
-     "func_002C47A0",
+     "seVoiceCursorUpdate",
      2901920,
      180,
      2
@@ -60528,19 +60528,19 @@
      2
     ],
     [
-     "func_002C6098",
+     "seVoiceBankPlanesInit",
      2908312,
      292,
      2
     ],
     [
-     "func_002C61C0",
+     "seVoiceBankSetOrigin",
      2908608,
      40,
      2
     ],
     [
-     "func_002C61E8",
+     "seVoiceBankUpdateRing",
      2908648,
      972,
      2
@@ -60558,13 +60558,13 @@
      2
     ],
     [
-     "func_002C66D0",
+     "seVoiceEntryInit",
      2909904,
      132,
      2
     ],
     [
-     "func_002C6758",
+     "seVoicePointCopy",
      2910040,
      32,
      2
@@ -60588,13 +60588,13 @@
      2
     ],
     [
-     "func_002C67B8",
+     "seVoiceNameGlyphDraw",
      2910136,
      136,
      2
     ],
     [
-     "func_002C6840",
+     "seVoiceEntryDraw",
      2910272,
      656,
      2
@@ -60630,13 +60630,13 @@
      2
     ],
     [
-     "func_002C6B50",
+     "sceneLinkSlideUpdate",
      2911056,
      172,
      2
     ],
     [
-     "func_002C6C00",
+     "sceneLinkDraw",
      2911232,
      504,
      2
@@ -60660,19 +60660,19 @@
      2
     ],
     [
-     "func_002C6EA0",
+     "sceneLinkVectorsCopy",
      2911904,
      212,
      2
     ],
     [
-     "func_002C6F78",
+     "njPlaneTintVectorSet",
      2912120,
      124,
      2
     ],
     [
-     "func_002C6FF8",
+     "njPlaneTintVectorSetRgba",
      2912248,
      164,
      2
@@ -60684,19 +60684,19 @@
      2
     ],
     [
-     "func_002C70B8",
+     "axisStepToLimit",
      2912440,
      140,
      2
     ],
     [
-     "func_002C7148",
+     "planeGroupSlideToLabelY",
      2912584,
      116,
      2
     ],
     [
-     "func_002C71C0",
+     "xglJpegLoadRecord",
      2912704,
      208,
      2
@@ -60714,7 +60714,7 @@
      2
     ],
     [
-     "func_002C72D8",
+     "seVoiceStatusUpdateFromPad",
      2912984,
      124,
      2
@@ -60834,19 +60834,19 @@
      2
     ],
     [
-     "func_002C74D8",
+     "decodeCounterStep",
      2913496,
      1268,
      2
     ],
     [
-     "func_002C79D0",
+     "rollHitAny",
      2914768,
      196,
      2
     ],
     [
-     "func_002C7A98",
+     "commandStatByKind",
      2914968,
      208,
      2
@@ -60930,7 +60930,7 @@
      2
     ],
     [
-     "func_002C7E88",
+     "scriptBlockRefresh",
      2915976,
      648,
      2
@@ -60954,7 +60954,7 @@
      2
     ],
     [
-     "func_002C8498",
+     "seVoiceThresholdsLoad",
      2917528,
      1252,
      2
@@ -60978,7 +60978,7 @@
      2
     ],
     [
-     "func_002C8A50",
+     "jpegLoadSync",
      2918992,
      280,
      2
@@ -60996,7 +60996,7 @@
      2
     ],
     [
-     "func_002C8BF0",
+     "jpegLoadAsync",
      2919408,
      240,
      2
@@ -61020,7 +61020,7 @@
      2
     ],
     [
-     "func_002C8D68",
+     "subHostInit",
      2919784,
      92,
      2
@@ -61092,7 +61092,7 @@
      2
     ],
     [
-     "func_002C8F48",
+     "planeHostPlaceString",
      2920264,
      296,
      2
@@ -61158,13 +61158,13 @@
      2
     ],
     [
-     "func_002C9138",
+     "seVoiceHeaderSetPlane",
      2920760,
      124,
      2
     ],
     [
-     "func_002C91B8",
+     "seVoiceHeaderDraw",
      2920888,
      364,
      2
@@ -61206,31 +61206,31 @@
      2
     ],
     [
-     "func_002C9458",
+     "planeSineFadeDraw",
      2921560,
      224,
      2
     ],
     [
-     "func_002C9538",
+     "scaleRecordDrawLabel",
      2921784,
      740,
      2
     ],
     [
-     "func_002C9820",
+     "seVoiceSlotAdvance",
      2922528,
      276,
      2
     ],
     [
-     "func_002C9938",
+     "seSoundObjectInit",
      2922808,
      196,
      2
     ],
     [
-     "func_002C9A00",
+     "seSoundObjectLayout",
      2923008,
      496,
      2
@@ -61242,13 +61242,13 @@
      2
     ],
     [
-     "func_002C9C00",
+     "seSoundObjectDraw",
      2923520,
      292,
      2
     ],
     [
-     "func_002C9D28",
+     "seChannelLabelCopy",
      2923816,
      108,
      2
@@ -61278,7 +61278,7 @@
      2
     ],
     [
-     "func_002C9DE0",
+     "seVoiceFlagsUpdate",
      2924000,
      356,
      2
@@ -61302,13 +61302,13 @@
      2
     ],
     [
-     "func_002CA0F8",
+     "seFrameUpdate",
      2924792,
      156,
      2
     ],
     [
-     "func_002CA198",
+     "seSettingsHookUpdate",
      2924952,
      64,
      2
@@ -61350,7 +61350,7 @@
      2
     ],
     [
-     "func_002CA3E0",
+     "seInitContextRebind",
      2925536,
      108,
      2
@@ -61374,7 +61374,7 @@
      2
     ],
     [
-     "func_002CA5C0",
+     "seInitTimingAndCallbacks",
      2926016,
      96,
      2
@@ -61392,13 +61392,13 @@
      2
     ],
     [
-     "func_002CA6C8",
+     "seInitPanelAndCallbacks",
      2926280,
      96,
      2
     ],
     [
-     "func_002CA728",
+     "seVoiceRestartUpdate",
      2926376,
      252,
      2
@@ -61482,13 +61482,13 @@
      2
     ],
     [
-     "func_002CAC10",
+     "decodeEveRecordSlots",
      2927632,
      368,
      2
     ],
     [
-     "func_002CAD80",
+     "decodeSlotCountFilter",
      2928000,
      172,
      2
@@ -61500,19 +61500,19 @@
      2
     ],
     [
-     "func_002CAE70",
+     "tuStateMachineRun",
      2928240,
      728,
      2
     ],
     [
-     "func_002CB148",
+     "tuStateStartupReset",
      2928968,
      208,
      2
     ],
     [
-     "func_002CB218",
+     "tuStateEnterReset",
      2929176,
      104,
      2
@@ -61530,19 +61530,19 @@
      2
     ],
     [
-     "func_002CB340",
+     "tuStateDraw",
      2929472,
      96,
      2
     ],
     [
-     "func_002CB3A0",
+     "tuStateFrameEnd",
      2929568,
      80,
      2
     ],
     [
-     "func_002CB3F0",
+     "tuStateDrawHighlightPanel",
      2929648,
      352,
      2
@@ -61578,55 +61578,55 @@
      2
     ],
     [
-     "func_002CB768",
+     "tuStateSheetLookupSetup",
      2930536,
      912,
      2
     ],
     [
-     "func_002CBAF8",
+     "decodeGroupRowsInit",
      2931448,
      540,
      2
     ],
     [
-     "func_002CBD18",
+     "decodeGroupSelectTick",
      2931992,
      996,
      2
     ],
     [
-     "func_002CC100",
+     "decodeGroupFramesDraw",
      2932992,
      364,
      2
     ],
     [
-     "func_002CC270",
+     "decodeTextSlotsInit",
      2933360,
      436,
      2
     ],
     [
-     "func_002CC428",
+     "decodeTextSlotsTick",
      2933800,
      440,
      2
     ],
     [
-     "func_002CC5E0",
+     "decodeTextFramesDraw",
      2934240,
      264,
      2
     ],
     [
-     "func_002CC6E8",
+     "decodeTextStepA",
      2934504,
      152,
      2
     ],
     [
-     "func_002CC780",
+     "decodeTextStepB",
      2934656,
      256,
      2
@@ -61644,7 +61644,7 @@
      2
     ],
     [
-     "func_002CC8F8",
+     "decodeStateUpdate",
      2935032,
      256,
      2
@@ -61662,37 +61662,37 @@
      2
     ],
     [
-     "func_002CCA50",
+     "jpegBuffersRelease",
      2935376,
      120,
      2
     ],
     [
-     "func_002CCAC8",
+     "decodeRowListBuild",
      2935496,
      492,
      2
     ],
     [
-     "func_002CCCB8",
+     "decodeRowListTick",
      2935992,
      392,
      2
     ],
     [
-     "func_002CCE40",
+     "decodeRowFramesDraw",
      2936384,
      288,
      2
     ],
     [
-     "func_002CCF60",
+     "decodeRowPanelDraw",
      2936672,
      444,
      2
     ],
     [
-     "func_002CD120",
+     "decodePlanesSetup",
      2937120,
      952,
      2
@@ -61716,43 +61716,43 @@
      2
     ],
     [
-     "func_002CD9B0",
+     "decodeGroupSlotCapture",
      2939312,
      328,
      2
     ],
     [
-     "func_002CDAF8",
+     "decodeStepDispatch",
      2939640,
      396,
      2
     ],
     [
-     "func_002CDC88",
+     "decodeStateChangeSetup",
      2940040,
      364,
      2
     ],
     [
-     "func_002CDDF8",
+     "decodeSlotFlagRefresh",
      2940408,
      404,
      2
     ],
     [
-     "func_002CDF90",
+     "decodePhaseTick",
      2940816,
      740,
      2
     ],
     [
-     "func_002CE278",
+     "decodeGaugeDrawA",
      2941560,
      748,
      2
     ],
     [
-     "func_002CE568",
+     "decodeGaugeDrawB",
      2942312,
      524,
      2
@@ -61770,7 +61770,7 @@
      2
     ],
     [
-     "func_002CE9C8",
+     "tuSceneSetupPoll",
      2943432,
      212,
      2
@@ -61794,13 +61794,13 @@
      2
     ],
     [
-     "func_002CEBC8",
+     "decodeRecordRead",
      2943944,
      316,
      2
     ],
     [
-     "func_002CED08",
+     "decodeOverlayPlanesDraw",
      2944264,
      784,
      2
@@ -61824,7 +61824,7 @@
      2
     ],
     [
-     "func_002CF098",
+     "xglDirectQueueAppendTextureTrans",
      2945176,
      104,
      2
@@ -61842,25 +61842,25 @@
      2
     ],
     [
-     "func_002CF448",
+     "xglDirectQueueLoadImage",
      2946120,
      204,
      2
     ],
     [
-     "func_002CF518",
+     "xglFontQueueLineScaled",
      2946328,
      524,
      2
     ],
     [
-     "func_002CF728",
+     "xglFontQueueLineFlat",
      2946856,
      380,
      2
     ],
     [
-     "func_002CF8A8",
+     "xglDirectQueueAppendWorldLine",
      2947240,
      480,
      2
@@ -61890,7 +61890,7 @@
      2
     ],
     [
-     "func_002CFC78",
+     "njPlaneSetMatrix",
      2948216,
      208,
      2
@@ -61902,7 +61902,7 @@
      2
     ],
     [
-     "func_002CFDD0",
+     "njPlaneSetTintWord",
      2948560,
      184,
      2
@@ -61926,13 +61926,13 @@
      2
     ],
     [
-     "func_002CFFF0",
+     "njPlaneDrawGlyph",
      2949104,
      1280,
      2
     ],
     [
-     "func_002D04F0",
+     "njPlaneQueueMatrixRows",
      2950384,
      824,
      2
@@ -61944,85 +61944,85 @@
      2
     ],
     [
-     "func_002D0D88",
+     "njPlaneDrawBoxBlend",
      2952584,
      456,
      2
     ],
     [
-     "func_002D0F50",
+     "njPlaneDrawDefault",
      2953040,
      380,
      2
     ],
     [
-     "func_002D10D0",
+     "njPlaneSubmitGsRecords",
      2953424,
      648,
      2
     ],
     [
-     "func_002D1358",
+     "njPlaneDrawRectTwoColors",
      2954072,
      656,
      2
     ],
     [
-     "func_002D15E8",
+     "njPlaneDrawDigitsRight",
      2954728,
      484,
      2
     ],
     [
-     "func_002D17D0",
+     "njPlaneDrawDigitsLeft",
      2955216,
      504,
      2
     ],
     [
-     "func_002D19C8",
+     "njPlaneDrawJpgQuad",
      2955720,
      836,
      2
     ],
     [
-     "func_002D1D10",
+     "njPlaneQueueTexturedRect",
      2956560,
      748,
      2
     ],
     [
-     "func_002D2000",
+     "njPlaneDrawNumberCentred",
      2957312,
      732,
      2
     ],
     [
-     "func_002D22E0",
+     "njPlaneDrawNumberEndingAt",
      2958048,
      476,
      2
     ],
     [
-     "func_002D24C0",
+     "njPlaneDrawTextChar",
      2958528,
      524,
      2
     ],
     [
-     "func_002D26D0",
+     "njPlaneDrawTextRecord",
      2959056,
      588,
      2
     ],
     [
-     "func_002D2920",
+     "njPlaneDrawTextRecordCentred",
      2959648,
      404,
      2
     ],
     [
-     "func_002D2AB8",
+     "njPlaneDrawTextRecordRight",
      2960056,
      352,
      2
@@ -62046,7 +62046,7 @@
      2
     ],
     [
-     "func_002D2C78",
+     "njPlaneDrawRangeGauge",
      2960504,
      812,
      2
@@ -62076,7 +62076,7 @@
      2
     ],
     [
-     "func_002D3890",
+     "xglFontSelectFinalCallback",
      2963600,
      92,
      2
@@ -62088,7 +62088,7 @@
      2
     ],
     [
-     "func_002D3900",
+     "sbNativeMpegPlay",
      2963712,
      368,
      2
@@ -62118,7 +62118,7 @@
      2
     ],
     [
-     "func_002D3B28",
+     "sbNativeTableFlagMark",
      2964264,
      108,
      2
@@ -62196,7 +62196,7 @@
      2
     ],
     [
-     "func_002D4390",
+     "soundDriverStepPlaneRecords",
      2966416,
      488,
      2
@@ -62274,7 +62274,7 @@
      2
     ],
     [
-     "func_002D4D90",
+     "soundPlaneObjectDraw",
      2968976,
      2132,
      2

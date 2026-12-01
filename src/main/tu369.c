@@ -407,8 +407,8 @@ typedef struct PlaneMark {
 } PlaneMark;
 
 void njPlaneSetOffset(NjPlane *plane, f32 x, f32 y);
-void func_002D2000(NjPlane *plane, s32 value, s32 mode);
-void func_002C3C20(PlaneMark *mark);
+void njPlaneDrawNumberCentred(NjPlane *plane, s32 value, s32 mode);
+void seVoiceLabelDraw(PlaneMark *mark);
 
 const char gPlaneSlotDebugFormat[24] = "[%d][%02d]";
 
@@ -451,7 +451,7 @@ void planeGroupDraw(s32 planeGroup) {
                     break;
                 }
                 njPlaneSetOffset(&gPlaneSlots.planeBank[planeGroup][slotNumber].plane, screenX, screenY);
-                func_002D2000(&gPlaneSlots.planeBank[planeGroup][slotNumber].plane, amount,
+                njPlaneDrawNumberCentred(&gPlaneSlots.planeBank[planeGroup][slotNumber].plane, amount,
                               gPlaneSlots.planeBank[planeGroup][slotNumber].animFrame);
                 if ((gPlaneSlots.planeBank[planeGroup][slotNumber].digitMask & 4) &&
                     gPlaneSlots.planeBank[planeGroup][slotNumber].digitSteps[0] != 0) {
@@ -461,7 +461,7 @@ void planeGroupDraw(s32 planeGroup) {
                     mark.markValue = gPlaneSlots.planeBank[planeGroup][slotNumber].digitY[0];
                     mark.unk_0c = 18;
                     mark.markKind = 5;
-                    func_002C3C20(&mark);
+                    seVoiceLabelDraw(&mark);
                 }
                 if ((gPlaneSlots.planeBank[planeGroup][slotNumber].digitMask & 2) &&
                     gPlaneSlots.planeBank[planeGroup][slotNumber].digitSteps[1] != 0) {
@@ -471,7 +471,7 @@ void planeGroupDraw(s32 planeGroup) {
                     mark.markValue = gPlaneSlots.planeBank[planeGroup][slotNumber].digitY[1];
                     mark.unk_0c = 18;
                     mark.markKind = 2;
-                    func_002C3C20(&mark);
+                    seVoiceLabelDraw(&mark);
                 }
                 if ((gPlaneSlots.planeBank[planeGroup][slotNumber].digitMask & 1) &&
                     gPlaneSlots.planeBank[planeGroup][slotNumber].digitSteps[2] != 0) {
@@ -481,7 +481,7 @@ void planeGroupDraw(s32 planeGroup) {
                     mark.markValue = gPlaneSlots.planeBank[planeGroup][slotNumber].digitY[2];
                     mark.unk_0c = 18;
                     mark.markKind = 1;
-                    func_002C3C20(&mark);
+                    seVoiceLabelDraw(&mark);
                 }
             }
         }

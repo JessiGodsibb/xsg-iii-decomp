@@ -1089,7 +1089,7 @@ segments:
       - { type: bss, vram: 0x005E1F00, name: tu370 }
       - { type: bss, vram: 0x005E2550, name: tu371 }
       - { type: bss, vram: 0x005EA640, name: tu373 }
-      - { type: bss, vram: 0x005EAEFC, name: tu367 }
+      - { type: bss, vram: 0x005EAB90, name: tu367 }
       - { type: bss, vram: 0x005EE490, name: tu374 }
       - { type: bss, vram: 0x005EFE50, name: tu377 }
       - { type: bss, vram: 0x005EFE80, name: tu381 }

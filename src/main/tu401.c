@@ -76,7 +76,7 @@ void njPlaneSetOffset(NjPlane *element, float x, float y);
 void njPlaneSetOrigin(NjPlane *element, float scale, float y);
 void njPlaneSetLevel(NjPlane *element, float value);
 void njPlaneSetMode(NjPlane *element, int count);
-void func_002D10D0(NjPlane *element);
+void njPlaneSubmitGsRecords(NjPlane *element);
 
 /* One plane of the ring: the NjPlane record at +0x00, then 0x40 bytes this TU does not model (the ring stride is 0xC0). */
 typedef struct PlaneRingSlot {
@@ -109,7 +109,7 @@ void planeRingDraw(void)
         njPlaneSetOffset(&planes[6].plane, D_00609040.ringOriginX + 17.0f + 1.0f, D_00609040.ringSpanStart + 1);
         njPlaneSetOffset(&planes[7].plane, D_00609040.ringOriginX + 17.0f - 1.0f, D_00609040.ringSpanStart + 1);
         for (planeIndex = 0; planeIndex < 8; planeIndex++) {
-            func_002D10D0(&planes[planeIndex].plane);
+            njPlaneSubmitGsRecords(&planes[planeIndex].plane);
         }
     }
 }

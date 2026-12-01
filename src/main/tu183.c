@@ -211,14 +211,14 @@ void seFontApplyAlpha(s32 rawAlpha) {
 }
 
 s32 seIsEnabled();
-s32 func_002CA0F8();
+s32 seFrameUpdate();
 s32 seSystemShutdown();
 s32 seIsInitialized();
 
 void seVoiceRefreshState(void)
 {
   s32 voiceControlBitsRefreshed;
-  func_002CA0F8();
+  seFrameUpdate();
   if (seIsEnabled() != 0)
   {
     voiceControlBitsRefreshed = gSaveLoadMenuStorage->voiceControlBits | 2;
@@ -245,7 +245,7 @@ void seVoiceRefreshState(void)
   }
 }
 
-void func_002CA198();
+void seSettingsHookUpdate();
 
 void seFontApplyFullAlpha(s32 rawAlpha) {
     s32 fontAlpha;
@@ -255,7 +255,7 @@ void seFontApplyFullAlpha(s32 rawAlpha) {
     if (fontAlpha != 0x80) {
         return;
     }
-    func_002CA198();
+    seSettingsHookUpdate();
     fontQueueSpriteBlack();
 }
 

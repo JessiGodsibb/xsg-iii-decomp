@@ -626,14 +626,14 @@ void gifStateReset(void);
 void gifStateAddReg(int gifAddress, u64 gifData);
 void gifStateFlush(void);
 void gameClearRuntimeFlag(void);
-void func_002D3890(s32 flag);
+void xglFontSelectFinalCallback(s32 flag);
 void captionStepText(s32 status, s32 flag);
 void xglFontFlush(void);
 extern s32 gEventViewerPaused;
 void eventViewerFrameCallback(void *packet);
 
 /* Writes one GIF packet that sets the scissor to 0..512 x 0..448, then leaves the
- * exchange: func_002D3890 while the exchange runs, else gameClearRuntimeFlag. */
+ * exchange: xglFontSelectFinalCallback while the exchange runs, else gameClearRuntimeFlag. */
 void eventViewerFrameCallback(void *packet) {
     sceVif1PkCnt(packet, 0);
     sceVif1PkOpenDirectHLCode(packet, 0);
@@ -642,7 +642,7 @@ void eventViewerFrameCallback(void *packet) {
     gifStateFlush();
     sceVif1PkCloseDirectHLCode(packet);
     if (gEventViewerPaused != 0 && gEventViewerExchangeSuspended != 2) {
-        func_002D3890(1);
+        xglFontSelectFinalCallback(1);
     } else {
         gameClearRuntimeFlag();
     }

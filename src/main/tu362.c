@@ -33,8 +33,8 @@ typedef float f32;
 typedef short s16;
 
 #include "main/njPlane.h"
-
 #include "shared.h"
+
 /* One 0xCF0-byte slot record: the three slots at D_005C25C0 (stride 0xCF0) and the global record gFallbackSlotRecord. */
 typedef struct StyleByte {
     u8 value;
@@ -836,7 +836,7 @@ void njPlaneInit(NjPlane *plane);
 void njPlaneSetOffset(NjPlane *plane, f32 x, f32 y);
 void njPlaneSetLevel(NjPlane *plane, f32 level);
 void njPlaneSetMode(NjPlane *plane, s32 mode);
-void func_002CFFF0();
+void njPlaneDrawGlyph();
 
 void slotDrawPlanes(SlotRecord *anchoredSlot) {
     s32 plane_buffer[0x30];
@@ -862,7 +862,7 @@ void slotDrawPlanes(SlotRecord *anchoredSlot) {
             planeOffsets += 2;
             njPlaneSetOffset((NjPlane *) &plane_buffer[0], (f32) (base_x + offset_x),
                              (f32) (base_y + offset_y));
-            func_002CFFF0(&plane_buffer[0], 0x89, 0);
+            njPlaneDrawGlyph(&plane_buffer[0], 0x89, 0);
         }
     }
 }
@@ -921,19 +921,8 @@ typedef struct SlotRecordAlt {
     u8 unk_CE9[0x7];   /* 0xCE9 */
 } SlotRecordAlt;
 
-typedef struct EffectPoolRecord {
-    s32 headWordA;
-    s32 headWordB;
-    u8 unk_08[0x24 - 0x08];
-    s32 tailWordA;
-    s32 tailWordC;
-    s32 tailWordD;
-    s32 tailWordB;
-    s32 resetWord;
-    u8 unk_38[0xE40 - 0x38];
-} EffectPoolRecord;
+#include "main/tu371.h"
 
-extern EffectPoolRecord gEffectPool[];
 void fontQueueColorState(s32 colour);
 void fontQueueRectTwoColors(s16 *rect, s32 colourA, s32 colourB, s32 flags);
 void fontDrawAtlasCell(s32 x, s32 y, s32 index);
@@ -1004,11 +993,11 @@ void fallbackSlotDraw(s32 drawMode) {
                 func_002BE480(gFallbackSlotRecord[0].label);
                 func_002BE480(&gFallbackSlotRecord[0].label[0x38]);
             }
-            func_002CFFF0(&gFallbackSlotRecord[0].unk_188[0x3E8], 0x7A, 0);
-            func_002CFFF0(&gFallbackSlotRecord[0].unk_188[0x4A8], 0x7A, 0);
-            func_002CFFF0(&gFallbackSlotRecord[0].unk_188[0x568], 0x7A, 0);
-            func_002CFFF0(&gFallbackSlotRecord[0].unk_188[0x628], 0x7A, 0);
-            func_002CFFF0(&gFallbackSlotRecord[0].unk_188[0x6E8], 0x7A, 0);
+            njPlaneDrawGlyph(&gFallbackSlotRecord[0].unk_188[0x3E8], 0x7A, 0);
+            njPlaneDrawGlyph(&gFallbackSlotRecord[0].unk_188[0x4A8], 0x7A, 0);
+            njPlaneDrawGlyph(&gFallbackSlotRecord[0].unk_188[0x568], 0x7A, 0);
+            njPlaneDrawGlyph(&gFallbackSlotRecord[0].unk_188[0x628], 0x7A, 0);
+            njPlaneDrawGlyph(&gFallbackSlotRecord[0].unk_188[0x6E8], 0x7A, 0);
             xglFontFreeBuffer();
             njPlaneInit(&planeBuffer.plane);
             njPlaneSetMode(&planeBuffer.plane, 2);
@@ -1030,7 +1019,7 @@ void fallbackSlotDraw(s32 drawMode) {
                 njPlaneSetLevel(&planeBuffer.plane,
                                 (f32) gFallbackSlotAlt.levels[barIndex]);
                 if (gFallbackSlotAlt.shade[barIndex] != 0) {
-                    func_002CFFF0(&planeBuffer.plane,
+                    njPlaneDrawGlyph(&planeBuffer.plane,
                                   gFallbackSlotAlt.shade[barIndex] + 117, 0);
                 }
                 barIndex++;
@@ -1097,8 +1086,8 @@ void fallbackSlotDraw(s32 drawMode) {
                 njStringSetCounter(gFallbackSlotRecord[0].text,
                                    gFallbackSlotRecord[0].pairFirst);
                 func_002D8358(gFallbackSlotRecord[0].text);
-                func_002CFFF0(&gFallbackSlotRecord[0].unk_188[0x328], 0x7B, 0);
-                func_002CFFF0(&gFallbackSlotRecord[0].unk_188[0x268], 0x7B, 0);
+                njPlaneDrawGlyph(&gFallbackSlotRecord[0].unk_188[0x328], 0x7B, 0);
+                njPlaneDrawGlyph(&gFallbackSlotRecord[0].unk_188[0x268], 0x7B, 0);
             }
         }
         break;
@@ -1116,11 +1105,11 @@ void fallbackSlotDraw(s32 drawMode) {
             if (gFallbackSlotRecord[0].displayMode >= 2) {
                 func_002BE480(gFallbackSlotRecord[0].label);
             }
-            func_002CFFF0(&gFallbackSlotRecord[0].unk_188[0x3E8], 0x7A, 0);
-            func_002CFFF0(&gFallbackSlotRecord[0].unk_188[0x4A8], 0x7A, 0);
-            func_002CFFF0(&gFallbackSlotRecord[0].unk_188[0x568], 0x7A, 0);
-            func_002CFFF0(&gFallbackSlotRecord[0].unk_188[0x628], 0x7A, 0);
-            func_002CFFF0(&gFallbackSlotRecord[0].unk_188[0x6E8], 0x7A, 0);
+            njPlaneDrawGlyph(&gFallbackSlotRecord[0].unk_188[0x3E8], 0x7A, 0);
+            njPlaneDrawGlyph(&gFallbackSlotRecord[0].unk_188[0x4A8], 0x7A, 0);
+            njPlaneDrawGlyph(&gFallbackSlotRecord[0].unk_188[0x568], 0x7A, 0);
+            njPlaneDrawGlyph(&gFallbackSlotRecord[0].unk_188[0x628], 0x7A, 0);
+            njPlaneDrawGlyph(&gFallbackSlotRecord[0].unk_188[0x6E8], 0x7A, 0);
             xglFontFreeBuffer();
             njPlaneInit(&planeBuffer.plane);
             njPlaneSetMode(&planeBuffer.plane, 2);
@@ -1142,7 +1131,7 @@ void fallbackSlotDraw(s32 drawMode) {
                 njPlaneSetLevel(&planeBuffer.plane,
                                 (f32) gFallbackSlotAlt.levels[barIndex]);
                 if (gFallbackSlotAlt.shade[barIndex] != 0) {
-                    func_002CFFF0(&planeBuffer.plane,
+                    njPlaneDrawGlyph(&planeBuffer.plane,
                                   gFallbackSlotAlt.shade[barIndex] + 117, 0);
                 }
                 barIndex++;
@@ -1209,8 +1198,8 @@ void fallbackSlotDraw(s32 drawMode) {
                 njStringSetCounter(gFallbackSlotRecord[0].text,
                                    gFallbackSlotRecord[0].pairFirst);
                 func_002D8358(gFallbackSlotRecord[0].text);
-                func_002CFFF0(&gFallbackSlotRecord[0].unk_188[0x328], 0x7B, 0);
-                func_002CFFF0(&gFallbackSlotRecord[0].unk_188[0x268], 0x7B, 0);
+                njPlaneDrawGlyph(&gFallbackSlotRecord[0].unk_188[0x328], 0x7B, 0);
+                njPlaneDrawGlyph(&gFallbackSlotRecord[0].unk_188[0x268], 0x7B, 0);
             }
         }
         break;
@@ -1572,7 +1561,7 @@ void fallbackBubbleLayout(f32 x, f32 y) {
 s32 drawEntrySetScale(void *, s32);
 void njStringSetAlpha(void *, s32);
 s32 sineWaveValue16();
-s32 func_002CFDD0(void *, u64);
+s32 njPlaneSetTintWord(void *, u64);
 char *func_00A85070(s32, s32, s32);
 char *func_00A85028(s32);
 
@@ -1682,9 +1671,9 @@ void hudSlotSecondUpdate(SlotRecordSecond *slot) {
         }
     }
     if (slot->maskA != 0) {
-        func_002CFDD0(slot->plane_a, (u64) (sineWaveValue16() * 2 + 64) << 24 | 0x808080);
+        njPlaneSetTintWord(slot->plane_a, (u64) (sineWaveValue16() * 2 + 64) << 24 | 0x808080);
     } else {
-        func_002CFDD0(slot->plane_a, 0x808080);
+        njPlaneSetTintWord(slot->plane_a, 0x808080);
     }
     for (i = 0; i < 16; i++) {
         if ((slot->maskB >> i) & 1) {
@@ -1701,9 +1690,9 @@ void hudSlotSecondUpdate(SlotRecordSecond *slot) {
         slot->resetByteB = 0;
     }
     if (slot->maskB != 0) {
-        func_002CFDD0(slot->plane_b, (u64) (sineWaveValue16() * 2 + 64) << 24 | 0x808080);
+        njPlaneSetTintWord(slot->plane_b, (u64) (sineWaveValue16() * 2 + 64) << 24 | 0x808080);
     } else {
-        func_002CFDD0(slot->plane_b, 0x808080);
+        njPlaneSetTintWord(slot->plane_b, 0x808080);
     }
     if (slot->resetByteB >= 0) {
         njStringSetCounter(slot->string, slot->effects[slot->resetByteA]);
@@ -1814,7 +1803,7 @@ void hudSlotThirdDrawRing(SlotRecordThird *slot) {
             njPlaneSetMode((NjPlane *) ringPlaneWords, 0x22);
             njPlaneSetOffset((NjPlane *) ringPlaneWords, (f32) (anchorX + gHudRingOffsets[ringIndex * 2]),
                              (f32) (anchorY + gHudRingOffsets[ringIndex * 2 + 1]));
-            func_002CFFF0(ringPlaneWords, frameIndex + 33, 0);
+            njPlaneDrawGlyph(ringPlaneWords, frameIndex + 33, 0);
         }
     }
 }
@@ -1906,9 +1895,9 @@ void hudSlotFourthUpdate(SlotRecordFourth *slot) {
         }
     }
     if (slot->maskA != 0) {
-        func_002CFDD0((NjPlane *) slot->plane_a, (u64) (sineWaveValue16() * 2 + 64) << 24 | 0x808080);
+        njPlaneSetTintWord((NjPlane *) slot->plane_a, (u64) (sineWaveValue16() * 2 + 64) << 24 | 0x808080);
     } else {
-        func_002CFDD0((NjPlane *) slot->plane_a, 0x808080);
+        njPlaneSetTintWord((NjPlane *) slot->plane_a, 0x808080);
     }
     for (i = 0; i < 16; i++) {
         mask = slot->maskB;
@@ -1928,9 +1917,9 @@ void hudSlotFourthUpdate(SlotRecordFourth *slot) {
         slot->resetByteB = 0;
     }
     if (slot->maskB & -2) {
-        func_002CFDD0((NjPlane *) slot->plane_b, (u64) (sineWaveValue16() * 2 + 64) << 24 | 0x808080);
+        njPlaneSetTintWord((NjPlane *) slot->plane_b, (u64) (sineWaveValue16() * 2 + 64) << 24 | 0x808080);
     } else {
-        func_002CFDD0((NjPlane *) slot->plane_b, 0x808080);
+        njPlaneSetTintWord((NjPlane *) slot->plane_b, 0x808080);
     }
     if (slot->resetByteB >= 0) {
         njStringSetCounter(slot->string2, slot->list[slot->resetByteA]);
@@ -2395,7 +2384,6 @@ s32 gSlotLayoutTableB[24] = {
 };
 
 /* ---- head of former main/tu364.c ---- */
-
 typedef unsigned short u16;
 
 /* State A of the package (D_005D0670): the words the package code reads and clears. Its 0x18-byte entries are read
@@ -2427,15 +2415,16 @@ extern s32 mrPackPendingFlag[3];
 extern s32 mrPackStatusLatch[];
 extern s32 mrPackModeBActive[];
 extern u16 D_004B34A2[];
-extern s32 D_005D0670[];
 extern s32 gNjPlaneRegistryStorage[];
 
 #define gMrPackModeAState (*(MrPackModeAState *) D_005D0670)
 #define gNjPlaneRegistry (*(NjPlaneRegistry *) gNjPlaneRegistryStorage)
 
-void func_002B45F8(void);  /* merge: prototype of the definition below */
+void func_002B45F8(void);
+/* merge: prototype of the definition below */
 void njPlaneBlockInit(void);
-void njPlaneNoopStep(void);  /* merge: prototype of the definition below */
+void njPlaneNoopStep(void);
+/* merge: prototype of the definition below */
 s32 sceneLinkSubmitPacket();
 
 /* ---- former main/tu364.c ---- */
@@ -2446,9 +2435,11 @@ void mrPackSystemInit(void) {
     njPlaneNoopStep();
 }
 
-void mrPackModeALayout(void);  /* merge: prototype of the definition below */
-void mrPackModeBLayout(void);  /* merge: prototype of the definition below */
+void mrPackModeALayout(void);
+/* merge: prototype of the definition below */
+void mrPackModeBLayout(void);
 
+/* merge: prototype of the definition below */
 void mrPackUpdateModes(void) {
     if (mrPackModeAActive[0] != 0) {
         mrPackModeALayout();
@@ -2458,8 +2449,9 @@ void mrPackUpdateModes(void) {
     }
 }
 
-void mrPackModeBFadeOut(void);  /* merge: prototype of the definition below */
+void mrPackModeBFadeOut(void);
 
+/* merge: prototype of the definition below */
 void mrPackTickModeBOff(void) {
     if (mrPackModeBActive[0] == 0) {
         mrPackModeBFadeOut();
@@ -2704,9 +2696,11 @@ void mrPackClearStateB(void)
     gNjPlaneRegistry.unmodeled_11694 = 0;
 }
 
-void mrPackStateAStepStage(void);  /* merge: prototype of the definition below */
-void mrPackModeBClampWindow(void);  /* merge: prototype of the definition below */
+void mrPackStateAStepStage(void);
+/* merge: prototype of the definition below */
+void mrPackModeBClampWindow(void);
 
+/* merge: prototype of the definition below */
 void mrPackFinishCurrent(void)
 {
     if (mrPackModeAActive[0] != 0)
@@ -2724,8 +2718,9 @@ void mrPackFinishCurrent(void)
 }
 
 s32 mrPackStateAStepBack();
-void mrPackModeBShrinkWindow(void);  /* merge: prototype of the definition below */
+void mrPackModeBShrinkWindow(void);
 
+/* merge: prototype of the definition below */
 void mrPackFlushCurrent(void)
 {
     if (mrPackModeAActive[0] != 0)
@@ -2802,8 +2797,9 @@ void mrPackTickStateA(void) {
 
 s32 mrPackGetCurrentId(void);
 s32 mrPackModeACountdown();
-void mrPackModeBStep(void);  /* merge: prototype of the definition below */
+void mrPackModeBStep(void);
 
+/* merge: prototype of the definition below */
 void mrPackUpdateByState(void) {
     if (mrPackGetCurrentId() == 0) {
         if (D_004B34A2[0] & 0x1000) {
@@ -2916,7 +2912,6 @@ extern s32 gNjPlaneRegistryStorage[12];
 extern s32 gNjPlaneBlockStorage[192];
 
 /* ---- head of former main/tu365.c ---- */
-
 typedef struct MrPackStateATimers {
     s32 unmodeled_0000;       /* +0x000 */
     float unmodeledFloat0004; /* +0x004: set to 321.0 by the state reset */
@@ -2936,8 +2931,7 @@ extern s32 D_005D06A0[88];
 extern s32 D_005D0DC0[60];
 /* merge: declared above: s32 njPlaneInit(); */
 /* merge: declared above: s32 njPlaneSetMode(); */
-s32 func_002C8D68();
-void *memset(void *destination, s32 value, unsigned int size);
+s32 subHostInit();
 
 /* ---- former main/tu365.c ---- */
 /* Initialises pack state A: the three plane records of the timers block, the offset plane and the
@@ -2951,7 +2945,7 @@ void func_002B45F8(void) {
     entryPlane = D_005D06A0 + 96;
     entryPlanesLeft = 2;
     do {
-        func_002C8D68(entryPlane, 14);
+        subHostInit(entryPlane, 14);
         entryPlane = entryPlane + 120;
         entryPlanesLeft -= 1;
     } while (entryPlanesLeft >= 0);
@@ -2970,8 +2964,6 @@ void func_002B45F8(void) {
     packStateA->unmodeled_085C = 0;
     packStateA->unmodeled_0860 = 0;
 }
-
-extern s32 D_005D0670[];
 
 typedef struct MrPackEntry {
     s32 textId; /* +0x00 */
@@ -3000,8 +2992,6 @@ typedef struct MrPackStateATimersView {
 } MrPackStateATimersView;
 
 #define gMrPackStateATimers (*(MrPackStateATimersView *) D_005D0670)
-
-extern s32 gHudOffsetLimits[];
 
 /* Stores origin + offset for slot index, clamping offset to the limits gHudOffsetLimits[index]; returns 1 when the
  * clamped offset sits exactly on both limits. */
@@ -3341,17 +3331,15 @@ typedef struct MrPackStateATimersFourth {
 
 extern s32 D_005D0820[360];
 s32 xglFontGetAlphaScale(void);
-s32 xglFontGetColorIndex(void);
 void fontQueueDepthTest(s32 enable);
 void njPlaneSetLevelInt(s32 *plane, s32 level);
 void subObjectTextSetAlpha(s32 *plane, s32 alpha);
-void func_002CFFF0(s32 *plane, s32 a, s32 b);
+void njPlaneDrawGlyph(s32 *plane, s32 a, s32 b);
 void seVoiceDrawShadowPair(s32 x, s32 y, s32 a, s32 b);
-void xglFontSetColorIndex(s32 index);
 void xglFontSetAlphaScale(s32 scale);
 void func_0021B740(short *rect, s32 a, s32 b, s32 c);
 void planeHostFlushMode(s32 *plane);
-void func_002C8F48(s32 *plane);
+void planeHostPlaceString(s32 *plane);
 
 /* Mode B fade-out (mrPackTickModeBOff while mode B is inactive): draws the three planes and the box at
  * the fade level, then restores the font colour and alpha saved on entry. */
@@ -3384,7 +3372,7 @@ void mrPackModeBFadeOut(void) {
     boxRect[2] = ((originX + 0x714) << 4) + 8;
     boxRect[3] = (originY << 4) + 0x77D8;
     njPlaneSetLevel((D_005D0820 - 96), planeState->resetWord0854);
-    func_002CFFF0((D_005D0820 - 96), 20, 0);
+    njPlaneDrawGlyph((D_005D0820 - 96), 20, 0);
     seVoiceDrawShadowPair((s32) planeState->originX, (s32) (planeState->originY + 16.0f), 165, planeState->resetWord0854);
 
     if (planeState->pendingValue < 3) {
@@ -3398,17 +3386,15 @@ void mrPackModeBFadeOut(void) {
     planeHostFlushMode(D_005D0820);
     planeHostFlushMode((D_005D0820 + 120));
     planeHostFlushMode((D_005D0820 + 240));
-    func_002C8F48(D_005D0820);
-    func_002C8F48((D_005D0820 + 120));
-    func_002C8F48((D_005D0820 + 240));
+    planeHostPlaceString(D_005D0820);
+    planeHostPlaceString((D_005D0820 + 120));
+    planeHostPlaceString((D_005D0820 + 240));
     xglFontSetColorIndex(savedColorIndex);
     xglFontSetAlphaScale(savedAlphaByte);
 }
 
 extern unsigned char gNjPlaneWorkBuffer[3072];
-
 /* State block at gNjPlaneRegistryStorage; the words at 0x11690..0x116A4 are cleared by njPlaneBlockInit. */
-
 void drawObjectRegistryReset();
 void njStateNoOp();
 
@@ -3430,7 +3416,6 @@ typedef struct NjPlaneBlock {
 void func_002D6978();
 void njStringSetZoom();
 void njStringSetFlags();
-void *memset(void *destination, s32 value, unsigned int size);
 
 void njPlaneBlockInit(void) {
     s32 stringIndex;
@@ -4159,12 +4144,11 @@ typedef struct NjPlaneRegistry_2B6078 {
 
 #define gNjPlaneRegistry_2B6078 (*(NjPlaneRegistry_2B6078 *) gNjPlaneRegistryStorage)
 
-void njPlaneSetOrigin(NjPlane *, f32, f32);
 void njPlaneSetCurrentOffset(f32, f32);
 void njStringSetCounter();
 void drawObjectSetPosition(u8 *, f32, f32);
 void drawObjectRegistryDraw(void);
-void func_002C14E8(void);
+void selectPanelRefresh(void);
 s32 sceneLinkLookupEntry(s32);
 extern s32 gMrPackCursorOffset[2];
 
@@ -4285,7 +4269,7 @@ void mrPackModeBLayout(void) {
         break;
     case 10:
         njPlaneSetCurrentOffset(gMrPackCursorOffset[0], gMrPackCursorOffset[1]);
-        func_002C14E8();
+        selectPanelRefresh();
         break;
     case 0:
     case 7:
@@ -4410,17 +4394,13 @@ typedef union NjRowTransform {
 extern s32 gMrPackSheet[12];
 void func_0021B740(s16 *rect, s32 count, s32 b, s32 c);
 void func_0021FCE0(s32 *sheet);
-void func_002C0D90(s32 a, s32 b);
-void func_002C1028(s32 a, s32 b);
-void func_002C18A8(void);
-void func_002C6FF8(NjRowTransform *transform, s32 a, s32 b, s32 c, s32 d);
-void func_002CF518(u64 start, u64 end, NjRowTransform *transform);
-void func_002D0D88(NjPlane *plane, s32 a, u32 b, s32 c);
-void func_002D1358(NjPlane *plane);
-void fontQueueColorState(s32 colour);
-s32 xglFontGetStateMask(void);
-s32 xglFontGetColorIndex(void);
-void xglFontSetColorIndex(s32 index);
+void drawTwoPanelHeader(s32 a, s32 b);
+void drawThreeColumnPanel(s32 a, s32 b);
+void wavePanelDraw(void);
+void njPlaneTintVectorSetRgba(NjRowTransform *transform, s32 a, s32 b, s32 c, s32 d);
+void xglFontQueueLineScaled(u64 start, u64 end, NjRowTransform *transform);
+void njPlaneDrawBoxBlend(NjPlane *plane, s32 a, u32 b, s32 c);
+void njPlaneDrawRectTwoColors(NjPlane *plane);
 void xglFontDrawStringScaled(s32 x, s32 y, s32 text, s32 size);
 s32 xglFontDrawDigitsLower(s32 x, s32 y, s32 value, s32 digits);
 void sheetFrameDrawText(s32 *sheet, s32 row, u32 colour, s32 text);
@@ -4428,7 +4408,6 @@ void sheetFrameDrawValue(s32 *sheet, s32 row, u32 colour, s32 value);
 void sheetFrameSetCellAlpha(s32 *sheet, s32 row, s32 alpha);
 void sheetFrameDrawBox(void *box);
 void drawObjectRefresh(void *object);
-s32 sineWaveValue16(void);
 
 /* Mode B draw (mrPackTickModeB): frame, header and entry rows for the current layoutMode.
  * Modes 2-4 draw the sheet, mode 5 the object list and mode 6 the numbered rows. */
@@ -4450,22 +4429,22 @@ void mrPackModeBDraw(void) {
         switch (gNjPlaneRegistry_2B6A80.layoutMode) {
         case 1:
         case 9:
-            func_002D0D88(&gNjPlaneRegistry_2B6A80.planeSlots[0].plane, 0x11, 0x73312A29, 1);
-            func_002D0D88(&gNjPlaneRegistry_2B6A80.planeSlots[1].plane, 0x11, 0x73312A29, 1);
-            func_002C6FF8(&transform, 50, 55, 66, 128);
+            njPlaneDrawBoxBlend(&gNjPlaneRegistry_2B6A80.planeSlots[0].plane, 0x11, 0x73312A29, 1);
+            njPlaneDrawBoxBlend(&gNjPlaneRegistry_2B6A80.planeSlots[1].plane, 0x11, 0x73312A29, 1);
+            njPlaneTintVectorSetRgba(&transform, 50, 55, 66, 128);
             for (i = 0; i < gNjPlaneRegistry_2B6A80.packEntryCount; i++) {
                 transform.words[4] = gNjPlaneRegistry_2B6A80.planeSlots[0].plane.offset_x + 3.0f;
                 transform.words[8] = gNjPlaneRegistry_2B6A80.planeSlots[0].plane.offset_x +
                                      gNjPlaneRegistry_2B6A80.planeSlots[0].plane.origin_x - 3.0f;
                 transform.words[5] = transform.words[9] =
                     gNjPlaneRegistry_2B6A80.headerY + 14.0f + i * 25.0f;
-                func_002CF518(transform.pairs[2], transform.pairs[4], &transform);
+                xglFontQueueLineScaled(transform.pairs[2], transform.pairs[4], &transform);
                 transform.words[4] = gNjPlaneRegistry_2B6A80.planeSlots[1].plane.offset_x + 3.0f;
                 transform.words[8] = gNjPlaneRegistry_2B6A80.planeSlots[1].plane.offset_x +
                                      gNjPlaneRegistry_2B6A80.planeSlots[1].plane.origin_x - 3.0f;
                 transform.words[5] = transform.words[9] =
                     gNjPlaneRegistry_2B6A80.headerY + 14.0f + i * 25.0f;
-                func_002CF518(transform.pairs[2], transform.pairs[4], &transform);
+                xglFontQueueLineScaled(transform.pairs[2], transform.pairs[4], &transform);
             }
             fontQueueColorState(0x80562E2D);
             xglFontDrawStringScaled(((s32) gNjPlaneRegistry_2B6A80.headerX * 16 + 0x70E8) & 0xFFF8,
@@ -4476,7 +4455,7 @@ void mrPackModeBDraw(void) {
                                     gNjPlaneRegistry_2B6A80.headerText1, 13);
             waveValue = sineWaveValue16();
             njPlaneSetLevel(&gNjPlaneRegistry_2B6A80.planeSlots[4].plane, (waveValue + 42));
-            func_002D1358(&gNjPlaneRegistry_2B6A80.planeSlots[4].plane);
+            njPlaneDrawRectTwoColors(&gNjPlaneRegistry_2B6A80.planeSlots[4].plane);
             rectLeft = rectRight = ((s32) ((f32 *) D_005D0670)[0]) * 16;
             rectTop = rectBottom = (s32) ((f32 *) D_005D0670)[1] * 16;
             rectRight += 0x7148;
@@ -4511,21 +4490,21 @@ void mrPackModeBDraw(void) {
             }
             break;
         case 8:
-            func_002D0D88(&gNjPlaneRegistry_2B6A80.planeSlots[0].plane, 0x11, 0x73312A29, 1);
-            func_002C6FF8(&transform, 50, 55, 66, 128);
+            njPlaneDrawBoxBlend(&gNjPlaneRegistry_2B6A80.planeSlots[0].plane, 0x11, 0x73312A29, 1);
+            njPlaneTintVectorSetRgba(&transform, 50, 55, 66, 128);
             for (i = 0; i < gNjPlaneRegistry_2B6A80.packEntryCount; i++) {
                 transform.words[4] = gNjPlaneRegistry_2B6A80.planeSlots[0].plane.offset_x + 3.0f;
                 transform.words[8] = gNjPlaneRegistry_2B6A80.planeSlots[0].plane.offset_x +
                                      gNjPlaneRegistry_2B6A80.planeSlots[0].plane.origin_x - 3.0f;
                 transform.words[5] = transform.words[9] =
                     gNjPlaneRegistry_2B6A80.headerY + 14.0f + i * 25.0f;
-                func_002CF518(transform.pairs[2], transform.pairs[4], &transform);
+                xglFontQueueLineScaled(transform.pairs[2], transform.pairs[4], &transform);
                 transform.words[4] = gNjPlaneRegistry_2B6A80.planeSlots[1].plane.offset_x + 3.0f;
                 transform.words[8] = gNjPlaneRegistry_2B6A80.planeSlots[1].plane.offset_x +
                                      gNjPlaneRegistry_2B6A80.planeSlots[1].plane.origin_x - 3.0f;
                 transform.words[5] = transform.words[9] =
                     gNjPlaneRegistry_2B6A80.headerY + 14.0f + i * 25.0f;
-                func_002CF518(transform.pairs[2], transform.pairs[4], &transform);
+                xglFontQueueLineScaled(transform.pairs[2], transform.pairs[4], &transform);
             }
             fontQueueColorState(0x80562E2D);
             xglFontDrawStringScaled(((s32) gNjPlaneRegistry_2B6A80.headerX * 16 + 0x70E8) & 0xFFF8,
@@ -4533,7 +4512,7 @@ void mrPackModeBDraw(void) {
                                     gNjPlaneRegistry_2B6A80.headerText0, 13);
             waveValue = sineWaveValue16();
             njPlaneSetLevel(&gNjPlaneRegistry_2B6A80.planeSlots[4].plane, (waveValue + 42));
-            func_002D1358(&gNjPlaneRegistry_2B6A80.planeSlots[4].plane);
+            njPlaneDrawRectTwoColors(&gNjPlaneRegistry_2B6A80.planeSlots[4].plane);
             rectLeft = rectRight = ((s32) ((f32 *) D_005D0670)[0]) * 16;
             rectTop = rectBottom = (s32) ((f32 *) D_005D0670)[1] * 16;
             rectRight += 0x7148;
@@ -4605,10 +4584,10 @@ void mrPackModeBDraw(void) {
             break;
         case 5:
             xglFontSetColorIndex(0xFFFFF1);
-            func_002C0D90(85, 156);
+            drawTwoPanelHeader(85, 156);
             waveValue = sineWaveValue16();
             njPlaneSetLevel(&gNjPlaneRegistry_2B6A80.planeSlots[4].plane, (waveValue + 42));
-            func_002D1358(&gNjPlaneRegistry_2B6A80.planeSlots[4].plane);
+            njPlaneDrawRectTwoColors(&gNjPlaneRegistry_2B6A80.planeSlots[4].plane);
             for (i = 0; i < gNjPlaneRegistry_2B6A80.packEntryCount; i++) {
                 if (gNjPlaneRegistry_2B6A80.selectedRow == i) {
                     func_002D6AA8(gNjPlaneRegistry_2B6A80.objects[i].sub, 0x80767B5DULL);
@@ -4630,7 +4609,7 @@ void mrPackModeBDraw(void) {
             }
             break;
         case 6:
-            func_002C1028(48, 101);
+            drawThreeColumnPanel(48, 101);
             rect[0] = -29704;
             rect[1] = 30792;
             rect[2] = -29448;
@@ -4638,7 +4617,7 @@ void mrPackModeBDraw(void) {
             func_0021B740(rect, gNjPlaneRegistry_2B6A80.packEntryCount, 7, gNjPlaneRegistry_2B6A80.scrollBase);
             waveValue = sineWaveValue16();
             njPlaneSetLevel(&gNjPlaneRegistry_2B6A80.planeSlots[4].plane, (waveValue + 42));
-            func_002D1358(&gNjPlaneRegistry_2B6A80.planeSlots[4].plane);
+            njPlaneDrawRectTwoColors(&gNjPlaneRegistry_2B6A80.planeSlots[4].plane);
             for (i = 0; i < 7; i++) {
                 if (gNjPlaneRegistry_2B6A80.entries[gNjPlaneRegistry_2B6A80.scrollBase + i].flag != 0) {
                     if (i == gNjPlaneRegistry_2B6A80.selectedEntry) {
@@ -4673,7 +4652,7 @@ void mrPackModeBDraw(void) {
             }
             break;
         case 10:
-            func_002C18A8();
+            wavePanelDraw();
             break;
         case 0:
         case 7:
@@ -4685,11 +4664,7 @@ void mrPackModeBDraw(void) {
     xglFontSetColorIndex(colorIndex);
 }
 
-/* .data, asm-only reader: mrPackModeBLayout takes its address. */
-extern s32 gMrPackCursorOffset[2];
-
 /* ---- head of former main/tu367.c ---- */
-
 extern const s32 gEquipPosToJointTable[20];
 
 typedef struct Ov02Entry {
@@ -4761,11 +4736,11 @@ extern s32 D_005EE45C[12];
 extern s8 gSceneStatusFlag[];
 
 /* ---- head of former main/tu368.c ---- */
-
 #include "gs.h"
 #include "main/xgl_direct_queue.h"
 #include "main/xgl_2.h"
 #include "main/xenoActor.h"
+
 /* Slot record, stride 0x370: the slots of the state block gSceneStateBlock and of gSceneSlots / gSceneFlagSlots. */
 typedef struct SceneSlot {
     s32 activityMode;               /* 0x00 */
@@ -4775,64 +4750,14 @@ typedef struct SceneSlot {
     u8 unk_10[0x360];
 } SceneSlot;
 
-
 /* Cell array of the plane group: 0xC0-byte cells from +0x140 on, passed to the cell helpers by address. */
 typedef struct PlaneCellArray {
     u8 unk_000[0x140];
     u8 cells[14][0xC0];
 } PlaneCellArray;
 
-/* State block gSceneStateBlock. The words at 0x3740..0x38FF are reached by byte offset from its address. */
-typedef struct SceneSlotBlock {
-    u8 unk_0000[0x338];
-    SceneSlot slots[16];    /* slots[0] at 0x338, slots[4] at 0x10F8 */
-} SceneSlotBlock;
-
-/* Word view of the state block gSceneStateBlock: two 32-word tables at 0x3740 and 0x37C0, flag words at 0x38E4..0x38FC. */
-typedef struct SceneWordBlock {
-    u8 unk_0000[0x3740];
-    s32 table_3740[32];
-    s32 table_37C0[32];
-    u8 unk_3840[0x38E4 - 0x3840];
-    s32 flagRequested;
-    u8 unk_38E8[0x38EC - 0x38E8];
-    s32 flagDone;
-    u8 unk_38F0[0x38F4 - 0x38F0];
-    s32 resetCounter;
-    u8 unk_38F8[0x38FC - 0x38F8];
-    s8 counterLimit;
-} SceneWordBlock;
-
 /* Object of the plane group: three NjPlane records plus the words this TU reads and writes. */
-typedef struct PlaneGroup {
-    f32 x; /* 0x000 */
-    f32 y; /* 0x004 */
-    u8 unk_008[0xF0 - 0x08];
-    NjPlane plane_f0;            /* 0xF0 */
-    AlignedVector4 matrix_f0[4]; /* 0x170 */
-    NjPlane plane_1b0;           /* 0x1B0 */
-    u8 unk_230[0x40];
-    NjPlane plane_270; /* 0x270 */
-    u8 unk_2F0[0x40];
-    s32 originX;      /* 0x330 */
-    s32 originY;      /* 0x334 */
-    s32 activityMode; /* 0x338 */
-    u8 unk_33C[0x340 - 0x33C];
-    f32 alpha;   /* 0x340 */
-    s32 enabled; /* 0x344 */
-    u8 unk_348[0x364 - 0x348];
-    s32 rowValue;      /* 0x364 */
-    s32 highlightFlag; /* 0x368 */
-    u8 unk_36C[4];
-} PlaneGroup;
-
-extern PlaneGroup gSceneStateBlock[];
-
-#define gSceneWordBlock (*(SceneWordBlock *) gSceneStateBlock)
-#define gSceneSlotBlock (*(SceneSlotBlock *) gSceneStateBlock)
-
-void njPlaneInit(NjPlane *plane);
-void njPlaneSetOffset(NjPlane *plane, f32 x, f32 y);
+#include "main/tu367.h"
 
 /* ---- former main/tu368.c ---- */
 void planeGroupInit(PlaneGroup *planeGroup) {
@@ -4908,7 +4833,7 @@ void planeGroupSetTint(PlaneGroup *planeGroup, s32 x, s32 y, s32 z) {
 }
 
 void planeGroupRefresh(PlaneGroup *planeGroup) {
-    extern s32 func_002D10D0();
+    extern s32 njPlaneSubmitGsRecords();
     NjPlane *tintedPlaneA;
     NjPlane *tintedPlaneB;
 
@@ -4918,9 +4843,9 @@ void planeGroupRefresh(PlaneGroup *planeGroup) {
         njPlaneSetTint(tintedPlaneA, 255.0f, 0.0f, 0.0f);
         njPlaneSetTint(tintedPlaneB, 255.0f, 0.0f, 0.0f);
     }
-    func_002D10D0(&planeGroup->plane_f0);
-    func_002D10D0(tintedPlaneA);
-    func_002D10D0(tintedPlaneB);
+    njPlaneSubmitGsRecords(&planeGroup->plane_f0);
+    njPlaneSubmitGsRecords(tintedPlaneA);
+    njPlaneSubmitGsRecords(tintedPlaneB);
 }
 
 typedef enum GroupState {
@@ -5027,34 +4952,16 @@ void planeGroupSetPosition(PlaneGroupLocal *planeGroup, f32 posX, f32 posY) {
     planeGroup->posX = posX;
 }
 
-typedef struct SceneWordBlockView {
-    u8 unk_0000[0x3740];
-    s32 table_3740[32];
-    s32 table_37C0[32];
-    u8 unk_3840[0x38CC - 0x3840];
-    s32 wrapLimit;
-    u8 unk_38D0[0x38E4 - 0x38D0];
-    s32 flagRequested;
-    u8 unk_38E8[0x38EC - 0x38E8];
-    s32 flagDone;
-    u8 unk_38F0[0x38F4 - 0x38F0];
-    s32 resetCounter;
-    u8 unk_38F8[0x38FC - 0x38F8];
-    s8 counterLimit;
-} SceneWordBlockView;
-
-#define gSceneWordBlockView (*(SceneWordBlockView *) gSceneStateBlock)
-
 extern s32 D_005EE2D0[];
 
-/* Stores value at tableIndex of gSceneWordBlockView.table_3740 when wrapped is set (indices from wrapLimit on are
+/* Stores value at tableIndex of gSceneStateBlock.queue when wrapped is set (indices from wrapLimit on are
    shifted up by wrapLimit), otherwise in D_005EE2D0. */
 void sceneWordTableStore(s32 tableIndex, s32 value, s32 wrapped) {
     if (wrapped != 0) {
-        if (tableIndex < gSceneWordBlockView.wrapLimit) {
-            gSceneWordBlockView.table_3740[tableIndex] = value;
+        if (tableIndex < gSceneStateBlock.queueTail) {
+            gSceneStateBlock.queue[tableIndex] = value;
         } else {
-            gSceneWordBlockView.table_3740[tableIndex + gSceneWordBlockView.wrapLimit] = value;
+            gSceneStateBlock.queue[tableIndex + gSceneStateBlock.queueTail] = value;
         }
     } else {
         D_005EE2D0[tableIndex] = value;
@@ -5153,7 +5060,7 @@ void planeGroupStageStep(PlaneGroupOther *planeGroup) {
             planeGroup->pulse24 = 448.0f;
             planeGroup->pulse14 = planeGroup->pulse14 + 2.0f;
         }
-        func_002C7148((PlaneGroup *) planeGroup);
+        planeGroupSlideToLabelY((PlaneGroup *) planeGroup);
         activePlane = &planeGroup->plane_30;
         planeGroup->counter = planeGroup->counter + 1;
         break;
@@ -5234,10 +5141,9 @@ typedef struct PlaneGroupSecond {
     s32 highlightFlag; /* 0x368 */
 } PlaneGroupSecond;
 
-void njPlaneSetLevel(NjPlane *plane, f32 level);
 s32 equipPosToJointId(s32 arg0);
 
-/* When equipPosToJointId(unk_344) gives a nonzero jointId and unk_338 is set: levels all four planes, refreshes and calls func_002CFFF0 with jointId. */
+/* When equipPosToJointId(unk_344) gives a nonzero jointId and unk_338 is set: levels all four planes, refreshes and calls njPlaneDrawGlyph with jointId. */
 void planeGroupSecondUpdate(PlaneGroupSecond *planeGroup) {
     s32 jointId;
 
@@ -5249,7 +5155,7 @@ void planeGroupSecondUpdate(PlaneGroupSecond *planeGroup) {
             njPlaneSetLevel(&planeGroup->plane_1b0, planeGroup->alpha);
             njPlaneSetLevel(&planeGroup->plane_270, planeGroup->alpha);
             planeGroupRefresh(planeGroup);
-            func_002CFFF0((u8 *) &planeGroup->plane_30, jointId, 0);
+            njPlaneDrawGlyph((u8 *) &planeGroup->plane_30, jointId, 0);
         }
     }
 }
@@ -5287,7 +5193,7 @@ void levelIndicatorDraw(s32 level) {
     njPlaneSetTint(&levelPlaneSlot.plane, 128.0f, 128.0f, 128.0f);
     njPlaneSetLevel(&levelPlaneSlot.plane, level);
     njPlaneSetMode(&levelPlaneSlot.plane, 2);
-    func_002CFFF0((u8 *) &levelPlaneSlot.plane, 127, 0);
+    njPlaneDrawGlyph((u8 *) &levelPlaneSlot.plane, 127, 0);
     nmlPacketGsInit();
     levelAlphaBits = (u64) level << 24;
     baseX16 = gSceneOriginTable[0] << 4;
@@ -5354,7 +5260,7 @@ void levelMarkersDraw(s32 level) {
     markerDelta = markerDeltas.pairs;
     for (markerIndex = 0; markerIndex < 8; markerIndex++, markerDelta++) {
         njPlaneSetOffset(&levelRecord.plane, originX + markerDelta->x, originY + markerDelta->y);
-        func_002CFFF0((u8 *) &levelRecord.plane, 127, 0);
+        njPlaneDrawGlyph((u8 *) &levelRecord.plane, 127, 0);
     }
 }
 
@@ -5404,16 +5310,9 @@ typedef struct SlotViewArray {
     SlotView records[16];
 } SlotViewArray;
 
-typedef struct SceneWordBlockAlt {
-    u8 unk_0000[0x37C0];
-    s32 table_37C0[32];
-    u8 unk_3840[0x38D8 - 0x3840];
-    s32 windowCursor; /* 0x38D8 */
-} SceneWordBlockAlt;
-
-#define gScenePlaneGroupsView (*(PlaneGroupArrayView *) gSceneStateBlock)
-#define gSceneSlotViews (*(SlotViewArray *) gSceneStateBlock)
-#define gSceneWordBlockAlt (*(SceneWordBlockAlt *) gSceneStateBlock)
+/* kept: sceneSlotAvoidOverlap reads the groups through these two views; with PlaneGroup a store moves into another delay slot. */
+#define gScenePlaneGroupsView (*(PlaneGroupArrayView *) &gSceneStateBlock)
+#define gSceneSlotViews (*(SlotViewArray *) &gSceneStateBlock)
 
 /* Keeps slot slotNumber clear of the earlier slots down to windowCursor: a slot in mode 1 pushes anchorX to 28 past its anchor, otherwise the depth is set (-17.5 or -3.5). */
 void sceneSlotAvoidOverlap(s32 slotNumber) {
@@ -5423,7 +5322,7 @@ void sceneSlotAvoidOverlap(s32 slotNumber) {
         return;
     }
     if (gScenePlaneGroupsView.groups[slotNumber + 4].mode == 6) {
-        for (previousSlot = slotNumber - 1; previousSlot >= gSceneWordBlockAlt.windowCursor; previousSlot--) {
+        for (previousSlot = slotNumber - 1; previousSlot >= gSceneStateBlock.windowCursor; previousSlot--) {
             if (previousSlot >= 0) {
                 PlaneGroupThird *scanGroup = &gScenePlaneGroupsView.groups[previousSlot];
                 s32 scanActivityMode = scanGroup[4].mode;
@@ -5435,7 +5334,7 @@ void sceneSlotAvoidOverlap(s32 slotNumber) {
                         gScenePlaneGroupsView.groups[slotNumber + 4].anchorX = minAnchorX;
                         gScenePlaneGroupsView.groups[slotNumber + 4].depth = 0.0f;
                         gScenePlaneGroupsView.groups[slotNumber + 4].mode = scanActivityMode;
-                        gSceneWordBlockAlt.table_37C0[slotNumber] = scanActivityMode;
+                        gSceneStateBlock.table_37C0[slotNumber] = scanActivityMode;
                     } else {
                         gScenePlaneGroupsView.groups[slotNumber + 4].depth = -17.5f;
                     }
@@ -5443,7 +5342,7 @@ void sceneSlotAvoidOverlap(s32 slotNumber) {
             }
         }
     } else {
-        for (previousSlot = slotNumber - 1; previousSlot >= gSceneWordBlockAlt.windowCursor; previousSlot--) {
+        for (previousSlot = slotNumber - 1; previousSlot >= gSceneStateBlock.windowCursor; previousSlot--) {
             if (previousSlot >= 0) {
                 s32 scanActivityMode = gSceneSlotViews.records[previousSlot + 4].targetA;
 
@@ -5476,37 +5375,12 @@ void sceneWordTablesClear(void) {
     s32 tableCellIndex;
 
     for (tableCellIndex = 0; tableCellIndex < 32; tableCellIndex++) {
-        gSceneWordBlock.table_3740[tableCellIndex] = 0;
-        gSceneWordBlock.table_37C0[tableCellIndex] = 0;
+        gSceneStateBlock.queue[tableCellIndex] = 0;
+        gSceneStateBlock.table_37C0[tableCellIndex] = 0;
     }
 }
 
 INCLUDE_ASM("asm/main/nonmatchings/tu362", func_002B9050);
-
-typedef struct SceneWordBlockLocal {
-    u8 unk_0000[0x3700];
-    s32 table_3700[16];
-    s32 table_3740[32];
-    s32 table_37C0[32];
-    s32 table_3840[32];
-    s32 word_38C0;
-    s32 word_38C4;
-    s32 word_38C8;
-    s32 word_38CC;
-    s32 word_38D0;
-    s32 word_38D4;
-    s32 word_38D8;
-    s32 word_38DC;
-    u8 unk_38E0[0x38E4 - 0x38E0];
-    s32 flagRequested;
-    s32 flagAccepted;
-    s32 flagDone;
-    u8 unk_38F0[0x38F4 - 0x38F0];
-    s32 resetCounter;
-    s32 word_38F8;
-    s8 counterLimit;
-    s8 statusFlag;
-} SceneWordBlockLocal;
 
 typedef struct PlaneGroupFourth {
     f32 anchorX; /* 0x000 */
@@ -5537,14 +5411,7 @@ typedef struct PlaneGroupFourth {
     s32 queued;        /* 0x36C */
 } PlaneGroupFourth;
 
-typedef struct PlaneGroupArray {
-    PlaneGroupFourth groups[16];
-} PlaneGroupArray;
-
-#define gScenePlaneGroups (*(PlaneGroupArray *) gSceneStateBlock)
-#define gSceneWordBlockLocal (*(SceneWordBlockLocal *) gSceneStateBlock)
-
-void func_002C70B8(PlaneGroupFourth *planeGroup);
+void axisStepToLimit(PlaneGroupFourth *planeGroup);
 
 /* Per frame: fades in the groups 4..15 that resetCounter selects, runs their stage, counts the owned groups, then sets the alpha of groups 0..3 from their slot mode. */
 void sceneGroupsFrameUpdate(void) {
@@ -5552,104 +5419,61 @@ void sceneGroupsFrameUpdate(void) {
     s32 ownedGroupCount = 0;
 
     for (i = 0; i < 12; i++) {
-        if (i < gSceneWordBlockLocal.resetCounter / 2) {
-            func_002C70B8(&gScenePlaneGroups.groups[i + 4]);
-            gSceneWordBlockLocal.table_3700[i] =
-                (gSceneWordBlockLocal.table_3700[i] + 64.0f / 3.0f);
-            if (gSceneWordBlockLocal.table_3700[i] > 128.0f) {
-                gSceneWordBlockLocal.table_3700[i] = 128;
+        if (i < gSceneStateBlock.resetCounter / 2) {
+            axisStepToLimit(&gSceneStateBlock.groups[i + 4]);
+            gSceneStateBlock.levels[i] =
+                (gSceneStateBlock.levels[i] + 64.0f / 3.0f);
+            if (gSceneStateBlock.levels[i] > 128.0f) {
+                gSceneStateBlock.levels[i] = 128;
             }
-            planeGroupSetAlpha(&gScenePlaneGroups.groups[i + 4], gSceneWordBlockLocal.table_3700[i]);
-            gScenePlaneGroups.groups[i + 4].pending++;
+            planeGroupSetAlpha(&gSceneStateBlock.groups[i + 4], gSceneStateBlock.levels[i]);
+            gSceneStateBlock.groups[i + 4].rowValue++;
         }
-        if (gScenePlaneGroups.groups[i + 4].owner != 0) {
+        if (gSceneStateBlock.groups[i + 4].enabled != 0) {
             ownedGroupCount++;
         }
-        planeGroupStageStep((PlaneGroupOther *) &gScenePlaneGroups.groups[i + 4]);
+        planeGroupStageStep((PlaneGroupOther *) &gSceneStateBlock.groups[i + 4]);
     }
     for (i = 0; i < 4; i++) {
-        u32 slotActivityMode = gScenePlaneGroups.groups[i].slotWords[2];
+        u32 slotActivityMode = gSceneStateBlock.groups[i].activityMode;
 
         switch (slotActivityMode) {
         case 4:
-            gSceneWordBlockLocal.table_3700[12 + i] =
-                (gSceneWordBlockLocal.table_3700[12 + i] - 16.0f);
-            if (gSceneWordBlockLocal.table_3700[12 + i] < 0.0f) {
-                gSceneWordBlockLocal.table_3700[12 + i] = 0;
+            gSceneStateBlock.levels[12 + i] =
+                (gSceneStateBlock.levels[12 + i] - 16.0f);
+            if (gSceneStateBlock.levels[12 + i] < 0.0f) {
+                gSceneStateBlock.levels[12 + i] = 0;
             }
             break;
         case 3: {
-            s32 slotQueueTarget = gScenePlaneGroups.groups[i].slotWords[3];
+            s32 slotQueueTarget = gSceneStateBlock.groups[i].pendingMode;
 
             if (slotQueueTarget == 2 || slotQueueTarget == 4) {
-                gSceneWordBlockLocal.table_3700[12 + i] = 0;
-                gScenePlaneGroups.groups[i].slotWords[2] = slotQueueTarget;
-                gScenePlaneGroups.groups[i].phase = 9;
+                gSceneStateBlock.levels[12 + i] = 0;
+                gSceneStateBlock.groups[i].activityMode = slotQueueTarget;
+                gSceneStateBlock.groups[i].phase = 9;
             }
         } break;
         case 1:
-            gSceneWordBlockLocal.table_3700[12 + i] = 128;
+            gSceneStateBlock.levels[12 + i] = 128;
             break;
         default:
-            gSceneWordBlockLocal.table_3700[12 + i] = 128;
+            gSceneStateBlock.levels[12 + i] = 128;
             break;
         }
-        planeGroupSetAlpha(&gScenePlaneGroups.groups[i], gSceneWordBlockLocal.table_3700[12 + i]);
-        planeGroupStageStep((PlaneGroupOther *) &gScenePlaneGroups.groups[i]);
+        planeGroupSetAlpha(&gSceneStateBlock.groups[i], gSceneStateBlock.levels[12 + i]);
+        planeGroupStageStep((PlaneGroupOther *) &gSceneStateBlock.groups[i]);
     }
-    gSceneWordBlockLocal.resetCounter++;
-    if (gScenePlaneGroups.groups[ownedGroupCount + 3].pending >= 13) {
-        gSceneWordBlockLocal.flagDone = 0;
-        gSceneWordBlockLocal.word_38F8 = 1;
+    gSceneStateBlock.resetCounter++;
+    if (gSceneStateBlock.groups[ownedGroupCount + 3].rowValue >= 13) {
+        gSceneStateBlock.flagDone = 0;
+        gSceneStateBlock.modeChangePending = 1;
     }
 }
-
-extern s8 gSceneStatusFlag[];
 
 s32 sceneStatusFlagIsOne(void) {
     return gSceneStatusFlag[0] == 1;
 }
-
-typedef struct PlaneGroupFifth {
-    f32 posX; /* 0x00 */
-    f32 posY; /* 0x04 */
-    u8 unk_008[8];
-    s32 stateC; /* 0x10 */
-    s32 stateD; /* 0x14 */
-    u8 unk_018[8];
-    f32 anchorX; /* 0x20 */
-    f32 anchorY; /* 0x24 */
-    u8 unk_028[8];
-    NjPlane plane_30; /* 0x30 */
-    u8 unk_0B0[0x40];
-    NjPlane plane_f0; /* 0xF0 */
-    u8 unk_170[0x40];
-    NjPlane plane_1b0; /* 0x1B0 */
-    u8 unk_230[0x40];
-    NjPlane plane_270; /* 0x270 */
-    u8 unk_2F0[0x40];
-    s32 layoutX;             /* 0x330 */
-    s32 layoutY;             /* 0x334 */
-    GroupState activityMode; /* 0x338 */
-    u8 unk_33C[4];
-    f32 alpha;   /* 0x340 */
-    s32 enabled; /* 0x344 */
-    u8 unk_348[8];
-    s32 stateG[4];            /* 0x350 */
-    s32 stateH;               /* 0x360 */
-    s32 stateI;               /* 0x364 */
-    GroupState highlightFlag; /* 0x368 */
-    s32 stateJ;               /* 0x36C */
-} PlaneGroupFifth;
-
-typedef struct PlaneGroupBlock {
-    PlaneGroupFifth groups[16];
-} PlaneGroupBlock;
-
-#define gPlaneGroups ((*(PlaneGroupBlock *) gSceneStateBlock).groups)
-#define ENTRY_AT(T, slot, off) (*({ int byteOffset = (slot) * 0x370 + (off); (T *) ((u8 *) gSceneStateBlock + byteOffset); }))
-#define ENTRY_STATE(slot, off) ENTRY_AT(GroupState, slot, off)
-#define ENTRY_S32(slot, off) ENTRY_AT(s32, slot, off)
 
 /* Enables slot (clamped to 0..1) with enabled as its 0x344 word, unless it is already enabled in state 1. Sets both group origins from gSceneOriginTable[2..5]; returns 0 when refused, else 1. */
 s32 sceneSlotEnable(s32 slotNumber, s32 enabled) {
@@ -5658,22 +5482,22 @@ s32 sceneSlotEnable(s32 slotNumber, s32 enabled) {
     if (slotNumber >= 2) {
         slotNumber = 1;
     }
-    if (ENTRY_S32(slotNumber, 0x344) != 0 && ENTRY_STATE(slotNumber, 0x338) == 1) {
+    if (gSceneStateBlock.groups[slotNumber].enabled != 0 && gSceneStateBlock.groups[slotNumber].activityMode == 1) {
         return 0;
     }
     {
-        ENTRY_S32(slotNumber, 0x344) = enabled;
-        gPlaneGroups[slotNumber].activityMode = 1;
-        planeGroupSetAlpha((PlaneGroup *) &gPlaneGroups[slotNumber], 128);
+        gSceneStateBlock.groups[slotNumber].enabled = enabled;
+        gSceneStateBlock.groups[slotNumber].activityMode = 1;
+        planeGroupSetAlpha((PlaneGroup *) &gSceneStateBlock.groups[slotNumber], 128);
         anchorValues = &gSceneOriginTable[2];
-        gPlaneGroups[0].posX = anchorValues[0];
-        gPlaneGroups[0].posY = anchorValues[1];
-        gPlaneGroups[1].posX = anchorValues[2];
-        gPlaneGroups[1].posY = anchorValues[3];
-        gPlaneGroups[0].anchorX = anchorValues[0];
-        gPlaneGroups[0].anchorY = anchorValues[1];
-        gPlaneGroups[1].anchorX = anchorValues[2];
-        gPlaneGroups[1].anchorY = anchorValues[3];
+        gSceneStateBlock.groups[0].x = anchorValues[0];
+        gSceneStateBlock.groups[0].y = anchorValues[1];
+        gSceneStateBlock.groups[1].x = anchorValues[2];
+        gSceneStateBlock.groups[1].y = anchorValues[3];
+        gSceneStateBlock.groups[0].labelX = anchorValues[0];
+        gSceneStateBlock.groups[0].labelY = anchorValues[1];
+        gSceneStateBlock.groups[1].labelX = anchorValues[2];
+        gSceneStateBlock.groups[1].labelY = anchorValues[3];
     }
     return 1;
 }
@@ -5697,31 +5521,6 @@ void slotSetFlagPositive(s32 slotNumber, s32 amount) {
         flaggedSlot->flagPositive = 1;
     }
 }
-
-typedef struct SceneWordBlockOther {
-    u8 unk_0000[0x3700];
-    s32 table_3700[16];
-    s32 table_3740[32];
-    s32 table_37C0[32];
-    s32 table_3840[32];
-    s32 word_38C0;
-    s32 word_38C4;
-    s32 word_38C8;
-    s32 word_38CC;
-    s32 word_38D0;
-    s32 word_38D4;
-    s32 word_38D8;
-    s32 word_38DC;
-    u8 unk_38E0[0x38E4 - 0x38E0];
-    s32 flagRequested;
-    s32 flagAccepted;
-    s32 flagDone;
-    u8 unk_38F0[0x38F4 - 0x38F0];
-    s32 resetCounter;
-    s32 word_38F8;
-    s8 counterLimit;
-    s8 statusFlag;
-} SceneWordBlockOther;
 
 typedef enum SceneMode {
     SCENE_MODE_0,
@@ -5784,20 +5583,20 @@ typedef struct SlotRecordArray {
     SlotQueueRecord records[16];
 } SlotRecordArray;
 
-#define gSceneSlotRecords (*(SlotRecordArray *) gSceneStateBlock)
-#define gScenePlaneGroupsAlt (*(PlaneGroupArrayAlt *) gSceneStateBlock)
-#define gSceneWordBlockOther (*(SceneWordBlockOther *) gSceneStateBlock)
+/* kept: sceneSlotQueuePop copies a whole group through these two views; with PlaneGroup the copy loop takes other registers. */
+#define gSceneSlotRecords (*(SlotRecordArray *) &gSceneStateBlock)
+#define gScenePlaneGroupsAlt (*(PlaneGroupArrayAlt *) &gSceneStateBlock)
 
 extern s32 gSceneSlotHomeTable[];
 
 /* Address of the f32 member at byteOffset + memberOffset from gSceneStateBlock (used for PlaneGroupSixth members). */
 static __inline__ f32 *sceneFloatAt(s32 sceneBytePos, s32 memberOffset) {
-    return (f32 *) ((u8 *) gSceneStateBlock + sceneBytePos + memberOffset);
+    return (f32 *) ((u8 *) &gSceneStateBlock + sceneBytePos + memberOffset);
 }
 
 /* Address of the SceneMode member at byteOffset + memberOffset from gSceneStateBlock. */
 static __inline__ SceneMode *sceneModeAt(s32 sceneBytePos, s32 memberOffset) {
-    return (SceneMode *) ((u8 *) gSceneStateBlock + sceneBytePos + memberOffset);
+    return (SceneMode *) ((u8 *) &gSceneStateBlock + sceneBytePos + memberOffset);
 }
 
 /* Pops the slot queue: shifts the 0x3740 queue, moves a slot that has an owner into group 3, then sets up the active group (word_38C8 + 4) and the tail group from the queue. */
@@ -5810,18 +5609,18 @@ void sceneSlotQueuePop(s32 slotNumber) {
     s32 tailByteOffset;
 
     gScenePlaneGroupsAlt.groups[3].owner = 0;
-    gSceneWordBlockOther.word_38C0 = gSceneWordBlockOther.word_38CC;
-    gSceneWordBlockOther.word_38C8 = gSceneWordBlockOther.word_38D8;
-    for (shiftIndex = 31; shiftIndex > gSceneWordBlockOther.word_38CC; shiftIndex--) {
+    gSceneStateBlock.cursor = gSceneStateBlock.queueTail;
+    gSceneStateBlock.activeSlot = gSceneStateBlock.windowCursor;
+    for (shiftIndex = 31; shiftIndex > gSceneStateBlock.queueTail; shiftIndex--) {
         if (shiftIndex > 0) {
-            gSceneWordBlockOther.table_3740[shiftIndex] = gSceneWordBlockOther.table_3740[shiftIndex - 1];
+            gSceneStateBlock.queue[shiftIndex] = gSceneStateBlock.queue[shiftIndex - 1];
         }
     }
     if (gSceneSlotRecords.records[slotNumber].slot.targetA == 3 ||
         gSceneSlotRecords.records[slotNumber].slot.targetA == 4) {
-        gSceneWordBlockOther.table_3740[gSceneWordBlockOther.word_38CC + 1] =
+        gSceneStateBlock.queue[gSceneStateBlock.queueTail + 1] =
             gScenePlaneGroupsAlt.groups[slotNumber].owner;
-        gSceneWordBlockOther.word_38C4 = slotNumber + 1;
+        gSceneStateBlock.word_38C4 = slotNumber + 1;
     }
     if (gScenePlaneGroupsAlt.groups[slotNumber].owner != 0) {
         gScenePlaneGroupsAlt.groups[3] = gScenePlaneGroupsAlt.groups[slotNumber];
@@ -5839,14 +5638,14 @@ void sceneSlotQueuePop(s32 slotNumber) {
         gSceneSlotRecords.records[slotNumber].slot.targetA = 0;
         gScenePlaneGroupsAlt.groups[slotNumber].highlightFlag = 0;
     }
-    gScenePlaneGroupsAlt.groups[gSceneWordBlockOther.word_38C8 + 4].owner =
-        gSceneWordBlockOther.table_3740[gSceneWordBlockOther.word_38CC];
+    gScenePlaneGroupsAlt.groups[gSceneStateBlock.activeSlot + 4].owner =
+        gSceneStateBlock.queue[gSceneStateBlock.queueTail];
     {
-        s32 activeGroupOffset = gSceneWordBlockOther.word_38C8 * sizeof(PlaneGroupSixth);
+        s32 activeGroupOffset = gSceneStateBlock.activeSlot * sizeof(PlaneGroupSixth);
         f32 newGroupX = gSceneOriginTable[0];
-        s32 queuedMode = gSceneWordBlockOther.table_37C0[gSceneWordBlockOther.word_38CC];
+        s32 queuedMode = gSceneStateBlock.table_37C0[gSceneStateBlock.queueTail];
 
-        gSceneWordBlockOther.table_3700[gSceneWordBlockOther.word_38C8] = 128;
+        gSceneStateBlock.levels[gSceneStateBlock.activeSlot] = 128;
         *sceneModeAt(activeGroupOffset, 4 * sizeof(PlaneGroupSixth) + (s32) &
                                            ((PlaneGroupSixth *) 0)->mode) = (SceneMode) queuedMode;
         *sceneFloatAt(activeGroupOffset, 4 * sizeof(PlaneGroupSixth) + (s32) &
@@ -5854,20 +5653,20 @@ void sceneSlotQueuePop(s32 slotNumber) {
         *sceneFloatAt(activeGroupOffset, 4 * sizeof(PlaneGroupSixth) + (s32) &
                                             ((PlaneGroupSixth *) 0)->anchorY) = gSceneOriginTable[1];
     }
-    planeGroupSetAlpha(&gScenePlaneGroupsAlt.groups[gSceneWordBlockOther.word_38C8 + 4],
-                       gSceneWordBlockOther.table_3700[gSceneWordBlockOther.word_38C8]);
+    planeGroupSetAlpha(&gScenePlaneGroupsAlt.groups[gSceneStateBlock.activeSlot + 4],
+                       gSceneStateBlock.levels[gSceneStateBlock.activeSlot]);
     for (shiftIndex = 0; shiftIndex < 12; shiftIndex++) {
         planeGroupStageStep((PlaneGroupOther *) &gScenePlaneGroupsAlt.groups[shiftIndex + 4]);
     }
     homeX = gSceneOriginTable[0];
     homeY = gSceneOriginTable[1];
-    gSceneSlotRecords.records[gSceneWordBlockOther.word_38C8 + 4].slot.targetA =
-        gSceneWordBlockOther.table_37C0[gSceneWordBlockOther.word_38C0];
-    gSceneWordBlockOther.counterLimit = 2;
-    tailByteOffset = gSceneWordBlockOther.word_38D8 * sizeof(PlaneGroupSixth);
-    gScenePlaneGroupsAlt.groups[gSceneWordBlockOther.word_38C4 - 1].owner = 0;
-    gScenePlaneGroupsAlt.groups[gSceneWordBlockOther.word_38D8 + 4].owner =
-        gSceneWordBlockOther.table_3740[gSceneWordBlockOther.word_38C0];
+    gSceneSlotRecords.records[gSceneStateBlock.activeSlot + 4].slot.targetA =
+        gSceneStateBlock.table_37C0[gSceneStateBlock.cursor];
+    gSceneStateBlock.counterLimit = 2;
+    tailByteOffset = gSceneStateBlock.windowCursor * sizeof(PlaneGroupSixth);
+    gScenePlaneGroupsAlt.groups[gSceneStateBlock.word_38C4 - 1].owner = 0;
+    gScenePlaneGroupsAlt.groups[gSceneStateBlock.windowCursor + 4].owner =
+        gSceneStateBlock.queue[gSceneStateBlock.cursor];
     *sceneFloatAt(tailByteOffset,
                        4 * sizeof(PlaneGroupSixth) + (s32) & ((PlaneGroupSixth *) 0)->anchorX) = homeX;
     *sceneFloatAt(tailByteOffset,
@@ -5875,22 +5674,22 @@ void sceneSlotQueuePop(s32 slotNumber) {
     *sceneFloatAt(tailByteOffset,
                        4 * sizeof(PlaneGroupSixth) + (s32) & ((PlaneGroupSixth *) 0)->labelX) = homeX;
     {
-        s32 queuedMode = gSceneWordBlockOther.table_37C0[gSceneWordBlockOther.word_38C0];
+        s32 queuedMode = gSceneStateBlock.table_37C0[gSceneStateBlock.cursor];
 
-        gSceneSlotRecords.records[gSceneWordBlockOther.word_38D8 + 4].slot.targetA = queuedMode;
-        gSceneWordBlockOther.table_3740[gSceneWordBlockOther.word_38C0 + 1] =
-            gSceneWordBlockOther.table_3740[gSceneWordBlockOther.word_38C0];
+        gSceneSlotRecords.records[gSceneStateBlock.windowCursor + 4].slot.targetA = queuedMode;
+        gSceneStateBlock.queue[gSceneStateBlock.cursor + 1] =
+            gSceneStateBlock.queue[gSceneStateBlock.cursor];
         *sceneFloatAt(tailByteOffset,
                            4 * sizeof(PlaneGroupSixth) + (s32) & ((PlaneGroupSixth *) 0)->labelY) = homeY;
         *sceneFloatAt(tailByteOffset,
                            4 * sizeof(PlaneGroupSixth) + (s32) & ((PlaneGroupSixth *) 0)->depth) = 0.0f;
-        gSceneWordBlockOther.table_37C0[gSceneWordBlockOther.word_38C0 + 1] =
-            gSceneWordBlockOther.table_37C0[gSceneWordBlockOther.word_38C0];
+        gSceneStateBlock.table_37C0[gSceneStateBlock.cursor + 1] =
+            gSceneStateBlock.table_37C0[gSceneStateBlock.cursor];
     }
-    gSceneWordBlockOther.word_38D8 = gSceneWordBlockOther.word_38C8;
+    gSceneStateBlock.windowCursor = gSceneStateBlock.activeSlot;
     if (gScenePlaneGroupsAlt.groups[0].owner != 0 || gScenePlaneGroupsAlt.groups[1].owner != 0) {
-        gSceneWordBlockOther.word_38F8 = 0;
-        gSceneWordBlockOther.counterLimit = 4;
+        gSceneStateBlock.modeChangePending = 0;
+        gSceneStateBlock.counterLimit = 4;
     }
 }
 
@@ -5904,82 +5703,9 @@ typedef enum SlotMode {
     SLOT_MODE_9 = 9
 } SlotMode;
 
-typedef struct SceneSlotView {
-    SlotMode activityMode; /* 0x00 */
-    s32 unk_04;            /* 0x04 */
-    s32 flagPositive;      /* 0x08 */
-    s32 enabled;           /* 0x0C */
-    u8 unk_10[0x360];
-} SceneSlotView;
-
-typedef struct SceneSlotBlockView {
-    u8 unk_0000[0x338];
-    SceneSlotView slots[16]; /* slots[0] at 0x338, slots[4] at 0x10F8 */
-} SceneSlotBlockView;
-
-typedef struct PlaneGroup_2B99B8 {
-    f32 slideX; /* 0x00 */
-    f32 slideY; /* 0x04 */
-    long long unk_008;
-    f32 shiftZ; /* 0x10 */
-    f32 shiftW; /* 0x14 */
-    u8 unk_018[0x08];
-    f32 restX; /* 0x20 */
-    f32 restY; /* 0x24 */
-    u8 unk_028[0xF0 - 0x28];
-    NjPlane plane_f0; /* 0xF0 */
-    u8 unk_170[0x40];
-    NjPlane plane_1b0; /* 0x1B0 */
-    u8 unk_230[0x40];
-    NjPlane plane_270; /* 0x270 */
-    u8 unk_2F0[0x48];
-    SlotMode activityMode; /* 0x338 */
-    s32 pendingMode;       /* 0x33C */
-    f32 alpha;             /* 0x340 */
-    s32 enabled;           /* 0x344 */
-    u8 unk_348[0x18];
-    s32 stage; /* 0x360 */
-    u8 unk_364[4];
-    s32 highlightFlag; /* 0x368 */
-    u8 unk_36C[4];
-} PlaneGroup_2B99B8;
-
-typedef struct SceneGroups {
-    PlaneGroup_2B99B8 groups[16]; /* 0x0000 */
-} SceneGroups;
-
-typedef struct SceneBlock {
-    u8 unk_0000[0x3700];
-    s32 levels[16];     /* 0x3700 */
-    s32 queue[32];      /* 0x3740 */
-    s32 table_37C0[32]; /* 0x37C0 */
-    u8 unk_3840[0x38C0 - 0x3840];
-    s32 cursor; /* 0x38C0 */
-    u8 unk_38C4[4];
-    s32 activeSlot;       /* 0x38C8 */
-    s32 queueTail;        /* 0x38CC */
-    s32 queueHead;        /* 0x38D0 */
-    s32 headMark;         /* 0x38D4 */
-    s32 windowCursor;     /* 0x38D8 */
-    s32 prevWindowCursor; /* 0x38DC */
-    s32 windowCount;      /* 0x38E0 */
-    s32 flagRequested;    /* 0x38E4 */
-    s32 flagE8;           /* 0x38E8 */
-    u8 unk_38EC[4];
-    s32 flagF0;       /* 0x38F0 */
-    s32 resetCounter; /* 0x38F4 */
-    s32 flagF8;       /* 0x38F8 */
-    s8 counterLimit;  /* 0x38FC */
-    s8 flagFD;        /* 0x38FD */
-} SceneBlock;
-
-#define gSceneSlotBlockView (*(SceneSlotBlockView *) gSceneStateBlock)
-#define gSceneBlock (*(SceneBlock *) gSceneStateBlock)
-#define gSceneGroups (*(SceneGroups *) gSceneStateBlock)
-
 /* Address of byteOffset bytes into gSceneStateBlock. Also used by functions outside this region. */
 static inline u8 *sceneByte(s32 byteOffset) {
-    return (u8 *) gSceneStateBlock + byteOffset;
+    return (u8 *) &gSceneStateBlock + byteOffset;
 }
 
 /* Activates the queued slot slotNumber (slots 0 and 1 move into group 2 unless their mode is 3 or 4), then sets the active slot from the queue and runs the 12 group stages. */
@@ -5987,88 +5713,75 @@ void sceneSlotActivate(s32 slotNumber) {
     s32 loopIndex;
     SlotMode queuedMode;
 
-    gSceneBlock.activeSlot = gSceneBlock.windowCursor;
-    gSceneBlock.cursor = gSceneBlock.queueTail;
+    gSceneStateBlock.activeSlot = gSceneStateBlock.windowCursor;
+    gSceneStateBlock.cursor = gSceneStateBlock.queueTail;
     if (*(s32 *) sceneByte(slotNumber * 0x370 + 836) != 0) {
         if (*(SlotMode *) sceneByte(slotNumber * 0x370 + 824) != SLOT_MODE_4 &&
             *(SlotMode *) sceneByte(slotNumber * 0x370 + 824) != SLOT_MODE_3) {
-            gSceneSlotBlockView.slots[2].enabled = 0;
+            gSceneStateBlock.groups[2].enabled = 0;
             /* kept: one loop counter for both loops; two counters change the register allocation. */
-    for (loopIndex = 31; loopIndex > gSceneBlock.queueTail; loopIndex--) {
+    for (loopIndex = 31; loopIndex > gSceneStateBlock.queueTail; loopIndex--) {
                 if (loopIndex > 0) {
-                    gSceneBlock.queue[loopIndex] = gSceneBlock.queue[loopIndex - 1];
+                    gSceneStateBlock.queue[loopIndex] = gSceneStateBlock.queue[loopIndex - 1];
                 }
             }
-            gSceneBlock.queue[gSceneBlock.queueTail + 1] = *(s32 *) sceneByte(slotNumber * 0x370 + 836);
+            gSceneStateBlock.queue[gSceneStateBlock.queueTail + 1] = *(s32 *) sceneByte(slotNumber * 0x370 + 836);
             switch (slotNumber) {
             case 0:
-                if (gSceneSlotBlockView.slots[0].enabled != 0) {
-                    gSceneSlotBlockView.slots[2].activityMode =
-                        gSceneSlotBlockView.slots[0].activityMode;
-                    gSceneGroups.groups[2] = gSceneGroups.groups[0];
-                    gSceneGroups.groups[2].shiftZ = 6.0f;
-                    gSceneGroups.groups[2].slideX = gSceneSlotHomeTable[0];
-                    gSceneGroups.groups[2].restX = gSceneOriginTable[0];
-                    gSceneGroups.groups[2].slideY = gSceneSlotHomeTable[1];
-                    gSceneGroups.groups[2].restY = gSceneOriginTable[1];
-                    gSceneGroups.groups[0].highlightFlag = 0;
-                    gSceneGroups.groups[2].shiftW = 0;
-                    gSceneSlotBlockView.slots[0].activityMode = 0;
-                    gSceneSlotBlockView.slots[0].enabled = 0;
+                if (gSceneStateBlock.groups[0].enabled != 0) {
+                    gSceneStateBlock.groups[2].activityMode =
+                        gSceneStateBlock.groups[0].activityMode;
+                    gSceneStateBlock.groups[2] = gSceneStateBlock.groups[0];
+                    gSceneStateBlock.groups[2].depth = 6.0f;
+                    gSceneStateBlock.groups[2].x = gSceneSlotHomeTable[0];
+                    gSceneStateBlock.groups[2].labelX = gSceneOriginTable[0];
+                    gSceneStateBlock.groups[2].y = gSceneSlotHomeTable[1];
+                    gSceneStateBlock.groups[2].labelY = gSceneOriginTable[1];
+                    gSceneStateBlock.groups[0].highlightFlag = 0;
+                    gSceneStateBlock.groups[2].scale = 0;
+                    gSceneStateBlock.groups[0].activityMode = 0;
+                    gSceneStateBlock.groups[0].enabled = 0;
                 }
                 break;
             case 1:
-                if (gSceneSlotBlockView.slots[1].enabled != 0) {
-                    gSceneSlotBlockView.slots[2].activityMode =
-                        gSceneSlotBlockView.slots[1].activityMode;
-                    gSceneGroups.groups[2] = gSceneGroups.groups[1];
-                    gSceneGroups.groups[2].shiftZ = 6.0f;
-                    gSceneGroups.groups[2].slideX = gSceneSlotHomeTable[2];
-                    gSceneGroups.groups[2].restX = gSceneOriginTable[0];
-                    gSceneGroups.groups[2].slideY = gSceneSlotHomeTable[3];
-                    gSceneGroups.groups[2].restY = gSceneOriginTable[1];
-                    gSceneGroups.groups[1].highlightFlag = 0;
-                    gSceneGroups.groups[2].shiftW = 0;
-                    gSceneSlotBlockView.slots[1].activityMode = 0;
-                    gSceneSlotBlockView.slots[1].enabled = 0;
+                if (gSceneStateBlock.groups[1].enabled != 0) {
+                    gSceneStateBlock.groups[2].activityMode =
+                        gSceneStateBlock.groups[1].activityMode;
+                    gSceneStateBlock.groups[2] = gSceneStateBlock.groups[1];
+                    gSceneStateBlock.groups[2].depth = 6.0f;
+                    gSceneStateBlock.groups[2].x = gSceneSlotHomeTable[2];
+                    gSceneStateBlock.groups[2].labelX = gSceneOriginTable[0];
+                    gSceneStateBlock.groups[2].y = gSceneSlotHomeTable[3];
+                    gSceneStateBlock.groups[2].labelY = gSceneOriginTable[1];
+                    gSceneStateBlock.groups[1].highlightFlag = 0;
+                    gSceneStateBlock.groups[2].scale = 0;
+                    gSceneStateBlock.groups[1].activityMode = 0;
+                    gSceneStateBlock.groups[1].enabled = 0;
                 }
                 break;
             }
         }
     }
-    gSceneSlotBlockView.slots[gSceneBlock.activeSlot + 4].enabled =
-        gSceneBlock.queue[gSceneBlock.queueTail];
-    queuedMode = gSceneBlock.table_37C0[gSceneBlock.queueTail];
+    gSceneStateBlock.groups[gSceneStateBlock.activeSlot + 4].enabled =
+        gSceneStateBlock.queue[gSceneStateBlock.queueTail];
+    queuedMode = gSceneStateBlock.table_37C0[gSceneStateBlock.queueTail];
     if (queuedMode == 1) {
-        gSceneSlotBlockView.slots[gSceneBlock.activeSlot + 4].activityMode = queuedMode;
+        gSceneStateBlock.groups[gSceneStateBlock.activeSlot + 4].activityMode = queuedMode;
     } else {
-        gSceneSlotBlockView.slots[gSceneBlock.activeSlot + 4].activityMode = SLOT_MODE_5;
+        gSceneStateBlock.groups[gSceneStateBlock.activeSlot + 4].activityMode = SLOT_MODE_5;
     }
-    *(f32 *) sceneByte(gSceneBlock.activeSlot * 0x370 + 3520) = gSceneOriginTable[0];
-    *(f32 *) sceneByte(gSceneBlock.activeSlot * 0x370 + 3524) = gSceneOriginTable[1];
-    gSceneBlock.levels[gSceneBlock.activeSlot] = 128;
-    planeGroupSetAlpha(&gSceneGroups.groups[gSceneBlock.activeSlot + 4],
-                       gSceneBlock.levels[gSceneBlock.activeSlot]);
+    *(f32 *) sceneByte(gSceneStateBlock.activeSlot * 0x370 + 3520) = gSceneOriginTable[0];
+    *(f32 *) sceneByte(gSceneStateBlock.activeSlot * 0x370 + 3524) = gSceneOriginTable[1];
+    gSceneStateBlock.levels[gSceneStateBlock.activeSlot] = 128;
+    planeGroupSetAlpha(&gSceneStateBlock.groups[gSceneStateBlock.activeSlot + 4],
+                       gSceneStateBlock.levels[gSceneStateBlock.activeSlot]);
     for (loopIndex = 0; loopIndex < 12; loopIndex++) {
-        planeGroupStageStep((PlaneGroupOther *) &gSceneGroups.groups[loopIndex + 4]);
+        planeGroupStageStep((PlaneGroupOther *) &gSceneStateBlock.groups[loopIndex + 4]);
     }
-    gSceneBlock.counterLimit = 4;
-    gSceneBlock.flagF8 = 0;
-    gSceneBlock.resetCounter = 0;
+    gSceneStateBlock.counterLimit = 4;
+    gSceneStateBlock.modeChangePending = 0;
+    gSceneStateBlock.resetCounter = 0;
 }
-
-typedef struct SceneSlotAlt {
-    SlotMode activityMode; /* 0x00 */
-    s32 unk_04;            /* 0x04 */
-    s32 flagPositive;      /* 0x08 */
-    s32 enabled;           /* 0x0C */
-    u8 unk_10[0x360];
-} SceneSlotAlt;
-
-typedef struct SceneSlotBlockAlt {
-    u8 unk_0000[0x338];
-    SceneSlotAlt slots[16]; /* slots[0] at 0x338, slots[4] at 0x10F8 */
-} SceneSlotBlockAlt;
 
 typedef struct PlaneGroup_2B9D98 {
     f32 slideX; /* 0x00 */
@@ -6097,71 +5810,42 @@ typedef struct PlaneGroup_2B9D98 {
     u8 unk_36C[4];
 } PlaneGroup_2B9D98;
 
-typedef struct SceneGroupsView {
-    PlaneGroup_2B9D98 groups[16]; /* 0x0000 */
-} SceneGroupsView;
-
-#define gSceneSlotBlockAlt (*(SceneSlotBlockAlt *) gSceneStateBlock)
-#define gSceneGroupsView (*(SceneGroupsView *) gSceneStateBlock)
-
 /* Per frame: while slot 2 is enabled, steps the active slot (mode, position, level fade) and the four groups, and sets flagF8 when group 2 reports done. */
 void sceneSlotStep(void) {
     s32 groupTwoFinished;
     s32 cursorMode;
 
-    if (gSceneSlotBlockAlt.slots[2].enabled != 0) {
-        cursorMode = gSceneBlock.table_37C0[gSceneBlock.cursor];
-        *(SlotMode *) sceneByte(gSceneBlock.activeSlot * 0x370 + 0x10F8) = cursorMode;
-        *(f32 *) sceneByte(gSceneBlock.activeSlot * 0x370 + 3552) = gSceneOriginTable[0] - 28.0f;
-        *(f32 *) sceneByte(gSceneBlock.activeSlot * 0x370 + 3556) = gSceneOriginTable[1];
-        *(f32 *) sceneByte(gSceneBlock.activeSlot * 0x370 + 3536) = -3.5f;
+    if (gSceneStateBlock.groups[2].enabled != 0) {
+        cursorMode = gSceneStateBlock.table_37C0[gSceneStateBlock.cursor];
+        *(SlotMode *) sceneByte(gSceneStateBlock.activeSlot * 0x370 + 0x10F8) = cursorMode;
+        *(f32 *) sceneByte(gSceneStateBlock.activeSlot * 0x370 + 3552) = gSceneOriginTable[0] - 28.0f;
+        *(f32 *) sceneByte(gSceneStateBlock.activeSlot * 0x370 + 3556) = gSceneOriginTable[1];
+        *(f32 *) sceneByte(gSceneStateBlock.activeSlot * 0x370 + 3536) = -3.5f;
         if (cursorMode == 2) {
-            func_002C70B8(
-                &gSceneGroupsView.groups[gSceneBlock.activeSlot + 4]);
+            axisStepToLimit(
+                &gSceneStateBlock.groups[gSceneStateBlock.activeSlot + 4]);
         }
-        gSceneBlock.levels[gSceneBlock.activeSlot] -= 16.0f;
-        if (gSceneBlock.levels[gSceneBlock.activeSlot] < 0.0f) {
-            gSceneBlock.levels[gSceneBlock.activeSlot] = 0;
+        gSceneStateBlock.levels[gSceneStateBlock.activeSlot] -= 16.0f;
+        if (gSceneStateBlock.levels[gSceneStateBlock.activeSlot] < 0.0f) {
+            gSceneStateBlock.levels[gSceneStateBlock.activeSlot] = 0;
         }
-        planeGroupSetAlpha(&gSceneGroupsView.groups[gSceneBlock.activeSlot + 4],
-                           gSceneBlock.levels[gSceneBlock.activeSlot]);
-        planeGroupStageStep((PlaneGroupOther *) &gSceneGroupsView.groups[gSceneBlock.activeSlot + 4]);
-        groupTwoFinished = ((s32 (*)(PlaneGroup_2B9D98 *group)) func_002C70B8)(&gSceneGroupsView.groups[2]);
-        planeGroupSetAlpha(&gSceneGroupsView.groups[2], 128);
-        planeGroupStageStep((PlaneGroupOther *) &gSceneGroupsView.groups[0]);
-        planeGroupStageStep((PlaneGroupOther *) &gSceneGroupsView.groups[1]);
-        planeGroupStageStep((PlaneGroupOther *) &gSceneGroupsView.groups[2]);
-        planeGroupStageStep((PlaneGroupOther *) &gSceneGroupsView.groups[3]);
-        gSceneBlock.resetCounter++;
+        planeGroupSetAlpha(&gSceneStateBlock.groups[gSceneStateBlock.activeSlot + 4],
+                           gSceneStateBlock.levels[gSceneStateBlock.activeSlot]);
+        planeGroupStageStep((PlaneGroupOther *) &gSceneStateBlock.groups[gSceneStateBlock.activeSlot + 4]);
+        groupTwoFinished = ((s32 (*)(PlaneGroup_2B9D98 *group)) axisStepToLimit)(&gSceneStateBlock.groups[2]);
+        planeGroupSetAlpha(&gSceneStateBlock.groups[2], 128);
+        planeGroupStageStep((PlaneGroupOther *) &gSceneStateBlock.groups[0]);
+        planeGroupStageStep((PlaneGroupOther *) &gSceneStateBlock.groups[1]);
+        planeGroupStageStep((PlaneGroupOther *) &gSceneStateBlock.groups[2]);
+        planeGroupStageStep((PlaneGroupOther *) &gSceneStateBlock.groups[3]);
+        gSceneStateBlock.resetCounter++;
         if (groupTwoFinished != 0) {
-            gSceneBlock.flagF8 = 1;
+            gSceneStateBlock.modeChangePending = 1;
         }
     }
 }
 
 INCLUDE_ASM("asm/main/nonmatchings/tu362", func_002B9F60);
-
-typedef struct SceneStateRecord {
-    f32 f00;
-    f32 f04;
-    u8 unk_08[0x10 - 0x08];
-    f32 f10;
-    u8 unk_14[0x20 - 0x14];
-    f32 f20;
-    f32 f24;
-    u8 unk_28[0x338 - 0x28];
-    s32 activityMode;
-    u8 unk_33C[0x344 - 0x33C];
-    s32 enabled;
-    u8 unk_348[0x370 - 0x348];
-} SceneStateRecord;
-
-typedef struct SceneRecordBlock {
-    u8 unk_0000[0xDC0];
-    SceneStateRecord records[12];
-} SceneRecordBlock;
-
-#define gSceneRecordBlock (*(SceneRecordBlock *) gSceneStateBlock)
 
 /* Fills the records after the enabled ones from values: each value > 0 enables one record and places it, the rest get x 540; then runs the stage of all 12 records. */
 void sceneRecordsFill(s32 *queuedValues, s32 queuedRecordCount) {
@@ -6173,7 +5857,7 @@ void sceneRecordsFill(s32 *queuedValues, s32 queuedRecordCount) {
 
     enabledRecordCount = 0;
     for (recordCursor = 0; recordCursor < 12; recordCursor++) {
-        if (gSceneRecordBlock.records[recordCursor].enabled != 0) {
+        if (gSceneStateBlock.groups[4 + recordCursor].enabled != 0) {
             enabledRecordCount += 1;
         }
     }
@@ -6185,26 +5869,26 @@ void sceneRecordsFill(s32 *queuedValues, s32 queuedRecordCount) {
             if (recordCursor < queuedFillEnd) {
                 queuedValue = *queuedValueCursor;
                 if (queuedValue > 0) {
-                    gSceneWordBlock.table_37C0[recordCursor] = 6;
-                    gSceneWordBlock.table_3740[recordCursor] = queuedValue;
+                    gSceneStateBlock.table_37C0[recordCursor] = 6;
+                    gSceneStateBlock.queue[recordCursor] = queuedValue;
                     queuedValueCursor++;
-                    gSceneRecordBlock.records[recordCursor].f00 = (recordCursor * 38.0f) + 512.0f;
-                    gSceneRecordBlock.records[recordCursor].f10 = -17.5f;
-                    gSceneRecordBlock.records[recordCursor].enabled = queuedValue;
-                    gSceneRecordBlock.records[recordCursor].f04 = gSceneOriginTable[1];
-                    gSceneRecordBlock.records[recordCursor].f24 = gSceneOriginTable[1];
-                    gSceneRecordBlock.records[recordCursor].f20 = gSceneOriginTable[0];
-                    gSceneRecordBlock.records[recordCursor].activityMode = gSceneWordBlock.table_37C0[recordCursor];
+                    gSceneStateBlock.groups[4 + recordCursor].x = (recordCursor * 38.0f) + 512.0f;
+                    gSceneStateBlock.groups[4 + recordCursor].depth = -17.5f;
+                    gSceneStateBlock.groups[4 + recordCursor].enabled = queuedValue;
+                    gSceneStateBlock.groups[4 + recordCursor].y = gSceneOriginTable[1];
+                    gSceneStateBlock.groups[4 + recordCursor].labelY = gSceneOriginTable[1];
+                    gSceneStateBlock.groups[4 + recordCursor].labelX = gSceneOriginTable[0];
+                    gSceneStateBlock.groups[4 + recordCursor].activityMode = gSceneStateBlock.table_37C0[recordCursor];
                 } else {
-                    gSceneRecordBlock.records[recordCursor].f00 = 540.0f;
+                    gSceneStateBlock.groups[4 + recordCursor].x = 540.0f;
                 }
             } else {
-                gSceneRecordBlock.records[recordCursor].f00 = 540.0f;
+                gSceneStateBlock.groups[4 + recordCursor].x = 540.0f;
             }
         }
     }
     for (recordCursor = 0; recordCursor < 12; recordCursor++) {
-        planeGroupStageStep((PlaneGroupOther *) &gSceneRecordBlock.records[recordCursor]);
+        planeGroupStageStep((PlaneGroupOther *) &gSceneStateBlock.groups[4 + recordCursor]);
     }
 }
 
@@ -6216,9 +5900,9 @@ s32 slotCountIdle(void)
 
   idleSlotCount = 0;
   scanOffset = 0;
-  if (gSceneSlotBlock.slots[4].activityMode != 1)
+  if (gSceneStateBlock.groups[4].activityMode != 1)
   {
-    slotCursor = &gSceneSlotBlock.slots[4];
+    slotCursor = (SceneSlot *) &gSceneStateBlock.groups[4].activityMode;
     idleSlotCount = 1;
     for (;;)
     {
@@ -6235,39 +5919,6 @@ s32 slotCountIdle(void)
   }
   return idleSlotCount;
 }
-
-typedef struct SceneGroupStepView {
-    f32 slideX; /* 0x00 */
-    f32 slideY; /* 0x04 */
-    long long unk_008;
-    f32 shiftZ; /* 0x10 */
-    f32 shiftW; /* 0x14 */
-    u8 unk_018[0x08];
-    f32 restX; /* 0x20 */
-    f32 restY; /* 0x24 */
-    u8 unk_028[0xF0 - 0x28];
-    NjPlane plane_f0; /* 0xF0 */
-    u8 unk_170[0x40];
-    NjPlane plane_1b0; /* 0x1B0 */
-    u8 unk_230[0x40];
-    NjPlane plane_270; /* 0x270 */
-    u8 unk_2F0[0x48];
-    SlotMode activityMode; /* 0x338 */
-    s32 pendingMode;              /* 0x33C */
-    f32 alpha;                    /* 0x340 */
-    s32 enabled;                  /* 0x344 */
-    u8 unk_348[0x18];
-    s32 stage; /* 0x360 */
-    u8 unk_364[4];
-    s32 highlightFlag; /* 0x368 */
-    u8 unk_36C[4];
-} SceneGroupStepView;
-
-typedef struct SceneGroupsStepView {
-    SceneGroupStepView groups[16]; /* 0x0000 */
-} SceneGroupsStepView;
-
-#define gSceneGroupsStep (*(SceneGroupsStepView *) gSceneStateBlock)
 
 s32 func_002B8C38();
 extern void sceneSlotAvoidOverlap(s32 index);
@@ -6286,29 +5937,29 @@ void sceneWindowUpdate(s8 jumpToTail) {
     s32 pendingMode;
 
     func_002B8C38(jumpToTail);
-    if (gSceneBlock.queueTail != gSceneBlock.queueHead) {
-        gSceneBlock.windowCount = 0;
-        gSceneBlock.prevWindowCursor = gSceneBlock.windowCursor;
-        gSceneBlock.windowCursor = gSceneBlock.windowCursor + 1;
+    if (gSceneStateBlock.queueTail != gSceneStateBlock.queueHead) {
+        gSceneStateBlock.windowCount = 0;
+        gSceneStateBlock.prevWindowCursor = gSceneStateBlock.windowCursor;
+        gSceneStateBlock.windowCursor = gSceneStateBlock.windowCursor + 1;
     }
     if (jumpToTail != 0) {
-        gSceneBlock.prevWindowCursor = gSceneBlock.windowCursor;
-        gSceneBlock.windowCursor = gSceneBlock.queueTail;
+        gSceneStateBlock.prevWindowCursor = gSceneStateBlock.windowCursor;
+        gSceneStateBlock.windowCursor = gSceneStateBlock.queueTail;
     }
-    gSceneBlock.windowCount++;
-    if (gSceneBlock.windowCount > 16.0f) {
-        gSceneBlock.windowCount = 16;
+    gSceneStateBlock.windowCount++;
+    if (gSceneStateBlock.windowCount > 16.0f) {
+        gSceneStateBlock.windowCount = 16;
     }
     func_002B8C38(jumpToTail);
     for (groupIndex = 11; groupIndex >= 0; groupIndex--) {
-        switch (gSceneGroupsStep.groups[groupIndex + 4].activityMode) {
+        switch ((SlotMode) gSceneStateBlock.groups[groupIndex + 4].activityMode) {
         case SLOT_MODE_6:
-            gSceneBlock.levels[groupIndex] += 8.0f;
-            if (gSceneBlock.levels[groupIndex] > 128.0f) {
-                gSceneBlock.levels[groupIndex] = 128;
+            gSceneStateBlock.levels[groupIndex] += 8.0f;
+            if (gSceneStateBlock.levels[groupIndex] > 128.0f) {
+                gSceneStateBlock.levels[groupIndex] = 128;
             }
-            gSceneGroupsStep.groups[groupIndex + 4].shiftZ = -17.5f;
-            func_002C70B8(&gSceneGroupsStep.groups[groupIndex + 4]);
+            gSceneStateBlock.groups[groupIndex + 4].depth = -17.5f;
+            axisStepToLimit(&gSceneStateBlock.groups[groupIndex + 4]);
             break;
         /* kept: the group field writes stay byte-offset writes; the field form changes the address arithmetic. */
         case SLOT_MODE_1:
@@ -6318,79 +5969,79 @@ void sceneWindowUpdate(s8 jumpToTail) {
             *(f32 *) sceneByte(groupIndex * 0x370 + 3540) = 0;
             *(f32 *) sceneByte(groupIndex * 0x370 + 3552) = gSceneOriginTable[0];
             *(f32 *) sceneByte(groupIndex * 0x370 + 3536) = -3.5f;
-            gSceneBlock.levels[groupIndex] = 128;
-            func_002C70B8(&gSceneGroupsStep.groups[groupIndex + 4]);
+            gSceneStateBlock.levels[groupIndex] = 128;
+            axisStepToLimit(&gSceneStateBlock.groups[groupIndex + 4]);
             break;
         case SLOT_MODE_2:
-            if (gSceneGroupsStep.groups[groupIndex + 4].pendingMode != 3) {
-                gSceneBlock.levels[groupIndex] -= 16.0f;
-                gSceneGroupsStep.groups[groupIndex + 4].restX = gSceneOriginTable[0] - 28.0f;
-                gSceneGroupsStep.groups[groupIndex + 4].shiftZ = -3.5f;
-                if (gSceneBlock.levels[groupIndex] < 0.0f) {
-                    gSceneBlock.levels[groupIndex] = 0;
+            if (gSceneStateBlock.groups[groupIndex + 4].pendingMode != 3) {
+                gSceneStateBlock.levels[groupIndex] -= 16.0f;
+                gSceneStateBlock.groups[groupIndex + 4].labelX = gSceneOriginTable[0] - 28.0f;
+                gSceneStateBlock.groups[groupIndex + 4].depth = -3.5f;
+                if (gSceneStateBlock.levels[groupIndex] < 0.0f) {
+                    gSceneStateBlock.levels[groupIndex] = 0;
                 }
-                gSceneGroupsStep.groups[groupIndex + 4].restX = gSceneOriginTable[0] - 28.0f;
-                func_002C70B8(&gSceneGroupsStep.groups[groupIndex + 4]);
+                gSceneStateBlock.groups[groupIndex + 4].labelX = gSceneOriginTable[0] - 28.0f;
+                axisStepToLimit(&gSceneStateBlock.groups[groupIndex + 4]);
             } else {
-                gSceneGroupsStep.groups[groupIndex + 4].activityMode = SLOT_MODE_3;
+                gSceneStateBlock.groups[groupIndex + 4].activityMode = SLOT_MODE_3;
             }
             break;
         case SLOT_MODE_4:
-            if (gSceneGroupsStep.groups[groupIndex + 4].pendingMode == 3) {
-                gSceneBlock.levels[groupIndex] = 0;
+            if (gSceneStateBlock.groups[groupIndex + 4].pendingMode == 3) {
+                gSceneStateBlock.levels[groupIndex] = 0;
             } else {
-                gSceneBlock.levels[groupIndex] -= 16.0f;
-                if (gSceneBlock.levels[groupIndex] < 0.0f) {
-                    gSceneBlock.levels[groupIndex] = 0;
+                gSceneStateBlock.levels[groupIndex] -= 16.0f;
+                if (gSceneStateBlock.levels[groupIndex] < 0.0f) {
+                    gSceneStateBlock.levels[groupIndex] = 0;
                     *(f32 *) sceneByte(groupIndex * 0x370 + 3524) = gSceneOriginTable[1];
                     *(f32 *) sceneByte(groupIndex * 0x370 + 3556) = gSceneOriginTable[1];
                     *(f32 *) sceneByte(groupIndex * 0x370 + 3540) = 0;
                     *(f32 *) sceneByte(groupIndex * 0x370 + 3536) = -3.5f;
-                    func_002C70B8(&gSceneGroupsStep.groups[groupIndex + 4]);
+                    axisStepToLimit(&gSceneStateBlock.groups[groupIndex + 4]);
                 }
             }
             break;
         case SLOT_MODE_3:
-            pendingMode = gSceneGroupsStep.groups[groupIndex + 4].pendingMode;
+            pendingMode = gSceneStateBlock.groups[groupIndex + 4].pendingMode;
             if (pendingMode == 2 || pendingMode == 4) {
-                gSceneBlock.levels[groupIndex] = 0;
-                gSceneGroupsStep.groups[groupIndex + 4].activityMode = pendingMode;
-                gSceneGroupsStep.groups[groupIndex + 4].stage = 9;
+                gSceneStateBlock.levels[groupIndex] = 0;
+                gSceneStateBlock.groups[groupIndex + 4].activityMode = pendingMode;
+                gSceneStateBlock.groups[groupIndex + 4].phase = 9;
             }
             break;
         }
-        planeGroupSetAlpha(&gSceneGroupsStep.groups[groupIndex + 4], gSceneBlock.levels[groupIndex]);
+        planeGroupSetAlpha(&gSceneStateBlock.groups[groupIndex + 4], gSceneStateBlock.levels[groupIndex]);
         sceneSlotAvoidOverlap(groupIndex);
-        planeGroupStageStep((PlaneGroupOther *) &gSceneGroupsStep.groups[groupIndex + 4]);
-        gSceneGroupsStep.groups[groupIndex + 4].pendingMode = gSceneGroupsStep.groups[groupIndex + 4].activityMode;
+        planeGroupStageStep((PlaneGroupOther *) &gSceneStateBlock.groups[groupIndex + 4]);
+        gSceneStateBlock.groups[groupIndex + 4].pendingMode = gSceneStateBlock.groups[groupIndex + 4].activityMode;
     }
     for (groupIndex = 0; groupIndex < 4; groupIndex++) {
-        switch (gSceneGroupsStep.groups[groupIndex].activityMode) {
+        switch ((SlotMode) gSceneStateBlock.groups[groupIndex].activityMode) {
         case 4:
-            gSceneBlock.levels[12 + groupIndex] -= 16.0f;
-            if (gSceneBlock.levels[12 + groupIndex] < 0.0f) {
-                gSceneBlock.levels[12 + groupIndex] = 0;
+            gSceneStateBlock.levels[12 + groupIndex] -= 16.0f;
+            if (gSceneStateBlock.levels[12 + groupIndex] < 0.0f) {
+                gSceneStateBlock.levels[12 + groupIndex] = 0;
             }
             break;
         case 3: {
-            s32 next = gSceneGroupsStep.groups[groupIndex].pendingMode;
+            s32 next = gSceneStateBlock.groups[groupIndex].pendingMode;
             if (next == 2 || next == 4) {
-                gSceneBlock.levels[12 + groupIndex] = 0;
-                gSceneGroupsStep.groups[groupIndex].activityMode = next;
-                gSceneGroupsStep.groups[groupIndex].stage = 9;
+                gSceneStateBlock.levels[12 + groupIndex] = 0;
+                gSceneStateBlock.groups[groupIndex].activityMode = next;
+                gSceneStateBlock.groups[groupIndex].phase = 9;
             }
         } break;
         case 1:
-            gSceneBlock.levels[12 + groupIndex] = 128;
+            gSceneStateBlock.levels[12 + groupIndex] = 128;
             break;
         default:
-            gSceneBlock.levels[12 + groupIndex] = 128;
+            gSceneStateBlock.levels[12 + groupIndex] = 128;
             break;
         }
-        planeGroupSetAlpha(&gSceneGroupsStep.groups[groupIndex], gSceneBlock.levels[12 + groupIndex]);
-        planeGroupStageStep((PlaneGroupOther *) &gSceneGroupsStep.groups[groupIndex]);
+        planeGroupSetAlpha(&gSceneStateBlock.groups[groupIndex], gSceneStateBlock.levels[12 + groupIndex]);
+        planeGroupStageStep((PlaneGroupOther *) &gSceneStateBlock.groups[groupIndex]);
     }
-    gSceneBlock.counterLimit = 2;
+    gSceneStateBlock.counterLimit = 2;
 }
 
 s8 sceneStatusFlagGet(void) {
@@ -6399,7 +6050,7 @@ s8 sceneStatusFlagGet(void) {
 
 s32 slotPairActive(void)
 {
-  if (((gSceneSlotBlock.slots[0].enabled != 0) && (gSceneSlotBlock.slots[0].activityMode == 1)) || ((gSceneSlotBlock.slots[1].enabled != 0) && (gSceneSlotBlock.slots[1].activityMode == 1)))
+  if (((gSceneStateBlock.groups[0].enabled != 0) && (gSceneStateBlock.groups[0].activityMode == 1)) || ((gSceneStateBlock.groups[1].enabled != 0) && (gSceneStateBlock.groups[1].activityMode == 1)))
   {
     return 1;
   }
@@ -6408,21 +6059,19 @@ s32 slotPairActive(void)
 
 void sceneFlagRequestAcknowledge(void)
 {
-  if (gSceneWordBlock.flagRequested != 0)
+  if (gSceneStateBlock.flagRequested != 0)
   {
-    gSceneWordBlock.flagDone = 1;
+    gSceneStateBlock.flagDone = 1;
   }
   func_002B8C38(0);
 }
 
-
 void sceneStateBlockClear(void) {
-    memset(gSceneStateBlock, 0, 0x3900);
+    memset(&gSceneStateBlock, 0, 0x3900);
 }
 
 extern s32 gSceneStatePrevWord;
 extern s32 gSceneStateWord[1];
-extern s32 gSceneStateChanged;
 extern void slotSelectCurrent(s32 state);
 extern s32 slotGetWordE(s32 visibleSlotIndex);
 extern void auxBufferClearA(void);
@@ -6431,6 +6080,7 @@ extern void auxBufferClearA(void);
 static inline void sceneStateWordSet(s32 state) {
     gSceneStateWord[0] = state;
 }
+
 static inline s32 sceneStateWordGet(void) {
     return gSceneStateWord[0];
 }
@@ -6440,47 +6090,47 @@ static inline s32 sceneStateWordGet(void) {
 void sceneSlotPairUpdate(s8 jumpToTail) {
     s32 visibleSlotIndex;
 
-    if (gSceneBlock.queueHead != gSceneBlock.queueTail) {
-        gSceneBlock.headMark = gSceneBlock.queueHead;
+    if (gSceneStateBlock.queueHead != gSceneStateBlock.queueTail) {
+        gSceneStateBlock.headMark = gSceneStateBlock.queueHead;
     }
-    if ((gSceneSlotBlockView.slots[0].enabled != 0 &&
-         gSceneSlotBlockView.slots[0].activityMode != SLOT_MODE_4) ||
-        (gSceneSlotBlockView.slots[1].enabled != 0 &&
-         gSceneSlotBlockView.slots[1].activityMode != SLOT_MODE_4)) {
-        gSceneBlock.flagRequested = 1;
+    if ((gSceneStateBlock.groups[0].enabled != 0 &&
+         gSceneStateBlock.groups[0].activityMode != SLOT_MODE_4) ||
+        (gSceneStateBlock.groups[1].enabled != 0 &&
+         gSceneStateBlock.groups[1].activityMode != SLOT_MODE_4)) {
+        gSceneStateBlock.flagRequested = 1;
     } else {
-        gSceneBlock.flagRequested = 0;
-        gSceneBlock.flagF0 = 0;
+        gSceneStateBlock.flagRequested = 0;
+        gSceneStateBlock.flagF0 = 0;
     }
-    if (gSceneBlock.flagRequested != 0) {
-        if (gSceneBlock.table_37C0[gSceneBlock.queueTail] == 4) {
-            gSceneBlock.flagF0 = 1;
+    if (gSceneStateBlock.flagRequested != 0) {
+        if (gSceneStateBlock.table_37C0[gSceneStateBlock.queueTail] == 4) {
+            gSceneStateBlock.flagF0 = 1;
         }
     }
-    switch (gSceneBlock.counterLimit) {
+    switch (gSceneStateBlock.counterLimit) {
     case 1:
         sceneGroupsFrameUpdate();
         break;
     case 2:
-        if (gSceneBlock.flagF0 == 0) {
+        if (gSceneStateBlock.flagF0 == 0) {
             sceneWindowUpdate(jumpToTail);
         }
-        gSceneBlock.queueHead = gSceneBlock.queueTail;
+        gSceneStateBlock.queueHead = gSceneStateBlock.queueTail;
         break;
     case 4:
         sceneSlotStep();
         break;
     }
-    if (gSceneSlotBlockView.slots[0].enabled ==
-        gSceneSlotBlockView.slots[gSceneBlock.windowCursor + 4].enabled) {
-        gSceneBlock.flagFD = 0;
-        gSceneBlock.flagE8 = 1;
+    if (gSceneStateBlock.groups[0].enabled ==
+        gSceneStateBlock.groups[gSceneStateBlock.windowCursor + 4].enabled) {
+        gSceneStateBlock.statusFlag = 0;
+        gSceneStateBlock.flagAccepted = 1;
     } else {
-        gSceneBlock.flagE8 = 0;
+        gSceneStateBlock.flagAccepted = 0;
     }
     sceneStateWordSet(4);
     for (visibleSlotIndex = 0; visibleSlotIndex < 3; visibleSlotIndex++) {
-        if (gSceneGroups.groups[gSceneBlock.windowCursor + 4].enabled == slotGetWordE(visibleSlotIndex)) {
+        if (gSceneStateBlock.groups[gSceneStateBlock.windowCursor + 4].enabled == slotGetWordE(visibleSlotIndex)) {
             gSceneStateWord[0] = visibleSlotIndex;
             break;
         }
@@ -6496,60 +6146,12 @@ void sceneSlotPairUpdate(s8 jumpToTail) {
     gSceneStatePrevWord = sceneStateWordGet();
 }
 
-typedef struct SceneSlotDebugView {
-    s32 activityMode; /* 0x00 */
-    s32 unk_04;       /* 0x04 */
-    s32 flagPositive; /* 0x08 */
-    s32 enabled;      /* 0x0C */
-    u8 unk_10[0x34 - 0x10];
-    s32 debugRowValue; /* 0x34 */
-    u8 unk_38[0x370 - 0x38];
-} SceneSlotDebugView;
-
-typedef struct SceneSlotBlockDebugView {
-    u8 unk_0000[0x338];
-    SceneSlotDebugView slots[16]; /* slots[0] at 0x338, slots[4] at 0x10F8 */
-} SceneSlotBlockDebugView;
-
-
-#define gSceneSlotDebug (*(SceneSlotBlockDebugView *) gSceneStateBlock)
-
-/* Words of gSceneStateBlock from 0x3740 on: the two tables, the debug words, the wave counter, the flags and counters. */
-typedef struct SceneWordTailBlock {
-    u8 unk_0000[0x3740];
-    s32 table_3740[32];
-    s32 table_37C0[32];
-    s32 debugTable[12]; /* 0x3840 */
-    u8 unk_3870[0x38CC - 0x3870];
-    s32 debugCount;   /* 0x38CC */
-    s32 debugOffset;  /* 0x38D0 */
-    s32 debugOffset2; /* 0x38D4 */
-    s32 debugValue;   /* 0x38D8 */
-    u8 unk_38DC[0x38E0 - 0x38DC];
-    s32 waveCounter;   /* 0x38E0 */
-    s32 flagRequested; /* 0x38E4 */
-    u8 unk_38E8[0x38EC - 0x38E8];
-    s32 flagDone;
-    u8 unk_38F0[0x38F4 - 0x38F0];
-    s32 resetCounter;
-    s32 modeChangePending; /* 0x38F8 */
-    s8 counterLimit;       /* 0x38FC */
-} SceneWordTailBlock;
-
-#define gSceneWordTail (*(SceneWordTailBlock *) gSceneStateBlock)
-
 extern const char D_0053D7B8[8];
-
 extern const char D_0053D7C0[8];
-
 extern const char D_0053D7C8[8];
-
 extern const char D_0053D7D0[16];
-
 extern const char D_0053D7E0[40];
-
 extern const char D_0053D808[24];
-
 void xglFontDebugPrintf();
 
 /* Debug text overlay: prints the counterLimit mode name (PHASE, NORMAL or BOOST) with flagRequested, the four debug
@@ -6559,7 +6161,7 @@ void sceneDebugTextOverlay(void) {
     s32 rowIndex;
 
     memset(modeName, 0, 0x14);
-    switch (gSceneWordTail.counterLimit) {
+    switch (gSceneStateBlock.counterLimit) {
     case 1:
         *(s32 *) modeName = *(const s32 *) D_0053D7B8;
         *(unsigned short *) (modeName + 4) = *(const unsigned short *) (D_0053D7B8 + 4);
@@ -6574,97 +6176,47 @@ void sceneDebugTextOverlay(void) {
         *(unsigned short *) (modeName + 4) = *(const unsigned short *) (D_0053D7C8 + 4);
         break;
     }
-    xglFontDebugPrintf(0, 0, D_0053D7D0, modeName, gSceneWordTail.flagRequested);
-    xglFontDebugPrintf(0, 10, D_0053D7E0, gSceneWordTail.debugCount,
-                       gSceneWordTail.debugValue, gSceneWordTail.debugOffset,
-                       gSceneWordTail.debugOffset2);
+    xglFontDebugPrintf(0, 0, D_0053D7D0, modeName, gSceneStateBlock.flagRequested);
+    xglFontDebugPrintf(0, 10, D_0053D7E0, gSceneStateBlock.queueTail,
+                       gSceneStateBlock.windowCursor, gSceneStateBlock.queueHead,
+                       gSceneStateBlock.headMark);
     for (rowIndex = 0; rowIndex < 12; rowIndex++) {
         xglFontDebugPrintf(0, 0x28 + rowIndex * 10, D_0053D808, rowIndex,
-                           gSceneWordTail.debugTable[rowIndex],
-                           gSceneSlotDebug.slots[4 + rowIndex].debugRowValue);
+                           gSceneStateBlock.table_3840[rowIndex],
+                           gSceneStateBlock.groups[4 + rowIndex].queued);
     }
 }
-
-
-typedef struct SceneGroupMarkerView {
-    f32 x; /* 0x000 */
-    f32 y; /* 0x004 */
-    u8 unk_008[0xF0 - 0x08];
-    NjPlane plane_f0; /* 0xF0 */
-    AlignedVector4 matrix_f0[4];
-    NjPlane plane_1b0; /* 0x1B0 */
-    u8 unk_230[0x40];
-    NjPlane plane_270; /* 0x270 */
-    u8 unk_2F0[0x40];
-    s32 originX;      /* 0x330 */
-    s32 originY;      /* 0x334 */
-    s32 activityMode; /* 0x338 */
-    u8 unk_33C[0x340 - 0x33C];
-    f32 alpha;   /* 0x340 */
-    s32 enabled; /* 0x344 */
-    u8 unk_348[0x364 - 0x348];
-    s32 rowValue;      /* 0x364 */
-    s32 highlightFlag; /* 0x368 */
-    u8 unk_36C[4];
-} SceneGroupMarkerView;
-
-
 
 /* Scene plane pass: runs planeGroupSecondUpdate on the groups 4..15 (from debugValue on) and 0..3, then sets up one
    NjPlane per group 4..15 (offset, origin, tint, mode) and gives the rows 7..12 that are active their level. */
 void func_002BABC8(void) {
     NjPlaneBuffer planes[12];
     s32 rowIndex;
-    extern s32 func_002D10D0();
+    extern s32 njPlaneSubmitGsRecords();
 
-    for (rowIndex = gSceneWordTail.debugValue; rowIndex < 12; rowIndex++) {
-        planeGroupSecondUpdate(&gSceneStateBlock[4 + rowIndex]);
+    for (rowIndex = gSceneStateBlock.windowCursor; rowIndex < 12; rowIndex++) {
+        planeGroupSecondUpdate(&gSceneStateBlock.groups[4 + rowIndex]);
     }
     for (rowIndex = 0; rowIndex < 4; rowIndex++) {
-        planeGroupSecondUpdate(&gSceneStateBlock[rowIndex]);
+        planeGroupSecondUpdate(&gSceneStateBlock.groups[rowIndex]);
     }
     for (rowIndex = 0; rowIndex < 12; rowIndex++) {
         njPlaneInit(&planes[rowIndex].plane);
-        njPlaneSetOffset(&planes[rowIndex].plane, gSceneStateBlock[4 + rowIndex].x, gSceneStateBlock[4 + rowIndex].y);
-        njPlaneSetOrigin(&planes[rowIndex].plane, gSceneStateBlock[4 + rowIndex].originX, gSceneStateBlock[4 + rowIndex].originY);
+        njPlaneSetOffset(&planes[rowIndex].plane, gSceneStateBlock.groups[4 + rowIndex].x, gSceneStateBlock.groups[4 + rowIndex].y);
+        njPlaneSetOrigin(&planes[rowIndex].plane, gSceneStateBlock.groups[4 + rowIndex].originX, gSceneStateBlock.groups[4 + rowIndex].originY);
         njPlaneSetTint(&planes[rowIndex].plane, 64.0f, 128.0f, 128.0f);
         njPlaneSetMode(&planes[rowIndex].plane, 32);
-        if (gSceneStateBlock[4 + rowIndex].enabled != 0) {
-            if (gSceneStateBlock[4 + rowIndex].activityMode == 1 || gSceneStateBlock[4 + rowIndex].activityMode == 3) {
-                if ((unsigned) (gSceneStateBlock[4 + rowIndex].rowValue - 7) < 6) {
-                    njPlaneSetLevel(&planes[rowIndex].plane, (12 - gSceneStateBlock[4 + rowIndex].rowValue) * 25.6f);
-                    func_002D10D0(&planes[rowIndex].plane);
+        if (gSceneStateBlock.groups[4 + rowIndex].enabled != 0) {
+            if (gSceneStateBlock.groups[4 + rowIndex].activityMode == 1 || gSceneStateBlock.groups[4 + rowIndex].activityMode == 3) {
+                if ((unsigned) (gSceneStateBlock.groups[4 + rowIndex].rowValue - 7) < 6) {
+                    njPlaneSetLevel(&planes[rowIndex].plane, (12 - gSceneStateBlock.groups[4 + rowIndex].rowValue) * 25.6f);
+                    njPlaneSubmitGsRecords(&planes[rowIndex].plane);
                 }
             }
         }
     }
 }
 
-
-typedef struct SceneGroupDebugView {
-    f32 x; /* 0x000 */
-    f32 y; /* 0x004 */
-    u8 unk_008[0xF0 - 0x08];
-    NjPlane plane_f0; /* 0xF0 */
-    AlignedVector4 matrix_f0[4];
-    NjPlane plane_1b0; /* 0x1B0 */
-    u8 unk_230[0x40];
-    NjPlane plane_270; /* 0x270 */
-    u8 unk_2F0[0x40];
-    s32 originX;      /* 0x330 */
-    s32 originY;      /* 0x334 */
-    s32 activityMode; /* 0x338 */
-    u8 unk_33C[0x340 - 0x33C];
-    f32 alpha;   /* 0x340 */
-    s32 enabled; /* 0x344 */
-    u8 unk_348[0x364 - 0x348];
-    s32 rowValue;      /* 0x364 */
-    s32 highlightFlag; /* 0x368 */
-    s32 debugRowValue; /* 0x36C */
-} SceneGroupDebugView;
-
-
-s32 sineWaveValue16();
 float xglSin(float angle);
 
 typedef struct SceneGroupTagView {
@@ -6686,17 +6238,17 @@ void sceneMarkerPass(void) {
     /* kept: the assignments inside the y offsets decide the emitted order. */
     f32 markerShiftYA = 0.0f;
     f32 markerShiftYB = 0.0f;
-    extern s32 func_002D10D0();
+    extern s32 njPlaneSubmitGsRecords();
 
     for (i = 0; i < 12; i++) {
-        planeGroupSecondUpdate(&gSceneStateBlock[4 + i]);
+        planeGroupSecondUpdate(&gSceneStateBlock.groups[4 + i]);
     }
     for (i = 0; i < 4; i++) {
-        planeGroupSecondUpdate(&gSceneStateBlock[i]);
+        planeGroupSecondUpdate(&gSceneStateBlock.groups[i]);
     }
     for (i = 0; i < 12; i++) {
         tagOffset = (4 + i) * 0x370 + 0x330;
-        tag = (SceneGroupTagView *) ((u8 *) gSceneStateBlock + tagOffset);
+        tag = (SceneGroupTagView *) ((u8 *) &gSceneStateBlock + tagOffset);
         if (tag->debugRowValue != 0) {
             if (tag->activityMode == 1 || tag->activityMode == 6) {
                 njPlaneInit(&plane.plane);
@@ -6706,13 +6258,13 @@ void sceneMarkerPass(void) {
                 njPlaneSetTint(&plane.plane, 128.0f, 128.0f, 128.0f);
                 njPlaneSetLevel(&plane.plane, sineWaveValue16() + 16);
                 njPlaneSetMode(&plane.plane, 32);
-                func_002D10D0(&plane.plane);
+                njPlaneSubmitGsRecords(&plane.plane);
             }
         }
     }
     for (i = 0; i < 4; i++) {
         tagOffset = i * 0x370 + 0x330;
-        tag = (SceneGroupTagView *) ((u8 *) gSceneStateBlock + tagOffset);
+        tag = (SceneGroupTagView *) ((u8 *) &gSceneStateBlock + tagOffset);
         if (tag->debugRowValue != 0) {
             if (tag->activityMode == 1 || tag->activityMode == 6) {
                 njPlaneInit(&plane.plane);
@@ -6722,12 +6274,12 @@ void sceneMarkerPass(void) {
                 njPlaneSetTint(&plane.plane, 128.0f, 128.0f, 128.0f);
                 njPlaneSetLevel(&plane.plane, sineWaveValue16() + 16);
                 njPlaneSetMode(&plane.plane, 32);
-                func_002D10D0(&plane.plane);
+                njPlaneSubmitGsRecords(&plane.plane);
             }
         }
     }
     levelIndicatorDraw(128);
-    levelMarkersDraw((s32) (xglSin(gSceneWordTail.waveCounter * 0.19634955f) * 16.0f));
+    levelMarkersDraw((s32) (xglSin(gSceneStateBlock.windowCount * 0.19634955f) * 16.0f));
 }
 
 typedef struct SceneGroupPlaneView {
@@ -6761,7 +6313,6 @@ typedef struct SceneGroupPlaneView {
     s32 highlightFlag; /* 0x368 */
 } SceneGroupPlaneView;
 
-
 /* Plane pass: planeGroupSecondUpdate on the 12 records of D_005EB950 in address order (0x370 apart), then on the first 4
    scene groups of gSceneStateBlock, then levelIndicatorDraw(0x80). */
 void scenePlanePassRecords(void) {
@@ -6774,7 +6325,7 @@ void scenePlanePassRecords(void) {
         planeGroupSecondUpdate(group);
         group = (SceneGroupPlaneView *) ((u8 *) group + 0x370);
     }
-    sceneGroup = (SceneGroupPlaneView *) gSceneStateBlock;
+    sceneGroup = (SceneGroupPlaneView *) &gSceneStateBlock;
     for (i = 3; i >= 0; i--) {
         planeGroupSecondUpdate(sceneGroup);
         sceneGroup = (SceneGroupPlaneView *) ((u8 *) sceneGroup + 0x370);
@@ -6784,49 +6335,9 @@ void scenePlanePassRecords(void) {
 
 void sceneCounterLimitReset(void)
 {
-  gSceneWordBlock.counterLimit = 8;
-  gSceneWordBlock.resetCounter = 0;
+  gSceneStateBlock.counterLimit = 8;
+  gSceneStateBlock.resetCounter = 0;
 }
-
-
-typedef struct SceneGroupFadeView {
-    f32 posX; /* 0x00 */
-    f32 posY; /* 0x04 */
-    u8 unk_008[8];
-    s32 stateC; /* 0x10 */
-    s32 stateD; /* 0x14 */
-    u8 unk_018[8];
-    f32 anchorX; /* 0x20 */
-    f32 anchorY; /* 0x24 */
-    u8 unk_028[8];
-    NjPlane plane_30; /* 0x30 */
-    u8 unk_0B0[0x40];
-    NjPlane plane_f0; /* 0xF0 */
-    u8 unk_170[0x40];
-    NjPlane plane_1b0; /* 0x1B0 */
-    u8 unk_230[0x40];
-    NjPlane plane_270; /* 0x270 */
-    u8 unk_2F0[0x40];
-    s32 layoutX;      /* 0x330 */
-    s32 layoutY;      /* 0x334 */
-    s32 activityMode; /* 0x338 */
-    u8 unk_33C[4];
-    f32 alpha;   /* 0x340 */
-    s32 enabled; /* 0x344 */
-    u8 unk_348[8];
-    s32 stateG[4];     /* 0x350 */
-    s32 stateH;        /* 0x360 */
-    s32 stateI;        /* 0x364 */
-    s32 highlightFlag; /* 0x368 */
-    s32 stateJ;        /* 0x36C */
-} SceneGroupFadeView;
-
-
-typedef struct SceneGroupFadeBlock {
-    SceneGroupFadeView groups[16];
-} SceneGroupFadeBlock;
-
-#define gSceneFadeGroups ((*(SceneGroupFadeBlock *) gSceneStateBlock).groups)
 
 /* Fade pass: resetCounter counts up to 5, alpha = 128 - 32 * resetCounter (not below 0); every group 4..15 and 0..3
    whose activityMode is 1 gets that alpha and planeGroupSecondUpdate, then levelIndicatorDraw(alpha). */
@@ -6834,42 +6345,40 @@ void sceneFadePass(void) {
     s32 alpha;
     s32 groupIndex;
 
-    gSceneWordTail.resetCounter++;
-    if (gSceneWordTail.resetCounter >= 6) {
-        gSceneWordTail.resetCounter = 5;
+    gSceneStateBlock.resetCounter++;
+    if (gSceneStateBlock.resetCounter >= 6) {
+        gSceneStateBlock.resetCounter = 5;
     }
-    alpha = 128 - gSceneWordTail.resetCounter * 32;
+    alpha = 128 - gSceneStateBlock.resetCounter * 32;
     if (alpha < 0) {
         alpha = 0;
     }
     for (groupIndex = 4; groupIndex < 16; groupIndex++) {
-        if (gSceneFadeGroups[groupIndex].activityMode == 1) {
-            planeGroupSetAlpha(&gSceneFadeGroups[groupIndex], alpha);
-            planeGroupSecondUpdate(&gSceneFadeGroups[groupIndex]);
+        if (gSceneStateBlock.groups[groupIndex].activityMode == 1) {
+            planeGroupSetAlpha(&gSceneStateBlock.groups[groupIndex], alpha);
+            planeGroupSecondUpdate(&gSceneStateBlock.groups[groupIndex]);
         }
     }
     for (groupIndex = 0; groupIndex < 4; groupIndex++) {
-        if (gSceneFadeGroups[groupIndex].activityMode == 1) {
-            planeGroupSetAlpha(&gSceneFadeGroups[groupIndex], alpha);
-            planeGroupSecondUpdate(&gSceneFadeGroups[groupIndex]);
+        if (gSceneStateBlock.groups[groupIndex].activityMode == 1) {
+            planeGroupSetAlpha(&gSceneStateBlock.groups[groupIndex], alpha);
+            planeGroupSecondUpdate(&gSceneStateBlock.groups[groupIndex]);
         }
     }
     levelIndicatorDraw(alpha);
 }
-
-
 
 void func_002B9F60(void);
 
 /* Dispatches the group update of the current counterLimit: 1 runs func_002BABC8 (modeChangePending moves it to 2),
    2 runs sceneMarkerPass, 4 runs scenePlanePassRecords (and func_002B9F60 when modeChangePending), 8 runs sceneFadePass. Clears flagDone. */
 void sceneDispatchGroupUpdate(void) {
-    switch (gSceneWordTail.counterLimit) {
+    switch (gSceneStateBlock.counterLimit) {
     case 1:
         func_002BABC8();
-        if (gSceneWordTail.modeChangePending != 0) {
-            gSceneWordTail.counterLimit = 2;
-            gSceneWordTail.modeChangePending = 0;
+        if (gSceneStateBlock.modeChangePending != 0) {
+            gSceneStateBlock.counterLimit = 2;
+            gSceneStateBlock.modeChangePending = 0;
         }
         break;
     case 2:
@@ -6877,7 +6386,7 @@ void sceneDispatchGroupUpdate(void) {
         break;
     case 4:
         scenePlanePassRecords();
-        if (gSceneWordTail.modeChangePending != 0) {
+        if (gSceneStateBlock.modeChangePending != 0) {
             func_002B9F60();
         }
         break;
@@ -6885,7 +6394,7 @@ void sceneDispatchGroupUpdate(void) {
         sceneFadePass();
         break;
     }
-    gSceneWordTail.flagDone = 0;
+    gSceneStateBlock.flagDone = 0;
 }
 
 XglCamera *xglStudioGetActiveCamera(void);
@@ -6944,7 +6453,6 @@ void xenoActorJointPointTransform(XenoActor *actor, AlignedVector4 *result, s8 c
 
 static f32 D_005514B4;
 static f32 D_005514B8;
-extern EffectPoolRecord gEffectPool[];
 void func_002BB698(EffectPoolRecord *effectRecord);
 
 void effectPoolInit(void)
@@ -7253,7 +6761,7 @@ typedef struct ScreenPoint {
 extern u8 D_005C4DB8[28];
 void xglMatrixRotZ(Matrix4 destination, Matrix4 source, f32 angle);
 void xglVectorMulMat(Vector4 *destination, Matrix4 matrix, Vector4 *source);
-void func_002CFC78(NjPlane *plane, void *source);
+void njPlaneSetMatrix(NjPlane *plane, void *source);
 void fallbackBubbleLayout(f32 x, f32 y);
 void fallbackSlotReset(void);
 
@@ -7383,12 +6891,12 @@ void func_002BBA40(PlaneSetObject *effect) {
         blockIndex--;
     } while (blockIndex >= 0);
 
-    func_002CFC78((NjPlane *) (effectBytes + 0x440), effectBytes + 0xBC0);
-    func_002CFC78((NjPlane *) (effectBytes + 0x500), effectBytes + 0xC00);
-    func_002CFC78((NjPlane *) (effectBytes + 0x5C0), effectBytes + 0xC40);
-    func_002CFC78((NjPlane *) (effectBytes + 0x680), effectBytes + 0xC80);
-    func_002CFC78((NjPlane *) (effectBytes + 0x740), effectBytes + 0xD00);
-    func_002CFC78((NjPlane *) (effectBytes + 0x800), effectBytes + 0xD40);
+    njPlaneSetMatrix((NjPlane *) (effectBytes + 0x440), effectBytes + 0xBC0);
+    njPlaneSetMatrix((NjPlane *) (effectBytes + 0x500), effectBytes + 0xC00);
+    njPlaneSetMatrix((NjPlane *) (effectBytes + 0x5C0), effectBytes + 0xC40);
+    njPlaneSetMatrix((NjPlane *) (effectBytes + 0x680), effectBytes + 0xC80);
+    njPlaneSetMatrix((NjPlane *) (effectBytes + 0x740), effectBytes + 0xD00);
+    njPlaneSetMatrix((NjPlane *) (effectBytes + 0x800), effectBytes + 0xD40);
 
     njPlaneSetOffset((NjPlane *) (effectBytes + 0x8C0), (f32) (screenPoint.x / 16 - 0x700) - 34.0f,
                      (f32) (screenPoint.y / 16 - 0x720) - 1.0f);
@@ -7409,53 +6917,53 @@ void func_002BBA40(PlaneSetObject *effect) {
 
     switch (effect->mode) {
     case 1:
-        func_002CFDD0((NjPlane *) (effectBytes + 0x140), 0x731FA3BF);
-        func_002CFDD0((NjPlane *) (effectBytes + 0x200), 0x731FA3BF);
-        func_002CFDD0((NjPlane *) (effectBytes + 0x2C0), 0x731FA3BF);
-        func_002CFDD0((NjPlane *) (effectBytes + 0x380), 0x731FA3BF);
-        func_002CFDD0((NjPlane *) (effectBytes + 0x440), 0x731FA3BF);
-        func_002CFDD0((NjPlane *) (effectBytes + 0x500), 0x731FA3BF);
-        func_002CFDD0((NjPlane *) (effectBytes + 0x5C0), 0x731FA3BF);
-        func_002CFDD0((NjPlane *) (effectBytes + 0x680), 0x731FA3BF);
-        func_002CFDD0((NjPlane *) (effectBytes + 0x740), (((long long) fadeLevel << 24) | 0x1FA3BF));
-        func_002CFDD0((NjPlane *) (effectBytes + 0x800), (((long long) fadeLevel << 24) | 0x1FA3BF));
-        func_002CFDD0((NjPlane *) (effectBytes + 0x8C0), 0x1A5FE3FF);
-        func_002CFDD0((NjPlane *) (effectBytes + 0x980), 0x1A5FE3FF);
-        func_002CFDD0((NjPlane *) (effectBytes + 0xA40), 0x335FE3FF);
-        func_002CFDD0((NjPlane *) (effectBytes + 0xB00), 0x335FE3FF);
+        njPlaneSetTintWord((NjPlane *) (effectBytes + 0x140), 0x731FA3BF);
+        njPlaneSetTintWord((NjPlane *) (effectBytes + 0x200), 0x731FA3BF);
+        njPlaneSetTintWord((NjPlane *) (effectBytes + 0x2C0), 0x731FA3BF);
+        njPlaneSetTintWord((NjPlane *) (effectBytes + 0x380), 0x731FA3BF);
+        njPlaneSetTintWord((NjPlane *) (effectBytes + 0x440), 0x731FA3BF);
+        njPlaneSetTintWord((NjPlane *) (effectBytes + 0x500), 0x731FA3BF);
+        njPlaneSetTintWord((NjPlane *) (effectBytes + 0x5C0), 0x731FA3BF);
+        njPlaneSetTintWord((NjPlane *) (effectBytes + 0x680), 0x731FA3BF);
+        njPlaneSetTintWord((NjPlane *) (effectBytes + 0x740), (((long long) fadeLevel << 24) | 0x1FA3BF));
+        njPlaneSetTintWord((NjPlane *) (effectBytes + 0x800), (((long long) fadeLevel << 24) | 0x1FA3BF));
+        njPlaneSetTintWord((NjPlane *) (effectBytes + 0x8C0), 0x1A5FE3FF);
+        njPlaneSetTintWord((NjPlane *) (effectBytes + 0x980), 0x1A5FE3FF);
+        njPlaneSetTintWord((NjPlane *) (effectBytes + 0xA40), 0x335FE3FF);
+        njPlaneSetTintWord((NjPlane *) (effectBytes + 0xB00), 0x335FE3FF);
         break;
     case 2:
-        func_002CFDD0((NjPlane *) (effectBytes + 0x140), 0x73BF401F);
-        func_002CFDD0((NjPlane *) (effectBytes + 0x200), 0x73BF401F);
-        func_002CFDD0((NjPlane *) (effectBytes + 0x2C0), 0x73BF401F);
-        func_002CFDD0((NjPlane *) (effectBytes + 0x380), 0x73BF401F);
-        func_002CFDD0((NjPlane *) (effectBytes + 0x440), 0x73BF401F);
-        func_002CFDD0((NjPlane *) (effectBytes + 0x500), 0x73BF401F);
-        func_002CFDD0((NjPlane *) (effectBytes + 0x5C0), 0x73BF401F);
-        func_002CFDD0((NjPlane *) (effectBytes + 0x680), 0x73BF401F);
-        func_002CFDD0((NjPlane *) (effectBytes + 0x740), (((long long) fadeLevel << 24) | 0xBF401F));
-        func_002CFDD0((NjPlane *) (effectBytes + 0x800), (((long long) fadeLevel << 24) | 0xBF401F));
-        func_002CFDD0((NjPlane *) (effectBytes + 0x8C0), 0x1AFF805F);
-        func_002CFDD0((NjPlane *) (effectBytes + 0x980), 0x1AFF805F);
-        func_002CFDD0((NjPlane *) (effectBytes + 0xA40), 0x33FF805F);
-        func_002CFDD0((NjPlane *) (effectBytes + 0xB00), 0x33FF805F);
+        njPlaneSetTintWord((NjPlane *) (effectBytes + 0x140), 0x73BF401F);
+        njPlaneSetTintWord((NjPlane *) (effectBytes + 0x200), 0x73BF401F);
+        njPlaneSetTintWord((NjPlane *) (effectBytes + 0x2C0), 0x73BF401F);
+        njPlaneSetTintWord((NjPlane *) (effectBytes + 0x380), 0x73BF401F);
+        njPlaneSetTintWord((NjPlane *) (effectBytes + 0x440), 0x73BF401F);
+        njPlaneSetTintWord((NjPlane *) (effectBytes + 0x500), 0x73BF401F);
+        njPlaneSetTintWord((NjPlane *) (effectBytes + 0x5C0), 0x73BF401F);
+        njPlaneSetTintWord((NjPlane *) (effectBytes + 0x680), 0x73BF401F);
+        njPlaneSetTintWord((NjPlane *) (effectBytes + 0x740), (((long long) fadeLevel << 24) | 0xBF401F));
+        njPlaneSetTintWord((NjPlane *) (effectBytes + 0x800), (((long long) fadeLevel << 24) | 0xBF401F));
+        njPlaneSetTintWord((NjPlane *) (effectBytes + 0x8C0), 0x1AFF805F);
+        njPlaneSetTintWord((NjPlane *) (effectBytes + 0x980), 0x1AFF805F);
+        njPlaneSetTintWord((NjPlane *) (effectBytes + 0xA40), 0x33FF805F);
+        njPlaneSetTintWord((NjPlane *) (effectBytes + 0xB00), 0x33FF805F);
         break;
     case 0:
     default:
-        func_002CFDD0((NjPlane *) (effectBytes + 0x140), 0x73A3BF1F);
-        func_002CFDD0((NjPlane *) (effectBytes + 0x200), 0x73A3BF1F);
-        func_002CFDD0((NjPlane *) (effectBytes + 0x2C0), 0x73A3BF1F);
-        func_002CFDD0((NjPlane *) (effectBytes + 0x380), 0x73A3BF1F);
-        func_002CFDD0((NjPlane *) (effectBytes + 0x440), 0x73A3BF1F);
-        func_002CFDD0((NjPlane *) (effectBytes + 0x500), 0x73A3BF1F);
-        func_002CFDD0((NjPlane *) (effectBytes + 0x5C0), 0x73A3BF1F);
-        func_002CFDD0((NjPlane *) (effectBytes + 0x680), 0x73A3BF1F);
-        func_002CFDD0((NjPlane *) (effectBytes + 0x740), (((long long) fadeLevel << 24) | 0xA3BF1F));
-        func_002CFDD0((NjPlane *) (effectBytes + 0x800), (((long long) fadeLevel << 24) | 0xA3BF1F));
-        func_002CFDD0((NjPlane *) (effectBytes + 0x8C0), 0x1AE3FF5F);
-        func_002CFDD0((NjPlane *) (effectBytes + 0x980), 0x1AE3FF5F);
-        func_002CFDD0((NjPlane *) (effectBytes + 0xA40), 0x33E3FF5F);
-        func_002CFDD0((NjPlane *) (effectBytes + 0xB00), 0x33E3FF5F);
+        njPlaneSetTintWord((NjPlane *) (effectBytes + 0x140), 0x73A3BF1F);
+        njPlaneSetTintWord((NjPlane *) (effectBytes + 0x200), 0x73A3BF1F);
+        njPlaneSetTintWord((NjPlane *) (effectBytes + 0x2C0), 0x73A3BF1F);
+        njPlaneSetTintWord((NjPlane *) (effectBytes + 0x380), 0x73A3BF1F);
+        njPlaneSetTintWord((NjPlane *) (effectBytes + 0x440), 0x73A3BF1F);
+        njPlaneSetTintWord((NjPlane *) (effectBytes + 0x500), 0x73A3BF1F);
+        njPlaneSetTintWord((NjPlane *) (effectBytes + 0x5C0), 0x73A3BF1F);
+        njPlaneSetTintWord((NjPlane *) (effectBytes + 0x680), 0x73A3BF1F);
+        njPlaneSetTintWord((NjPlane *) (effectBytes + 0x740), (((long long) fadeLevel << 24) | 0xA3BF1F));
+        njPlaneSetTintWord((NjPlane *) (effectBytes + 0x800), (((long long) fadeLevel << 24) | 0xA3BF1F));
+        njPlaneSetTintWord((NjPlane *) (effectBytes + 0x8C0), 0x1AE3FF5F);
+        njPlaneSetTintWord((NjPlane *) (effectBytes + 0x980), 0x1AE3FF5F);
+        njPlaneSetTintWord((NjPlane *) (effectBytes + 0xA40), 0x33E3FF5F);
+        njPlaneSetTintWord((NjPlane *) (effectBytes + 0xB00), 0x33E3FF5F);
         break;
     }
 
@@ -7473,22 +6981,22 @@ void func_002BBA40(PlaneSetObject *effect) {
 s32 func_002D0828(u8 *cell, s32 kind, s32 flag);
 
 void planeArrayInit(PlaneCellArray *cells) {
-    extern s32 func_002D10D0(u8 *);
+    extern s32 njPlaneSubmitGsRecords(u8 *);
 
-    func_002CFFF0(cells->cells[0], 0x25, 0);
-    func_002CFFF0(cells->cells[1], 0x25, 0);
-    func_002CFFF0(cells->cells[2], 0x25, 0);
-    func_002CFFF0(cells->cells[3], 0x25, 0);
+    njPlaneDrawGlyph(cells->cells[0], 0x25, 0);
+    njPlaneDrawGlyph(cells->cells[1], 0x25, 0);
+    njPlaneDrawGlyph(cells->cells[2], 0x25, 0);
+    njPlaneDrawGlyph(cells->cells[3], 0x25, 0);
     func_002D0828(cells->cells[4], 0x26, 0);
     func_002D0828(cells->cells[5], 0x26, 0);
     func_002D0828(cells->cells[6], 0x26, 0);
     func_002D0828(cells->cells[7], 0x26, 0);
     func_002D0828(cells->cells[8], 0x27, 0);
     func_002D0828(cells->cells[9], 0x27, 0);
-    func_002D10D0(cells->cells[10]);
-    func_002D10D0(cells->cells[11]);
-    func_002D10D0(cells->cells[12]);
-    func_002D10D0(cells->cells[13]);
+    njPlaneSubmitGsRecords(cells->cells[10]);
+    njPlaneSubmitGsRecords(cells->cells[11]);
+    njPlaneSubmitGsRecords(cells->cells[12]);
+    njPlaneSubmitGsRecords(cells->cells[13]);
 }
 
 typedef struct AuxSlot {
@@ -7617,9 +7125,9 @@ typedef struct MarkerText {
     s32 kind;  /* +0x24 */
 } MarkerText;
 
-void func_002C3C20(MarkerText text);
+void seVoiceLabelDraw(MarkerText text);
 
-/* Marker texts of the aux table: for each active slot, one func_002C3C20 call per channel bit whose count is non-zero
+/* Marker texts of the aux table: for each active slot, one seVoiceLabelDraw call per channel bit whose count is non-zero
    (4 -> channel 0, kind 6; 2 -> channel 1, kind 4; 1 -> channel 2, kind 3), at (markerX, markerY - count * 2 - 16),
    priority 18, value = the channel timer. */
 void auxSlotMarkerTexts(void) {
@@ -7639,7 +7147,7 @@ void auxSlotMarkerTexts(void) {
                 text.priority = 18;
                 text.value = D_005D0380[slotIndex].timer[0];
                 text.kind = 6;
-                func_002C3C20(text);
+                seVoiceLabelDraw(text);
             }
             if ((D_005D0380[slotIndex].flags & 2) && D_005D0380[slotIndex].count[1] != 0) {
                 text.x = markerX;
@@ -7648,7 +7156,7 @@ void auxSlotMarkerTexts(void) {
                 text.priority = 18;
                 text.value = D_005D0380[slotIndex].timer[1];
                 text.kind = 4;
-                func_002C3C20(text);
+                seVoiceLabelDraw(text);
             }
             if ((D_005D0380[slotIndex].flags & 1) && D_005D0380[slotIndex].count[2] != 0) {
                 text.x = markerX;
@@ -7657,7 +7165,7 @@ void auxSlotMarkerTexts(void) {
                 text.priority = 18;
                 text.value = D_005D0380[slotIndex].timer[2];
                 text.kind = 3;
-                func_002C3C20(text);
+                seVoiceLabelDraw(text);
             }
         }
     }
@@ -7801,7 +7309,7 @@ void markerSlotTick(void) {
     }
 }
 
-/* Marker texts of D_005D04C0: for each active slot, one func_002C3C20 call per channel bit, at
+/* Marker texts of D_005D04C0: for each active slot, one seVoiceLabelDraw call per channel bit, at
    (markerX, markerY - n * 2 - 16) with priority 18: bit 2 uses last.timer3 and kind 12 (n = flags), bit 4 channel 2
    (kind 13), bit 8 channel 1 (kind 14), bit 0x10 channel 0 (kind 15). */
 void markerSlotTexts(void) {
@@ -7823,7 +7331,7 @@ void markerSlotTexts(void) {
                 text.priority = 18;
                 text.value = D_005D04C0[slotIndex].last.timer3;
                 text.kind = 12;
-                func_002C3C20(text);
+                seVoiceLabelDraw(text);
             }
             if ((D_005D04C0[slotIndex].flags & 4) && D_005D04C0[slotIndex].count[2] != 0) {
                 text.x = markerX;
@@ -7832,7 +7340,7 @@ void markerSlotTexts(void) {
                 text.priority = 18;
                 text.value = D_005D04C0[slotIndex].timer[2];
                 text.kind = 13;
-                func_002C3C20(text);
+                seVoiceLabelDraw(text);
             }
             if ((D_005D04C0[slotIndex].flags & 8) && D_005D04C0[slotIndex].count[1] != 0) {
                 text.x = markerX;
@@ -7841,7 +7349,7 @@ void markerSlotTexts(void) {
                 text.priority = 18;
                 text.value = D_005D04C0[slotIndex].timer[1];
                 text.kind = 14;
-                func_002C3C20(text);
+                seVoiceLabelDraw(text);
             }
             if ((D_005D04C0[slotIndex].flags & 0x10) && D_005D04C0[slotIndex].count[0] != 0) {
                 text.x = markerX;
@@ -7850,15 +7358,13 @@ void markerSlotTexts(void) {
                 text.priority = 18;
                 text.value = D_005D04C0[slotIndex].timer[0];
                 text.kind = 15;
-                func_002C3C20(text);
+                seVoiceLabelDraw(text);
             }
         }
     }
 }
 
 INCLUDE_ASM("asm/main/nonmatchings/tu362", func_002BD160);
-
-extern s32 gSceneOriginTable[6];
 
 s32 D_00550ED0 = 0;
 

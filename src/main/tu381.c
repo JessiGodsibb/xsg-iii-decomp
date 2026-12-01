@@ -1,17 +1,20 @@
 #include "common.h"
 
+#include "main/tu054.h"
 typedef int s32;
+
 void *memPoolAlloc(s32);
 void memPoolFree(void *);
 void *memset(void *s, int c, unsigned int n);
-extern unsigned char gJpegImageSizeStorage[];
-extern unsigned char gJpegDecodeStateStorage[];
 
 /* Image size at gJpegImageSizeStorage: width, then height. */
 typedef struct JpegImageSize {
     s32 width;
     s32 height;
 } JpegImageSize;
+
+extern JpegImageSize gJpegImageSizeStorage;
+static unsigned char gJpegDecodeStateStorage[8];
 
 /* Decode state at gJpegDecodeStateStorage: the two image buffers, the decode status and a result word. */
 typedef struct JpegDecodeState {
@@ -21,7 +24,7 @@ typedef struct JpegDecodeState {
     s32 pollResult;
 } JpegDecodeState;
 
-#define gJpegImageSize (*(JpegImageSize *) gJpegImageSizeStorage)
+#define gJpegImageSize gJpegImageSizeStorage
 #define gJpegDecodeState (*(JpegDecodeState *) gJpegDecodeStateStorage)
 
 /* Allocates the two decode buffers for the image size, each rounded up to 0x800 bytes. */
@@ -52,16 +55,57 @@ void jpegBuffersAlloc(void)
     decodeState->wideBuffer = memPoolAlloc((rounded >> 0xB) << 0xB);
 }
 
-INCLUDE_ASM("asm/main/nonmatchings/tu381", func_002C8A50);
+s32 xglJpegDecode(void **request);
 
-extern s32 gJpegDecodeStage[];
+/* Loads a jpeg synchronously: clears both decode buffers, reads the file into the pixel
+ * buffer and, when the read returns nonzero, decodes it with xglJpegDecode. Returns the read result. */
+s32 jpegLoadSync(const char *path) {
+    void *decodeArgs[8];
+    CdFileRequest request;
+    s32 pixelCount;
+    s32 biased;
+    s32 rounded;
+    s32 readResult;
+
+    pixelCount = gJpegImageSize.width * gJpegImageSize.height;
+    biased = pixelCount + 0x7FF;
+    rounded = biased;
+    if (biased < 0) {
+        rounded = pixelCount + 0xFFE;
+    }
+    memset(gJpegDecodeState.pixelBuffer, 0, (rounded >> 0xB) << 0xB);
+    pixelCount = (gJpegImageSize.width * gJpegImageSize.height) << 2;
+    biased = pixelCount + 0x7FF;
+    rounded = biased;
+    if (biased < 0) {
+        rounded = pixelCount + 0xFFE;
+    }
+    memset(gJpegDecodeState.wideBuffer, 0, (rounded >> 0xB) << 0xB);
+    xglCdFileRequestClear(&request);
+    request.path = path;
+    request.fileBuffer = gJpegDecodeState.pixelBuffer;
+    request.callback = 0;
+    request.channel = 0;
+    readResult = xglCdReadRecordPrepare(&request);
+    func_001B5F28(0, 0, 0);
+    if (readResult == 0) {
+        return 0;
+    }
+    memset(decodeArgs, 0, 0x20);
+    decodeArgs[0] = gJpegDecodeState.pixelBuffer;
+    decodeArgs[1] = gJpegDecodeState.wideBuffer;
+    xglJpegDecode(decodeArgs);
+    return readResult;
+}
+
+static s32 gJpegDecodeStage[14];
 
 s32 jpegDecodeIsDone(void) {
     return gJpegDecodeStage[0] == 2;
 }
 
 s32 func_001B60B8(s32 mode);
-s32 xglJpegDecode(void **request);
+
 /* Decodes the image once func_001B60B8 reports 1: the decoder gets the pixel buffer and the wide buffer. */
 void jpegDecodeOnce(void)
 {
@@ -81,7 +125,40 @@ void jpegDecodeOnce(void)
     }
 }
 
-INCLUDE_ASM("asm/main/nonmatchings/tu381", func_002C8BF0);
+/* Starts an asynchronous jpeg load: clears both decode buffers, sets decodeStage to 0 and
+ * reads the file with jpegDecodeOnce as the completion callback. Returns the read result. */
+s32 jpegLoadAsync(const char *path) {
+    CdFileRequest request;
+    s32 pixelCount;
+    s32 biased;
+    s32 rounded;
+    s32 readResult;
+
+    pixelCount = gJpegImageSize.width * gJpegImageSize.height;
+    biased = pixelCount + 0x7FF;
+    rounded = biased;
+    if (biased < 0) {
+        rounded = pixelCount + 0xFFE;
+    }
+    memset(gJpegDecodeState.pixelBuffer, 0, (rounded >> 0xB) << 0xB);
+    pixelCount = (gJpegImageSize.width * gJpegImageSize.height) << 2;
+    biased = pixelCount + 0x7FF;
+    rounded = biased;
+    if (biased < 0) {
+        rounded = pixelCount + 0xFFE;
+    }
+    memset(gJpegDecodeState.wideBuffer, 0, (rounded >> 0xB) << 0xB);
+    gJpegDecodeState.decodeStage = 0;
+    xglCdFileRequestClear(&request);
+    request.path = path;
+    request.callbackParam = (int) &gJpegDecodeState;
+    request.fileBuffer = gJpegDecodeState.pixelBuffer;
+    request.callback = jpegDecodeOnce;
+    request.channel = 0;
+    readResult = xglCdReadRecordPrepare(&request);
+    func_001B5F28(0, 0, 0);
+    return readResult;
+}
 
 /* Frees the two decode buffers. */
 void jpegBuffersFree(void) {
@@ -91,14 +168,19 @@ void jpegBuffersFree(void) {
     memPoolFree(decodeState->wideBuffer);
 }
 
-s32 func_002CF448(void *buffer, s32 first, s32 second);
+s32 xglDirectQueueLoadImage(void *buffer, s32 first, s32 second);
 
 void jpegSetDefaultMode(void) {
-    func_002CF448(gJpegDecodeState.wideBuffer, 0xD3, 0x86);
+    xglDirectQueueLoadImage(gJpegDecodeState.wideBuffer, 0xD3, 0x86);
 }
 
 void jpegSetImageSize(void) {
-    func_002CF448(gJpegDecodeState.wideBuffer,
+    xglDirectQueueLoadImage(gJpegDecodeState.wideBuffer,
                   gJpegImageSize.width,
                   gJpegImageSize.height);
 }
+
+/* .data: the image size read by the asm functions and by the setters above, and a zero block used by other TUs. */
+JpegImageSize gJpegImageSizeStorage = { 212, 144 };
+
+unsigned char D_00402858[512] = { 0 };

@@ -15,7 +15,7 @@ extern PadRecord PadData[];
 s32 padStartAndSoftResetHeld(void);
 void valueSlotChangeRequest(s16 slotId, s16 slotIndex);
 void sefFlagSetBit26(void);
-void func_002D3890(s32 flag);
+void xglFontSelectFinalCallback(s32 flag);
 void slotSetAllEnableBits(s32 mode);
 void xglClockSampleDayTime(void);
 void soundDriverSendOpcode2(void);
@@ -50,7 +50,7 @@ void gameLoopStartMenuUpdate(void) {
         if (!(gGameLoopRuntime.loopFlags & LOOP_FLAG_START_MENU_OPEN)) {
             gGameLoopRuntime.loopFlags |= LOOP_FLAG_START_MENU_OPEN;
             gGameLoopRuntime.stepCount = 0;
-            func_002D3890(gGameLoopRuntime.slotId > 0);
+            xglFontSelectFinalCallback(gGameLoopRuntime.slotId > 0);
             slotSetAllEnableBits(1);
             xglClockSampleDayTime();
             soundDriverSendOpcode2();

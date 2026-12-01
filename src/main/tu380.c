@@ -1,30 +1,47 @@
 #include "common.h"
-#include "main/xc_decode.h"
-
 typedef unsigned char u8;
 typedef int s32;
+#include "main/xc_decode.h"
+
 extern unsigned char D_00402858[];
-extern unsigned char D_00402B38[];
+extern unsigned char gSoundTableRowFlags[];
 extern unsigned char D_00403AF0[];
 void *memset(void *s, int c, unsigned int n);
 
-/* The SE control block at gSeSoundContext: only the workAreaSelector word at +0x1DBC is claimed here. */
+typedef struct SeSavedRecord {
+    s32 word[3];
+} SeSavedRecord;
+
+/* The SE control block at gSeSoundContext: the six saved savedRecords at +0x44C and the workAreaSelector word at +0x1DBC.
+ * func_002C7C98 and func_002C7CE8 move the first three savedRecords to the last three and back. */
 typedef struct SeChannelBank {
-    u8 unmodeled_000[0x1DBC];
-    s32 workAreaSelector;                           /* +0x1DBC */
+    u8 unmodeled_000[0x44C];
+    SeSavedRecord savedRecords[6];
+    u8 unmodeled_494[0x1928];
+    s32 workAreaSelector;
 } SeChannelBank;
 
 void seScriptTablesClear(void) {
     memset(D_00402858, 0, 0x200);
     memset(D_00403AF0, 0, 0xF);
-    memset(D_00402B38, 0, 0x100);
+    memset(gSoundTableRowFlags, 0, 0x100);
 }
 
 s32 tableGetWord(s32 *indexedWords, s32 wordPosition) {
     return indexedWords[wordPosition];
 }
 
-INCLUDE_ASM("asm/main/nonmatchings/tu380", func_002C7C50);
+/* Returns the address of entry entryNumber of indexedOffsets (the table holds byte offsets from itself), or 0 when
+ * that offset is empty. */
+s32 func_002C7C50(void *indexedOffsets, s32 entryNumber) {
+    s32 resolvedOffset;
+
+    resolvedOffset = ((s32 *) indexedOffsets)[entryNumber];
+    if (resolvedOffset == 0) {
+        return 0;
+    }
+    return (s32) indexedOffsets + resolvedOffset;
+}
 
 void seChannelBankClear(void *channelBank) {
     memset(channelBank, 0, 0x1DC4);
@@ -34,11 +51,19 @@ void seChannelBankSetSelector(SeChannelBank *channelBank, s32 workAreaSelector) 
     channelBank->workAreaSelector = workAreaSelector;
 }
 
-INCLUDE_ASM("asm/main/nonmatchings/tu380", func_002C7C98);
+void func_002C7C98(SeChannelBank *channelBank) {
+    channelBank->savedRecords[4] = channelBank->savedRecords[1];
+    channelBank->savedRecords[3] = channelBank->savedRecords[0];
+    channelBank->savedRecords[5] = channelBank->savedRecords[2];
+}
 
-INCLUDE_ASM("asm/main/nonmatchings/tu380", func_002C7CE8);
+void func_002C7CE8(SeChannelBank *channelBank) {
+    channelBank->savedRecords[1] = channelBank->savedRecords[4];
+    channelBank->savedRecords[0] = channelBank->savedRecords[3];
+    channelBank->savedRecords[2] = channelBank->savedRecords[5];
+}
 
-extern unsigned char gSeIopCommandBuffer[];
+static unsigned char gSeIopCommandBuffer[400];
 void func_001B5F28();
 
 void seSendBufferInit(void) {
@@ -61,7 +86,7 @@ s32 seGetChannelHandle(s32 channelIndex) {
     return func_002C7C50(&gSeIopCommandBuffer[channelEntryOffset], channelIndex);
 }
 
-extern s32 gSeIopTransferBuffer;
+static s32 gSeIopTransferBuffer;
 s32 memPoolAlloc(s32);
 
 void seIopTransferBufferAlloc(void) {
@@ -83,7 +108,87 @@ void seSendWorkAreaInit(SeChannelBank *channelBank) {
     func_001B5F28(0, 0, 0);
 }
 
-INCLUDE_ASM("asm/main/nonmatchings/tu380", func_002C7E88);
+typedef struct SeScriptSlot {
+    s32 keyWord;
+    s32 placedBefore;
+    s32 unmodeled_08[3];
+    s32 scriptRecordCount;
+    s32 placedCount;
+    s32 percent;
+    s32 enabled;
+} SeScriptSlot;
+
+typedef struct SeScriptBlock {
+    s32 percent;
+    s32 bankCount;
+    s32 listedSlotCount;
+    s32 scriptRecordTotal;
+    s32 placedTotal;
+    SeScriptSlot bankSlots[30];
+    u8 unmodeled_44C[0x54];
+    s32 listedSlots[30];
+} SeScriptBlock;
+
+void func_002C8128(SeScriptBlock *block, s32 bufferOffset, s32 unused, s32 slot);
+
+/* Refreshes the script block from the IOP transfer buffer: each slot (func_002C8128) with its record base, placed
+ * totals and percentage, the list of slots with placed savedRecords, and at 100% the completion flags in D_00402858. */
+void scriptBlockRefresh(SeScriptBlock *scriptBlock) {
+    s32 bankRecordOffsets[32];
+    s32 i;
+    s32 listedSlotCount;
+    s32 recordsBeforeSlot;
+    s32 placedSoFar;
+    s32 placedPercent;
+
+    i = 0;
+    scriptBlock->bankCount = tableGetWord((s32 *) gSeIopTransferBuffer, 0);
+    if (scriptBlock->bankCount > 0) {
+        do {
+            bankRecordOffsets[i] = tableGetWord((s32 *) gSeIopTransferBuffer, 2 * i + 1);
+            i++;
+        } while (i < scriptBlock->bankCount);
+    }
+    scriptBlock->listedSlotCount = 0;
+    scriptBlock->placedTotal = 0;
+    scriptBlock->scriptRecordTotal = 0;
+    recordsBeforeSlot = 0;
+    placedSoFar = 0;
+    listedSlotCount = 0;
+    i = 0;
+    if (scriptBlock->bankCount > 0) {
+        do {
+            scriptBlock->bankSlots[i].placedBefore = placedSoFar;
+            func_002C8128(scriptBlock, bankRecordOffsets[i], recordsBeforeSlot, i);
+            placedSoFar += scriptBlock->bankSlots[i].placedCount;
+            recordsBeforeSlot += scriptBlock->bankSlots[i].scriptRecordCount;
+            scriptBlock->scriptRecordTotal += scriptBlock->bankSlots[i].scriptRecordCount;
+            scriptBlock->placedTotal += scriptBlock->bankSlots[i].placedCount;
+            if (scriptBlock->bankSlots[i].scriptRecordCount > 0) {
+                scriptBlock->bankSlots[i].percent =
+                    (100 * scriptBlock->bankSlots[i].placedCount) / scriptBlock->bankSlots[i].scriptRecordCount;
+            }
+            if (scriptBlock->bankSlots[i].placedCount > 0) {
+                scriptBlock->listedSlots[listedSlotCount] = i;
+                listedSlotCount++;
+            }
+            i++;
+        } while (i < scriptBlock->bankCount);
+    }
+    placedPercent = (100 * scriptBlock->placedTotal) / scriptBlock->scriptRecordTotal;
+    scriptBlock->listedSlotCount = listedSlotCount;
+    scriptBlock->percent = placedPercent;
+    if (placedPercent == 100) {
+        if ((D_00402858[0] & 2) == 0) {
+            D_00402858[0] |= 3;
+        }
+        for (i = 1; i < scriptBlock->scriptRecordTotal + 1 && (D_00402858[i] & 0x10) != 0; i++) {
+        }
+        if (i == scriptBlock->scriptRecordTotal + 1) {
+            D_00402858[0] |= 4;
+        }
+    }
+}
 
 s32 memPoolFree(s32);
 
@@ -97,15 +202,157 @@ s32 seIopTransferBufferGet(void) {
     return gSeIopTransferBuffer;
 }
 
-INCLUDE_ASM("asm/main/nonmatchings/tu380", func_002C8498);
+/* One 200-byte DBF voice record of the IOP transfer buffer: the magic bytes, then 49 words. thresholdBase, thresholdMid and thresholdHigh are
+ * the thresholds the voice code reads; the other words are not modelled yet. */
+typedef struct SeVoiceThresholds {
+    u8 magic[4];
+    s32 unk_04;  /* +0x04 */
+    s32 unk_08;  /* +0x08 */
+    s32 unk_0C;  /* +0x0C: offset-table entry */
+    s32 unk_10;  /* +0x10 */
+    s32 unk_14;  /* +0x14: offset-table entry */
+    s32 unk_18;  /* +0x18 */
+    s32 unk_1C;  /* +0x1C */
+    s32 unk_20;  /* +0x20 */
+    s32 unk_24;  /* +0x24: offset-table entry */
+    s32 unk_28;  /* +0x28: offset-table entry */
+    s32 unk_2C;  /* +0x2C: offset-table entry */
+    s32 unk_30;  /* +0x30: offset-table entry */
+    s32 unk_34;  /* +0x34: offset-table entry */
+    s32 unk_38;  /* +0x38: offset-table entry */
+    s32 thresholdBase;  /* +0x3C: threshold base */
+    s32 thresholdMid;  /* +0x40: threshold mid */
+    s32 thresholdHigh;  /* +0x44: threshold high */
+    s32 unk_48;  /* +0x48 */
+    s32 unk_4C;  /* +0x4C */
+    s32 unk_50;  /* +0x50 */
+    s32 unk_54;  /* +0x54 */
+    s32 unk_58;  /* +0x58 */
+    s32 unk_5C;  /* +0x5C */
+    s32 unk_60;  /* +0x60 */
+    s32 unk_64;  /* +0x64 */
+    s32 unk_68;  /* +0x68 */
+    s32 unk_6C;  /* +0x6C */
+    s32 unk_70;  /* +0x70 */
+    s32 unk_74;  /* +0x74 */
+    s32 unk_78;  /* +0x78 */
+    s32 unk_7C;  /* +0x7C */
+    s32 unk_80;  /* +0x80 */
+    s32 unk_84;  /* +0x84 */
+    s32 unk_88;  /* +0x88 */
+    s32 unk_8C;  /* +0x8C */
+    s32 unk_90;  /* +0x90 */
+    s32 unk_94;  /* +0x94 */
+    s32 unk_98;  /* +0x98 */
+    s32 unk_9C;  /* +0x9C */
+    s32 unk_A0;  /* +0xA0 */
+    s32 unk_A4;  /* +0xA4 */
+    s32 unk_A8;  /* +0xA8 */
+    s32 unk_AC;  /* +0xAC */
+    s32 unk_B0;  /* +0xB0 */
+    s32 unk_B4;  /* +0xB4 */
+    s32 unk_B8;  /* +0xB8 */
+    s32 unk_BC;  /* +0xBC */
+    s32 unk_C0;  /* +0xC0 */
+    s32 unk_C4;  /* +0xC4 */
+} SeVoiceThresholds;
+
+/* Copies the DBF record of sound (52 words per record) of bank into voiceThresholds. Returns 0 when the magic is not DBF. */
+s32 seVoiceThresholdsLoad(SeVoiceThresholds *voiceThresholds, s32 bank, s32 sound) {
+    s32 bankRecordOffsets[32];
+    char *dbfRecord;
+    s32 remaining;
+    s32 dbfWordIndex;
+    s32 loopIndex;
+    s32 *offsetCursor;
+    s32 bankCount;
+    s32 fetchIndex;
+
+    /* The bank offsets sit at the odd words 1, 3, 5, ... of the transfer buffer after the bank count. */
+    bankCount = tableGetWord((s32 *) gSeIopTransferBuffer, 0);
+    if (bankCount > 0) {
+        remaining = bankCount;
+        offsetCursor = bankRecordOffsets;
+        loopIndex = 1;
+        do {
+            *offsetCursor = tableGetWord((s32 *) gSeIopTransferBuffer, loopIndex);
+            loopIndex = loopIndex + 2;
+            offsetCursor = offsetCursor + 1;
+            remaining = remaining - 1;
+        } while (remaining != 0);
+    }
+    dbfRecord = (char *) gSeIopTransferBuffer + bankRecordOffsets[bank];
+    dbfWordIndex = ((((sound << 1) + sound) << 2) + sound) << 2;
+    if (dbfRecord[0] != 'D' || dbfRecord[1] != 'B' || dbfRecord[2] != 'F') {
+        return 0;
+    }
+    voiceThresholds->magic[0] = dbfRecord[0];
+    dbfWordIndex = dbfWordIndex + 1;
+    fetchIndex = dbfWordIndex;
+    dbfWordIndex = dbfWordIndex + 1;
+    voiceThresholds->magic[1] = dbfRecord[1];
+    voiceThresholds->magic[2] = dbfRecord[2];
+    voiceThresholds->magic[3] = dbfRecord[3];
+    voiceThresholds->unk_04 = tableGetWord((s32 *) dbfRecord, fetchIndex);
+    voiceThresholds->unk_08 = tableGetWord((s32 *) dbfRecord, dbfWordIndex++);
+    voiceThresholds->unk_0C = func_002C7C50((s32) dbfRecord, dbfWordIndex++);
+    voiceThresholds->unk_10 = tableGetWord((s32 *) dbfRecord, dbfWordIndex++);
+    voiceThresholds->unk_14 = func_002C7C50((s32) dbfRecord, dbfWordIndex++);
+    voiceThresholds->unk_18 = tableGetWord((s32 *) dbfRecord, dbfWordIndex++);
+    voiceThresholds->unk_1C = tableGetWord((s32 *) dbfRecord, dbfWordIndex++);
+    voiceThresholds->unk_20 = tableGetWord((s32 *) dbfRecord, dbfWordIndex++);
+    voiceThresholds->unk_24 = func_002C7C50((s32) dbfRecord, dbfWordIndex++);
+    voiceThresholds->unk_30 = func_002C7C50((s32) dbfRecord, dbfWordIndex++);
+    voiceThresholds->unk_28 = func_002C7C50((s32) dbfRecord, dbfWordIndex++);
+    voiceThresholds->unk_34 = func_002C7C50((s32) dbfRecord, dbfWordIndex++);
+    voiceThresholds->unk_2C = func_002C7C50((s32) dbfRecord, dbfWordIndex++);
+    voiceThresholds->unk_38 = func_002C7C50((s32) dbfRecord, dbfWordIndex++);
+    voiceThresholds->thresholdBase = tableGetWord((s32 *) dbfRecord, dbfWordIndex++);
+    voiceThresholds->thresholdMid = tableGetWord((s32 *) dbfRecord, dbfWordIndex++);
+    voiceThresholds->thresholdHigh = tableGetWord((s32 *) dbfRecord, dbfWordIndex++);
+    voiceThresholds->unk_48 = tableGetWord((s32 *) dbfRecord, dbfWordIndex++);
+    voiceThresholds->unk_54 = tableGetWord((s32 *) dbfRecord, dbfWordIndex++);
+    voiceThresholds->unk_60 = tableGetWord((s32 *) dbfRecord, dbfWordIndex++);
+    voiceThresholds->unk_6C = tableGetWord((s32 *) dbfRecord, dbfWordIndex++);
+    voiceThresholds->unk_78 = tableGetWord((s32 *) dbfRecord, dbfWordIndex++);
+    voiceThresholds->unk_84 = tableGetWord((s32 *) dbfRecord, dbfWordIndex++);
+    voiceThresholds->unk_90 = tableGetWord((s32 *) dbfRecord, dbfWordIndex++);
+    voiceThresholds->unk_9C = tableGetWord((s32 *) dbfRecord, dbfWordIndex++);
+    voiceThresholds->unk_A8 = tableGetWord((s32 *) dbfRecord, dbfWordIndex++);
+    voiceThresholds->unk_B4 = tableGetWord((s32 *) dbfRecord, dbfWordIndex++);
+    voiceThresholds->unk_4C = tableGetWord((s32 *) dbfRecord, dbfWordIndex++);
+    voiceThresholds->unk_58 = tableGetWord((s32 *) dbfRecord, dbfWordIndex++);
+    voiceThresholds->unk_64 = tableGetWord((s32 *) dbfRecord, dbfWordIndex++);
+    voiceThresholds->unk_70 = tableGetWord((s32 *) dbfRecord, dbfWordIndex++);
+    voiceThresholds->unk_7C = tableGetWord((s32 *) dbfRecord, dbfWordIndex++);
+    voiceThresholds->unk_88 = tableGetWord((s32 *) dbfRecord, dbfWordIndex++);
+    voiceThresholds->unk_94 = tableGetWord((s32 *) dbfRecord, dbfWordIndex++);
+    voiceThresholds->unk_A0 = tableGetWord((s32 *) dbfRecord, dbfWordIndex++);
+    voiceThresholds->unk_AC = tableGetWord((s32 *) dbfRecord, dbfWordIndex++);
+    voiceThresholds->unk_B8 = tableGetWord((s32 *) dbfRecord, dbfWordIndex++);
+    voiceThresholds->unk_50 = tableGetWord((s32 *) dbfRecord, dbfWordIndex++);
+    voiceThresholds->unk_5C = tableGetWord((s32 *) dbfRecord, dbfWordIndex++);
+    voiceThresholds->unk_68 = tableGetWord((s32 *) dbfRecord, dbfWordIndex++);
+    voiceThresholds->unk_74 = tableGetWord((s32 *) dbfRecord, dbfWordIndex++);
+    voiceThresholds->unk_80 = tableGetWord((s32 *) dbfRecord, dbfWordIndex++);
+    voiceThresholds->unk_8C = tableGetWord((s32 *) dbfRecord, dbfWordIndex++);
+    voiceThresholds->unk_98 = tableGetWord((s32 *) dbfRecord, dbfWordIndex++);
+    voiceThresholds->unk_A4 = tableGetWord((s32 *) dbfRecord, dbfWordIndex++);
+    voiceThresholds->unk_B0 = tableGetWord((s32 *) dbfRecord, dbfWordIndex++);
+    voiceThresholds->unk_BC = tableGetWord((s32 *) dbfRecord, dbfWordIndex++);
+    voiceThresholds->unk_C0 = tableGetWord((s32 *) dbfRecord, dbfWordIndex++);
+    voiceThresholds->unk_C4 = tableGetWord((s32 *) dbfRecord, dbfWordIndex);
+    return 1;
+}
 
 void seIdleNoop(void) {
 
 }
 
 void seIopTransferChannelLookup(s32 channelIndex) {
-    extern s32 func_002C7C50(s32, s32);
     s32 channelEntryOffset;
     channelEntryOffset = tableGetWord((s32 *) gSeIopTransferBuffer, 0x3D);
     func_002C7C50(gSeIopTransferBuffer + channelEntryOffset, channelIndex);
 }
+
+static u8 D_005F0050[0x670];

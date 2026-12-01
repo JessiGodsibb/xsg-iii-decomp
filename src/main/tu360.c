@@ -17,8 +17,8 @@ void blockSubmitWithLevel(s32 submitHandle, s32 blockId, s32 submitFlags, s32 su
     planeSlotSubmit(submitHandle, blockId, (signed char) submitValue, submitFlags);
 }
 
-s32 func_002C1ED0(s32, s32, s32, s32);
+s32 digitDisplaySetValue(s32, s32, s32, s32);
 
 void listSubmitPlain(s32 submitHandle, s32 listId, s32 submitValue) {
-    func_002C1ED0(submitHandle, listId, 0, submitValue);
+    digitDisplaySetValue(submitHandle, listId, 0, submitValue);
 }

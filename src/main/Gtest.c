@@ -1,5 +1,4 @@
 #include "common.h"
-
 #include "shared.h"
 #include "quadword.h"
 #include "main/tu141.h"
@@ -9,6 +8,7 @@
 #include "main/xgl_2.h"
 #include "main/assert_fail.h"
 #include "main/undulate.h"
+
 typedef signed char s8;
 
 typedef int s32;
@@ -456,7 +456,6 @@ void GtestActorBlockInitSecond(GtestTransform *actorBlock) {
     }
 }
 
-
 /* Initialises the transform of the test actor: default destination, rotation and scale, the mode and a cleared word table.
  * kept: the empty do/while(0) blocks between the stores are the scheduling barriers the match needs (removing them is NOTSTRICT). */
 void GtestTransformInit(GtestTransform *transform) {
@@ -592,7 +591,6 @@ float xglSin(float angle);
 float xglCos(float angle);
 float UnduCheck(Vector4 *destination, Vector4 *stick, Vector4 *limit);
 s32 XenoActorIsDone(XenoActor *actor);
-
 
 /* Per-frame pad update of the test actor: the right stick turns the yaw, the left stick moves the destination,
  * and the tail word selects the motion state (0, 1 or 2). The result is copied to the actor. */
@@ -754,64 +752,123 @@ typedef struct GtestNameTable {
 } GtestNameTable;
 
 const char D_0053A590[40] = "pAct->rsrc[XAct_Rsrc_MDL] != NULL";
+
 const char D_0053A5B8[16] = "Gtest.euc.c";
+
 const char D_0053A5C8[40] = "pAct->rsrc[XAct_Rsrc_TEX] != NULL";
+
 const char D_0053A5F0[40] = "pAct->rsrc[XAct_Rsrc_XHR] != NULL";
+
 const char D_0053A618[40] = "pAct->rsrc[XAct_Rsrc_XAP] != NULL";
+
 const char D_0053A640[24] = "_prog\\zaku\\cf\\amuro.pxy";
+
 const char D_0053A658[24] = "_prog\\zaku\\cf\\amuro.txy";
+
 const char D_0053A670[24] = "_prog\\zaku\\cf\\amuro.xhr";
+
 const char D_0053A688[32] = "_prog\\zaku\\cf\\wataru.xap";
+
 const GtestNameTable gtestAmuroNameTable = { { (s8 *) D_0053A640, (s8 *) D_0053A658, (s8 *) D_0053A670, (s8 *) D_0053A688 } };
+
 const char D_0053A6B8[8] = "pMap";
+
 const char D_0053A6C0[32] = "_prog\\zaku\\cf\\E3_SYU08.pxy";
+
 const char D_0053A6E0[32] = "_prog\\zaku\\cf\\E3_SYU08.txy";
+
 const char D_0053A700[32] = "_prog\\zaku\\cf\\E3_SYU08.id";
+
 const char D_0053A720[32] = "pMap->rsrc[XAct_Rsrc_MDL]";
+
 const char D_0053A740[32] = "pMap->rsrc[XAct_Rsrc_TEX]";
+
 const char D_0053A760[16] = "undu_data";
+
 const DoublewordAlignedVector4 D_0053A770 = { 0.0f, 0.0f, -1.0f, 1.0f };
+
 const char D_0053A790[32] = "_prog\\zaku\\cf\\ms06\\ms06_a.pxy";
+
 const char D_0053A7B0[32] = "_prog\\zaku\\cf\\ms06\\ms06_a.txy";
+
 const char D_0053A7D0[32] = "_prog\\zaku\\cf\\ms06\\ms06_a.xhr";
+
 const char D_0053A7F0[32] = "_prog\\zaku\\cf\\ms06\\ms06_a.xap";
+
 const char D_0053A810[32] = "_prog\\zaku\\cf\\ms06\\ms06_b.pxy";
+
 const char D_0053A830[32] = "_prog\\zaku\\cf\\ms06\\ms06_b.txy";
+
 const char D_0053A850[32] = "_prog\\zaku\\cf\\ms06\\ms06_b.xhr";
+
 const char D_0053A870[32] = "_prog\\zaku\\cf\\ms06\\ms06_b.xap";
+
 const char D_0053A8D0[32] = "_prog\\zaku\\cf\\ms06\\ms06_mg.pxy";
+
 const char D_0053A8F0[32] = "_prog\\zaku\\cf\\ms06\\ms06_mg.txy";
+
 const char D_0053A910[32] = "_prog\\zaku\\cf\\ms06\\ms06_mg.xhr";
+
 const char D_0053A930[32] = "_prog\\zaku\\cf\\ms06\\ms06_mg.xap";
+
 const char D_0053A9A0[32] = "_prog\\zaku\\cf\\E2_KML02.pxy";
+
 const char D_0053A9C0[32] = "_prog\\zaku\\cf\\E2_KML02.txy";
+
 const char D_0053A9E0[32] = "_prog\\zaku\\cf\\E2_KML02.id";
+
 const char D_0053AA10[32] = "_prog\\zaku\\cf\\rx78\\rx78.pxy";
+
 const char D_0053AA30[32] = "_prog\\zaku\\cf\\rx78\\rx78.txy";
+
 const char D_0053AA50[32] = "_prog\\zaku\\cf\\rx78\\rx78.xhr";
+
 const char D_0053AA70[32] = "_prog\\zaku\\cf\\rx78\\rx78.xap";
+
 const char *D_0053AA90[4] = { D_0053AA10, D_0053AA30, D_0053AA50, D_0053AA70 };
+
 const char D_0053AAA0[40] = "_prog\\zaku\\cf\\rx78\\rx78_rifle.pxy";
+
 const char D_0053AAC8[40] = "_prog\\zaku\\cf\\rx78\\rx78_rifle.txy";
+
 const char D_0053AAF0[40] = "_prog\\zaku\\cf\\rx78\\rx78_rifle.xhr";
+
 const char D_0053AB18[40] = "_prog\\zaku\\cf\\rx78\\rx78_serbel.pxy";
+
 const char D_0053AB40[40] = "_prog\\zaku\\cf\\rx78\\rx78_serbel.txy";
+
 const char D_0053AB68[40] = "_prog\\zaku\\cf\\rx78\\rx78_serbel.xhr";
+
 const char D_0053AB90[40] = "_prog\\zaku\\cf\\rx78\\rx78_serbel_l.xap";
+
 const char D_0053ABB8[40] = "_prog\\zaku\\cf\\rx78\\rx78_shield.pxy";
+
 const char D_0053ABE0[40] = "_prog\\zaku\\cf\\rx78\\rx78_shield.txy";
+
 const char D_0053AC08[40] = "_prog\\zaku\\cf\\rx78\\rx78_shield.xhr";
+
 const char *D_0053AC30[16] = { D_0053AAA0, D_0053AAC8, D_0053AAF0, gtestEmptyName, D_0053AB18, D_0053AB40, D_0053AB68, D_0053AB90, D_0053AB18, D_0053AB40, D_0053AB68, D_0053AB90, D_0053ABB8, D_0053ABE0, D_0053AC08, gtestEmptyName };
+
 const char *D_0053AC70[8] = { D_0053A790, D_0053A7B0, D_0053A7D0, D_0053A7F0, D_0053A810, D_0053A830, D_0053A850, D_0053A870 };
+
 const char *D_0053AC90[4] = { D_0053A8D0, D_0053A8F0, D_0053A910, D_0053A930 };
+
 const float D_0053ACA0[8] = { 5.36999989f, 26.0f, -84.0f, 1.0f, 82.0f, 23.0f, -114.0f, 1.0f };
+
 const char D_0053ACC0[32] = "_prog\\zaku\\cf\\E2_SUI02.pxy";
+
 const char D_0053ACE0[32] = "_prog\\zaku\\cf\\E2_SUI02.txy";
+
 const char D_0053AD00[32] = "_prog\\zaku\\cf\\E2_SUI02.id";
+
 const float D_0053AD20[4] = { 186.149994f, 100.521004f, 100.521004f, 1.0f };
+
 const char D_0053AD30[16] = "\245\326\245\354\245\363\245\311\263\253\273\317\000\000\000\000";
+
 const char D_0053AD40[16] = "\245\342\241\274\245\267\245\347\245\363\000\000\000\000\000\000";
+
 const char D_0053AD50[16] = "\245\242\245\257\245\277\241\274\000\000\000\000\000\000\000\000";
+
 const char D_0053AD60[32] = "\245\336\245\303\245\327\000\000\150\157\163\164\060\072\057\150\157\155\145\057\170\145\156\157\057\167\157\162\153\057\000\000";
 
 /* Loads the four files named in paths into the buffer at bufferCursor (each when strcmp accepts its name),
@@ -861,7 +918,6 @@ s32 GtestLoadActorFiles(XenoActor *actor, const GtestPaths *paths, s32 bufferCur
 
 extern unsigned char D_004C83F0[];
 extern GifStatusBlock gifStatus;
-
 XenoActor *func_0028D670(void);
 void mapCollisionInit(s32 loaded);
 void func_002911C0(void);
@@ -1020,7 +1076,6 @@ typedef struct GtestActorRecord {
     GtestMapSetup setup; /* +0x5C: func_002A70E8 block, mode at +0x66 */
     unsigned char unmodeled_8c[0x90 - 0x8C];
 } GtestActorRecord;
-
 
 void quadVertexSlotReset(GtestActorRecord *rec);
 int func_00245C70(GtestActorRecord *rec, GtestTransform *info);
@@ -1191,4 +1246,5 @@ INCLUDE_ASM("asm/main/nonmatchings/Gtest", func_00247790);
 
 /* .sdata: written by func_00247790; the empty name the file-name tests compare with. */
 int D_00550D48 = 0;
+
 unsigned char gtestEmptyName[] = "";

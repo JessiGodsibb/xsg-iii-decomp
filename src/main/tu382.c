@@ -1,18 +1,35 @@
 #include "common.h"
 
-INCLUDE_ASM("asm/main/nonmatchings/tu382", func_002C8D68);
-
-typedef int s32;
 typedef unsigned char u8;
+
 typedef float f32;
 
+void njPlaneInit(void *plane);
+void func_002D6978(void *string);
+
+typedef int s32;
+
+void njStringSetFlags(void *string, s32 styleFlags);
+
 typedef struct SubHost {
-    u8 unk_00[0xC0];
+    u8 plane[0xC0];
     f32 pointX;
     f32 pointY;
     u8 unk_C8[0x8];
-    u8 subString[0];
+    u8 subString[0x100];
+    u8 visibleLineSpan;
 } SubHost;
+
+/* Initialises a sub-host record: its njPlane at offset 0, the string at 0xD0,
+ * the point and the visible line span. Called by func_002B45F8. */
+void subHostInit(SubHost *host, s32 styleFlags) {
+    njPlaneInit(host);
+    func_002D6978(host->subString);
+    njStringSetFlags(host->subString, styleFlags);
+    host->pointX = 0.0f;
+    host->pointY = 0.0f;
+    host->visibleLineSpan = 0;
+}
 
 s32 njStringSetCounter(s32);
 s32 njStringSetPosition(void *, f32, f32);

@@ -1,7 +1,7 @@
 #include "common.h"
 #include "main/find_native_method.h"
-
 #include "shared.h"
+
 /* Read-only data of the asm functions of this file, in address order. */
 const char D_00530E70[8] = "Dmy3";
 
@@ -343,7 +343,6 @@ s32 segmentVertexNormal(Vector4 *outPoint, s32 rowIndex) {
 }
 
 /* Output of segmentPlanarNormalXZ: the XZ normal of a segment, stored as x, 0, z, 1. */
-
 s32 segmentPlanarNormalXZ(PlanarNormal *segmentNormal, s32 segmentRow) {
     /* Kept as an integer offset: the typed row-pointer spellings change the emitted address code. */
     f32 (*segment)[4] = (f32 (*)[4]) (segmentRow * 0x10 + gSegmentPointTable);

@@ -242,7 +242,7 @@ u8 D_005C15A0[1392];
 s32 xglFontGetColorIndex();
 void xglFontSetColorIndex(s32);
 void njPlaneSetLevel(void *, f32);
-void func_002CFFF0();
+void njPlaneDrawGlyph();
 u8 *slotGetWordA(s32);
 u8 *slotRecordFetch(s32);
 void fontQueueColorState(s32);
@@ -263,7 +263,7 @@ void slotPreviewsDraw(void) {
     firstPlane = gSlotMenuPlanes;
     menu = (SlotMenuState *) (firstPlane - 0x120);
     njPlaneSetLevel(firstPlane, (f32) menu->fadeBase);
-    func_002CFFF0(firstPlane, 21, 0);
+    njPlaneDrawGlyph(firstPlane, 21, 0);
     slotRowBlock = slotGetWordA(0);
     if (slotRowBlock != 0) {
         slotRowBlock = slotRecordFetch(0);
@@ -271,7 +271,7 @@ void slotPreviewsDraw(void) {
             u8 *slotPlane = gSlotMenuPlanes + 0xC0;
             njPlaneSetLevel(slotPlane, (f32) menu->fadeSlotZero);
             njPlaneSetOffset(slotPlane, menu->rowCursorTop.x, menu->rowCursorTop.y);
-            func_002CFFF0(slotPlane, 26, 0);
+            njPlaneDrawGlyph(slotPlane, 26, 0);
             flaggedRowX = (((s32) menu->rowCursorTop.x) << 4) + 0x7038;
             flaggedRowY = (((s32) menu->rowCursorTop.y) << 4) + 0x7228;
             fontQueueColorState((s32) ((long long) menu->fadeSlotZero << 24 | 0x808080));
@@ -286,7 +286,7 @@ void slotPreviewsDraw(void) {
             SlotMenuState *menuB = (SlotMenuState *) ((u8 *) slotPlane - 0x2A0);
             njPlaneSetLevel(slotPlane, (f32) menuB->fadeSlotOne);
             njPlaneSetOffset(slotPlane, menuB->rowCursorMiddle.x, menuB->rowCursorMiddle.y);
-            func_002CFFF0(slotPlane, 26, 0);
+            njPlaneDrawGlyph(slotPlane, 26, 0);
             flaggedRowX = (((s32) menuB->rowCursorMiddle.x) << 4) + 0x7038;
             flaggedRowY = (((s32) menuB->rowCursorMiddle.y) << 4) + 0x7228;
             fontQueueColorState((s32) ((long long) menuB->fadeSlotOne << 24 | 0x808080));
@@ -301,7 +301,7 @@ void slotPreviewsDraw(void) {
             SlotMenuState *menuC = (SlotMenuState *) ((u8 *) slotPlane - 0x360);
             njPlaneSetLevel(slotPlane, (f32) menuC->fadeSlotTwo);
             njPlaneSetOffset(slotPlane, menuC->rowCursorBottom.x, menuC->rowCursorBottom.y);
-            func_002CFFF0(slotPlane, 26, 0);
+            njPlaneDrawGlyph(slotPlane, 26, 0);
             flaggedRowX = (((s32) menuC->rowCursorBottom.x) << 4) + 0x7038;
             flaggedRowY = (((s32) menuC->rowCursorBottom.y) << 4) + 0x7228;
             fontQueueColorState((s32) ((long long) menuC->fadeSlotTwo << 24 | 0x808080));
@@ -482,7 +482,7 @@ void slotSparkleDraw(void) {
             njPlaneSetOffset(sparkPlane, (f32) (originX + gSlotSparkOffsets[i * 2]), (f32) (originY + gSlotSparkOffsets[i * 2 + 1]));
             njPlaneSetMode(sparkPlane, 34);
             njPlaneSetLevel(sparkPlane, (f32) (u8) (sineWaveValue32() >> 1));
-            func_002CFFF0(sparkPlane, 24, 0);
+            njPlaneDrawGlyph(sparkPlane, 24, 0);
         }
     }
     menu = &gSlotMenu;
@@ -494,7 +494,7 @@ void slotSparkleDraw(void) {
             njPlaneSetOffset(sparkPlane, (f32) (originX + gSlotSparkOffsets[i * 2]), (f32) (originY + gSlotSparkOffsets[i * 2 + 1]));
             njPlaneSetMode(sparkPlane, 34);
             njPlaneSetLevel(sparkPlane, (f32) (u8) (sineWaveValue32() >> 1));
-            func_002CFFF0(sparkPlane, 25, 0);
+            njPlaneDrawGlyph(sparkPlane, 25, 0);
         }
     }
 }
@@ -509,7 +509,7 @@ s32 xglFontGetStateMask(void);
 void fontQueueRectTwoColors(u16 *, s32, s32, s32);
 void xglFontQueueCursorSprite(s32, s32, s32);
 void seVoiceDrawShadowPair(s32, s32, s32, s32);
-void func_002D15E8(void *, s32, s32, s32);
+void njPlaneDrawDigitsRight(void *, s32, s32, s32);
 
 /* Draws the slot menu's frame and sprites: the panel rectangle, the three groups' planes with their levels (each
    level clamped to 128, the bar planes to 32) and their cursor sprites, then the shadow pair and the sparkles. */
@@ -550,11 +550,11 @@ void slotMenuDraw(void) {
         level = 32;
     }
     njPlaneSetLevel(menu->planes[5].unk_00, (f32) level);
-    func_002CFFF0(menu->planes[0].unk_00, 27, 0);
-    func_002CFFF0(menu->planes[1].unk_00, 23, 0);
-    func_002CFFF0(menu->planes[5].unk_00, 24, 0);
-    func_002CFFF0(menu->planes[2].unk_00, 24, 0);
-    func_002D15E8(menu->planes[3].unk_00, menu->unk_E44, 1, 1);
+    njPlaneDrawGlyph(menu->planes[0].unk_00, 27, 0);
+    njPlaneDrawGlyph(menu->planes[1].unk_00, 23, 0);
+    njPlaneDrawGlyph(menu->planes[5].unk_00, 24, 0);
+    njPlaneDrawGlyph(menu->planes[2].unk_00, 24, 0);
+    njPlaneDrawDigitsRight(menu->planes[3].unk_00, menu->unk_E44, 1, 1);
 
     level = (s32) menu->unk_E38;
     if (level > 128) {
@@ -564,7 +564,7 @@ void slotMenuDraw(void) {
     rect[0] = (((s32) menu->groupOrigin[1].x) << 4) + 0x74F8;
     rect[1] = (((s32) menu->groupOrigin[1].y) << 4) + 0x7288;
     xglFontQueueCursorSprite(rect[0], rect[1], 17);
-    func_002D15E8(menu->planes[4].unk_00, menu->unk_E48, 1, 1);
+    njPlaneDrawDigitsRight(menu->planes[4].unk_00, menu->unk_E48, 1, 1);
 
     level = (s32) menu->unk_E34;
     if (level > 128) {
@@ -580,11 +580,11 @@ void slotMenuDraw(void) {
         level = 32;
     }
     njPlaneSetLevel(menu->planes[11].unk_00, (f32) level);
-    func_002CFFF0(menu->planes[6].unk_00, 28, 0);
-    func_002CFFF0(menu->planes[7].unk_00, 23, 0);
-    func_002CFFF0(menu->planes[11].unk_00, 25, 0);
-    func_002CFFF0(menu->planes[8].unk_00, 25, 0);
-    func_002D15E8(menu->planes[9].unk_00, menu->unk_E54, 1, 1);
+    njPlaneDrawGlyph(menu->planes[6].unk_00, 28, 0);
+    njPlaneDrawGlyph(menu->planes[7].unk_00, 23, 0);
+    njPlaneDrawGlyph(menu->planes[11].unk_00, 25, 0);
+    njPlaneDrawGlyph(menu->planes[8].unk_00, 25, 0);
+    njPlaneDrawDigitsRight(menu->planes[9].unk_00, menu->unk_E54, 1, 1);
 
     level = (s32) menu->unk_E38;
     if (level > 128) {
@@ -594,12 +594,12 @@ void slotMenuDraw(void) {
     rect[0] = (((s32) menu->groupOrigin[2].x) << 4) + 0x74F8;
     rect[1] = (((s32) menu->groupOrigin[2].y) << 4) + 0x7418;
     xglFontQueueCursorSprite(rect[0], rect[1], 17);
-    func_002D15E8(menu->planes[10].unk_00, menu->unk_E58, 1, 1);
+    njPlaneDrawDigitsRight(menu->planes[10].unk_00, menu->unk_E58, 1, 1);
 
     seVoiceDrawShadowPair((s32) (menu->groupOrigin[0].x + 1.0f), (s32) (menu->panel.y + 55.0f), 112,
                           (s32) menu->unk_E30);
     njPlaneSetLevel(slotPlaneBase, menu->unk_E30);
-    func_002CFFF0(planeJ, 19, 0);
+    njPlaneDrawGlyph(planeJ, 19, 0);
     slotSparkleDraw();
     fontQueueColorState(savedMask);
     xglFontSetColorIndex(savedColor);
@@ -618,7 +618,7 @@ void wavePlaneDraw(void) {
         njPlaneSetMode(&wavePlane[0], 2);
         sineValue = sineWaveValue16();
         njPlaneSetLevel(&wavePlane[0], 0x80 - (sineValue * 2));
-        func_002CFFF0(&wavePlane[0], 0x15, 0);
+        njPlaneDrawGlyph(&wavePlane[0], 0x15, 0);
     }
 }
 

@@ -5,7 +5,7 @@
 typedef struct NjPlane {
     f32 offset_x;           /* 0x00 */
     f32 offset_y;           /* 0x04 */
-    f32 tint[3];            /* 0x08, passed as a vector to func_002C6F78 */
+    f32 tint[3];            /* 0x08, passed as a vector to njPlaneTintVectorSet */
     f32 level;              /* 0x14, clamped to 0..127 */
     f32 origin_x;           /* 0x18 */
     f32 origin_y;           /* 0x1C */

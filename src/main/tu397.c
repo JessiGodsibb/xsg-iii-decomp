@@ -201,7 +201,7 @@ void panelLayoutInit(void) {
 INCLUDE_ASM("asm/main/nonmatchings/tu397", func_002DFA28);
 
 void fontQueueRectTwoColors();
-void func_002D0D88();
+void njPlaneDrawBoxBlend();
 void func_002DE788();
 void func_002DF018();
 void func_002DF868();
@@ -217,9 +217,9 @@ void panelDrawFrame(void)
     PanelRecord *panel;
 
     frame = gPanelFrame;
-    func_002D0D88(frame, 0x22, 0x73201C1B, 0);
+    njPlaneDrawBoxBlend(frame, 0x22, 0x73201C1B, 0);
     panel = (PanelRecord *) (frame - sizeof(PanelLead));
-    func_002D0D88(panel->frame.second, 0x22, 0x73201C1B, 0);
+    njPlaneDrawBoxBlend(panel->frame.second, 0x22, 0x73201C1B, 0);
     x = panel->lead.x + 4.0f;
     y = panel->lead.y + 4.0f;
     right = (((s32) (x + 406.0f)) * 0x10) + 0x6FF8;
