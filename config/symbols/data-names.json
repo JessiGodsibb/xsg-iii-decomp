@@ -1727,6 +1727,7 @@
    "0x00ab91d8": "gPathCopyAssertMessage",
    "0x00ab91e8": "gPathCopyAssertFile",
    "0x00ab8040": "gGifAdWriteCursor",
+   "0x00ab83d4": "gOv02ArmedTriggerRequest",
    "0x00ab8058": "gGifAdBufferState",
    "0x00ab9420": "gGifAdAssertFile",
    "0x00ab9430": "gGifAdAssertMessage",

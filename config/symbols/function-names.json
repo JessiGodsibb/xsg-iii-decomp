@@ -5476,6 +5476,7 @@
    "0x00a9e830": "moveScriptStart",
    "0x00aa3828": "battleActorSideSlotRange",
    "0x00a9aae0": "unitCmdStartCode7",
+   "0x00aa5598": "battleActorStartMotion",
    "0x00aacce8": "roboSideFirstSlot",
    "0x00aacda8": "unitGetCommandTarget"
   },

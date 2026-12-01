@@ -21,7 +21,7 @@ typedef struct Ov02ArmedTrigger {
 
 extern Ov02ArmedTrigger gOv02ArmedTrigger;
 /* Cleared by ov02ArmedTriggerReset; when non-zero, func_00AAB798 calls func_00AABC28 and activates the trigger. */
-extern s32 D_00AB83D4;
+extern s32 gOv02ArmedTriggerRequest;
 void *memset(void *destination, s32 value, s32 size);
 void battleEnterModeOne(void);
 void func_00AABC28(void);
@@ -59,12 +59,12 @@ s32 func_00AAB628(void) {
 /* Field of view of the camera while the trigger is reset: 50 degrees in radians. */
 #define OV02_TRIGGER_CAMERA_FOV 0.8726647f
 
-/* Clears the armed trigger and D_00AB83D4, places camera 0 (state 4), enters battle mode one and sets the trigger's
+/* Clears the armed trigger and gOv02ArmedTriggerRequest, places camera 0 (state 4), enters battle mode one and sets the trigger's
  * four vectors, two floats and two ids to their start values. */
 void ov02ArmedTriggerReset(void) {
     struct XglCamera *camera;
 
-    D_00AB83D4 = 0;
+    gOv02ArmedTriggerRequest = 0;
     memset(&gOv02ArmedTrigger, 0, sizeof(gOv02ArmedTrigger));
     camera = xglStudioGetCamera2(0);
     camera->cameraState = 4;
@@ -91,7 +91,7 @@ void func_00AAB798(void)
     /* Held in a local so the address is formed ahead of the test: with direct member access the function is 13 words, not 16. */
     Ov02ArmedTrigger *trigger = &gOv02ArmedTrigger;
 
-    if (D_00AB83D4 != 0) {
+    if (gOv02ArmedTriggerRequest != 0) {
         func_00AABC28();
         trigger->active = 1;
     }

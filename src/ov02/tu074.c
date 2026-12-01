@@ -84,20 +84,20 @@ void unitSetStatusBits(BattleActor *actor, s32 mask)
 
 }
 
-INCLUDE_ASM("asm/nonmatchings/ov02/tu074", func_00AA5598);
+INCLUDE_ASM("asm/nonmatchings/ov02/tu074", battleActorStartMotion);
 
 INCLUDE_ASM("asm/nonmatchings/ov02/tu074", func_00AA5788);
 
 void func_001936A8(const char *condition, const char *file, int line, const char *format, ...);
 extern const char gRactorNullAssert[];                   /* "RACTOR(pRobo)" */
 extern const char gCallerLocationFormat[];                   /* "%s:%d" */
-/* func_00AA5598's endAction: what func_00AA52F8 does when the motion is done. */
+/* battleActorStartMotion's endAction: what func_00AA52F8 does when the motion is done. */
 #define BATTLE_MOTION_END_LOOP 0        /* restarts it */
 #define BATTLE_MOTION_END_HOLD 1        /* holds it (status bit 1) */
 #define BATTLE_MOTION_END_CHAIN 2       /* changes to chainMotion */
 
 /* The float must be the third parameter: with it last the wrappers below swap two saved registers (12 words). */
-s32 func_00AA5598(BattleActor *actor, s32 mode, float channelValue, s32 chainMotion, s32 endAction,
+s32 battleActorStartMotion(BattleActor *actor, s32 mode, float channelValue, s32 chainMotion, s32 endAction,
                   const char *callerFile, int callerLine);
 
 /* The three wrappers differ in endAction (stored at BattleActor +0xC8; chainMotion at +0xD4). */
@@ -107,7 +107,7 @@ s32 battleActorStartMotionLoop(BattleActor *actor, s32 mode, float channelValue,
   {
     func_001936A8(gRactorNullAssert, gStatusBitsAssertFile, 0xCA, gCallerLocationFormat, callerFile, callerLine);
   }
-  return func_00AA5598(actor, mode, channelValue, 0, BATTLE_MOTION_END_LOOP, callerFile, callerLine);
+  return battleActorStartMotion(actor, mode, channelValue, 0, BATTLE_MOTION_END_LOOP, callerFile, callerLine);
 }
 
 s32 battleActorStartMotionHold(BattleActor *actor, s32 mode, float channelValue, const char *callerFile, int callerLine)
@@ -116,7 +116,7 @@ s32 battleActorStartMotionHold(BattleActor *actor, s32 mode, float channelValue,
   {
     func_001936A8(gRactorNullAssert, gStatusBitsAssertFile, 0xD2, gCallerLocationFormat, callerFile, callerLine);
   }
-  return func_00AA5598(actor, mode, channelValue, 0, BATTLE_MOTION_END_HOLD, callerFile, callerLine);
+  return battleActorStartMotion(actor, mode, channelValue, 0, BATTLE_MOTION_END_HOLD, callerFile, callerLine);
 }
 
 s32 battleActorStartMotionChain(BattleActor *actor, s32 mode, float channelValue, s32 chainMotion, const char *callerFile,
@@ -126,7 +126,7 @@ s32 battleActorStartMotionChain(BattleActor *actor, s32 mode, float channelValue
   {
     func_001936A8(gRactorNullAssert, gStatusBitsAssertFile, 0xDA, gCallerLocationFormat, callerFile, callerLine);
   }
-  return func_00AA5598(actor, mode, channelValue, chainMotion, BATTLE_MOTION_END_CHAIN, callerFile, callerLine);
+  return battleActorStartMotion(actor, mode, channelValue, chainMotion, BATTLE_MOTION_END_CHAIN, callerFile, callerLine);
 }
 
 INCLUDE_ASM("asm/nonmatchings/ov02/tu074", func_00AA5B20);

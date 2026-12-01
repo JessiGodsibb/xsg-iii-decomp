@@ -5324,7 +5324,7 @@
       "asm/nonmatchings/ov02/tu074/func_00AA52F8.s",
       "asm/nonmatchings/ov02/tu074/unitClearStatusBits.s",
       "asm/nonmatchings/ov02/tu074/unitSetStatusBits.s",
-      "asm/nonmatchings/ov02/tu074/func_00AA5598.s",
+      "asm/nonmatchings/ov02/tu074/battleActorStartMotion.s",
       "asm/nonmatchings/ov02/tu074/func_00AA5788.s",
       "asm/nonmatchings/ov02/tu074/battleActorStartMotionLoop.s",
       "asm/nonmatchings/ov02/tu074/battleActorStartMotionHold.s",
