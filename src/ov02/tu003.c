@@ -2,6 +2,7 @@
  * OV02 original TU 3: 0x00a81b48..0x00a837c0 (26 functions)
  */
 #include "common.h"
+#include "ov02/tu003.h"
 
 INCLUDE_ASM("asm/nonmatchings/ov02/tu003", func_00A81B48);
 
@@ -15,24 +16,6 @@ INCLUDE_ASM("asm/nonmatchings/ov02/tu003", func_00A821D8);
 
 typedef int s32;
 typedef short s16;
-
-/* Link record of a unit: its handler kind byte (+8) selects the handler. */
-typedef struct BattleUnitLink {
-    unsigned char unk_00[8];
-    signed char battleHandlerKind;
-} BattleUnitLink;
-
-/* Per-unit stats block at BattleUnit +0x2B0. */
-typedef struct BattleUnitStats {
-    s32 unk_00;
-    unsigned short unk_04;
-    unsigned char unk_06[2];
-    s16 bonusForKindZero;
-    unsigned char unk_0A[2];
-    s16 bonusForOtherKinds;
-    unsigned char unk_0E[5];
-    signed char unk_13;
-} BattleUnitStats;
 
 typedef struct BattleUnit {
     unsigned char unk_00[8];

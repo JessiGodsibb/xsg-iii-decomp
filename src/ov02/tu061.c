@@ -41,7 +41,6 @@ void XenoActorSetChannelValue(struct XenoActor *actor, float value);
 void XenoActorSetChannelValueB(struct XenoActor *actor, float value);
 void XenoActorSetSelector(struct XenoActor *actor, int selector);
 
-#define DATA_LOOKUP_CAPACITY 12 /* items in a DataLookup block */
 
 struct BattleUnit;
 

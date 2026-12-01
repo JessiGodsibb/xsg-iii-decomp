@@ -6,6 +6,8 @@
 
 #include "shared.h"
 
+#define DATA_LOOKUP_CAPACITY 12 /* items in a DataLookup block */
+
 /* One 0x18-byte item of a lookup block. dataLookupAppend clears the word at +4 with an int store, which is why it is
  * a union there. */
 struct DataLookupItem {
@@ -20,7 +22,7 @@ struct DataLookupItem {
 /* Lookup block (reached through DataTarget.lookup in battle_init.c, and as the command queue at +0x10 of an BattleUnit in unit_cmd.c):
  * up to DATA_LOOKUP_CAPACITY 0x18-byte items, the read cursor and the index of the last item (-1 when empty). */
 struct DataLookup {
-    struct DataLookupItem items[12];         /* +0x00: DATA_LOOKUP_CAPACITY */
+    struct DataLookupItem items[DATA_LOOKUP_CAPACITY]; /* +0x00 */
     int cursor;                             /* +0x120 */
     int lastIndex;                          /* +0x124 */
     int flag;                               /* +0x128 */

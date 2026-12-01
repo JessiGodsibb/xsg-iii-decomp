@@ -6,7 +6,6 @@ void gifStateEnableEffect(void);
 void nmlModelEnableSubWindow0(void);
 int sefCheckLoad(void);
 
-#define DATA_LOOKUP_CAPACITY 12 /* items in a DataLookup block */
 #define SAVE_STACK_LEVEL_CELLS 5  /* cells per SaveStack level */
 #define SAVE_STACK_LEVELS 4       /* levels of a SaveStack (a push to this depth is refused) */
 
@@ -309,14 +308,14 @@ typedef struct SpawnRecord {
 
 /* The scene state block (sceneStateGet, 0x6C bytes): sceneStateSpinWait counts spinCount down at +0x5C. */
 typedef struct SceneStateBlock {
-    unsigned char pad_00[0x5C];
+    unsigned char unmodeled_00[0x5C];
     s32 spinCount;
-    unsigned char pad_60[0xC];
+    unsigned char unmodeled_60[0xC];
 } SceneStateBlock;
 
 /* The script block at gSceneScriptHandlerBlock: battleStepSceneScript stores the script handler at +0x190. */
 typedef struct SceneScriptBlock {
-    unsigned char pad_00[0x190];
+    unsigned char unmodeled_00[0x190];
     void (*scriptHandler)(void);
 } SceneScriptBlock;
 s32 sceneScriptNoOp();

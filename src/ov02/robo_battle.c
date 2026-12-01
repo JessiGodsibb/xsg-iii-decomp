@@ -72,7 +72,6 @@ void roboBattleEndedClear(void) {
 
 extern const char gRoboThinkName[];         /* "think" */
 
-RoboBattleState *roboBattleStateBlockGet(void);
 s32 roboOrderGetFlag(void);
 void func_00AADE80(void);
 void roboParamEnsureActive(void);

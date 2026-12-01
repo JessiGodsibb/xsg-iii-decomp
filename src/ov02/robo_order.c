@@ -39,7 +39,7 @@ INCLUDE_ASM("asm/nonmatchings/ov02/robo_order", func_00AA1928);
 extern const char gRoboOrderCallerFile[];
 s32 battleActorHasUnitHandle(BattleActor *actor);
 void roboOrderReset(void);
-s32 func_00AA1DE0(s32);
+s32 func_00AA1DE0(s32 mode);
 
 /* Marks units for a half turn (mode 1: the enemy slots, mode 2: the player slots), resets the order and advances it. */
 s32 roboOrderStart(s32 mode) {
@@ -110,7 +110,6 @@ s32 roboOrderClearKey(s32 key) {
     return lastKey;
 }
 
-s32 func_00AA1DE0(s32);
 
 void roboOrderAdvanceDefault(void) {
     func_00AA1DE0(0);

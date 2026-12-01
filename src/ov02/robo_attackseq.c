@@ -79,7 +79,7 @@ void roboAttackSeqResetKeyRanges(void)
     BattleActor *unit;
 
     attackSeq = roboAttackSeqGetState();
-    if (attackSeq->unk_34 != 0) {
+    if (attackSeq->keyRangeResetRequested != 0) {
         for (index = 0; index < ROBO_BATTLE_UNIT_COUNT; index += 1) {
             unit = roboBattleUnitGet(index, gRoboAttackSeqFileName, 0x4B);
             if (battleActorHasUnitHandle(unit) != 0) {
@@ -87,7 +87,7 @@ void roboAttackSeqResetKeyRanges(void)
                 scKeyRangeReset((s32) (unit->battleUnit != 0 ? unit->battleUnit->motionActor : 0));
             }
         }
-        attackSeq->unk_34 = 0;
+        attackSeq->keyRangeResetRequested = 0;
     }
 }
 

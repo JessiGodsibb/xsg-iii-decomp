@@ -44,7 +44,7 @@ INCLUDE_ASM("asm/nonmatchings/ov02/calc", func_00A98330);
  * BattleStats. */
 #define BATTLE_BASE_RECORD_BYTES 0x38
 
-/* BattleStats.motionFlags bit that sets mode number 1 (BattleStats.unk_8A) in the new entry. */
+/* BattleStats.motionFlags bit that sets mode number 1 (BattleStats.modeNumber) in the new entry. */
 #define BATTLE_BASE_FLAG_MODE_ONE 0x20
 
 void *func_00A841D0(s32 characterId);
@@ -61,7 +61,7 @@ void battleEntryLoadBase(BattlePoolEntry *entry, s32 key) {
     stats->currentAmount = stats->currentCap;
     stats->secondaryAmount = stats->secondaryCap;
     if (stats->motionFlags & BATTLE_BASE_FLAG_MODE_ONE) {
-        stats->unk_8A = 1;
+        stats->modeNumber = 1;
     }
 }
 

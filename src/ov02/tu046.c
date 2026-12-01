@@ -2,6 +2,7 @@
  * OV02 original TU 46: 0x00a92030..0x00a92900 (10 functions)
  */
 #include "common.h"
+#include "shared.h"
 #include "ov02/tu060.h"
 
 typedef signed char s8;
@@ -60,7 +61,7 @@ s32 unitPlaceAt(s32 unused_arg0, UnitPlaceRecord *placeRecord)
     xInt = xScaled;
     unitSetTargetPercent(battleUnit, xInt, yInt);
     unitSetPositionPercent(battleUnit, xInt, yInt);
-    unitSetFacing(battleUnit, 3.1415927f);
+    unitSetFacing(battleUnit, PI_F);
     soundSlotSystemInit();
     if (func_00A8F490(battleUnit, placedUnitIndex) != 0)
     {

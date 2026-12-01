@@ -80,7 +80,7 @@ s32 roboParamCurrentModeCost(BattleActor *actor)
     BattleStats *battleStats;
 
     battleStats = ROBO_ACTOR_STATS(actor);
-    return roboModeCostGet(actor, battleStats->unk_8A);
+    return roboModeCostGet(actor, battleStats->modeNumber);
 }
 
 INCLUDE_ASM("asm/nonmatchings/ov02/robo_param", func_00AA6620);

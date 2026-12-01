@@ -110,7 +110,11 @@
 #define GS_PSMT8 0x13
 #define GS_PSMT4 0x14
 
+/* TEST depth methods (ZTST). */
+#define GS_ZTST_GEQUAL 2
+
 /* CLAMP wrap modes. */
+#define GS_CLAMP 1
 #define GS_REGION_CLAMP 2
 #define GS_REGION_REPEAT 3
 

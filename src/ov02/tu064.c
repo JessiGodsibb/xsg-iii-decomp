@@ -3,6 +3,7 @@
  */
 #include "common.h"
 #include "shared.h"
+#include "gs.h"
 #include "main/pxy_packet_state.h"
 
 typedef int s32;
@@ -63,18 +64,16 @@ void gsPacketEnd(void) {
     xglDirectQueueSubmitRef();
 }
 
-void gsPacketAddAD();
-
 void gsPacketResetContextState(void) {
     if (gGifAdBufferState == GIF_AD_BUFFER_CLOSED) {
         assertFailed(gGifAdAssertMessage, gGifAdAssertFile, 0x5D);
     }
-    gsPacketAddAD(0x3F, 0);
-    gsPacketAddAD(0x42, 0x44);
-    gsPacketAddAD(8, 5);
-    gsPacketAddAD(0x14, 0);
-    gsPacketAddAD(0x4E, 0x31000000);
-    gsPacketAddAD(0x47, 0x50000);
+    gsPacketAddAD(GS_TEXFLUSH, 0);
+    gsPacketAddAD(GS_ALPHA_1, GS_SET_ALPHA(0, 1, 0, 1, 0));
+    gsPacketAddAD(GS_CLAMP_1, GS_SET_CLAMP(GS_CLAMP, GS_CLAMP, 0, 0, 0, 0));
+    gsPacketAddAD(GS_TEX1_1, 0);
+    gsPacketAddAD(GS_ZBUF_1, GS_SET_ZBUF(0, GS_PSMZ24, 0));
+    gsPacketAddAD(GS_TEST_1, GS_SET_TEST(0, 0, 0, 0, 0, 0, 1, GS_ZTST_GEQUAL));
 }
 
 INCLUDE_ASM("asm/nonmatchings/ov02/tu064", func_00A9BBF0);
@@ -116,7 +115,7 @@ void gsPacketSetTexture(void *textureSet) {
     xglPacketTextureTrans(textureSet);
     /* The builtin: plain memcpy is emitted as a call here (14 words differ). */
     __builtin_memcpy(gGifAdTextureDesc, src, GIF_AD_TEXTURE_BYTES);
-    gsPacketAddAD(0x3F, 0);
+    gsPacketAddAD(GS_TEXFLUSH, 0);
 }
 
 INCLUDE_ASM("asm/nonmatchings/ov02/tu064", func_00A9D5E8);

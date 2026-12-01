@@ -21,7 +21,7 @@ typedef struct SoundSlotRecord {
     u8 unk_00[0x50];
     s32 inUse;                   /* +0x50 */
     s32 unk_54;                   /* +0x54: cleared by soundSlotEnable */
-    s32 unk_58;                  /* +0x58: written by soundSlotSetTagB */
+    s32 tagB;                    /* +0x58: written by soundSlotSetTagB */
     s32 tag;                     /* +0x5C: written by soundSlotSetTag */
     u8 *jpegBytes;                /* +0x60: file buffer of the CD read, decoded by soundSlotJpegReadDone */
     u8 *decodedBuffer;            /* +0x64: JpegDecodeControl.decodedBuffer */
@@ -115,7 +115,8 @@ void soundSlotsShutdown(void)
 }
 
 /* CD read callback set up by soundSlotJpegLoad: callbackParam is the slot; decodes the JPEG image just read. */
-void soundSlotJpegReadDone(CdFileRequest *fileRequest) {
+void soundSlotJpegReadDone(void *argument) {
+    CdFileRequest *fileRequest = argument;
     JpegDecodeControl decodeControl;
     SoundSlotRecord *soundSlot;
     u8 *jpegBytes;
@@ -131,7 +132,7 @@ void soundSlotJpegReadDone(CdFileRequest *fileRequest) {
     seVoiceStartDefault(0x27);
 }
 
-void soundConfirmStart(void)
+void soundConfirmStart(void *unused)
 {
   if (gSoundSlots.startConfirmState == 1)
   {
@@ -210,6 +211,9 @@ void soundSlotEnable(SoundSlotRecord *soundSlot) {
     soundSlot->enabled = 1;
 }
 
+void cameraWindowSetBand(s32 flag);
+void caption_begin(s8 *text);
+
 /* Reads path into the work buffer; soundConfirmStart is the completion callback. */
 void soundConfirmLoad(const char *path)
 {
@@ -230,7 +234,6 @@ void soundConfirmLoad(const char *path)
     }
 }
 
-void caption_begin(s8 *text);
 void cameraWindowSetFull(s32 flag);
 
 void captionTableReset(void)
@@ -297,17 +300,16 @@ s32 soundSlotsAllFree(void)
 }
 
 void soundSlotSetTagB(s32 soundSlotNumber, s32 tag) {
-    gSoundSlots.slots[soundSlotNumber].unk_58 = tag;
+    gSoundSlots.slots[soundSlotNumber].tagB = tag;
 }
 
 void soundResetPlayback(void)
 {
-  gSoundSlots.slots[0].unk_58 = 0;
-  gSoundSlots.slots[1].unk_58 = 0;
+  gSoundSlots.slots[0].tagB = 0;
+  gSoundSlots.slots[1].tagB = 0;
   soundStopPrimarySlot();
 }
 
-void cameraWindowSetBand(s32 flag);
 void soundFlagClear();
 
 void soundGroupOnClearFlag(void) {

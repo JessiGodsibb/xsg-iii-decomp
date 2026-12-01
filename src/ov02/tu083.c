@@ -5,6 +5,7 @@
 #include "quadword.h"
 #include "main/xgl_camera.h"
 #include "ov02/tu083.h"
+#include "ov02/robo_battle.h"
 
 typedef int s32;
 typedef float f32;
@@ -41,9 +42,8 @@ void actorSetRotationXY(RoboBattleState *actor, f32 rotationX, f32 rotationY) {
     actor->rotation.y = rotationY;
 }
 
-RoboBattleState *roboBattleStateBlockGet();
 
-s32 curActorModeIsOneOrTwo(void) {
+s32 curActorModeIsOneOrTwo(RoboBattleState *unused) {
     return (roboBattleStateBlockGet()->battleMode - 1) < 2U;
 }
 

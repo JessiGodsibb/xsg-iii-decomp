@@ -4,6 +4,7 @@
 #include "common.h"
 #include "quadword.h"
 #include "ov02/tu002.h"
+#include "ov02/tu003.h"
 #include "ov02/tu009.h"
 #include "ov02/tu067.h"
 #include "ov02/tu071.h"
@@ -63,28 +64,27 @@ typedef unsigned char u8;
 /* Object returned by battleRecordBlockGet (fields at their original offsets). */
 typedef struct RoboRecordEntry {
     BattleUnitSide *unit;               /* 0x00 */
-    u8 pad_04[0x4];
-    /* Pointer type: as s32 the load stays behind the actorCount store in roboRecordAddActor (4 words differ). */
-    void *unk_08;                       /* 0x08 */
+    u8 unmodeled_04[0x4];
+    BattleUnitLink *battleHandlerLink;  /* 0x08: read by battleUnitSetValueByKind (ov02/tu003) */
     s32 unk_0C;                         /* 0x0C */
-    u8 pad_10[0x20];
+    u8 unmodeled_10[0x20];
 } RoboRecordEntry;
 
 typedef struct RoboActorSlot {
     BattleUnitSide *unit;               /* 0x00 */
-    u8 pad_04[0xC];
+    u8 unmodeled_04[0xC];
     s32 flags;                          /* 0x10 */
     s32 unk_14;                         /* 0x14 */
-    u8 pad_18[0x38];
+    u8 unmodeled_18[0x38];
 } RoboActorSlot;
 
 typedef struct RoboActorTable {
     s32 state;                          /* 0x00 */
     s32 entryCount;                     /* 0x04 */
-    u8 pad_08[0x8];
+    u8 unmodeled_08[0x8];
     RoboRecordEntry entries[8];         /* 0x10: entries[0].unit is the main actor's unit */
     s32 actorCount;                     /* 0x190 */
-    u8 pad_194[0xC];
+    u8 unmodeled_194[0xC];
     RoboActorSlot actors[0];               /* 0x1A0: stride 0x50, read through a pointer walk */
 } RoboActorTable;
 
@@ -186,7 +186,7 @@ void roboRecordAddActor(BattleActor *actor) {
         }
     }
     battleStats = actor->battleUnit->stats;
-    battleStats->unk_D4 = mainEntry->unk_08;
+    battleStats->mainEntryLink = mainEntry->battleHandlerLink;
     actorSlot = &recordBlock->actors[recordBlock->actorCount++];
     actorSlot->unit = actor->battleUnit;
     actorSlot->unk_14 = 0;
@@ -249,8 +249,6 @@ INCLUDE_ASM("asm/nonmatchings/ov02/tu078", func_00AA7ED0);
 #define ROBO_GROUND_HEIGHT 4.0f
 #define ROBO_ABOVE_HEIGHT 10.0f
 
-/* Unprototyped: the definition takes no parameter, but the call here passes the state block. */
-s32 curActorModeIsOneOrTwo();
 s32 roboActorsHaveHeightGap(BattleActor *first, BattleActor *second) {
     if (curActorModeIsOneOrTwo(roboBattleStateBlockGet()) != 0) {
         return 0;
@@ -272,7 +270,7 @@ void func_00AA8180(void) {
     attackSeq = roboAttackSeqGetState();
     recordBlock = (RoboActorTable *) battleRecordBlockGet();
     slotFlags = recordBlock->actors[0].flags;
-    attackSeq->unk_2C = 1;
+    attackSeq->targetScriptPending = 1;
     recordBlock->state = 3;
     recordBlock->actors[0].flags = slotFlags & 0xFF00;
     attackSeq->unk_18 = 1;
@@ -303,7 +301,7 @@ void func_00AA8348(void) {
     recordBlock = (RoboActorTable *) battleRecordBlockGet();
     recordBlock->state = 2;
     attackSeq->unk_18 = 1;
-    attackSeq->unk_30 = 1;
+    attackSeq->attackStartPending = 1;
     ROBO_ATTACK_SEQ_CLEAR_PENDING(attackSeq);
 }
 
@@ -322,9 +320,6 @@ float func_00197168(float angle);
 /* Three (time, value) key pairs handed to vectorRowsInit. */
 extern f32 gRoboLookKeys[3][2];
 
-#define ROBO_PI 3.1415927f
-#define ROBO_HALF_PI 1.5707964f
-
 /* Starts the vector rows of target along the attacker-to-target look direction and turns target to the reverse of it,
  * flipped back when it already faces within a quarter turn of it. */
 void roboTargetStartVectorRows(BattleActor *attacker, BattleActor *target, f32 scale) {
@@ -334,11 +329,11 @@ void roboTargetStartVectorRows(BattleActor *attacker, BattleActor *target, f32 s
     xglVectorLookRotation(&look, &attacker->position, &target->position);
     vectorRowsInit(&target->vectorRows, gRoboLookKeys, 3, &look, scale);
     rotation.x = 0.0f;
-    rotation.y = look.y + ROBO_PI;
+    rotation.y = look.y + PI_F;
     rotation.z = 0.0f;
     rotation.w = 1.0f;
-    if (__builtin_fabsf(func_00197168(target->targetRotation.y - look.y)) < ROBO_HALF_PI) {
-        rotation.y += ROBO_PI;
+    if (__builtin_fabsf(func_00197168(target->targetRotation.y - look.y)) < HALF_PI_F) {
+        rotation.y += PI_F;
     }
     battleActorSetRotation(target, &rotation);
 }
@@ -426,7 +421,7 @@ s32 soundSlotsAllFree(void);
 s32 roboAttackSeqIsStartReady(void) {
     RoboAttackSeq *attackSeq;
     attackSeq = roboAttackSeqGetState();
-    if (attackSeq->startRequested != 0 && attackSeq->unk_28 <= 0 && soundSlotsAllFree() != 0) {
+    if (attackSeq->startRequested != 0 && attackSeq->startDelayFrames <= 0 && soundSlotsAllFree() != 0) {
         return 1;
     }
     return 0;
@@ -530,7 +525,7 @@ void roboAttackSeqStartMoveScript(BattleActor *targetActor, s32 category) {
     moveScriptParamInit(&param, category, roboOrderGetCurrentUnit() & 1, &targetActor->position,
                     &attackSeq->attackActor->position, attackSeq->moveDistance);
     if (moveScriptStart(&targetActor->moveScript, &param) == 0) {
-        func_00193730(gRoboRequestAssert, gRoboSourceFile, 0x850, gRoboRequestAssertFormat, attackSeq->unk_14, param.category,
+        func_00193730(gRoboRequestAssert, gRoboSourceFile, 0x850, gRoboRequestAssertFormat, attackSeq->attackName, param.category,
                       attackSeq->categoryBit);
     }
 }

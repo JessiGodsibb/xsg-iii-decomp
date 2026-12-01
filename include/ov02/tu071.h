@@ -43,14 +43,14 @@ typedef struct BattleStats {
     short unk_76;                       /* +0x76: set to 1 when the unit is attached */
     unsigned char unk_78[0x88 - 0x78];
     short currentPoints;                /* +0x88 */
-    short unk_8A;                       /* +0x8A: mode number passed to roboModeCostGet by roboParamCurrentModeCost */
+    short modeNumber;                   /* +0x8A: the mode roboParamCurrentModeCost prices */
     short activeMode;                   /* +0x8C: 1..3, positive while a mode runs */
     short unk_8E;                       /* +0x8E: func_00AA6F08 compares it with 3 */
     unsigned char unk_90[0xD0 - 0x90];
     BattleUnitSide *mainEntryUnit;      /* +0xD0: roboRecordAddActor stores the first record entry's unit */
-    void *unk_D4;                       /* +0xD4: roboRecordAddActor stores that entry's unk_08 */
+    struct BattleUnitLink *mainEntryLink; /* +0xD4: that entry's battleHandlerLink */
     unsigned char unk_D8[0xDA - 0xD8];
-    short unk_DA;                       /* +0xDA: set to -1 when the unit is attached */
+    short soundSlot;                    /* +0xDA: -1 when the unit is attached */
 } BattleStats;
 
 /* The unit of a battle actor (+0xA0). The same object as ov02/tu060's BattleUnit, kept as its own type: with

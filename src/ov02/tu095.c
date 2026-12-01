@@ -24,7 +24,7 @@ void roboBattleFlowInit(void) {
     extern void *memset(void *dest, s32 value, s32 size);
     memset(&gRoboBattleFlowState, 0, 0xB0);
     gRoboBattleFlowState.active = 1;
-    roboBattleFlowSetState(0, &gRoboBattleFlowSourceFile, 0x78);
+    roboBattleFlowSetState(0, gRoboBattleFlowSourceFile, 0x78);
     gRoboBattleFlowState.flowPhase = 0;
 }
 
@@ -43,7 +43,7 @@ s32 roboAttackSeqIsActive();
 void roboBattleFlowTraceAttackIdle(void) {
     extern void roboBattleFlowSetState(s32 level, const char *file, s32 line);
     if (roboAttackSeqIsActive() == 0) {
-        roboBattleFlowSetState(0, &gRoboBattleFlowSourceFile, 0x14D);
+        roboBattleFlowSetState(0, gRoboBattleFlowSourceFile, 0x14D);
     }
 }
 
@@ -62,16 +62,16 @@ void roboBattleFlowFinishUnit(void) {
     s32 currentUnitId;
 
     currentUnitId = func_00AA1928();
-    currentBattleUnit = roboBattleUnitGet(currentUnitId, &gRoboBattleFlowSourceFile, 0x155);
+    currentBattleUnit = roboBattleUnitGet(currentUnitId, gRoboBattleFlowSourceFile, 0x155);
     if (battleActorHasUnitHandle(currentBattleUnit) == 0) {
-        assertFailed(&gUnitHandleAssertMessage, &gRoboBattleFlowSourceFile, 0x157);
+        assertFailed(&gUnitHandleAssertMessage, gRoboBattleFlowSourceFile, 0x157);
     }
     if (battleActorIsStateActive(currentBattleUnit) == 0) {
         return;
     }
     queueClearCommands(currentBattleUnit);
     func_00AAD490(currentBattleUnit);
-    roboBattleFlowSetState(0, &gRoboBattleFlowSourceFile, 0x15F);
+    roboBattleFlowSetState(0, gRoboBattleFlowSourceFile, 0x15F);
 }
 
 void roboBattleFlowStubLeave(void) {
@@ -86,13 +86,13 @@ void roboBattleFlowSetScriptIfActive(void) {
     s32 currentUnitId;
 
     currentUnitId = func_00AA1928();
-    currentBattleUnit = roboBattleUnitGet(currentUnitId, &gRoboBattleFlowSourceFile, 0x16D);
+    currentBattleUnit = roboBattleUnitGet(currentUnitId, gRoboBattleFlowSourceFile, 0x16D);
     if (battleActorHasUnitHandle(currentBattleUnit) == 0) {
-        assertFailed(&gUnitHandleAssertMessage, &gRoboBattleFlowSourceFile, 0x16F);
+        assertFailed(&gUnitHandleAssertMessage, gRoboBattleFlowSourceFile, 0x16F);
     }
     if (battleActorIsStateActive(currentBattleUnit) != 0) {
         gMovieScriptState = 1;
-        roboBattleFlowSetState(0, &gRoboBattleFlowSourceFile, 0x173);
+        roboBattleFlowSetState(0, gRoboBattleFlowSourceFile, 0x173);
     }
 }
 
@@ -104,7 +104,7 @@ void roboBattleFlowSetScriptOnIdle(void) {
     extern void roboBattleFlowSetState(s32 level, const char *file, s32 line);
     if (entryQueueHasItems() == 0) {
         gMovieScriptState = 1;
-        roboBattleFlowSetState(0, &gRoboBattleFlowSourceFile, 0x1AF);
+        roboBattleFlowSetState(0, gRoboBattleFlowSourceFile, 0x1AF);
     }
 }
 
@@ -114,7 +114,7 @@ void roboBattleFlowRunSeqSetScript(void) {
     extern void roboBattleFlowSetState(s32 level, const char *file, s32 line);
     func_00AA7348();
     gMovieScriptState = 1;
-    roboBattleFlowSetState(0, &gRoboBattleFlowSourceFile, 0x1BA);
+    roboBattleFlowSetState(0, gRoboBattleFlowSourceFile, 0x1BA);
 }
 
 s32 soundSlotsAllFree();
@@ -123,7 +123,7 @@ void roboBattleFlowSetScriptOnFlag(void) {
     extern void roboBattleFlowSetState(s32 level, const char *file, s32 line);
     if (soundSlotsAllFree() != 0) {
         gMovieScriptState = 1;
-        roboBattleFlowSetState(0, &gRoboBattleFlowSourceFile, 0x1C3);
+        roboBattleFlowSetState(0, gRoboBattleFlowSourceFile, 0x1C3);
     }
 }
 
@@ -178,7 +178,7 @@ void roboBattleFlowFinishAllUnits(void) {
 
     if (RgDispModelIsBusy() == 0) {
         for (unitId = 0; unitId < 0xD; unitId++) {
-            battleUnit = roboBattleUnitGet(unitId, &gRoboBattleFlowSourceFile, 0x3D2);
+            battleUnit = roboBattleUnitGet(unitId, gRoboBattleFlowSourceFile, 0x3D2);
             func_00AA0DC8(battleUnit);
         }
         roboBattleEndedSet();

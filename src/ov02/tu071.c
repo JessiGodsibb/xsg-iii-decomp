@@ -7,6 +7,7 @@
 #include "main/assert_fail.h"
 #include "main/runtime.h"
 #include "ov02/tu071.h"
+#include "ov02/robo_battle.h"
 #include "main/xc_decode.h"
 #include "main/tu118.h"
 #include "vu0_macro.h"
@@ -19,8 +20,6 @@ typedef unsigned long long u64;
 typedef unsigned int u32;
 typedef float f32;
 typedef unsigned char u8;
-
-#define BATTLE_PI 3.1415927f
 
 typedef struct BattleCommand {
     u8 unmodeled_00[0x1C];
@@ -42,7 +41,6 @@ s32 battleActorHasUnitHandle(BattleActor *actor) {
 }
 
 extern const char gBattleSourceFile[];
-void *roboBattleUnitGet(u32 battleSlotIndex, const char *caller_file, s32 caller_line);
 
 s32 battleSlotHasUnitHandle(s32 battleSlotIndex) {
     /* One combined guard: an early return for -1 followed by returning the comparison differs by 7 words, nested ifs by 1. */
@@ -88,7 +86,7 @@ void battleActorAttachUnitSide(BattleActor *actor) {
     }
     ROBO_ACTOR_STATS(actor)->unk_76 = 1;
     resetBattleEntry = ROBO_ACTOR_STATS(actor);
-    resetBattleEntry->unk_DA = -1;
+    resetBattleEntry->soundSlot = -1;
     roboActorModeClear(actor, resetBattleEntry);
 }
 
@@ -142,7 +140,7 @@ void battleActorReleaseUnit(BattleActor *actor) {
 INCLUDE_ASM("asm/nonmatchings/ov02/tu071", func_00AA2A30);
 
 void roboDeadseqSetFirstMotion(void *robo);
-void roboActorModeEnd(void *actor);
+void roboActorModeEnd(BattleActor *actor);
 void queueClearCommands();
 s32 func_00AA5B20(void *, s32, s32, s32);
 void battleActorRequestSlotState(BattleActor *actor);
@@ -265,6 +263,7 @@ void battleActorSetTargetRotation(BattleActor *actor, const Vector4 *src) {
 }
 
 void xglVectorLookRotation(Vector4 *rotation, const Vector4 *from, const Vector4 *to);
+void xglVectorLength(float *length, const Vector4 *vector);
 
 void battleActorFaceTargetUnit(BattleActor *actor, s32 startFlag)
 {
@@ -381,7 +380,7 @@ void battleActorApplyPendingHalfTurn(BattleActor *actor) {
 
     unitSide = actor->battleUnit;
     if (unitSide->targetingFlags & BATTLE_UNIT_PENDING_HALF_TURN) {
-        actor->homeRotation.vector.y += BATTLE_PI;
+        actor->homeRotation.vector.y += PI_F;
         unitSide->targetingFlags &= ~BATTLE_UNIT_PENDING_HALF_TURN;
     }
 }
@@ -415,7 +414,6 @@ void battleActorSetDispatchMode(BattleActor *actor, s32 mode);
 extern const char gBattleAssertActorNull[];
 void soundSlotReleaseCurrent();
 void battleActorReleaseWeapon(BattleActor *actor, s32 index);
-void roboActorModeEnd(void *);
 void func_00AAE158(void *);
 
 void battleActorUpdate(BattleActor *actor) {
@@ -509,12 +507,9 @@ s32 battleActorTryStart(BattleActor *actor) {
     return started;
 }
 
-s32 roboBattleStateBlockGet();
-s32 curActorModeIsOneOrTwo(s32);
-
 s32 battleActorIsReady(BattleActor *actor) {
     s32 isReady;
-    s32 activeRoboMode;
+    RoboBattleState *activeRoboMode;
 
     activeRoboMode = roboBattleStateBlockGet();
     isReady = curActorModeIsOneOrTwo(activeRoboMode);
@@ -532,6 +527,10 @@ static inline struct XenoActor *battleActorMotionActor(BattleActor *actor) {
 }
 
 extern const char gBattleActorWeaponIndexAssert[];
+int XenoActorReleaseChild(struct XenoActor *parent, struct XenoActor *child);
+void roboModeEffectRelease(BattleActor *actor);
+void battleActorPostResetEvents(BattleActor *actor);
+
 void battleActorReleaseWeapon(BattleActor *actor, s32 index) {
     if (index < 0 || index >= WPN_EQU_MAX) {
         assertFailed(gBattleActorWeaponIndexAssert, gBattleSourceFile, 0x466);
@@ -543,8 +542,6 @@ void battleActorReleaseWeapon(BattleActor *actor, s32 index) {
     }
 }
 
-void battleActorPostResetEvents(BattleActor *actor);
-
 /* Ends the dispatch mode, hides the motion actor and resets the actor's events. The flags are
  * written as two accessor reads: `|= ACTOR_STATE_HIDDEN` evaluates the accessor once (29 words instead of 33). */
 void battleActorHide(BattleActor *actor) {
@@ -555,8 +552,6 @@ void battleActorHide(BattleActor *actor) {
         battleActorPostResetEvents(actor);
     }
 }
-
-s32 roboModeEffectRelease();
 
 void battleActorApplyModeFlags(BattleActor *actor, s32 actionFlags)
 {
@@ -575,7 +570,7 @@ void battleActorApplyModeFlags(BattleActor *actor, s32 actionFlags)
         {
             if (unitSide->stats->activeMode > 0)
             {
-                roboModeEffectRelease();
+                roboModeEffectRelease(actor);
                 actor->modeSefHandle = battleActorSpawnEvent(actor, 0, ROBO_EFFECT_CATEGORY, 0x15);
             }
             ;
@@ -601,11 +596,9 @@ void battleActorApplyModeFlags(BattleActor *actor, s32 actionFlags)
     }
 }
 
-void battleActorPostResetEvents(BattleActor *actor);
-
 void battleActorReset(BattleActor *actor) {
     actor->ratioShadow = 0;
-    roboModeEffectRelease();
+    roboModeEffectRelease(actor);
     battleActorPostResetEvents(actor);
 }
 

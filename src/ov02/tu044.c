@@ -119,8 +119,6 @@ INCLUDE_ASM("asm/nonmatchings/ov02/tu044", func_00A8FE08);
 
 INCLUDE_ASM("asm/nonmatchings/ov02/tu044", func_00A8FE58);
 
-MonsCommandSlot *monsCommandSlotFor(CommandQueue *cursor);
-
 s32 monsSlotQueueEmpty(void) {
     return monsCommandSlotFor(&monsCommandQueueCursor) == 0;
 }
