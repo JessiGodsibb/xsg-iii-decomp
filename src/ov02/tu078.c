@@ -62,22 +62,6 @@ typedef unsigned char u8;
     } while (0)
 
 /* Object returned by battleRecordBlockGet (fields at their original offsets). */
-typedef struct RoboRecordEntry {
-    BattleUnitSide *unit;               /* 0x00 */
-    u8 unmodeled_04[0x4];
-    BattleUnitLink *battleHandlerLink;  /* 0x08: read by battleUnitSetValueByKind (ov02/tu003) */
-    s32 unk_0C;                         /* 0x0C */
-    u8 unmodeled_10[0x20];
-} RoboRecordEntry;
-
-typedef struct RoboActorSlot {
-    BattleUnitSide *unit;               /* 0x00 */
-    u8 unmodeled_04[0xC];
-    s32 flags;                          /* 0x10 */
-    s32 unk_14;                         /* 0x14 */
-    u8 unmodeled_18[0x38];
-} RoboActorSlot;
-
 typedef struct RoboActorTable {
     s32 state;                          /* 0x00 */
     s32 entryCount;                     /* 0x04 */
@@ -211,8 +195,6 @@ s32 roboStateIsSecondaryReady(void) {
 
 void *memset(void *destination, s32 value, u32 size);
 void func_00AA8180(void);
-struct BattleUnit;
-void battleUnitSetValueByKind(struct BattleUnit *battleUnit, s32 value);
 s32 battleActorHasUnitHandle(BattleActor *actor);
 
 /* Clears the 0x10 bytes at +0x230 of every record actor that has a unit handle, hands the record entries and each actor
@@ -234,7 +216,7 @@ void roboRecordApplyActors(void) {
         }
     }
     for (i = 0; i < recordBlock->actorCount; i++) {
-        battleUnitSetValueByKind((struct BattleUnit *) entries, (s32) &recordBlock->actors[i]);
+        battleUnitSetValueByKind(entries, &recordBlock->actors[i]);
     }
     if (roboStateIsPrimaryReady() != 0) {
         func_00AA8180();
