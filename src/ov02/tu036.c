@@ -2,13 +2,11 @@
  * OV02 original TU 36: 0x00a8d710..0x00a8d900 (4 functions)
  */
 #include "common.h"
+#include "ov02/mons_slot.h"
 #include "shared.h"
-
 
 #include "main/tu141.h"
 #include "ov02/tu060.h"
-
-
 
 int unitTblGet(int side, BattleUnit ***table);
 
@@ -27,10 +25,29 @@ void unitTblBodySetLight(XglLightSet *light)
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/ov02/tu036", func_00A8D7B8);
+extern f32 unitTblCachedFloat;
+int vmArgGet(int vm, int index);
+void monsActiveSlotsGet(void *slots);
+int sbNativeRandomFacing(int vm)
+{
+    void *slots[4];
+    int low = vmArgGet(vm, 1);
+    int range = vmArgGet(vm, 2);
+    int limit;
+    f32 angle;
+
+    monsActiveSlotsGet(slots);
+    range -= low;
+    limit = -range;
+    if (range >= 0) {
+        limit = range;
+    }
+    angle = rnd(limit) + low;
+    unitTblCachedFloat = angle * 0.017453292f;
+    return 1;
+}
 
 typedef int s32;
-extern f32 unitTblCachedFloat;
 
 f32 unitTblGetCachedFloat(void) {
     return unitTblCachedFloat;

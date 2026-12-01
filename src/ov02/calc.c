@@ -2,6 +2,9 @@
  * OV02 original TU 59: 0x00a982e8..0x00a98ec8 (16 functions)
  */
 #include "common.h"
+#include "ov02/tu017.h"
+#include "ov02/tu009.h"
+#include "ov02/calc.h"
 #include "main/battle_shared.h"
 #include "ov02/tu071.h"
 
@@ -14,10 +17,6 @@ typedef struct BattlePoolOwner {
 
 BattlePoolEntry *battleEntrySlot(int key);
 BattlePoolEntry *battleEntryFindByKey(int key);
-BattlePoolEntry *ov02GetExpRecord(int key);
-int ov02ExpRecordFlagIsSet(int key, int index);
-BattlePoolEntry *ov02PoolEntryGet(int index);
-void func_00A876C8(int key, int index);
 void func_00A988E0(BattlePoolEntry *entry, int keyA, int keyB);
 void calcPara2OrgSub(BattlePoolOwner *owner);
 void *memset(void *dst, int value, unsigned int size);
@@ -40,14 +39,14 @@ BattlePoolEntry * battleEntrySlot(int key) {
 
 INCLUDE_ASM("asm/nonmatchings/ov02/calc", func_00A98330);
 
-/* Bytes of the character record func_00A841D0 returns: the head of a pool entry, which the code reads as the unit's
+/* Bytes of the character record batUnitRecordGet returns: the head of a pool entry, which the code reads as the unit's
  * BattleStats. */
 #define BATTLE_BASE_RECORD_BYTES 0x38
 
 /* BattleStats.motionFlags bit that sets mode number 1 (BattleStats.modeNumber) in the new entry. */
 #define BATTLE_BASE_FLAG_MODE_ONE 0x20
 
-void *func_00A841D0(s32 characterId);
+void *batUnitRecordGet(s32 characterId);
 
 /* Rebuilds a pool entry from the base record of the key. */
 void battleEntryLoadBase(BattlePoolEntry *entry, s32 key) {
@@ -56,7 +55,7 @@ void battleEntryLoadBase(BattlePoolEntry *entry, s32 key) {
     memset(entry, 0, sizeof(BattlePoolEntry));
     stats = (BattleStats *) entry;
     /* The builtin: plain memcpy is emitted as a call here (35 words differ). */
-    __builtin_memcpy(entry, func_00A841D0(key), BATTLE_BASE_RECORD_BYTES);
+    __builtin_memcpy(entry, batUnitRecordGet(key), BATTLE_BASE_RECORD_BYTES);
     entry->keyBlock.key = key;
     stats->currentAmount = stats->currentCap;
     stats->secondaryAmount = stats->secondaryCap;
@@ -65,10 +64,8 @@ void battleEntryLoadBase(BattlePoolEntry *entry, s32 key) {
     }
 }
 
-s32 func_00A866C0();
-s32 func_00A92318();
-void battleEntryCopy(BattlePoolEntry *keySlot, BattlePoolEntry *ownerPoolEntry);
-
+void func_00A866C0(BattleUnitSide *unit);
+void unitApplyEquippedItems(BattleUnitSide *unit);
 void unitSideInitEntry(BattlePoolOwner *owner, s32 key) {
     BattlePoolEntry *ownerEntry;
     BattlePoolEntry *keySlot;
@@ -80,8 +77,8 @@ void unitSideInitEntry(BattlePoolOwner *owner, s32 key) {
     } else {
         battleEntryLoadBase(ownerEntry, key);
     }
-    func_00A866C0(owner);
-    func_00A92318(owner);
+    func_00A866C0((BattleUnitSide *) owner);
+    unitApplyEquippedItems((BattleUnitSide *) owner);
 }
 
 extern BattlePoolEntry gBattlePoolA[];
@@ -92,8 +89,6 @@ void battleEntryClearPools(void) {
     memset(gBattlePoolA, 0, 0x910U);
     memset(gBattlePoolB, 0, 0x488U);
 }
-
-extern BattlePoolEntry gBattlePoolA[];
 
 BattlePoolEntry *battleEntryFindByKey(int key)
 {
@@ -106,8 +101,6 @@ BattlePoolEntry *battleEntryFindByKey(int key)
     }
     return 0;
 }
-
-extern BattlePoolEntry gBattlePoolB[];
 
 /* Attaches key to the first free entry of the pool it selects; keys below 18 first reuse the entry that already holds them. */
 BattlePoolEntry *battleEntryAcquire(void *unused, int key)

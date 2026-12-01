@@ -3,4 +3,7 @@
 
 void seStartDefaultVoice(void);
 
+void seResetInitialized(void);
+void seInitOnce(void);
+
 #endif /* INCLUDE_OV02_TU090_H */

@@ -7,6 +7,7 @@
 #include "main/assert_fail.h"
 #include "main/runtime.h"
 #include "ov02/tu071.h"
+#include "ov02/tu003.h"
 #include "ov02/robo_battle.h"
 #include "main/xc_decode.h"
 #include "main/tu118.h"
@@ -20,11 +21,6 @@ typedef unsigned long long u64;
 typedef unsigned int u32;
 typedef float f32;
 typedef unsigned char u8;
-
-typedef struct BattleCommand {
-    u8 unmodeled_00[0x1C];
-    s8 unmodeled_1C;
-} BattleCommand;
 
 s32 battleActorHasUnitHandle(BattleActor *actor) {
     s32 hasUnitActor;
@@ -454,8 +450,8 @@ void battleActorUpdate(BattleActor *actor) {
 void battleActorApplyModeFlags(BattleActor *actor, s32 mode);
 void battleActorPostStartEvent(BattleActor *actor);
 s32 calcStatGet(void *, s32, s32);
-s32 func_00A81868(void *, s32);
-s32 func_00A94218(void *);
+s32 calcHp(void *, s32);
+s32 calcStatTurn(void *);
 s32 roboSetActive(s32);
 s32 func_00AAB820(s32, void *, void *, const char *, s32);
 s32 entryTeardown();
@@ -493,7 +489,7 @@ s32 battleActorTryStart(BattleActor *actor) {
             unitSide = actor->battleUnit;
             battleEntry = ROBO_ACTOR_STATS(actor);
             scaledAmount = (battleEntry->currentCap * 0x50) / 100;
-            func_00A81868(unitSide, -scaledAmount);
+            calcHp(unitSide, -scaledAmount);
             publishEntryRecords();
             battleUnitSubmitQueuedValue(actor, scaledAmount, 1);
             battleActorPostStartEvent(actor);
@@ -503,7 +499,7 @@ s32 battleActorTryStart(BattleActor *actor) {
         started = 1;
         battleActorRequestSlotState(actor);
     }
-    func_00A94218(actor->battleUnit);
+    calcStatTurn(actor->battleUnit);
     return started;
 }
 
@@ -747,11 +743,11 @@ void battleActorClearSideRecord(BattleActor *actor) {
     unitSoundSlotStart(actor->battleUnit);
 }
 
-s32 unitSoundStartRecord(BattleUnitSide *, BattleCommand *);
+s32 unitSoundStartRecord(BattleUnitSide *, CombatCommand *);
 
-void battleActorHandleCommand(BattleActor *actor, BattleCommand *command) {
+void battleActorHandleCommand(BattleActor *actor, CombatCommand *command) {
     extern s32 seStartDefaultVoice();
-    if (command->unmodeled_1C == 0x62) {
+    if (command->soundCode == 0x62) {
         seStartDefaultVoice(0x25);
         return;
     }

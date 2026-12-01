@@ -23,39 +23,61 @@ typedef struct BattleUnitSide BattleUnitSide;
 
 /* The record at BattleUnitSide.stats (+0x2B0). */
 typedef struct BattleStats {
-    int currentCap;                     /* +0x00: the upper clamp of currentAmount (battleStatsAddClamped38) */
-    short secondaryCap;                 /* +0x04: the upper clamp of secondaryAmount (battleSecondaryAddClamped) */
-    unsigned char unk_06[0x08 - 0x06];
-    short bonusForKindZero;             /* +0x08: battleUnitStatBonus (ov02/tu003), source link kind 0 */
-    unsigned char unk_0A[0x0C - 0x0A];
-    short bonusForOtherKinds;           /* +0x0C: battleUnitStatBonus, other kinds */
-    unsigned char unk_0E[0x10 - 0x0E];
-    signed char unk_10;                 /* +0x10: saved and restored by the robo attack sequence */
-    signed char unk_11;                 /* +0x11: saved and restored by the robo attack sequence */
+    int currentCap;                     /* +0x00: the upper clamp of currentAmount (calcHp) */
+    short secondaryCap;                 /* +0x04: the upper clamp of secondaryAmount (calcEp) */
+    short physAttack;                   /* +0x06: this and the next five are named after X2's StatBlock */
+    short physDefence;                  /* +0x08 */
+    short magAttack;                    /* +0x0A */
+    short magDefence;                   /* +0x0C */
+    short maxBreak;                     /* +0x0E: the cap of breakAmount */
+    signed char hitRate;                /* +0x10 */
+    signed char evadeRate;              /* +0x11 */
     signed char rollBias;               /* +0x12: also the rank roboActorCompareRank sorts by */
-    signed char unk_13;                 /* +0x13: returned by battleUnitGetStatsByte13 (ov02/tu003) */
-    unsigned char unk_14[0x18 - 0x14];
+    signed char critRate;               /* +0x13: calcCrit adds it to its roll */
+    signed char expLevel;               /* +0x14 */
+    signed char unk_15;                 /* +0x15 */
+    unsigned char unmodeled_16[0x18 - 0x16];
     short percent;                      /* +0x18: roboCurrentPercentRatio divides it by 100 */
     unsigned short motionFlags;         /* +0x1A: bit 0x80 read by roboDeadseqStart */
-    unsigned char unk_1C[0x34 - 0x1C];
+    short actionKind;                   /* +0x1C */
+    signed char resist[6];              /* +0x1E: indexed by the first set bit of an element mask */
+    int unk_24;                         /* +0x24 */
+    int unk_28;                         /* +0x28 */
+    unsigned char extraEntries[3];      /* +0x2C */
+    unsigned char entryNumbers[5];      /* +0x2F: entry numbers handed to ov02SlotEntryGet */
     unsigned char fallbackValue;        /* +0x34 */
     unsigned char unk_35[0x38 - 0x35];
-    int currentAmount;                  /* +0x38: the value battleStatsAddClamped38 adds to and clamps */
-    short secondaryAmount;              /* +0x3C: the value battleSecondaryAddClamped adds to and clamps */
-    unsigned char unk_3E[0x40 - 0x3E];
-    short parameterValues[3];           /* +0x40: indexed through queueSlotValueIndices (queueGetSlotValue) */
-    unsigned char unk_46[0x76 - 0x46];
+    int currentAmount;                  /* +0x38: the HP; calcHp adds to it and clamps */
+    short secondaryAmount;              /* +0x3C: the EP; calcEp adds to it and clamps */
+    short lookupKey;                    /* +0x3E: below 0x12 a party unit, else a monster */
+    short parameterValues[4];           /* +0x40: indexed through queueSlotValueIndices (queueGetSlotValue) */
+    unsigned char unmodeled_48[0x50 - 0x48];
+    short unk_50;                       /* +0x50 */
+    short targetEntries[3];             /* +0x52 */
+    short unk_58;                       /* +0x58 */
+    short unk_5A;                       /* +0x5A */
+    short unk_5C;                       /* +0x5C */
+    short motionEntries[10];            /* +0x5E */
+    short targetId;                     /* +0x72 */
+    short turnPriority;                 /* +0x74: calcWct */
     short unk_76;                       /* +0x76: set to 1 when the unit is attached */
-    unsigned char unk_78[0x88 - 0x78];
+    float unk_78;                       /* +0x78 */
+    float unk_7C;                       /* +0x7C */
+    short breakAmount;                  /* +0x80: calcBreak adds to it; the unit breaks at maxBreak */
+    short skillPoints;                  /* +0x82: 0..999; ov02LevelFromPoints turns it into a level */
+    short linkedUnit;                   /* +0x84: the unit index targetPickLinked looks up */
+    short unk_86;                       /* +0x86 */
     short currentPoints;                /* +0x88 */
     short modeNumber;                   /* +0x8A: the mode roboParamCurrentModeCost prices */
     short activeMode;                   /* +0x8C: 1..3, positive while a mode runs */
     short unk_8E;                       /* +0x8E: func_00AA6F08 compares it with 3 */
-    unsigned char unk_90[0xD0 - 0x90];
-    BattleUnitSide *mainEntryUnit;      /* +0xD0: roboRecordAddActor stores the first record entry's unit */
-    struct BattleUnitLink *mainEntryLink; /* +0xD4: that entry's battleHandlerLink */
-    unsigned char unk_D8[0xDA - 0xD8];
+    signed char byBit[2][32];           /* +0x90 */
+    int mainEntryUnit;                  /* +0xD0: the BattleUnitSide of the last hit, stored as an int: a pointer differs in calcHitDmg */
+    int mainEntryLink;                  /* +0xD4: its CombatCommand, stored as an int */
+    short unk_D8;                       /* +0xD8 */
     short soundSlot;                    /* +0xDA: -1 when the unit is attached */
+    unsigned char unmodeled_DC[0xE0 - 0xDC];
+    int lastDamage;                     /* +0xE0: the damage total of its last action */
 } BattleStats;
 
 /* The unit of a battle actor (+0xA0). The same object as ov02/tu060's BattleUnit, kept as its own type: with
@@ -69,6 +91,7 @@ struct BattleUnitSide {
     unsigned char unk_50[0x2B0 - 0x50];
     BattleStats *stats;                 /* +0x2B0 */
     struct XenoActor *motionActor;      /* +0x2B4: zero when the unit has no motion actor */
+    struct XenoActor *children[4];      /* +0x2B8 */
 };
 
 /* The slot range of one side in gRoboBattleTable.units. */

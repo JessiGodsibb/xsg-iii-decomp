@@ -107,10 +107,10 @@ void RgDispModelWaitIdle(void) {
     }
 }
 
-void func_00A84998();
+void batUnitNameGet();
 
 void RgDispModelFlush(void) {
-    func_00A84998();
+    batUnitNameGet();
 }
 
 extern s32 gStringTableNullEntry;

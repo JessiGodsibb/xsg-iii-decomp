@@ -74,6 +74,9 @@ typedef struct XenoLight {
 
 /* The actor of a map object, a battle unit or a cut-scene model: one record of the pool of src/main/xenoActor.c
  * (0x7F0 bytes each). Names of the original's asserts are used where the code shows them. */
+/* XenoActor.drawFlags bit that hides the actor. */
+#define ACTOR_STATE_HIDDEN 0x4
+
 struct XenoActor {
     unsigned short attr;                    /* +0x000: bit 0 = live pool record; 0 marks a free one */
     unsigned char unmodeled_002[0x4 - 0x2];

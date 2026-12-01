@@ -29,19 +29,19 @@ s32 unitTryStartPending(void) {
     return monsSessionTryEnd() != 0;
 }
 
-void func_00A8AD20(BattleUnit *battleUnit, s32 command);
+void unitSetMotionPhase(BattleUnit *battleUnit, s32 command);
 void unitRefreshPhase(BattleUnit *battleUnit);
 
-/* Starts the command once (func_00A8AD20 with 7, sets targetingFlags bit 0x2000), then refreshes the phase and reports
+/* Starts the command once (unitSetMotionPhase with 7, sets targetingFlags bit 0x2000), then refreshes the phase and reports
  * done once the count has reached UNIT_CMD_START_WAIT_FRAMES. */
 /* Frames unitCmdStartCode7 waits before it refreshes the phase. */
 #define UNIT_CMD_START_WAIT_FRAMES 0x18
 
-/* Starts the command once (func_00A8AD20 with 7, sets targetingFlags bit 0x2000), then refreshes the phase and reports
+/* Starts the command once (unitSetMotionPhase with 7, sets targetingFlags bit 0x2000), then refreshes the phase and reports
  * done once the count has reached UNIT_CMD_START_WAIT_FRAMES. */
 s32 unitCmdStartCode7(BattleUnit *battleUnit) {
     if (battleUnit->commandQueue.commandSteps == 0) {
-        func_00A8AD20(battleUnit, 7);
+        unitSetMotionPhase(battleUnit, 7);
         battleUnit->targetingFlags |= 0x2000;
         battleUnit->commandQueue.commandSteps += 1;
     } else if (battleUnit->commandQueue.commandWaitFrames >= UNIT_CMD_START_WAIT_FRAMES) {

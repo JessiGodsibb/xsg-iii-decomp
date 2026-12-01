@@ -2,16 +2,30 @@
  * OV02 original TU 56: 0x00a96d38..0x00a96e70 (4 functions)
  */
 #include "common.h"
+#include "ov02/tu003.h"
+#include "ov02/mons_slot.h"
+#include "ov02/tu060.h"
 
-INCLUDE_ASM("asm/nonmatchings/ov02/tu056", func_00A96D38);
 
-typedef int s32;
+void thinkDispatch(int owner, BattleCommand *params);
+
+s32 calcBoostChk(s32 owner, s32 mode);
+
 void actorApplyLevelMode(s32 owner, s32 mode);
-s32 func_00A8C2C8(s32 owner, s32 mode);
-s32 battleRollPercent(s32);
+
+void unitRollBoost(int owner, int percent) {
+    BattleCommand params;
+
+    if ((battleRollPercent(percent) != 0) && (calcBoostChk(owner, 1) != 0)) {
+        actorApplyLevelMode(owner, 1);
+        params.kind = 0x19;
+        params.argument = 0x1E;
+        thinkDispatch(owner, &params);
+    }
+}
 
 void unitRollChanceApply(s32 battleUnit, s32 percent) {
-    if ((battleRollPercent(percent) != 0) && (func_00A8C2C8(battleUnit, 1) != 0)) {
+    if ((battleRollPercent(percent) != 0) && (calcBoostChk(battleUnit, 1) != 0)) {
         actorApplyLevelMode(battleUnit, 1);
     }
 }
@@ -20,4 +34,20 @@ void ov02EmptyHook(void) {
 
 }
 
-INCLUDE_ASM("asm/nonmatchings/ov02/tu056", func_00A96E00);
+s16 *ov02ShortEntryGet(s32 entryNumber);
+
+void unitRollBoostByEntry(BattleUnit *unit) {
+    s16 *entry;
+    s16 kind;
+
+    entry = ov02ShortEntryGet(unit->lookupKeyRecord->lookupKey);
+    kind = entry[0];
+    switch (kind & 0xF00) {
+    case 0x400:
+        unitRollChanceApply((s32)unit, 0x14);
+        return;
+    case 0x500:
+        unitRollChanceApply((s32)unit, 0x32);
+        break;
+    }
+}

@@ -1,0 +1,13 @@
+/* header_harvest: hand-maintained (the functions of ov02/tu040). */
+#ifndef INCLUDE_OV02_TU040_H
+#define INCLUDE_OV02_TU040_H
+
+#include "shared.h"
+
+void bgmInitEntry(void);
+void bgmResetState(void);
+void formationTablesInit(void);
+void formationBuild(void);
+s32 formationEntryGap(s32 entryId);
+
+#endif /* INCLUDE_OV02_TU040_H */

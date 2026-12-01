@@ -3,6 +3,7 @@
  */
 #include "common.h"
 #include "ov02/tu009.h"
+#include "ov02/tu013.h"
 
 typedef signed char s8;
 typedef int s32;
@@ -16,7 +17,6 @@ struct SortKeyEntry {
     f32 key;
 };
 
-s32 func_00A86530(s32);
 
 s32 entryCompareKey(const struct SortKeyEntry *left, const struct SortKeyEntry *right) {
     f32 leftValue;
@@ -38,7 +38,7 @@ s32 slotGetReadyValue(s32 id, s32 *readyValue) {
 
     isReady = (ov02BattleSlotGet(id)->readyFlags & 0x12) == 0x12;
     if ((isReady != 0) && (readyValue != 0)) {
-        *readyValue = func_00A86530(id);
+        *readyValue = ov02BattleSlotCountGet(id);
     }
     return isReady;
 }

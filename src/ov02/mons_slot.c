@@ -1,10 +1,13 @@
 #include "common.h"
+#include "ov02/unit_side_table.h"
+#include "ov02/tu036.h"
+#include "ov02/scene_load.h"
+#include "ov02/mons_slot.h"
 #include "shared.h"
+#include "main/tu065.h"
+#include "main/control_entry.h"
 
 unsigned short xglSRand(void);
-int battleRollPercent(int percent);
-int rnd(int max);
-
 #include "main/tu352.h"
 #include "main/xenoActor.h"
 #include "main/xgl_2.h"
@@ -12,19 +15,7 @@ int rnd(int max);
 
 MonsActorRecord *monsSlotClaim(void *initArgument);
 
-
-
-
-
-
-
-
 struct XenoActor;
-
-
-
-
-
 
 /* Indices of XenoActor.rsrc: the model pack (.pxy, xenoActor.c reads it as PxyModelHeader *), the texture (.txy), the
  * hierarchy (.xhr, XenoActorAllocMatrices builds the matrices from it), the motion tables (.xap: slot n is
@@ -45,9 +36,6 @@ enum XActRsrc {
     XAct_Rsrc_EntryTableC,                  /* tiMRPackage range entry C */
     XAct_Rsrc_Count
 };
-
-
-
 
 struct XenoActor *XenoActorAlloc(void);
 
@@ -83,9 +71,59 @@ void monsReadyCountReset(void) {
     gMonsReadyCount = 0;
 }
 
-INCLUDE_ASM("asm/nonmatchings/ov02/mons_slot", func_00A88A18);
+extern s32 gBattleSceneLoopState;
+void pxySetHeaderScanEnabled(s32 enabled);
+void pxyEnableFlag8(void);
+void sbRunThreads(void);
+void slotSetAllEnableBits(s32 enabled);
+void func_002911C0(void);
+void sefFrameUpdate(void);
+void battleUpdateStep(void);
+void func_002912B0(void);
+void sceneFrameUpdate(void);
+void battleSceneLoop(void)
+{
+    gBattleSceneLoopState = 0;
+    while (battleSoftResetPressed() == 0) {
+        pxySetHeaderScanEnabled(1);
+        pxyEnableFlag8();
+        monsColorApply();
+        if (monsSlotNullUpdate() == 0) {
+            sbRunThreads();
+            menuSceneUnloadAssets();
+            slotSetAllEnableBits(0);
+            func_002911C0();
+            sefFrameUpdate();
+            battleUpdateStep();
+            func_002912B0();
+            sceneFrameUpdate();
+            if (battleSceneIsDone() != 0) {
+                break;
+            }
+            gMonsReadyCount++;
+        }
+        xglSleep();
+    }
+}
 
-INCLUDE_ASM("asm/nonmatchings/ov02/mons_slot", func_00A88AE0);
+#include "main/tu007.h"
+
+extern PadRecord gPadPortRecords[2];
+extern s32 D_00551304;
+s32 battleSoftResetPressed(void)
+{
+    s32 mask;
+
+    if (gPadPortRecords[0].pressed & PAD_START) {
+        mask = 0x10C;
+        if ((gPadPortRecords[0].directionHeld & mask) == mask) {
+            sefFlagSetBit26();
+            D_00551304 = 1;
+            return 1;
+        }
+    }
+    return 0;
+}
 
 s32 monsSlotNullUpdate(void) {
     return 0;
@@ -95,9 +133,14 @@ s32 monsReadyCountGet(void) {
     return gMonsReadyCount;
 }
 
-INCLUDE_ASM("asm/nonmatchings/ov02/mons_slot", func_00A88B50);
-
 extern s64 gMonsColor[2];
+
+void monsSlotsReset(void)
+{
+    ((float *) gMonsColor)[0] = ((float *) gMonsColor)[1] = ((float *) gMonsColor)[2] = ((float *) gMonsColor)[3] = 1.0f;
+    gMonsActiveSlot = 0;
+    gMonsActiveSlotCount = 0;
+}
 
 void monsColorStore(s64 *color) {
     gMonsColor[0] = color[0];
@@ -125,7 +168,7 @@ struct MonsActorRecord *monsterSpawn(void) {
     return monster;
 }
 
-void func_00A88C58(struct MonsActorRecord *slot);
+void monsSlotAllocActor(struct MonsActorRecord *slot);
 
 struct MonsActorRecord *monsterClaimInit(void *initArgument)
 {
@@ -139,13 +182,21 @@ struct MonsActorRecord *monsterClaimInit(void *initArgument)
     monster->callback = 0;
     monster->initWord08 = 0;
     monster->initWord0C = 0;
-    func_00A88C58(monster);
+    monsSlotAllocActor(monster);
     return monster;
 }
 
-INCLUDE_ASM("asm/nonmatchings/ov02/mons_slot", func_00A88C58);
+struct XenoActor *func_0028D670(void);
+void monsSlotAllocActor(struct MonsActorRecord *slot)
+{
+    struct XenoActor *actor = func_0028D670();
 
-void monsSlotReleaseRecord(void);
+    slot->actor = actor;
+    actor->drawFlags |= ACTOR_STATE_HIDDEN;
+    actor->position.x = actor->position.y = actor->position.z = 0.0f;
+    actor->rotation.y = unitTblGetCachedFloat();
+}
+
 void XenoActorRelease(struct XenoActor *actor);
 int monsActiveRemove(struct MonsActorRecord *slot);
 

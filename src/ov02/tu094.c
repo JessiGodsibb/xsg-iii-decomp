@@ -4,6 +4,7 @@
 #include "common.h"
 #include "ov02/tu071.h"
 #include "ov02/tu009.h"
+#include "ov02/tu013.h"
 
 typedef int s32;
 typedef unsigned char u8;
@@ -75,15 +76,14 @@ s32 roboPairStatDelta(s32 *leftId, s32 *rightId) {
 INCLUDE_ASM("asm/nonmatchings/ov02/tu094", func_00AB3780);
 
 s32 unitStatUsable(BattleUnitSide *);
-s32 func_00A86530(s32);
 
-Ov02BattleSlot *roboUnitOwnedStat(BattleActor *roboActor, s32 statId) {
+CombatCommand *roboUnitOwnedStat(BattleActor *roboActor, s32 statId) {
     s32 owner_ok;
-    Ov02BattleSlot *ownedStat;
+    CombatCommand *ownedStat;
 
     owner_ok = unitStatUsable(roboActor->battleUnit);
     ownedStat = ov02BattleSlotGet(statId);
-    if ((owner_ok != 0) && (func_00A86530(statId) > 0)) {
+    if ((owner_ok != 0) && (ov02BattleSlotCountGet(statId) > 0)) {
         return ownedStat;
     }
     return 0;

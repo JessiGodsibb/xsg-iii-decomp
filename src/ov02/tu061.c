@@ -1,4 +1,5 @@
 #include "common.h"
+#include "ov02/tu006.h"
 #include "shared.h"
 #include "main/res_get_path.h"
 #include "main/tu352.h"
@@ -86,27 +87,26 @@ INCLUDE_ASM("asm/nonmatchings/ov02/tu061", func_00A992D0);
 INCLUDE_ASM("asm/nonmatchings/ov02/tu061", func_00A99390);
 
 /* Callees of this file. The func_ names are the original's; the others are declared where the file needs them. */
-void unitReleaseResources(BattleUnit *battleUnit);
 s32 unitSoundSlotRelease();
 void XenoActorRelease(XenoActor *actor);
 s32 srsReleaseEffectRecordsByKey(s32 gridX, s32 flag);
-void func_00A857F0(BattleUnit *battleUnit);
+void unitSendAttackSefs(BattleUnit *battleUnit);
 void unitSideRelease(BattleUnit *battleUnit);
 int unitTblRemove(BattleUnit *battleUnit);
 s32 scKeyRangeSample(XenoActor *actor, s16 lookupKey);
 void XenoActorWrapRotation(XenoActor *actor);
 s32 unitCommandQueueRun(BattleUnit *battleUnit);
-void func_00A8AD20(BattleUnit *battleUnit, s32 command);
+void unitSetMotionPhase(BattleUnit *battleUnit, s32 command);
 s32 unitIsActorDone(BattleUnit *battleUnit);
 void unitSoundSlotStart(BattleUnit *battleUnit, s32 value);
 void battleUnitRefreshActionCode(BattleUnit *battleUnit);
-s32 func_00A818D0(BattleUnit *battleUnit);
+s32 unitIsAtQuarter(BattleUnit *battleUnit);
 u32 unitActorKeyNext(void);
-void func_00A940E8(BattleUnit *battleUnit, s32 slot, s32 value);
-void func_00A854D8(BattleUnit *battleUnit, s32 a, s32 b);
+void calcStatReset(BattleUnit *battleUnit, s32 slot, s32 value);
+void unitSpawnSef(BattleUnit *battleUnit, s32 a, s32 b);
 void unitSoundPlay(BattleUnit *battleUnit, s32 sound);
 void unitSetupPhaseActor(BattleUnit *battleUnit, s32 phase);
-void func_00A8AF78(BattleUnit *battleUnit);
+void unitStartDeadMotion(BattleUnit *battleUnit);
 
 void unitReleaseSoundAndResources(BattleUnit *battleUnit) {
     struct BattleUnitLookupKeyView *poolRow;
@@ -122,7 +122,7 @@ void unitReleaseResources(BattleUnit *battleUnit) {
     int childIndex;
     struct BattleUnitLookupKeyView *poolRow;
 
-    func_00A857F0(battleUnit);
+    unitSendAttackSefs(battleUnit);
     for (childIndex = 0; childIndex < UNIT_CHILD_ACTOR_COUNT; childIndex++) {
         if (battleUnit->children[childIndex] != 0) {
             XenoActorRelease(battleUnit->children[childIndex]);
@@ -242,7 +242,7 @@ void unitActorNudgeZ(BattleUnit *battleUnit) {
 
 void unitSnapActorToTarget(BattleUnit *battleUnit) {
     if (unitActorKeyNext() - 0xF < 2U) {
-        func_00A8AD20(battleUnit, 0x13);
+        unitSetMotionPhase(battleUnit, 0x13);
     }
     battleUnit->motionActor->position.z = battleUnit->lookupKeyRecord->targetZ;
 }
@@ -362,15 +362,15 @@ s32 unitCmdNoop(void) {
 
 /* unitCmdStartSlotCode and unitCmdStartSlotCodeRefresh read BattleUnitCommand.state (+0x4) as the pointer to an ov02 battle slot record. */
 s32 unitCmdStartSlotCode(BattleUnit *battleUnit, BattleUnitCommand *command) {
-    Ov02BattleSlot *record;
+    CombatCommand *record;
 
-    record = (Ov02BattleSlot *) command->state;
+    record = (CombatCommand *) command->state;
     if (battleUnit->commandQueue.commandSteps == 0) {
-        func_00A8AD20(battleUnit, record->code);
+        unitSetMotionPhase(battleUnit, record->code);
         battleUnit->commandQueue.commandSteps += 1;
     } else if (unitIsActorDone(battleUnit) != 0) {
         if ((record->flags & OV02_SLOT_REFRESH_ON_DONE) != 0) {
-            func_00A8AD20(battleUnit, 1);
+            unitSetMotionPhase(battleUnit, 1);
         }
         return 1;
     }
@@ -378,11 +378,11 @@ s32 unitCmdStartSlotCode(BattleUnit *battleUnit, BattleUnitCommand *command) {
 }
 
 s32 unitCmdStartSlotCodeRefresh(BattleUnit *battleUnit, BattleUnitCommand *command) {
-    Ov02BattleSlot *record;
+    CombatCommand *record;
 
-    record = (Ov02BattleSlot *) command->state;
+    record = (CombatCommand *) command->state;
     if (battleUnit->commandQueue.commandSteps == 0) {
-        func_00A8AD20(battleUnit, record->code);
+        unitSetMotionPhase(battleUnit, record->code);
         battleUnit->commandQueue.commandSteps += 1;
     } else if (unitIsActorDone(battleUnit) != 0) {
         if ((record->flags & OV02_SLOT_REFRESH_ON_DONE) != 0) {
@@ -423,7 +423,7 @@ s32 unitCmdRefreshPhaseWait2(BattleUnit *battleUnit) {
  * 8 words (21 words instead of 23). */
 s32 func_00A99C40(BattleUnit *battleUnit) {
     if (battleUnit->commandQueue.commandSteps == 0) {
-        func_00A8AF78(battleUnit);
+        unitStartDeadMotion(battleUnit);
         battleUnit->commandQueue.commandSteps += 1;
     } else if (unitIsActorDone(battleUnit) != 0) {
         return 1;
@@ -433,7 +433,7 @@ s32 func_00A99C40(BattleUnit *battleUnit) {
 
 s32 unitCmdRelease(BattleUnit *battleUnit) {
     if (battleUnit->commandQueue.commandSteps == 0) {
-        func_00A8AD20(battleUnit, 0xB);
+        unitSetMotionPhase(battleUnit, 0xB);
         unitFadeOutStart(battleUnit);
         battleUnit->commandQueue.commandSteps += 1;
     } else if (unitIsActorDone(battleUnit) != 0) {
@@ -443,18 +443,18 @@ s32 unitCmdRelease(BattleUnit *battleUnit) {
     return 0;
 }
 
-/* First frame: releases the command (func_00A8AD20 with 0xB for pool keys below BATTLE_UNIT_COUNT), runs the unit set-up calls and
+/* First frame: releases the command (unitSetMotionPhase with 0xB for pool keys below BATTLE_UNIT_COUNT), runs the unit set-up calls and
  * counts the step. Later frames wait until the fade task is gone, then set the draw flags of a pool key below BATTLE_UNIT_COUNT, clear
  * the active flag and record the side in the advance block. */
 s32 unitCmdFadeOut(BattleUnit *battleUnit) {
     if (battleUnit->commandQueue.commandSteps == 0) {
         if (battleUnit->lookupKeyRecord->lookupKey < BATTLE_UNIT_COUNT) {
-            func_00A8AD20(battleUnit, 0xB);
+            unitSetMotionPhase(battleUnit, 0xB);
         }
         unitFadeOutStart(battleUnit);
-        func_00A940E8(battleUnit, 0, -1);
-        func_00A940E8(battleUnit, 1, -1);
-        func_00A857F0(battleUnit);
+        calcStatReset(battleUnit, 0, -1);
+        calcStatReset(battleUnit, 1, -1);
+        unitSendAttackSefs(battleUnit);
         battleUnit->commandQueue.commandSteps += 1;
     } else if (battleUnit->fade == 0) {
         if (battleUnit->lookupKeyRecord->lookupKey < BATTLE_UNIT_COUNT) {
@@ -484,11 +484,11 @@ void unitCmdFinishFlagged(BattleUnit *battleUnit, BattleUnitCommand *command) {
     unitCmdFinish(battleUnit, command);
 }
 
-/* Starts the command once (func_00A8AD20 with 0xA), then reports whether the unit actor is done. Same layout as
+/* Starts the command once (unitSetMotionPhase with 0xA), then reports whether the unit actor is done. Same layout as
  * func_00A99C40. */
 s32 unitCmdStartCodeA(BattleUnit *battleUnit) {
     if (battleUnit->commandQueue.commandSteps == 0) {
-        func_00A8AD20(battleUnit, 0xA);
+        unitSetMotionPhase(battleUnit, 0xA);
         battleUnit->commandQueue.commandSteps += 1;
     } else if (unitIsActorDone(battleUnit) != 0) {
         return 1;
@@ -500,7 +500,7 @@ INCLUDE_ASM("asm/nonmatchings/ov02/tu061", func_00A99ED8);
 
 s32 unitCmdWaitClearActive(BattleUnit *battleUnit) {
     if (battleUnit->commandQueue.commandSteps == 0) {
-        func_00A8AD20(battleUnit, 6);
+        unitSetMotionPhase(battleUnit, 6);
         unitSoundSlotStart(battleUnit, 1);
         battleUnit->commandQueue.commandSteps += 1;
     } else if (unitIsActorDone(battleUnit) != 0) {
@@ -510,16 +510,16 @@ s32 unitCmdWaitClearActive(BattleUnit *battleUnit) {
     return 0;
 }
 
-/* Step 0 starts the command (func_00A8AD20 with 7, sound slot 2) and sets up the short z step; step 1 runs the step until
+/* Step 0 starts the command (unitSetMotionPhase with 7, sound slot 2) and sets up the short z step; step 1 runs the step until
  * it arrives. The record can suppress either. Then, once the actor is done, the phase is refreshed and the active flag
  * cleared. */
 s32 unitCmdShortStep(BattleUnit *battleUnit, BattleUnitCommand *command) {
-    Ov02BattleSlot *record;
+    CombatCommand *record;
 
-    record = (Ov02BattleSlot *) command->state;
+    record = (CombatCommand *) command->state;
     switch (battleUnit->commandQueue.commandSteps) {
     case 0:
-        func_00A8AD20(battleUnit, 7);
+        unitSetMotionPhase(battleUnit, 7);
         unitSoundSlotStart(battleUnit, 2);
         if (record != 0 && (record->moveFlags & OV02_SLOT_NO_SHORT_STEP) == 0) {
             unitSetupShortStep(battleUnit, 0);
@@ -550,7 +550,7 @@ INCLUDE_ASM("asm/nonmatchings/ov02/tu061", func_00A9A210);
 /* Starts the code held in command->state. With command->code 0 it is done on the next frame, else when the actor is. */
 s32 unitCmdStartCode(BattleUnit *battleUnit, BattleUnitCommand *command) {
     if (battleUnit->commandQueue.commandSteps == 0) {
-        func_00A8AD20(battleUnit, command->state);
+        unitSetMotionPhase(battleUnit, command->state);
         battleUnit->commandQueue.commandSteps += 1;
     } else if (command->code == 0) {
         return 1;
@@ -567,22 +567,22 @@ s32 unitCmdPoseArrive(BattleUnit *battleUnit) {
     poolRow = battleUnit->lookupKeyRecord;
     if (battleUnit->commandQueue.commandSteps == 0) {
         if (poolRow->lookupKey < BATTLE_UNIT_COUNT) {
-            if (func_00A818D0(battleUnit) == 0) {
+            if (unitIsAtQuarter(battleUnit) == 0) {
                 unitSoundSlotStart(battleUnit, 9);
-                func_00A8AD20(battleUnit, 0x14);
+                unitSetMotionPhase(battleUnit, 0x14);
             }
         } else {
-            func_00A8AD20(battleUnit, 1);
+            unitSetMotionPhase(battleUnit, 1);
         }
-        func_00A857F0(battleUnit);
-        func_00A940E8(battleUnit, 0, -1);
-        func_00A940E8(battleUnit, 1, -1);
+        unitSendAttackSefs(battleUnit);
+        calcStatReset(battleUnit, 0, -1);
+        calcStatReset(battleUnit, 1, -1);
         battleUnit->lookupKeyRecord->moveState = 0;
         battleUnit->commandQueue.commandSteps += 1;
     } else {
         arriveFrameLimit = 0x46;
         if (poolRow->lookupKey < BATTLE_UNIT_COUNT) {
-            if (func_00A818D0(battleUnit) != 0) {
+            if (unitIsAtQuarter(battleUnit) != 0) {
                 arriveFrameLimit = 0x64;
             }
         }
@@ -601,7 +601,7 @@ s32 unitCmdClearActive(BattleUnit *battleUnit) {
 
 s32 unitCmdSoundWaitRefresh(BattleUnit *battleUnit) {
     if (battleUnit->commandQueue.commandSteps == 0) {
-        func_00A8AD20(battleUnit, 0x12);
+        unitSetMotionPhase(battleUnit, 0x12);
         unitSoundPlay(battleUnit, 0xB);
         battleUnit->commandQueue.commandSteps += 1;
     } else if (unitIsActorDone(battleUnit) != 0) {
@@ -616,9 +616,9 @@ s32 unitCmdSoundWaitRefresh(BattleUnit *battleUnit) {
 
 s32 unitCmdSetupPhaseActor(BattleUnit *battleUnit) {
     if (battleUnit->commandQueue.commandSteps == 0) {
-        func_00A8AD20(battleUnit, 9);
+        unitSetMotionPhase(battleUnit, 9);
         unitSetupPhaseActor(battleUnit, 4);
-        func_00A854D8(battleUnit, 0x136, 0x11);
+        unitSpawnSef(battleUnit, 0x136, 0x11);
         unitSoundSlotStart(battleUnit, 3);
         battleUnit->commandQueue.commandSteps += 1;
     } else if (unitIsActorDone(battleUnit) != 0) {
@@ -633,7 +633,7 @@ s32 unitCmdPlayCodeSound(BattleUnit *battleUnit, BattleUnitCommand *command) {
     s32 soundKind;
 
     if (battleUnit->commandQueue.commandSteps == 0) {
-        func_00A8AD20(battleUnit, 8);
+        unitSetMotionPhase(battleUnit, 8);
         unitSetupPhaseActor(battleUnit, 0xD);
         switch (command->code) {
         case 0x41:
@@ -665,7 +665,7 @@ s32 unitCmdPlayOwnerSound(BattleUnit *battleUnit, BattleUnitCommand *command) {
     BattleUnit *owner;
 
     if (battleUnit->commandQueue.commandSteps == 0) {
-        func_00A8AD20(battleUnit, 5);
+        unitSetMotionPhase(battleUnit, 5);
         /* Held in a local: the original reads it before the call; command->arg.owner in the ternary differs (21 words). */
         owner = command->arg.owner;
         if ((ov02BattleSlotGet(command->code)->flags & OV02_SLOT_OWNER_VOICE) != 0) {
@@ -680,7 +680,7 @@ s32 unitCmdPlayOwnerSound(BattleUnit *battleUnit, BattleUnitCommand *command) {
 
 s32 func_00A9A8C0(BattleUnit *battleUnit) {
     if (battleUnit->commandQueue.commandSteps == 0) {
-        func_00A8AD20(battleUnit, 4);
+        unitSetMotionPhase(battleUnit, 4);
         unitSoundSlotStart(battleUnit, 0x11);
         battleUnit->commandQueue.commandSteps += 1;
     } else if (unitIsActorDone(battleUnit) != 0) {
@@ -696,7 +696,7 @@ s32 unitCmdResetPlacement(BattleUnit *battleUnit) {
     actor = battleUnit->motionActor;
     actor->position.z = -2.0f;
     actor->rotation.y = 0;
-    func_00A8AD20(battleUnit, 1);
+    unitSetMotionPhase(battleUnit, 1);
     flagsWithBit80 = battleUnit->targetingFlags | 0x80;
     battleUnit->targetingFlags = flagsWithBit80;
     return 1;

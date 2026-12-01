@@ -6,6 +6,7 @@
 #include "ov02/tu009.h"
 #include "ov02/tu071.h"
 #include "ov02/robo_battle.h"
+#include "ov02/tu009.h"
 
 typedef int s32;
 typedef unsigned char u8;
@@ -72,7 +73,7 @@ void unitSetCommandTarget(BattleActor *actor, s32 commandIndex, s32 commandArg)
 {
     extern s32 unitCommandSlotActive();
     s32 *commandSlots;
-    Ov02BattleSlot *battleStatEntry;
+    CombatCommand *battleStatEntry;
 
     commandSlots = gUnitCommandSlots;
     battleStatEntry = ov02BattleSlotGet(commandIndex);

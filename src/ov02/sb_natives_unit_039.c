@@ -2,6 +2,9 @@
  * OV02 original TU 39: 0x00a8dee8..0x00a8e120 (9 functions)
  */
 #include "common.h"
+#include "ov02/unit_tbl.h"
+#include "ov02/tu065.h"
+#include "ov02/tu000.h"
 
 struct SbThread;
 struct BattleUnit;
@@ -19,10 +22,9 @@ int sbNativeUnitSetupPhase(struct SbThread *call)
 }
 
 typedef int s32;
-s32 *advanceBlockGet();
 
 s32 battleContextTailGet(void) {
-    return advanceBlockGet()[14];
+    return advanceBlockGet()->blockEntryNumber;
 }
 
 struct XenoActor;
@@ -61,15 +63,11 @@ int partsShow(struct SbThread *call)
 }
 
 s32 sceneMaskSet(s32);
-s32 soundGroupOnClearFlag();
-
 s32 sbNativeSuspendEnter(void) {
     sceneMaskSet(0);
     soundGroupOnClearFlag();
     return 1;
 }
-
-s32 soundGroupOffSetFlag();
 
 s32 sbNativeSuspendLeave(void) {
     soundGroupOffSetFlag();
@@ -77,7 +75,7 @@ s32 sbNativeSuspendLeave(void) {
     return 1;
 }
 
-s32 func_00A8AD20(BattleUnit *, s32);
+s32 unitSetMotionPhase(BattleUnit *, s32);
 
 s32 sbNativeUnitSetMode(struct SbThread *call) {
     BattleUnit *battleUnit;
@@ -87,7 +85,7 @@ s32 sbNativeUnitSetMode(struct SbThread *call) {
     battleUnitIndex = vmArgGet(call, 1);
     battleUnit = unitTblEntryGet(battleUnitIndex);
     battleUnitMode = vmArgGet(call, 2);
-    func_00A8AD20(battleUnit, battleUnitMode);
+    unitSetMotionPhase(battleUnit, battleUnitMode);
     return 1;
 }
 
@@ -100,8 +98,6 @@ void sbNativeUnitRefreshPhase(struct SbThread *call) {
     battleUnit = unitTblEntryGet(battleUnitIndex);
     unitActorKeyNext(battleUnit);
 }
-
-s32 unitLiveNumGet(s32);
 
 void sbNativeUnitLiveNumRead(struct SbThread *call) {
     int battleUnitIndex;

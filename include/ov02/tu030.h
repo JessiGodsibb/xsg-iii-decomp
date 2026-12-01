@@ -5,6 +5,9 @@
 /* Types owned by ov02/tu030 and shared with other TUs (unified 2026-11-20 from the TU-local copies; offsets measured with the compiler). */
 
 #include "shared.h"
+#include "ov02/tu071.h"
+
+struct SaveStack;
 
 /* A step of the battle step chain: battleStackSetSuccessorStep and battleStackPush take one, and the chain driver calls it with its stack. */
 typedef void (*SaveStackStep)(struct SaveStack *context);
@@ -22,5 +25,21 @@ struct SaveStack {
     int cells[19 /* 4 levels * 5 cells - 1 */];
     int count;
 };
+
+void battleTablesReset(void);
+int battleStartModeGet(void);
+void battleTurnOrderInit(void);
+void battleCountersReset(void);
+void battleTurnOrderAddSide(s32 side);
+int battleTurnOrderIsDone(void);
+void battleTurnOrderInsert(BattleUnitSide *battleUnit);
+int battleCounterGetRemaining(void);
+int battleUnitCount(void);
+void battleEmptyHook(void);
+void battleVPadReset(void);
+void dataVPadModeSet(int newPadMode);
+void dataVPadSet(int virtualPad);
+unsigned short dataVPadReadButtons(int port);
+unsigned short dataVPadReadTailWord(int port);
 
 #endif

@@ -50,13 +50,13 @@ s32 curActorModeIsOneOrTwo(RoboBattleState *unused) {
 
 INCLUDE_ASM("asm/nonmatchings/ov02/tu083", func_00AACF58);
 
-void func_00A93170();
+void soundSlotStopEvent();
 void monsterRelease(MonsActorRecord *);
 
 void monsRecordDestroy(RoboBattleState *state) {
     MonsActorRecord *releasedMonster;
 
-    func_00A93170();
+    soundSlotStopEvent();
     releasedMonster = state->monster;
     if (releasedMonster != 0) {
         monsterRelease(releasedMonster);
