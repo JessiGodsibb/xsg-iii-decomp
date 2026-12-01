@@ -5,6 +5,8 @@
 #include "shared.h"
 #include "quadword.h"
 #include "ov02/tu063.h"
+#include "main/assert_fail.h"
+#include "main/xgl_font_codes.h"
 
 typedef signed char s8;
 typedef int s32;
@@ -22,6 +24,9 @@ typedef struct CameraTail {
 f32 xglCameraGetDefaultScale(void) {
     return ((CameraTail *) xglStudioGetCamera2(0))->defaultScale;
 }
+
+extern char gTextBuildBuffer[];
+char *strcpy(char *destination, const char *source);
 
 INCLUDE_ASM("asm/nonmatchings/ov02/tu063", textBuildColored);
 
@@ -42,7 +47,6 @@ s32 formatCopyName(s32 nameBuffer, s32 nameBufferSize) {
 
 extern const char gPathCopyAssertMessage[];
 extern const char gPathCopyAssertFile[];
-void assertFailed(const char *message, const char *file, int line);
 s8 *func_0030EF48(const s8 *, s32);
 
 /* Copies the directory part of the path src (everything before its last '\\' or '/') into dst. */
@@ -190,5 +194,14 @@ void vectorRowsInit(VectorRows *rows, void *keys, s32 keyCount, const Vector4 *i
 }
 
 INCLUDE_ASM("asm/nonmatchings/ov02/tu063", func_00A9B5A8);
+
+/* Written by keysFindSegment: the four keys around a time (indices clamped to the table) and the
+ * fraction of the way from the second to the third. */
+typedef struct KeySegment {
+    s32 index[4];
+    f32 t;
+} KeySegment;
+
+s32 keysFindSegment(const void *keys, s32 stride, s32 keyCount, KeySegment *segment, f32 time);
 
 INCLUDE_ASM("asm/nonmatchings/ov02/tu063", scalarKeysInterpolate);

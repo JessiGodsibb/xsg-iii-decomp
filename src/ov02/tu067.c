@@ -6,7 +6,9 @@
 #include "vu0_macro.h"
 #include "shared.h"
 #include "main/xgl_camera.h"
+#include "main/xgl_matrix_stack.h"
 #include "ov02/tu067.h"
+#include "main/assert_fail.h"
 
 typedef signed char s8;
 typedef int s32;
@@ -16,10 +18,8 @@ typedef unsigned short u16;
 
 s32 sbBaseBlockIdGet(void);
 void *memset(void *dest, s32 value, s32 size);
-s32 moveScriptIsEnable(MoveScriptPlayer *pPl);
 extern const char gMoveScriptSourceFile[];
 extern const char gMoveScriptEnableAssert[];
-void assertFailed(const char *message, const char *file, int line);
 
 /* Clears the player, then loads the four vectors from +0xB0 on from gDefaultSpringOffset. */
 void moveScriptPlayerReset(MoveScriptPlayer *pPl) {
@@ -48,7 +48,6 @@ void moveScriptParamInit(MoveScriptParam *pParam, s32 category, s32 selectFlags,
 
 INCLUDE_ASM("asm/nonmatchings/ov02/tu067", moveScriptStart);
 
-s32 moveScriptIsAttackEnded(MoveScriptPlayer *pPl);
 extern const char gMoveScriptPlayerAssert[];
 
 /* True when the script is enabled, its attack has not ended yet and its attack end frame has been reached. */
@@ -76,8 +75,6 @@ void moveScriptEndAttack(MoveScriptPlayer *pPl) {
     pPl->motion = MVS_MOTION_ATTACKEND;
 }
 
-void xglVectorMulMat(Vector4 *destination, Matrix4 matrix, const Vector4 *vector);
-
 void moveScriptUpdateVectors(MoveScriptPlayer *pPl, const Vector4 *position, const Vector4 *rotation,
                              const Vector4 *targetPosition) {
     QuadwordCopy(&pPl->vectors[3], &pPl->vectors[0]);
@@ -91,6 +88,8 @@ INCLUDE_ASM("asm/nonmatchings/ov02/tu067", func_00A9ED00);
 INCLUDE_ASM("asm/nonmatchings/ov02/tu067", func_00A9EF60);
 
 INCLUDE_ASM("asm/nonmatchings/ov02/tu067", func_00A9F190);
+
+extern const char gMoveScriptPmvsAssert[]; /* the assert text of moveScriptMotionAtFrameGet */
 
 INCLUDE_ASM("asm/nonmatchings/ov02/tu067", moveScriptMotionAtFrameGet);
 
@@ -162,6 +161,8 @@ f32 moveScriptLastKeyHeight(s8 *positionKeys, const MoveScript *pMVS) {
 }
 
 INCLUDE_ASM("asm/nonmatchings/ov02/tu067", func_00A9F8B8);
+
+unsigned short xglSRand(void);
 
 INCLUDE_ASM("asm/nonmatchings/ov02/tu067", func_00A9FC88);
 

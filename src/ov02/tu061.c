@@ -19,6 +19,8 @@
 #include "ov02/unit_side_table.h"
 #include "ov02/tu048.h"
 #include "ov02/unit_tbl.h"
+#include "main/xeno_actor_motion.h"
+#include "ov02/tu071.h"
 
 struct XenoActor;
 
@@ -42,13 +44,9 @@ enum XActRsrc {
     XAct_Rsrc_Count
 };
 
-void XenoActorSetMode(struct XenoActor *actor, int mode);
-void XenoActorEnableChannel(struct XenoActor *actor);
 void XenoActorEnableChannelB(struct XenoActor *actor);
-void XenoActorSetChannelValue(struct XenoActor *actor, float value);
 void XenoActorSetChannelValueB(struct XenoActor *actor, float value);
 void XenoActorSetSelector(struct XenoActor *actor, int selector);
-
 
 struct BattleUnit;
 

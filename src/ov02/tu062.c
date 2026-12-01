@@ -11,6 +11,21 @@
 #include "ov02/mons_slot_run.h"
 #include "ov02/tu044.h"
 #include "ov02/tu024.h"
+#include "ov02/tu011.h"
+#include "ov02/tu048.h"
+#include "ov02/tu050.h"
+#include "ov02/tu061.h"
+#include "ov02/tu065.h"
+
+void vpadUnitPanelClear(void);
+void battleTurnGridRemove(BattleUnit *battleUnit);
+
+/* Frames the command waits before it finishes. */
+#define UNIT_CMD_END_WAIT_FRAMES 0x5B
+/* Bits the command sets on its unit's actor and on the unit; their meaning is not known yet. */
+#define ACTOR_DRAW_FLAG_800 0x800
+#define ACTOR_RESET_FLAG_1 0x1
+#define BATTLE_UNIT_FLAG_4000 0x4000
 
 INCLUDE_ASM("asm/nonmatchings/ov02/tu062", unitCmdVanish);
 
@@ -51,8 +66,6 @@ s32 unitCmdStartCode7(BattleUnit *battleUnit) {
     }
     return 0;
 }
-
-s32 soundSlotsAllFree();
 
 void unitPollBusyState(void) {
     soundSlotsAllFree();

@@ -3,6 +3,10 @@
  */
 #include "common.h"
 #include "ov02/tu009.h"
+#include "ov02/tu085.h"
+#include "main/assert_fail.h"
+#include "ov02/tu071.h"
+#include "ov02/robo_battle.h"
 
 typedef int s32;
 typedef unsigned char u8;
@@ -92,7 +96,6 @@ s32 func_00AA1928();
 
 void seVoiceUpdateFlags(s32 padButtonsRecord) {
     extern unsigned char D_00ABB198[];
-    extern s32 roboBattleUnitGet();
     s32 voiceUnitSlot;
     voiceUnitSlot = func_00AA1928();
     roboBattleUnitGet(voiceUnitSlot, D_00ABB198, 0x107);
@@ -156,35 +159,32 @@ void entryTeardown(void) {
 }
 
 s32 entryPrepareStart();
-s32 roboCurrentIsPlayer();
 
-void battleEntryStartWithMode(s32 battleUnitHandle, s32 tag, s32 actionFlags) {
+void battleEntryStartWithMode(const char *text, BattleActor *actor, s32 actionFlags) {
     s32 sideMode;
 
     sideMode = 0;
-    if (tag != 0) {
+    if (actor != 0) {
         sideMode = 2;
-        if (roboCurrentIsPlayer(tag) == 0) {
+        if (roboCurrentIsPlayer(actor) == 0) {
             sideMode = 1;
         }
     }
-    entryPrepareStart(battleUnitHandle, actionFlags, sideMode);
+    entryPrepareStart(text, actionFlags, sideMode);
 }
 
-void battleEntryStartWithMode(s32 unit, s32 tag, s32 actionFlags);
-
-void battleEntryStartDefault(s32 battleUnitHandle) {
-    battleEntryStartWithMode(battleUnitHandle, 0, 0);
+/* textHandle is a stringTableEntryGet result, which the callers hold as an int. */
+void battleEntryStartDefault(s32 textHandle) {
+    battleEntryStartWithMode((const char *) textHandle, 0, 0);
 }
 
 s32 entrySyncStep(s32);
-s32 roboCurrentIsEnemy();
 
 void notifyOwnerHandle(EntryActor *actor) {
     s32 ownerHandle;
     EntryOwner *owner;
 
-    if (roboCurrentIsEnemy() == 0) {
+    if (roboCurrentIsEnemy((BattleActor *) actor) == 0) {
         return;
     }
     owner = actor->owner;
@@ -274,16 +274,14 @@ void battleSlotsAndVoiceClear(void) {
     seVoiceStateReset();
 }
 
-s32 battleActorHasUnitHandle();
 
 void publishEntryRecord(s32 battleUnitSlot) {
     extern unsigned char D_00ABB198[];
     extern s32 func_002E4290();
     extern s32 func_002E4858();
-    extern s32 roboBattleUnitGet();
     extern s32 func_00AB0180();
     s32 unitSnapshot[0x10];
-    s32 battleUnitHandle;
+    BattleActor *battleUnitHandle;
 
     if (battleUnitSlot != -1) {
         battleUnitHandle = roboBattleUnitGet(battleUnitSlot, D_00ABB198, 0x219);
@@ -304,12 +302,11 @@ void publishEntryRecords(void) {
     extern unsigned char D_00ABB198[];
     extern void func_002E4290();
     extern void func_002E4858();
-    extern s32 roboBattleUnitGet();
     extern void func_00AB0180();
     s32 unitSnapshot[0x10];
     s32 unitSlotCursor;
     s32 battleUnitSlot;
-    s32 battleUnitHandle;
+    BattleActor *battleUnitHandle;
     s32 unitActorSlot;
     s32 recordId;
     s32 publishedCount;
@@ -512,15 +509,14 @@ extern s32 gActorEntryStarted;
 s32 mainActorPrepare();
 
 void startActorEntry(EntryActor *actor) {
-    extern s32 D_00ABB198;
-    extern s32 roboBattleUnitGet(s32, s32 *, s32);
-    extern s32 func_00AAB820(s32, void *, s32, s32 *, s32);
+    extern unsigned char D_00ABB198[];
+    extern s32 func_00AAB820(s32, void *, void *, void *, s32);
     extern s32 func_00AAFCC8(s32);
-    s32 actorUnitSlot;
+    void *actorUnitSlot;
     gActorEntryStarted = 1;
     mainActorPrepare();
-    actorUnitSlot = roboBattleUnitGet(actor->entryId, &D_00ABB198, 0x6B8);
-    func_00AAB820(1, actor, actorUnitSlot, &D_00ABB198, 0x6B8);
+    actorUnitSlot = roboBattleUnitGet(actor->entryId, D_00ABB198, 0x6B8);
+    func_00AAB820(1, actor, actorUnitSlot, D_00ABB198, 0x6B8);
     func_00AAFCC8(1);
 }
 
@@ -536,7 +532,6 @@ void setActorState(EntryActor *actor, s32 actionState) {
 INCLUDE_ASM("asm/nonmatchings/ov02/tu085", func_00AAFDF0);
 
 extern char gSetEntryRecordAssertMessage[];
-void assertFailed(const char *message, const char *file, int line);
 
 void setBattleEntryRecord(BattleTextRecord *textRecords, s32 textRecordIndex, s32 firstText, s32 secondText, s32 thirdValue, s32 flaggedValue, s32 fallbackValue, s32 usesFlagValue) {
     extern char D_00ABB198[];

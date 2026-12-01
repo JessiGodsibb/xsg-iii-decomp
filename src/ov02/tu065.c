@@ -7,6 +7,10 @@
 #include "main/tu054.h"
 #include "main/xgl_jpeg.h"
 #include "ov02/tu065.h"
+#include "main/assert_fail.h"
+#include "main/xgl_debug_file_004.h"
+#include "main/xgl_2.h"
+#include "main/xgl_matrix_stack.h"
 
 typedef signed char s8;
 typedef int s32;
@@ -18,18 +22,35 @@ typedef unsigned char u8;
 #define SOUND_SLOT_SIZE 0x90
 #define SOUND_SLOT_COUNT 2
 
+/* One entry of gSoundSlotPlacements: the slot's model transform. */
+typedef struct SoundSlotPlacement {
+    Vector4 translation;
+    Vector4 rotation;            /* x: yaw (xglMatrixStackRotY), y: pitch (xglMatrixStackRotX) */
+} SoundSlotPlacement;
+
+/* The gSoundSlotPlacements index the SOUND_SLOT_FLAG_* flags of soundSlotStart select. */
+enum {
+    SOUND_SLOT_PLACEMENT_CENTER,
+    SOUND_SLOT_PLACEMENT_LEFT,
+    SOUND_SLOT_PLACEMENT_RIGHT
+};
+
 typedef struct SoundSlotRecord {
-    u8 unk_00[0x50];
+    float matrix[4][4];          /* +0x00 */
+    Vector4 unk_40;              /* +0x40 */
     s32 inUse;                   /* +0x50 */
-    s32 unk_54;                   /* +0x54: cleared by soundSlotEnable */
-    s32 tagB;                    /* +0x58: written by soundSlotSetTagB */
+    const SoundSlotImage *image; /* +0x54: cleared by soundSlotEnable */
+    const char **captionName;     /* +0x58: written by soundSlotSetTagB */
     s32 tag;                     /* +0x5C: written by soundSlotSetTag */
     u8 *jpegBytes;                /* +0x60: file buffer of the CD read, decoded by soundSlotJpegReadDone */
     u8 *decodedBuffer;            /* +0x64: JpegDecodeControl.decodedBuffer */
     s32 enabled;                  /* +0x68: set by soundSlotEnable */
-    s32 playState;                    /* +0x6C: 2 and 3 count as finished (soundSlotIsFinished) */
+    s32 playState;                /* +0x6C: 2 and 3 count as finished (soundSlotIsFinished) */
     s32 timer;                    /* +0x70: compared with the limit while playState is 1 */
-    u8 unk_74[0x84 - 0x74];
+    s32 unk_74;                   /* +0x74 */
+    s32 unk_78;                   /* +0x78 */
+    f32 unk_7C;                   /* +0x7C */
+    f32 unk_80;                   /* +0x80 */
     f32 unk_84;                   /* +0x84: float argument of soundSlotJpegLoad */
     u8 unk_88[SOUND_SLOT_SIZE - 0x88];
 } SoundSlotRecord;
@@ -60,7 +81,6 @@ typedef struct SoundTable {
 
 extern SoundTable gSoundSlots;
 extern s32 gSoundFlag;
-struct XglCamera *xglStudioSelectGetActiveCamera(s32 studioIndex);
 void xglCameraSetWindow(struct XglCamera *camera, s32 left, s32 top, s32 right, s32 bottom);
 
 void soundSlotSetState(SoundSlotRecord *soundSlot, s32 newPlayState) {
@@ -164,6 +184,17 @@ void soundSetPaused(s32 paused)
 
 INCLUDE_ASM("asm/nonmatchings/ov02/tu065", func_00A9DD70);
 
+extern const SoundSlotPlacement gSoundSlotPlacements[]; /* indexed by SOUND_SLOT_PLACEMENT_* */
+extern const char gBattleFaceImageFormat[];               /* "bat\\bat_face\\%s.jpg" */
+extern const char gBattleCaptionPathFormat[];               /* "mov/%s/bat/%s.txt" */
+extern char gSoundSlotPathBuffer[];                     /* path buffer */
+extern char gSoundSlotLanguageCode[];                     /* language code */
+int xglCdGetFileSize(const char *path);
+void soundSlotJpegLoad(SoundSlotRecord *soundSlot, const char *path, f32 value);
+void soundSlotEnable(SoundSlotRecord *soundSlot);
+void soundConfirmLoad(const char *path);
+void captionTableReset(void);
+
 INCLUDE_ASM("asm/nonmatchings/ov02/tu065", soundSlotStart);
 
 extern const char gMoviePlayFormat[];   /* "bat_voice\\%s" */
@@ -190,7 +221,6 @@ s32 func_00A9E1F8(s32 value)
 
 extern const char gKaoguraReadAssert[];
 extern const char gKaoguraSourceFile[];
-void assertFailed(const char *message, const char *file, int line);
 void soundSlotJpegLoad(SoundSlotRecord *soundSlot, const char *path, f32 value) {
     CdFileRequest request;
 
@@ -208,7 +238,7 @@ void soundSlotJpegLoad(SoundSlotRecord *soundSlot, const char *path, f32 value) 
 }
 
 void soundSlotEnable(SoundSlotRecord *soundSlot) {
-    soundSlot->unk_54 = 0;
+    soundSlot->image = 0;
     soundSlot->enabled = 1;
 }
 
@@ -300,14 +330,14 @@ s32 soundSlotsAllFree(void)
     return 1;
 }
 
-void soundSlotSetTagB(s32 soundSlotNumber, s32 tag) {
-    gSoundSlots.slots[soundSlotNumber].tagB = tag;
+void soundSlotSetTagB(s32 soundSlotNumber, const char **captionName) {
+    gSoundSlots.slots[soundSlotNumber].captionName = captionName;
 }
 
 void soundResetPlayback(void)
 {
-  gSoundSlots.slots[0].tagB = 0;
-  gSoundSlots.slots[1].tagB = 0;
+  gSoundSlots.slots[0].captionName = 0;
+  gSoundSlots.slots[1].captionName = 0;
   soundStopPrimarySlot();
 }
 

@@ -2,6 +2,7 @@
  * OV02 original TU 84: 0x00aad1c8..0x00aad248 (3 functions)
  */
 #include "common.h"
+#include "main/xgl_matrix_stack.h"
 #include "shared.h"
 #include "ov02/tu071.h"
 #include "ov02/tu083.h"
@@ -11,7 +12,6 @@ typedef int s32;
 typedef unsigned char u8;
 void pxyModelRenderStateLoadLight(const void *lightSet);
 
-void xglVectorLookRotation(Vector4 *rotation, const Vector4 *from, const Vector4 *to);
 
 void pxyLoadCurrentLight(void) {
     XenoLight *currentLight;

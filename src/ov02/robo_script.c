@@ -3,6 +3,11 @@
  */
 #include "common.h"
 #include "ov02/tu071.h"
+#include "ov02/tu081.h"
+#include "main/assert_fail.h"
+#include "ov02/tu065.h"
+#include "ov02/tu085.h"
+#include "ov02/robo_battle.h"
 
 typedef int s32;
 typedef signed char s8;
@@ -14,7 +19,6 @@ s32 roboScriptLoadImage(void) {
     return sbNativeBufferGet(1);
 }
 extern const char D_00ABB6C0[];
-void assertFailed(const char *message, const char *file, int line);
 s32 sbRunThreads();
 s32 sbImageLinkImports(s32);
 s32 sbStartImage(s32);
@@ -140,8 +144,6 @@ INCLUDE_ASM("asm/nonmatchings/ov02/robo_script", func_00AB1E90);
 
 extern const char D_00ABB6E8[];
 extern const char D_00ABB6F0[];
-s32 func_00193730();
-s32 queuePush();
 s32 vmArgGet();
 
 BattleActor *roboCurrentBattleUnitGet();
@@ -162,8 +164,6 @@ s32 roboVmObjectSetValue(s32 thread) {
     }
     return 1;
 }
-
-s32 queueAssertNotEmptyAndFlag();
 
 s32 roboVmObjectReset(s32 thread) {
     extern const char D_00ABB6D0[];
@@ -200,17 +200,16 @@ s32 roboWaitMovieScript(s32 unused, s32 *done) {
     return 1;
 }
 
-s32 roboScriptApplySecond();
-s32 roboScriptApplyThird();
+const SoundSlotImage *roboScriptApplySecond();
+const char **roboScriptApplyThird();
 
 s32 roboVmDispatchFourArgs(s32 thread) {
-    extern void soundSlotStart();
-    s32 appliedSecond;
+    const SoundSlotImage *appliedSecond;
     s32 third_arg;
     s32 second_arg;
     s32 fourth_arg;
     s32 first_arg;
-    s32 appliedThird;
+    const char **appliedThird;
 
     first_arg = vmArgGet(thread, 1);
     second_arg = vmArgGet(thread, 2);
@@ -222,34 +221,31 @@ s32 roboVmDispatchFourArgs(s32 thread) {
     return 1;
 }
 
-extern s32 roboKeyedEntryArg[];
+extern const char *roboKeyedEntryArg[];
 s32 vmKeyedEntryGet();
 
 s32 roboVmDispatchKeyed(s32 thread) {
-    extern void soundSlotStart();
     s32 keyedEntry;
     s32 second_arg;
     s32 first_arg;
     s32 fourth_arg;
     s32 entryKey;
-    s32 appliedSecond;
+    const SoundSlotImage *appliedSecond;
 
     first_arg = vmArgGet(thread, 1);
     second_arg = vmArgGet(thread, 2);
     entryKey = vmArgGet(thread, 3);
     keyedEntry = vmKeyedEntryGet(thread, entryKey);
     fourth_arg = vmArgGet(thread, 4);
-    roboKeyedEntryArg[0] = keyedEntry;
+    roboKeyedEntryArg[0] = (const char *) keyedEntry;
     appliedSecond = roboScriptApplySecond(second_arg);
     soundSlotStart(first_arg, appliedSecond, roboKeyedEntryArg, fourth_arg);
     return 1;
 }
 
 s32 movieStopAll();
-s32 soundSlotsAllFree();
 
 s32 movieStopAll();
-s32 soundSlotsAllFree();
 
 s32 msgPutWait(s32 unused, s32 *done) {
     if (soundSlotsAllFree() == 0) {
@@ -264,7 +260,6 @@ INCLUDE_ASM("asm/nonmatchings/ov02/robo_script", func_00AB2450);
 
 extern const char D_00ABB7A8[];
 extern const char D_00ABB7B0[];
-s32 roboBattleUnitSlot();
 
 s32 roboVmUnitStoreResult(s32 thread) {
     extern const char D_00ABB6D0[];
@@ -291,7 +286,6 @@ s32 roboVmUnitStoreResult(s32 thread) {
 INCLUDE_ASM("asm/nonmatchings/ov02/robo_script", func_00AB2A18);
 
 extern const char D_00ABB7D8[];
-s32 func_001936F0();
 
 s32 roboVmUnitGetValue(s32 thread) {
     extern const char D_00ABB6D0[];
@@ -330,7 +324,6 @@ s32 roboVmUnitAddFlags(s32 thread) {
     return 1;
 }
 
-s32 battleEntryStartWithMode();
 
 s32 roboVmStartEntry(s32 thread) {
     s32 keyedEntry;
@@ -345,7 +338,7 @@ s32 roboVmStartEntry(s32 thread) {
     if (unitId != -1) {
         targetBattleUnit = roboCurrentBattleUnitGet(unitId);
     }
-    battleEntryStartWithMode(keyedEntry, targetBattleUnit, 0);
+    battleEntryStartWithMode((const char *) keyedEntry, targetBattleUnit, 0);
     return 1;
 }
 

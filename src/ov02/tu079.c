@@ -6,6 +6,7 @@
 #include "main/xgl_2.h"
 #include "main/xgl_camera.h"
 #include "ov02/robo_attackseq.h"
+#include "ov02/tu009.h"
 
 typedef int s32;
 typedef struct Ov02ArmedTrigger {
@@ -20,7 +21,8 @@ typedef struct Ov02ArmedTrigger {
 } Ov02ArmedTrigger;
 
 extern Ov02ArmedTrigger gOv02ArmedTrigger;
-/* Cleared by ov02ArmedTriggerReset; when non-zero, func_00AAB798 calls ov02DebugCameraUpdate and activates the trigger. */
+/* Cleared by ov02ArmedTriggerReset; when non-zero, func_00AAB798 calls ov02DebugCameraUpdate and activates the
+ * trigger. */
 extern s32 gOv02ArmedTriggerRequest;
 void *memset(void *destination, s32 value, s32 size);
 void battleEnterModeOne(void);
@@ -46,7 +48,7 @@ s32 func_00AAB628(void) {
         }
         break;
     case 2:
-        if (attackSeq->unk_10 != 0 && attackSeq->unk_10[7] == 0) {
+        if (attackSeq->tech != 0 && attackSeq->tech->kind == 0) {
             result = 0;
         } else {
             result = 1;

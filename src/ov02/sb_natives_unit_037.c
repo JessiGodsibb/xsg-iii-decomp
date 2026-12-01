@@ -134,14 +134,14 @@ s32 sbNativeSoundSlot1Wait(s32 unused_arg0, s32 *done) {
 }
 
 void sceneMaskSet(int value);
-void soundSlotStart(int a, int b, int *c, int d);
+/* An int holding the caption name pointer: declared as const char *, runEffSet saves one more register (8 bytes). */
 extern int gRunEffEntry;
 
 int runEffSet(struct SbThread *call)
 {
     sceneMaskSet(0);
     gRunEffEntry = vmKeyedEntryGet(call, vmArgGet(call, 1));
-    soundSlotStart(0, 0, &gRunEffEntry, 0);
+    soundSlotStart(0, 0, (const char **) &gRunEffEntry, 0);
     return 1;
 }
 

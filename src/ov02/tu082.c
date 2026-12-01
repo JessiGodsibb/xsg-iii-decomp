@@ -14,14 +14,13 @@ s32 func_00AACA68(void) {
     return gXglMcAgedEntries.flag46 == 0;
 }
 
-s32 roboCurrentIsPlayer(void);
 s32 func_00AA6F08(BattleActor *actor);
 
 s32 unitCommandSlotActive(BattleActor *actor) {
     s32 isActive;
 
     isActive = 0;
-    if (roboCurrentIsPlayer() != 0) {
+    if (roboCurrentIsPlayer(actor) != 0) {
         isActive = func_00AA6F08(actor) != 0;
     }
     return isActive;
@@ -124,20 +123,18 @@ s32 unitGetCommandIndex(BattleActor *actor) {
     return actor->selectedCommandIndex;
 }
 
-s32 roboCurrentIsEnemy(void);
-s32 battleActorHasUnitHandle(BattleActor *actor);
 
 /* Indexed by (current is enemy ? 2 : 0) | (side != 0). */
 extern RoboSlotRange gRoboCommandSlotRanges[4];
 extern const char gRoboHistorySourceFile[];          /* "robo_history.euc.c" */
 
-/* Returns the first slot of the selected range whose unit has a handle, or -1. The first parameter is not read. */
-s32 roboSideFirstSlot(s32 unused, s32 side) {
+/* Returns the first slot of the selected range whose unit has a handle, or -1. The actor's side selects the range. */
+s32 roboSideFirstSlot(BattleActor *actor, s32 side) {
     s32 index;
     s32 slot;
 
     index = 0;
-    if (roboCurrentIsEnemy() != 0) {
+    if (roboCurrentIsEnemy(actor) != 0) {
         index = 2;
     }
     if (side != 0) {

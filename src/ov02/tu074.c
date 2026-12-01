@@ -3,14 +3,21 @@
  */
 #include "common.h"
 #include "ov02/tu071.h"
-
-INCLUDE_ASM("asm/nonmatchings/ov02/tu074", battleActorHandleMotionEnd);
+#include "ov02/tu074.h"
+#include "ov02/robo_battle.h"
+#include "main/assert_fail.h"
+#include "main/xenoActor.h"
+#include "main/xgl_matrix_stack.h"
+#include "main/xeno_actor_motion.h"
 
 typedef int s32;
 
 extern const char gStatusBitsAssertFile[];
 extern const char gStatusBitsAssertMessage[];
-void assertFailed(const char *message, const char *file, int line);
+s32 battleActorStartMotionLoop(BattleActor *actor, s32 mode, float channelValue, const char *callerFile,
+                               int callerLine);
+
+INCLUDE_ASM("asm/nonmatchings/ov02/tu074", battleActorHandleMotionEnd);
 
 void unitClearStatusBits(BattleActor *actor, s32 mask)
 {
@@ -84,21 +91,20 @@ void unitSetStatusBits(BattleActor *actor, s32 mask)
 
 }
 
+extern const char gRactorNullAssert[];                   /* "RACTOR(pRobo)" */
+extern const char gCallerLocationFormat[];                   /* "%s:%d" */
+extern const char gStatusBitsXhrAssert[];
+extern const char gStatusBitsXhrAssertFormat[];
+extern const char gStatusBitsWeaponXhrAssert[];
+extern const char gStatusBitsWeaponXhrAssertFormat[];
+extern const char gStatusBitsXapAssert[];
+extern const char gStatusBitsXapAssertFormat[];
+
+s32 battleActorStartMotion(BattleActor *actor, s32 mode, float channelValue, s32 chainMotion, s32 endAction,
+                           const char *callerFile, int callerLine);
 INCLUDE_ASM("asm/nonmatchings/ov02/tu074", battleActorStartMotion);
 
 INCLUDE_ASM("asm/nonmatchings/ov02/tu074", battleActorStartExtMotion);
-
-void func_001936A8(const char *condition, const char *file, int line, const char *format, ...);
-extern const char gRactorNullAssert[];                   /* "RACTOR(pRobo)" */
-extern const char gCallerLocationFormat[];                   /* "%s:%d" */
-/* battleActorStartMotion's endAction: what battleActorHandleMotionEnd does when the motion is done. */
-#define BATTLE_MOTION_END_LOOP 0        /* restarts it */
-#define BATTLE_MOTION_END_HOLD 1        /* holds it (status bit 1) */
-#define BATTLE_MOTION_END_CHAIN 2       /* changes to chainMotion */
-
-/* The float must be the third parameter: with it last the wrappers below swap two saved registers (12 words). */
-s32 battleActorStartMotion(BattleActor *actor, s32 mode, float channelValue, s32 chainMotion, s32 endAction,
-                  const char *callerFile, int callerLine);
 
 /* The three wrappers differ in endAction (stored at BattleActor +0xC8; chainMotion at +0xD4). */
 s32 battleActorStartMotionLoop(BattleActor *actor, s32 mode, float channelValue, const char *callerFile, int callerLine)
@@ -138,5 +144,7 @@ void battleActorStateReset(BattleActor *actor, const Vector4 *stateTarget)
   actor->stateTarget = stateTarget;
   actor->unk_224 = 0;
 }
+
+extern int gMoveScriptActorStates[]; /* the actor state for each motion script motion, 0 for none */
 
 INCLUDE_ASM("asm/nonmatchings/ov02/tu074", battleActorUpdateMoveScript);

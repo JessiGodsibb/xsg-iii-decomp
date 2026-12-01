@@ -176,7 +176,6 @@ void unitSetSlotMode(BattleUnit *battleUnit, s32 slotNumber) {
     }
 }
 
-s32 XenoActorIsDone(struct XenoActor *actor);
 
 s32 unitIsActorDone(BattleUnit *battleUnit) {
     return XenoActorIsDone(battleUnit->motionActor);

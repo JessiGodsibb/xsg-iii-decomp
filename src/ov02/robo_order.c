@@ -5,15 +5,26 @@
 #include "ov02/tu071.h"
 #include "ov02/robo_battle_table.h"
 #include "ov02/robo_battle.h"
+#include "main/assert_fail.h"
+#include "ov02/tu071.h"
+#include "ov02/robo_order.h"
 
 typedef int s32;
 typedef signed char s8;
 typedef unsigned char u8;
 
+/* Whether an order entry still takes part in the order. */
+typedef enum RoboOrderEntryState {
+    ROBO_ORDER_ENTRY_INACTIVE,
+    ROBO_ORDER_ENTRY_ACTIVE
+} RoboOrderEntryState;
+
 /* One entry of the robo order table: a key and an active flag. */
 typedef struct RoboOrderEntry {
     s32 key;                        /* 0x00 */
-    s32 active;                     /* 0x04: cleared by roboOrderClearKey */
+    /* An enum, not s32: with s32 the insert in roboOrderInsertBefore orders its two stores differently (8 words; the
+     * enum's own alias set lets the key store go first). */
+    RoboOrderEntryState active;     /* 0x04: cleared by roboOrderClearKey */
 } RoboOrderEntry;
 
 /* The robo order table at gRoboOrderTable, 0x78 bytes. */
@@ -22,7 +33,7 @@ typedef struct RoboOrderTable {
     s32 orderEntryCount;                 /* 0x68 */
     u8 unk_6C[4];
     s32 orderCursor;                     /* 0x70: -1 after reset */
-    u8 unk_74[4];
+    s32 currentKey;                      /* 0x74: key of the entry the order last stopped on */
 } RoboOrderTable;
 
 extern RoboOrderTable gRoboOrderTable;
@@ -38,7 +49,6 @@ void roboOrderSetCurrentUnit(s32 unitId) {
 INCLUDE_ASM("asm/nonmatchings/ov02/robo_order", func_00AA1928);
 
 extern const char gRoboOrderCallerFile[];
-s32 battleActorHasUnitHandle(BattleActor *actor);
 void roboOrderReset(void);
 s32 roboOrderAdvance(s32 mode);
 
@@ -102,7 +112,7 @@ s32 roboOrderClearKey(s32 key) {
         do {
             lastKey = orderEntry->key;
             if (lastKey == key) {
-                orderEntry->active = 0;
+                orderEntry->active = ROBO_ORDER_ENTRY_INACTIVE;
             }
             remaining -= 1;
             orderEntry += 1;
@@ -111,13 +121,11 @@ s32 roboOrderClearKey(s32 key) {
     return lastKey;
 }
 
-
 void roboOrderAdvanceDefault(void) {
     roboOrderAdvance(0);
 }
 
 extern const char gRoboOrderListFullAssert[];
-void assertFailed(const char *message, const char *file, int line);
 
 void roboOrderAppend(s32 slot) {
     s32 index;
@@ -130,8 +138,11 @@ void roboOrderAppend(s32 slot) {
     /* The count is held in index: orderEntries[orderEntryCount++] differs by 10 words. */
     index = gRoboOrderTable.orderEntryCount;
     gRoboOrderTable.orderEntryCount = index + 1;
-    gRoboOrderTable.orderEntries[index].active = 1;
+    gRoboOrderTable.orderEntries[index].active = ROBO_ORDER_ENTRY_ACTIVE;
 }
+
+extern const char gRoboOrderKeyMissingMessage[];               /* EUC-JP "replacement source not found" */
+extern const char gRoboOrderPosRangeAssert[];               /* "0 <= pOrder->nPos" */
 
 INCLUDE_ASM("asm/nonmatchings/ov02/robo_order", roboOrderInsertBefore);
 
@@ -156,9 +167,10 @@ s32 roboOrderGetFlag(void) {
     return gRoboOrderTable.orderCursor;
 }
 
+void func_00AA1FA0(s32 mode);
+
 INCLUDE_ASM("asm/nonmatchings/ov02/robo_order", roboOrderAdvance);
 
-s32 roboBattleUnitSlot(BattleActor *);
 s32 roboParamRollScore(BattleActor *);
 
 s32 roboOrderCompare(s32 *firstUnitId, s32 *secondUnitId) {

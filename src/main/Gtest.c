@@ -590,7 +590,6 @@ extern PadRecord PadData[2];
 float xglSin(float angle);
 float xglCos(float angle);
 float UnduCheck(Vector4 *destination, Vector4 *stick, Vector4 *limit);
-s32 XenoActorIsDone(XenoActor *actor);
 
 /* Per-frame pad update of the test actor: the right stick turns the yaw, the left stick moves the destination,
  * and the tail word selects the motion state (0, 1 or 2). The result is copied to the actor. */

@@ -78,7 +78,6 @@ s32 roboUnitIsActive(s32 vm) {
     return func_00AA6F08(battleUnit) != 0;
 }
 
-s32 battleActorHasUnitHandle();
 
 s32 roboUnitSetRatio(s32 vm) {
     f32 level;

@@ -4,10 +4,14 @@
 #include "common.h"
 #include "quadword.h"
 #include "main/xgl_camera.h"
+#include "main/xc_decode.h"
+#include "main/assert_fail.h"
 #include "ov02/tu083.h"
 #include "ov02/robo_battle.h"
 #include "ov02/tu048.h"
 #include "ov02/mons_slot.h"
+#include "ov02/tu089.h"
+#include "main/xeno_actor_motion.h"
 
 typedef int s32;
 typedef float f32;
@@ -49,6 +53,13 @@ void actorSetRotationXY(RoboBattleState *actor, f32 rotationX, f32 rotationY) {
 s32 curActorModeIsOneOrTwo(RoboBattleState *unused) {
     return (roboBattleStateBlockGet()->battleMode - 1) < 2U;
 }
+
+int xcLocatePayload(XcPayloadLinks **payload, u8 *source);
+void func_001975C8(XenoLight *light);
+void seSetStateIndex(s32 index);
+void cfeDirectionFromAngles(float *direction, const float *angles);
+extern const char gRoboMapSuccessAssert[]; /* "bSuccess" */
+extern const char gRoboMapSourceFile[]; /* "robo_map.euc.c" */
 
 INCLUDE_ASM("asm/nonmatchings/ov02/tu083", monsRecordSpawnModel);
 

@@ -2210,7 +2210,6 @@ typedef struct XglCdBlockStream_250A30 {
 
 s32 func_0030C108(s32);
 s32 testLoadFile(s32 *loadedSize, void *buffer);
-void func_001936F0(const char *file, s32 line, const char *format, ...);
 s32 srsSetEffectHandleValueResult();
 
 typedef struct XenoActorTemplateBlock {

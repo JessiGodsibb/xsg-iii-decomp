@@ -3,10 +3,10 @@
  */
 #include "common.h"
 #include "ov02/tu071.h"
+#include "ov02/tu063.h"
 
 typedef int s32;
 
-float xglCameraGetDefaultScale(void);
 
 void func_00AA6348(BattleActor *actor) {
     BattleUnitSide *owner;

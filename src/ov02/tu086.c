@@ -47,12 +47,11 @@ INCLUDE_ASM("asm/nonmatchings/ov02/tu086", func_00AB0768);
 
 INCLUDE_ASM("asm/nonmatchings/ov02/tu086", func_00AB07C0);
 
-s32 battleActorStoreAndRefresh(s32, s32);
 void unitSetCommandTarget();
 
 void battleUnitSetStatValue(s32 battleUnit, s32 battleStatIndex, s32 battleStatValue) {
     unitSetCommandTarget();
     if (ov02BattleSlotGet(battleStatIndex)->flags & OV02_SLOT_TARGETS_ARG_A) {
-        battleActorStoreAndRefresh(battleUnit, battleStatValue);
+        battleActorStoreAndRefresh((BattleActor *) battleUnit, battleStatValue);
     }
 }

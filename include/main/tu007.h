@@ -108,4 +108,24 @@ struct PadRecord {
 /* PadRecord.heldAndPressed: PAD_SOFT_RESET_HELD held with START pressed (pressed is the next halfword). */
 #define PAD_SOFT_RESET (PAD_SOFT_RESET_HELD | (PAD_START << 16))
 
+/* The 0x80-byte port record without PadRecord's unions, for a private copy of a record. Copying a PadRecord
+ * (8-aligned) in ov02DebugCameraUpdate was compiled and gives only the aligned ld/sd loop (62 words differ); the
+ * original tests the source alignment, and its pad accesses are not alias set 0. Same rationale as the unions of
+ * PadRecord above (yajima_test.c keeps its own union-free view). */
+typedef struct PadRecordUnaligned {
+    unsigned char unmodeled_00[0x28];
+    unsigned short held;              /* +0x28 */
+    unsigned short pressed;           /* +0x2A */
+    unsigned short repeated;          /* +0x2C */
+    unsigned char unmodeled_2E[0x36];
+    signed char rightX;               /* +0x64 */
+    signed char rightY;
+    signed char leftX;
+    signed char leftY;
+    unsigned char unmodeled_68[0x18];
+} PadRecordUnaligned;
+
+/* The PadData record of the port. */
+PadRecord *padGetPortData(u32 port);
+
 #endif

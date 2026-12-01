@@ -3,6 +3,7 @@
  */
 #include "common.h"
 #include "ov02/tu010.h"
+#include "ov02/tu089.h"
 
 typedef signed char s8;
 typedef int s32;

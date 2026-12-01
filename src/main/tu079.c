@@ -639,7 +639,6 @@ void playerPadMoveVectorUpdate(SoundActor *actor) {
     }
 }
 
-s32 XenoActorIsDone();
 
 /* Counts idle frames while live; after 300 frames sets the wait request 0xC, then clears it once the model is done. */
 void actorSoundTickWait(SoundActor *actor) {
@@ -657,7 +656,7 @@ void actorSoundTickWait(SoundActor *actor) {
                 actorSound->requestedMode = 0xC;
                 return;
             }
-            if ((belowLimit == 0) && (XenoActorIsDone(actor->model) != 0)) {
+            if ((belowLimit == 0) && (XenoActorIsDone((XenoActor *) actor->model) != 0)) {
                 actorSound->waitFrames = 0;
                 actorSound->requestedMode = 0;
             }
@@ -928,7 +927,7 @@ void playerModeOneUpdate(SoundActor *actor) {
     countdown -= 1;
     sound->countdown = countdown;
     done = 0;
-    if (XenoActorIsDone(model)) {
+    if (XenoActorIsDone((XenoActor *) model)) {
         done = 1;
     }
     if (sound->inputMagnitude > 0.0f || (padPressed & 0x80) != 0) {
@@ -955,7 +954,7 @@ void playerModeTwoUpdate(SoundActor *actor) {
     countdown = sound->countdown;
     countdown -= 1;
     sound->countdown = countdown;
-    done = XenoActorIsDone(actor->model) != 0;
+    done = XenoActorIsDone((XenoActor *) actor->model) != 0;
     if (sound->inputMagnitude > 0.0f || (padPressed & 0x80) != 0) {
         if ((s16) sound->countdown < 0) {
             done = 1;
@@ -977,7 +976,7 @@ void playerModeTwoUpdate(SoundActor *actor) {
 void XenoActorClearModeWhenDone(SoundActor *actor) {
     ActorSoundState *sound = &actor->sound;
 
-    if (XenoActorIsDone(actor->model) != 0) {
+    if (XenoActorIsDone((XenoActor *) actor->model) != 0) {
         sound->mode = 0;
         sound->requestedMode = 0;
     }

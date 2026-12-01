@@ -2,6 +2,13 @@
  * OV02 original TU 95: 0x00ab4ab8..0x00ab6298 (28 functions)
  */
 #include "common.h"
+#include "main/assert_fail.h"
+#include "main/tu007.h"
+#include "ov02/tu065.h"
+#include "ov02/tu071.h"
+#include "ov02/tu081.h"
+#include "ov02/tu095.h"
+#include "ov02/robo_attackseq.h"
 
 typedef signed char s8;
 typedef int s32;
@@ -48,23 +55,20 @@ void roboBattleFlowTraceAttackIdle(void) {
 }
 
 extern char gUnitHandleAssertMessage[];
-void assertFailed(const char *message, const char *file, int line);
 #include "ov02/robo_battle.h"
 s32 func_00AA1928();
-s32 battleActorHasUnitHandle(s32);
-s32 battleActorIsStateActive(s32);
-void queueClearCommands();
-s32 func_00AAD490(s32 currentBattleUnit);
+s32 battleActorIsStateActive(BattleActor *actor);
+s32 func_00AAD490(BattleActor *currentBattleUnit);
 
 void roboBattleFlowFinishUnit(void) {
     extern void roboBattleFlowSetState(s32 level, const char *file, s32 line);
-    s32 currentBattleUnit;
+    BattleActor *currentBattleUnit;
     s32 currentUnitId;
 
     currentUnitId = func_00AA1928();
     currentBattleUnit = roboBattleUnitGet(currentUnitId, gRoboBattleFlowSourceFile, 0x155);
     if (battleActorHasUnitHandle(currentBattleUnit) == 0) {
-        assertFailed(&gUnitHandleAssertMessage, gRoboBattleFlowSourceFile, 0x157);
+        assertFailed(gUnitHandleAssertMessage, gRoboBattleFlowSourceFile, 0x157);
     }
     if (battleActorIsStateActive(currentBattleUnit) == 0) {
         return;
@@ -82,13 +86,13 @@ extern s32 gMovieScriptState;
 
 void roboBattleFlowSetScriptIfActive(void) {
     extern void roboBattleFlowSetState(s32 level, const char *file, s32 line);
-    s32 currentBattleUnit;
+    BattleActor *currentBattleUnit;
     s32 currentUnitId;
 
     currentUnitId = func_00AA1928();
     currentBattleUnit = roboBattleUnitGet(currentUnitId, gRoboBattleFlowSourceFile, 0x16D);
     if (battleActorHasUnitHandle(currentBattleUnit) == 0) {
-        assertFailed(&gUnitHandleAssertMessage, gRoboBattleFlowSourceFile, 0x16F);
+        assertFailed(gUnitHandleAssertMessage, gRoboBattleFlowSourceFile, 0x16F);
     }
     if (battleActorIsStateActive(currentBattleUnit) != 0) {
         gMovieScriptState = 1;
@@ -108,7 +112,6 @@ void roboBattleFlowSetScriptOnIdle(void) {
     }
 }
 
-void roboAttackSeqEnd();
 
 void roboBattleFlowRunSeqSetScript(void) {
     extern void roboBattleFlowSetState(s32 level, const char *file, s32 line);
@@ -117,7 +120,6 @@ void roboBattleFlowRunSeqSetScript(void) {
     roboBattleFlowSetState(0, gRoboBattleFlowSourceFile, 0x1BA);
 }
 
-s32 soundSlotsAllFree();
 
 void roboBattleFlowSetScriptOnFlag(void) {
     extern void roboBattleFlowSetState(s32 level, const char *file, s32 line);
@@ -139,11 +141,10 @@ INCLUDE_ASM("asm/nonmatchings/ov02/tu095", roboBattleFlowSetState);
 
 INCLUDE_ASM("asm/nonmatchings/ov02/tu095", func_00AB5BA8);
 
-s32 padGetPortData(s32 port);
-s32 padPressedAll(s32 padPortData, s32 mask);
+s32 padPressedAll(PadRecord *padPortData, s32 mask);
 
 s32 roboBattleFlowSkipRequested(void) {
-    s32 padPortData;
+    PadRecord *padPortData;
     s32 skipRequested;
 
     padPortData = padGetPortData(0);
@@ -169,12 +170,11 @@ INCLUDE_ASM("asm/nonmatchings/ov02/tu095", func_00AB5EA0);
 INCLUDE_ASM("asm/nonmatchings/ov02/tu095", func_00AB6010);
 
 void roboBattleEndedSet();
-void roboBattleReserveReplace(s32);
 s32 RgDispModelIsBusy();
 
 void roboBattleFlowFinishAllUnits(void) {
     s32 unitId;
-    s32 battleUnit;
+    BattleActor *battleUnit;
 
     if (RgDispModelIsBusy() == 0) {
         for (unitId = 0; unitId < 0xD; unitId++) {

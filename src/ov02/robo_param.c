@@ -9,6 +9,11 @@
 #include "ov02/tu047.h"
 #include "ov02/tu017.h"
 #include "ov02/tu057.h"
+#include "ov02/tu074.h"
+#include "ov02/robo_param.h"
+#include "main/assert_fail.h"
+#include "ov02/robo_battle.h"
+#include "ov02/tu090.h"
 
 /* The actor key and the saveStateIndexGet range (first, one past the last) for which roboParamPointsAreFixed returns 1, so that
  * roboParamAdjustCurrent leaves the points alone. */
@@ -18,7 +23,7 @@
 
 /* Unprototyped: roboParamAdjustCurrent passes a second argument that the definition does not take. */
 s32 roboParamCurrentModeCost();
-s32 roboParamPointsAreFixed(BattleActor *actor);
+s32 unitPoolBonusGet(BattleUnitSide *actorUnit, s32 kind, s32 subKind, s32 *bonus);
 
 void roboParamAdjustCurrent(BattleActor *actor, s32 delta) {
     s32 clampedStat;
@@ -84,6 +89,17 @@ s32 roboParamCurrentModeCost(BattleActor *actor)
     return roboModeCostGet(actor, battleStats->modeNumber);
 }
 
+/* The current points of one level (BattleStats.currentPoints / ROBO_POINTS_PER_LEVEL is the level). */
+#define ROBO_POINTS_PER_LEVEL 100
+/* Entries of gRoboAnimaPointBaseTable ("s_anAnimaPointBaseTable" in its range assert), the base points gained at each
+ * level. */
+#define ROBO_ANIMA_BASE_LEVEL_COUNT 4
+
+extern s32 gRoboAnimaPointBaseTable[];
+extern const char gRoboBaseLevelAssert[];
+extern const char gRoboPointBonusMessage[];
+extern const char gRoboParamSourceFile[];
+
 INCLUDE_ASM("asm/nonmatchings/ov02/robo_param", roboParamAddAnimaPoints);
 
 void roboParamAddGauge(BattleActor *actor, s32 delta) {
@@ -101,8 +117,8 @@ void roboParamAddGauge(BattleActor *actor, s32 delta) {
 }
 
 
-void roboParamTouchKey(BattleActor *actor) {
-    roboKeyTableGet(actor->battle_key);
+s16 *roboParamTouchKey(BattleActor *actor) {
+    return roboKeyTableGet(actor->battle_key);
 }
 
 
@@ -268,15 +284,9 @@ typedef struct RoboModeInitial {
 } RoboModeInitial;
 
 extern RoboModeInitial gRoboModeInitialTable[];
-extern const char gRoboParamSourceFile[];
 extern const char gRoboModeNumberAssert[];
 extern const char gRoboModeNumberAssertFormat[];
-s32 func_001936A8();
-s32 roboBattleUnitSlot();
 s32 battleActorPostResetEvents();
-s32 func_00AA5B20();
-void roboParamAdjustCurrent();
-s32 roboModeCostGet(BattleActor *unusedActor, s32 modeNumber);
 
 void roboActorModeStart(BattleActor *actor, s32 modeNumber) {
     s32 waitCount;
@@ -301,8 +311,9 @@ void roboActorModeStart(BattleActor *actor, s32 modeNumber) {
     waitCount = gRoboModeInitialTable[modeNumber].waitCount;
     actor->modeActive = 1;
     actor->modeWaitCount = waitCount;
-    calcStatReset(actorUnit, 0, -1);
-    calcStatReset(actor->battleUnit, 1, -1);
+    /* calcStatReset takes the ov02/tu060 BattleUnit; BattleUnitSide (ov02/tu071.h) is the other view of that record. */
+    calcStatReset((BattleUnit *) actorUnit, 0, -1);
+    calcStatReset((BattleUnit *) actor->battleUnit, 1, -1);
     battleActorPostResetEvents(actor);
     effectHandle = battleActorSpawnEvent(actor, 0, ROBO_EFFECT_CATEGORY, 0x14);
     actor->modeSefHandle = effectHandle;
@@ -367,9 +378,6 @@ s32 func_00AA6F08(BattleActor *actor)
     }
     return 0;
 }
-
-void *roboBattleUnitGet(u32 index, const char *caller_file, s32 caller_line);
-s32 battleActorHasUnitHandle(BattleActor *actor);
 
 s32 roboParamSumMatching(s32 bonusKind, s32 bonusSubKind, s32 *bonusTotal) {
     s32 bonus;

@@ -4,7 +4,11 @@
 #include "common.h"
 #include "shared.h"
 #include "gs.h"
+#include "main/Packet.h"
 #include "main/pxy_packet_state.h"
+#include "main/assert_fail.h"
+#include "main/cur_matrix_asm.h"
+#include "main/xgl_matrix_stack.h"
 
 typedef int s32;
 typedef long long s64;
@@ -27,7 +31,6 @@ typedef enum GifAdBufferState {
 extern GifAdBufferState gGifAdBufferState;
 extern const char gGifAdAssertFile[];
 extern const char gGifAdAssertMessage[];
-void assertFailed(const char *message, const char *file, int line);
 
 extern const char gGifAdPacketOpenAssert[];
 extern GifAdPair *gGifAdPacketStart;
@@ -76,11 +79,66 @@ void gsPacketResetContextState(void) {
     gsPacketAddAD(GS_TEST_1, GS_SET_TEST(0, 0, 0, 0, 0, 0, 1, GS_ZTST_GEQUAL));
 }
 
+/* GS drawing coordinates are 12.4 fixed point; the vertex origin sits at (1792, 1824). */
+#define GS_SUBPIXEL_SCALE 16.0f
+#define GIF_VERTEX_ORIGIN_X 0x7000
+#define GIF_VERTEX_ORIGIN_Y 0x7200
+/* The studios whose cameras the 3D primitives are drawn through. */
+#define CAMERA_STUDIO_COUNT 4
+
+/* Screen-space line: integer end points, one depth, and the RGBA bytes of the two end points. */
+typedef struct GifLine {
+    short x0;
+    short y0;
+    short x1;
+    short y1;
+    int z;
+    unsigned char color[2][4];
+} GifLine;
+
 INCLUDE_ASM("asm/nonmatchings/ov02/tu064", gsPacketAddLine2D);
+
+/* Two-vertex line for the camera path: the positions are Vector4s at 0x00 and 0x10, and the RGBA bytes of the two
+ * vertices follow at 0x20 and 0x24. */
+typedef struct ClipLine {
+    Vector4 position[2];
+    unsigned char color[2][4];
+} ClipLine;
 
 INCLUDE_ASM("asm/nonmatchings/ov02/tu064", gsPacketAddLine3D);
 
+/* One integer vertex with its RGBA bytes. */
+typedef struct GifVertex {
+    short x;
+    short y;
+    int z;
+    unsigned char colorR;
+    unsigned char colorG;
+    unsigned char colorB;
+    unsigned char colorA;
+} GifVertex;
+
+typedef struct GifVertexList {
+    u32 count;
+    GifVertex *vertices;
+} GifVertexList;
+
 INCLUDE_ASM("asm/nonmatchings/ov02/tu064", gsPacketAddStrip2D);
+
+/* One clip vertex: the position, the RGBA bytes read by the packet loop, and the unused tail. */
+typedef struct ClipVertex {
+    Vector4 position;
+    unsigned char colorR;
+    unsigned char colorG;
+    unsigned char colorB;
+    unsigned char colorA;
+    unsigned char unmodeled_14[0xC];
+} ClipVertex;
+
+typedef struct ClipVertexList {
+    u32 count;
+    ClipVertex *vertices;
+} ClipVertexList;
 
 INCLUDE_ASM("asm/nonmatchings/ov02/tu064", gsPacketAddStrip3D);
 
@@ -118,6 +176,55 @@ void gsPacketSetTexture(void *textureSet) {
     gsPacketAddAD(GS_TEXFLUSH, 0);
 }
 
+/* Texture descriptor, 16 bytes: the copy into gGifAdTextureDesc is the whole struct. */
+typedef struct GifAdTextureDesc {
+    s32 width;
+    s32 height;
+    s32 psm;
+    s32 dbp;
+} GifAdTextureDesc;
+
+extern const char gGifAdTexTransAssert[];
+extern const char gGifAdPixelAssert[];
+void gsImageUpload(const void *data, s32 dbp, u32 width, s32 height, u32 qwc);
+
 INCLUDE_ASM("asm/nonmatchings/ov02/tu064", gsTextureTransfer);
+
+/* VIF code DIRECT; the low halfword is the quadword count. */
+#define VIF_CODE_DIRECT 0x50000000
+/* GS buffer block pointer that texture uploads are relative to. */
+#define GS_TEXTURE_BASE_BLOCK 0x3800
+
+/* VIF DIRECT packet header: the VIF codes quadword and the GIF tag it sends. */
+typedef struct GsDirectHeader {
+    u32 vifCode[4];
+    u64 gifTag[2];
+} GsDirectHeader;
+
+/* The register writes that start a host-to-local image transfer. */
+typedef struct GsImageSetupPacket {
+    GsDirectHeader header;
+    GifAdPair bitbltbuf;
+    GifAdPair trxpos;
+    GifAdPair trxreg;
+    GifAdPair trxdir;
+} GsImageSetupPacket;
+
+/* The TEXFLUSH write sent after the image data. */
+typedef struct GsTexFlushPacket {
+    GsDirectHeader header;
+    GifAdPair texflush;
+} GsTexFlushPacket;
+
+extern GsImageSetupPacket gGifAdImageSetupPacket;
+/* The IMAGE mode GIF tag that precedes the image data. */
+extern GsDirectHeader gGifAdImageTagPacket;
+extern GsTexFlushPacket gGifAdTexFlushPacket;
+
+XglPacket *xglPacketGetCurrent(void);
+void sceVif1PkCnt(XglPacket *packet, unsigned int count);
+void sceVif1PkAddDataN(XglPacket *packet, const void *data, unsigned int count);
+void sceVif1PkRef(XglPacket *packet, const void *data, unsigned int qwc, unsigned int code0, unsigned int code1,
+                  unsigned int flags);
 
 INCLUDE_ASM("asm/nonmatchings/ov02/tu064", gsImageUpload);

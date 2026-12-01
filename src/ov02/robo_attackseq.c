@@ -2,8 +2,20 @@
  * OV02 original TU 77: 0x00aa7010..0x00aa7890 (11 functions)
  */
 #include "common.h"
-#include "ov02/tu071.h"
+#include "main/assert_fail.h"
 #include "ov02/robo_attackseq.h"
+#include "ov02/robo_battle.h"
+#include "ov02/robo_param.h"
+#include "ov02/tu003.h"
+#include "ov02/tu071.h"
+#include "ov02/tu081.h"
+#include "ov02/tu067.h"
+#include "ov02/tu074.h"
+#include "ov02/tu051.h"
+
+extern const char gRoboParamSourceFile[];
+extern const char gRoboTechAssert[];
+extern const s32 gRoboModeChanceBonus[4]; /* indexed by BattleStats.activeMode */
 
 INCLUDE_ASM("asm/nonmatchings/ov02/robo_attackseq", roboAttackBonusChanceGet);
 
@@ -25,12 +37,7 @@ void roboAttackSeqClear(void) {
 
 extern char gRoboAttackSeqFileName[];
 extern char gRoboAttackSeqCallbackMessage[];
-void assertFailed(const char *message, const char *file, int line);
-#include "ov02/robo_battle.h"
-s32 roboCurrentIsPlayer(BattleActor *);
-s32 battleActorHasUnitHandle(BattleActor *);
-void battleActorUpdateMoveScript(s32);
-void func_00AA6348(s32);
+void func_00AA6348(BattleActor *);
 s32 func_00AA6F08(BattleActor *);
 void robotEntryUpdateStep(s32);
 
@@ -40,8 +47,8 @@ void roboAttackSeqUpdate(void) {
     s32 secondRobotIndex;
     s32 flag;
     RoboAttackSeq *attackSeq;
-    s32 robotUnit;
-    s32 secondRobotUnit;
+    BattleActor *robotUnit;
+    BattleActor *secondRobotUnit;
 
     flag = 0;
     attackSeq = roboAttackSeqGetState();
@@ -91,9 +98,14 @@ void roboAttackSeqResetKeyRanges(void)
     }
 }
 
+/* BattleActor.actorFlags: the positions keep their height. */
+#define ROBO_ACTOR_FLAG_NO_HEIGHT_CLAMP 0x8
+
+void roboAttackSeqRestoreStats(void);
+void scSampleEnableClear(void);
+
 INCLUDE_ASM("asm/nonmatchings/ov02/robo_attackseq", roboAttackSeqEnd);
 
-s32 queueIsExhausted(BattleActor *);
 s32 roboBattleFlowSetState(s32 kind, const char *file, s32 line);
 
 void roboAttackSeqSetState(BattleActor *targetActor, s32 flag) {

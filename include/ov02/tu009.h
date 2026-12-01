@@ -36,6 +36,7 @@ typedef struct EquipRecord {
     };
     u8 unmodeled_18[0x1A - 0x18];
     s8 joint;                           /* +0x1A: template entries: the joint the weapon is attached to */
+    s8 techNumber;                      /* +0x1B: template entries: 1-based entry of the actor's normal tech list */
 } EquipRecord;
 
 /* An item of the pool; value is unaligned. */

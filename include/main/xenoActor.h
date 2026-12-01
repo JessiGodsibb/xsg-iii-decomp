@@ -186,6 +186,8 @@ struct XenoActor {
     unsigned char collision[0x6D0 - 0x6A0]; /* +0x6A0: the block the actor init initializes (func_002A70E8) */
 };
 
+int XenoActorIsDone(XenoActor *actor);
+
 /* One motion state of the actor's TiMRPackage channel block (TiMRPackage.c's TiMRState, 0x50 bytes). */
 typedef struct XenoMotionState {
     int flags;                              /* +0x00 */

@@ -13,6 +13,7 @@
 #include "ov02/tu003.h"
 #include "ov02/tu046.h"
 #include "ov02/tu071.h"
+#include "main/tu237.h"
 #include "ov02/tu060.h"
 #include "ov02/tu011.h"
 #include "ov02/tu061.h"
@@ -24,7 +25,6 @@ s32 unitStepSendPairA(CommandQueue *queue, MonsStep *step) {
     return 1;
 }
 
-s32 battleClearEntryFlags(void);
 
 s32 unitPlaceAt(CommandQueue *queue, MonsStep *step)
 {

@@ -6,9 +6,15 @@
 #include "shared.h"
 #include "main/assert_fail.h"
 #include "main/runtime.h"
+#include "main/game_over_059.h"
+#include "main/xgl_camera.h"
 #include "ov02/tu071.h"
 #include "ov02/tu003.h"
+#include "ov02/tu074.h"
+#include "ov02/tu081.h"
 #include "ov02/robo_battle.h"
+#include "ov02/robo_battle_table.h"
+#include "ov02/tu061.h"
 #include "main/xc_decode.h"
 #include "main/tu118.h"
 #include "vu0_macro.h"
@@ -18,6 +24,13 @@
 #include "ov02/unit_tbl.h"
 #include "ov02/calc.h"
 #include "ov02/tu048.h"
+#include "ov02/tu085.h"
+#include "ov02/tu089.h"
+#include "main/xgl_matrix_stack.h"
+#include "main/xeno_actor_motion.h"
+#include "ov02/tu009.h"
+#include "ov02/robo_deadseq.h"
+#include "ov02/robo_param.h"
 
 typedef signed char s8;
 typedef int s32;
@@ -52,7 +65,16 @@ s32 battleSlotHasUnitHandle(s32 battleSlotIndex) {
     return 1;
 }
 
+extern const char gBattleBicInfoAssert[];  /* "pBICInfo" */
+extern const char gBattleBicIndexAssertFormat[];  /* the assert's format: the BIC key */
+void *memset(void *destination, int value, unsigned int count);
+
 INCLUDE_ASM("asm/nonmatchings/ov02/tu071", battleActorInit);
+
+/* Callees defined further down this file. */
+void battleActorReleaseWeapon(BattleActor *actor, s32 index);
+void battleActorReleaseUnit(BattleActor *actor);
+void battleActorDetachUnitSide(BattleActor *actor);
 
 INCLUDE_ASM("asm/nonmatchings/ov02/tu071", battleActorRemove);
 
@@ -88,8 +110,6 @@ void battleActorAttachUnitSide(BattleActor *actor) {
     roboActorModeClear(actor, resetBattleEntry);
 }
 
-s32 roboCurrentIsEnemy(void *);
-void battleActorApplyPendingHalfTurn(BattleActor *actor);
 
 void battleActorDetachUnitSide(BattleActor *actor) {
     battleActorApplyPendingHalfTurn(actor);
@@ -103,7 +123,6 @@ void battleActorDetachUnitSide(BattleActor *actor) {
 INCLUDE_ASM("asm/nonmatchings/ov02/tu071", func_00AA2698);
 
 void XenoActorRelease(struct XenoActor *);
-s32 roboCurrentIsPlayer();
 s32 func_00AB1880(s32);
 
 void battleActorReleaseUnit(BattleActor *actor) {
@@ -111,7 +130,7 @@ void battleActorReleaseUnit(BattleActor *actor) {
     struct XenoActor *unitActor;
     BattleUnitSide *unitSide;
 
-    if (roboCurrentIsPlayer() != 0) {
+    if (roboCurrentIsPlayer(actor) != 0) {
         unitSoundSlotRelease(actor->battleUnit);
     }
     unitTblRemove(actor->battleUnit);
@@ -133,12 +152,6 @@ void battleActorReleaseUnit(BattleActor *actor) {
 
 INCLUDE_ASM("asm/nonmatchings/ov02/tu071", func_00AA2A30);
 
-void roboDeadseqSetFirstMotion(void *robo);
-void roboActorModeEnd(BattleActor *actor);
-void queueClearCommands();
-s32 func_00AA5B20(void *, s32, s32, s32);
-void battleActorRequestSlotState(BattleActor *actor);
-
 void func_00AA2D88(BattleActor *actor) {
     roboDeadseqSetFirstMotion(actor);
     vectorRowsZero(&actor->vectorRows);
@@ -153,10 +166,8 @@ void func_00AA2D88(BattleActor *actor) {
 
 extern const char gBattleStatusSetArgument[];
 extern const char gBattleStatusClearArgument[];
-void func_001936F0(const char *file, s32 line, const char *message, s32 value);
 s64 sefActorFlagsGet(struct XenoActor *);
 s32 unitClearStatusBits(void *, s32);
-s32 unitSetStatusBits(void *, s32);
 
 void battleActorApplyEntryFlags(BattleActor *actor)
 {
@@ -199,7 +210,6 @@ void battleActorRunCallback(BattleActor *actor) {
     }
 }
 
-void battleActorRemove(BattleActor *actor, s32 flag);
 void roboBattleUnitRegister(void *battleUnit);
 
 void func_00AA3380(BattleActor *actor)
@@ -215,11 +225,9 @@ INCLUDE_ASM("asm/nonmatchings/ov02/tu071", func_00AA33D0);
 
 extern const char gBattleActorLabelFormat[];
 extern char gBattleMoviePlayer[];
-s32 roboBattleUnitSlot();
-
 char *battleActorPlayMovie(BattleActor *actor) {
     s32 movieId;
-    movieId = roboBattleUnitSlot();
+    movieId = roboBattleUnitSlot(actor);
     sprintf(gBattleMoviePlayer, gBattleActorLabelFormat, movieId, actor->battle_key);
     return gBattleMoviePlayer;
 }
@@ -256,7 +264,6 @@ void battleActorSetTargetRotation(BattleActor *actor, const Vector4 *src) {
     QuadwordCopy(&actor->targetRotation, src);
 }
 
-void xglVectorLookRotation(Vector4 *rotation, const Vector4 *from, const Vector4 *to);
 void xglVectorLength(float *length, const Vector4 *vector);
 
 void battleActorFaceTargetUnit(BattleActor *actor, s32 startFlag)
@@ -367,6 +374,12 @@ s32 battleActorFirstAllySlot(BattleActor *actor) {
     return found;
 }
 
+/* The stagger of the enemies' start frames: the slot ring, the frames between two enemies and the share of the
+ * motion's range they are spread over. */
+#define ENEMY_STAGGER_SLOTS 5
+#define ENEMY_STAGGER_FRAMES 4.0f
+#define ENEMY_STAGGER_RANGE_SHARE 0.4f
+
 INCLUDE_ASM("asm/nonmatchings/ov02/tu071", battleActorResetForTurn);
 
 void battleActorApplyPendingHalfTurn(BattleActor *actor) {
@@ -385,7 +398,6 @@ s32 func_00AADFC8();
 s32 func_00AAE040();
 
 void battleActorBeginEntry(BattleActor *actor) {
-    extern s32 publishEntryRecords();
     s32 unitFlagsCleared;
     BattleUnitSide *unitSide;
     BattleStats *battleEntry;
@@ -404,14 +416,11 @@ void battleActorBeginEntry(BattleActor *actor) {
     func_00AAE040(actor->unitIndex);
 }
 
-void battleActorSetDispatchMode(BattleActor *actor, s32 mode);
 extern const char gBattleAssertActorNull[];
 void battleActorReleaseWeapon(BattleActor *actor, s32 index);
 void func_00AAE158(void *);
 
 void battleActorUpdate(BattleActor *actor) {
-    extern void battleActorSetDispatchMode();
-    extern void publishEntryRecords();
     s32 waitCount;
     struct XenoActor *childActorA;
     struct XenoActor *childActorB;
@@ -444,17 +453,14 @@ void battleActorUpdate(BattleActor *actor) {
     actor->updateFrameCount += 1;
 }
 
-void battleActorApplyModeFlags(BattleActor *actor, s32 mode);
 void battleActorPostStartEvent(BattleActor *actor);
 s32 roboSetActive(s32);
 s32 func_00AAB820(s32, void *, void *, const char *, s32);
 s32 entryTeardown();
-s32 battleEntryStartDefault(s32);
 s32 battleUnitSubmitQueuedValue(void *, s32, s32);
 s32 stringTableEntryGet(s32);
 
 s32 battleActorTryStart(BattleActor *actor) {
-    extern s32 publishEntryRecords();
     extern s32 seStartDefaultVoice(s32);
     BattleStats *battleEntry;
     s32 startAction;
@@ -592,11 +598,26 @@ void battleActorReset(BattleActor *actor) {
     battleActorPostResetEvents(actor);
 }
 
+extern const char gBattlePayloadAssert[];   /* "bSuccess" */
+int xcLocatePayload(XcPayloadLinks **payload, u8 *source);
+void seSetSoundStateValue(s32 soundStateValue);
+
+/* Fixed address of the payload handed to xcLocatePayload. */
+#define BATTLE_PAYLOAD_ADDRESS 0x00980000
+
+extern const char gBattleRactorAssert[];  /* "RACTOR(pRobo)" */
+extern const char gBattleRactorXhrAssert[];  /* "RACTOR(pRobo)->rsrc[XAct_Rsrc_XHR]" */
+extern const char gBattleRactorXhrAssertFormat[];  /* the assert's format: no XHR, with the BIC key and name */
+extern const char gBattleExtMotionAssert[];  /* "pRobo->pExtMotion" */
+/* the assert's format: no extended motion, with the BIC key and name */
+extern const char gBattleExtMotionAssertFormat[];
+extern const char gBattleExtSoundCondition[];  /* "pExtSound" */
+extern const char gBattleExtSoundMessage[];  /* the log message: sound not found */
+
 INCLUDE_ASM("asm/nonmatchings/ov02/tu071", battleActorAttachActionPayload);
 
 extern const char gBattleResultEventOwner[];
 extern const char gBattleResultEventArgument[];
-s32 func_00193730(const char *, const char *, s32, const char *, s32);
 s32 battleResultActivate(s32);
 
 void battleActorFinishEntry(BattleActor *actor) {
@@ -611,7 +632,7 @@ void battleActorFinishEntry(BattleActor *actor) {
         unitActor = unitSide->motionActor;
     }
     childActorA = actor->members[0];
-    unitActor->rsrc[5] = (void *) actor->unk_2DC;
+    unitActor->rsrc[5] = actor->extMotion;
     if (childActorA != 0) {
         childActorA->drawFlags |= ACTOR_STATE_HIDDEN;
     }
@@ -619,18 +640,11 @@ void battleActorFinishEntry(BattleActor *actor) {
     if (childActorB != 0) {
         childActorB->drawFlags |= ACTOR_STATE_HIDDEN;
     }
-    if (actor->resultCode == 0) {
+    if (actor->resultData == 0) {
         func_00193730(gBattleResultEventOwner, gBattleSourceFile, 0x4DB, gBattleResultEventArgument, actor->messageParam);
     }
-    battleResultActivate(actor->resultCode);
+    battleResultActivate((s32) actor->resultData);
 }
-
-extern const char gBattlePayloadAssert[];   /* "bSuccess" */
-s32 xcLocatePayload(XcPayloadLinks **payload, void *source);
-void seSetSoundStateValue(s32 soundStateValue);
-
-/* Fixed address of the payload handed to xcLocatePayload. */
-#define BATTLE_PAYLOAD_ADDRESS 0x00980000
 
 /* Activates the second section of the fixed payload as the battle result and hands the third to the sound state. */
 void battleResultPayloadActivate(void) {
@@ -638,7 +652,7 @@ void battleResultPayloadActivate(void) {
     u8 *second;
     u8 *third;
 
-    if (xcLocatePayload(&payload, (void *) BATTLE_PAYLOAD_ADDRESS) == 0) {
+    if (xcLocatePayload(&payload, (u8 *) BATTLE_PAYLOAD_ADDRESS) == 0) {
         assertFailed(gBattlePayloadAssert, gBattleSourceFile, 0x4E9);
     }
     second = payload->secondPresent != 0 ? (u8 *) payload + payload->secondOffset : 0;

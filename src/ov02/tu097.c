@@ -2,6 +2,8 @@
  * OV02 original TU 97: 0x00ab6770..0x00ab78e8 (26 functions)
  */
 #include "common.h"
+#include "ov02/robo_battle.h"
+#include "ov02/tu071.h"
 #include "ov02/tu007.h"
 
 INCLUDE_ASM("asm/nonmatchings/ov02/tu097", func_00AB6770);
@@ -76,8 +78,6 @@ void roboRunStartupRequests(void) {
     }
 }
 
-int roboBattleRoundStart();
-
 void roboUnitListReset(void) {
     roboBattleRoundStart();
 }
@@ -89,15 +89,12 @@ void roboSlotNoop(void) {
 INCLUDE_ASM("asm/nonmatchings/ov02/tu097", func_00AB7210);
 
 extern char D_00ABCC50[];
-#include "ov02/robo_battle.h"
-#include "ov02/tu071.h"
-int battleActorHasUnitHandle(void *unitActor);
 int battleActorPostResetEvents(void *unitActor);
 void publishEntryRecords(void);
 
 void roboUnitsRefreshActors(void) {
     int battleUnitIndex;
-    void *unitActor;
+    BattleActor *unitActor;
 
     ov02AlwaysReady();
     for (battleUnitIndex = 0; battleUnitIndex < 0xD; battleUnitIndex++) {

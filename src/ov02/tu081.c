@@ -2,8 +2,15 @@
  * OV02 original TU 81: 0x00aabe08..0x00aaca68 (26 functions)
  */
 #include "common.h"
+#include "main/assert_fail.h"
+#include "ov02/robo_battle.h"
+#include "ov02/robo_param.h"
+#include "ov02/tu009.h"
 #include "ov02/tu071.h"
 #include "ov02/tu013.h"
+#include "ov02/tu074.h"
+#include "ov02/tu081.h"
+#include "ov02/tu085.h"
 
 typedef signed char s8;
 typedef int s32;
@@ -11,7 +18,6 @@ typedef unsigned int u32;
 typedef short s16;
 typedef unsigned char u8;
 
-void queueClearCommands(BattleActor *commandUnit);
 s32 memset();
 
 void queueReset(BattleActor *commandUnit)
@@ -29,7 +35,7 @@ void queueReset(BattleActor *commandUnit)
 void queueClearCommands(BattleActor *commandUnit) {
     commandUnit->unk_270 = -1;
     commandUnit->commandCount = 0;
-    commandUnit->notEmptyAsserted = 0;
+    commandUnit->execRequested = 0;
     commandUnit->unk_26C = 0;
     commandUnit->commandIndex = 0;
 }
@@ -59,8 +65,12 @@ void queueAdvance(BattleActor *commandUnit) {
     }
 }
 
-void queueAssertNotEmptyAndFlag(BattleActor *commandUnit);
-s32 queuePush();
+extern const char queueSourceFile[];
+extern const char gQueueCommandLimitAssert[];
+extern const char gQueueCommandLimitAssertFormat[];
+extern const char gQueueExecRequestedMessage[];
+extern const char gQueueNoTechMessage[];
+extern const char gQueueEnergyShortMessage[];
 
 void queueRestartWithValue(BattleActor *commandUnit, s32 commandId) {
     queueClearCommands(commandUnit);
@@ -84,16 +94,13 @@ void queuePop(BattleActor *commandUnit) {
     }
 }
 
-s32 queueIsEmpty(BattleActor *commandUnit);
-extern const char queueSourceFile[];
 extern const char queueNotEmptyAssertText[];
-s32 func_001936F0(const char *, s32, const char *);
 
 void queueAssertNotEmptyAndFlag(BattleActor *commandUnit) {
     if (queueIsEmpty(commandUnit) != 0) {
         func_001936F0(queueSourceFile, 0xD3, queueNotEmptyAssertText);
     }
-    commandUnit->notEmptyAsserted = 1;
+    commandUnit->execRequested = 1;
 }
 
 s32 queueIsEmpty(BattleActor *commandUnit) {
@@ -131,11 +138,8 @@ void queueRunSecondaryAction(void) {
     roboBattleFlowSetState(2, queueSourceFile, 0xFA);
 }
 
-void queueAdvance(BattleActor *commandUnit);
-void *roboBattleUnitGet(u32 battleSlotIndex, const char *caller_file, s32 caller_line);
 void roboActorModeStart(void *, s32);
 void func_00AAB820(s32, void *, void *, const char *, s32);
-void publishEntryRecords(void);
 void seStartDefaultVoice(s32);
 
 void queueCommitWithMode(BattleActor *commandUnit, s32 commitMode) {
@@ -149,9 +153,6 @@ void queueCommitWithMode(BattleActor *commandUnit, s32 commitMode) {
     roboBattleFlowSetState(3, queueSourceFile, 0x108);
     queueAdvance(commandUnit);
 }
-
-void battleActorSetDispatchMode(BattleActor *, s32);
-s32 func_00AA5B20(BattleActor *, s32, s32, s32);
 
 /* Queue commit that plays voice 0x25, spawns the actor event 0x13, starts motion 3 and sets flow state 6. */
 void queueCommitWithEvent(BattleActor *commandUnit) {
@@ -217,8 +218,8 @@ s16 queueGetSlotValue(BattleActor *commandUnit, s32 slotId) {
     BattleStats *stats;
     u32 parameterIndex;
 
-    parameterIndex = slotId - 6;
-    if (!(parameterIndex < 6U)) {
+    parameterIndex = slotId - ROBO_COMMAND_WEAPON_FIRST;
+    if (!(parameterIndex < ROBO_COMMAND_WEAPON_COUNT)) {
         return 0;
     }
     unitSide = commandUnit->battleUnit;
@@ -229,9 +230,12 @@ s16 queueGetSlotValue(BattleActor *commandUnit, s32 slotId) {
     return stats->weapons[queueSlotValueIndices[parameterIndex]];
 }
 
+extern const char gQueueNormalTechAssert[];
+extern const char gQueueWeaponDataAssert[];
+
 INCLUDE_ASM("asm/nonmatchings/ov02/tu081", queueGetTechNumber);
 
-s32 queueGetSlotCount(void) {
+s32 queueGetSlotCount(BattleActor *unusedActor) {
     return 6;
 }
 

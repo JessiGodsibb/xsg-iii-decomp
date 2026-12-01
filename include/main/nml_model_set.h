@@ -129,4 +129,7 @@ void nmlModelDirectSendFull(int key, void *packetData, int qwc, int sendFlag, in
 /* The value of a key track (x time, y value) at time. */
 float pxyInterpolateKeys(int count, Vector4 *keyframes, float time, float weight);
 
+/* Per studio, nonzero when its camera takes part in drawing. */
+extern int pxyCameraEnabled[4];
+
 #endif /* INCLUDE_MAIN_NML_MODEL_SET_H */
