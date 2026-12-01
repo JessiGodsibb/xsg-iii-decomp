@@ -121,6 +121,7 @@ s32 roboOrderClearKey(s32 key) {
     return lastKey;
 }
 
+
 void roboOrderAdvanceDefault(void) {
     roboOrderAdvance(0);
 }
@@ -144,7 +145,44 @@ void roboOrderAppend(s32 slot) {
 extern const char gRoboOrderKeyMissingMessage[];               /* EUC-JP "replacement source not found" */
 extern const char gRoboOrderPosRangeAssert[];               /* "0 <= pOrder->nPos" */
 
-INCLUDE_ASM("asm/nonmatchings/ov02/robo_order", roboOrderInsertBefore);
+/* Inserts an active entry for newKey in front of the entry keyed key, keeps the cursor on the same entry and
+ * refreshes the current key; logs an error when key is not in the order. */
+void roboOrderInsertBefore(s32 key, s32 newKey) {
+    RoboOrderTable *order = &gRoboOrderTable;
+    s32 index;
+    s32 i;
+
+    index = -1;
+    for (i = 0; i < order->orderEntryCount + 1; i++) {
+        if (order->orderEntries[i].key == key) {
+            index = i;
+            break;
+        }
+    }
+    if (index == -1) {
+        func_001936F0(gRoboOrderCallerFile, 0x9C, gRoboOrderKeyMissingMessage);
+        return;
+    }
+    {
+        /* Copies counted from the last entry: the plain downward loop from orderEntryCount to index differs by 15
+         * words. */
+        s32 last = order->orderEntryCount - 1;
+
+        for (i = 0; i < order->orderEntryCount - index; i++) {
+            order->orderEntries[last - i + 1] = order->orderEntries[last - i];
+        }
+    }
+    order->orderEntries[index].key = newKey;
+    order->orderEntries[index].active = ROBO_ORDER_ENTRY_ACTIVE;
+    order->orderEntryCount++;
+    if (index < order->orderCursor) {
+        order->orderCursor++;
+    }
+    if (order->orderCursor < 0) {
+        assertFailed(gRoboOrderPosRangeAssert, gRoboOrderCallerFile, 0xAF);
+    }
+    order->currentKey = order->orderEntries[order->orderCursor].key;
+}
 
 s32 roboOrderEntryKey(s32 orderEntryIndex) {
     return gRoboOrderTable.orderEntries[orderEntryIndex].key;
@@ -169,7 +207,35 @@ s32 roboOrderGetFlag(void) {
 
 void func_00AA1FA0(s32 mode);
 
-INCLUDE_ASM("asm/nonmatchings/ov02/robo_order", roboOrderAdvance);
+/* Advances the order to the next unit that has a handle and a nonzero stats amount and stores its key as the current
+ * key. Past the last entry it calls func_00AA1FA0(mode) and returns 1, otherwise 0. */
+s32 roboOrderAdvance(s32 mode) {
+    /* Table held in a local: direct gRoboOrderTable access gives 81 words, not 74. */
+    RoboOrderTable *order = &gRoboOrderTable;
+    BattleActor *actor;
+    s32 pastEnd;
+
+    pastEnd = 0;
+    /* The bound is tested inside the loop: as the for condition (with the end test after the
+     * loop) it is copied to the loop entry: 83 words instead of 74. */
+    for (order->orderCursor++;; order->orderCursor++) {
+        if (order->orderCursor >= order->orderEntryCount) {
+            func_00AA1FA0(mode);
+            pastEnd = 1;
+            break;
+        }
+        actor = roboBattleUnitGet(order->orderEntries[order->orderCursor].key, gRoboOrderCallerFile, 0xE3);
+        if (battleActorHasUnitHandle(actor) != 0 && ROBO_ACTOR_STATS(actor)->hp != 0) {
+            roboBattleUnitGet(order->orderEntries[order->orderCursor].key, gRoboOrderCallerFile, 0xE8);
+            if (order->orderCursor < 0) {
+                assertFailed(gRoboOrderPosRangeAssert, gRoboOrderCallerFile, 0xED);
+            }
+            order->currentKey = order->orderEntries[order->orderCursor].key;
+            break;
+        }
+    }
+    return pastEnd;
+}
 
 s32 roboParamRollScore(BattleActor *);
 

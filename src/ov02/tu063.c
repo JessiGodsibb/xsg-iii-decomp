@@ -28,7 +28,34 @@ f32 xglCameraGetDefaultScale(void) {
 extern char gTextBuildBuffer[];
 char *strcpy(char *destination, const char *source);
 
-INCLUDE_ASM("asm/nonmatchings/ov02/tu063", textBuildColored);
+/* Builds gTextBuildBuffer: font control codes for the color and the scale (xgl_font_codes.h; 1.0 is 0x80 for a color
+ * component and 16 for the scale), then text.
+ * Codegen: indexed stores (out[n] = ...) with a separate buffer local differ by 57 words; the running cursor (*out++)
+ * with the global returned directly matches the original.
+ */
+char *textBuildColored(const char *text, f32 red, f32 green, f32 blue, f32 scale) {
+    char *out = gTextBuildBuffer;
+
+    *out++ = FONT_OP_COLOR;
+    *out++ = (u32) (red * 128.0f);
+    *out++ = (u32) (green * 128.0f);
+    *out++ = (u32) (blue * 128.0f);
+    *out++ = FONT_OP_STYLE;
+    *out++ = FONT_STYLE_PROPORTIONAL | FONT_STYLE_WIDE_ASCII;
+    *out++ = FONT_OP_EFFECT_MODE;
+    *out++ = 3;
+    *out++ = FONT_OP_EFFECT_PARAMS;
+    *out++ = 1;
+    *out++ = 1;
+    *out++ = 0;
+    *out++ = 0;
+    *out++ = 0;
+    *out++ = FONT_OP_SCALE;
+    *out++ = (s32) (scale * 16.0f);
+    *out = (s32) (scale * 16.0f);
+    strcpy(out + 1, text);
+    return gTextBuildBuffer;
+}
 
 extern unsigned char D_00AB91D0[];
 s32 sprintf();
@@ -204,4 +231,20 @@ typedef struct KeySegment {
 
 s32 keysFindSegment(const void *keys, s32 stride, s32 keyCount, KeySegment *segment, f32 time);
 
-INCLUDE_ASM("asm/nonmatchings/ov02/tu063", scalarKeysInterpolate);
+s32 scalarKeysInterpolate(const ScalarKey *keys, s32 keyCount, f32 *valueOut, f32 time) {
+    KeySegment segment;
+    f32 t, t2, t3;
+
+    if (keysFindSegment(keys, sizeof(ScalarKey), keyCount, &segment, time) == 0) {
+        return 0;
+    }
+    t = segment.t;
+    t2 = t * t;
+    t3 = t2 * t;
+    /* Every basis row keeps all four coefficients: writing the first as -t3 + 2t2 - t differs in 39 words. */
+    *valueOut = 0.5f * ((-1.0f * t3 + 2.0f * t2 - 1.0f * t + 0.0f) * keys[segment.index[0]].value
+                      + (3.0f * t3 - 5.0f * t2 + 0.0f * t + 2.0f) * keys[segment.index[1]].value
+                      + (-3.0f * t3 + 4.0f * t2 + 1.0f * t + 0.0f) * keys[segment.index[2]].value
+                      + (1.0f * t3 - 1.0f * t2 + 0.0f * t + 0.0f) * keys[segment.index[3]].value);
+    return 1;
+}

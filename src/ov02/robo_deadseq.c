@@ -17,7 +17,7 @@ typedef unsigned char u8;
 
 #include "ov02/robo_battle.h"
 #include "ov02/robo_battle_table.h"
-#include "ov02/tu090.h"
+void seStartDefaultVoice(int voice);
 #include "main/tu240.h"
 
 void roboDeadseqSetMotion(BattleActor *robo, s32 motionIndex);
@@ -93,9 +93,76 @@ u32 xglSRand(void);
 void func_00AB6460(BattleActor *actor, s32 motionIndex);
 void roboDeadseqFinish(BattleActor *robo);
 
-INCLUDE_ASM("asm/nonmatchings/ov02/robo_deadseq", roboDeadseqUpdatePlayer);
+/* The death sequence of a player, a state machine: unk_254 is the state (0 start, 1 wait, 2 motion watch). unk_258 is
+ * the sequence timer, advanced by the camera default scale every call. */
+void roboDeadseqUpdatePlayer(BattleActor *robo)
+{
+    if (robo->unk_254 == 0) {
+        if (func_001EA050(robo->unk_230[1]) == 0) {
+            func_00AB1AE8(gRoboDeadseqThinkName, 5, robo, 0, 0);
+            battleActorClearSideRecord(robo, 8);
+            robo->sequencePhase = 2;
+            if (soundSlotsAllFree() != 0) {
+                func_00AAB820(0x17, robo, roboBattleUnitGet(robo->unitIndex, gRoboDeadseqSourceFile, 0x81),
+                              gRoboDeadseqSourceFile, 0x81);
+                battleActorApplyPendingHalfTurn(robo);
+                battleActorSetDispatchMode(robo, 1);
+                battleActorRequestSlotState(robo);
+                func_00AB6460(robo, (xglSRand() & 1) + 2);
+            }
+            robo->unk_254 = 1;
+        }
+    } else if (robo->unk_254 == 1) {
+        if (soundSlotsAllFree() != 0) {
+            battleActorReset(robo);
+            roboDeadseqReleaseSlot(robo);
+            robo->unk_254 = 2;
+        }
+    } else if (robo->unk_254 == 2) {
+        if (func_001973D0(robo->ratioShadow, robo->ratio, 0.05f) != 0) {
+            roboDeadseqSetMotion(robo, 4);
+            roboDeadseqFinish(robo);
+        }
+    }
+    robo->unk_258 += xglCameraGetDefaultScale();
+}
 
-INCLUDE_ASM("asm/nonmatchings/ov02/robo_deadseq", roboDeadseqUpdateEnemy);
+/* The death sequence of an enemy, by BattleActor.unk_254: start the think script, after 15 time units play the voice
+ * and effect for the unit's motion flags and release its slot, after 50 set the last motion and finish. */
+void roboDeadseqUpdateEnemy(BattleActor *robo)
+{
+    if (robo->unk_254 == 0) {
+        robo->sequencePhase = 2;
+        func_00AB1AE8(gRoboDeadseqThinkName, 5, robo, 0, 0);
+        robo->unk_254 = 1;
+    } else if (robo->unk_254 == 1) {
+        if (robo->unk_258 >= 15.0f) {
+            roboBattleUnitSlot(robo);
+            if (ROBO_ACTOR_STATS(robo)->motionFlags & 0x01) {
+                seStartDefaultVoice(0x2A);
+                battleActorSpawnEvent(robo, robo, ROBO_EFFECT_CATEGORY, 0x0E);
+            } else if (ROBO_ACTOR_STATS(robo)->motionFlags & 0x02) {
+                seStartDefaultVoice(0x29);
+                battleActorSpawnEvent(robo, robo, ROBO_EFFECT_CATEGORY, 0x0D);
+            } else {
+                seStartDefaultVoice(0x28);
+                battleActorSpawnEvent(robo, robo, ROBO_EFFECT_CATEGORY, 0x0F);
+            }
+            vectorRowsZero(&robo->vectorRows);
+            battleActorReset(robo);
+            textResetMode();
+            roboDeadseqReleaseSlot(robo);
+            robo->unk_254 = 2;
+        }
+    } else if (robo->unk_254 == 2) {
+        if (robo->unk_258 >= 50.0f) {
+            roboDeadseqSetMotion(robo, 4);
+            roboDeadseqFinish(robo);
+            robo->unk_254 = 3;
+        }
+    }
+    robo->unk_258 += xglCameraGetDefaultScale();
+}
 
 INCLUDE_ASM("asm/nonmatchings/ov02/robo_deadseq", func_00AA4EB0);
 
@@ -107,6 +174,7 @@ void roboDeadseqFinish(BattleActor *robo) {
     robo->sequencePhase = 3;
     robo->actorFlags |= 0x800;
 }
+
 
 /* True when no unit with a handle is in death sequence phase 1 or 2. */
 s32 roboDeadseqNoneInProgress(void) {

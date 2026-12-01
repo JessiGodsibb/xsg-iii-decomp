@@ -13,7 +13,7 @@
 #include "ov02/robo_param.h"
 #include "main/assert_fail.h"
 #include "ov02/robo_battle.h"
-#include "ov02/tu090.h"
+void seStartDefaultVoice(int voice);
 
 /* The actor key and the saveStateIndexGet range (first, one past the last) for which roboParamPointsAreFixed returns 1, so that
  * roboParamAdjustCurrent leaves the points alone. */
@@ -100,7 +100,41 @@ extern const char gRoboBaseLevelAssert[];
 extern const char gRoboPointBonusMessage[];
 extern const char gRoboParamSourceFile[];
 
-INCLUDE_ASM("asm/nonmatchings/ov02/robo_param", roboParamAddAnimaPoints);
+void roboParamAddAnimaPoints(BattleActor *actor, s32 amount) {
+    s32 level;
+    s32 rate;
+    s32 base;
+    s32 scale;
+    s32 bonus;
+    s32 points;
+    s32 delta;
+
+    roboModeCostGet(actor, 3); /* the result is not used */
+    level = ROBO_ACTOR_STATS(actor)->currentPoints / ROBO_POINTS_PER_LEVEL;
+    if (amount > 0 && ROBO_ACTOR_STATS(actor)->activeMode <= 0 && ROBO_ACTOR_STATS(actor)->modeNumber != 0) {
+        if (!((u32) level < ROBO_ANIMA_BASE_LEVEL_COUNT)) {
+            assertFailed(gRoboBaseLevelAssert, gRoboParamSourceFile, 0x57);
+        }
+        rate = ROBO_ACTOR_STATS(actor)->currentPoints * 2 / 3 + 100;
+        base = gRoboAnimaPointBaseTable[level];
+        scale = 100;
+        if (unitPoolBonusGet(actor->battleUnit, 0xD, 1, &bonus) != 0) {
+            scale = bonus + 100;
+            func_001936F0(gRoboParamSourceFile, 0x65, gRoboPointBonusMessage, bonus, scale);
+        }
+        /* A separate statement: with the sum written as the call argument, after the points read, 49 words differ. */
+        delta = base + amount * scale / rate / 100;
+        points = ROBO_ACTOR_STATS(actor)->currentPoints;
+        roboParamAdjustCurrent(actor, delta);
+        if (points / ROBO_POINTS_PER_LEVEL < ROBO_ACTOR_STATS(actor)->currentPoints / ROBO_POINTS_PER_LEVEL) {
+            if (ROBO_ACTOR_STATS(actor)->currentPoints == roboParamCurrentModeCost(actor)) {
+                seStartDefaultVoice(0x22);
+            } else {
+                seStartDefaultVoice(0x21);
+            }
+        }
+    }
+}
 
 void roboParamAddGauge(BattleActor *actor, s32 delta) {
     s32 gauge;
@@ -311,9 +345,8 @@ void roboActorModeStart(BattleActor *actor, s32 modeNumber) {
     waitCount = gRoboModeInitialTable[modeNumber].waitCount;
     actor->modeActive = 1;
     actor->modeWaitCount = waitCount;
-    /* calcStatReset takes the ov02/tu060 BattleUnit; BattleUnitSide (ov02/tu071.h) is the other view of that record. */
-    calcStatReset((BattleUnit *) actorUnit, 0, -1);
-    calcStatReset((BattleUnit *) actor->battleUnit, 1, -1);
+    calcStatReset(actorUnit, 0, -1);
+    calcStatReset(actor->battleUnit, 1, -1);
     battleActorPostResetEvents(actor);
     effectHandle = battleActorSpawnEvent(actor, 0, ROBO_EFFECT_CATEGORY, 0x14);
     actor->modeSefHandle = effectHandle;
@@ -378,6 +411,7 @@ s32 func_00AA6F08(BattleActor *actor)
     }
     return 0;
 }
+
 
 s32 roboParamSumMatching(s32 bonusKind, s32 bonusSubKind, s32 *bonusTotal) {
     s32 bonus;

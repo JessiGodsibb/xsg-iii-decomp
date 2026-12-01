@@ -78,7 +78,38 @@ void queueRestartWithValue(BattleActor *commandUnit, s32 commandId) {
     queueAssertNotEmptyAndFlag(commandUnit);
 }
 
-INCLUDE_ASM("asm/nonmatchings/ov02/tu081", queuePush);
+void queuePush(BattleActor *commandUnit, s32 commandId) {
+    RoboCommandInfo info;
+    s32 commandCount;
+    s32 *countPtr;
+
+    if (commandUnit->commandCount >= (s32) (sizeof(commandUnit->commands) / sizeof(commandUnit->commands[0]))) {
+        func_001936A8(gQueueCommandLimitAssert, queueSourceFile, 0xA8, gQueueCommandLimitAssertFormat,
+                      commandUnit->messageParam, commandId);
+    }
+    if (commandUnit->execRequested != 0) {
+        func_001936F0(queueSourceFile, 0xAB, gQueueExecRequestedMessage);
+        return;
+    }
+    if ((u32) (commandId - ROBO_COMMAND_WEAPON_FIRST) < ROBO_COMMAND_WEAPON_COUNT) {
+        queueGetCommandInfo(commandUnit, commandId, &info);
+        if (info.hasTech == 0) {
+            func_001936F0(queueSourceFile, 0xB4, gQueueNoTechMessage, commandUnit->messageParam, commandId);
+            return;
+        }
+        if (info.affordable == 0) {
+            func_001936F0(queueSourceFile, 0xB9, gQueueEnergyShortMessage, commandUnit->messageParam, info.name,
+                          info.cost);
+            return;
+        }
+    }
+    /* Plain commands[commandCount++] (9 words) and the other plain increment forms (6 words or more) differ; the count
+     * is updated through a pointer. */
+    countPtr = &commandUnit->commandCount;
+    commandCount = *countPtr;
+    *countPtr = commandCount + 1;
+    commandUnit->commands[commandCount] = commandId;
+}
 
 void queueSetPair(BattleActor *commandUnit, s32 commandTargetIndex, s32 secondarySlot) {
     commandUnit->commandTargetIndex = commandTargetIndex;
@@ -153,6 +184,7 @@ void queueCommitWithMode(BattleActor *commandUnit, s32 commitMode) {
     roboBattleFlowSetState(3, queueSourceFile, 0x108);
     queueAdvance(commandUnit);
 }
+
 
 /* Queue commit that plays voice 0x25, spawns the actor event 0x13, starts motion 3 and sets flow state 6. */
 void queueCommitWithEvent(BattleActor *commandUnit) {
@@ -233,7 +265,41 @@ s16 queueGetSlotValue(BattleActor *commandUnit, s32 slotId) {
 extern const char gQueueNormalTechAssert[];
 extern const char gQueueWeaponDataAssert[];
 
-INCLUDE_ASM("asm/nonmatchings/ov02/tu081", queueGetTechNumber);
+s32 queueGetTechNumber(BattleActor *commandUnit, s32 commandId) {
+    s16 *normalTechs;
+    s32 index;
+    s32 value;
+    s16 *techNumber;
+    EquipRecord *weapon;
+
+    index = -1;
+    normalTechs = roboParamTouchKey(commandUnit);
+    if (normalTechs == 0) {
+        assertFailed(gQueueNormalTechAssert, queueSourceFile, 0x166);
+    }
+    if (roboCurrentIsPlayer(commandUnit) != 0) {
+        if (queueIsValidSlot(commandUnit->battle_key, commandId) != 0) {
+            value = queueGetSlotValue(commandUnit, commandId);
+            if (value != 0) {
+                weapon = ov02TemplateEntryGet(value);
+                if (weapon == 0) {
+                    assertFailed(gQueueWeaponDataAssert, queueSourceFile, 0x170);
+                }
+                index = weapon->techNumber - 1;
+            }
+        } else if (func_00AAC6C0(commandUnit->battle_key, commandId) != 0) {
+            index = ROBO_NORMAL_TECH_COUNT - 1;
+        }
+    } else {
+        index = commandId - ROBO_COMMAND_WEAPON_FIRST;
+    }
+    /* Plain normalTechs[index] compiled one word off (addu operand order); a local element pointer fixes the order. */
+    if ((u32) index < ROBO_NORMAL_TECH_COUNT) {
+        techNumber = normalTechs + index;
+        return *techNumber;
+    }
+    return 0;
+}
 
 s32 queueGetSlotCount(BattleActor *unusedActor) {
     return 6;

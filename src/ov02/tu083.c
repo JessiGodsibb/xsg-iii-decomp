@@ -61,7 +61,56 @@ void cfeDirectionFromAngles(float *direction, const float *angles);
 extern const char gRoboMapSuccessAssert[]; /* "bSuccess" */
 extern const char gRoboMapSourceFile[]; /* "robo_map.euc.c" */
 
-INCLUDE_ASM("asm/nonmatchings/ov02/tu083", monsRecordSpawnModel);
+/* Spawns the record's monster, attaches the sections of its model payload to the actor and sets up the four light
+ * directions of the record's light set (angles in radians). */
+void monsRecordSpawnModel(RoboBattleState *state) {
+    XenoLight *light = &state->light;
+    XenoActor *actor;
+    XcPayloadLinks *payload;
+    XcPayloadLinks *links;
+    void *fourthSection;
+
+    state->monster = monsterSpawn((void *) state->modelName);
+    actor = state->monster->actor;
+    func_001975C8(light);
+    /* The dispModel handle is the record's address in this engine, reused as a pointer here. */
+    if (xcLocatePayload(&payload, (u8 *)RgDispModelFindByName(state->modelName)) == 0) {
+        assertFailed(gRoboMapSuccessAssert, gRoboMapSourceFile, 127);
+    }
+    /* The local copy: reading `payload` directly was compiled and is 112 words instead of 114. */
+    links = payload;
+    actor->rsrc[0] = links->firstPresent != 0 ? (u8 *)links + links->firstOffset : 0;
+    actor->rsrc[1] = links->secondPresent != 0 ? (u8 *)links + links->secondOffset : 0;
+    fourthSection = links->fourthPresent != 0 ? (u8 *)links + links->fourthOffset : 0;
+    if (fourthSection != 0) {
+        seSetStateIndex((s32)fourthSection);
+    }
+    actor->unmodeled_09c = 0;
+    actor->unmodeled_0a0 = 0.4f;
+    XenoActorRebuildBuffers(actor);
+
+    light->directions[0][1] = 1.57079637f;
+    light->directions[0][0] = -1.30899692f;
+    light->directions[0][3] = 1.0f;
+    cfeDirectionFromAngles(light->directions[0], light->directions[0]);
+
+    light->directions[1][0] = -0.785398185f;
+    light->directions[1][1] = 4.71238899f;
+    light->directions[1][3] = 1.0f;
+    cfeDirectionFromAngles(light->directions[1], light->directions[1]);
+
+    light->directions[2][0] = -0.785398185f;
+    light->directions[2][1] = 0.0f;
+    light->directions[2][3] = 1.0f;
+    cfeDirectionFromAngles(light->directions[2], light->directions[2]);
+
+    light->fourthDirection[0] = -1.30899692f;
+    light->fourthDirection[1] = 0.34906587f;
+    light->fourthDirection[3] = 1.0f;
+    cfeDirectionFromAngles(light->fourthDirection, light->fourthDirection);
+
+    monsSlotShowActor(state->monster);
+}
 
 
 void monsRecordDestroy(RoboBattleState *state) {

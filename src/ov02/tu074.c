@@ -17,7 +17,45 @@ extern const char gStatusBitsAssertMessage[];
 s32 battleActorStartMotionLoop(BattleActor *actor, s32 mode, float channelValue, const char *callerFile,
                                int callerLine);
 
-INCLUDE_ASM("asm/nonmatchings/ov02/tu074", battleActorHandleMotionEnd);
+/* The actor's motion actor, or 0 without a unit. */
+static inline XenoActor *battleActorMotionActor(BattleActor *actor)
+{
+  return actor->battleUnit != 0 ? actor->battleUnit->motionActor : 0;
+}
+
+/* When the current motion is done, does what endAction says: hold, change to chainMotion, or restart the motion. */
+void battleActorHandleMotionEnd(BattleActor *actor)
+{
+  int rangeStart;
+  int rangeEnd;
+  float doneFrame;
+
+  XenoActorGetSlotRange(battleActorMotionActor(actor), battleActorMotionActor(actor)->currentMotionTable,
+                        battleActorMotionActor(actor)->currentMotionSlot, &rangeStart, &rangeEnd);
+  doneFrame = (float)(rangeEnd - actor->unk_CC);
+  if (doneFrame <= battleActorMotionActor(actor)->frame || XenoActorIsDone(battleActorMotionActor(actor)))
+  {
+    if (actor->endAction & BATTLE_MOTION_END_HOLD)
+    {
+      unitSetStatusBits(actor, 1);
+      actor->motionEnded = 1;
+    }
+    else if (actor->endAction & BATTLE_MOTION_END_CHAIN)
+    {
+      func_00AA5B20(actor, actor->chainMotion, 0, 0);
+      actor->chainMotion = 0;
+      actor->motionEnded = 1;
+    }
+    else
+    {
+      battleActorStartMotionLoop(actor, battleActorMotionActor(actor)->currentMotionSlot, 0.0f, gStatusBitsAssertFile,
+                                 0x59);
+      actor->motionEnded = 0;
+    }
+  }
+}
+
+
 
 void unitClearStatusBits(BattleActor *actor, s32 mask)
 {
@@ -100,11 +138,83 @@ extern const char gStatusBitsWeaponXhrAssertFormat[];
 extern const char gStatusBitsXapAssert[];
 extern const char gStatusBitsXapAssertFormat[];
 
+/* Starts the motion on the actor's motion actor and on those weapons in members that have rsrc[4], then sets the end
+ * action and the chain motion. The float must be the third parameter: with it last the wrappers below swap two saved
+ * registers (12 words). Codegen device: unk_CC is cleared before motionEnded; the other order differed by 2 words. */
 s32 battleActorStartMotion(BattleActor *actor, s32 mode, float channelValue, s32 chainMotion, s32 endAction,
-                           const char *callerFile, int callerLine);
-INCLUDE_ASM("asm/nonmatchings/ov02/tu074", battleActorStartMotion);
+                           const char *callerFile, int callerLine)
+{
+  int memberIndex;
 
-INCLUDE_ASM("asm/nonmatchings/ov02/tu074", battleActorStartExtMotion);
+  if (actor->battleUnit == 0 || actor->battleUnit->motionActor == 0)
+  {
+    func_001936A8(gRactorNullAssert, gStatusBitsAssertFile, 0x82, gCallerLocationFormat, callerFile, callerLine);
+  }
+  unitClearStatusBits(actor, -2);
+  unitSetStatusBits(actor, 2);
+  if (battleActorMotionActor(actor)->rsrc[2] == 0)
+  {
+    func_001936A8(gStatusBitsXhrAssert, gStatusBitsAssertFile, 0x8C, gStatusBitsXhrAssertFormat,
+                  roboBattleUnitSlot(actor), actor->battle_key, actor->messageParam);
+  }
+  XenoActorSetChannelValue(battleActorMotionActor(actor), channelValue);
+  XenoActorEnableChannel(battleActorMotionActor(actor));
+  XenoActorSetMode(battleActorMotionActor(actor), mode);
+  for (memberIndex = 0; memberIndex < WPN_EQU_MAX; memberIndex++)
+  {
+    if (actor->members[memberIndex] != 0 && actor->members[memberIndex]->rsrc[4] != 0)
+    {
+      if (actor->members[memberIndex]->rsrc[2] == 0)
+      {
+        func_001936A8(gStatusBitsWeaponXhrAssert, gStatusBitsAssertFile, 0x94, gStatusBitsWeaponXhrAssertFormat,
+                      roboBattleUnitSlot(actor), actor->battle_key, actor->messageParam);
+      }
+      XenoActorSetMode(actor->members[memberIndex], mode);
+    }
+  }
+  actor->endAction = endAction;
+  actor->chainMotion = chainMotion;
+  actor->unk_CC = 0;
+  actor->motionEnded = 0;
+  return 1;
+}
+
+/* Sets the channel value and enables the channels of the motion actor and of the weapon in members[3], then ends the
+ * motion as HOLD. Codegen device: the store order (motionEnded, unk_CC, chainMotion, then endAction) is the one that
+ * matches; the plain order (endAction first) differed by 2 rows. */
+void battleActorStartExtMotion(BattleActor *actor, const char *callerFile, int callerLine, float channelValue)
+{
+  XenoActor *weapon;
+
+  if (actor->battleUnit == 0 || actor->battleUnit->motionActor == 0)
+  {
+    func_001936A8(gRactorNullAssert, gStatusBitsAssertFile, 0xA9, gCallerLocationFormat, callerFile, callerLine);
+  }
+  unitClearStatusBits(actor, -2);
+  unitSetStatusBits(actor, 2);
+  if (battleActorMotionActor(actor)->rsrc[2] == 0)
+  {
+    func_001936A8(gStatusBitsXhrAssert, gStatusBitsAssertFile, 0xB3, gStatusBitsXhrAssertFormat,
+                  roboBattleUnitSlot(actor), actor->battle_key, actor->messageParam);
+  }
+  if (battleActorMotionActor(actor)->rsrc[5] == 0)
+  {
+    func_001936A8(gStatusBitsXapAssert, gStatusBitsAssertFile, 0xB4, gStatusBitsXapAssertFormat, actor->battle_key,
+                  actor->messageParam);
+  }
+  XenoActorSetChannelValue(battleActorMotionActor(actor), channelValue);
+  XenoActorEnableChannel(battleActorMotionActor(actor));
+  XenoActorSetModeInSlot(battleActorMotionActor(actor), 1, 0);
+  weapon = actor->members[3];
+  if (weapon != 0 && weapon->rsrc[5] != 0)
+  {
+    XenoActorSetModeInSlot(weapon, 1, 4);
+  }
+  actor->motionEnded = 0;
+  actor->unk_CC = 0;
+  actor->chainMotion = 0;
+  actor->endAction = BATTLE_MOTION_END_HOLD;
+}
 
 /* The three wrappers differ in endAction (stored at BattleActor +0xC8; chainMotion at +0xD4). */
 s32 battleActorStartMotionLoop(BattleActor *actor, s32 mode, float channelValue, const char *callerFile, int callerLine)
@@ -147,4 +257,65 @@ void battleActorStateReset(BattleActor *actor, const Vector4 *stateTarget)
 
 extern int gMoveScriptActorStates[]; /* the actor state for each motion script motion, 0 for none */
 
-INCLUDE_ASM("asm/nonmatchings/ov02/tu074", battleActorUpdateMoveScript);
+/* Runs the actor's move script: moves and turns the actor by it, changes the actor state with the script's motion and
+ * ends states 6..12 when the script has finished; while unk_224 is set, keeps the actor facing the script's target.
+ * Codegen device: the nested ifs; one && of the two bounds is merged into a single compare (11 words). */
+void battleActorUpdateMoveScript(BattleActor *actor)
+{
+  MoveScriptPlayer *pl = &actor->moveScript;
+  Vector4 vec;
+  Vector4 lookRotation;
+  int motionIndex;
+  int motion;
+
+  if (actor->battleUnit != 0 && actor->battleUnit->motionActor != 0)
+  {
+    if (moveScriptIsEnable(pl) != 0)
+    {
+      if (actor->stateTarget != 0)
+      {
+        if (func_00A9EF60(pl, &vec) != 0)
+        {
+          battleActorSetPosition(actor, &vec);
+        }
+        moveScriptUpdateVectors(pl, &actor->position, &actor->rotation, actor->stateTarget);
+        if (func_00A9F190(pl, &vec) != 0)
+        {
+          vec.x = actor->rotation.x;
+          battleActorSetRotation(actor, &vec);
+        }
+        if (moveScriptIsFinished(pl) != 0)
+        {
+          if ((unsigned int)actor->actorState < 13)
+          {
+            if ((unsigned int)actor->actorState >= 6)
+            {
+              func_00AA5B20(actor, 2, 0, 0);
+            }
+          }
+        }
+        else if (moveScriptIsAttackEnded(pl) == 0 && func_00A9F4F0(pl, &motionIndex) != 0)
+        {
+          motion = gMoveScriptActorStates[motionIndex];
+          if (motion != 0 && actor->actorState != motion)
+          {
+            if (actor->unk_220 == 0 && motion < 13 && motion >= 7)
+            {
+              battleActorClearSideRecord(actor, 0x11);
+              battleActorSpawnEvent(actor, actor, ROBO_ACTOR_STATS(actor)->sequenceIndex, 9);
+              actor->unk_220 = 1;
+            }
+            func_00AA5B20(actor, motion, 0, 0);
+          }
+        }
+      }
+    }
+    if (actor->unk_224 != 0 && moveScriptIsEnable(pl) != 0)
+    {
+      xglVectorLookRotation(&lookRotation, &actor->position, &actor->moveScript.targetPosition);
+      lookRotation.y = actor->rotation.y;
+      lookRotation.z = 0.0f;
+      battleActorSetRotation(actor, &lookRotation);
+    }
+  }
+}

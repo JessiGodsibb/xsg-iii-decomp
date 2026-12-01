@@ -69,14 +69,84 @@ extern const char gBattleBicInfoAssert[];  /* "pBICInfo" */
 extern const char gBattleBicIndexAssertFormat[];  /* the assert's format: the BIC key */
 void *memset(void *destination, int value, unsigned int count);
 
-INCLUDE_ASM("asm/nonmatchings/ov02/tu071", battleActorInit);
+/* Initialises the battle actor of the given key from its table entry. */
+void battleActorInit(BattleActor *actor, s32 battleKey) {
+    GameOverTableEntry *entry;
+
+    entry = func_001B5C68(battleKey);
+    if (entry == 0) {
+        func_001936A8(gBattleBicInfoAssert, gBattleSourceFile, 0x3F, gBattleBicIndexAssertFormat, battleKey);
+    }
+    memset(actor, 0, sizeof(BattleActor));
+    actor->battle_key = battleKey;
+    actor->entryKey = entry->key;
+    actor->secondRecordKey = entry->secondRecordKey;
+    actor->messageParam = RgDispModelFlush(battleKey);
+    actor->gauge = 1;
+    queueReset(actor);
+    actor->actorState = 0;
+    actor->endAction = 0;
+    actor->unk_CC = 0;
+    actor->chainMotion = 0;
+    actor->motionEnded = 1;
+    QuadwordCopy(&actor->position, &gDefaultSpringOffset);
+    QuadwordCopy(&actor->targetPosition, &gDefaultSpringOffset);
+    QuadwordCopy(&actor->homePosition, &gDefaultSpringOffset);
+    QuadwordCopy(&actor->rotation, &gDefaultSpringOffset);
+    QuadwordCopy(&actor->targetRotation, &gDefaultSpringOffset);
+    QuadwordCopy(&actor->homeRotation.vector, &gDefaultSpringOffset);
+    actor->ratioShadow = 1.0f;
+    actor->ratio = 1.0f;
+    actor->unk_EC = 15.0f;
+    actor->updateFrameCount = 1;
+    actor->unitIndex = 0;
+    actor->actorFlags = 1;
+    roboDeadseqSetFirstMotion(actor);
+    vectorRowsZero(&actor->vectorRows);
+}
 
 /* Callees defined further down this file. */
 void battleActorReleaseWeapon(BattleActor *actor, s32 index);
 void battleActorReleaseUnit(BattleActor *actor);
 void battleActorDetachUnitSide(BattleActor *actor);
 
-INCLUDE_ASM("asm/nonmatchings/ov02/tu071", battleActorRemove);
+void battleActorRemove(BattleActor *actor, s32 flag) {
+    s32 slot;
+    s32 i;
+    BattleActor *unit;
+    BattleStats *stats;
+
+    if (battleActorHasUnitHandle(actor) == 0) {
+        return;
+    }
+    roboActorModeEnd(actor);
+    battleActorHide(actor);
+    for (i = 0; i < WPN_EQU_MAX; i++) {
+        battleActorReleaseWeapon(actor, i);
+    }
+    battleActorReleaseUnit(actor);
+    if (flag != 0) {
+        actor->actorFlags |= 0x400;
+        if (actor->active != 0) {
+            slot = roboBattleUnitSlot(actor) + 1;
+            for (i = 0; i < ROBO_BATTLE_PLAYER_COUNT; i++) {
+                if (slot >= ROBO_BATTLE_PLAYER_COUNT) {
+                    slot -= ROBO_BATTLE_PLAYER_COUNT;
+                }
+                unit = roboBattleUnitGet(slot, gBattleSourceFile, 0x9B);
+                if (battleActorHasUnitHandle(unit) != 0) {
+                    stats = ROBO_ACTOR_STATS(unit);
+                    if (stats->hp > 0) {
+                        roboParamSetActive(unit, 1);
+                        break;
+                    }
+                }
+            }
+        }
+    }
+    roboParamSetActive(actor, 0);
+    battleActorDetachUnitSide(actor);
+}
 
 extern const char gBattleAssertUnitSideNull[];
 extern const char gBattleAssertEntryNull[];
@@ -151,6 +221,7 @@ void battleActorReleaseUnit(BattleActor *actor) {
 }
 
 INCLUDE_ASM("asm/nonmatchings/ov02/tu071", func_00AA2A30);
+
 
 void func_00AA2D88(BattleActor *actor) {
     roboDeadseqSetFirstMotion(actor);
@@ -374,13 +445,49 @@ s32 battleActorFirstAllySlot(BattleActor *actor) {
     return found;
 }
 
+
 /* The stagger of the enemies' start frames: the slot ring, the frames between two enemies and the share of the
  * motion's range they are spread over. */
 #define ENEMY_STAGGER_SLOTS 5
 #define ENEMY_STAGGER_FRAMES 4.0f
 #define ENEMY_STAGGER_RANGE_SHARE 0.4f
 
-INCLUDE_ASM("asm/nonmatchings/ov02/tu071", battleActorResetForTurn);
+void battleActorResetForTurn(BattleActor *actor) {
+    struct XenoActor *motion;
+    float span;
+    float offset;
+
+    roboBattleUnitSlot(actor);
+    if (actor->battleUnit == 0 || actor->battleUnit->motionActor == 0) {
+        return;
+    }
+    actor->unk_240 = 0;
+    unitCommandQueueReset(actor->battleUnit);
+    vectorRowsZero(&actor->vectorRows);
+    battleActorStateReset(actor, 0);
+    if (battleSlotHasUnitHandle(actor->unitIndex) == 0) {
+        battleActorStoreAndRefresh(actor, battleActorFirstOpponentSlot(actor));
+    }
+    battleActorSetPosition(actor, &actor->homePosition);
+    battleActorSetDispatchMode(actor, 1);
+    func_00AA5B20(actor, 1, 0, 0);
+    if (roboCurrentIsEnemy(actor) != 0) {
+        motion = actor->battleUnit != 0 ? actor->battleUnit->motionActor : 0;
+        span = (motion->motionKeys[0]->rangeMax - motion->motionKeys[0]->rangeMin) * ENEMY_STAGGER_RANGE_SHARE;
+        offset = (float) ((roboBattleUnitSlot(actor) - ROBO_BATTLE_PLAYER_COUNT) % ENEMY_STAGGER_SLOTS)
+                 * ENEMY_STAGGER_FRAMES;
+        if (offset < span) {
+            motion->frame = motion->motionKeys[0]->rangeMin + offset;
+            /* XenoActor.stateFlags is the start of motion state A, a TiMRState. */
+            tiMRStateSetPosition((TiMRState *) &motion->stateFlags, motion->frame);
+        }
+    }
+    actor->ratioShadow = 1.0f;
+    actor->ratio = 1.0f;
+    battleActorApplyModeFlags(actor, 3);
+    battleActorRequestSlotState(actor);
+    battleActorSetDispatchMode(actor, 0);
+}
 
 void battleActorApplyPendingHalfTurn(BattleActor *actor) {
     BattleUnitSide *unitSide;
@@ -614,7 +721,47 @@ extern const char gBattleExtMotionAssertFormat[];
 extern const char gBattleExtSoundCondition[];  /* "pExtSound" */
 extern const char gBattleExtSoundMessage[];  /* the log message: sound not found */
 
-INCLUDE_ASM("asm/nonmatchings/ov02/tu071", battleActorAttachActionPayload);
+/* Applies the action entry's weapon data to the actor and attaches the sections of the fixed payload: the first is
+ * the extended motion, the second the result data, the third is the extended sound.
+ * extMotion and resultData are pointers: stored as ints the function differs by 17 words, because the next section's
+ * load cannot move above the store. */
+void battleActorAttachActionPayload(BattleActor *actor, s32 actionNumber) {
+    CombatCommand *entry;
+    EquipRecord *weapon;
+    s32 templateNo;
+    XcPayloadLinks *payload;
+    u8 *extSound;
+
+    entry = ov02ActionEntryGet(actionNumber);
+    templateNo = entry->templateId;
+    if (templateNo != 0) {
+        ROBO_ACTOR_STATS(actor)->weapons[3] = templateNo;
+        weapon = ov02TemplateEntryGet(templateNo);
+        ROBO_ACTOR_STATS(actor)->joints[3] = weapon->joint;
+    }
+    if (xcLocatePayload(&payload, (u8 *) BATTLE_PAYLOAD_ADDRESS) == 0) {
+        assertFailed(gBattlePayloadAssert, gBattleSourceFile, 0x4B6);
+    }
+    actor->resultData = payload->secondPresent != 0 ? (u8 *) payload + payload->secondOffset : 0;
+    actor->extMotion = payload->firstPresent != 0 ? (u8 *) payload + payload->firstOffset : 0;
+    extSound = payload->thirdPresent != 0 ? (u8 *) payload + payload->thirdOffset : 0;
+    if (actor->battleUnit == 0 || actor->battleUnit->motionActor == 0) {
+        assertFailed(gBattleRactorAssert, gBattleSourceFile, 0x4BC);
+    }
+    if (battleActorMotionActor(actor)->rsrc[2] == 0) {
+        func_001936A8(gBattleRactorXhrAssert, gBattleSourceFile, 0x4BD, gBattleRactorXhrAssertFormat,
+                      actor->battle_key, actor->messageParam);
+    }
+    if (actor->extMotion == 0) {
+        func_001936A8(gBattleExtMotionAssert, gBattleSourceFile, 0x4BE, gBattleExtMotionAssertFormat,
+                      actor->battle_key, actor->messageParam);
+    }
+    if (extSound == 0) {
+        func_00193730(gBattleExtSoundCondition, gBattleSourceFile, 0x4C1, gBattleExtSoundMessage);
+    } else {
+        seSetSoundStateValue((s32) extSound);
+    }
+}
 
 extern const char gBattleResultEventOwner[];
 extern const char gBattleResultEventArgument[];

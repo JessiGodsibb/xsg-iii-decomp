@@ -195,7 +195,64 @@ void soundSlotEnable(SoundSlotRecord *soundSlot);
 void soundConfirmLoad(const char *path);
 void captionTableReset(void);
 
-INCLUDE_ASM("asm/nonmatchings/ov02/tu065", soundSlotStart);
+void soundSlotStart(s32 index, const SoundSlotImage *image, const char **captionName, s32 flags)
+{
+    SoundSlotRecord *soundSlot = &gSoundSlots.slots[index];
+    const Vector4 *rotation;
+    u32 offset;
+    s32 placement;
+
+    soundSlot->inUse = 1;
+    soundSlot->tag = flags;
+    soundSlot->image = image;
+    soundSlot->captionName = captionName;
+    soundSlot->playState = 0;
+    soundSlot->timer = 0;
+    soundSlot->unk_40.x = 1.0f;
+    soundSlot->unk_40.y = 0.0f;
+    soundSlot->unk_40.z = 1.0f;
+    soundSlot->unk_40.w = 1.0f;
+    soundSlot->unk_7C = 1.0f;
+    soundSlot->unk_80 = 100.0f;
+    soundSlot->unk_84 = 80.0f;
+    soundSlot->unk_74 = 0;
+    soundSlot->unk_78 = 2;
+
+    if (flags & SOUND_SLOT_FLAG_LEFT) {
+        placement = SOUND_SLOT_PLACEMENT_LEFT;
+    } else if (flags & SOUND_SLOT_FLAG_RIGHT) {
+        placement = SOUND_SLOT_PLACEMENT_RIGHT;
+    } else {
+        placement = SOUND_SLOT_PLACEMENT_CENTER;
+    }
+
+    xglMatrixStackUnit();
+    /* A byte offset advanced in place: &gSoundSlotPlacements[placement].translation / .rotation was compiled and keeps
+     * the same 118 words but adds 16 to the table address and swaps s0/s1 (12 words). */
+    offset = placement * sizeof(SoundSlotPlacement);
+    xglMatrixStackTrans((const Vector4 *) ((const u8 *) gSoundSlotPlacements + offset));
+    offset += sizeof(Vector4);
+    rotation = (const Vector4 *) ((const u8 *) gSoundSlotPlacements + offset);
+    xglMatrixStackRotY(rotation->x);
+    xglMatrixStackRotX(rotation->y);
+    xglMatrixStackSave(soundSlot->matrix);
+
+    if (image != 0) {
+        sprintf(gSoundSlotPathBuffer, gBattleFaceImageFormat, image->name);
+        soundSlotJpegLoad(soundSlot, gSoundSlotPathBuffer, image->unk_04);
+    } else {
+        soundSlotEnable(soundSlot);
+    }
+    if (captionName != 0) {
+        xglGetLanguageCode(gSoundSlotLanguageCode);
+        sprintf(gSoundSlotPathBuffer, gBattleCaptionPathFormat, gSoundSlotLanguageCode, *captionName);
+        if (xglCdGetFileSize(gSoundSlotPathBuffer) > 0) {
+            soundConfirmLoad(gSoundSlotPathBuffer);
+        } else {
+            captionTableReset();
+        }
+    }
+}
 
 extern const char gMoviePlayFormat[];   /* "bat_voice\\%s" */
 extern char gMoviePlayBuffer[];

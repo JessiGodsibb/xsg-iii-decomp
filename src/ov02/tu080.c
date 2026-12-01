@@ -34,4 +34,35 @@ float func_001971E8(float angle);
 void xglCameraSetPadPort(XglCamera *camera, int port);
 void func_00193850(int held, int pressed, int repeated, int rightX, int rightY, int leftX, int leftY);
 
-INCLUDE_ASM("asm/nonmatchings/ov02/tu080", ov02DebugCameraUpdate);
+/* Debug camera pad handling on port 0: triangle snaps the yaw to the nearest 30 degree step, square zeroes
+ * the pitch, and the remaining buttons and sticks drive the camera through the pad override. */
+void ov02DebugCameraUpdate(void) {
+    XglCamera *camera;
+    PadRecordUnaligned pad;
+    float yaw;
+    float target;
+
+    camera = xglStudioGetCamera2(0);
+    pad = *(PadRecordUnaligned *) padGetPortData(0);
+    camera->cameraState = 2;
+    if (pad.pressed & PAD_TRIANGLE) {
+        yaw = func_001971E8(camera->travel.rotation.y);
+        for (target = 0.0f; target < YAW_FULL_TURN; target += YAW_SNAP_STEP) {
+            if (__builtin_fabsf(yaw - target) < YAW_SNAP_TOLERANCE) {
+                camera->travel.rotation.y = target;
+                break;
+            }
+        }
+    }
+    if (pad.pressed & PAD_SQUARE) {
+        /* Through the union (alias set 0): the plain travel.rotation.x store was compiled and loses the
+         * reload of pad.pressed after it (3 rows, 2 words short). */
+        ((Vector4Elements *) &camera->travel.rotation)->component[0] = 0.0f;
+    }
+    camera->travel.focus = DEBUG_CAMERA_FOCUS;
+    pad.held &= ~DEBUG_CAMERA_RESERVED_BUTTONS;
+    pad.pressed &= ~DEBUG_CAMERA_RESERVED_BUTTONS;
+    pad.repeated &= ~DEBUG_CAMERA_RESERVED_BUTTONS;
+    xglCameraSetPadPort(camera, 1);
+    func_00193850(pad.held, pad.pressed, pad.repeated, pad.rightX, pad.rightY, pad.leftX, pad.leftY);
+}

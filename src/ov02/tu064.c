@@ -96,7 +96,33 @@ typedef struct GifLine {
     unsigned char color[2][4];
 } GifLine;
 
-INCLUDE_ASM("asm/nonmatchings/ov02/tu064", gsPacketAddLine2D);
+/* Adds a line in screen coordinates, transformed by matrix (or not, for 0).
+ * The end points are DoublewordAlignedVector4: declared as plain Vector4 the function differs by 44 words. */
+void gsPacketAddLine2D(GifLine *line, Matrix4 matrix) {
+    DoublewordAlignedVector4 start = {line->x0, line->y0, 0.0f, 1.0f};
+    DoublewordAlignedVector4 end = {line->x1, line->y1, 0.0f, 1.0f};
+
+    if (gGifAdBufferState == GIF_AD_BUFFER_CLOSED) {
+        assertFailed(gGifAdAssertMessage, gGifAdAssertFile, 0x72);
+    }
+    xglMatrixStackUnit();
+    if (matrix != 0) {
+        xglMatrixStackMul(matrix);
+    }
+    xglMatrixStackMulVector(&start, &start);
+    xglMatrixStackMulVector(&end, &end);
+    gsPacketAddAD(GS_PRIM, GS_SET_PRIM(GS_PRIM_LINE, 1, 0, 0, 1, 0, 1, 0, 0));
+    gsPacketAddAD(GS_RGBAQ, GS_SET_RGBAQ(line->color[0][0], line->color[0][1], line->color[0][2],
+                                         line->color[0][3], 0));
+    gsPacketAddAD(GS_XYZ2, GS_SET_XYZ((int) (start.x * GS_SUBPIXEL_SCALE) + GIF_VERTEX_ORIGIN_X,
+                                      (int) (start.y * GS_SUBPIXEL_SCALE) + GIF_VERTEX_ORIGIN_Y,
+                                      (u64) (float) line->z));
+    gsPacketAddAD(GS_RGBAQ, GS_SET_RGBAQ(line->color[1][0], line->color[1][1], line->color[1][2],
+                                         line->color[1][3], 0));
+    gsPacketAddAD(GS_XYZ2, GS_SET_XYZ((int) (end.x * GS_SUBPIXEL_SCALE) + GIF_VERTEX_ORIGIN_X,
+                                      (int) (end.y * GS_SUBPIXEL_SCALE) + GIF_VERTEX_ORIGIN_Y,
+                                      (u64) (float) line->z));
+}
 
 /* Two-vertex line for the camera path: the positions are Vector4s at 0x00 and 0x10, and the RGBA bytes of the two
  * vertices follow at 0x20 and 0x24. */
@@ -105,7 +131,43 @@ typedef struct ClipLine {
     unsigned char color[2][4];
 } ClipLine;
 
-INCLUDE_ASM("asm/nonmatchings/ov02/tu064", gsPacketAddLine3D);
+/* Adds a 3D line through every enabled studio camera, unless an end is clipped.
+ * Codegen devices: a loop over the two vertices differs by 98 words, so the pair is written out in order. The screen
+ * array is declared before viewMatrix so that the locals land at the original stack offsets. */
+void gsPacketAddLine3D(ClipLine *line, Matrix4 matrix) {
+    int studio;
+    XglCamera *camera;
+    ScreenVector4 screen[2];
+    Matrix4 viewMatrix;
+
+    if (gGifAdBufferState == GIF_AD_BUFFER_CLOSED) {
+        assertFailed(gGifAdAssertMessage, gGifAdAssertFile, 0x89);
+    }
+    gsPacketAddAD(GS_PRIM, GS_SET_PRIM(GS_PRIM_LINE, 1, 0, 0, 1, 0, 1, 0, 0));
+    for (studio = 0; studio < CAMERA_STUDIO_COUNT; studio++) {
+        camera = xglStudioSelectGetActiveCamera(studio);
+        if (pxyCameraEnabled[studio] == 0 || camera == 0) {
+            continue;
+        }
+        xglMatrixStackUnit();
+        xglMatrixStackMul(camera->volume[0].viewMatrix);
+        if (matrix != 0) {
+            xglMatrixStackMul(matrix);
+        }
+        xglMatrixStackSave(viewMatrix);
+        _CurMatrixSet(&viewMatrix);
+        _CurSetViewScaleTrans(&camera->screen.screenScale, &camera->screen.screenOffset);
+        if (_CurRotTransPersClipScreen(&screen[0], &line->position[0]) == 0 &&
+            _CurRotTransPersClipScreen(&screen[1], &line->position[1]) == 0) {
+            gsPacketAddAD(GS_RGBAQ, GS_SET_RGBAQ(line->color[0][0], line->color[0][1], line->color[0][2],
+                                                 line->color[0][3], 0));
+            gsPacketAddAD(GS_XYZ2, GS_SET_XYZ(screen[0].x, screen[0].y, screen[0].z));
+            gsPacketAddAD(GS_RGBAQ, GS_SET_RGBAQ(line->color[1][0], line->color[1][1], line->color[1][2],
+                                                 line->color[1][3], 0));
+            gsPacketAddAD(GS_XYZ2, GS_SET_XYZ(screen[1].x, screen[1].y, screen[1].z));
+        }
+    }
+}
 
 /* One integer vertex with its RGBA bytes. */
 typedef struct GifVertex {
@@ -123,7 +185,47 @@ typedef struct GifVertexList {
     GifVertex *vertices;
 } GifVertexList;
 
-INCLUDE_ASM("asm/nonmatchings/ov02/tu064", gsPacketAddStrip2D);
+/* The union and the pointer parameter are codegen devices. With a plain Vector4 return and local, gsPacketAddStrip2D
+ * compiles to 112 words instead of 108 (27 differing rows); returning DoublewordAlignedVector4 into a Vector4 local
+ * keeps 108 words but differs in 42 rows. */
+static inline DoublewordVector4 gifVertexPoint(const GifVertex *vertex) {
+    DoublewordVector4 point;
+
+    point.vector.x = vertex->x;
+    point.vector.y = vertex->y;
+    point.vector.z = 0.0f;
+    point.vector.w = 1.0f;
+    return point;
+}
+
+/* Adds a triangle strip in screen coordinates, transformed by matrix (or not, for 0). */
+void gsPacketAddStrip2D(GifVertexList *list, Matrix4 matrix) {
+    Matrix4 viewMatrix;
+    DoublewordVector4 point;
+    GifVertex *vertices;
+    int i;
+
+    vertices = list->vertices;
+    if (gGifAdBufferState == GIF_AD_BUFFER_CLOSED) {
+        assertFailed(gGifAdAssertMessage, gGifAdAssertFile, 0xB0);
+    }
+    xglMatrixStackUnit();
+    if (matrix != 0) {
+        xglMatrixStackMul(matrix);
+    }
+    xglMatrixStackSave(viewMatrix);
+    gsPacketAddAD(GS_PRIM, GS_SET_PRIM(GS_PRIM_TRIANGLE_STRIP, 1, 0, 0, 1, 0, 1, 0, 0));
+    for (i = 0; i < list->count; i++) {
+        point = gifVertexPoint(&vertices[i]);
+        xglVectorMulMat(&point.vector, viewMatrix, &point.vector);
+        gsPacketAddAD(GS_RGBAQ, GS_SET_RGBAQ(vertices[i].colorR, vertices[i].colorG, vertices[i].colorB,
+                                             vertices[i].colorA, 0));
+        gsPacketAddAD(GS_XYZ2,
+                      GS_SET_XYZ((int) (point.vector.x * GS_SUBPIXEL_SCALE) + GIF_VERTEX_ORIGIN_X,
+                                 (int) (point.vector.y * GS_SUBPIXEL_SCALE) + GIF_VERTEX_ORIGIN_Y,
+                                 (u64) (float) vertices[i].z));
+    }
+}
 
 /* One clip vertex: the position, the RGBA bytes read by the packet loop, and the unused tail. */
 typedef struct ClipVertex {
@@ -140,7 +242,40 @@ typedef struct ClipVertexList {
     ClipVertex *vertices;
 } ClipVertexList;
 
-INCLUDE_ASM("asm/nonmatchings/ov02/tu064", gsPacketAddStrip3D);
+/* Adds a 3D triangle strip through every enabled studio camera; clipped vertices are left out. */
+void gsPacketAddStrip3D(ClipVertexList *list, Matrix4 matrix) {
+    int studio;
+    int j;
+    XglCamera *camera;
+    Matrix4 viewMatrix;
+    ScreenVector4 screen;
+
+    if (gGifAdBufferState == GIF_AD_BUFFER_CLOSED) {
+        assertFailed(gGifAdAssertMessage, gGifAdAssertFile, 0xCA);
+    }
+    for (studio = 0; studio < CAMERA_STUDIO_COUNT; studio++) {
+        camera = xglStudioSelectGetActiveCamera(studio);
+        if (pxyCameraEnabled[studio] == 0 || camera == 0) {
+            continue;
+        }
+        xglMatrixStackUnit();
+        xglMatrixStackMul(camera->volume[0].viewMatrix);
+        if (matrix != 0) {
+            xglMatrixStackMul(matrix);
+        }
+        xglMatrixStackSave(viewMatrix);
+        _CurMatrixSet(&viewMatrix);
+        _CurSetViewScaleTrans(&camera->screen.screenScale, &camera->screen.screenOffset);
+        gsPacketAddAD(GS_PRIM, GS_SET_PRIM(GS_PRIM_TRIANGLE_STRIP, 1, 0, 0, 1, 0, 1, 0, 0));
+        for (j = 0; j < list->count; j++) {
+            if (_CurRotTransPersClipScreen(&screen, &list->vertices[j].position) == 0) {
+                gsPacketAddAD(GS_RGBAQ, GS_SET_RGBAQ(list->vertices[j].colorR, list->vertices[j].colorG,
+                                                     list->vertices[j].colorB, list->vertices[j].colorA, 0));
+                gsPacketAddAD(GS_XYZ2, GS_SET_XYZ(screen.x, screen.y, screen.z));
+            }
+        }
+    }
+}
 
 INCLUDE_ASM("asm/nonmatchings/ov02/tu064", func_00A9C330);
 
@@ -188,7 +323,32 @@ extern const char gGifAdTexTransAssert[];
 extern const char gGifAdPixelAssert[];
 void gsImageUpload(const void *data, s32 dbp, u32 width, s32 height, u32 qwc);
 
-INCLUDE_ASM("asm/nonmatchings/ov02/tu064", gsTextureTransfer);
+void gsTextureTransfer(const GifAdTextureDesc *desc, const void *data) {
+    if (desc == 0) {
+        assertFailed(gGifAdTexTransAssert, gGifAdAssertFile, 0x211);
+    }
+    if (data == 0) {
+        assertFailed(gGifAdPixelAssert, gGifAdAssertFile, 0x212);
+    }
+    if (gGifAdBufferState == GIF_AD_BUFFER_CLOSED) {
+        assertFailed(gGifAdAssertMessage, gGifAdAssertFile, 0x214);
+    }
+    /* The plain if / else-if / else chain compiles with the
+     * GS_PSMT8 test inverted (11 words); the switch gives the original dispatch order. */
+    switch (desc->psm) {
+    case GS_PSMT8:
+        gsImageUpload(data, desc->dbp, desc->width, desc->height, desc->width * desc->height / 16);
+        break;
+    case GS_PSMT4:
+        gsImageUpload(data, desc->dbp, desc->width, desc->height, desc->width * desc->height / 32);
+        break;
+    default:
+        gsImageUpload(data, desc->dbp, desc->width, desc->height, desc->width * desc->height / 4);
+        break;
+    }
+    /* The builtin: a declared memcpy is emitted as a call here (20 words differ). */
+    __builtin_memcpy(gGifAdTextureDesc, desc, GIF_AD_TEXTURE_BYTES);
+}
 
 /* VIF code DIRECT; the low halfword is the quadword count. */
 #define VIF_CODE_DIRECT 0x50000000
@@ -227,4 +387,19 @@ void sceVif1PkAddDataN(XglPacket *packet, const void *data, unsigned int count);
 void sceVif1PkRef(XglPacket *packet, const void *data, unsigned int qwc, unsigned int code0, unsigned int code1,
                   unsigned int flags);
 
-INCLUDE_ASM("asm/nonmatchings/ov02/tu064", gsImageUpload);
+/* Uploads qwc quadwords of PSMCT32 image data to the texture area of GS memory. */
+void gsImageUpload(const void *data, s32 dbp, u32 width, s32 height, u32 qwc) {
+    XglPacket *packet;
+
+    packet = xglPacketGetCurrent();
+    gGifAdImageSetupPacket.bitbltbuf.gsRegisterValue =
+        GS_SET_BITBLTBUF(0, 0, 0, dbp + GS_TEXTURE_BASE_BLOCK, width >> 6, GS_PSMCT32);
+    gGifAdImageSetupPacket.trxreg.gsRegisterValue = GS_SET_TRXREG(width, height);
+    gGifAdImageTagPacket.gifTag[0] = GIF_SET_TAG(qwc, 0, 0, 0, GIF_FLG_IMAGE, 0);
+
+    sceVif1PkCnt(packet, 0);
+    sceVif1PkAddDataN(packet, &gGifAdImageSetupPacket, sizeof(gGifAdImageSetupPacket) / sizeof(u32));
+    sceVif1PkRef(packet, &gGifAdImageTagPacket, sizeof(gGifAdImageTagPacket) / 16, 0, 0, 0);
+    sceVif1PkRef(packet, data, qwc, 0, qwc | VIF_CODE_DIRECT, 0);
+    sceVif1PkRef(packet, &gGifAdTexFlushPacket, sizeof(gGifAdTexFlushPacket) / 16, 0, 0, 0);
+}

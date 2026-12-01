@@ -75,6 +75,7 @@ void moveScriptEndAttack(MoveScriptPlayer *pPl) {
     pPl->motion = MVS_MOTION_ATTACKEND;
 }
 
+
 void moveScriptUpdateVectors(MoveScriptPlayer *pPl, const Vector4 *position, const Vector4 *rotation,
                              const Vector4 *targetPosition) {
     QuadwordCopy(&pPl->vectors[3], &pPl->vectors[0]);
@@ -91,7 +92,33 @@ INCLUDE_ASM("asm/nonmatchings/ov02/tu067", func_00A9F190);
 
 extern const char gMoveScriptPmvsAssert[]; /* the assert text of moveScriptMotionAtFrameGet */
 
-INCLUDE_ASM("asm/nonmatchings/ov02/tu067", moveScriptMotionAtFrameGet);
+/* The motion of the last motion key reached at the current frame (STAND before the first one). The keys are
+ * (frame, motion) byte pairs. When mirrorSign is negative, the LEFT and UP motions are exchanged. */
+s32 moveScriptMotionAtFrameGet(MoveScriptPlayer *pPl) {
+    const u8 *pKeys;
+    s32 motion = MVS_MOTION_STAND;
+    s32 i;
+
+    if (pPl->pMVS == 0) {
+        assertFailed(gMoveScriptPmvsAssert, gMoveScriptSourceFile, 0x1C0);
+    }
+    pKeys = pPl->motionKeys + pPl->pMVS->motionKeyIndex * 2;
+    /* The motion is taken in the increment: with it at the end of the body (the plain form) the loop test is not
+     * duplicated before the loop and 39 words differ. */
+    for (i = 0; i < pPl->pMVS->motionKeyCount; motion = pKeys[i * 2 + 1], i++) {
+        if (pPl->currentFrame < (f32) pKeys[i * 2]) {
+            break;
+        }
+    }
+    if (pPl->mirrorSign < 0.0f) {
+        if (motion == MVS_MOTION_UP) {
+            motion = MVS_MOTION_LEFT;
+        } else if (motion == MVS_MOTION_LEFT) {
+            motion = MVS_MOTION_UP;
+        }
+    }
+    return motion;
+}
 
 INCLUDE_ASM("asm/nonmatchings/ov02/tu067", func_00A9F4F0);
 

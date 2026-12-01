@@ -17,7 +17,34 @@ extern const char gRoboParamSourceFile[];
 extern const char gRoboTechAssert[];
 extern const s32 gRoboModeChanceBonus[4]; /* indexed by BattleStats.activeMode */
 
-INCLUDE_ASM("asm/nonmatchings/ov02/robo_attackseq", roboAttackBonusChanceGet);
+/* The percent chance roboAttackSeqUpdateBonus rolls against: the mode bonus of every player unit plus the chance
+ * bonus of every queued tech; 0 unless the actor is the player's. */
+void roboAttackBonusChanceGet(BattleActor *actor, s32 *chance) {
+    s32 modeSum = 0;
+    s32 techSum = 0;
+    s32 index;
+    BattleActor *unit;
+    CombatCommand *tech;
+
+    if (roboCurrentIsPlayer(actor) == 0) {
+        *chance = 0;
+        return;
+    }
+    for (index = 0; index < ROBO_BATTLE_PLAYER_COUNT; index++) {
+        unit = roboBattleUnitGet(index, gRoboParamSourceFile, 0x1A3);
+        if (battleActorHasUnitHandle(unit) != 0) {
+            modeSum += gRoboModeChanceBonus[ROBO_ACTOR_STATS(unit)->activeMode];
+        }
+    }
+    for (index = 0; index < actor->commandCount; index++) {
+        tech = roboParamTouchEntry(queueGetTechNumber(actor, actor->commands[index]));
+        if (tech == 0) {
+            assertFailed(gRoboTechAssert, gRoboParamSourceFile, 0x1AE);
+        }
+        techSum += tech->unk_10;
+    }
+    *chance = modeSum + techSum;
+}
 
 typedef int s32;
 
@@ -104,7 +131,40 @@ void roboAttackSeqResetKeyRanges(void)
 void roboAttackSeqRestoreStats(void);
 void scSampleEnableClear(void);
 
-INCLUDE_ASM("asm/nonmatchings/ov02/robo_attackseq", roboAttackSeqEnd);
+/* Clamps the heights of the attack actor and of every record actor, makes each current height its home height, applies
+ * the main record entry to every record actor, resets the actors and clears the record block. */
+void roboAttackSeqEnd(void) {
+    RoboAttackSeq *attackSeq;
+    CombatSession *recordBlock;
+    Combatant *mainEntry;
+    BattleActor *actor;
+    s32 i;
+
+    attackSeq = roboAttackSeqGetState();
+    recordBlock = battleRecordBlockGet();
+    mainEntry = recordBlock->attackers;
+    attackSeq->attackPhase = 0;
+    moveScriptClampHeight(&attackSeq->attackActor->position);
+    /* Union store is a codegen device: the plain `attackSeq->attackActor->homePosition.y =
+     * attackSeq->attackActor->position.y;` does not reload attackActor for the reset call (2 words differ). */
+    ((DoublewordVector4 *) &attackSeq->attackActor->homePosition)->vector.y = attackSeq->attackActor->position.y;
+    battleActorStateReset(attackSeq->attackActor, 0);
+    roboAttackSeqRestoreStats();
+    for (i = 0; i < recordBlock->targetCount; i++) {
+        actor = roboBattleActorFindByUnit(recordBlock->targets[i].unit);
+        if (battleActorHasUnitHandle(actor) != 0) {
+            if ((actor->actorFlags & ROBO_ACTOR_FLAG_NO_HEIGHT_CLAMP) == 0) {
+                moveScriptClampHeight(&actor->position);
+                moveScriptClampHeight(&actor->targetPosition);
+            }
+            actor->homePosition.y = actor->position.y;
+            calcStatAtk(mainEntry, &recordBlock->targets[i]);
+            battleActorStateReset(actor, 0);
+        }
+    }
+    scSampleEnableClear();
+    battleRecordBlockClear();
+}
 
 s32 roboBattleFlowSetState(s32 kind, const char *file, s32 line);
 
