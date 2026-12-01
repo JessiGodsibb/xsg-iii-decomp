@@ -9,6 +9,13 @@
 #include "ov02/tu015.h"
 #include "ov02/tu017.h"
 
+/* One row of an upper skill-board page (pages 2 and 3): four node entries {type << 8 | value} and the cost of
+   learning each. */
+typedef struct SkillBoardUpperRow {
+    u16 nodes[4];               /* +0x00 */
+    u16 costs[4];               /* +0x08 */
+} SkillBoardUpperRow;
+
 /* Collects every item id 1..0xBF of category whose inventory count is > 0 into itemIds[]; returns the count. */
 s32 inventoryHeldItemsCollect(u8 *itemIds, s32 category) {
     s32 itemId;
@@ -687,10 +694,10 @@ s32 recordSlotFieldBitTest(s32 recordNumber, s32 slotNumber, s32 fieldDisplaceme
   return selectedBits != 0;
 }
 
-void func_00223DC0(s32 record, s32 slot, s32 field, s32 bit);
+void skillBoardNodeLearn(s32 character, s32 page, s32 row, s32 column);
 
 void recordSlotFlagApply(s32 recordNumber, s32 slotNumber) {
-    func_00223DC0(recordNumber, slotNumber, 7, 0);
+    skillBoardNodeLearn(recordNumber, slotNumber, 7, 0);
 }
 
 
@@ -698,21 +705,134 @@ s32 recordSlotFlagTest(s32 recordNumber, s32 slotNumber) {
     return recordSlotFieldBitTest(recordNumber, slotNumber, 7, 0);
 }
 
-INCLUDE_ASM("asm/main/nonmatchings/tu177", func_00223970);
+/* Skill-board nibble of character at page and row: odd pages use the high nibble of the packed slot byte. */
+s32 skillBoardRowNibbleGet(s32 character, s32 page, s32 row)
+{
+  s32 recordStrideOffset;
+  u8 slotBits;
+  recordStrideOffset = character * 0x24;
+  slotBits = gRecordSlotBitTable[((page >> 1) * 8) + (row + recordStrideOffset)];
+  if (page & 1)
+  {
+    slotBits >>= 4;
+  }
+  return slotBits & 0xF;
+}
 
-INCLUDE_ASM("asm/main/nonmatchings/tu177", func_002239B0);
+/* Whether gBattleRosterTable.unlockFlags has unlockBit set: 0x04, 0x08 and 0x10 open rows 1-2, 3-4 and 5-6 of the
+   skill-board pages 2 and 3. */
+static inline s32 skillBoardRowsUnlocked(s32 unlockBit)
+{
+  return (gBattleRosterTable.unlockFlags & unlockBit) != 0;
+}
+
+/* Whether the skill-board row of character at page is open: row 7 needs every node of rows 0..6 learned (row 0 is
+   shared by both pages of a pair); on pages 0 and 1 a row opens once every node of the row before it is learned; on
+   pages 2 and 3 the unlock flags open rows 1-2, 3-4 and 5-6. learned holds the all-learned flag in the row 7 loop and
+   the previous row's nibble below (one variable: a separate one lets the compiler drop the sltu of learned != 0). */
+s32 skillBoardRowAvailable(s32 character, s32 page, s32 row)
+{
+  s32 learned;
+  s32 previousPage;
+  s32 i;
+
+  if (row == 7)
+  {
+    learned = 0;
+    for (i = 0; i < 7; i++)
+    {
+      if (skillBoardRowNibbleGet(character, (i != 0) ? page : (page & ~1), i) == 0xF)
+      {
+        learned = 1;
+      }
+      else
+      {
+        learned = 0;
+        break;
+      }
+    }
+    return learned != 0;
+  }
+  if (page >= 2)
+  {
+    switch (row)
+    {
+      case 0:
+      default:
+        return 0;
+      case 1:
+      case 2:
+        return skillBoardRowsUnlocked(0x4);
+      case 3:
+      case 4:
+        return skillBoardRowsUnlocked(0x8);
+      case 5:
+      case 6:
+        return skillBoardRowsUnlocked(0x10);
+    }
+  }
+  if (row == 0)
+  {
+    return 1;
+  }
+  previousPage = page;
+  if (row == 1)
+  {
+    previousPage -= page & 1;
+  }
+  learned = skillBoardRowNibbleGet(character, previousPage, row - 1);
+  return learned == 0xF;
+}
 
 s32 slotKindFromMode(s32 unused, s32 mode)
 {
   return (!(mode < 2)) ? (7) : (8);
 }
 
-INCLUDE_ASM("asm/main/nonmatchings/tu177", func_00223B08);
+/* Whether the skill-board cell at page and row can be shown: every row of pages 0 and 1 except row 0 of page 1;
+   rows 1-2, 3-4 and 5-6 of pages 2 and 3 once their unlock flag is set. */
+s32 skillBoardRowVisible(s32 character, s32 page, s32 row)
+{
+  if ((page == 0) || (page == 1))
+  {
+    if ((row == 0) && (page == 0))
+    {
+      return 1;
+    }
+    if (row == 7)
+    {
+      return 1;
+    }
+    return (row >= 1) && (row <= 6);
+  }
+  if ((page == 2) || (page == 3))
+  {
+    switch (row)
+    {
+      case 1:
+      case 2:
+        return skillBoardRowsUnlocked(0x4);
+      case 3:
+      case 4:
+        return skillBoardRowsUnlocked(0x8);
+      case 5:
+      case 6:
+        return skillBoardRowsUnlocked(0x10);
+    }
+  }
+  return 0;
+}
 
-/* Skill-board node entries {type << 8 | value}: pages 0 and 1 of characters 1.. by [page][row][column], and
-   pages 2 and up (page & 1) of every character by [page][row - 1][column] (rows 1..6). */
+/* Skill-board node entries {type << 8 | value} of characters 1..7: pages 0 and 1 by [character - 1][page][row][column]
+   (rows 0..7), pages 2 and 3 by [character][page & 1][row - 1] (rows 1..6; the symbol sits one character's 0xC0 bytes
+   before the first record, at the end of gSkillBoardNodes, so character indexes it directly). The costs of the pages
+   0 and 1 nodes depend on the row only: D_00538778[row] (25, 35, 50, 70, 100, 200, 300). */
 extern u16 gSkillBoardNodes[][2][8][4];
-extern u16 gSkillBoardUpperNodes[][2][6][8];
+extern SkillBoardUpperRow gSkillBoardUpperNodes[][2][6];
+extern u16 D_00538778[8];
+/* gSkillBoardUpperNodes[0][0][0].costs as its own symbol: with the 16-byte rows seen as eight u16, [character][page &
+   1][row - 1][column] lands on costs[column] of that row. */
+extern u16 D_00538180[][2][6][8];
 
 /* Type (high byte) of the skill-board node at page, row and column of character; 0 for row 0 of pages 2 and up. */
 u8 skillBoardNodeTypeGet(s32 character, s32 page, s32 row, s32 column) {
@@ -722,7 +842,7 @@ u8 skillBoardNodeTypeGet(s32 character, s32 page, s32 row, s32 column) {
         if (row < 0) {
             return 0;
         }
-        return gSkillBoardUpperNodes[character][page][row][column] >> 8;
+        return gSkillBoardUpperNodes[character][page][row].nodes[column] >> 8;
     }
     return gSkillBoardNodes[character - 1][page][row][column] >> 8;
 }
@@ -735,16 +855,71 @@ u8 skillBoardNodeValueGet(s32 character, s32 page, s32 row, s32 column) {
         if (row < 0) {
             return 0;
         }
-        return gSkillBoardUpperNodes[character][page][row][column];
+        return gSkillBoardUpperNodes[character][page][row].nodes[column];
     }
     return gSkillBoardNodes[character - 1][page][row][column];
 }
 
-INCLUDE_ASM("asm/main/nonmatchings/tu177", func_00223CE0);
+/* Cost of the skill-board node at page, row and column of character; 0 for row 0 of pages 2 and up. */
+u16 skillBoardNodeCostGet(s32 character, s32 page, s32 row, s32 column) {
+    if (page >= 2) {
+        page &= 1;
+        row--;
+        if (row < 0) {
+            return 0;
+        }
+        return D_00538180[character][page][row][column];
+    }
+    return D_00538778[row];
+}
 
 INCLUDE_ASM("asm/main/nonmatchings/tu177", func_00223D58);
+void func_00223D58(s32 character, s32 nodeValue);
 
-INCLUDE_ASM("asm/main/nonmatchings/tu177", func_00223DC0);
+/* Learns the skill-board node at page, row and column of character: sets its slot bit, applies the node by type
+   and pays its cost from the character's experience points (clamped at 0). */
+void skillBoardNodeLearn(s32 character, s32 page, s32 row, s32 column)
+{
+  s32 nodeValue;
+  s32 nodeType;
+  Ov02ExpRecord *expRecord;
+  s32 expPoints;
+  s32 recordStrideOffset;
+
+  recordStrideOffset = character * 0x24;
+  gRecordSlotBitTable[((page >> 1) * 8) + (row + recordStrideOffset)] |= 1 << (column + ((page & 1) * 4));
+  nodeType = skillBoardNodeTypeGet(character, page, row, column);
+  nodeValue = skillBoardNodeValueGet(character, page, row, column);
+  switch (nodeType)
+  {
+    case 2:
+      ov02ItemFlagSet(character, nodeValue);
+      break;
+    case 1:
+      ov02SlotFlagSet(character, nodeValue);
+      break;
+    case 0:
+      if (ov02ExpRecordFlagIsSet(character, nodeValue) || ((u32) (nodeValue - 0x5E) < 9))
+      {
+        func_00223D58(character, nodeValue);
+      }
+      else
+      {
+        ov02ExpRecordFlagSet(character, nodeValue);
+      }
+      break;
+    case 3:
+      ov02ActionKeyAdd(character, nodeValue);
+      break;
+  }
+  expRecord = ov02GetExpRecord(character);
+  expPoints = expRecord->expPoints - skillBoardNodeCostGet(character, page, row, column);
+  if (expPoints < 0)
+  {
+    expPoints = 0;
+  }
+  expRecord->expPoints = expPoints;
+}
 
 extern EquipDescriptor gEquipDescriptors[];
 

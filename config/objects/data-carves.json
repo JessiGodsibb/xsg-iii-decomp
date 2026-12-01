@@ -26131,6 +26131,48 @@
     }
    ]
   },
+  "main/tu177": {
+   ".rodata": [
+    {
+     "range": [
+      "0x00537e00",
+      "0x00537eb8"
+     ],
+     "generated": [
+      "0x00537e00",
+      "0x00537eb8"
+     ],
+     "generated_by": [
+      "characterSlotValuesCollect",
+      "equipSlotGet",
+      "func_002239B0",
+      "func_00223B08",
+      "itemDataGet",
+      "itemTextGet",
+      "skillBoardNodeTypeGet",
+      "skillBoardNodeValueGet"
+     ],
+     "c_owned_symbols": [
+      "jtbl_00537E00",
+      "jtbl_00537E30",
+      "jtbl_00537E50",
+      "gCharacterSlotValues",
+      "jtbl_00537E80",
+      "jtbl_00537EA0"
+     ],
+     "also_referenced_by_c": [
+      "gSkillBoardUpperNodes",
+      "D_00538180",
+      "D_00538778"
+     ],
+     "basis": {
+      "kind": "derived",
+      "tool": "tools/tu/data_carve.py derive",
+      "object": "build/main/build/c/tu177.o"
+     }
+    }
+   ]
+  },
   "main/tu184": {
    ".data": [
     {
@@ -87696,42 +87738,6 @@
       "kind": "derived",
       "tool": "tools/tu/data_carve.py derive",
       "object": "build/ov04/build/scaffold/src/ov04/tu022.o"
-     }
-    }
-   ]
-  },
-  "main/tu177": {
-   ".rodata": [
-    {
-     "range": [
-      "0x00537e00",
-      "0x00537e80"
-     ],
-     "generated": [
-      "0x00537e00",
-      "0x00537e80"
-     ],
-     "generated_by": [
-      "equipSlotGet",
-      "itemDataGet",
-      "itemTextGet",
-      "characterSlotValuesCollect",
-      "skillBoardNodeTypeGet",
-      "skillBoardNodeValueGet"
-     ],
-     "c_owned_symbols": [
-      "jtbl_00537E00",
-      "jtbl_00537E30",
-      "jtbl_00537E50",
-      "gCharacterSlotValues"
-     ],
-     "also_referenced_by_c": [
-      "gSkillBoardUpperNodes"
-     ],
-     "basis": {
-      "kind": "derived",
-      "tool": "tools/tu/data_carve.py derive",
-      "object": "build/main/build/c/tu177.o"
      }
     }
    ]

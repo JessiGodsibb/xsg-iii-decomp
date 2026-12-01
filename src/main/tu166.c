@@ -1,5 +1,6 @@
 #include "common.h"
 #include "shared.h"
+#include "main/tu177.h"
 
 extern f32 D_003E7280[];
 extern f32 D_003E7290[];
@@ -59,12 +60,11 @@ typedef struct CameraActor {
     s32 steppedValues[2];
 } CameraActor;
 
-s32 func_00223B08(s32 kind, s32 row, s32 slot);
 StudioCamera *xglStudioGetCamera2(int camera_index);
 
-/* Attaches the camera actor to a row and slot: resets its stepped values, stores kind, row and slot (row and slot go
- * to 0 when func_00223B08 rejects them), then sets studio camera 1 to the slot target and copies the camera pose into
- * the actor. */
+/* Attaches the camera actor to a row and slot: resets its stepped values, stores kind, row and slot (row and slot
+ * go to 0 when skillBoardRowVisible rejects them), then sets studio camera 1 to the slot target and copies the camera
+ * pose into the actor. */
 void cameraActorAttach(CameraActor *actor, s32 kind, s32 row, s32 slot) {
     Vector4 target;
     StudioCamera *camera;
@@ -76,7 +76,7 @@ void cameraActorAttach(CameraActor *actor, s32 kind, s32 row, s32 slot) {
     actor->slot = slot;
     actor->unk_4C = 0;
     actor->unk_50 = 1;
-    if (func_00223B08(kind, row, slot) == 0) {
+    if (skillBoardRowVisible(kind, row, slot) == 0) {
         actor->row = 0;
         actor->slot = 0;
     }
