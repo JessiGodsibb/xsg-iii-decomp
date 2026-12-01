@@ -379,7 +379,7 @@ void battleActorApplyPendingHalfTurn(BattleActor *actor) {
     }
 }
 
-void battleEpAddClamped();
+void battleEpAddClamped(BattleActor *actor, s32 delta);
 s32 func_00AADBA0();
 s32 func_00AADFC8();
 s32 func_00AAE040();

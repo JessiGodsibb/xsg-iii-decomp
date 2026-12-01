@@ -219,7 +219,7 @@ s32 bitmapSecondSetBit(s32 bitIndex, s32 newBit) {
     return bitValue;
 }
 
-s32 itemCountGet(s32 category, s32 itemId)
+int itemCountGet(int category, int itemId)
 {
   s32 count;
   if (category == INVENTORY_KIND_MONEY)
@@ -239,7 +239,7 @@ s32 itemCountGet(s32 category, s32 itemId)
 #define INVENTORY_COUNT_MAX    99
 
 /* Stores a clamped item count (0..99); category INVENTORY_KIND_MONEY stores the money (0..99999999). */
-s32 itemCountSet(s32 category, s32 itemId, s32 count)
+int itemCountSet(int category, int itemId, int count)
 {
     if (count < 0) {
         count = 0;
