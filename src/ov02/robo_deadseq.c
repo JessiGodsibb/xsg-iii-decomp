@@ -60,7 +60,7 @@ void roboDeadseqReset(BattleActor *robo) {
 
 s32 roboRemainingEnemiesGet();
 s32 roboRemainingEnemiesSet(s32);
-s32 func_00AA1300(s32);
+s32 roboBattleUnitSlot(s32);
 s32 roboCurrentIsEnemy();
 s32 roboOrderClearKey(s32);
 void publishEntryRecords(void);
@@ -73,15 +73,15 @@ void roboDeadseqReleaseSlot(s32 releasedIndex) {
         enemyCount = roboRemainingEnemiesGet();
         roboRemainingEnemiesSet(enemyCount - 1);
     }
-    orderKey = func_00AA1300(releasedIndex);
+    orderKey = roboBattleUnitSlot(releasedIndex);
     roboOrderClearKey(orderKey);
     battleSourceRecordRelease(releasedIndex);
     publishEntryRecords();
 }
 
-INCLUDE_ASM("asm/nonmatchings/ov02/robo_deadseq", func_00AA4B88);
+INCLUDE_ASM("asm/nonmatchings/ov02/robo_deadseq", roboDeadseqUpdatePlayer);
 
-INCLUDE_ASM("asm/nonmatchings/ov02/robo_deadseq", func_00AA4D00);
+INCLUDE_ASM("asm/nonmatchings/ov02/robo_deadseq", roboDeadseqUpdateEnemy);
 
 INCLUDE_ASM("asm/nonmatchings/ov02/robo_deadseq", func_00AA4EB0);
 

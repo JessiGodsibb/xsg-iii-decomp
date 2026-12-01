@@ -4,7 +4,7 @@
 #include "common.h"
 #include "ov02/tu071.h"
 
-INCLUDE_ASM("asm/nonmatchings/ov02/tu074", func_00AA52F8);
+INCLUDE_ASM("asm/nonmatchings/ov02/tu074", battleActorHandleMotionEnd);
 
 typedef int s32;
 
@@ -86,12 +86,12 @@ void unitSetStatusBits(BattleActor *actor, s32 mask)
 
 INCLUDE_ASM("asm/nonmatchings/ov02/tu074", battleActorStartMotion);
 
-INCLUDE_ASM("asm/nonmatchings/ov02/tu074", func_00AA5788);
+INCLUDE_ASM("asm/nonmatchings/ov02/tu074", battleActorStartExtMotion);
 
 void func_001936A8(const char *condition, const char *file, int line, const char *format, ...);
 extern const char gRactorNullAssert[];                   /* "RACTOR(pRobo)" */
 extern const char gCallerLocationFormat[];                   /* "%s:%d" */
-/* battleActorStartMotion's endAction: what func_00AA52F8 does when the motion is done. */
+/* battleActorStartMotion's endAction: what battleActorHandleMotionEnd does when the motion is done. */
 #define BATTLE_MOTION_END_LOOP 0        /* restarts it */
 #define BATTLE_MOTION_END_HOLD 1        /* holds it (status bit 1) */
 #define BATTLE_MOTION_END_CHAIN 2       /* changes to chainMotion */
@@ -139,4 +139,4 @@ void battleActorStateReset(BattleActor *actor, const Vector4 *stateTarget)
   actor->unk_224 = 0;
 }
 
-INCLUDE_ASM("asm/nonmatchings/ov02/tu074", func_00AA6148);
+INCLUDE_ASM("asm/nonmatchings/ov02/tu074", battleActorUpdateMoveScript);

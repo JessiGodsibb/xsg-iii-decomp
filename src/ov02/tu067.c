@@ -92,7 +92,7 @@ INCLUDE_ASM("asm/nonmatchings/ov02/tu067", func_00A9EF60);
 
 INCLUDE_ASM("asm/nonmatchings/ov02/tu067", func_00A9F190);
 
-INCLUDE_ASM("asm/nonmatchings/ov02/tu067", func_00A9F3D8);
+INCLUDE_ASM("asm/nonmatchings/ov02/tu067", moveScriptMotionAtFrameGet);
 
 INCLUDE_ASM("asm/nonmatchings/ov02/tu067", func_00A9F4F0);
 

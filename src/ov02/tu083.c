@@ -14,7 +14,7 @@ typedef float f32;
 typedef unsigned int u32;
 typedef unsigned char u8;
 
-void func_00AACF58(RoboBattleState *state);
+void monsRecordSpawnModel(RoboBattleState *state);
 
 void *memset(void *destination, s32 value, s32 size);
 
@@ -23,7 +23,7 @@ void monsRecordInit(RoboBattleState *state, const char *modelName) {
     state->modelName = modelName;
     QuadwordCopy(&state->position, &gDefaultSpringOffset);
     QuadwordCopy(&state->rotation, &gDefaultSpringOffset);
-    func_00AACF58(state);
+    monsRecordSpawnModel(state);
 }
 
 void actorSetMode(RoboBattleState *actor, s32 battleMode) {
@@ -50,7 +50,7 @@ s32 curActorModeIsOneOrTwo(RoboBattleState *unused) {
     return (roboBattleStateBlockGet()->battleMode - 1) < 2U;
 }
 
-INCLUDE_ASM("asm/nonmatchings/ov02/tu083", func_00AACF58);
+INCLUDE_ASM("asm/nonmatchings/ov02/tu083", monsRecordSpawnModel);
 
 
 void monsRecordDestroy(RoboBattleState *state) {

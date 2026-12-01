@@ -164,7 +164,7 @@ void soundSetPaused(s32 paused)
 
 INCLUDE_ASM("asm/nonmatchings/ov02/tu065", func_00A9DD70);
 
-INCLUDE_ASM("asm/nonmatchings/ov02/tu065", func_00A9DFB0);
+INCLUDE_ASM("asm/nonmatchings/ov02/tu065", soundSlotStart);
 
 extern const char gMoviePlayFormat[];   /* "bat_voice\\%s" */
 extern char gMoviePlayBuffer[];

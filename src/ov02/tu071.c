@@ -52,9 +52,9 @@ s32 battleSlotHasUnitHandle(s32 battleSlotIndex) {
     return 1;
 }
 
-INCLUDE_ASM("asm/nonmatchings/ov02/tu071", func_00AA22D0);
+INCLUDE_ASM("asm/nonmatchings/ov02/tu071", battleActorInit);
 
-INCLUDE_ASM("asm/nonmatchings/ov02/tu071", func_00AA2420);
+INCLUDE_ASM("asm/nonmatchings/ov02/tu071", battleActorRemove);
 
 extern const char gBattleAssertUnitSideNull[];
 extern const char gBattleAssertEntryNull[];
@@ -199,13 +199,13 @@ void battleActorRunCallback(BattleActor *actor) {
     }
 }
 
-void func_00AA2420(BattleActor *actor, s32 flag);
+void battleActorRemove(BattleActor *actor, s32 flag);
 void roboBattleUnitRegister(void *battleUnit);
 
 void func_00AA3380(BattleActor *actor)
 {
     if ((actor->actorFlags & 0x800) != 0) {
-        func_00AA2420(actor, 1);
+        battleActorRemove(actor, 1);
         roboBattleUnitRegister(actor);
         actor->actorFlags &= ~0x800;
     }
@@ -215,11 +215,11 @@ INCLUDE_ASM("asm/nonmatchings/ov02/tu071", func_00AA33D0);
 
 extern const char gBattleActorLabelFormat[];
 extern char gBattleMoviePlayer[];
-s32 func_00AA1300();
+s32 roboBattleUnitSlot();
 
 char *battleActorPlayMovie(BattleActor *actor) {
     s32 movieId;
-    movieId = func_00AA1300();
+    movieId = roboBattleUnitSlot();
     sprintf(gBattleMoviePlayer, gBattleActorLabelFormat, movieId, actor->battle_key);
     return gBattleMoviePlayer;
 }
@@ -367,7 +367,7 @@ s32 battleActorFirstAllySlot(BattleActor *actor) {
     return found;
 }
 
-INCLUDE_ASM("asm/nonmatchings/ov02/tu071", func_00AA39A8);
+INCLUDE_ASM("asm/nonmatchings/ov02/tu071", battleActorResetForTurn);
 
 void battleActorApplyPendingHalfTurn(BattleActor *actor) {
     BattleUnitSide *unitSide;
@@ -592,7 +592,7 @@ void battleActorReset(BattleActor *actor) {
     battleActorPostResetEvents(actor);
 }
 
-INCLUDE_ASM("asm/nonmatchings/ov02/tu071", func_00AA4488);
+INCLUDE_ASM("asm/nonmatchings/ov02/tu071", battleActorAttachActionPayload);
 
 extern const char gBattleResultEventOwner[];
 extern const char gBattleResultEventArgument[];

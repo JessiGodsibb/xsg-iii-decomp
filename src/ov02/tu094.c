@@ -133,7 +133,7 @@ INCLUDE_ASM("asm/nonmatchings/ov02/tu094", func_00AB3CC8);
 
 extern unsigned char gRoboHitThresholdMessage[];
 s32 func_001936F0();
-s32 func_00A9B8D8(s32, s32, f32 *, f32);
+s32 scalarKeysInterpolate(s32, s32, f32 *, f32);
 
 void roboUnitCalcHitThreshold(BattleActor *roboActor, s32 id, s32 actionMode, s32 *thresholdOut, s32 *percentOut) {
     f32 hitThreshold;
@@ -157,7 +157,7 @@ void roboUnitCalcHitThreshold(BattleActor *roboActor, s32 id, s32 actionMode, s3
     }
     divisor = owner_base->maxHp;
     percent = scaled_total / divisor;
-    if (func_00A9B8D8(id, actionMode, &hitThreshold, (0x64 - percent)) == 0) {
+    if (scalarKeysInterpolate(id, actionMode, &hitThreshold, (0x64 - percent)) == 0) {
         func_001936F0(D_00ABBBE0, 0x253, gRoboHitThresholdMessage, roboActor->messageParam);
         return;
     }
@@ -168,7 +168,7 @@ void roboUnitCalcHitThreshold(BattleActor *roboActor, s32 id, s32 actionMode, s3
 
 INCLUDE_ASM("asm/nonmatchings/ov02/tu094", func_00AB3FE0);
 
-s32 func_00AA1300(s32);
+s32 roboBattleUnitSlot(s32);
 s32 queueRestartWithValue(BattleActor *, s32);
 s32 queueSetPair(BattleActor *, s32, s32);
 
@@ -190,7 +190,7 @@ s32 roboUnitApplyFirstOwned(BattleActor *roboActor, s32 targetId, s32 *statIdLis
         statId = *statIdCursor;
         statIdCursor += 1;
         if (roboUnitOwnedStat(roboActor, statId) != 0) {
-            converted = func_00AA1300(targetId);
+            converted = roboBattleUnitSlot(targetId);
             queueSetPair(roboActor, statId, converted);
             restartResult = queueRestartWithValue(roboActor, 0x12);
             break;

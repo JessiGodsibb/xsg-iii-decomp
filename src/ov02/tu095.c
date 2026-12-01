@@ -108,11 +108,11 @@ void roboBattleFlowSetScriptOnIdle(void) {
     }
 }
 
-void func_00AA7348();
+void roboAttackSeqEnd();
 
 void roboBattleFlowRunSeqSetScript(void) {
     extern void roboBattleFlowSetState(s32 level, const char *file, s32 line);
-    func_00AA7348();
+    roboAttackSeqEnd();
     gMovieScriptState = 1;
     roboBattleFlowSetState(0, gRoboBattleFlowSourceFile, 0x1BA);
 }
@@ -169,7 +169,7 @@ INCLUDE_ASM("asm/nonmatchings/ov02/tu095", func_00AB5EA0);
 INCLUDE_ASM("asm/nonmatchings/ov02/tu095", func_00AB6010);
 
 void roboBattleEndedSet();
-void func_00AA0DC8(s32);
+void roboBattleReserveReplace(s32);
 s32 RgDispModelIsBusy();
 
 void roboBattleFlowFinishAllUnits(void) {
@@ -179,7 +179,7 @@ void roboBattleFlowFinishAllUnits(void) {
     if (RgDispModelIsBusy() == 0) {
         for (unitId = 0; unitId < 0xD; unitId++) {
             battleUnit = roboBattleUnitGet(unitId, gRoboBattleFlowSourceFile, 0x3D2);
-            func_00AA0DC8(battleUnit);
+            roboBattleReserveReplace(battleUnit);
         }
         roboBattleEndedSet();
         gMovieScriptState = 7;

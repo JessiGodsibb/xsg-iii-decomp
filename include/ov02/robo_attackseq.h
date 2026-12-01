@@ -40,7 +40,7 @@ typedef struct RoboAttackSeq {
     unsigned int unk_1C;                /* 0x1C: 0..2, selects the result of func_00AAB628 */
     unsigned char unmodeled_20[0x4];
     int startRequested;                 /* 0x24 */
-    /* 0x28: func_00AA7ED0 sets 10 and func_00AAAAA0 clears it; func_00AAA0F8 decrements it while positive, then calls
+    /* 0x28: roboAttackSeqUpdateBonus sets 10 and func_00AAAAA0 clears it; func_00AAA0F8 decrements it while positive, then calls
      * roboAttackSeqIsStartReady, which requires it to be <= 0. */
     int startDelayFrames;
     int targetScriptPending;            /* 0x2C: set by func_00AA8180; the hit state restarts the target's script */

@@ -5,7 +5,7 @@
 #include "ov02/tu071.h"
 #include "ov02/robo_attackseq.h"
 
-INCLUDE_ASM("asm/nonmatchings/ov02/robo_attackseq", func_00AA7010);
+INCLUDE_ASM("asm/nonmatchings/ov02/robo_attackseq", roboAttackBonusChanceGet);
 
 typedef int s32;
 
@@ -29,7 +29,7 @@ void assertFailed(const char *message, const char *file, int line);
 #include "ov02/robo_battle.h"
 s32 roboCurrentIsPlayer(BattleActor *);
 s32 battleActorHasUnitHandle(BattleActor *);
-void func_00AA6148(s32);
+void battleActorUpdateMoveScript(s32);
 void func_00AA6348(s32);
 s32 func_00AA6F08(BattleActor *);
 void robotEntryUpdateStep(s32);
@@ -48,7 +48,7 @@ void roboAttackSeqUpdate(void) {
     robotIndex = 0;
     do {
         robotUnit = roboBattleUnitGet(robotIndex, gRoboAttackSeqFileName, 0x27);
-        func_00AA6148(robotUnit);
+        battleActorUpdateMoveScript(robotUnit);
         robotIndex += 1;
     } while (robotIndex < ROBO_BATTLE_UNIT_COUNT);
     if (attackSeq->attackPhase == 1) {
@@ -91,7 +91,7 @@ void roboAttackSeqResetKeyRanges(void)
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/ov02/robo_attackseq", func_00AA7348);
+INCLUDE_ASM("asm/nonmatchings/ov02/robo_attackseq", roboAttackSeqEnd);
 
 s32 queueIsExhausted(BattleActor *);
 s32 roboBattleFlowSetState(s32 kind, const char *file, s32 line);

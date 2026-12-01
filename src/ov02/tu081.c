@@ -60,15 +60,15 @@ void queueAdvance(BattleActor *commandUnit) {
 }
 
 void queueAssertNotEmptyAndFlag(BattleActor *commandUnit);
-s32 func_00AAC210();
+s32 queuePush();
 
 void queueRestartWithValue(BattleActor *commandUnit, s32 commandId) {
     queueClearCommands(commandUnit);
-    func_00AAC210(commandUnit, commandId);
+    queuePush(commandUnit, commandId);
     queueAssertNotEmptyAndFlag(commandUnit);
 }
 
-INCLUDE_ASM("asm/nonmatchings/ov02/tu081", func_00AAC210);
+INCLUDE_ASM("asm/nonmatchings/ov02/tu081", queuePush);
 
 void queueSetPair(BattleActor *commandUnit, s32 commandTargetIndex, s32 secondarySlot) {
     commandUnit->commandTargetIndex = commandTargetIndex;
@@ -229,10 +229,10 @@ s16 queueGetSlotValue(BattleActor *commandUnit, s32 slotId) {
     return stats->weapons[queueSlotValueIndices[parameterIndex]];
 }
 
-INCLUDE_ASM("asm/nonmatchings/ov02/tu081", func_00AAC730);
+INCLUDE_ASM("asm/nonmatchings/ov02/tu081", queueGetTechNumber);
 
 s32 queueGetSlotCount(void) {
     return 6;
 }
 
-INCLUDE_ASM("asm/nonmatchings/ov02/tu081", func_00AAC848);
+INCLUDE_ASM("asm/nonmatchings/ov02/tu081", queueGetCommandInfo);

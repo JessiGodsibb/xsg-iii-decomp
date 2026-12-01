@@ -23,7 +23,7 @@ f32 xglCameraGetDefaultScale(void) {
     return ((CameraTail *) xglStudioGetCamera2(0))->defaultScale;
 }
 
-INCLUDE_ASM("asm/nonmatchings/ov02/tu063", func_00A9AD10);
+INCLUDE_ASM("asm/nonmatchings/ov02/tu063", textBuildColored);
 
 extern unsigned char D_00AB91D0[];
 s32 sprintf();
@@ -166,7 +166,7 @@ s8 *pathCopyWithSeparator(s8 *dst, s32 count, const s8 *src, s8 separator) {
     return dst;
 }
 
-INCLUDE_ASM("asm/nonmatchings/ov02/tu063", func_00A9B2B8);
+INCLUDE_ASM("asm/nonmatchings/ov02/tu063", keysFindSegment);
 
 void *memset(void *s, int c, unsigned int n);
 
@@ -191,4 +191,4 @@ void vectorRowsInit(VectorRows *rows, void *keys, s32 keyCount, const Vector4 *i
 
 INCLUDE_ASM("asm/nonmatchings/ov02/tu063", func_00A9B5A8);
 
-INCLUDE_ASM("asm/nonmatchings/ov02/tu063", func_00A9B8D8);
+INCLUDE_ASM("asm/nonmatchings/ov02/tu063", scalarKeysInterpolate);

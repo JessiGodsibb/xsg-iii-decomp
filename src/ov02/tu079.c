@@ -20,11 +20,11 @@ typedef struct Ov02ArmedTrigger {
 } Ov02ArmedTrigger;
 
 extern Ov02ArmedTrigger gOv02ArmedTrigger;
-/* Cleared by ov02ArmedTriggerReset; when non-zero, func_00AAB798 calls func_00AABC28 and activates the trigger. */
+/* Cleared by ov02ArmedTriggerReset; when non-zero, func_00AAB798 calls ov02DebugCameraUpdate and activates the trigger. */
 extern s32 gOv02ArmedTriggerRequest;
 void *memset(void *destination, s32 value, s32 size);
 void battleEnterModeOne(void);
-void func_00AABC28(void);
+void ov02DebugCameraUpdate(void);
 
 s32 func_00AAB628(void) {
     RoboAttackSeq *attackSeq;
@@ -92,7 +92,7 @@ void func_00AAB798(void)
     Ov02ArmedTrigger *trigger = &gOv02ArmedTrigger;
 
     if (gOv02ArmedTriggerRequest != 0) {
-        func_00AABC28();
+        ov02DebugCameraUpdate();
         trigger->active = 1;
     }
 }

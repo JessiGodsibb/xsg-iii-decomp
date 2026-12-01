@@ -76,10 +76,10 @@ void roboRunStartupRequests(void) {
     }
 }
 
-int func_00AA07D8();
+int roboBattleRoundStart();
 
 void roboUnitListReset(void) {
-    func_00AA07D8();
+    roboBattleRoundStart();
 }
 
 void roboSlotNoop(void) {

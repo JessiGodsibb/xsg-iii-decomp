@@ -141,7 +141,7 @@ INCLUDE_ASM("asm/nonmatchings/ov02/robo_script", func_00AB1E90);
 extern const char D_00ABB6E8[];
 extern const char D_00ABB6F0[];
 s32 func_00193730();
-s32 func_00AAC210();
+s32 queuePush();
 s32 vmArgGet();
 
 BattleActor *roboCurrentBattleUnitGet();
@@ -158,7 +158,7 @@ s32 roboVmObjectSetValue(s32 thread) {
     if (battleUnit == 0) {
         func_00193730(D_00ABB6E8, D_00ABB6D0, 0x100, D_00ABB6F0, unitId);
     } else {
-        func_00AAC210(battleUnit, newValue);
+        queuePush(battleUnit, newValue);
     }
     return 1;
 }
@@ -204,7 +204,7 @@ s32 roboScriptApplySecond();
 s32 roboScriptApplyThird();
 
 s32 roboVmDispatchFourArgs(s32 thread) {
-    extern void func_00A9DFB0();
+    extern void soundSlotStart();
     s32 appliedSecond;
     s32 third_arg;
     s32 second_arg;
@@ -218,7 +218,7 @@ s32 roboVmDispatchFourArgs(s32 thread) {
     fourth_arg = vmArgGet(thread, 4);
     appliedSecond = roboScriptApplySecond(second_arg);
     appliedThird = roboScriptApplyThird(third_arg);
-    func_00A9DFB0(first_arg, appliedSecond, appliedThird, fourth_arg);
+    soundSlotStart(first_arg, appliedSecond, appliedThird, fourth_arg);
     return 1;
 }
 
@@ -226,7 +226,7 @@ extern s32 roboKeyedEntryArg[];
 s32 vmKeyedEntryGet();
 
 s32 roboVmDispatchKeyed(s32 thread) {
-    extern void func_00A9DFB0();
+    extern void soundSlotStart();
     s32 keyedEntry;
     s32 second_arg;
     s32 first_arg;
@@ -241,7 +241,7 @@ s32 roboVmDispatchKeyed(s32 thread) {
     fourth_arg = vmArgGet(thread, 4);
     roboKeyedEntryArg[0] = keyedEntry;
     appliedSecond = roboScriptApplySecond(second_arg);
-    func_00A9DFB0(first_arg, appliedSecond, roboKeyedEntryArg, fourth_arg);
+    soundSlotStart(first_arg, appliedSecond, roboKeyedEntryArg, fourth_arg);
     return 1;
 }
 
@@ -264,7 +264,7 @@ INCLUDE_ASM("asm/nonmatchings/ov02/robo_script", func_00AB2450);
 
 extern const char D_00ABB7A8[];
 extern const char D_00ABB7B0[];
-s32 func_00AA1300();
+s32 roboBattleUnitSlot();
 
 s32 roboVmUnitStoreResult(s32 thread) {
     extern const char D_00ABB6D0[];
@@ -282,7 +282,7 @@ s32 roboVmUnitStoreResult(s32 thread) {
         if (targetBattleUnit == 0) {
             func_00193730(D_00ABB7A8, D_00ABB6D0, 0x2A4, D_00ABB7B0, targetUnitId);
         }
-        targetBattleSlot = func_00AA1300(targetBattleUnit);
+        targetBattleSlot = roboBattleUnitSlot(targetBattleUnit);
         battleUnit->unitIndex = targetBattleSlot;
     }
     return 1;
@@ -301,7 +301,7 @@ s32 roboVmUnitGetValue(s32 thread) {
     unitId = vmArgGet(thread, 1);
     battleUnit = roboCurrentBattleUnitGet(unitId);
     if (battleUnit != 0) {
-        return func_00AA1300(battleUnit);
+        return roboBattleUnitSlot(battleUnit);
     }
     func_001936F0(D_00ABB6D0, 0x2D9, D_00ABB7D8, unitId);
     return -1;

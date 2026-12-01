@@ -16,8 +16,8 @@ void scSampleEnableSet();
 CombatCommand *roboParamTouchEntry(s32 entryNumber);
 s32 queueGetCurrent();
 s32 queueIsAtStart();
-s32 func_00AAC730();
-void func_00AAC848();
+s32 queueGetTechNumber();
+void queueGetCommandInfo();
 
 extern const char gRoboSourceFile[];
 void battleActorSetPosition(BattleActor *actor, const Vector4 *src);
@@ -26,7 +26,7 @@ void battleActorSetPosition(BattleActor *actor, const Vector4 *src);
  * own home position, then submits the queued command (type 0). */
 void roboCommandSubmitFromHome(BattleActor *actor) {
     extern void func_00AAAAA0();
-    extern void func_00AAAF48();
+    extern void roboRecordShowActors();
     s32 commandWords[8];
     Vector4 position;
     BattleActor *otherActor;
@@ -35,18 +35,18 @@ void roboCommandSubmitFromHome(BattleActor *actor) {
     s32 queueAtStart;
 
     otherActor = (BattleActor *) roboBattleUnitGet(actor->unitIndex, gRoboSourceFile, 0x88);
-    commandHandle = func_00AAC730(actor, queueGetCurrent(actor));
+    commandHandle = queueGetTechNumber(actor, queueGetCurrent(actor));
     queueAtStart = queueIsAtStart(actor);
     commandIndex = (s32) roboParamTouchEntry(commandHandle);
     QuadwordCopy(&position, &actor->homePosition);
     position.y = actor->position.y;
     battleActorSetPosition(actor, &position);
     battleActorSetPosition(otherActor, &otherActor->homePosition);
-    func_00AAC848(actor, queueGetCurrent(actor), &commandWords[0]);
+    queueGetCommandInfo(actor, queueGetCurrent(actor), &commandWords[0]);
     queueAdvance(actor);
     func_00AAAAA0(0, actor, otherActor, commandIndex, commandWords[3], 0, 0, queueAtStart, 1);
     scSampleEnableSet();
-    func_00AAAF48();
+    roboRecordShowActors();
 }
 
 typedef signed char s8;
@@ -67,7 +67,7 @@ extern const char gRoboAttackTargetMessage[];
 
 void roboCommandSubmitQueued(BattleActor *commandUnit) {
     extern void func_00AAAAA0();
-    extern void func_00AAAF48();
+    extern void roboRecordShowActors();
     s32 commandWords[8];
     s32 commandHandle;
     s32 commandIndex;
@@ -78,15 +78,15 @@ void roboCommandSubmitQueued(BattleActor *commandUnit) {
 
     unitResource = (s32) roboBattleUnitGet(commandUnit->unitIndex, gRoboSourceFile, 0xA7);
     queueIndex = queueGetCurrent(commandUnit);
-    commandHandle = func_00AAC730(commandUnit, queueIndex);
+    commandHandle = queueGetTechNumber(commandUnit, queueIndex);
     queueAtStart = queueIsAtStart(commandUnit);
     commandIndex = (s32) roboParamTouchEntry(commandHandle);
     queueIndexAgain = queueGetCurrent(commandUnit);
-    func_00AAC848(commandUnit, queueIndexAgain, &commandWords[0]);
+    queueGetCommandInfo(commandUnit, queueIndexAgain, &commandWords[0]);
     queueAdvance(commandUnit);
     func_00AAAAA0(1, commandUnit, unitResource, commandIndex, commandWords[3], 0, 0, queueAtStart, 0);
     scSampleEnableSet();
-    func_00AAAF48();
+    roboRecordShowActors();
 }
 
 void assertFailed(const char *message, const char *file, int line);
@@ -113,7 +113,7 @@ void roboCommandSubmitLookup(BattleActor *commandUnit, s32 paramIndex) {
 
 void roboCommandSubmitSlot(BattleActor *commandUnit) {
     extern s32 func_00AAAAA0(s32, void *, s32, void *, char *, s32, s32, s32, s32);
-    extern s32 func_00AAAF48();
+    extern s32 roboRecordShowActors();
     CombatCommand *statEntry;
     char *submitExtra;
     s32 unitResource;
@@ -126,7 +126,7 @@ void roboCommandSubmitSlot(BattleActor *commandUnit) {
     }
     queueAdvance(commandUnit);
     func_00AAAAA0(3, commandUnit, unitResource, statEntry, submitExtra, commandUnit->commandTargetIndex, 0, 0, 0);
-    func_00AAAF48();
+    roboRecordShowActors();
 }
 
 void roboEmptyCallback(void) {
@@ -205,7 +205,7 @@ void roboRecordApplyActors(void) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/ov02/tu078", func_00AA7ED0);
+INCLUDE_ASM("asm/nonmatchings/ov02/tu078", roboAttackSeqUpdateBonus);
 
 /* Gap below which two actors are near. */
 #define ROBO_NEAR_DISTANCE 30.0f
@@ -271,7 +271,7 @@ void func_00AA8348(void) {
 
 INCLUDE_ASM("asm/nonmatchings/ov02/tu078", func_00AA8390);
 
-INCLUDE_ASM("asm/nonmatchings/ov02/tu078", func_00AA84C8);
+INCLUDE_ASM("asm/nonmatchings/ov02/tu078", roboAttackSpawnEffect);
 
 INCLUDE_ASM("asm/nonmatchings/ov02/tu078", func_00AA8620);
 
@@ -460,9 +460,9 @@ void roboAttackSeqSelectState(s32 stateIndex, s32 value, const char *file, s32 l
 
 INCLUDE_ASM("asm/nonmatchings/ov02/tu078", func_00AAAAA0);
 
-INCLUDE_ASM("asm/nonmatchings/ov02/tu078", func_00AAAF48);
+INCLUDE_ASM("asm/nonmatchings/ov02/tu078", roboRecordShowActors);
 
-INCLUDE_ASM("asm/nonmatchings/ov02/tu078", func_00AAB060);
+INCLUDE_ASM("asm/nonmatchings/ov02/tu078", roboAttackSeqStartAttackerScript);
 
 s32 battleActorReset(BattleActor *);
 extern const char gRoboDefenderAssert[];

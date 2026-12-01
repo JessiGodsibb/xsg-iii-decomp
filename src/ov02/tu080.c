@@ -29,4 +29,4 @@ f32 ov02CameraYawOpposite(void) {
     return xglStudioGetCamera2(0)->rotationY + 3.1415927f;
 }
 
-INCLUDE_ASM("asm/nonmatchings/ov02/tu080", func_00AABC28);
+INCLUDE_ASM("asm/nonmatchings/ov02/tu080", ov02DebugCameraUpdate);

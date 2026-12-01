@@ -76,13 +76,13 @@ void gsPacketResetContextState(void) {
     gsPacketAddAD(GS_TEST_1, GS_SET_TEST(0, 0, 0, 0, 0, 0, 1, GS_ZTST_GEQUAL));
 }
 
-INCLUDE_ASM("asm/nonmatchings/ov02/tu064", func_00A9BBF0);
+INCLUDE_ASM("asm/nonmatchings/ov02/tu064", gsPacketAddLine2D);
 
-INCLUDE_ASM("asm/nonmatchings/ov02/tu064", func_00A9BE10);
+INCLUDE_ASM("asm/nonmatchings/ov02/tu064", gsPacketAddLine3D);
 
-INCLUDE_ASM("asm/nonmatchings/ov02/tu064", func_00A9BFE0);
+INCLUDE_ASM("asm/nonmatchings/ov02/tu064", gsPacketAddStrip2D);
 
-INCLUDE_ASM("asm/nonmatchings/ov02/tu064", func_00A9C190);
+INCLUDE_ASM("asm/nonmatchings/ov02/tu064", gsPacketAddStrip3D);
 
 INCLUDE_ASM("asm/nonmatchings/ov02/tu064", func_00A9C330);
 
@@ -118,6 +118,6 @@ void gsPacketSetTexture(void *textureSet) {
     gsPacketAddAD(GS_TEXFLUSH, 0);
 }
 
-INCLUDE_ASM("asm/nonmatchings/ov02/tu064", func_00A9D5E8);
+INCLUDE_ASM("asm/nonmatchings/ov02/tu064", gsTextureTransfer);
 
-INCLUDE_ASM("asm/nonmatchings/ov02/tu064", func_00A9D750);
+INCLUDE_ASM("asm/nonmatchings/ov02/tu064", gsImageUpload);

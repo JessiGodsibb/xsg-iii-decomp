@@ -12,7 +12,7 @@
 #include "ov02/tu044.h"
 #include "ov02/tu024.h"
 
-INCLUDE_ASM("asm/nonmatchings/ov02/tu062", func_00A9A978);
+INCLUDE_ASM("asm/nonmatchings/ov02/tu062", unitCmdVanish);
 
 typedef signed char s8;
 typedef int s32;

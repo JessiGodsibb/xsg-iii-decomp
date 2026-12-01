@@ -96,7 +96,7 @@ void ov02BattleStateReset(void) {
 extern XglRenderStateBlock D_004C8390;      /* main render state block */
 void roboScriptReleaseThreads(void);
 void soundSlotsShutdown(void);
-void func_00AA2420(BattleActor *actor, s32 flag);
+void battleActorRemove(BattleActor *actor, s32 flag);
 void monsRecordDestroy(RoboBattleState *state);
 void battleSourceTableInitWithCallback(void);
 
@@ -107,7 +107,7 @@ void ov02BattleShutdown(void) {
     D_004C8390.finalPacketCallbacks[RENDER_FINAL_CALLBACK_BATTLE] = 0;
     calcPara2Org();
     for (i = 0; i < ROBO_BATTLE_UNIT_COUNT; i++) {
-        func_00AA2420(&gRoboBattleTable.units[i], 0);
+        battleActorRemove(&gRoboBattleTable.units[i], 0);
     }
     monsRecordDestroy(&gRoboBattleTable.state);
     battleSourceTableInitWithCallback();

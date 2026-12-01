@@ -84,7 +84,7 @@ s32 roboParamCurrentModeCost(BattleActor *actor)
     return roboModeCostGet(actor, battleStats->modeNumber);
 }
 
-INCLUDE_ASM("asm/nonmatchings/ov02/robo_param", func_00AA6620);
+INCLUDE_ASM("asm/nonmatchings/ov02/robo_param", roboParamAddAnimaPoints);
 
 void roboParamAddGauge(BattleActor *actor, s32 delta) {
     s32 gauge;
@@ -272,7 +272,7 @@ extern const char gRoboParamSourceFile[];
 extern const char gRoboModeNumberAssert[];
 extern const char gRoboModeNumberAssertFormat[];
 s32 func_001936A8();
-s32 func_00AA1300();
+s32 roboBattleUnitSlot();
 s32 battleActorPostResetEvents();
 s32 func_00AA5B20();
 void roboParamAdjustCurrent();
@@ -289,7 +289,7 @@ void roboActorModeStart(BattleActor *actor, s32 modeNumber) {
 
     zeroBasedMode = modeNumber - 1;
     if (zeroBasedMode >= 3U) {
-        actorId = func_00AA1300(actor);
+        actorId = roboBattleUnitSlot(actor);
         func_001936A8(gRoboModeNumberAssert, gRoboParamSourceFile, 0x125, gRoboModeNumberAssertFormat, actorId, actor->messageParam, modeNumber);
     }
     actorUnit = actor->battleUnit;

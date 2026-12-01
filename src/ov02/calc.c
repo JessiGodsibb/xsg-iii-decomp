@@ -188,14 +188,14 @@ void calcPara2OrgSub(BattleUnit *owner)
     keySlotEntry->currentPoints = ownerPoolEntry->currentPoints;
 }
 
-INCLUDE_ASM("asm/nonmatchings/ov02/calc", func_00A98D58);
+INCLUDE_ASM("asm/nonmatchings/ov02/calc", unitSideSetup);
 
-BattleUnit *func_00A98D58(s32 unitId, s32 touch);
+BattleUnit *unitSideSetup(s32 unitId, s32 touch);
 
 BattleUnit *unitSideGet(s32 unitId) {
-    return func_00A98D58(unitId, 0);
+    return unitSideSetup(unitId, 0);
 }
 
 BattleUnit *unitSideTouch(s32 unitId) {
-    return func_00A98D58(unitId, 1);
+    return unitSideSetup(unitId, 1);
 }

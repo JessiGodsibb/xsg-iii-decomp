@@ -40,7 +40,7 @@ INCLUDE_ASM("asm/nonmatchings/ov02/robo_order", func_00AA1928);
 extern const char gRoboOrderCallerFile[];
 s32 battleActorHasUnitHandle(BattleActor *actor);
 void roboOrderReset(void);
-s32 func_00AA1DE0(s32 mode);
+s32 roboOrderAdvance(s32 mode);
 
 /* Marks units for a half turn (mode 1: the enemy slots, mode 2: the player slots), resets the order and advances it. */
 s32 roboOrderStart(s32 mode) {
@@ -64,7 +64,7 @@ s32 roboOrderStart(s32 mode) {
         }
     }
     roboOrderReset();
-    return func_00AA1DE0(mode);
+    return roboOrderAdvance(mode);
 }
 
 void *memset(void *, s32, s32);
@@ -113,7 +113,7 @@ s32 roboOrderClearKey(s32 key) {
 
 
 void roboOrderAdvanceDefault(void) {
-    func_00AA1DE0(0);
+    roboOrderAdvance(0);
 }
 
 extern const char gRoboOrderListFullAssert[];
@@ -133,7 +133,7 @@ void roboOrderAppend(s32 slot) {
     gRoboOrderTable.orderEntries[index].active = 1;
 }
 
-INCLUDE_ASM("asm/nonmatchings/ov02/robo_order", func_00AA1C00);
+INCLUDE_ASM("asm/nonmatchings/ov02/robo_order", roboOrderInsertBefore);
 
 s32 roboOrderEntryKey(s32 orderEntryIndex) {
     return gRoboOrderTable.orderEntries[orderEntryIndex].key;
@@ -156,9 +156,9 @@ s32 roboOrderGetFlag(void) {
     return gRoboOrderTable.orderCursor;
 }
 
-INCLUDE_ASM("asm/nonmatchings/ov02/robo_order", func_00AA1DE0);
+INCLUDE_ASM("asm/nonmatchings/ov02/robo_order", roboOrderAdvance);
 
-s32 func_00AA1300(BattleActor *);
+s32 roboBattleUnitSlot(BattleActor *);
 s32 roboParamRollScore(BattleActor *);
 
 s32 roboOrderCompare(s32 *firstUnitId, s32 *secondUnitId) {
@@ -172,8 +172,8 @@ s32 roboOrderCompare(s32 *firstUnitId, s32 *secondUnitId) {
     firstRank = roboParamRollScore(firstActor);
     secondRank = roboParamRollScore(secondActor);
     if (firstRank == secondRank) {
-        firstRank = func_00AA1300(firstActor);
-        secondRank = func_00AA1300(secondActor);
+        firstRank = roboBattleUnitSlot(firstActor);
+        secondRank = roboBattleUnitSlot(secondActor);
     }
     return firstRank - secondRank;
 }
