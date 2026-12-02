@@ -45120,19 +45120,19 @@
      2
     ],
     [
-     "recordSlotFieldBitTest",
+     "skillBoardRowBitTest",
      2242792,
      72,
      2
     ],
     [
-     "recordSlotFlagApply",
+     "skillBoardLastRowNodeLearn",
      2242864,
      28,
      2
     ],
     [
-     "recordSlotFlagTest",
+     "skillBoardLastRowNodeTest",
      2242896,
      28,
      2

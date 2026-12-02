@@ -34,7 +34,7 @@ typedef struct BattleRosterPair {
 } BattleRosterPair;
 
 /* 0x24-byte per-character record of gBattleRosterTable, from +0x28, indexed by character id (ids 0xD.. are the
-   E.S. units of roster 1). recordSlotFieldBitTest addresses the skill-board bits as
+   E.S. units of roster 1). skillBoardRowBitTest addresses the skill-board bits as
    [recordNumber * 0x24 + (slotNumber >> 1) * 8 + fieldDisplacement], the high nibble for odd slots; an E.S. unit has
    no skill board and keeps its unit-skill count and cost in the first two bytes instead. equipSlotGet returns the
    address of newGameDefaults[0] for equipment slots 0 and 5 and of newGameDefaults[1] for slot 6. */

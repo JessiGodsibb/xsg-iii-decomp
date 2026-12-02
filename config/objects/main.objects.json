@@ -78611,27 +78611,27 @@
     },
     {
      "binding": "GLOBAL",
-     "name": "recordSlotFieldBitTest",
+     "name": "skillBoardRowBitTest",
      "size": 72,
-     "splat_name": "recordSlotFieldBitTest",
+     "splat_name": "skillBoardRowBitTest",
      "va": "0x002238e8",
      "name_basis": "address",
      "provenance": "estimated"
     },
     {
      "binding": "GLOBAL",
-     "name": "recordSlotFlagApply",
+     "name": "skillBoardLastRowNodeLearn",
      "size": 28,
-     "splat_name": "recordSlotFlagApply",
+     "splat_name": "skillBoardLastRowNodeLearn",
      "va": "0x00223930",
      "name_basis": "address",
      "provenance": "estimated"
     },
     {
      "binding": "GLOBAL",
-     "name": "recordSlotFlagTest",
+     "name": "skillBoardLastRowNodeTest",
      "size": 28,
-     "splat_name": "recordSlotFlagTest",
+     "splat_name": "skillBoardLastRowNodeTest",
      "va": "0x00223950",
      "name_basis": "address",
      "provenance": "estimated"

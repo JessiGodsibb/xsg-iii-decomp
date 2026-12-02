@@ -683,26 +683,28 @@ s32 equipItemWornByParty(s32 slotKind, s32 itemId) {
    record offset after the slot row, not before it (one addu differs), so the flat view stays. */
 extern unsigned char gRecordSlotBitTable[];
 
-s32 recordSlotFieldBitTest(s32 recordNumber, s32 slotNumber, s32 fieldDisplacement, s32 bitNumber)
+s32 skillBoardRowBitTest(s32 character, s32 page, s32 row, s32 column)
 {
   s32 recordStrideOffset;
   s32 selectedBits;
   u8 *packedSlotByte;
-  recordStrideOffset = recordNumber * 0x24;
-  packedSlotByte = &gRecordSlotBitTable[((slotNumber >> 1) * 8) + (fieldDisplacement + recordStrideOffset)];
-  selectedBits = (*packedSlotByte) & (1 << (bitNumber + ((slotNumber & 1) * 4)));
+  recordStrideOffset = character * 0x24;
+  packedSlotByte = &gRecordSlotBitTable[((page >> 1) * 8) + (row + recordStrideOffset)];
+  selectedBits = (*packedSlotByte) & (1 << (column + ((page & 1) * 4)));
   return selectedBits != 0;
 }
 
 void skillBoardNodeLearn(s32 character, s32 page, s32 row, s32 column);
 
-void recordSlotFlagApply(s32 recordNumber, s32 slotNumber) {
-    skillBoardNodeLearn(recordNumber, slotNumber, 7, 0);
+/* Learns the row-7 node (column 0) of a page of character. */
+void skillBoardLastRowNodeLearn(s32 character, s32 page) {
+    skillBoardNodeLearn(character, page, 7, 0);
 }
 
 
-s32 recordSlotFlagTest(s32 recordNumber, s32 slotNumber) {
-    return recordSlotFieldBitTest(recordNumber, slotNumber, 7, 0);
+/* Tests whether the row-7 node of a page of character is learned. */
+s32 skillBoardLastRowNodeTest(s32 character, s32 page) {
+    return skillBoardRowBitTest(character, page, 7, 0);
 }
 
 /* Skill-board nibble of character at page and row: odd pages use the high nibble of the packed slot byte. */
@@ -1191,7 +1193,7 @@ void skillBoardNodeLearn(s32 character, s32 page, s32 row, s32 column)
       ov02SlotFlagSet(character, nodeValue);
       break;
     case 0:
-      if (ov02ExpRecordFlagIsSet(character, nodeValue) || ((u32) (nodeValue - 0x5E) < 9))
+      if (ov02ExpRecordFlagIsSet(character, nodeValue) || (nodeValue >= 0x5E && nodeValue <= 0x66))
       {
         skillBoardItemNodeApply(character, nodeValue);
       }
