@@ -15,5 +15,7 @@ CombatCommand *roboParamTouchEntry(int techNumber);
 void roboActorModeEnd(BattleActor *actor);
 void roboParamSetActive(BattleActor *actor, int isActive);
 int roboParamPointsAreFixed(BattleActor *actor);
+/* The percent chance roboAttackSeqUpdateBonus rolls against. */
+void roboAttackBonusChanceGet(BattleActor *actor, int *chance);
 
 #endif /* INCLUDE_OV02_ROBO_PARAM_H */

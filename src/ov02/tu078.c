@@ -212,7 +212,6 @@ void roboRecordApplyActors(void) {
 #define ROBO_BONUS_TEXT_ONE 0x3D
 #define ROBO_BONUS_TEXT_TWO 0x3E
 
-void roboAttackBonusChanceGet(BattleActor *actor, s32 *chance);
 void roboAttackSeqSaveStats(void);
 void roboAttackSeqSelectState(s32, s32, const char *, s32);
 

@@ -1,5 +1,5 @@
 /*
- * OV02 original TU 77: 0x00aa7010..0x00aa7890 (11 functions)
+ * OV02 original TU 77: 0x00aa7160..0x00aa7890 (10 functions)
  */
 #include "common.h"
 #include "main/assert_fail.h"
@@ -13,39 +13,6 @@
 #include "ov02/tu074.h"
 #include "ov02/tu051.h"
 #include "main/runtime.h"
-
-extern const char gRoboParamSourceFile[];
-extern const char gRoboTechAssert[];
-extern const s32 gRoboModeChanceBonus[4]; /* indexed by BattleStats.activeMode */
-
-/* The percent chance roboAttackSeqUpdateBonus rolls against: the mode bonus of every player unit plus the chance
- * bonus of every queued tech; 0 unless the actor is the player's. */
-void roboAttackBonusChanceGet(BattleActor *actor, s32 *chance) {
-    s32 modeSum = 0;
-    s32 techSum = 0;
-    s32 index;
-    BattleActor *unit;
-    CombatCommand *tech;
-
-    if (roboCurrentIsPlayer(actor) == 0) {
-        *chance = 0;
-        return;
-    }
-    for (index = 0; index < ROBO_BATTLE_PLAYER_COUNT; index++) {
-        unit = roboBattleUnitGet(index, gRoboParamSourceFile, 0x1A3);
-        if (battleActorHasUnitHandle(unit) != 0) {
-            modeSum += gRoboModeChanceBonus[ROBO_ACTOR_STATS(unit)->activeMode];
-        }
-    }
-    for (index = 0; index < actor->commandCount; index++) {
-        tech = roboParamTouchEntry(queueGetTechNumber(actor, actor->commands[index]));
-        if (tech == 0) {
-            assertFailed(gRoboTechAssert, gRoboParamSourceFile, 0x1AE);
-        }
-        techSum += tech->unk_10;
-    }
-    *chance = modeSum + techSum;
-}
 
 typedef int s32;
 

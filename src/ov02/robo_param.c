@@ -1,5 +1,5 @@
 /*
- * OV02 original TU 76: 0x00aa6518..0x00aa7010 (24 functions)
+ * OV02 original TU 76: 0x00aa6518..0x00aa7160 (25 functions)
  */
 #include "common.h"
 #include "main/tu176.h"
@@ -13,7 +13,9 @@
 #include "ov02/robo_param.h"
 #include "main/assert_fail.h"
 #include "ov02/robo_battle.h"
+#include "ov02/robo_battle_table.h"
 #include "ov02/tu090.h"
+#include "ov02/tu081.h"
 #include "main/runtime.h"
 
 unsigned short xglSRand(void); /* the type of its definition in main/xgl_2.c */
@@ -101,6 +103,8 @@ extern s32 gRoboAnimaPointBaseTable[];
 extern const char gRoboBaseLevelAssert[];
 extern const char gRoboPointBonusMessage[];
 extern const char gRoboParamSourceFile[];
+extern const char gRoboTechAssert[];
+extern const s32 gRoboModeChanceBonus[4]; /* indexed by BattleStats.activeMode */
 
 void roboParamAddAnimaPoints(BattleActor *actor, s32 amount) {
     s32 level;
@@ -430,4 +434,33 @@ s32 roboParamSumMatching(s32 bonusKind, s32 bonusSubKind, s32 *bonusTotal) {
         *bonusTotal = bonusSum;
     }
     return anyMatch;
+}
+
+/* The percent chance roboAttackSeqUpdateBonus rolls against: the mode bonus of every player unit plus the chance
+ * bonus of every queued tech; 0 unless the actor is the player's. */
+void roboAttackBonusChanceGet(BattleActor *actor, s32 *chance) {
+    s32 modeSum = 0;
+    s32 techSum = 0;
+    s32 index;
+    BattleActor *unit;
+    CombatCommand *tech;
+
+    if (roboCurrentIsPlayer(actor) == 0) {
+        *chance = 0;
+        return;
+    }
+    for (index = 0; index < ROBO_BATTLE_PLAYER_COUNT; index++) {
+        unit = roboBattleUnitGet(index, gRoboParamSourceFile, 0x1A3);
+        if (battleActorHasUnitHandle(unit) != 0) {
+            modeSum += gRoboModeChanceBonus[ROBO_ACTOR_STATS(unit)->activeMode];
+        }
+    }
+    for (index = 0; index < actor->commandCount; index++) {
+        tech = roboParamTouchEntry(queueGetTechNumber(actor, actor->commands[index]));
+        if (tech == 0) {
+            assertFailed(gRoboTechAssert, gRoboParamSourceFile, 0x1AE);
+        }
+        techSum += tech->unk_10;
+    }
+    *chance = modeSum + techSum;
 }

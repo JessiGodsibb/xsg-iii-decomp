@@ -5350,9 +5350,9 @@
      "name": "robo_param",
      "text": [
       "0x00aa6518",
-      "0x00aa7010"
+      "0x00aa7160"
      ],
-     "functions": 24,
+     "functions": 25,
      "category": "game",
      "in_scope": true,
      "toolchain_classification": {
@@ -5415,7 +5415,8 @@
       "asm/nonmatchings/ov02/robo_param/roboModeEffectRelease.s",
       "asm/nonmatchings/ov02/robo_param/func_00AA6E88.s",
       "asm/nonmatchings/ov02/robo_param/func_00AA6F08.s",
-      "asm/nonmatchings/ov02/robo_param/roboParamSumMatching.s"
+      "asm/nonmatchings/ov02/robo_param/roboParamSumMatching.s",
+      "asm/nonmatchings/ov02/robo_param/roboAttackBonusChanceGet.s"
      ],
      "accepted_asm_files": [],
      "c_functions": [],
@@ -5429,10 +5430,10 @@
      "id": "ov02/tu077_00aa6f08",
      "name": "robo_attackseq",
      "text": [
-      "0x00aa7010",
+      "0x00aa7160",
       "0x00aa7890"
      ],
-     "functions": 11,
+     "functions": 10,
      "category": "game",
      "in_scope": true,
      "toolchain_classification": {
@@ -5472,7 +5473,6 @@
       "g_basis": "no gp-relative instruction in the whole overlay"
      },
      "include_asm_files": [
-      "asm/nonmatchings/ov02/robo_attackseq/roboAttackBonusChanceGet.s",
       "asm/nonmatchings/ov02/robo_attackseq/roboAttackSeqGetState.s",
       "asm/nonmatchings/ov02/robo_attackseq/roboAttackSeqClear.s",
       "asm/nonmatchings/ov02/robo_attackseq/roboAttackSeqUpdate.s",
