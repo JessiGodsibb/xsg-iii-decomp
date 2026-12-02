@@ -667,6 +667,8 @@
    "0x003e69f8": "gPagedEntryKindTable",
    "0x003e6ba8": "gRecordSlotBitTable",
    "0x003e6a08": "gItemCategoryEquipSlots",
+   "0x003e6a18": "gEquipSlotKindTypes",
+   "0x003e4500": "gKeyRollRecords",
    "0x00537e78": "gCharacterSlotValues",
    "0x00537eb8": "gSkillBoardNodes",
    "0x00538178": "gSkillBoardUpperNodes",

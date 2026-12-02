@@ -1,5 +1,7 @@
 #include "common.h"
 #include "main/tu176.h"
+#include "main/tu177.h"
+#include "main/tu185.h"
 #include "main/sound_driver.h"
 #include "main/tu160.h"
 #include "main/tu162.h"
@@ -27,8 +29,7 @@ s32 xglFRandSeed(f32);
 void *memPoolAlloc(s32 size);
 s32 bufferPointersRewind();
 s32 completionBlockClear();
-s32 pagedTablePoolInit();
-s32 memset(void *dst, s32 value, s32 size);
+void *memset(void *destination, int value, unsigned int count);
 s32 xglClockReadBcd();
 s32 xglPadSetRepeat(s32, s32, s32, s32);
 void *func_00226F18(s32 mode);
@@ -100,13 +101,13 @@ INCLUDE_ASM("asm/main/nonmatchings/tu183", func_00228110);
 
 s32 clearStatusBits(s32, s32);
 s32 setStatusBits(s32, s32);
-s8 func_00222BF8(s32);
 
 void statusReadSync(s8 *statusOut, s32 statusIndex) {
     s8 statusByte;
 
-    statusByte = func_00222BF8(statusIndex);
+    statusByte = equipPairSlotOpen(statusIndex);
     *statusOut = statusByte;
+    /* the low-byte mask is what the original tests (andi 0xFF on the s8 it stored) */
     if (statusByte & 0xFF) {
         clearStatusBits(0x1F, 0);
         return;
@@ -232,17 +233,15 @@ void seVoiceRefreshState(void)
   {
     return;
   }
+  gSaveLoadMenuStorage->voiceControlBits &= 0xFFFB;
+  seSystemShutdown();
+  if (getStatusHeader()->pressed & 0x10)
   {
-    gSaveLoadMenuStorage->voiceControlBits &= 0xFFFB;
-    seSystemShutdown();
-    if (getStatusHeader()->pressed & 0x10)
-    {
-      seVoiceStartDefault(7);
-      gSaveLoadMenuStorage->startPending = 1;
-      return;
-    }
-    func_00226F18(0);
+    seVoiceStartDefault(7);
+    gSaveLoadMenuStorage->startPending = 1;
+    return;
   }
+  func_00226F18(0);
 }
 
 void seSettingsHookUpdate();
@@ -273,12 +272,10 @@ s32 seStartEngine(s32 requested)
 {
   s32 sequenceResult;
   s32 startOptions;
-  s32 flagBit;
   s32 isStarted;
   gSeStartInProgress = 0;
-  flagBit = 0x10;
   startOptions = requested;
-  if (startOptions & flagBit)
+  if (startOptions & 0x10)
   {
     startOptions = startOptions | 1;
     startOptions = startOptions & (~0x10);

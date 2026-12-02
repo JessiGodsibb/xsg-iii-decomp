@@ -78458,36 +78458,36 @@
     },
     {
      "binding": "GLOBAL",
-     "name": "func_00222848",
+     "name": "equipItemIsWorn",
      "size": 156,
-     "splat_name": "func_00222848",
+     "splat_name": "equipItemIsWorn",
      "va": "0x00222848",
      "name_basis": "address",
      "provenance": "estimated"
     },
     {
      "binding": "GLOBAL",
-     "name": "func_002228E8",
+     "name": "equipSlotItemSet",
      "size": 468,
-     "splat_name": "func_002228E8",
+     "splat_name": "equipSlotItemSet",
      "va": "0x002228e8",
      "name_basis": "address",
      "provenance": "estimated"
     },
     {
      "binding": "GLOBAL",
-     "name": "func_00222AC0",
+     "name": "equipSlotCommand",
      "size": 312,
-     "splat_name": "func_00222AC0",
+     "splat_name": "equipSlotCommand",
      "va": "0x00222ac0",
      "name_basis": "address",
      "provenance": "estimated"
     },
     {
      "binding": "GLOBAL",
-     "name": "func_00222BF8",
+     "name": "equipPairSlotOpen",
      "size": 104,
-     "splat_name": "func_00222BF8",
+     "splat_name": "equipPairSlotOpen",
      "va": "0x00222bf8",
      "name_basis": "address",
      "provenance": "estimated"
@@ -78575,36 +78575,36 @@
     },
     {
      "binding": "GLOBAL",
-     "name": "func_002233A8",
+     "name": "equipCandidatesCollect",
      "size": 336,
-     "splat_name": "func_002233A8",
+     "splat_name": "equipCandidatesCollect",
      "va": "0x002233a8",
      "name_basis": "address",
      "provenance": "estimated"
     },
     {
      "binding": "GLOBAL",
-     "name": "func_002234F8",
+     "name": "equipMenuTableFill",
      "size": 636,
-     "splat_name": "func_002234F8",
+     "splat_name": "equipMenuTableFill",
      "va": "0x002234f8",
      "name_basis": "address",
      "provenance": "estimated"
     },
     {
      "binding": "GLOBAL",
-     "name": "func_00223778",
+     "name": "equipItemWearerCount",
      "size": 184,
-     "splat_name": "func_00223778",
+     "splat_name": "equipItemWearerCount",
      "va": "0x00223778",
      "name_basis": "address",
      "provenance": "estimated"
     },
     {
      "binding": "GLOBAL",
-     "name": "func_00223830",
+     "name": "equipItemWornByParty",
      "size": 180,
-     "splat_name": "func_00223830",
+     "splat_name": "equipItemWornByParty",
      "va": "0x00223830",
      "name_basis": "address",
      "provenance": "estimated"
@@ -78728,63 +78728,63 @@
     },
     {
      "binding": "GLOBAL",
-     "name": "func_00223F98",
+     "name": "unitSkillsClear",
      "size": 188,
-     "splat_name": "func_00223F98",
+     "splat_name": "unitSkillsClear",
      "va": "0x00223f98",
      "name_basis": "address",
      "provenance": "estimated"
     },
     {
      "binding": "GLOBAL",
-     "name": "func_00224058",
+     "name": "unitSkillHas",
      "size": 192,
-     "splat_name": "func_00224058",
+     "splat_name": "unitSkillHas",
      "va": "0x00224058",
      "name_basis": "address",
      "provenance": "estimated"
     },
     {
      "binding": "GLOBAL",
-     "name": "func_00224118",
+     "name": "unitSkillAnyHas",
      "size": 132,
-     "splat_name": "func_00224118",
+     "splat_name": "unitSkillAnyHas",
      "va": "0x00224118",
      "name_basis": "address",
      "provenance": "estimated"
     },
     {
      "binding": "GLOBAL",
-     "name": "func_002241A0",
+     "name": "unitSkillInstall",
      "size": 364,
-     "splat_name": "func_002241A0",
+     "splat_name": "unitSkillInstall",
      "va": "0x002241a0",
      "name_basis": "address",
      "provenance": "estimated"
     },
     {
      "binding": "GLOBAL",
-     "name": "func_00224310",
+     "name": "unitSkillInstallUnchecked",
      "size": 272,
-     "splat_name": "func_00224310",
+     "splat_name": "unitSkillInstallUnchecked",
      "va": "0x00224310",
      "name_basis": "address",
      "provenance": "estimated"
     },
     {
      "binding": "GLOBAL",
-     "name": "func_00224420",
+     "name": "unitSkillRemove",
      "size": 228,
-     "splat_name": "func_00224420",
+     "splat_name": "unitSkillRemove",
      "va": "0x00224420",
      "name_basis": "address",
      "provenance": "estimated"
     },
     {
      "binding": "GLOBAL",
-     "name": "func_00224508",
+     "name": "unitSkillToggle",
      "size": 152,
-     "splat_name": "func_00224508",
+     "splat_name": "unitSkillToggle",
      "va": "0x00224508",
      "name_basis": "address",
      "provenance": "estimated"
