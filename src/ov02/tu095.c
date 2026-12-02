@@ -112,14 +112,12 @@ void roboBattleFlowSetScriptOnIdle(void) {
     }
 }
 
-
 void roboBattleFlowRunSeqSetScript(void) {
     extern void roboBattleFlowSetState(s32 level, const char *file, s32 line);
     roboAttackSeqEnd();
     gMovieScriptState = 1;
     roboBattleFlowSetState(0, gRoboBattleFlowSourceFile, 0x1BA);
 }
-
 
 void roboBattleFlowSetScriptOnFlag(void) {
     extern void roboBattleFlowSetState(s32 level, const char *file, s32 line);

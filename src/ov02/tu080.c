@@ -57,7 +57,7 @@ void ov02DebugCameraUpdate(void) {
     if (pad.pressed & PAD_SQUARE) {
         /* Through the union (alias set 0): the plain travel.rotation.x store was compiled and loses the
          * reload of pad.pressed after it (3 rows, 2 words short). */
-        ((Vector4Elements *) &camera->travel.rotation)->component[0] = 0.0f;
+        ((DoublewordVector4 *) &camera->travel.rotation)->vector.x = 0.0f;
     }
     camera->travel.focus = DEBUG_CAMERA_FOCUS;
     pad.held &= ~DEBUG_CAMERA_RESERVED_BUTTONS;

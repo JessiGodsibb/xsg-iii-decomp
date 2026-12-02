@@ -11,14 +11,16 @@
 #include "ov02/mons_slot_run.h"
 #include "ov02/tu044.h"
 #include "ov02/tu024.h"
+#include "ov02/tu030.h"
 #include "ov02/tu011.h"
 #include "ov02/tu048.h"
 #include "ov02/tu050.h"
 #include "ov02/tu061.h"
 #include "ov02/tu065.h"
 
-void vpadUnitPanelClear(void);
-void battleTurnGridRemove(BattleUnit *battleUnit);
+/* Unprototyped: the original call passes no argument (a0 is stale), while data_vpad.h declares the function with the
+ * unit. */
+void vpadUnitPanelClear();
 
 /* Frames the command waits before it finishes. */
 #define UNIT_CMD_END_WAIT_FRAMES 0x5B
@@ -82,11 +84,9 @@ s32 counterReachesLimit(BattleUnit *battleUnit, BattleUnitCommand *command)
   return 1;
 }
 
-
 s32 unitTryStartPending(void) {
     return monsSessionTryEnd() != 0;
 }
-
 
 /* Starts the command once (unitSetMotionPhase with 7, sets targetingFlags bit 0x2000), then refreshes the phase and reports
  * done once the count has reached UNIT_CMD_START_WAIT_FRAMES. */
@@ -106,7 +106,6 @@ s32 unitCmdStartCode7(BattleUnit *battleUnit) {
     }
     return 0;
 }
-
 
 void unitPollBusyState(void) {
     soundSlotsAllFree();

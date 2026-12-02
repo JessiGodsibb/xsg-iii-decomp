@@ -11,14 +11,14 @@
 #include "ov02/tu074.h"
 #include "ov02/tu081.h"
 #include "ov02/tu085.h"
+#include "ov02/tu090.h"
+#include "main/runtime.h"
 
 typedef signed char s8;
 typedef int s32;
 typedef unsigned int u32;
 typedef short s16;
 typedef unsigned char u8;
-
-s32 memset();
 
 void queueReset(BattleActor *commandUnit)
 {
@@ -171,7 +171,6 @@ void queueRunSecondaryAction(void) {
 
 void roboActorModeStart(void *, s32);
 void func_00AAB820(s32, void *, void *, const char *, s32);
-void seStartDefaultVoice(s32);
 
 void queueCommitWithMode(BattleActor *commandUnit, s32 commitMode) {
     extern void roboBattleFlowSetState(s32, const char *, s32);
@@ -184,7 +183,6 @@ void queueCommitWithMode(BattleActor *commandUnit, s32 commitMode) {
     roboBattleFlowSetState(3, queueSourceFile, 0x108);
     queueAdvance(commandUnit);
 }
-
 
 /* Queue commit that plays voice 0x25, spawns the actor event 0x13, starts motion 3 and sets flow state 6. */
 void queueCommitWithEvent(BattleActor *commandUnit) {
@@ -251,7 +249,7 @@ s16 queueGetSlotValue(BattleActor *commandUnit, s32 slotId) {
     u32 parameterIndex;
 
     parameterIndex = slotId - ROBO_COMMAND_WEAPON_FIRST;
-    if (!(parameterIndex < ROBO_COMMAND_WEAPON_COUNT)) {
+    if (parameterIndex >= ROBO_COMMAND_WEAPON_COUNT) {
         return 0;
     }
     unitSide = commandUnit->battleUnit;
@@ -302,7 +300,7 @@ s32 queueGetTechNumber(BattleActor *commandUnit, s32 commandId) {
 }
 
 s32 roboCommandWeaponFirstGet(BattleActor *unusedActor) {
-    return 6;
+    return ROBO_COMMAND_WEAPON_FIRST;
 }
 
 INCLUDE_ASM("asm/nonmatchings/ov02/tu081", queueGetCommandInfo);

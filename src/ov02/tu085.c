@@ -7,6 +7,9 @@
 #include "main/assert_fail.h"
 #include "ov02/tu071.h"
 #include "ov02/robo_battle.h"
+#include "ov02/tu089.h"
+#include "ov02/tu090.h"
+#include "main/runtime.h"
 
 typedef int s32;
 typedef unsigned char u8;
@@ -30,11 +33,6 @@ typedef struct EntryActor {
     s32 actionState;                 /* +0x604 */
 } EntryActor;
 
-typedef struct BattleSourceRecord {
-    u8 unmodeled_00[0xAC];
-    s32 sourceId;                   /* +0xAC */
-} BattleSourceRecord;
-
 typedef struct BattleSourceTable {
     u8 unmodeled_00[0x18];
     BattleSourceRecord *activeSourceRecords[11];       /* +0x18 */
@@ -52,8 +50,8 @@ typedef struct EntrySourceIdList {
 } EntrySourceIdList;
 
 typedef struct BattleTextRecord {  /* 0x18-byte entries indexed by setBattleEntryRecord */
-    s32 firstText;                      /* +0x00 */
-    s32 secondText;                     /* +0x04 */
+    const char *firstText;              /* +0x00 */
+    const char *secondText;             /* +0x04 */
     s32 thirdValue;                      /* +0x08 */
     u8 unmodeled_0C[0x10 - 0x0C];
     s32 usesFlagValue;                       /* +0x10 */
@@ -67,7 +65,6 @@ typedef struct EntryTemplate {  /* 0xC-byte entries of gEntryTemplateTable */
 } EntryTemplate;
 
 s32 func_002E3850();
-void *memset(void *, s32, s32);
 
 void battleSourceTableInit(void) {
     extern BattleSourceTable gBattleSourceTable;
@@ -173,9 +170,8 @@ void battleEntryStartWithMode(const char *text, BattleActor *actor, s32 actionFl
     entryPrepareStart(text, actionFlags, sideMode);
 }
 
-/* textHandle is a stringTableEntryGet result, which the callers hold as an int. */
-void battleEntryStartDefault(s32 textHandle) {
-    battleEntryStartWithMode((const char *) textHandle, 0, 0);
+void battleEntryStartDefault(const char *text) {
+    battleEntryStartWithMode(text, 0, 0);
 }
 
 s32 entrySyncStep(s32);
@@ -273,7 +269,6 @@ void battleSlotsAndVoiceClear(void) {
     func_002E4B00(1);
     seVoiceStateReset();
 }
-
 
 void publishEntryRecord(s32 battleUnitSlot) {
     extern unsigned char D_00ABB198[];
@@ -496,7 +491,6 @@ INCLUDE_ASM("asm/nonmatchings/ov02/tu085", func_00AAFB60);
 INCLUDE_ASM("asm/nonmatchings/ov02/tu085", func_00AAFCC8);
 
 s32 mainClearPackStateB();
-s32 seStartDefaultVoice(s32);
 
 void battleResetToSlot(s32 actionSlot) {
     extern s32 func_00AAFCC8(s32);
@@ -533,7 +527,7 @@ INCLUDE_ASM("asm/nonmatchings/ov02/tu085", func_00AAFDF0);
 
 extern char gSetEntryRecordAssertMessage[];
 
-void setBattleEntryRecord(BattleTextRecord *textRecords, s32 textRecordIndex, s32 firstText, s32 secondText, s32 thirdValue, s32 flaggedValue, s32 fallbackValue, s32 usesFlagValue) {
+void setBattleEntryRecord(BattleTextRecord *textRecords, s32 textRecordIndex, const char *firstText, const char *secondText, s32 thirdValue, s32 flaggedValue, s32 fallbackValue, s32 usesFlagValue) {
     extern char D_00ABB198[];
     BattleTextRecord *textRecord;
 
@@ -558,16 +552,14 @@ INCLUDE_ASM("asm/nonmatchings/ov02/tu085", func_00AAFF88);
 
 INCLUDE_ASM("asm/nonmatchings/ov02/tu085", func_00AAFFD0);
 
-void setBattleEntryRecord(BattleTextRecord *entries, s32 index, s32 firstText, s32 secondText, s32 thirdValue, s32 flaggedValue, s32 defaultValue, s32 usesFlagValue);
 extern EntryTemplate gEntryTemplateTable[];
 extern unsigned char gEntryTemplateAssertMessage[];
-s32 stringTableEntryGet(s32);
 
 void setEntryRecordFromTemplate(BattleTextRecord *textRecords, s32 textRecordIndex, u32 templateIndex, s32 usesFlagValue) {
     extern unsigned char D_00ABB198[];
-    s32 firstText;
+    const char *firstText;
     EntryTemplate *templateEntry;
-    s32 secondText;
+    const char *secondText;
 
     if (templateIndex >= 0x18U) {
         assertFailed(gEntryTemplateAssertMessage, D_00ABB198, 0x711);

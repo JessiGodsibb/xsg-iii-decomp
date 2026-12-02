@@ -11,7 +11,9 @@
 #include "ov02/tu048.h"
 #include "ov02/mons_slot.h"
 #include "ov02/tu089.h"
+#include "ov02/tu090.h"
 #include "main/xeno_actor_motion.h"
+#include "main/runtime.h"
 
 typedef int s32;
 typedef float f32;
@@ -19,8 +21,6 @@ typedef unsigned int u32;
 typedef unsigned char u8;
 
 void monsRecordSpawnModel(RoboBattleState *state);
-
-void *memset(void *destination, s32 value, s32 size);
 
 void monsRecordInit(RoboBattleState *state, const char *modelName) {
     memset(state, 0, sizeof(RoboBattleState));
@@ -56,7 +56,6 @@ s32 curActorModeIsOneOrTwo(RoboBattleState *unused) {
 
 int xcLocatePayload(XcPayloadLinks **payload, u8 *source);
 void func_001975C8(XenoLight *light);
-void seSetStateIndex(s32 index);
 void cfeDirectionFromAngles(float *direction, const float *angles);
 extern const char gRoboMapSuccessAssert[]; /* "bSuccess" */
 extern const char gRoboMapSourceFile[]; /* "robo_map.euc.c" */
@@ -83,7 +82,7 @@ void monsRecordSpawnModel(RoboBattleState *state) {
     actor->rsrc[XAct_Rsrc_TEX] = links->secondPresent != 0 ? (u8 *)links + links->secondOffset : 0;
     fourthSection = links->fourthPresent != 0 ? (u8 *)links + links->fourthOffset : 0;
     if (fourthSection != 0) {
-        seSetStateIndex((s32)fourthSection);
+        seSetStateIndex(fourthSection);
     }
     actor->shadowKind = 0;
     actor->unmodeled_0a0 = 0.4f;
@@ -111,7 +110,6 @@ void monsRecordSpawnModel(RoboBattleState *state) {
 
     monsSlotShowActor(state->monster);
 }
-
 
 void monsRecordDestroy(RoboBattleState *state) {
     MonsActorRecord *releasedMonster;

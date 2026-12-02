@@ -19,6 +19,7 @@
 #include "main/xenoActor.h"
 #include "ov02/tu040.h"
 #include "main/tu237.h"
+#include "main/runtime.h"
 
 typedef int s32;
 typedef unsigned char u8;
@@ -44,11 +45,14 @@ extern const char gRoboOrderPosAssert[];
 
 INCLUDE_ASM("asm/nonmatchings/ov02/robo_battle", func_00AA00F8);
 
-/* The records of enemyRecordTableGet that are listed; entryId is 0 if the slot is unused. */
+/* The records of enemyRecordTableGet that are listed; entryId is 0 if the slot is unused. The table has
+ * ENEMY_RECORD_COUNT (6) records, but a formation holds at most five enemies (BlockEntry.ids[5]): formationPickEntry
+ * clears records 0..4 and formationBuild places five (formationPlaceRecords(..., 5)), so the sixth record is never
+ * filled and the list stops at five. */
 #define ENEMY_RECORD_SLOTS 5
-void *memset(void *destination, s32 value, u32 size);
-s32 xglSRand(void);
-s32 formationPickEntry(void);
+/* The type of its definition in main/xgl_2.c; not declared in xgl_2.h: that header redefines the struct XglCamera of
+ * main/tu237.h (included above), and main/filter.c needs a u32 declaration (1 byte differs with this one). */
+unsigned short xglSRand(void);
 
 /* Collects the enemy ids of the enemy record table, then adds copies of randomly chosen ones as formationPickEntry asks. */
 void roboEnemyListBuild(void) {
@@ -115,7 +119,6 @@ void roboBattleRoundStart(void) {
 }
 
 INCLUDE_ASM("asm/nonmatchings/ov02/robo_battle", func_00AA0910);
-
 
 void roboSceneHookCall(void) {
     func_00A9DD70();
@@ -294,7 +297,6 @@ void *roboCurrentBattleUnitGet(s32 index) {
     return roboBattleActorFindByUnit(entry);
 }
 
-
 s32 roboUnitTblIndexFind(BattleActor *unit) {
     BattleUnit **table;
     s32 count;
@@ -316,11 +318,15 @@ RoboBattleState *roboBattleStateBlockGet(void) {
 }
 
 s32 roboCurrentIsPlayer(BattleActor *actor) {
-    return roboBattleUnitSlot(actor) < 4U;
+    s32 slot = roboBattleUnitSlot(actor);
+
+    return slot >= 0 && slot < ROBO_BATTLE_PLAYER_COUNT;
 }
 
 s32 roboCurrentIsEnemy(BattleActor *actor) {
-    return roboBattleUnitSlot(actor) - 4U < 9U;
+    s32 slot = roboBattleUnitSlot(actor);
+
+    return slot >= ROBO_BATTLE_PLAYER_COUNT && slot < ROBO_BATTLE_PLAYER_COUNT + ROBO_ENEMY_SLOT_COUNT;
 }
 
 s32 roboFirstSlotForSide(s32 isPlayer) {
@@ -460,7 +466,6 @@ void roboResumeRequest(s32 resumeAction) {
 s32 roboIsEnabled(void) {
     return 1;
 }
-
 
 void roboParamEnsureActive(void)
 {

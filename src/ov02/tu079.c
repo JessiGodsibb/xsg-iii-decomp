@@ -7,6 +7,7 @@
 #include "main/xgl_camera.h"
 #include "ov02/robo_attackseq.h"
 #include "ov02/tu009.h"
+#include "main/runtime.h"
 
 typedef int s32;
 typedef struct Ov02ArmedTrigger {
@@ -24,7 +25,6 @@ extern Ov02ArmedTrigger gOv02ArmedTrigger;
 /* Cleared by ov02ArmedTriggerReset; when non-zero, func_00AAB798 calls ov02DebugCameraUpdate and activates the
  * trigger. */
 extern s32 gOv02ArmedTriggerRequest;
-void *memset(void *destination, s32 value, s32 size);
 void battleEnterModeOne(void);
 void ov02DebugCameraUpdate(void);
 

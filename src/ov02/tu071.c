@@ -26,6 +26,7 @@
 #include "ov02/tu048.h"
 #include "ov02/tu085.h"
 #include "ov02/tu089.h"
+#include "ov02/tu090.h"
 #include "main/xgl_matrix_stack.h"
 #include "main/xeno_actor_motion.h"
 #include "ov02/tu009.h"
@@ -67,7 +68,6 @@ s32 battleSlotHasUnitHandle(s32 battleSlotIndex) {
 
 extern const char gBattleBicInfoAssert[];  /* "pBICInfo" */
 extern const char gBattleBicIndexAssertFormat[];  /* the assert's format: the BIC key */
-void *memset(void *destination, int value, unsigned int count);
 
 /* Initialises the battle actor of the given key from its table entry. */
 void battleActorInit(BattleActor *actor, s32 battleKey) {
@@ -180,7 +180,6 @@ void battleActorAttachUnitSide(BattleActor *actor) {
     roboActorModeClear(actor, resetBattleEntry);
 }
 
-
 void battleActorDetachUnitSide(BattleActor *actor) {
     battleActorApplyPendingHalfTurn(actor);
     if (roboCurrentIsEnemy(actor) != 0) {
@@ -221,7 +220,6 @@ void battleActorReleaseUnit(BattleActor *actor) {
 }
 
 INCLUDE_ASM("asm/nonmatchings/ov02/tu071", func_00AA2A30);
-
 
 void func_00AA2D88(BattleActor *actor) {
     roboDeadseqSetFirstMotion(actor);
@@ -445,7 +443,6 @@ s32 battleActorFirstAllySlot(BattleActor *actor) {
     return found;
 }
 
-
 /* The stagger of the enemies' start frames: the slot ring, the frames between two enemies and the share of the
  * motion's range they are spread over. */
 #define ENEMY_STAGGER_SLOTS 5
@@ -524,7 +521,6 @@ void battleActorBeginEntry(BattleActor *actor) {
 }
 
 extern const char gBattleAssertActorNull[];
-void battleActorReleaseWeapon(BattleActor *actor, s32 index);
 void func_00AAE158(void *);
 
 void battleActorUpdate(BattleActor *actor) {
@@ -565,17 +561,15 @@ s32 roboSetActive(s32);
 s32 func_00AAB820(s32, void *, void *, const char *, s32);
 s32 entryTeardown();
 s32 battleUnitSubmitQueuedValue(void *, s32, s32);
-s32 stringTableEntryGet(s32);
 
 s32 battleActorTryStart(BattleActor *actor) {
-    extern s32 seStartDefaultVoice(s32);
     BattleStats *battleEntry;
     s32 startAction;
     s32 scaledAmount;
     s32 started;
     BattleUnitSide *unitSide;
     void *targetRoboUnit;
-    s32 startEntryId;
+    const char *startEntryText;
 
     started = 0;
     startAction = calcStatGet(actor->battleUnit, 0, 0x4000);
@@ -587,8 +581,8 @@ s32 battleActorTryStart(BattleActor *actor) {
         battleActorSetDispatchMode(actor, 1);
         targetRoboUnit = roboBattleUnitGet(actor->unitIndex, gBattleSourceFile, 0x3F6);
         func_00AAB820(0x10, actor, targetRoboUnit, gBattleSourceFile, 0x3F6);
-        startEntryId = stringTableEntryGet(startAction + 0x32);
-        battleEntryStartDefault(startEntryId);
+        startEntryText = stringTableEntryGet(startAction + 0x32);
+        battleEntryStartDefault(startEntryText);
         if (startAction == 1) {
             battleActorStateSet(actor, 0x1E, 0, 0);
             seStartDefaultVoice(0x29);
@@ -707,7 +701,6 @@ void battleActorReset(BattleActor *actor) {
 
 extern const char gBattlePayloadAssert[];   /* "bSuccess" */
 int xcLocatePayload(XcPayloadLinks **payload, u8 *source);
-void seSetSoundStateValue(s32 soundStateValue);
 
 /* Fixed address of the payload handed to xcLocatePayload. */
 #define BATTLE_PAYLOAD_ADDRESS 0x00980000
@@ -759,13 +752,12 @@ void battleActorAttachActionPayload(BattleActor *actor, s32 actionNumber) {
     if (extSound == 0) {
         func_00193730(gBattleExtSoundCondition, gBattleSourceFile, 0x4C1, gBattleExtSoundMessage);
     } else {
-        seSetSoundStateValue((s32) extSound);
+        seSetSoundStateValue(extSound);
     }
 }
 
 extern const char gBattleResultEventOwner[];
 extern const char gBattleResultEventArgument[];
-s32 battleResultActivate(s32);
 
 void battleActorFinishEntry(BattleActor *actor) {
     BattleUnitSide *unitSide;
@@ -790,7 +782,7 @@ void battleActorFinishEntry(BattleActor *actor) {
     if (actor->resultData == 0) {
         func_00193730(gBattleResultEventOwner, gBattleSourceFile, 0x4DB, gBattleResultEventArgument, actor->messageParam);
     }
-    battleResultActivate((s32) actor->resultData);
+    battleResultActivate(actor->resultData);
 }
 
 /* Activates the second section of the fixed payload as the battle result and hands the third to the sound state. */
@@ -804,9 +796,9 @@ void battleResultPayloadActivate(void) {
     }
     second = payload->secondPresent != 0 ? (u8 *) payload + payload->secondOffset : 0;
     third = payload->thirdPresent != 0 ? (u8 *) payload + payload->thirdOffset : 0;
-    battleResultActivate((s32) second);
+    battleResultActivate(second);
     if (third != 0) {
-        seSetSoundStateValue((s32) third);
+        seSetSoundStateValue(third);
     }
 }
 
@@ -892,14 +884,11 @@ void battleActorPostEndEvent(BattleActor *actor) {
     battleActorPostEvent(actor, ROBO_EFFECT_CATEGORY, 0x1C);
 }
 
-
 void battleActorSoundStart(BattleActor *actor, s32 number) {
     unitSoundSlotStart(actor->battleUnit, number);
 }
 
-
 void battleActorHandleCommand(BattleActor *actor, CombatCommand *command) {
-    extern s32 seStartDefaultVoice();
     if (command->soundCode == 0x62) {
         seStartDefaultVoice(0x25);
         return;

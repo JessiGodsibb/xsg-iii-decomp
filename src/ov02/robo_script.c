@@ -245,8 +245,6 @@ s32 roboVmDispatchKeyed(s32 thread) {
 
 s32 movieStopAll();
 
-s32 movieStopAll();
-
 s32 msgPutWait(s32 unused, s32 *done) {
     if (soundSlotsAllFree() == 0) {
         *done = 1;
@@ -323,7 +321,6 @@ s32 roboVmUnitAddFlags(s32 thread) {
     }
     return 1;
 }
-
 
 s32 roboVmStartEntry(s32 thread) {
     s32 keyedEntry;

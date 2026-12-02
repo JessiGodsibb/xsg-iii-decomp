@@ -25,7 +25,6 @@ s32 unitStepSendPairA(CommandQueue *queue, MonsStep *step) {
     return 1;
 }
 
-
 s32 unitPlaceAt(CommandQueue *queue, MonsStep *step)
 {
     f32 xScaled;

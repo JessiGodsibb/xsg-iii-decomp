@@ -12,7 +12,6 @@ typedef int s32;
 typedef unsigned char u8;
 void pxyModelRenderStateLoadLight(const void *lightSet);
 
-
 void pxyLoadCurrentLight(void) {
     XenoLight *currentLight;
     currentLight = lightBlockGet();

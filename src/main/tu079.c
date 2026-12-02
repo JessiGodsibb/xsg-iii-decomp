@@ -926,7 +926,7 @@ void playerModeOneUpdate(SoundActor *actor) {
     countdown -= 1;
     sound->countdown = countdown;
     done = 0;
-    if (XenoActorIsDone((XenoActor *) model)) {
+    if (XenoActorIsDone(model)) {
         done = 1;
     }
     if (sound->inputMagnitude > 0.0f || (padPressed & 0x80) != 0) {

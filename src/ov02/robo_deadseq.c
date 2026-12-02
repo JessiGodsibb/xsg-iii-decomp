@@ -9,6 +9,9 @@
 #include "ov02/robo_deadseq.h"
 #include "ov02/robo_script.h"
 #include "ov02/robo_param.h"
+#include "ov02/tu085.h"
+#include "ov02/tu090.h"
+#include "main/tu240.h"
 
 typedef int s32;
 typedef unsigned short u16;
@@ -17,15 +20,14 @@ typedef unsigned char u8;
 
 #include "ov02/robo_battle.h"
 #include "ov02/robo_battle_table.h"
-void seStartDefaultVoice(int voice);
-#include "main/tu240.h"
+
+unsigned short xglSRand(void); /* the type of its definition in main/xgl_2.c */
 
 void roboDeadseqSetMotion(BattleActor *robo, s32 motionIndex);
 
 void roboDeadseqSetFirstMotion(BattleActor *robo) {
     roboDeadseqSetMotion(robo, 0);
 }
-
 
 void roboDeadseqStart(BattleActor *robo)
 {
@@ -68,8 +70,6 @@ s32 roboRemainingEnemiesGet();
 s32 roboRemainingEnemiesSet(s32);
 s32 roboOrderClearKey(s32);
 void publishEntryRecords(void);
-/* ov02/tu085 reads the actor through its own record view. */
-void battleSourceRecordRelease(void *releasedRecord);
 
 void roboDeadseqReleaseSlot(BattleActor *robo) {
     s32 enemyCount;
@@ -80,7 +80,7 @@ void roboDeadseqReleaseSlot(BattleActor *robo) {
     }
     orderKey = roboBattleUnitSlot(robo);
     roboOrderClearKey(orderKey);
-    battleSourceRecordRelease(robo);
+    battleSourceRecordRelease((BattleSourceRecord *) robo);
     publishEntryRecords();
 }
 
@@ -89,7 +89,6 @@ extern const char gRoboDeadseqSourceFile[];
 s32 func_00AAB820(s32, void *, void *, const char *, s32);
 s32 func_001EA050(s32 effectHandle);
 s32 func_001973D0(float value, float reference, float tolerance);
-u32 xglSRand(void);
 void func_00AB6460(BattleActor *actor, s32 motionIndex);
 void roboDeadseqFinish(BattleActor *robo);
 
@@ -174,7 +173,6 @@ void roboDeadseqFinish(BattleActor *robo) {
     robo->sequencePhase = 3;
     robo->actorFlags |= 0x800;
 }
-
 
 /* True when no unit with a handle is in death sequence phase 1 or 2. */
 s32 roboDeadseqNoneInProgress(void) {

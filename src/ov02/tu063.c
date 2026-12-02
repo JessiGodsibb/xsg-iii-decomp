@@ -7,6 +7,7 @@
 #include "ov02/tu063.h"
 #include "main/assert_fail.h"
 #include "main/xgl_font_codes.h"
+#include "main/runtime.h"
 
 typedef signed char s8;
 typedef int s32;
@@ -26,7 +27,6 @@ f32 xglCameraGetDefaultScale(void) {
 }
 
 extern char gTextBuildBuffer[];
-char *strcpy(char *destination, const char *source);
 
 /* Builds gTextBuildBuffer: font control codes for the color and the scale (xgl_font_codes.h; 1.0 is 0x80 for a color
  * component and 16 for the scale), then text.
@@ -57,18 +57,15 @@ char *textBuildColored(const char *text, f32 red, f32 green, f32 blue, f32 scale
     return gTextBuildBuffer;
 }
 
-extern unsigned char D_00AB91D0[];
-s32 sprintf();
+extern const char D_00AB91D0[];
 /* K&R form for these callers; src/main/tu058.c declares the prototype. */
 char *strncpy();
-/* The main/runtime.h form; that header is not included: its sprintf conflicts with the one above. */
-unsigned int strlen(const char *text);
 
-s32 formatCopyName(s32 nameBuffer, s32 nameBufferSize) {
-    s32 formattedName[0x80];
+char *formatCopyName(char *nameBuffer, s32 nameBufferSize) {
+    char formattedName[0x200];
 
-    sprintf(&formattedName[0], D_00AB91D0);
-    strncpy(nameBuffer, &formattedName[0], nameBufferSize);
+    sprintf(formattedName, D_00AB91D0);
+    strncpy(nameBuffer, formattedName, nameBufferSize);
     return nameBuffer;
 }
 
@@ -233,7 +230,9 @@ s32 keysFindSegment(const void *keys, s32 stride, s32 keyCount, KeySegment *segm
 
 s32 scalarKeysInterpolate(const ScalarKey *keys, s32 keyCount, f32 *valueOut, f32 time) {
     KeySegment segment;
-    f32 t, t2, t3;
+    f32 t;
+    f32 t2;
+    f32 t3;
 
     if (keysFindSegment(keys, sizeof(ScalarKey), keyCount, &segment, time) == 0) {
         return 0;

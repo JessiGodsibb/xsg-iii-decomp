@@ -6,6 +6,7 @@
 #include "ov02/tu009.h"
 #include "ov02/tu071.h"
 #include "ov02/robo_battle.h"
+#include "main/runtime.h"
 
 typedef int s32;
 typedef unsigned char u8;
@@ -28,7 +29,6 @@ s32 unitCommandSlotActive(BattleActor *actor) {
 
 /* Four s32 slots: the three command slots (0, 2, 3) are reset to -1; slot 1 is the current index. */
 extern s32 gUnitCommandSlots[4];
-void *memset(void *dest, s32 value, s32 size);
 
 void unitCommandSlotsReset(void) {
     memset(&gUnitCommandSlots, 0, 0x10);
@@ -122,7 +122,6 @@ s32 unitGetCommandIndex(BattleActor *actor) {
     }
     return actor->selectedCommandIndex;
 }
-
 
 /* Indexed by (current is enemy ? 2 : 0) | (side != 0). */
 extern RoboSlotRange gRoboCommandSlotRanges[4];

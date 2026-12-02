@@ -185,9 +185,9 @@ typedef struct GifVertexList {
     GifVertex *vertices;
 } GifVertexList;
 
-/* The union and the pointer parameter are codegen devices. With a plain Vector4 return and local, gsPacketAddStrip2D
- * compiles to 112 words instead of 108 (27 differing rows); returning DoublewordAlignedVector4 into a Vector4 local
- * keeps 108 words but differs in 42 rows. */
+/* The DoublewordVector4 union (only its .vector member is accessed) is what matches: with a plain Vector4 return and
+ * local, gsPacketAddStrip2D compiles to 112 words instead of 108 (27 differing rows), and a DoublewordAlignedVector4
+ * return and local keep 108 words but differ in 42 rows. */
 static inline DoublewordVector4 gifVertexPoint(const GifVertex *vertex) {
     DoublewordVector4 point;
 
@@ -287,17 +287,23 @@ INCLUDE_ASM("asm/nonmatchings/ov02/tu064", func_00A9CE98);
 
 INCLUDE_ASM("asm/nonmatchings/ov02/tu064", func_00A9D2E0);
 
+/* Texture descriptor, 16 bytes. */
+typedef struct GifAdTextureDesc {
+    s32 width;
+    s32 height;
+    s32 psm;
+    s32 dbp;
+} GifAdTextureDesc;
+
 extern const char gGifAdTextureAssert[];
-extern unsigned char gGifAdTextureDesc[];
-extern unsigned char gGifAdDefaultTextureDesc[];
-/* Bytes of the texture descriptor at gGifAdTextureDesc. */
-#define GIF_AD_TEXTURE_BYTES 16
+extern GifAdTextureDesc gGifAdTextureDesc;
+extern GifAdTextureDesc gGifAdDefaultTextureDesc;
 
 void xglPacketTextureTrans(void *textureSet);
 
 void gsPacketSetTexture(void *textureSet) {
     /* The source address is formed at entry: with gGifAdDefaultTextureDesc written in the copy the function differs by 31 words. */
-    unsigned char *src = gGifAdDefaultTextureDesc;
+    GifAdTextureDesc *src = &gGifAdDefaultTextureDesc;
 
     if (textureSet == 0) {
         assertFailed(gGifAdTextureAssert, gGifAdAssertFile, 0x204);
@@ -306,18 +312,9 @@ void gsPacketSetTexture(void *textureSet) {
         assertFailed(gGifAdAssertMessage, gGifAdAssertFile, 0x205);
     }
     xglPacketTextureTrans(textureSet);
-    /* The builtin: plain memcpy is emitted as a call here (14 words differ). */
-    __builtin_memcpy(gGifAdTextureDesc, src, GIF_AD_TEXTURE_BYTES);
+    gGifAdTextureDesc = *src;
     gsPacketAddAD(GS_TEXFLUSH, 0);
 }
-
-/* Texture descriptor, 16 bytes: the copy into gGifAdTextureDesc is the whole struct. */
-typedef struct GifAdTextureDesc {
-    s32 width;
-    s32 height;
-    s32 psm;
-    s32 dbp;
-} GifAdTextureDesc;
 
 extern const char gGifAdTexTransAssert[];
 extern const char gGifAdPixelAssert[];
@@ -346,8 +343,7 @@ void gsTextureTransfer(const GifAdTextureDesc *desc, const void *data) {
         gsImageUpload(data, desc->dbp, desc->width, desc->height, desc->width * desc->height / 4);
         break;
     }
-    /* The builtin: a declared memcpy is emitted as a call here (20 words differ). */
-    __builtin_memcpy(gGifAdTextureDesc, desc, GIF_AD_TEXTURE_BYTES);
+    gGifAdTextureDesc = *desc;
 }
 
 /* VIF code DIRECT; the low halfword is the quadword count. */

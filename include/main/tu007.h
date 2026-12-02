@@ -34,8 +34,8 @@ struct PadRecord {
             unsigned short repeated; /* +0x2C */
             unsigned short released; /* +0x2E */
         };
-        /* The union gives every access to these halfwords alias set 0 (gcc 2.96); yajima_test.c keeps its
-           own union-free view because of that. */
+        /* The union gives every access to these halfwords alias set 0 (gcc 2.96); code whose accesses are not alias
+           set 0 needs a union-free view (PadRecordUnaligned below). */
         unsigned long long heldAndPressed; /* +0x28: the button halfwords read as one doubleword (held and pressed
                                               are its low two halfwords) */
     };
@@ -110,8 +110,8 @@ struct PadRecord {
 
 /* The 0x80-byte port record without PadRecord's unions, for a private copy of a record. Copying a PadRecord
  * (8-aligned) in ov02DebugCameraUpdate was compiled and gives only the aligned ld/sd loop (62 words differ); the
- * original tests the source alignment, and its pad accesses are not alias set 0. Same rationale as the unions of
- * PadRecord above (yajima_test.c keeps its own union-free view). */
+ * original tests the source alignment, and its pad accesses are not alias set 0, which the unions of PadRecord above
+ * would give them. */
 typedef struct PadRecordUnaligned {
     unsigned char unmodeled_00[0x28];
     unsigned short held;              /* +0x28 */

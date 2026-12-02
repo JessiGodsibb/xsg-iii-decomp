@@ -76,8 +76,10 @@ typedef struct BattleActor {
     /* +0xEC: battleActorInit sets 15.0; roboAttackSeqStartAttackerScript subtracts it from the move distance */
     float distanceMargin;
     MoveScriptPlayer moveScript;        /* +0xF0 */
-    int unk_220;
-    int unk_224;
+    int stateEventSpawned;              /* +0x220: set when battleActorUpdateMoveScript starts the sound and event of a state
+                                           change to 7..12; cleared by battleActorStateReset */
+    int facesScriptTarget;              /* +0x224: while set, battleActorUpdateMoveScript turns the actor towards the script
+                                           target; cleared by battleActorStateReset */
     const Vector4 *stateTarget;         /* +0x228: the position battleActorStateReset stores, or 0 */
     unsigned char unk_22C[0x04];
     int unk_230[4];                     /* +0x230: roboRecordApplyActors clears all four */

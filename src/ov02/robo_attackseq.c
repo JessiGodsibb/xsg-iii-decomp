@@ -12,6 +12,7 @@
 #include "ov02/tu067.h"
 #include "ov02/tu074.h"
 #include "ov02/tu051.h"
+#include "main/runtime.h"
 
 extern const char gRoboParamSourceFile[];
 extern const char gRoboTechAssert[];
@@ -53,8 +54,6 @@ extern RoboAttackSeq gRoboAttackSeq;
 RoboAttackSeq *roboAttackSeqGetState(void) {
     return &gRoboAttackSeq;
 }
-
-void *memset(void *destination, s32 value, s32 size);
 
 void roboAttackSeqClear(void) {
     RoboAttackSeq *attackSeq;

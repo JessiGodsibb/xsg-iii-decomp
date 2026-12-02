@@ -6,8 +6,8 @@
 #include "ov02/robo_battle_table.h"
 #include "ov02/robo_battle.h"
 #include "main/assert_fail.h"
-#include "ov02/tu071.h"
 #include "ov02/robo_order.h"
+#include "main/runtime.h"
 
 typedef int s32;
 typedef signed char s8;
@@ -77,8 +77,6 @@ s32 roboOrderStart(s32 mode) {
     return roboOrderAdvance(mode);
 }
 
-void *memset(void *, s32, s32);
-
 void roboOrderReset(void) {
     memset(&gRoboOrderTable, 0, 0x78);
     gRoboOrderTable.orderCursor = -1;
@@ -120,7 +118,6 @@ s32 roboOrderClearKey(s32 key) {
     }
     return lastKey;
 }
-
 
 void roboOrderAdvanceDefault(void) {
     roboOrderAdvance(0);

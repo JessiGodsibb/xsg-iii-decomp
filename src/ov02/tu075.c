@@ -7,7 +7,6 @@
 
 typedef int s32;
 
-
 void func_00AA6348(BattleActor *actor) {
     BattleUnitSide *owner;
 

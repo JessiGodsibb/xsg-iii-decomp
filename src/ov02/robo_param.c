@@ -13,7 +13,10 @@
 #include "ov02/robo_param.h"
 #include "main/assert_fail.h"
 #include "ov02/robo_battle.h"
-void seStartDefaultVoice(int voice);
+#include "ov02/tu090.h"
+#include "main/runtime.h"
+
+unsigned short xglSRand(void); /* the type of its definition in main/xgl_2.c */
 
 /* The actor key and the saveStateIndexGet range (first, one past the last) for which roboParamPointsAreFixed returns 1, so that
  * roboParamAdjustCurrent leaves the points alone. */
@@ -23,7 +26,6 @@ void seStartDefaultVoice(int voice);
 
 /* Unprototyped: roboParamAdjustCurrent passes a second argument that the definition does not take. */
 s32 roboParamCurrentModeCost();
-s32 unitPoolBonusGet(BattleUnitSide *actorUnit, s32 kind, s32 subKind, s32 *bonus);
 
 void roboParamAdjustCurrent(BattleActor *actor, s32 delta) {
     s32 clampedStat;
@@ -112,7 +114,7 @@ void roboParamAddAnimaPoints(BattleActor *actor, s32 amount) {
     roboModeCostGet(actor, 3); /* the result is not used */
     level = ROBO_ACTOR_STATS(actor)->currentPoints / ROBO_POINTS_PER_LEVEL;
     if (amount > 0 && ROBO_ACTOR_STATS(actor)->activeMode <= 0 && ROBO_ACTOR_STATS(actor)->modeNumber != 0) {
-        if (!((u32) level < ROBO_ANIMA_BASE_LEVEL_COUNT)) {
+        if ((u32) level >= ROBO_ANIMA_BASE_LEVEL_COUNT) {
             assertFailed(gRoboBaseLevelAssert, gRoboParamSourceFile, 0x57);
         }
         rate = ROBO_ACTOR_STATS(actor)->currentPoints * 2 / 3 + 100;
@@ -150,11 +152,9 @@ void roboParamAddGauge(BattleActor *actor, s32 delta) {
     }
 }
 
-
 s16 *roboParamTouchKey(BattleActor *actor) {
     return roboKeyTableGet(actor->battle_key);
 }
-
 
 s16 roboKeyRecordStat(BattleActor *actor, s32 statNumber) {
     Ov02ExpRecord *keyRecord;
@@ -186,7 +186,6 @@ s16 roboKeyRecordSecondStat(BattleActor *actor, s32 statNumber) {
 CombatCommand *roboParamTouchEntry(s32 entryNumber) {
     return ov02ChunkedEntryGet(entryNumber);
 }
-
 
 s32 roboParamGetScaledValue(BattleActor *actor) {
     s32 bonus;
@@ -246,7 +245,6 @@ s32 roboModeCostGet(BattleActor *unusedActor, s32 modeNumber) {
     return gRoboModeCostTable[modeNumber];
 }
 
-
 void roboParamApplyId(BattleActor *actor, s32 id) {
     CombatCommand *command;
 
@@ -266,8 +264,6 @@ s32 roboModeIsActive(BattleActor *actor, s32 mode) {
     }
     return 0;
 }
-
-u32 xglSRand();
 
 s32 roboParamRollScore(BattleActor *actor) {
     u32 random;
@@ -294,8 +290,6 @@ void roboParamSetActive(BattleActor *actor, s32 isActive) {
     }
     actor->active = 0;
 }
-
-void *memset(void *destination, s32 value, u32 count);
 
 void roboActorModeClear(BattleActor *actor) {
     BattleUnitSide *actorUnit;
@@ -411,7 +405,6 @@ s32 func_00AA6F08(BattleActor *actor)
     }
     return 0;
 }
-
 
 s32 roboParamSumMatching(s32 bonusKind, s32 bonusSubKind, s32 *bonusTotal) {
     s32 bonus;

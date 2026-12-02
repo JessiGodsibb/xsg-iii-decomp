@@ -918,7 +918,6 @@ typedef struct TitleMovieSlot {
 extern TitleMovieSlot *gTitleMovieSlot;
 
 void moviePlayerStartFile(s32 movie, TitleMovieSlot *slot);
-s32 xglSRand();
 
 void titleAdvanceMovie(s32 movie, s32 restartMovie) {
     if (restartMovie != 0) {

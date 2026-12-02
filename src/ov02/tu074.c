@@ -55,8 +55,6 @@ void battleActorHandleMotionEnd(BattleActor *actor)
   }
 }
 
-
-
 void unitClearStatusBits(BattleActor *actor, s32 mask)
 {
   s32 memberIndex;
@@ -251,16 +249,16 @@ INCLUDE_ASM("asm/nonmatchings/ov02/tu074", battleActorStateSet);
 void battleActorStateReset(BattleActor *actor, const Vector4 *stateTarget)
 {
   moveScriptPlayerReset(&actor->moveScript);
-  actor->unk_220 = 0;
+  actor->stateEventSpawned = 0;
   actor->stateTarget = stateTarget;
-  actor->unk_224 = 0;
+  actor->facesScriptTarget = 0;
 }
 
 extern int gMoveScriptActorStates[]; /* the actor state for each motion script motion, 0 for none */
 
 /* Runs the actor's move script: moves and turns the actor by it, changes the actor state with the script's motion and
- * ends states 6..12 when the script has finished; while unk_224 is set, keeps the actor facing the script's target.
- * Codegen device: the nested ifs; one && of the two bounds is merged into a single compare (11 words). */
+ * ends states 6..12 when the script has finished; while facesScriptTarget is set, keeps the actor facing the script's target.
+ * Codegen device: the two nested ifs on actorState; one && of the two bounds is merged into a single compare (11 words). */
 void battleActorUpdateMoveScript(BattleActor *actor)
 {
   MoveScriptPlayer *pl = &actor->moveScript;
@@ -271,47 +269,44 @@ void battleActorUpdateMoveScript(BattleActor *actor)
 
   if (actor->battleUnit != 0 && actor->battleUnit->motionActor != 0)
   {
-    if (moveScriptIsEnable(pl) != 0)
+    if (moveScriptIsEnable(pl) != 0 && actor->stateTarget != 0)
     {
-      if (actor->stateTarget != 0)
+      if (func_00A9EF60(pl, &vec) != 0)
       {
-        if (func_00A9EF60(pl, &vec) != 0)
+        battleActorSetPosition(actor, &vec);
+      }
+      moveScriptUpdateVectors(pl, &actor->position, &actor->rotation, actor->stateTarget);
+      if (func_00A9F190(pl, &vec) != 0)
+      {
+        vec.x = actor->rotation.x;
+        battleActorSetRotation(actor, &vec);
+      }
+      if (moveScriptIsFinished(pl) != 0)
+      {
+        if ((unsigned int)actor->actorState < 13)
         {
-          battleActorSetPosition(actor, &vec);
-        }
-        moveScriptUpdateVectors(pl, &actor->position, &actor->rotation, actor->stateTarget);
-        if (func_00A9F190(pl, &vec) != 0)
-        {
-          vec.x = actor->rotation.x;
-          battleActorSetRotation(actor, &vec);
-        }
-        if (moveScriptIsFinished(pl) != 0)
-        {
-          if ((unsigned int)actor->actorState < 13)
+          if ((unsigned int)actor->actorState >= 6)
           {
-            if ((unsigned int)actor->actorState >= 6)
-            {
-              battleActorStateSet(actor, 2, 0, 0);
-            }
-          }
-        }
-        else if (moveScriptIsAttackEnded(pl) == 0 && func_00A9F4F0(pl, &motionIndex) != 0)
-        {
-          nextState = gMoveScriptActorStates[motionIndex];
-          if (nextState != 0 && actor->actorState != nextState)
-          {
-            if (actor->unk_220 == 0 && nextState < 13 && nextState >= 7)
-            {
-              battleActorSoundStart(actor, 0x11);
-              battleActorSpawnEvent(actor, actor, ROBO_ACTOR_STATS(actor)->sequenceIndex, 9);
-              actor->unk_220 = 1;
-            }
-            battleActorStateSet(actor, nextState, 0, 0);
+            battleActorStateSet(actor, 2, 0, 0);
           }
         }
       }
+      else if (moveScriptIsAttackEnded(pl) == 0 && func_00A9F4F0(pl, &motionIndex) != 0)
+      {
+        nextState = gMoveScriptActorStates[motionIndex];
+        if (nextState != 0 && actor->actorState != nextState)
+        {
+          if (actor->stateEventSpawned == 0 && nextState < 13 && nextState >= 7)
+          {
+            battleActorSoundStart(actor, 0x11);
+            battleActorSpawnEvent(actor, actor, ROBO_ACTOR_STATS(actor)->sequenceIndex, 9);
+            actor->stateEventSpawned = 1;
+          }
+          battleActorStateSet(actor, nextState, 0, 0);
+        }
+      }
     }
-    if (actor->unk_224 != 0 && moveScriptIsEnable(pl) != 0)
+    if (actor->facesScriptTarget != 0 && moveScriptIsEnable(pl) != 0)
     {
       xglVectorLookRotation(&lookRotation, &actor->position, &actor->moveScript.targetPosition);
       lookRotation.y = actor->rotation.y;

@@ -32,7 +32,7 @@ int queueIsExhausted(BattleActor *commandUnit);
 short queueGetSlotValue(BattleActor *commandUnit, int slotId);
 /* The tech number of the command, 0 without one. */
 int queueGetTechNumber(BattleActor *commandUnit, int commandId);
-/* The parameter is not read; the callers pass the actor. */
+/* The first weapon command id, ROBO_COMMAND_WEAPON_FIRST; the parameter is not read, the callers pass the actor. */
 int roboCommandWeaponFirstGet(BattleActor *unusedActor);
 void queueGetCommandInfo(BattleActor *commandUnit, int commandId, RoboCommandInfo *info);
 

@@ -4,6 +4,8 @@
 #include "common.h"
 #include "ov02/tu010.h"
 #include "ov02/tu089.h"
+#include "main/assert_fail.h"
+#include "main/runtime.h"
 
 typedef signed char s8;
 typedef int s32;
@@ -17,11 +19,9 @@ typedef struct DispModelBinding {
     s32 unk_0C;                                     /* 0x0C */
     s32 unk_10;                                     /* 0x10 */
 } DispModelBinding;
-void assertFailed(const char *message, const char *file, int line);
 s32 poolBlockTagWordSet();
 void xcBlockClear(void *block);
 s32 func_001B7190();
-int RgDispModelFindByName(const char *name);
 
 void RgDispModelCreateIfMissing(s8 *name) {
     DispModelBinding binding;
@@ -78,8 +78,6 @@ int RgDispModelFindByName(const char *name) {
     return func_001B6918(0, 0, name, -1);
 }
 
-void assertFailed(const char *message, const char *file, int line);
-int RgDispModelFindByName(const char *name);
 void RgDispModelSetLocal(int dispModel);
 extern const char gDispModelSourceFile[];
 extern const char gDispModelNotFoundMessage[];
@@ -124,7 +122,6 @@ char *stringTableEntryGet(s32 stringIndex) {
 }
 
 extern s32 gBattleResultBuffer;
-s32 memset(s32 *, s32, s32);
 
 void battleResultReset(void) {
     memset(&gBattleResultBuffer, 0, 0x50);
@@ -132,8 +129,8 @@ void battleResultReset(void) {
 
 s32 srsStartResourceLoad();
 
-void battleResultActivate(s32 battleResultSlot) {
-    srsStartResourceLoad(battleResultSlot, 1);
+void battleResultActivate(void *resultData) {
+    srsStartResourceLoad(resultData, 1);
 }
 
 INCLUDE_ASM("asm/nonmatchings/ov02/tu089", func_00AB17B0);

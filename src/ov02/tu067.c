@@ -9,6 +9,7 @@
 #include "main/xgl_matrix_stack.h"
 #include "ov02/tu067.h"
 #include "main/assert_fail.h"
+#include "main/runtime.h"
 
 typedef signed char s8;
 typedef int s32;
@@ -17,7 +18,6 @@ typedef unsigned char u8;
 typedef unsigned short u16;
 
 s32 sbBaseBlockIdGet(void);
-void *memset(void *dest, s32 value, s32 size);
 extern const char gMoveScriptSourceFile[];
 extern const char gMoveScriptEnableAssert[];
 
@@ -74,7 +74,6 @@ void moveScriptEndAttack(MoveScriptPlayer *pPl) {
     pPl->attackEnded = 1;
     pPl->motion = MVS_MOTION_ATTACKEND;
 }
-
 
 void moveScriptUpdateVectors(MoveScriptPlayer *pPl, const Vector4 *position, const Vector4 *rotation,
                              const Vector4 *targetPosition) {
@@ -188,8 +187,6 @@ f32 moveScriptLastKeyHeight(s8 *positionKeys, const MoveScript *pMVS) {
 }
 
 INCLUDE_ASM("asm/nonmatchings/ov02/tu067", func_00A9F8B8);
-
-unsigned short xglSRand(void);
 
 INCLUDE_ASM("asm/nonmatchings/ov02/tu067", func_00A9FC88);
 

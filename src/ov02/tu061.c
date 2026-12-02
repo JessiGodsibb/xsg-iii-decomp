@@ -20,7 +20,6 @@
 #include "ov02/tu048.h"
 #include "ov02/unit_tbl.h"
 #include "main/xeno_actor_motion.h"
-#include "ov02/tu071.h"
 
 struct XenoActor;
 

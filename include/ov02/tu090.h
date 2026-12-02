@@ -1,7 +1,13 @@
 #ifndef INCLUDE_OV02_TU090_H
 #define INCLUDE_OV02_TU090_H
 
-void seStartDefaultVoice(void);
+#include "shared.h"
+
+/* Starts the default sound effect voice `voice`. */
+void seStartDefaultVoice(s32 voice);
+/* The sound bank (the payload section) the sound state and the state index are set from. */
+void seSetSoundStateValue(void *bank);
+void seSetStateIndex(void *bank);
 
 void seResetInitialized(void);
 void seInitOnce(void);

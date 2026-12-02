@@ -21,6 +21,7 @@
 #include "ov02/tu071.h"
 #include "ov02/tu095.h"
 #include "ov02/robo_attackseq.h"
+#include "main/runtime.h"
 
 typedef int s32;
 s32 func_001B60B8();
@@ -60,7 +61,6 @@ void ov02ArmedTriggerReset();
 void unitCommandSlotsReset();
 void battleSourceTableInit();
 void seInitFlagClearThunk();
-void *memset(void *dest, s32 value, unsigned int count);
 
 void ov02BattleStateReset(void) {
     memset(&gRoboBattleTable, 0, sizeof(RoboBattleTable));
