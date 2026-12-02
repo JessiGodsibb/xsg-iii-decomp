@@ -76821,9 +76821,9 @@
     },
     {
      "binding": "GLOBAL",
-     "name": "func_0021AF70",
+     "name": "pagedTableDrawPage",
      "size": 1444,
-     "splat_name": "func_0021AF70",
+     "splat_name": "pagedTableDrawPage",
      "va": "0x0021af70",
      "name_basis": "address",
      "provenance": "estimated"
@@ -76848,18 +76848,18 @@
     },
     {
      "binding": "GLOBAL",
-     "name": "func_0021B948",
+     "name": "rectDrawCaptionPairBox",
      "size": 308,
-     "splat_name": "func_0021B948",
+     "splat_name": "rectDrawCaptionPairBox",
      "va": "0x0021b948",
      "name_basis": "address",
      "provenance": "estimated"
     },
     {
      "binding": "GLOBAL",
-     "name": "func_0021BA80",
+     "name": "labelledValueBoxDraw",
      "size": 228,
-     "splat_name": "func_0021BA80",
+     "splat_name": "labelledValueBoxDraw",
      "va": "0x0021ba80",
      "name_basis": "address",
      "provenance": "estimated"
@@ -76911,9 +76911,9 @@
     },
     {
      "binding": "GLOBAL",
-     "name": "func_0021CB40",
+     "name": "rosterColumnXGet",
      "size": 76,
-     "splat_name": "func_0021CB40",
+     "splat_name": "rosterColumnXGet",
      "va": "0x0021cb40",
      "name_basis": "address",
      "provenance": "estimated"
@@ -76956,9 +76956,9 @@
     },
     {
      "binding": "GLOBAL",
-     "name": "func_0021D968",
+     "name": "statValueDraw",
      "size": 208,
-     "splat_name": "func_0021D968",
+     "splat_name": "statValueDraw",
      "va": "0x0021d968",
      "name_basis": "address",
      "provenance": "estimated"
@@ -76992,9 +76992,9 @@
     },
     {
      "binding": "GLOBAL",
-     "name": "func_0021E9A8",
+     "name": "highlightBarDraw",
      "size": 188,
-     "splat_name": "func_0021E9A8",
+     "splat_name": "highlightBarDraw",
      "va": "0x0021e9a8",
      "name_basis": "address",
      "provenance": "estimated"
@@ -77037,27 +77037,27 @@
     },
     {
      "binding": "GLOBAL",
-     "name": "func_0021F028",
+     "name": "poolEntryRowDraw",
      "size": 568,
-     "splat_name": "func_0021F028",
+     "splat_name": "poolEntryRowDraw",
      "va": "0x0021f028",
      "name_basis": "address",
      "provenance": "estimated"
     },
     {
      "binding": "GLOBAL",
-     "name": "func_0021F260",
+     "name": "poolEntryListDraw",
      "size": 264,
-     "splat_name": "func_0021F260",
+     "splat_name": "poolEntryListDraw",
      "va": "0x0021f260",
      "name_basis": "address",
      "provenance": "estimated"
     },
     {
      "binding": "GLOBAL",
-     "name": "func_0021F368",
+     "name": "cellColourGet",
      "size": 100,
-     "splat_name": "func_0021F368",
+     "splat_name": "cellColourGet",
      "va": "0x0021f368",
      "name_basis": "address",
      "provenance": "estimated"

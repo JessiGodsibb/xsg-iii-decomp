@@ -1,4 +1,5 @@
 #include "common.h"
+#include "main/tu169.h"
 #include "main/tu282.h"
 #include "shared.h"
 
@@ -853,7 +854,6 @@ void saveScreenPortMenuUpdate(s32 setup) {
 
 s32 xglFontDrawStringScaled(u16 x, u16 y, s32 text, s32 size);
 void fontQueueLine(u16 x, u16 y, u16 x1, u16 y1);
-void func_0021E9A8(u16 x, u16 y, u16 width, u16 height);
 void xglFontPrintTitle(void);
 void xglFontPrintExtendedColor(s32 a, s32 b, s32 c);
 void xglFontSetColor(s32 red, s32 green, s32 blue);
@@ -883,13 +883,13 @@ void saveScreenDrawMenu(u8 alpha) {
     }
     if (gSaveScreen->menu == saveScreenFileListUpdate) {
         fontQueueColorState(0x5AF98980);
-        func_0021E9A8(0x79E8, (0x7DE8 + gSaveScreen->port * 0x160) & 0xFFF8,
+        highlightBarDraw(0x79E8, (0x7DE8 + gSaveScreen->port * 0x160) & 0xFFF8,
                       0xC60, 0x160);
     } else {
         rect.top = 0x7DE8;
         for (i = 0; i < 3; i++) {
             fontQueueColorState(((u64) (u8) ((u32) pagedTableGetSlotByte(portMenu, i) >> 1) << 24) | 0xE3FF5F);
-            func_0021E9A8(0x79E8, rect.top, 0xC60, 0x160);
+            highlightBarDraw(0x79E8, rect.top, 0xC60, 0x160);
             rect.top += 0x160;
         }
     }

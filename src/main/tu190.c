@@ -1,6 +1,7 @@
 #include "common.h"
 
 #include "gs.h"
+#include "main/tu191.h"
 #include "main/xgl_direct_queue.h"
 typedef signed char s8;
 
@@ -86,9 +87,9 @@ void fontQueueSprite(u16 startX, u16 startY, u16 endX, u16 endY);
 void fontQueueLine(u16 startX, u16 startY, u16 endX, u16 endY);
 /* Draws one font cell at origin: a textured glyph sprite when glyphIndex >= 0, otherwise a plain
  * colour-state sprite; then the outline lines of the cell. */
-void fontDrawCell(u16 *origin, s32 glyphIndex, s32 rowBase, s32 height);
+void fontDrawCell(ScreenPoint *origin, s32 glyphIndex, s32 rowBase, s32 height);
 
-void fontDrawCell(u16 *origin, s32 glyphIndex, s32 rowBase, s32 height) {
+void fontDrawCell(ScreenPoint *origin, s32 glyphIndex, s32 rowBase, s32 height) {
     s32 savedMask = xglFontGetStateMask();
     s32 atlasU;
     s32 atlasV;
@@ -110,35 +111,35 @@ void fontDrawCell(u16 *origin, s32 glyphIndex, s32 rowBase, s32 height) {
         atlasV <<= 4;
         height <<= 4;
         GIF_PUT(gifCursor, GS_SET_UV(atlasU, atlasV), GS_UV);
-        GIF_PUT(gifCursor, GS_SET_XYZ(origin[0], origin[1], xglFontGetColorIndex()), GS_XYZ2);
+        GIF_PUT(gifCursor, GS_SET_XYZ(origin->x, origin->y, xglFontGetColorIndex()), GS_XYZ2);
         atlasU += 512;
         atlasV += height;
         GIF_PUT(gifCursor, GS_SET_UV(atlasU, atlasV), GS_UV);
-        GIF_PUT(gifCursor, GS_SET_XYZ(origin[0] + 512, origin[1] + height, xglFontGetColorIndex()),
+        GIF_PUT(gifCursor, GS_SET_XYZ(origin->x + 512, origin->y + height, xglFontGetColorIndex()),
                 GS_XYZ2);
         queueCommit(gifCursor, queueWriteStart);
     } else {
         height <<= 4;
         fontQueueColorState(0x80000000);
-        fontQueueSprite(origin[0], origin[1], origin[0] + 512, origin[1] + height);
+        fontQueueSprite(origin->x, origin->y, origin->x + 512, origin->y + height);
     }
     fontQueueColorState(0x80000000);
-    fontQueueLine(origin[0], origin[1], origin[0] + 512, origin[1]);
-    fontQueueLine(origin[0], origin[1] + 16, origin[0] + 512, origin[1] + 16);
-    fontQueueLine(origin[0], origin[1], origin[0], origin[1] + height);
-    fontQueueLine(origin[0] + 496, origin[1], origin[0] + 496, origin[1] + height);
-    fontQueueLine(origin[0], origin[1] + height - 32, origin[0] + 496, origin[1] + height - 32);
-    fontQueueLine(origin[0], origin[1] + height - 16, origin[0] + 496, origin[1] + height - 16);
+    fontQueueLine(origin->x, origin->y, origin->x + 512, origin->y);
+    fontQueueLine(origin->x, origin->y + 16, origin->x + 512, origin->y + 16);
+    fontQueueLine(origin->x, origin->y, origin->x, origin->y + height);
+    fontQueueLine(origin->x + 496, origin->y, origin->x + 496, origin->y + height);
+    fontQueueLine(origin->x, origin->y + height - 32, origin->x + 496, origin->y + height - 32);
+    fontQueueLine(origin->x, origin->y + height - 16, origin->x + 496, origin->y + height - 16);
     fontQueueColorState(savedMask);
 }
 
-void glyphDrawByCode(s32 drawTarget, s32 glyphCode) {
+void glyphDrawByCode(ScreenPoint *drawTarget, s32 glyphCode) {
     s32 glyphIndex;
     glyphIndex = glyphIndexGet(glyphCode);
     fontDrawCell(drawTarget, glyphIndex, 0, 0x40);
 }
 
-void glyphDrawWithAttr(s32 drawTarget, s32 glyphCode) {
+void glyphDrawWithAttr(ScreenPoint *drawTarget, s32 glyphCode) {
     s32 glyphIndex;
     s32 glyphAttr;
 
@@ -147,7 +148,7 @@ void glyphDrawWithAttr(s32 drawTarget, s32 glyphCode) {
     fontDrawCell(drawTarget, glyphIndex, glyphAttr, 0x30);
 }
 
-void glyphDrawWithAltAttr(s32 drawTarget, s32 glyphCode) {
+void glyphDrawWithAltAttr(ScreenPoint *drawTarget, s32 glyphCode) {
     s32 glyphIndex;
     s32 attr;
 
@@ -156,7 +157,7 @@ void glyphDrawWithAltAttr(s32 drawTarget, s32 glyphCode) {
     fontDrawCell(drawTarget, glyphIndex, attr, 0x2B);
 }
 
-void glyphDrawPairSlot(s32 drawTarget, s32 pairNumber) {
+void glyphDrawPairSlot(ScreenPoint *drawTarget, s32 pairNumber) {
     s32 zeroBasedPair;
 
     zeroBasedPair = pairNumber - 1;

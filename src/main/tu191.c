@@ -1,6 +1,7 @@
 #include "common.h"
 #include "gs.h"
 #include "main/tu162.h"
+#include "main/tu191.h"
 #include "main/xgl_direct_queue.h"
 #define GS_TEX2_1 0x16
 #define GIF_PUT(cursor, registerValue, registerAddress) \
@@ -58,11 +59,6 @@ void fontDrawAtlasCell(u16 x, u16 y, s32 cellIndex) {
 }
 
 #define GS_XYZ(x, y, z) GS_SET_XYZ(x, y, (u32) (z))
-
-typedef struct ScreenPoint {
-    u16 x;
-    u16 y;
-} ScreenPoint;
 
 /* Textured quad over the rectangle pos .. pos + (offsetX, offsetY), atlas cell at u 143..159, v 32..48;
  * cornerIndex rotates the corner order. */
