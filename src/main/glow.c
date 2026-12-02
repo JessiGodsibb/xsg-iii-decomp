@@ -4,7 +4,6 @@
 #include "main/tu007.h"
 #include "main/xenoActor.h"
 
-
 extern struct PadRecord PadData[2];
 extern void *gifStateModeHook[];
 struct XglCamera;

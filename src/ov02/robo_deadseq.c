@@ -21,7 +21,9 @@ typedef unsigned char u8;
 #include "ov02/robo_battle.h"
 #include "ov02/robo_battle_table.h"
 
-unsigned short xglSRand(void); /* the type of its definition in main/xgl_2.c */
+/* The type of its definition in main/xgl_2.c; not declared in xgl_2.h: that header redefines the struct XglCamera of
+ * main/tu237.h, and main/filter.c needs a u32 declaration (1 byte differs with this one). */
+unsigned short xglSRand(void);
 
 void roboDeadseqSetMotion(BattleActor *robo, s32 motionIndex);
 

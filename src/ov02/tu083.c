@@ -54,6 +54,9 @@ s32 curActorModeIsOneOrTwo(RoboBattleState *unused) {
     return (roboBattleStateBlockGet()->battleMode - 1) < 2U;
 }
 
+/* Not declared in main/xc_decode.h: the definition's envelope parameter type (XcBlockEnvelope) is private to xc_decode.c,
+ * and each caller reads the payload through its own view (XcPayloadLinks here; PayloadBlock, XcPayloadSections and others
+ * elsewhere), so the pointee types differ between TUs. */
 int xcLocatePayload(XcPayloadLinks **payload, u8 *source);
 void func_001975C8(XenoLight *light);
 void cfeDirectionFromAngles(float *direction, const float *angles);
