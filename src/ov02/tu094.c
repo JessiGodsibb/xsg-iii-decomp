@@ -10,6 +10,7 @@
 #include "main/assert_fail.h"
 #include "ov02/tu063.h"
 #include "ov02/robo_battle.h"
+#include "ov02/tu081.h"
 
 typedef int s32;
 typedef unsigned char u8;
@@ -169,22 +170,19 @@ void roboUnitCalcHitThreshold(BattleActor *roboActor, const ScalarKey *keys, s32
 
 INCLUDE_ASM("asm/nonmatchings/ov02/tu094", func_00AB3FE0);
 
-s32 queueRestartWithValue(BattleActor *, s32);
-s32 queueSetPair(BattleActor *, s32, s32);
-
-s32 roboUnitApplyFirstOwned(BattleActor *roboActor, s32 targetId, s32 *statIdList, s32 statIdCount) {
+void roboUnitApplyFirstOwned(BattleActor *roboActor, s32 targetId, s32 *statIdList, s32 statIdCount) {
     s32 *statIdCursor;
     s32 statIdIndex;
-    s32 restartResult;
+    s32 hasMore;
     s32 statId;
     s32 converted;
 
     statIdCursor = statIdList;
     statIdIndex = 0;
     for (;;) {
-        restartResult = statIdIndex < statIdCount;
+        hasMore = statIdIndex < statIdCount;
         statIdIndex += 1;
-        if (restartResult == 0) {
+        if (hasMore == 0) {
             break;
         }
         statId = *statIdCursor;
@@ -192,20 +190,17 @@ s32 roboUnitApplyFirstOwned(BattleActor *roboActor, s32 targetId, s32 *statIdLis
         if (roboUnitOwnedStat(roboActor, statId) != 0) {
             converted = roboBattleUnitSlot((BattleActor *) targetId);
             queueSetPair(roboActor, statId, converted);
-            restartResult = queueRestartWithValue(roboActor, 0x12);
+            queueRestartWithValue(roboActor, 0x12);
             break;
         }
     }
-    return restartResult;
 }
 
 extern s32 gRoboOwnedStatIdsA[];
 extern s32 gRoboOwnedStatIdsB[];
 extern unsigned char gRoboRollMessage[];
-s32 queueIsEmpty();
 s32 func_00AB3240();
 s32 func_00AB3FE0();
-s32 roboUnitApplyFirstOwned();
 u32 xglSRand();
 
 void roboUnitRollAction(BattleActor *roboActor, s32 targetId, s32 actionMode) {
@@ -249,7 +244,7 @@ void roboUnitTickStatusEffects(BattleActor *roboActor, s32 chance)
     BattleStats *startStats;
     BattleStats *runningRestartStats;
 
-    if (!(queueIsEmpty() != 0))
+    if (!(queueIsEmpty(roboActor) != 0))
     {
         return;
     }
