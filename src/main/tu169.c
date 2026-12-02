@@ -1,4 +1,6 @@
 #include "common.h"
+#include "main/tu169.h"
+#include "ov02/tu010.h"
 
 INCLUDE_ASM("asm/main/nonmatchings/tu169", func_00219C30);
 
@@ -7,32 +9,27 @@ typedef short s16;
 typedef unsigned short u16;
 typedef unsigned int u32;
 s32 fontQueueColorState();
-s32 func_0021EA68(s32, s32, s32, s32);
-s32 func_00A84A90(s32, s32);
-s32 func_00A84B08(s32, s32);
-s32 func_00A84B78(s32, s32);
-s32 func_00A84C68(s32, s32);
 
 void lookupEntryByKind(s32 context, s32 tag, s32 lookupTableId, s32 lookupEntryKey) {
-    s32 foundEntryId;
+    u8 *foundText;
 
-    foundEntryId = 0;
+    foundText = 0;
     switch (lookupTableId) {                                 /* irregular */
     case 2:
-        foundEntryId = func_00A84A90(lookupEntryKey, 1);
+        foundText = func_00A84A90(lookupEntryKey, 1);
         break;
     case 1:
-        foundEntryId = func_00A84B08(lookupEntryKey, 1);
+        foundText = func_00A84B08(lookupEntryKey, 1);
         break;
     case 0:
-        foundEntryId = func_00A84C68(lookupEntryKey, 1);
+        foundText = func_00A84C68(lookupEntryKey, 1);
         break;
     case 3:
-        foundEntryId = func_00A84B78(lookupEntryKey, 1);
+        foundText = func_00A84B78(lookupEntryKey, 1);
         break;
     }
     fontQueueColorState(0x80626262);
-    func_0021EA68(context, tag, foundEntryId, 0xE0);
+    func_0021EA68(context, tag, foundText, 0xE0);
 }
 
 INCLUDE_ASM("asm/main/nonmatchings/tu169", func_0021A508);

@@ -52387,18 +52387,18 @@
     },
     {
      "binding": "GLOBAL",
-     "name": "Get_Rnd_001B8CD0",
+     "name": "itemCountGet",
      "size": 52,
-     "splat_name": "Get_Rnd_001B8CD0",
+     "splat_name": "itemCountGet",
      "va": "0x001b8cd0",
      "name_basis": "address",
      "provenance": "estimated"
     },
     {
      "binding": "GLOBAL",
-     "name": "func_001B8D08",
+     "name": "itemCountSet",
      "size": 172,
-     "splat_name": "func_001B8D08",
+     "splat_name": "itemCountSet",
      "va": "0x001b8d08",
      "name_basis": "address",
      "provenance": "estimated"
@@ -59496,7 +59496,7 @@
    ],
    "boundary_confidence": "low",
    "provisional": true,
-   "name_basis": "first named function mathRandom",
+   "name_basis": "first named function scriptGetItem",
    "name_confidence": "low",
    "contract": {
     "assembler": "LA29-vsqrt-swap-g (corrected ee-as with the per-object flag -g)",
@@ -59572,9 +59572,9 @@
     },
     {
      "binding": "GLOBAL",
-     "name": "mathRandom",
+     "name": "scriptGetItem",
      "size": 124,
-     "splat_name": "mathRandom",
+     "splat_name": "scriptGetItem",
      "va": "0x001cd1c8",
      "name_basis": "annotation",
      "provenance": "estimated"
@@ -78413,9 +78413,9 @@
    "functions": [
     {
      "binding": "GLOBAL",
-     "name": "func_00222598",
+     "name": "inventoryHeldItemsCollect",
      "size": 120,
-     "splat_name": "func_00222598",
+     "splat_name": "inventoryHeldItemsCollect",
      "va": "0x00222598",
      "name_basis": "address",
      "provenance": "estimated"
@@ -78431,27 +78431,27 @@
     },
     {
      "binding": "GLOBAL",
-     "name": "func_00222630",
+     "name": "itemEquipSlotGet",
      "size": 220,
-     "splat_name": "func_00222630",
+     "splat_name": "itemEquipSlotGet",
      "va": "0x00222630",
      "name_basis": "address",
      "provenance": "estimated"
     },
     {
      "binding": "GLOBAL",
-     "name": "func_00222710",
+     "name": "itemCharacterCanEquip",
      "size": 84,
-     "splat_name": "func_00222710",
+     "splat_name": "itemCharacterCanEquip",
      "va": "0x00222710",
      "name_basis": "address",
      "provenance": "estimated"
     },
     {
      "binding": "GLOBAL",
-     "name": "func_00222768",
+     "name": "equipSlotGet",
      "size": 224,
-     "splat_name": "func_00222768",
+     "splat_name": "equipSlotGet",
      "va": "0x00222768",
      "name_basis": "address",
      "provenance": "estimated"
@@ -78494,81 +78494,81 @@
     },
     {
      "binding": "GLOBAL",
-     "name": "func_00222C60",
+     "name": "itemDataGet",
      "size": 180,
-     "splat_name": "func_00222C60",
+     "splat_name": "itemDataGet",
      "va": "0x00222c60",
      "name_basis": "address",
      "provenance": "estimated"
     },
     {
      "binding": "GLOBAL",
-     "name": "func_00222D18",
+     "name": "itemPriceGet",
      "size": 48,
-     "splat_name": "func_00222D18",
+     "splat_name": "itemPriceGet",
      "va": "0x00222d18",
      "name_basis": "address",
      "provenance": "estimated"
     },
     {
      "binding": "GLOBAL",
-     "name": "func_00222D48",
+     "name": "itemTextGet",
      "size": 204,
-     "splat_name": "func_00222D48",
+     "splat_name": "itemTextGet",
      "va": "0x00222d48",
      "name_basis": "address",
      "provenance": "estimated"
     },
     {
      "binding": "GLOBAL",
-     "name": "rndSkipOne",
+     "name": "inventoryCountGet",
      "size": 20,
-     "splat_name": "rndSkipOne",
+     "splat_name": "inventoryCountGet",
      "va": "0x00222e18",
      "name_basis": "address",
      "provenance": "estimated"
     },
     {
      "binding": "GLOBAL",
-     "name": "func_00222E30",
+     "name": "inventoryCountAdd",
      "size": 112,
-     "splat_name": "func_00222E30",
+     "splat_name": "inventoryCountAdd",
      "va": "0x00222e30",
      "name_basis": "address",
      "provenance": "estimated"
     },
     {
      "binding": "GLOBAL",
-     "name": "func_00222EA0",
+     "name": "itemPartyUse",
      "size": 280,
-     "splat_name": "func_00222EA0",
+     "splat_name": "itemPartyUse",
      "va": "0x00222ea0",
      "name_basis": "address",
      "provenance": "estimated"
     },
     {
      "binding": "GLOBAL",
-     "name": "func_00222FB8",
+     "name": "itemCharacterUse",
      "size": 620,
-     "splat_name": "func_00222FB8",
+     "splat_name": "itemCharacterUse",
      "va": "0x00222fb8",
      "name_basis": "address",
      "provenance": "estimated"
     },
     {
      "binding": "GLOBAL",
-     "name": "func_00223228",
+     "name": "characterSlotValuesCollect",
      "size": 140,
-     "splat_name": "func_00223228",
+     "splat_name": "characterSlotValuesCollect",
      "va": "0x00223228",
      "name_basis": "address",
      "provenance": "estimated"
     },
     {
      "binding": "GLOBAL",
-     "name": "func_002232B8",
+     "name": "etherHealUse",
      "size": 236,
-     "splat_name": "func_002232B8",
+     "splat_name": "etherHealUse",
      "va": "0x002232b8",
      "name_basis": "address",
      "provenance": "estimated"
@@ -78674,18 +78674,18 @@
     },
     {
      "binding": "GLOBAL",
-     "name": "func_00223BC8",
+     "name": "skillBoardNodeTypeGet",
      "size": 140,
-     "splat_name": "func_00223BC8",
+     "splat_name": "skillBoardNodeTypeGet",
      "va": "0x00223bc8",
      "name_basis": "address",
      "provenance": "estimated"
     },
     {
      "binding": "GLOBAL",
-     "name": "func_00223C58",
+     "name": "skillBoardNodeValueGet",
      "size": 136,
-     "splat_name": "func_00223C58",
+     "splat_name": "skillBoardNodeValueGet",
      "va": "0x00223c58",
      "name_basis": "address",
      "provenance": "estimated"
@@ -78719,9 +78719,9 @@
     },
     {
      "binding": "GLOBAL",
-     "name": "func_00223F70",
+     "name": "equipDescriptorGet",
      "size": 36,
-     "splat_name": "func_00223F70",
+     "splat_name": "equipDescriptorGet",
      "va": "0x00223f70",
      "name_basis": "address",
      "provenance": "estimated"

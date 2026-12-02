@@ -1,4 +1,5 @@
 #include "common.h"
+#include "main/tu060.h"
 
 typedef int s32;
 
@@ -381,21 +382,20 @@ void decodeCounterStep(DecodeCounter *counter) {
     counter->voiceStartPending = 0;
 }
 
-extern s32 Get_Rnd_001B8CD0(s32 rollKey, s32 rollArg);
-extern s32 func_00222848(s32 index, s32 rollKey, s32 rollArg);
+extern s32 func_00222848(s32 index, s32 category, s32 itemId);
 
-/* Roll test: 1 when Get_Rnd_001B8CD0 hits; otherwise the first nonzero func_00222848
- * result over the indices 1..7, then 13..16 (0 when none hits). */
-s32 rollHitAny(s32 rollKey, s32 rollArg) {
+/* 1 when the inventory holds item itemId of category (itemCountGet); otherwise the first nonzero func_00222848
+ * result over the characters 1..7, then 13..16 (0 when none). */
+s32 rollHitAny(s32 category, s32 itemId) {
     s32 index;
     s32 result;
 
     result = 0;
-    if (Get_Rnd_001B8CD0(rollKey, rollArg) != 0) {
+    if (itemCountGet(category, itemId) != 0) {
         result = 1;
     } else {
         for (index = 0; index < 7; index++) {
-            result = func_00222848(index + 1, rollKey, rollArg);
+            result = func_00222848(index + 1, category, itemId);
             if (result != 0) {
                 break;
             }
@@ -405,7 +405,7 @@ s32 rollHitAny(s32 rollKey, s32 rollArg) {
         }
         index = 0;
         while (index < 4) {
-            result = func_00222848(index + 13, rollKey, rollArg);
+            result = func_00222848(index + 13, category, itemId);
             index++;
             if (result != 0) {
                 break;

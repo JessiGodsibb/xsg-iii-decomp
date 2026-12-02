@@ -5,6 +5,9 @@
 #include "main/tu176.h"
 #include "main/tu160.h"
 #include "main/tu156.h"
+#include "main/tu177.h"
+#include "ov02/tu015.h"
+#include "main/tu060.h"
 
 typedef struct StateBudget {
     /* 0x00 */ s32 amountA;
@@ -285,9 +288,7 @@ void xglFontResetState(void);
 void dispatchCodeRange(u16 *pos, s32 handle, s32 a, s32 b, s32 c);
 void xglFontQueueBarRed(s32 a, s32 b, s32 c);
 void xglFontQueueBarBlue(s32 a, s32 b, s32 c);
-void *func_00222D48(s32 a, s32 b, s32 c);
 void fontQueueLine(s32 a, s32 b, s32 c, s32 d);
-s32 Get_Rnd_001B8CD0(s32 a, s32 b);
 void xglFontDrawCharScaled(s32 a, s32 b, s32 c, s32 d);
 void func_0021ABB0(s32 a, s32 b, void *text, s32 d);
 void mcStateSeekEntry(s32 id);
@@ -403,7 +404,7 @@ void budgetDisplayDrawPage(void) {
             xglFontSetColor(98, 98, 98);
             rect[1] = 139;
             for (i = 0; i < gBudgetDisplayBlock->recordCount; i++) {
-                text = func_00222D48(gBudgetDisplayBlock->recordCategory[i], gBudgetDisplayBlock->recordItem[i], 0);
+                text = itemTextGet(gBudgetDisplayBlock->recordCategory[i], gBudgetDisplayBlock->recordItem[i], 0);
                 if (text != 0) {
                     xglFontPrintIndexed(74, rect[1], text);
                 }
@@ -426,7 +427,7 @@ void budgetDisplayDrawPage(void) {
             xglFontDrawStringScaled(30648, 0x87B8, text, 16);
         } else {
             fontQueueColorState(0x80626262);
-            digits = xglFontDrawUnsignedNumber(30968, 0x87B8, Get_Rnd_001B8CD0(10, 0), 16);
+            digits = xglFontDrawUnsignedNumber(30968, 0x87B8, itemCountGet(10, 0), 16);
             xglFontDrawCharScaled((((digits << 4) + 31032) & 0xfff8), 0x87D8, 71, 16);
         }
 
@@ -647,12 +648,6 @@ s32 budgetDisplayIsIdle(void) {
     return 1;
 }
 
-typedef struct StateEntry {
-    u8 unmodeled_00[0x14];
-    s8 stepCount; /* 0x14 */
-} StateEntry;
-
-StateEntry *func_A86DF8(s32 entryId);
 u8 *func_A88248(s32 entryId, s32 step);
 
 /* Steps the pending level of one slot down. In mode 0 it stops at the first step that has a message text: it shows
@@ -660,12 +655,12 @@ u8 *func_A88248(s32 entryId, s32 step);
 s32 entryLevelStep(s32 slot, s32 mode) {
     extern StateBlock *gBudgetDisplayBlock;
     s32 entryId = gBudgetDisplayBlock->entryId[slot];
-    StateEntry *entry = func_A86DF8(entryId);
+    BattleStats *entry = unitGetValueById(entryId);
     u8 *stepText;
 
     while (gBudgetDisplayBlock->pendingLevels[slot] != 0) {
         gBudgetDisplayBlock->pendingLevels[slot]--;
-        stepText = func_A88248(entryId, entry->stepCount - gBudgetDisplayBlock->pendingLevels[slot]);
+        stepText = func_A88248(entryId, entry->expLevel - gBudgetDisplayBlock->pendingLevels[slot]);
         if (mode == 0 && stepText != 0 && stepText[0] != 0) {
             gBudgetDisplayBlock->messageFade[slot] = 0x80;
             gBudgetDisplayBlock->message[slot] = stepText;
@@ -1150,11 +1145,8 @@ s32 runAfterCompletionIdle(s32 runArgument) {
     return blockOutcome;
 }
 
-s32 rndSkipOne(s32 category, s32 item);
-s32 func_001B8D08(s32 category, s32 item, s32 amount);
-
 /* Counts each budget record (category and item, both non-zero) into the state's record list, capped at 99 per
- * record, then passes each record to func_001B8D08 with its amount (rndSkipOne plus the count). */
+ * record, then passes each record to itemCountSet with its amount (inventoryCountGet plus the count). */
 void budgetRecordsTally(void) {
     extern StateBlock *gBudgetDisplayBlock;
     s32 budgetIndex;
@@ -1189,10 +1181,12 @@ void budgetRecordsTally(void) {
 
     for (budgetIndex = 0; budgetIndex < gBudgetDisplayBlock->recordCount; budgetIndex++) {
         if (gBudgetDisplayBlock->recordItem[budgetIndex] != 0) {
-            amount = rndSkipOne(gBudgetDisplayBlock->recordCategory[budgetIndex], gBudgetDisplayBlock->recordItem[budgetIndex]) +
+            amount = inventoryCountGet(gBudgetDisplayBlock->recordCategory[budgetIndex],
+                                       gBudgetDisplayBlock->recordItem[budgetIndex]) +
                      gBudgetDisplayBlock->recordAmount[budgetIndex];
             amount = (amount < 100) ? amount : 99;
-            func_001B8D08(gBudgetDisplayBlock->recordCategory[budgetIndex], gBudgetDisplayBlock->recordItem[budgetIndex], amount);
+            itemCountSet(gBudgetDisplayBlock->recordCategory[budgetIndex], gBudgetDisplayBlock->recordItem[budgetIndex],
+                         amount);
         }
     }
 }
@@ -1215,7 +1209,7 @@ s32 entryLevelsApplyAll(void) {
     if (entryCount > 0) {
         do {
             entryId = gBudgetDisplayBlock->entryId[entryIndex];
-            nextStepNumber = func_A86DF8(entryId)->stepCount;
+            nextStepNumber = unitGetValueById(entryId)->expLevel;
             if (entryIndex < gBudgetDisplayBlock->activeEntryCount) {
                 stepsTaken = func_A87E08(entryId, gBudgetDisplayBlock->budget->amountA);
                 func_A88360(entryId, gBudgetDisplayBlock->budget->amountB);

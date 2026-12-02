@@ -10,6 +10,7 @@
 #include "quadword.h"
 #include "main/battle_shared.h"
 #include "main/tu176.h"
+#include "main/tu060.h"
 
 typedef long long s64;
 
@@ -379,8 +380,6 @@ typedef struct GameLoopPlacementView {
 #define gGameLoopPlacement (*(GameLoopPlacementView *) gGameLoopRuntimeStorage)
 
 void func_00225108();
-void saveStateIndexSet();
-s32 bitmapTestBit();
 
 /* Starts the saved placement: copies gSavedPlacement's id and position into the runtime block and restores its state. */
 void gameStartSavedPlacement() {
@@ -931,7 +930,6 @@ typedef struct SlotEnumView {
 
 extern const s32 D_00531340[];
 s32 padStartAndSoftResetHeld();
-s32 Get_Rnd_001B8CD0();
 s32 slotModelStateIsFour();
 s32 MMathRandomNext();
 void njPlaneSetRange();
@@ -970,7 +968,7 @@ void func_001BD450() {
         planeHookActive = 0;
     }
     if (planeHookActive) {
-        njPlaneSetRange(Get_Rnd_001B8CD0(0, 0x38), gGameLoopRuntime.unk_170 == 0);
+        njPlaneSetRange(itemCountGet(0, 0x38), gGameLoopRuntime.unk_170 == 0);
     }
     njPlaneSetHook(planeHookActive);
     func_001BBBB8();
@@ -1516,7 +1514,7 @@ s32 gSaveBitmapA[32] = { 0 };
 unsigned char gSaveFlagBytes[32] = { 0 };
 s32 gSaveWordTable[128] = { 0 };
 s32 gSaveBitmapB[32] = { 0 };
-signed char gSaveRndTable[1728] = { 0 };
+signed char gInventoryTable[1728] = { 0 };
 char *D_003E5290[4] = { "NORMAL", "TEST", "CHECK", 0 };
 s32 D_003E52A0[8] = { 0x1E, 0, 0, 0, 0x80, 0, 0, 0 };
 

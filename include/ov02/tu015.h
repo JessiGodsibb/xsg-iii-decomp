@@ -8,5 +8,7 @@
 
 XenoActor **unitActorTableBuild(void);
 BattleStats *unitGetValueById(s32 unitId);
+void unitUseSlotOnTargets(s32 unitId, s32 targetId, s32 slotId);
+void unitUseBattleSlot(s32 unused, s32 value, s32 slotNumber);
 
 #endif /* INCLUDE_OV02_TU015_H */

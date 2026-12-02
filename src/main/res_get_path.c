@@ -14,6 +14,7 @@
 #include "main/tu160.h"
 #include "main/tu162.h"
 #include "main/tu156.h"
+#include "ov02/tu015.h"
 
 void *memset(void *destination, int value, unsigned int count);
 
@@ -268,7 +269,6 @@ void saveScreenHandleCardResult(void) {
 
 void saveScreenSetupMenuHandler(int arg0);
 void saveScreenPlainMenuHandler(int arg0);
-void saveScreenSetMessage(s32 sheetIndex);
 
 /* Shows sheet sheetIndex with its cancel and done callbacks; withSetup picks the setup or the plain menu handler. */
 void saveScreenShowSheet(int sheetIndex, int withSetup, SaveMenuCallback onCancel, SaveDrawCallback onDone) {
@@ -433,8 +433,6 @@ void saveScreenClearStatusBytes(void) {
         slot++;
     } while (slot < 5);
 }
-
-void saveScreenClearStatusBytes();
 
 void saveScreenClearRecords(void) {
     s32 fileEntryIndex;
@@ -1463,15 +1461,9 @@ void saveScreenDrawLevel(void) {
     saveScreenDrawFileRow(gSaveScreen->levelIndex[0], level >> 4, 0x80);
 }
 
-typedef struct BattleRosterEntry {
-    u8 unmodeled_00[0x14];
-    signed char stepCount; /* 0x14 */
-} BattleRosterEntry;
-
 extern char *gFontEscapeBuffer;
 extern char D_00550BC8[];
 extern u8 D_004B378B[];
-extern BattleRosterEntry *func_A86DF8(s32 entryId);
 extern s32 func_001894A0(s32 a, s32 b, s32 c);
 
 typedef struct MovieStatus {
@@ -1491,18 +1483,18 @@ s32 saveScreenPlayTitleMovie(s32 fileBuffer, s32 fileNumber) {
     char *tensText;
     char *onesText;
     char *labelText;
-    BattleRosterEntry *rosterEntry;
+    BattleStats *rosterEntry;
     MovieStatus *status;
-    s32 stepCount;
+    s32 level;
 
     movieName = gFontEscapeBuffer;
     titleText = D_00550BC8;
     tensText = titleText;
-    rosterEntry = func_A86DF8(battleRosterCursorEntryIdGet(0));
-    stepCount = rosterEntry->stepCount;
-    onesText = messageTextGet(stepCount % 10 + 631);
-    if (stepCount >= 10) {
-        tensText = messageTextGet((stepCount / 10) % 10 + 631);
+    rosterEntry = unitGetValueById(battleRosterCursorEntryIdGet(0));
+    level = rosterEntry->expLevel;
+    onesText = messageTextGet(level % 10 + 631);
+    if (level >= 10) {
+        tensText = messageTextGet((level / 10) % 10 + 631);
     }
     status = &gGameLoopRuntimeStorage;
     if (status->mode == 7600 || (status->flags & 0x08000000) != 0 || D_004B378B[0] != 0) {
@@ -2453,8 +2445,6 @@ s32 saveCardRequestCallback(s32 mode, unsigned char *changedFlag) {
     }
     return 0;
 }
-
-void saveScreenSetMessage(int sheetIndex);
 
 void saveSlotListUpdate(int listLoadRequested)
 {

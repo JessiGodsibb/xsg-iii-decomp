@@ -1,6 +1,12 @@
 #include "common.h"
 #include "main/tu176.h"
 #include "main/tu160.h"
+#include "main/tu169.h"
+#include "main/tu177.h"
+#include "ov02/tu015.h"
+#include "ov02/calc.h"
+#include "ov02/tu009.h"
+#include "main/tu060.h"
 
 typedef struct SeTableBlock {
     u8 unk000[0x200];
@@ -102,29 +108,28 @@ typedef struct SeVoiceState {
 } SeVoiceState;
 
 static SeVoiceState *gSeVoiceState;
-s32 slotKindResolve(s32);
-s32 func_00222C60(s32, s32);
 s32 pagedTableGetCurrentEntry();
-u8 *func_00A843F8(s32 index);
 
-s32 seVoiceLookupSlot(void) {
+ItemData *seVoiceLookupSlot(void) {
     s32 resolvedSlot;
     s32 currentVoiceSlot;
-    s32 voiceSlot;
-    s32 keyedVoiceSlot;
+    ItemData *voiceSlot;
+    ItemData *keyedVoiceSlot;
     s32 voiceKindEntry;
     s32 lookupKey;
 
     voiceSlot = 0;
     if (gSeVoiceState->voiceTable.filledEntryCount != 0) {
-        currentVoiceSlot = pagedTableGetCurrentEntry(&gSeVoiceState->voiceTable, 0);
+        currentVoiceSlot = pagedTableGetCurrentEntry(&gSeVoiceState->voiceTable);
         if ((gSeVoiceState->voiceKind.filledEntryCount != 0) && (gSeVoiceState->voiceFlags & 2)) {
             voiceKindEntry = pagedTableGetCurrentEntry(&gSeVoiceState->voiceKind);
             resolvedSlot = slotKindResolve(voiceKindEntry);
             lookupKey = pagedTableGetCurrentEntry(&gSeVoiceState->voiceTable);
-            keyedVoiceSlot = func_00222C60(resolvedSlot, lookupKey);
+            keyedVoiceSlot = itemDataGet(resolvedSlot, lookupKey);
         } else {
-            keyedVoiceSlot = func_00A843F8(currentVoiceSlot);
+            /* The original calls ov02BattleSlotGet itself (itemDataGet(0, ...) adds a call); its CombatCommand is
+               ItemData's category 0 member. */
+            keyedVoiceSlot = (ItemData *) ov02BattleSlotGet(currentVoiceSlot);
         }
         voiceSlot = keyedVoiceSlot;
     }
@@ -623,7 +628,6 @@ void seVoiceUnitSetMode(s32 unitMode) {
 
 s32 pagedTableUpdate(void *, s32 *);
 void pagedTableAnimateSlots(void *);
-s16 *func_00222768(s32, s32);
 s32 func_00222AC0(s32, s32, s32);
 s32 func_00223F98(s32);
 s32 func_002282A0(u8);
@@ -795,7 +799,7 @@ void seVoiceUnitUpdate(void) {
             valueBefore = 0;
             entryId = pagedTableGetCurrentEntry(&gSeVoicePlayback->sheet3F4);
             if (phase == 5) {
-                valueBefore = func_00222768(entryId, 6)[0];
+                valueBefore = equipSlotGet(entryId, 6)[0];
             }
             if (func_00222AC0(entryId, phase, pagedTableGetCurrentEntry(&unit->sheetC)) != 0) {
                 seVoiceStartDefault(2);
@@ -806,7 +810,7 @@ void seVoiceUnitUpdate(void) {
                         seVoiceUnitSetMode(8);
                     }
                 } else if (phase == 5) {
-                    if (valueBefore != func_00222768(entryId, 6)[0]) {
+                    if (valueBefore != equipSlotGet(entryId, 6)[0]) {
                         seVoiceUnitSetMode(8);
                     }
                 }
@@ -925,27 +929,6 @@ void seVoiceInfoBoxDraw(s32 x, s32 y) {
     fontQueueLine(rect[0] + 32, rect[1], rect[2] - 32, rect[1]);
 }
 
-typedef struct VoiceBlock {
-    s32 value0;
-    s16 value4;
-    s16 value6;
-    s16 value8;
-    s16 valueA;
-    s16 valueC;
-    s16 valueE;
-    s8 value10;
-    s8 value11;
-    s8 value12;
-    s8 value13;
-    u8 unk14[0xD4];
-} VoiceBlock;
-
-typedef struct VoiceSlot {
-    u8 unk00[0x38];
-    s32 unk38;
-    s16 unk3C;
-} VoiceSlot;
-
 typedef struct SeVoiceRecord {
     u8 *textId;
     s32 savedValue;
@@ -968,7 +951,7 @@ typedef struct SeVoiceRecordsView {
     u8 unk110A[2];
     short spriteFrame1112;
     u8 unk1114[0xE];
-    VoiceBlock unk468;
+    BattleStats unk468;
     u8 unk550[0xAA];
     u16 fadeLevel;
     u8 unk532[0x4];
@@ -984,9 +967,6 @@ typedef struct SeVoiceRecordsView {
 } SeVoiceRecordsView;
 
 s32 func_002228E8(s32 slot, s32 kind, s32 value, s32 flag);
-u8 *func_00223F70(s32 value);
-VoiceBlock *func_A86DF8(s32 slot);
-VoiceSlot *func_A982F0(s32 slot);
 void fontDrawRotatedSpriteU160(s16 *rect, s32 a1, s32 a2, s32 a3);
 s32 xglFontDrawStringScaled(s32 a0, s32 a1, s32 a2, s32 a3);
 s32 xglFontDrawDigits(s32 a0, s32 a1, s32 a2, s32 a3);
@@ -998,13 +978,14 @@ void seVoiceRecordTableDraw(s32 voiceSlot, s32 kindSlot, s32 index) {
     s32 voiceBit;
     s32 resolved;
     unsigned int kindIndex;
-    u8 *voiceKindRow = 0;
-    VoiceBlock *voiceBlock;
+    ItemData *item = 0;
+    StatDelta *statDeltas;
+    BattleStats *voiceBlock;
     s32 i;
     s32 recordRow;
     s32 k;
     u16 rect[4];
-    VoiceSlot *voiceSlotState;
+    BattleStats *voiceSlotState;
 
     bailOut = 0;
     voiceBit = 0;
@@ -1014,8 +995,8 @@ void seVoiceRecordTableDraw(s32 voiceSlot, s32 kindSlot, s32 index) {
     if (kindIndex >= 7) {
         bailOut = 1;
     } else {
-        voiceKindRow = (u8 *) func_00222C60(resolved, index);
-        if (voiceKindRow == 0) {
+        item = itemDataGet(resolved, index);
+        if (item == 0) {
             bailOut = 1;
         } else if (voiceSlot == 0) {
             bailOut = 1;
@@ -1023,30 +1004,30 @@ void seVoiceRecordTableDraw(s32 voiceSlot, s32 kindSlot, s32 index) {
             voiceBit = 1 << (voiceSlot - 1);
         }
     }
-    if (!bailOut && index && (voiceBit & *(u16 *) (voiceKindRow + 0xC)) != 0) {
+    if (!bailOut && index && (voiceBit & item->equipment.characterMask) != 0) {
         s32 savedKindValue;
         s32 pairedKindValue = 0;
-        s32 savedSlotUnk38 = 0;
-        s32 savedSlotUnk3C = 0;
+        s32 savedHp = 0;
+        s32 savedEp = 0;
         s32 needsRestore = 1;
 
-        voiceSlotState = func_A982F0(voiceSlot);
-        ((SeVoiceRecordsView *) gSeVoiceState)->unk468 = *func_A86DF8(voiceSlot);
-        savedKindValue = func_00222768(voiceSlot, kindSlot)[0];
+        voiceSlotState = battleEntrySlot(voiceSlot);
+        ((SeVoiceRecordsView *) gSeVoiceState)->unk468 = *unitGetValueById(voiceSlot);
+        savedKindValue = equipSlotGet(voiceSlot, kindSlot)[0];
         if (kindSlot == 5) {
-            pairedKindValue = func_00222768(voiceSlot, 6)[0];
+            pairedKindValue = equipSlotGet(voiceSlot, 6)[0];
         }
         if (kindSlot == 6) {
-            pairedKindValue = func_00222768(voiceSlot, 5)[0];
-            needsRestore = func_00223F70(pairedKindValue)[1] == 0;
+            pairedKindValue = equipSlotGet(voiceSlot, 5)[0];
+            needsRestore = equipDescriptorGet(pairedKindValue)[1] == 0;
         }
         if (needsRestore != 0) {
-            savedSlotUnk38 = voiceSlotState->unk38;
-            savedSlotUnk3C = voiceSlotState->unk3C;
+            savedHp = voiceSlotState->hp;
+            savedEp = voiceSlotState->ep;
             func_002228E8(voiceSlot, kindSlot, index, 0);
         }
-        voiceKindRow += 0x10;
-        voiceBlock = func_A86DF8(voiceSlot);
+        statDeltas = item->equipment.deltas;
+        voiceBlock = unitGetValueById(voiceSlot);
 
         for (index = 0; index < 11; index++) {
             s32 messageId = 0;
@@ -1057,65 +1038,65 @@ void seVoiceRecordTableDraw(s32 voiceSlot, s32 kindSlot, s32 index) {
             switch (index) {
             case 0:
                 messageId = messageTextGet(0x3D);
-                savedValue = ((SeVoiceRecordsView *) gSeVoiceState)->unk468.value0;
-                liveVoiceValue = voiceBlock->value0;
+                savedValue = ((SeVoiceRecordsView *) gSeVoiceState)->unk468.maxHp;
+                liveVoiceValue = voiceBlock->maxHp;
                 break;
             case 1:
                 messageId = messageTextGet(voiceSlot >= 13 ? 0x4C : 0x3E);
-                liveVoiceValue = voiceBlock->value4;
-                savedValue = ((SeVoiceRecordsView *) gSeVoiceState)->unk468.value4;
+                liveVoiceValue = voiceBlock->maxEp;
+                savedValue = ((SeVoiceRecordsView *) gSeVoiceState)->unk468.maxEp;
                 break;
             case 2:
                 messageId = messageTextGet(voiceSlot >= 13 ? 0x4E : 0x41);
-                liveVoiceValue = voiceBlock->value6;
-                savedValue = ((SeVoiceRecordsView *) gSeVoiceState)->unk468.value6;
+                liveVoiceValue = voiceBlock->physAttack;
+                savedValue = ((SeVoiceRecordsView *) gSeVoiceState)->unk468.physAttack;
                 break;
             case 3:
                 messageId = messageTextGet(voiceSlot >= 13 ? 0x4F : 0x42);
-                liveVoiceValue = voiceBlock->value8;
-                savedValue = ((SeVoiceRecordsView *) gSeVoiceState)->unk468.value8;
+                liveVoiceValue = voiceBlock->physDefence;
+                savedValue = ((SeVoiceRecordsView *) gSeVoiceState)->unk468.physDefence;
                 break;
             case 4:
                 messageId = messageTextGet(0x46);
-                liveVoiceValue = voiceBlock->valueA;
-                savedValue = ((SeVoiceRecordsView *) gSeVoiceState)->unk468.valueA;
+                liveVoiceValue = voiceBlock->magAttack;
+                savedValue = ((SeVoiceRecordsView *) gSeVoiceState)->unk468.magAttack;
                 break;
             case 5:
                 messageId = messageTextGet(0x47);
-                liveVoiceValue = voiceBlock->valueC;
-                savedValue = ((SeVoiceRecordsView *) gSeVoiceState)->unk468.valueC;
+                liveVoiceValue = voiceBlock->magDefence;
+                savedValue = ((SeVoiceRecordsView *) gSeVoiceState)->unk468.magDefence;
                 break;
             case 6:
                 messageId = messageTextGet(0x5E);
-                liveVoiceValue = voiceBlock->valueE;
-                savedValue = ((SeVoiceRecordsView *) gSeVoiceState)->unk468.valueE;
+                liveVoiceValue = voiceBlock->maxBreak;
+                savedValue = ((SeVoiceRecordsView *) gSeVoiceState)->unk468.maxBreak;
                 break;
             case 7:
                 messageId = messageTextGet(0x43);
-                liveVoiceValue = voiceBlock->value10;
-                savedValue = ((SeVoiceRecordsView *) gSeVoiceState)->unk468.value10;
+                liveVoiceValue = voiceBlock->hitRate;
+                savedValue = ((SeVoiceRecordsView *) gSeVoiceState)->unk468.hitRate;
                 break;
             case 8:
                 messageId = messageTextGet(0x44);
-                liveVoiceValue = voiceBlock->value11;
-                savedValue = ((SeVoiceRecordsView *) gSeVoiceState)->unk468.value11;
+                liveVoiceValue = voiceBlock->evadeRate;
+                savedValue = ((SeVoiceRecordsView *) gSeVoiceState)->unk468.evadeRate;
                 break;
             case 9:
                 messageId = messageTextGet(0x45);
-                liveVoiceValue = voiceBlock->value12;
-                savedValue = ((SeVoiceRecordsView *) gSeVoiceState)->unk468.value12;
+                liveVoiceValue = voiceBlock->rollBias;
+                savedValue = ((SeVoiceRecordsView *) gSeVoiceState)->unk468.rollBias;
                 break;
             case 10:
                 messageId = messageTextGet(0x48);
-                liveVoiceValue = voiceBlock->value13;
-                savedValue = ((SeVoiceRecordsView *) gSeVoiceState)->unk468.value13;
+                liveVoiceValue = voiceBlock->critRate;
+                savedValue = ((SeVoiceRecordsView *) gSeVoiceState)->unk468.critRate;
                 break;
             }
             if (savedValue != liveVoiceValue) {
                 matched = 1;
             } else if (kindIndex < 2) {
                 for (k = 0; k < 4; k++) {
-                    if (index >= 2 && ((s8 *) voiceKindRow)[2 * k] == index - 1) {
+                    if (index >= 2 && statDeltas[k].kind == index - 1) {
                         matched = 1;
                         break;
                     }
@@ -1149,8 +1130,8 @@ void seVoiceRecordTableDraw(s32 voiceSlot, s32 kindSlot, s32 index) {
             if (kindSlot == 6) {
                 func_002228E8(voiceSlot, 5, pairedKindValue, 0);
             }
-            voiceSlotState->unk38 = savedSlotUnk38;
-            voiceSlotState->unk3C = savedSlotUnk3C;
+            voiceSlotState->hp = savedHp;
+            voiceSlotState->ep = savedEp;
         }
     }
 
@@ -1346,9 +1327,8 @@ typedef struct SeVoiceFrameView {
 
 s32 sheetFramePosition(TiFramePos *position, TiFrameSheet *sheet, s32 animationTick);
 void sheetFrameDrawBox(TiFrameSheet *sheet);
-void sheetFrameDrawText(TiFrameSheet *sheet, s32 animationTick, u32 color, s32 text);
+void sheetFrameDrawText(TiFrameSheet *sheet, s32 animationTick, u32 color, const char *text);
 void sheetFrameDrawValue(TiFrameSheet *sheet, s32 animationTick, s32 mask, s32 displayValue);
-s32 Get_Rnd_001B8CD0(s32, s32);
 void xglFontSetColorScale(u8 colorScale);
 u32 colorBlendAverageAlpha(u32 colorA, u32 colorB, int alpha);
 u8 statusByte0Get(void);
@@ -1361,8 +1341,6 @@ void xglFontPrintExtendedColor(s32 r, s32 g, s32 b);
 void xglFontPrintEscapeByte(s32 value);
 void xglFontSetColor(s32 r, s32 g, s32 b);
 void xglFontPrintIndexed(s32 x, s32 y, const char *text);
-s32 func_00222D48(s32, s32, s32);
-s32 func_00222D18(s32, s32);
 s32 func_00222848(s32, s32, s32);
 s32 func_00223778(s32, s32);
 void func_0021FCE0(TiFrameSheet *sheet);
@@ -1370,8 +1348,6 @@ void func_00220130(TiFrameSheet *sheet, s32 index, s32 mask);
 void sheetFrameSetCellAlpha(TiFrameSheet *sheet, s32 index, u64 alpha);
 void func_0021FAB8(s32 a, s32 b, void *table);
 void func_0021F260(s32 a, s32 b, s32 c, s32 d);
-void func_0021EBD0(s32 a, s32 b, s32 c, s32 d);
-s32 func_0021EA68(s32 a, s32 b, s32 c, s32 d);
 void func_0021E9A8(s32 a, s32 b, s32 c, s32 d);
 void fontDrawSprite16(s32 x, s32 y);
 void fontDrawRotatedSpriteU232(TiFramePos *rect, s32 a, s32 b, s32 c);
@@ -1390,7 +1366,7 @@ void seVoicePanelDraw(s32 alpha) {
     s32 rowDirection;
     s32 rowValue;
     s32 clampedRow;
-    s32 lookupSlot;
+    ItemData *lookupSlot;
     s32 maxValue;
     s32 glyphFlag;
     s32 glyphEntry;
@@ -1401,7 +1377,7 @@ void seVoicePanelDraw(s32 alpha) {
     s32 slotByte;
     s32 maxRow;
 
-    randomBase = Get_Rnd_001B8CD0(10, 0);
+    randomBase = itemCountGet(10, 0);
     if (((SeVoiceFrameView *) gSeVoiceState)->voiceFlags & 1) {
         ((SeVoiceFrameView *) gSeVoiceState)->frame.messageText =
             ((const char *(*) (s32 id)) messageTextGet)(86);
@@ -1447,17 +1423,17 @@ void seVoicePanelDraw(s32 alpha) {
             }
             sheetFrameDrawText(
                 &((SeVoiceFrameView *) gSeVoiceState)->frame, i, colour,
-                func_00222D48(((SeVoiceFrameView *) gSeVoiceState)->bitRowIndex, voiceEntry, 0));
+                itemTextGet(((SeVoiceFrameView *) gSeVoiceState)->bitRowIndex, voiceEntry, 0));
             if (((SeVoiceFrameView *) gSeVoiceState)->voiceFlags & 1) {
                 sheetFrameDrawValue(
                     &((SeVoiceFrameView *) gSeVoiceState)->frame, i, colour,
-                    Get_Rnd_001B8CD0(((SeVoiceFrameView *) gSeVoiceState)->bitRowIndex, voiceEntry));
+                    itemCountGet(((SeVoiceFrameView *) gSeVoiceState)->bitRowIndex, voiceEntry));
             } else {
                 sheetFrameDrawValue(
                     &((SeVoiceFrameView *) gSeVoiceState)->frame, i, colour,
-                    func_00222D18(
+                    itemPriceGet(
                         ((SeVoiceFrameView *) gSeVoiceState)->bitRowIndex,
-                        func_00222C60(((SeVoiceFrameView *) gSeVoiceState)->bitRowIndex, voiceEntry)));
+                        itemDataGet(((SeVoiceFrameView *) gSeVoiceState)->bitRowIndex, voiceEntry)));
             }
         }
     }
@@ -1482,7 +1458,7 @@ void seVoicePanelDraw(s32 alpha) {
     entryOffset = 0;
     if (((SeVoiceFrameView *) gSeVoiceState)->voiceTableCount != 0) {
         voiceEntry = pagedTableGetCurrentEntry(&((SeVoiceFrameView *) gSeVoiceState)->voiceTableCursor);
-        entryOffset = Get_Rnd_001B8CD0(((SeVoiceFrameView *) gSeVoiceState)->bitRowIndex, voiceEntry);
+        entryOffset = itemCountGet(((SeVoiceFrameView *) gSeVoiceState)->bitRowIndex, voiceEntry);
         if (!(((SeVoiceFrameView *) gSeVoiceState)->voiceFlags & 1)) {
             if (((SeVoiceFrameView *) gSeVoiceState)->voiceFlags & 2) {
                 entryOffset +=
@@ -1499,10 +1475,10 @@ void seVoicePanelDraw(s32 alpha) {
     }
     if (((SeVoiceFrameView *) gSeVoiceState)->voiceFlags & 4) {
         func_0021EBD0(
-            16, 298, func_00222D48(((SeVoiceFrameView *) gSeVoiceState)->bitRowIndex, voiceEntry, 1), 253);
+            16, 298, itemTextGet(((SeVoiceFrameView *) gSeVoiceState)->bitRowIndex, voiceEntry, 1), 253);
     } else {
         func_0021EA68(
-            16, 298, func_00222D48(((SeVoiceFrameView *) gSeVoiceState)->bitRowIndex, voiceEntry, 1), 253);
+            16, 298, itemTextGet(((SeVoiceFrameView *) gSeVoiceState)->bitRowIndex, voiceEntry, 1), 253);
     }
     if (((SeVoiceFrameView *) gSeVoiceState)->scaleMode == 2) {
         xglFontSetColorScale(64);
@@ -1529,7 +1505,7 @@ void seVoicePanelDraw(s32 alpha) {
         if (voiceEntry != 0) {
             xglFontDrawDigits(
                 0x8DD8, 0x82C8,
-                func_00222D18(((SeVoiceFrameView *) gSeVoiceState)->bitRowIndex, lookupSlot) >> 1, 16);
+                itemPriceGet(((SeVoiceFrameView *) gSeVoiceState)->bitRowIndex, lookupSlot) >> 1, 16);
         }
     } else if (voiceEntry != 0) {
         xglFontDrawDigits(0x8998, 0x82C8, entryOffset, 16);
@@ -1538,7 +1514,7 @@ void seVoicePanelDraw(s32 alpha) {
 
     if (((SeVoiceFrameView *) gSeVoiceState)->rowMode != 0) {
         rowDirection = 1;
-        rowValue = func_00222D18(((SeVoiceFrameView *) gSeVoiceState)->bitRowIndex, lookupSlot);
+        rowValue = itemPriceGet(((SeVoiceFrameView *) gSeVoiceState)->bitRowIndex, lookupSlot);
         maxRow = func_00237CB0(((SeVoiceFrameView *) gSeVoiceState)->bitRowIndex, voiceEntry);
         if (((SeVoiceFrameView *) gSeVoiceState)->voiceFlags & 1) {
             rowDirection = -1;
@@ -1641,7 +1617,6 @@ void seVoicePanelDraw(s32 alpha) {
     }
 }
 
-s32 func_00222598(u8 *, s32);
 s32 pagedTableSetSlotByte(u8 *, u16, s32);
 
 typedef struct ShopTable {
@@ -1653,13 +1628,7 @@ typedef struct ShopTable {
 /* Table at gSeMenuBlock, read as ShopTable (entries, counts, offsets) by the voice list builder. */
 #define voiceShopTable ((ShopTable *) gSeMenuBlock)
 
-extern u8 D_003E71C0[];
-
-typedef struct KeyRec {
-    u8 unk00[4];
-    u16 flags4;
-    u16 mask6;
-} KeyRec;
+extern u8 gEquipKindTypes[];
 
 static inline void tableSetFlags(VoiceTable *table, s32 flags) {
     table->unk20 |= flags;
@@ -1686,7 +1655,7 @@ void seVoiceListBuild(s32 unusedArg, s32 restoreFlag) {
     s32 i;
     s32 voiceMenuMode;
 
-    money = Get_Rnd_001B8CD0(10, 0);
+    money = itemCountGet(10, 0);
     switch ((u8) gSeVoiceState->voiceFlags) {
     default:
     case 0:
@@ -1699,7 +1668,7 @@ void seVoiceListBuild(s32 unusedArg, s32 restoreFlag) {
         break;
     case 1:
         gSeVoiceState->bitRowIndex = 0;
-        voiceListSize = func_00222598(gSeVoiceState->unk668, gSeVoiceState->bitRowIndex);
+        voiceListSize = inventoryHeldItemsCollect(gSeVoiceState->unk668, gSeVoiceState->bitRowIndex);
         voiceListItems = gSeVoiceState->unk668;
         break;
     case 2:
@@ -1712,7 +1681,7 @@ void seVoiceListBuild(s32 unusedArg, s32 restoreFlag) {
     case 3:
     case 7:
         gSeVoiceState->bitRowIndex = slotKindResolve(pagedTableGetCurrentEntry(&gSeVoiceState->voiceKind));
-        voiceListSize = func_00222598(gSeVoiceState->unk668, gSeVoiceState->bitRowIndex);
+        voiceListSize = inventoryHeldItemsCollect(gSeVoiceState->unk668, gSeVoiceState->bitRowIndex);
         voiceListItems = gSeVoiceState->unk668;
         break;
     }
@@ -1734,9 +1703,10 @@ void seVoiceListBuild(s32 unusedArg, s32 restoreFlag) {
         s32 ownedLimit = func_00237CB0(bitRow, itemKey);
 
         if (bitRow == 3) {
-            KeyRec *keyRec = (KeyRec *) func_00222C60(3, itemKey);
+            ItemData *item = itemDataGet(3, itemKey);
 
-            if (keyRec->mask6 != D_003E71C0[pagedTableGetCurrentEntry(&gSeVoiceState->voiceKind) - 2]) {
+            if (item->equipment.equipType !=
+                gEquipKindTypes[pagedTableGetCurrentEntry(&gSeVoiceState->voiceKind) - 2]) {
                 continue;
             }
         }
@@ -1753,32 +1723,32 @@ void seVoiceListBuild(s32 unusedArg, s32 restoreFlag) {
                 continue;
             }
         checkKind:
-            if (pagedTableGetCurrentEntry(&gSeVoiceState->voiceKind) == 5 && func_00223F70(itemKey)[0] != 1) {
+            if (pagedTableGetCurrentEntry(&gSeVoiceState->voiceKind) == 5 && equipDescriptorGet(itemKey)[0] != 1) {
                 continue;
             }
-            if (pagedTableGetCurrentEntry(&gSeVoiceState->voiceKind) == 6 && func_00223F70(itemKey)[0] != 0) {
+            if (pagedTableGetCurrentEntry(&gSeVoiceState->voiceKind) == 6 && equipDescriptorGet(itemKey)[0] != 0) {
                 continue;
             }
         }
     append:
         if (gSeVoiceState->voiceFlags & 1) {
             if (gSeVoiceState->bitRowIndex == 0) {
-                if (((KeyRec *) func_00222C60(0, itemKey))->flags4 & 0x20) {
+                if (itemDataGet(0, itemKey)->consumable.readyFlags & 0x20) {
                     continue;
                 }
             } else {
-                if (((KeyRec *) func_00222C60(gSeVoiceState->bitRowIndex, itemKey))->flags4 & 0x20) {
+                if (itemDataGet(gSeVoiceState->bitRowIndex, itemKey)->equipment.flags & ITEM_NOT_SELLABLE) {
                     continue;
                 }
             }
         } else {
-            s32 ownedCount = Get_Rnd_001B8CD0(gSeVoiceState->bitRowIndex, itemKey);
+            s32 ownedCount = itemCountGet(gSeVoiceState->bitRowIndex, itemKey);
 
             if (gSeVoiceState->voiceFlags & 2) {
                 ownedCount += func_00223778(gSeVoiceState->bitRowIndex, itemKey);
             }
-            if (money < func_00222D18(gSeVoiceState->bitRowIndex,
-                                      func_00222C60(gSeVoiceState->bitRowIndex, itemKey)) ||
+            if (money < itemPriceGet(gSeVoiceState->bitRowIndex,
+                                      itemDataGet(gSeVoiceState->bitRowIndex, itemKey)) ||
                 ownedCount >= ownedLimit) {
                 appendFlags = 0x100;
             }
@@ -1801,11 +1771,6 @@ void seVoiceListBuild(s32 unusedArg, s32 restoreFlag) {
     }
 }
 
-typedef struct VoiceSlotView {
-    u8 unk00[0xC];
-    u16 mask;
-} VoiceSlotView;
-
 static inline void voiceTableSetFlag(VoiceTable *table, s32 index, s32 flag) {
     if (table->capacity != 0) {
         table->entryKeys[index].flags |= flag;
@@ -1823,7 +1788,7 @@ static inline void voiceTableClearFlag(VoiceTable *table, s32 index, s32 flag) {
 void seVoicePlayAndSetup(void) {
     s32 playTitleText;
     s32 voiceKindEntry;
-    s32 voiceSlot;
+    ItemData *voiceSlot;
     s32 i;
     s32 filledEntry;
     s32 hasMatch;
@@ -1852,7 +1817,7 @@ void seVoicePlayAndSetup(void) {
         filledEntry = pagedTableGetEntryAt(&gSeVoiceState->unk3F4, i);
         voiceTableSetFlag(&gSeVoiceState->unk3F4, i, 0x100);
         if (filledEntry != 0 && (filledEntry = 1 << (filledEntry - 1), voiceSlot != 0) &&
-            (filledEntry & ((VoiceSlotView *) voiceSlot)->mask)) {
+            (filledEntry & voiceSlot->equipment.characterMask)) {
             voiceTableClearFlag(&gSeVoiceState->unk3F4, i, 0x100);
             if (!hasMatch) {
                 firstMatchIndex = i;
@@ -2012,7 +1977,6 @@ typedef struct SeVoiceScreenView {
 void pagedTableStepCursorUnmasked(void *, s32, s32);
 void func_00220E00(void);
 void func_002209C0(void);
-void func_001B8D08(s32, s32, s32);
 
 typedef struct SeVoiceRefView {
     SeVoiceScreenView *state;
@@ -2028,7 +1992,7 @@ void seVoiceScreenUpdate(void) {
     s32 selectedKey = 0;
     s32 unitPrice = 0;
     s32 ownedBase = 0;
-    s32 resolvedSlot;
+    ItemData *selectedItem;
     s32 subState;
     s16 oldTimer;
     s32 entryKey;
@@ -2097,9 +2061,9 @@ void seVoiceScreenUpdate(void) {
     default:
         if (voiceStateView()->voiceTableCount != 0) {
             selectedKey = pagedTableGetCurrentEntry(voiceStateView()->voiceTableCursor);
-            resolvedSlot = func_00222C60(voiceStateView()->voiceKind, selectedKey);
-            ownedBase = Get_Rnd_001B8CD0(voiceStateView()->voiceKind, selectedKey);
-            unitPrice = func_00222D18(voiceStateView()->voiceKind, resolvedSlot);
+            selectedItem = itemDataGet(voiceStateView()->voiceKind, selectedKey);
+            ownedBase = itemCountGet(voiceStateView()->voiceKind, selectedKey);
+            unitPrice = itemPriceGet(voiceStateView()->voiceKind, selectedItem);
             ownedLimit = func_00237CB0(voiceStateView()->voiceKind, selectedKey);
             if (!(voiceStateView()->voiceFlags & 1)) {
                 if (voiceStateView()->voiceFlags & 2) {
@@ -2212,7 +2176,7 @@ void seVoiceScreenUpdate(void) {
                     }
                 } else {
                     remainingSpan = ownedLimit - ownedBase;
-                    roll = Get_Rnd_001B8CD0(10, 0);
+                    roll = itemCountGet(10, 0);
                     if (remainingSpan < voiceStateView()->timer) {
                         voiceStateView()->timer = remainingSpan;
                     }
@@ -2232,13 +2196,13 @@ void seVoiceScreenUpdate(void) {
             s32 remainingSpan;
             if (choicePromptUpdate(&voiceStateView()->prompt, 1) != 0) {
                 if (voiceStateView()->prompt.state == 0) {
-                    roll = Get_Rnd_001B8CD0(voiceStateView()->voiceKind, selectedKey);
+                    roll = itemCountGet(voiceStateView()->voiceKind, selectedKey);
                     if (voiceStateView()->voiceFlags & 1) {
                         roll -= voiceStateView()->timer;
                         if (roll < 0) {
                             roll = 0;
                         }
-                        func_001B8D08(voiceStateView()->voiceKind, selectedKey, roll);
+                        itemCountSet(voiceStateView()->voiceKind, selectedKey, roll);
                         {
                             s32 price = unitPrice >> 1;
 
@@ -2249,7 +2213,7 @@ void seVoiceScreenUpdate(void) {
                         if (roll > ownedLimit) {
                             roll = ownedLimit;
                         }
-                        func_001B8D08(voiceStateView()->voiceKind, selectedKey, roll);
+                        itemCountSet(voiceStateView()->voiceKind, selectedKey, roll);
                         {
                             s32 price = -unitPrice;
 
@@ -2328,4 +2292,4 @@ s32 seVoiceScreenRun(void) {
     return (s8) ((SeVoiceScreenView *) gSeVoiceState)->resetFlag;
 }
 
-u8 D_003E71C0[16] = { 0x04, 0x02, 0x01, 0x00 };
+u8 gEquipKindTypes[16] = { 0x04, 0x02, 0x01, 0x00 };

@@ -93,7 +93,7 @@ INCLUDE_ASM("asm/nonmatchings/ov02/tu061", func_00A99390);
 
 /* Callees of this file. The func_ names are the original's; the others are declared where the file needs them. */
 void XenoActorRelease(XenoActor *actor);
-s32 srsReleaseEffectRecordsByKey(s32 gridX, s32 flag);
+s32 srsReleaseEffectRecordsByKey(s32 effectKey, s32 shouldRelease);
 s32 scKeyRangeSample(XenoActor *actor, s16 lookupKey);
 void XenoActorWrapRotation(XenoActor *actor);
 s32 unitCommandQueueRun(BattleUnit *battleUnit);
