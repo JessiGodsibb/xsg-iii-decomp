@@ -1129,8 +1129,8 @@
      "include_asm_files": [
       "asm/nonmatchings/ov02/tu013/ov02GetU16Entry.s",
       "asm/nonmatchings/ov02/tu013/ov02ItemCountGet.s",
-      "asm/nonmatchings/ov02/tu013/ov02AdjustRollDown.s",
-      "asm/nonmatchings/ov02/tu013/ov02AdjustRollUp.s"
+      "asm/nonmatchings/ov02/tu013/ov02InventoryTakeOne.s",
+      "asm/nonmatchings/ov02/tu013/ov02InventoryAddOne.s"
      ],
      "accepted_asm_files": [],
      "c_functions": [],
@@ -5334,8 +5334,8 @@
      "include_asm_files": [
       "asm/nonmatchings/ov02/tu075/func_00AA6348.s",
       "asm/nonmatchings/ov02/tu075/battleActorStoreAndRefresh.s",
-      "asm/nonmatchings/ov02/tu075/battleStatsAddClamped38.s",
-      "asm/nonmatchings/ov02/tu075/battleSecondaryAddClamped.s"
+      "asm/nonmatchings/ov02/tu075/battleHpAddClamped.s",
+      "asm/nonmatchings/ov02/tu075/battleEpAddClamped.s"
      ],
      "accepted_asm_files": [],
      "c_functions": [],

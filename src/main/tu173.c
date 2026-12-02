@@ -35,7 +35,7 @@ s32 xglFontPrintTitle();
 s32 xglFontPrintIndexed();
 s32 sheetFramePosition();
 
-void sheetFrameDrawText(TiFrameSheet *sheet, s32 animationTick, u32 color, s32 text)
+void sheetFrameDrawText(TiFrameSheet *sheet, s32 animationTick, u32 color, const char *text)
 {
   TiFramePos pos;
   s32 offsetX;

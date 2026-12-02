@@ -3,6 +3,7 @@
 #include "main/tu105.h"
 #include "main/xenoActor.h"
 #include "main/tu007.h"
+#include "main/tu060.h"
 
 /* Messages in a thread's queue (sbQueueReset: first 0, last 0xF). */
 #define SB_QUEUE_LAST 0xF
@@ -15,9 +16,7 @@ int VM_PLUGIN_CNT_GET(struct SbThread *thread);
 
 int vmArgGet(struct SbThread *thread, int vmArgPosition);
 
-int Get_Rnd_001B8CD0(int min, int max);
-
-int mathRandom(SbThread *thread);
+int scriptGetItem(SbThread *thread);
 
 extern const char D_005379F8[7][16];
 extern const char D_00537D38[16];
@@ -135,22 +134,20 @@ s32 sbDeferredCallRun(void)
   return 1;
 }
 
-/* Script native "math.random": two arguments, min and max, passed to Get_Rnd. */
-int mathRandom(SbThread *thread)
+/* Script native "getItem": two arguments, the category and the item id; returns the item's inventory count. */
+int scriptGetItem(SbThread *thread)
 {
-    int randomMin;
-    int randomMax;
+    int category;
+    int itemId;
 
     if (VM_PLUGIN_CNT_GET(thread) != 2) {
         sbSlotJumpRequest(thread, 2);
         return 0;
     }
-    randomMin = vmArgGet(thread, 1);
-    randomMax = vmArgGet(thread, 2);
-    return Get_Rnd_001B8CD0(randomMin, randomMax);
+    category = vmArgGet(thread, 1);
+    itemId = vmArgGet(thread, 2);
+    return itemCountGet(category, itemId);
 }
-
-s32 func_001B8D08(s32 groupId, s32 entryId, s32 scoreBias);
 
 s32 indexedTableGet(s32 groupId, s32 entryId);
 
@@ -170,7 +167,7 @@ s32 func_001CD248(SbThread *thread) {
     s32 scoreBias;
     s32 groupStatus;
     s32 playsVoice;
-    s32 random;
+    s32 count;
     s32 movieDataValue;
     s32 entryTally;
     s32 movieEntryValue;
@@ -187,8 +184,8 @@ s32 func_001CD248(SbThread *thread) {
     } else {
         playsVoice = 1;
     }
-    random = Get_Rnd_001B8CD0(groupId, entryId);
-    groupStatus = func_001B8D08(groupId, entryId, random + scoreBias);
+    count = itemCountGet(groupId, entryId);
+    groupStatus = itemCountSet(groupId, entryId, count + scoreBias);
     movieDataValue = indexedTableGet(groupId, entryId);
     entryTally = indexedCountGet(groupId, entryId);
     movieEntryValue = indexedValueGet(entryTally);
@@ -602,7 +599,7 @@ RuntimeNativeMethod gSbRuntimeNativeTable[] = {
     { "analogRead", scriptMovieFlagByteGet, 1 },
     { "setNextMap", sbDeferredCallStore, 1 },
     { "jumpToNext", sbDeferredCallRun, 0 },
-    { "getItem", mathRandom, 2 },
+    { "getItem", scriptGetItem, 2 },
     { "setItem", func_001CD248, 3 },
     { "kisekae", mathArgsTest, 2 },
     { "chgTarget", scriptDispModelValueStore, 1 },

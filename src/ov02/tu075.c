@@ -28,7 +28,7 @@ void battleActorStoreAndRefresh(BattleActor *actor, s32 storedValue) {
     unitSetCommandUnitIndex(actor, storedValue);
 }
 
-void battleStatsAddClamped38(BattleActor *actor, s32 delta) {
+void battleHpAddClamped(BattleActor *actor, s32 delta) {
     BattleUnitSide *owner;
     BattleStats *afterAddStats;
     BattleStats *beforeAddStats;
@@ -82,7 +82,7 @@ void battleStatsAddClamped38(BattleActor *actor, s32 delta) {
     }
 }
 
-void battleSecondaryAddClamped(BattleActor *actor, s32 delta) {
+void battleEpAddClamped(BattleActor *actor, s32 delta) {
     BattleUnitSide *owner;
     BattleStats *afterAddStats;
     BattleStats *beforeAddStats;

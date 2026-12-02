@@ -5,6 +5,7 @@
 
 #include "main/xenoActor.h"
 #include "quadword.h"
+#include "main/tu060.h"
 
 typedef signed char s8;
 typedef int s32;
@@ -745,9 +746,7 @@ void playerCueSelectUpdate(SoundActor *actor) {
     }
 }
 
-s32 Get_Rnd_001B8CD0(s32 low, s32 high);
 void flatSlotSpawn(s32 *block);
-void func_001B8D08(s32 a, s32 b, s32 c);
 
 /* Kept as its own helper: merging it with CopyVectorMem renumbers the compiler's labels. */
 static inline void copyVectorQuadword(Vector4 *destination, Vector4 *source) {
@@ -762,7 +761,7 @@ void playerLinkedActorAimUpdate(SoundActor *actor) {
     ActorSoundState *sound;
     XenoActor *linked;
     XenoActor *aimActor;
-    s32 randomRoll;
+    s32 itemCount;
     s32 activeSnapshot;
     s32 isLive;
     s32 spawnRequest[6];
@@ -785,8 +784,8 @@ void playerLinkedActorAimUpdate(SoundActor *actor) {
     if (D_003E4820[0] != 0) {
         return;
     }
-    randomRoll = Get_Rnd_001B8CD0(0, 56);
-    if (randomRoll <= 0) {
+    itemCount = itemCountGet(0, 56);
+    if (itemCount <= 0) {
         return;
     }
     if ((padHeld & 0x2) == 0) {
@@ -809,7 +808,7 @@ void playerLinkedActorAimUpdate(SoundActor *actor) {
     spawnRequest[4] = 10;
     spawnRequest[5] = actor->slotId;
     flatSlotSpawn(spawnRequest);
-    func_001B8D08(0, 56, randomRoll - 1);
+    itemCountSet(0, 56, itemCount - 1);
 }
 
 

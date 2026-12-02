@@ -1,6 +1,7 @@
 #include "common.h"
 
 #include "main/xenoActor.h"
+#include "main/tu060.h"
 typedef int s32;
 
 typedef struct ActorTransform {
@@ -43,15 +44,14 @@ typedef struct ActorObject {
 ActorObject *RgDispModelFindByKey(s32 kind);
 float MMathCalcDir(float *from, float *to);
 void flatSlotSpawn(ActorSpawnRequest *spawnRequest);
-s32 Get_Rnd_001B8CD0(s32 min, s32 max);
-void func_001B8D08(s32 unk0, s32 unk1, s32 unk2);
 
-/* Starts the spawner state (limit 4, state 7) aimed at (x, y, z), queues a kind-10 spawn request and rolls a random index. */
+/* Starts the spawner state (limit 4, state 7) aimed at (x, y, z), queues a kind-10 spawn request and takes one
+ * item 0x38 (category 0) from the inventory. */
 s32 xenoSpawnerStartAim(float x, float y, float z) {
     ActorObject *ownerModel;
     ActorSlotState *spawnerState;
     ActorSpawnRequest spawnRequest;
-    s32 randomIndex;
+    s32 itemCount;
 
     ownerModel = RgDispModelFindByKey(0);
     spawnerState = &ownerModel->spawnerState;
@@ -70,8 +70,8 @@ s32 xenoSpawnerStartAim(float x, float y, float z) {
     spawnRequest.kind = 10;
     spawnRequest.ownerModel = ownerModel->parentHandle;
     flatSlotSpawn(&spawnRequest);
-    randomIndex = Get_Rnd_001B8CD0(0, 0x38);
-    func_001B8D08(0, 0x38, randomIndex - 1);
+    itemCount = itemCountGet(0, 0x38);
+    itemCountSet(0, 0x38, itemCount - 1);
     return 1;
 }
 

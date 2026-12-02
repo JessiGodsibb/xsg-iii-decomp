@@ -24,28 +24,28 @@ void stageGroupClearReward(s16 stage)
         switch (group) {
         case 0:
             movieSetFlagByte(OV04_TEXT(0x370), OV04_TEXT(0x36A), 1);
-            func_001B8D08(0, 0x25, Get_Rnd_001B8CD0(0, 0x25) + 1);
-            func_001B8D08(8, 6, 1);
+            itemCountSet(0, 0x25, itemCountGet(0, 0x25) + 1);
+            itemCountSet(8, 6, 1);
             break;
         case 1:
             movieSetFlagByte(OV04_TEXT(0x371), OV04_TEXT(0x36B), 1);
-            func_001B8D08(0, 0x26, Get_Rnd_001B8CD0(0, 0x26) + 1);
+            itemCountSet(0, 0x26, itemCountGet(0, 0x26) + 1);
             break;
         case 2:
             movieSetFlagByte(OV04_TEXT(0x372), OV04_TEXT(0x36C), 1);
-            func_001B8D08(0, 0x27, Get_Rnd_001B8CD0(0, 0x27) + 1);
+            itemCountSet(0, 0x27, itemCountGet(0, 0x27) + 1);
             break;
         case 3:
             movieSetFlagByte(OV04_TEXT(0x373), OV04_TEXT(0x36D), 1);
-            func_001B8D08(2, 0x44, Get_Rnd_001B8CD0(2, 0x44) + 1);
+            itemCountSet(2, 0x44, itemCountGet(2, 0x44) + 1);
             break;
         case 4:
             movieSetFlagByte(OV04_TEXT(0x374), OV04_TEXT(0x36E), 1);
-            func_001B8D08(1, 0x5F, Get_Rnd_001B8CD0(1, 0x5F) + 1);
+            itemCountSet(1, 0x5F, itemCountGet(1, 0x5F) + 1);
             break;
         case 5:
             movieSetFlagByte(OV04_TEXT(0x375), OV04_TEXT(0x36F), 1);
-            func_001B8D08(3, 0x72, Get_Rnd_001B8CD0(3, 0x72) + 1);
+            itemCountSet(3, 0x72, itemCountGet(3, 0x72) + 1);
             break;
         }
     }

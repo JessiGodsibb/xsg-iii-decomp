@@ -62,7 +62,7 @@ void unitPayCommandCost(BattleUnit *unit, BattleCommand *request)
             battleCountersAddAction(unit, target, value);
             break;
         case 3:
-            ov02AdjustRollDown(1, value);
+            ov02InventoryTakeOne(1, value);
             break;
         }
         unit->stats->waitWeight += target->unk_0E & 0xF;

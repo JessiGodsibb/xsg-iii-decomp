@@ -1,4 +1,5 @@
 #include "common.h"
+#include "main/tu060.h"
 
 typedef float f32;
 
@@ -64,9 +65,6 @@ typedef struct RgDispScene {
 
 extern RgDispScene *gRgSceneRoot[];
 
-s32 Get_Rnd_001B8CD0(s32, s32);
-void func_001B8D08(s32, s32, s32);
-void bitmapSecondSetBit(s32, s32);
 void movieDecoderReset(s32, s32);
 void movieSetFlagByte(s32, s32, s32);
 void sbNativeHandlerMessagePost(s32, s32, s32);
@@ -87,11 +85,11 @@ void func_001C3780(RgDispModel *model);
 
 void func_001C3320(RgDispModel *model) {
     RgDispModelState *modelBlock;
-    s32 rnd;
+    s32 count;
 
     modelBlock = &model->block;
-    rnd = Get_Rnd_001B8CD0(modelBlock->playMode, modelBlock->rndLimit);
-    func_001B8D08(modelBlock->playMode, modelBlock->rndLimit, rnd + modelBlock->rndOffset);
+    count = itemCountGet(modelBlock->playMode, modelBlock->rndLimit);
+    itemCountSet(modelBlock->playMode, modelBlock->rndLimit, count + modelBlock->rndOffset);
     bitmapSecondSetBit(modelBlock->bitmapId, 1);
     if (modelBlock->playMode == 10) {
         movieDecoderReset(modelBlock->movieHandle, modelBlock->rndOffset);

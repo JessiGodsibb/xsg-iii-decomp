@@ -2,29 +2,7 @@
 #include "main/tu176.h"
 #include "main/tu160.h"
 #include "main/tu156.h"
-
-typedef struct PagedTable {
-    u16 cursor;           /* 0x00 */
-    u16 filledEntryCount;         /* 0x02 */
-    u16 pageSize;         /* 0x04 */
-    u16 altPageSize;      /* 0x06 */
-    s32 unk_08[4];        /* 0x08 */
-    s32 headerSize;       /* 0x18 */
-    s32 headerOffset;     /* 0x1C */
-    s32 unk_20;           /* 0x20 */
-    void **entryPointers;      /* 0x24 */
-    s16 *entryKeys;            /* 0x28 */
-    s8 *entrySlotBytes;        /* 0x2C */
-    s8 *entryFlags;            /* 0x30 */
-    u16 capacity;         /* 0x34 */
-    u16 pending;          /* 0x36 */
-    float wavePhase;      /* 0x38 */
-} PagedTable;
-
-void pagedTableClampFilledCount(PagedTable *pagedTable, s32 count);
-void pagedTableSetCursor(PagedTable *pagedTable, s32 cursor);
-void pagedTableUpdatePending(PagedTable *pagedTable);
-s32 pagedTableGetPageRelativeIndex(PagedTable *pagedTable, s32 entryIndex);
+#include "main/tu185.h"
 
 void pagedTableResetCounters(PagedTable *pagedTable) {
     pagedTable->cursor = 0;
@@ -125,7 +103,6 @@ s32 pagedTableGetPageCount(PagedTable *pagedTable) {
 
 s32 statusHeaderIsReadyMode20(void);
 s32 statusHeaderIsReadyMode40(void);
-u16 pagedTableGetPageLength(PagedTable *pagedTable);
 
 /*
  * Applies the navigation bits of the status header to the cursor and returns the status bits.
@@ -159,6 +136,7 @@ s32 pagedTableUpdateCursorFromStatus(PagedTable *pagedTable, s32 *statusOut) {
         headerBitsB = 0;
         if ((pagedTable->altPageSize & 0x10) != 0) {
             if ((pagedTable->altPageSize & 8) != 0) {
+                /* the halfword is widened to s32 before the mask, as the original does */
                 s32 headerWordA;
                 s32 headerWordB;
                 headerWordA = getStatusHeader()->repeated;
@@ -189,7 +167,7 @@ s32 pagedTableUpdateCursorFromStatus(PagedTable *pagedTable, s32 *statusOut) {
                 lastIndex = pagedTable->filledEntryCount - 1;
             }
             if ((getStatusHeader()->repeated & maskLow) != 0 && firstIndex < pagedTable->cursor) {
-                pagedTable->cursor = pagedTable->cursor + 0xFFFF;
+                pagedTable->cursor = pagedTable->cursor - 1;
                 statusBits = 1;
             } else if ((getStatusHeader()->pressed & maskLow) != 0) {
                 pagedTable->cursor = lastIndex;
@@ -204,10 +182,10 @@ s32 pagedTableUpdateCursorFromStatus(PagedTable *pagedTable, s32 *statusOut) {
             }
         } else {
             if ((getStatusHeader()->repeated & maskLow) != 0 && pagedTable->cursor != 0) {
-                pagedTable->cursor = pagedTable->cursor + 0xFFFF;
+                pagedTable->cursor = pagedTable->cursor - 1;
                 statusBits = 1;
             } else if (altEven != 0 && (getStatusHeader()->pressed & maskLow) != 0) {
-                pagedTable->cursor = pagedTable->filledEntryCount + 0xFFFF;
+                pagedTable->cursor = pagedTable->filledEntryCount - 1;
                 statusBits = 1;
             }
             if ((getStatusHeader()->repeated & maskHigh) != 0 &&
@@ -234,10 +212,10 @@ s32 pagedTableUpdateCursorFromStatus(PagedTable *pagedTable, s32 *statusOut) {
                 if (pagedTable->filledEntryCount - 1 >= nextCursor) {
                     pagedTable->cursor = nextCursor;
                 } else {
-                    pagedTable->cursor = pagedTable->filledEntryCount + 0xFFFF;
+                    pagedTable->cursor = pagedTable->filledEntryCount - 1;
                 }
             } else {
-                pagedTable->cursor = pagedTable->filledEntryCount + 0xFFFF;
+                pagedTable->cursor = pagedTable->filledEntryCount - 1;
             }
             statusBits |= 2;
         }
@@ -255,7 +233,6 @@ s32 pagedTableUpdateCursorFromStatus(PagedTable *pagedTable, s32 *statusOut) {
 
 extern s32 gPagedTablePoolHandle;
 static s32 gPagedTablePoolCounter;
-void *pagedTablePoolAlloc(s32 size);
 
 /* Bump allocator inside the table pool: returns the next block of `bytes` (rounded up to 4) or 0 for size 0. */
 void *pagedTablePoolAlloc(s32 poolBytes) {
@@ -273,7 +250,6 @@ void pagedTablePoolResetCounter(void) {
     gPagedTablePoolCounter = 0;
 }
 
-void pagedTablePoolResetCounter(void);
 s32 memPoolAlloc(s32 size);
 
 void pagedTablePoolInit(void) {
@@ -297,8 +273,6 @@ s32 pagedTablePoolShutdown(void) {
     return pagedPoolBlock;
 }
 
-void pagedTableResetCounters(PagedTable *pagedTable);
-
 void pagedTableInit(PagedTable *pagedTable, s32 capacity)
 {
     extern void memset(void *dst, s32 value, s32 size);
@@ -311,6 +285,7 @@ void pagedTableInit(PagedTable *pagedTable, s32 capacity)
     s32 initialHeaderOffset;
 
     pointerArrayBytes = capacity * 4;
+    /* the empty do-while keeps the original instruction order (capacity is stored before the branch) */
     do {
         entryKeyBytes = capacity * 2;
     } while (0);
@@ -332,26 +307,26 @@ void pagedTableInit(PagedTable *pagedTable, s32 capacity)
         memset(pagedTable->entryFlags, 0, capacity);
     }
     pagedTable->wavePhase = 0;
-    pagedTable->unk_20 = 0;
-    pagedTable->unk_08[0] = 0;
-    pagedTable->unk_08[1] = 0;
-    pagedTable->unk_08[2] = 0;
+    pagedTable->flags = 0;
+    pagedTable->textBox[0] = 0;
+    pagedTable->textBox[1] = 0;
+    pagedTable->textBox[2] = 0;
     initialHeaderOffset = 0x18;
     pagedTable->headerSize = 0x40;
-    pagedTable->unk_08[3] = 0;
+    pagedTable->textBox[3] = 0;
     pagedTable->pending = 0;
     pagedTable->headerOffset = initialHeaderOffset;
 }
 
 /*
  * Maps an entry index to its slot in the current page (index - pending, clamped to the page).
- * With flag 2 set in unk_20 the index is returned unchanged.
+ * With flag 0x02 set in flags the index is returned unchanged.
  */
 s32 pagedTableGetPageRelativeIndex(PagedTable *pagedTable, s32 entryIndex) {
     s32 pageOffset;
 
     pageOffset = entryIndex - pagedTable->pending;
-    if ((pagedTable->unk_20 & 2) != 0) {
+    if ((pagedTable->flags & 2) != 0) {
         return entryIndex;
     }
     if (pageOffset < 0) {
@@ -369,11 +344,11 @@ void pagedTableSetPageSizes(PagedTable *pagedTable, s32 pageSize, s32 altPageSiz
     pagedTableSetLayout(pagedTable, 0, 0, (u16) pageSize, (u16) altPageSize);
     pagedTable->headerOffset = 0x18;
     pagedTable->headerSize = 0x40;
-    pagedTable->unk_20 = 0;
-    pagedTable->unk_08[0] = 0;
-    pagedTable->unk_08[1] = 0;
-    pagedTable->unk_08[2] = 0;
-    pagedTable->unk_08[3] = 0;
+    pagedTable->flags = 0;
+    pagedTable->textBox[0] = 0;
+    pagedTable->textBox[1] = 0;
+    pagedTable->textBox[2] = 0;
+    pagedTable->textBox[3] = 0;
     pagedTable->pending = 0;
     pagedTable->wavePhase = 0;
     if (pagedTable->capacity != 0) {
@@ -381,16 +356,14 @@ void pagedTableSetPageSizes(PagedTable *pagedTable, s32 pageSize, s32 altPageSiz
     }
 }
 
-void pagedTableIncrementCount(PagedTable *pagedTable);
-
-void pagedTableAppend(PagedTable *pagedTable, s8 *appendedPointer, s32 entryKey, s32 reserved) {
+void pagedTableAppend(PagedTable *pagedTable, void *appendedPointer, s32 entryKey) {
     s32 storedKey;
     u16 appendIndex;
 
     storedKey = entryKey & 0xFFFF;
     if (pagedTable->capacity != 0) {
         appendIndex = pagedTable->filledEntryCount;
-        pagedTable->entryKeys[appendIndex] = storedKey;
+        pagedTable->entryKeys[appendIndex].flags = storedKey;
         pagedTable->entryPointers[appendIndex] = appendedPointer;
         pagedTable->entryFlags[pagedTable->filledEntryCount] = 0;
     }
@@ -404,13 +377,13 @@ void pagedTableSetEntry(PagedTable *pagedTable, s32 entryIndex, void *entryPoint
     storedKey = entryKey & 0xFFFF;
     if (pagedTable->capacity != 0) {
         pagedTable->entryPointers[entryIndex] = entryPointer;
-        pagedTable->entryKeys[entryIndex] = storedKey;
+        pagedTable->entryKeys[entryIndex].flags = storedKey;
     }
 }
 
 /*
  * Lays out the text box of the table: the extent is the widest font entry when width is 0, the span is
- * the page length times pageRows; unk_08 is moved by the alignment bits (low nibble horizontal, high vertical).
+ * the page length times pageRows; textBox is moved by the alignment bits (low nibble horizontal, high vertical).
  */
 void pagedTableSetTextBox(PagedTable *pagedTable, u8 alignment, s32 width, s32 pageRows) {
     s32 extent = 0;
@@ -420,28 +393,24 @@ void pagedTableSetTextBox(PagedTable *pagedTable, u8 alignment, s32 width, s32 p
     s32 horizontal;
     s32 vertical;
 
-    pagedTable->unk_08[3] = 0;
-    pagedTable->unk_08[2] = 0;
-    pagedTable->unk_08[1] = 0;
-    pagedTable->unk_08[0] = 0;
+    pagedTable->textBox[3] = 0;
+    pagedTable->textBox[2] = 0;
+    pagedTable->textBox[1] = 0;
+    pagedTable->textBox[0] = 0;
     if ((pagedTable->altPageSize & 8) != 0) {
         span = pageRows;
         extent = pagedTableGetPageLength(pagedTable) * width;
     } else {
         span = pagedTableGetPageLength(pagedTable) * pageRows;
         if (pagedTable->capacity != 0 && width == 0) {
-            i = 0;
-            if (pagedTable->filledEntryCount > width) {
-                do {
-                    entryWidth = 0;
-                    if ((pagedTable->entryKeys[i] & 7) == 1) {
-                        entryWidth = xglFontGetFormattedWidth(pagedTable->entryPointers[i]);
-                    }
-                    if (extent < entryWidth) {
-                        extent = entryWidth;
-                    }
-                    i++;
-                } while (i < pagedTable->filledEntryCount);
+            for (i = 0; i < pagedTable->filledEntryCount; i++) {
+                entryWidth = 0;
+                if ((pagedTable->entryKeys[i].flags & 7) == 1) {
+                    entryWidth = xglFontGetFormattedWidth(pagedTable->entryPointers[i]);
+                }
+                if (extent < entryWidth) {
+                    extent = entryWidth;
+                }
             }
             width = extent;
         } else {
@@ -454,26 +423,26 @@ void pagedTableSetTextBox(PagedTable *pagedTable, u8 alignment, s32 width, s32 p
     case 0:
         break;
     case 1:
-        pagedTable->unk_08[0] = pagedTable->unk_08[0] - (extent >> 1);
+        pagedTable->textBox[0] = pagedTable->textBox[0] - (extent >> 1);
         break;
     case 2:
-        pagedTable->unk_08[0] = pagedTable->unk_08[0] - extent;
+        pagedTable->textBox[0] = pagedTable->textBox[0] - extent;
         break;
     }
-    pagedTable->unk_08[2] = extent;
+    pagedTable->textBox[2] = extent;
 
     vertical = alignment >> 4;
     switch (vertical) {
     case 0:
         break;
     case 1:
-        pagedTable->unk_08[1] = pagedTable->unk_08[1] - (span >> 1);
+        pagedTable->textBox[1] = pagedTable->textBox[1] - (span >> 1);
         break;
     case 2:
-        pagedTable->unk_08[1] = pagedTable->unk_08[1] - span;
+        pagedTable->textBox[1] = pagedTable->textBox[1] - span;
         break;
     }
-    pagedTable->unk_08[3] = span;
+    pagedTable->textBox[3] = span;
     pagedTable->headerOffset = pageRows;
     pagedTable->headerSize = width;
 }
@@ -526,9 +495,9 @@ void pagedTableMoveCursor(PagedTable *pagedTable, s32 delta) {
         if ((pagedTable->altPageSize & 1) != 0) {
             newCursor = 0;
         } else {
-            do {
+            while (newCursor < 0) {
                 newCursor += pagedTable->filledEntryCount;
-            } while (newCursor < 0);
+            }
             newCursor = newCursor % pagedTable->filledEntryCount;
         }
     }
@@ -536,16 +505,14 @@ void pagedTableMoveCursor(PagedTable *pagedTable, s32 delta) {
         if ((pagedTable->altPageSize & 1) != 0) {
             newCursor = pagedTable->filledEntryCount - 1;
         } else {
-            do {
+            while (newCursor >= pagedTable->filledEntryCount) {
                 newCursor -= pagedTable->filledEntryCount;
-            } while (newCursor >= pagedTable->filledEntryCount);
+            }
         }
     }
     pagedTableSetCursor(pagedTable, newCursor);
     pagedTableUpdatePending(pagedTable);
 }
-
-u16 pagedTableGetKeyAt(PagedTable *pagedTable, s32 entryIndex);
 
 /* Steps the cursor by delta up to `count` times, stopping at the first entry whose key has no bit of mask. */
 void pagedTableStepCursorUnmasked(PagedTable *pagedTable, s32 delta, s32 mask) {
@@ -562,7 +529,7 @@ void pagedTableStepCursorUnmasked(PagedTable *pagedTable, s32 delta, s32 mask) {
 
 /* Recomputes the pending index (first visible entry) from the cursor and the page length. */
 void pagedTableUpdatePending(PagedTable *pagedTable) {
-    if ((pagedTable->unk_20 & 4) != 0) {
+    if ((pagedTable->flags & 4) != 0) {
         s32 limit = pagedTable->filledEntryCount - pagedTableGetPageLength(pagedTable);
         if (pagedTable->pending >= limit && pagedTable->cursor >= limit) {
             if (limit < 0) {
@@ -585,7 +552,7 @@ float xglCos(float angle);
 
 /*
  * Animates the slot bytes and flag bytes toward a target set by a cosine wave; the phase advances
- * by 0.0785 radians per call unless unk_20 bit 4 resets it.
+ * by 0.0785 radians per call unless flags 0x10 resets it.
  */
 void pagedTableAnimateSlots(PagedTable *pagedTable) {
     s32 filledCount;
@@ -596,7 +563,7 @@ void pagedTableAnimateSlots(PagedTable *pagedTable) {
     if (pagedTable->capacity == 0) {
         return;
     }
-    if ((pagedTable->unk_20 & 0x10) != 0) {
+    if ((pagedTable->flags & 0x10) != 0) {
         pagedTable->wavePhase = 0;
     } else {
         pagedTable->wavePhase += 0.07853981853f;
@@ -606,7 +573,7 @@ void pagedTableAnimateSlots(PagedTable *pagedTable) {
     }
     target = (s32) (xglCos(pagedTable->wavePhase) * 32.0f) + 96;
 
-    if ((pagedTable->unk_20 & 2) != 0) {
+    if ((pagedTable->flags & 2) != 0) {
         count = pagedTable->filledEntryCount;
     } else {
         count = pagedTable->pageSize;
@@ -615,8 +582,9 @@ void pagedTableAnimateSlots(PagedTable *pagedTable) {
         count = pagedTable->filledEntryCount;
     }
     for (i = 0; i < count; i++) {
-        if (((pagedTable->unk_20 & 1) == 0) &&
-            (((pagedTable->unk_20 & 0x20) != 0) || (pagedTableGetPageRelativeIndex(pagedTable, pagedTable->cursor) == i))) {
+        if (((pagedTable->flags & 1) == 0) &&
+            (((pagedTable->flags & 0x20) != 0) ||
+             (pagedTableGetPageRelativeIndex(pagedTable, pagedTable->cursor) == i))) {
             u8 value = pagedTable->entrySlotBytes[i];
             if (value + 16 < target) {
                 pagedTable->entrySlotBytes[i] = value + 16;
@@ -636,7 +604,7 @@ void pagedTableAnimateSlots(PagedTable *pagedTable) {
     }
     filledCount = pagedTable->filledEntryCount;
     for (i = 0; i < filledCount; i++) {
-        if ((pagedTable->entryKeys[i] & 0x100) != 0) {
+        if ((pagedTable->entryKeys[i].flags & 0x100) != 0) {
             u8 value = pagedTable->entryFlags[i];
             if (value + 16 < 48) {
                 pagedTable->entryFlags[i] = value + 16;
@@ -655,8 +623,6 @@ void pagedTableAnimateSlots(PagedTable *pagedTable) {
         }
     }
 }
-
-s32 pagedTableGetPageRelativeIndex();
 
 void pagedTableSetSlotByte(PagedTable *pagedTable, s32 entryIndex, s32 slotByte) {
     if (pagedTable->capacity != 0) {
@@ -679,7 +645,7 @@ s32 pagedTableUpdate(PagedTable *pagedTable, s32 *statusOut) {
     cursorBefore = pagedTable->cursor;
     statusBits = pagedTableUpdateCursorFromStatus(pagedTable, statusOut);
     if (statusBits != 0) {
-        if ((pagedTable->unk_20 & 4) != 0) {
+        if ((pagedTable->flags & 4) != 0) {
             if ((statusBits & 2) != 0) {
                 step = pagedTableGetPageLength(pagedTable);
             } else {
@@ -708,16 +674,16 @@ s32 pagedTableUpdate(PagedTable *pagedTable, s32 *statusOut) {
         }
 
         if (pagedTable->capacity != 0 && *statusOut > 0) {
-            if ((pagedTable->entryKeys[*statusOut - 1] & 0x100) != 0) {
+            if ((pagedTable->entryKeys[*statusOut - 1].flags & 0x100) != 0) {
                 *statusOut = 0;
                 pendingFlag = 1;
             }
         }
-        if ((pagedTable->unk_20 & 8) != 0) {
+        if ((pagedTable->flags & 8) != 0) {
             if (cursorBefore != pagedTable->cursor) {
                 seVoiceStartDefault(1);
             }
-            if (*statusOut > 0 && (pagedTable->unk_20 & 0x40) == 0) {
+            if (*statusOut > 0 && (pagedTable->flags & 0x40) == 0) {
                 seVoiceStartDefault(2);
             }
             if (*statusOut < 0) {
@@ -757,7 +723,7 @@ void *pagedTableGetCurrentEntry(PagedTable *pagedTable) {
 
 u16 pagedTableGetKeyAt(PagedTable *pagedTable, s32 entryIndex) {
     if (pagedTable->capacity != 0) {
-        return pagedTable->entryKeys[entryIndex];
+        return pagedTable->entryKeys[entryIndex].flags;
     }
     return 0U;
 }

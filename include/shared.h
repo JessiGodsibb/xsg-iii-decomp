@@ -44,6 +44,9 @@ typedef float Matrix4[4][4];
 
 typedef float XglFVector[4];
 
+/* A word inside a record that is only halfword aligned: reads compile to lwl/lwr. */
+typedef unsigned int UnalignedU32 __attribute__((aligned(1)));
+
 /* Start of the EE scratchpad RAM. */
 #define SCRATCHPAD_BASE 0x70000000
 

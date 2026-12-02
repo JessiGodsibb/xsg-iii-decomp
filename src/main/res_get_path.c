@@ -10,10 +10,12 @@
 #include "main/xgl_dma.h"
 #include "main/xgl_debug_file_004.h"
 #include "main/tu176.h"
+#include "main/tu185.h"
 #include "main/tu178.h"
 #include "main/tu160.h"
 #include "main/tu162.h"
 #include "main/tu156.h"
+#include "ov02/tu015.h"
 
 void *memset(void *destination, int value, unsigned int count);
 
@@ -62,26 +64,6 @@ int saveScreenRecordLookup(int *outPair, int recordId) {
     return (rowTextId != 0) ? rowTextId : rowExtra;
 }
 
-struct SaveMenuKey {
-    unsigned short flags;
-};
-
-/* Paged cursor table of one menu. */
-struct SaveMenuTable {
-    unsigned short cursor;
-    unsigned short filledEntryCount;
-    unsigned short unmodeled_04;
-    unsigned short columnFlags;
-    unsigned char unmodeled_08[0x18];
-    int flags;                              /* +0x20 */
-    void **entryPointers;
-    struct SaveMenuKey *entryKeys;
-    unsigned char unmodeled_2C[8];
-    unsigned short capacity;
-    unsigned short top;                     /* +0x36: first visible row */
-    unsigned char unmodeled_38[4];
-};
-
 struct McSlots {
     unsigned char fileIndexes[5];           /* file entry index per slot */
     unsigned char fileStatusBytes[5];       /* cleared by saveScreenClearStatusBytes */
@@ -109,8 +91,8 @@ struct McScreen {
     SaveMenuCallback onCancel;                        /* +0x5B490 */
     char textBuffer[0x100];                 /* +0x5B494: the formatted text of messageText */
     int messageText;                        /* +0x5B594 */
-    struct SaveMenuTable portTable;         /* +0x5B598: menu of the two card ports */
-    struct SaveMenuTable fileTable;         /* +0x5B5D4: menu of the files */
+    PagedTable portTable;         /* +0x5B598: menu of the two card ports */
+    PagedTable fileTable;         /* +0x5B5D4: menu of the files */
     McGauge gauge;                   /* +0x5B610 */
     McFileList fileList;             /* +0x5B61C */
     signed char lastFile;                   /* +0x5BB0C */
@@ -268,7 +250,6 @@ void saveScreenHandleCardResult(void) {
 
 void saveScreenSetupMenuHandler(int arg0);
 void saveScreenPlainMenuHandler(int arg0);
-void saveScreenSetMessage(s32 sheetIndex);
 
 /* Shows sheet sheetIndex with its cancel and done callbacks; withSetup picks the setup or the plain menu handler. */
 void saveScreenShowSheet(int sheetIndex, int withSetup, SaveMenuCallback onCancel, SaveDrawCallback onDone) {
@@ -433,8 +414,6 @@ void saveScreenClearStatusBytes(void) {
         slot++;
     } while (slot < 5);
 }
-
-void saveScreenClearStatusBytes();
 
 void saveScreenClearRecords(void) {
     s32 fileEntryIndex;
@@ -776,19 +755,17 @@ void saveScreenStartPendingLoads(void) {
 }
 
 extern s16 gGameBootMode;
-void pagedTableAnimateSlots(struct SaveMenuTable *table);
-s32 pagedTableUpdate(struct SaveMenuTable *table, s32 *selection);
 void decodeIndexSet(s32 index);
 void saveScreenFileListUpdate(s32 setup);
 void saveScreenFormatCardUpdate(int formatRequested);
 
-static inline void saveMenuKeyClear(struct SaveMenuTable *menu, s32 menuRowIndex, unsigned short keyBits) {
+static inline void saveMenuKeyClear(PagedTable *menu, s32 menuRowIndex, unsigned short keyBits) {
     if (menu->capacity != 0) {
         menu->entryKeys[menuRowIndex].flags &= ~keyBits;
     }
 }
 
-static inline void saveMenuKeySet(struct SaveMenuTable *menu, s32 menuRowIndex, unsigned short keyBits) {
+static inline void saveMenuKeySet(PagedTable *menu, s32 menuRowIndex, unsigned short keyBits) {
     if (menu->capacity != 0) {
         menu->entryKeys[menuRowIndex].flags |= keyBits;
     }
@@ -799,7 +776,7 @@ static inline void saveMenuKeySet(struct SaveMenuTable *menu, s32 menuRowIndex, 
 void saveScreenPortMenuUpdate(s32 setup) {
     s32 selection;
     s32 port;
-    struct SaveMenuTable *table = &gSaveScreen->portTable;
+    PagedTable *table = &gSaveScreen->portTable;
 
     for (port = 0; port < 2; port++) {
         if (gSaveScreen->fileList.portResult[port] == 1 ||
@@ -879,9 +856,6 @@ void fontQueueLine(u16 x, u16 y, u16 x1, u16 y1);
 void func_0021E9A8(u16 x, u16 y, u16 width, u16 height);
 void xglFontPrintTitle(void);
 void xglFontPrintExtendedColor(s32 a, s32 b, s32 c);
-s32 pagedTableGetFlagByte(struct SaveMenuTable *table, s32 index);
-s32 pagedTableGetSlotByte(struct SaveMenuTable *table, s32 index);
-s32 pagedTableGetEntryAt(struct SaveMenuTable *table, s32 index);
 void xglFontSetColor(s32 red, s32 green, s32 blue);
 void xglFontPrintIndexed(s32 x, s32 y, s32 text);
 
@@ -890,7 +864,7 @@ void xglFontPrintIndexed(s32 x, s32 y, s32 text);
 void saveScreenDrawMenu(u8 alpha) {
     s32 i;
     FontRect rect;
-    struct SaveMenuTable *portMenu = &gSaveScreen->portTable;
+    PagedTable *portMenu = &gSaveScreen->portTable;
 
     xglFontSetAlphaScale(alpha);
     rect.left = 0x79C8;
@@ -924,7 +898,7 @@ void saveScreenDrawMenu(u8 alpha) {
     xglFontPrintExtendedColor(0, 0, 0);
     for (i = 0; i < 3; i++) {
         s32 brightness = pagedTableGetFlagByte(portMenu, i);
-        s32 text = pagedTableGetEntryAt(portMenu, i);
+        s32 text = (s32) pagedTableGetEntryAt(portMenu, i);
         s32 width = xglFontGetFormattedWidth((const char *) text);
         u32 color = 0x80626262;
 
@@ -990,9 +964,6 @@ struct McCardRequestAlt {
     void (*callback)(void);
 };
 
-void pagedTableSetPageSizes(struct SaveMenuTable *table, s32 a, s32 b);
-void pagedTableAppend(struct SaveMenuTable *table, s32 value, s32 flags);
-void pagedTableSeek(struct SaveMenuTable *table, u16 position);
 void saveScreenClearRecords(void);
 
 void saveScreenMenuStep(s32 setup);
@@ -1005,7 +976,7 @@ void saveScreenFileListUpdate(s32 setup) {
     s32 i;
     s32 fileIndex;
     s32 grantedCount;
-    struct SaveMenuTable *fileMenu;
+    PagedTable *fileMenu;
 
     if (setup != 0) {
         gSaveScreen->uiState = 0;
@@ -1020,7 +991,7 @@ void saveScreenFileListUpdate(s32 setup) {
         fileMenu = &gSaveScreen->fileTable;
         pagedTableSetPageSizes(fileMenu, 3, 0);
         for (i = 0; i < 50; i++) {
-            pagedTableAppend(fileMenu, i, 2);
+            pagedTableAppend(fileMenu, (void *) i, 2);
         }
         fileMenu->flags |= 0x16;
         gSaveScreen->cursorRow = 0;
@@ -1052,8 +1023,7 @@ void saveScreenFileListUpdate(s32 setup) {
                 gSaveGameHeader.fileIndex = -1;
             }
             if (gSaveGameHeader.fileIndex == 0xFF) {
-                pagedTableSeek(&gSaveScreen->fileTable,
-                               gSaveScreen->lastFile);
+                pagedTableSeek(&gSaveScreen->fileTable, (u16) gSaveScreen->lastFile);
             } else {
                 pagedTableSeek(&gSaveScreen->fileTable, gSaveGameHeader.fileIndex);
             }
@@ -1101,7 +1071,6 @@ void saveScreenFileListUpdate(s32 setup) {
 
 void saveScreenEntriesReadState(s32 setup);
 void saveScreenFileReadState(s32 setup);
-void pagedTableMoveCursor(struct SaveMenuTable *table, s32 step);
 
 typedef struct SaveScreenRef {
     struct McScreen *screen;
@@ -1117,7 +1086,7 @@ static inline struct McScreen *saveScreen(void) {
    the chosen file starts its message and its load or save screen. */
 void saveScreenMenuStep(s32 setup) {
     s32 ringIndex;
-    struct SaveMenuTable *fileTable;
+    PagedTable *fileTable;
 
     if (setup != 0) {
         saveScreenSetMessage(messageTextGet(saveScreen()->mode + 0x292));
@@ -1138,7 +1107,7 @@ void saveScreenMenuStep(s32 setup) {
         } else {
             saveScreen()->fileList.fadeBase -= 0x670;
         }
-        fileTable->top = (fileTable->cursor - saveScreen()->cursorRow + 50) % 50;
+        fileTable->pending = (fileTable->cursor - saveScreen()->cursorRow + 50) % 50;
         if (fileTable->cursor == 49) {
             saveScreen()->fileList.scroll += 50 * 0x670;
             saveScreen()->fileList.scrollTarget += 50 * 0x670;
@@ -1154,7 +1123,7 @@ void saveScreenMenuStep(s32 setup) {
         } else {
             saveScreen()->fileList.fadeBase += 0x670;
         }
-        fileTable->top = (fileTable->cursor - saveScreen()->cursorRow + 50) % 50;
+        fileTable->pending = (fileTable->cursor - saveScreen()->cursorRow + 50) % 50;
         if (fileTable->cursor == 0) {
             saveScreen()->fileList.scroll -= 50 * 0x670;
             saveScreen()->fileList.scrollTarget -= 50 * 0x670;
@@ -1400,7 +1369,7 @@ void saveScreenDrawFileList(u8 alpha) {
     s32 rowFade;
     s32 tableRow;
     u16 queuePos[2];
-    struct SaveMenuTable *fileTable = &gSaveScreen->fileTable;
+    PagedTable *fileTable = &gSaveScreen->fileTable;
 
     xglFontSetAlphaScale(alpha);
     scroll = gSaveScreen->fileList.scroll;
@@ -1463,15 +1432,9 @@ void saveScreenDrawLevel(void) {
     saveScreenDrawFileRow(gSaveScreen->levelIndex[0], level >> 4, 0x80);
 }
 
-typedef struct BattleRosterEntry {
-    u8 unmodeled_00[0x14];
-    signed char stepCount; /* 0x14 */
-} BattleRosterEntry;
-
 extern char *gFontEscapeBuffer;
 extern char D_00550BC8[];
 extern u8 D_004B378B[];
-extern BattleRosterEntry *func_A86DF8(s32 entryId);
 extern s32 func_001894A0(s32 a, s32 b, s32 c);
 
 typedef struct MovieStatus {
@@ -1491,18 +1454,18 @@ s32 saveScreenPlayTitleMovie(s32 fileBuffer, s32 fileNumber) {
     char *tensText;
     char *onesText;
     char *labelText;
-    BattleRosterEntry *rosterEntry;
+    BattleStats *rosterEntry;
     MovieStatus *status;
-    s32 stepCount;
+    s32 level;
 
     movieName = gFontEscapeBuffer;
     titleText = D_00550BC8;
     tensText = titleText;
-    rosterEntry = func_A86DF8(battleRosterCursorEntryIdGet(0));
-    stepCount = rosterEntry->stepCount;
-    onesText = messageTextGet(stepCount % 10 + 631);
-    if (stepCount >= 10) {
-        tensText = messageTextGet((stepCount / 10) % 10 + 631);
+    rosterEntry = unitGetValueById(battleRosterCursorEntryIdGet(0));
+    level = rosterEntry->expLevel;
+    onesText = messageTextGet(level % 10 + 631);
+    if (level >= 10) {
+        tensText = messageTextGet((level / 10) % 10 + 631);
     }
     status = &gGameLoopRuntimeStorage;
     if (status->mode == 7600 || (status->flags & 0x08000000) != 0 || D_004B378B[0] != 0) {
@@ -1799,7 +1762,6 @@ void saveScreenDraw(void) {
 struct McScreen * memPoolAlloc();
 s32 bufferPointersRewind();
 s32 completionBlockClear();
-s32 pagedTablePoolInit();
 
 s32 saveScreenCreate(void) {
     struct McScreen *screen;
@@ -1853,7 +1815,6 @@ typedef struct GameLoopRuntime {
 } GameLoopRuntime;
 
 extern EncodedThumbnail gSaveThumbnailEncoded;
-void pagedTableInit(struct SaveMenuTable *table, s32 capacity);
 void mcModuleReset(void);
 void sheetStateReset(void);
 void memPoolFree(void *block);
@@ -1870,17 +1831,17 @@ void xglPadSetRepeat(s32 a, s32 b, s32 c, s32 d);
 
 /* Builds the save screen menus, the first thumbnail and the file read for the current mode, then runs the attack sequence. */
 void saveScreenSetup(void) {
-    struct SaveMenuTable *portMenu = &gSaveScreen->portTable;
+    PagedTable *portMenu = &gSaveScreen->portTable;
     unsigned char *thumbnailBuffer;
     s32 thumbnailQuality;
 
     pagedTableInit(portMenu, 3);
     pagedTableSetPageSizes(portMenu, 3, 0);
-    pagedTableAppend(portMenu, messageTextGet(0x25A), 0x101);
-    pagedTableAppend(portMenu, messageTextGet(0x25B), 0x101);
-    pagedTableAppend(portMenu, messageTextGet(gGameBootMode == 2 ? 0x9E : 0x25C), 1);
+    pagedTableAppend(portMenu, (void *) messageTextGet(0x25A), 0x101);
+    pagedTableAppend(portMenu, (void *) messageTextGet(0x25B), 0x101);
+    pagedTableAppend(portMenu, (void *) messageTextGet(gGameBootMode == 2 ? 0x9E : 0x25C), 1);
     portMenu->flags |= 0x48;
-    portMenu->columnFlags |= 0x100;
+    portMenu->altPageSize |= 0x100;
     if (gSaveScreen->mode == 0) {
         pagedTableSeek(portMenu, gSaveGameHeader.port & 1);
     } else {
@@ -1959,7 +1920,6 @@ int sceMcSync(s32 mode, s32 *cmd, s32 *result);
 int slotRecord1CountDiff(void);
 void memPoolInit(void *block, s32 size);
 void memPoolReset(void);
-void pagedTablePoolShutdown(void);
 s32 saveScreenSession(s32 mode);
 
 /* One save screen session: syncs the card, optionally runs a frame, then runs the screen with its own pool. */
@@ -1999,7 +1959,6 @@ s32 saveScreenRun(s32 mode) {
 
 extern u8 gSaveAbortFlag;
 void shardFieldInit(unsigned char *field);
-void pagedTableSetTextBox(struct SaveMenuTable *table, s32 a, s32 b, s32 c);
 int saveConfirmMenu(int param);
 void saveChoiceBoxDraw(unsigned char alpha);
 void saveFileMenuUpdate(s32 setup);
@@ -2007,7 +1966,7 @@ void saveScreenDrawLabel(s32 alpha);
 
 /* Runs the save screen for mode: creates it, builds its menus, runs the loop and frees it again. */
 s32 saveScreenSession(s32 mode) {
-    struct SaveMenuTable *fileMenu;
+    PagedTable *fileMenu;
     s32 sessionResult;
     s32 abortRequested;
 
@@ -2025,13 +1984,13 @@ s32 saveScreenSession(s32 mode) {
     if (mode == 2) {
         fileMenu = &gSaveScreen->fileTable;
         pagedTableSetPageSizes(fileMenu, 10, 0);
-        pagedTableAppend(fileMenu, 0, 2);
-        pagedTableAppend(fileMenu, 1, 2);
-        pagedTableAppend(fileMenu, 2, 2);
-        pagedTableAppend(fileMenu, 4, 2);
+        pagedTableAppend(fileMenu, (void *) 0, 2);
+        pagedTableAppend(fileMenu, (void *) 1, 2);
+        pagedTableAppend(fileMenu, (void *) 2, 2);
+        pagedTableAppend(fileMenu, (void *) 4, 2);
         pagedTableSetTextBox(fileMenu, 0, 192, 22);
         abortRequested = gSaveAbortFlag;
-        fileMenu->columnFlags |= 0x180;
+        fileMenu->altPageSize |= 0x180;
         if (abortRequested != 0) {
             saveScreenSetMenuAndDraw(saveFileMenuUpdate, saveScreenDrawLabel);
         } else {
@@ -2217,14 +2176,14 @@ void saveScreenResetDisplayState(void) {
     gSaveScreen->displayState = 2;
 }
 
-static inline void saveMenuKeyClearView(struct SaveMenuTable *table, s32 index,
+static inline void saveMenuKeyClearView(PagedTable *table, s32 index,
                                            unsigned short flags) {
     if (table->capacity != 0) {
         table->entryKeys[index].flags &= ~flags;
     }
 }
 
-static inline void saveMenuKeySetView(struct SaveMenuTable *table, s32 index,
+static inline void saveMenuKeySetView(PagedTable *table, s32 index,
                                          unsigned short flags) {
     if (table->capacity != 0) {
         table->entryKeys[index].flags |= flags;
@@ -2237,7 +2196,7 @@ void saveSlotListUpdate(int listLoadRequested);
 void savePortMenuUpdate(s32 setup) {
     s32 selection;
     s32 i;
-    struct SaveMenuTable *portMenu = &gSaveScreen->portTable;
+    PagedTable *portMenu = &gSaveScreen->portTable;
 
     for (i = 0; i < 2; i++) {
         if ((u16) (gSaveScreen->fileList.portResult[i] - 1) < 2) {
@@ -2288,21 +2247,20 @@ void saveDialogAnswer(s32 dialogResult) {
     saveScreenDrawMenu(dialogResult & 0xFF);
 }
 
-static inline void saveMenuKeyClearAlt(struct SaveMenuTable *table, s32 index,
+static inline void saveMenuKeyClearAlt(PagedTable *table, s32 index,
                                            unsigned short flags) {
     if (table->capacity != 0) {
         table->entryKeys[index].flags &= ~flags;
     }
 }
 
-static inline void saveMenuKeySetAlt(struct SaveMenuTable *table, s32 index,
+static inline void saveMenuKeySetAlt(PagedTable *table, s32 index,
                                          unsigned short flags) {
     if (table->capacity != 0) {
         table->entryKeys[index].flags |= flags;
     }
 }
 
-s32 pagedTableGetCurrentEntry(struct SaveMenuTable *table);
 void padSetLatchedValue(s32 value);
 void Vibration_Set_Strong(s32 a, s32 b, s32 c);
 void func_002257F0(s32 direction);
@@ -2324,11 +2282,11 @@ void saveFileMenuUpdate(s32 setup) {
     }
     pagedTableAnimateSlots(&gSaveScreen->fileTable);
     sheetSetIndex(messageTextGet(
-        pagedTableGetCurrentEntry(&gSaveScreen->fileTable) + 0x1A4));
+        (s32) pagedTableGetCurrentEntry(&gSaveScreen->fileTable) + 0x1A4));
     if (pagedTableUpdate(&gSaveScreen->fileTable, &selection)) {
         seVoiceStartDefault(1);
     } else if (statusHeaderIsReadyMode20() &&
-               pagedTableGetCurrentEntry(&gSaveScreen->fileTable) == 4) {
+               (s32) pagedTableGetCurrentEntry(&gSaveScreen->fileTable) == 4) {
         void *saveFileBuffer = ((struct McScreen * (*) ()) memPoolAlloc)(0x2800);
         seVoiceStartDefault(2);
         statusBlockFrameUpdate();
@@ -2341,7 +2299,7 @@ void saveFileMenuUpdate(s32 setup) {
         saveScreenStartGauge(messageTextGet(0x33F), 0, saveScreenResetDisplayState, 0);
         seVoiceStartDefault(6);
     } else if (getStatusHeader()->pressed & 0xA000) {
-        switch (pagedTableGetCurrentEntry(&gSaveScreen->fileTable)) {
+        switch ((s32) pagedTableGetCurrentEntry(&gSaveScreen->fileTable)) {
         case 0:
             gXglMcAgedEntries.flag28 ^= 1;
             soundDriverSetStreamMode(gXglMcAgedEntries.flag28);
@@ -2453,8 +2411,6 @@ s32 saveCardRequestCallback(s32 mode, unsigned char *changedFlag) {
     }
     return 0;
 }
-
-void saveScreenSetMessage(int sheetIndex);
 
 void saveSlotListUpdate(int listLoadRequested)
 {

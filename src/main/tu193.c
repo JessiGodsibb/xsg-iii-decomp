@@ -1,6 +1,7 @@
 #include "common.h"
 #include "main/tu176.h"
 #include "main/tu160.h"
+#include "main/tu185.h"
 
 extern char *gFontEscapeBuffer;
 void sprintf();
@@ -28,31 +29,11 @@ void decodeJpegRequest(void *jpegOutput, void *jpegInput) {
     xglJpegDecode(&jpegRequest[0]);
 }
 
-/* A table link block; its u16 linkStatusBits at +6 get 0x8100 when the table is linked. */
-typedef struct PagedTableLink {
-    u8 unmodeled_00[6];
-    u16 linkStatusBits;          /* +0x06 */
-} PagedTableLink;
-
-/* The paged table of the decode block (StreamPlayer.pagedTable, 0x3C bytes). */
-typedef struct StreamPagedTable {
-    u16 key;                     /* +0x00 */
-    u8 ringSlotCount;                /* +0x02: copied to StreamPlayer.ringSlotCount */
-    u8 unmodeled_03[0x1D];
-    s32 tableSetupFlags;              /* +0x20: |= 0x16 when the table is set up */
-    u8 unmodeled_24[4];
-    PagedTableLink *linkedBlock;   /* +0x28 */
-    u8 unmodeled_2C[8];
-    u16 unmodeled_34;            /* +0x34: nonzero test in streamPlayerSetup */
-    s16 ringSlot;                /* +0x36 */
-    u8 unmodeled_38[4];
-} StreamPagedTable;
-
 typedef struct StreamPlayer {
     u8 jpegOutput[8][0xE000];   /* +0x000: one decoded frame per stream slot, written by decodeJpegRequest */
     u8 cdSectorBuffer[0xE000];  /* +0x70000: the buffer address passed to xglCdReadFile */
     u8 decodeBlock[0x340];      /* +0x7E000: the block whose address shardFieldInit takes */
-    StreamPagedTable pagedTable;    /* +0x7E340: the paged table of the decode block */
+    PagedTable pagedTable;      /* +0x7E340: the track menu; its cursor is the playing channel */
     McGauge prompt;             /* +0x7E37C: the Yes/No prompt setStreamActive starts */
     u8 unmodeled_7E388[8];
     s32 scrollPosition;         /* +0x7E390 */
@@ -238,7 +219,6 @@ void setStreamActive(s32 enableStream) {
 void *memPoolAlloc(s32 size);
 s32 bufferPointersRewind();
 s32 completionBlockClear();
-s32 pagedTablePoolInit();
 
 /* Allocates and zeroes the 0x7E3C0-byte stream state at gStreamPlayerBlock. Returns 1 on success. */
 s32 allocStreamState(void) {
@@ -272,12 +252,8 @@ void streamPlayerShutdown(void) {
 }
 
 s32 saveStateIndexGet(void);
-void pagedTableAppend(void *table, s32 index, s32 value);
-s32 pagedTableGetKeyAt(void *table, s32 index);
 void mcModuleReset(void);
 void sheetStateReset(void);
-void pagedTableInit(void *table, s32 entryCount);
-void pagedTableSetPageSizes(void *table, s32 a, s32 b);
 void setStreamActive(s32 enableStream);
 void xglPadSetRepeat(s32 a, s32 b, s32 c, s32 d);
 extern u16 gStreamTrackTable[][4];
@@ -285,8 +261,8 @@ void streamPlayerSetup(void);
 
 /* Stream setup after the state allocation: resets the paged table from the save state and track table, sets the scroll origin and starts the first CD read. */
 void streamPlayerSetup(void) {
-    StreamPagedTable *pagedTable;
-    u16 *linkStatusBitsPtr;
+    PagedTable *pagedTable;
+    u16 *keyFlags;
     StreamPlayer *streamPlayer;
     s32 channelBase;
     s32 i;
@@ -301,26 +277,26 @@ void streamPlayerSetup(void) {
     for (i = 0; i < 8; i++) {
         if (saveStateIndexGet() >= gStreamTrackTable[i][2]) {
             if (battleRosterEntryIdCountGet(0) < 3) {
-                pagedTableAppend(pagedTable, i, 258);
+                pagedTableAppend(pagedTable, (void *) i, 258);
             } else {
-                pagedTableAppend(pagedTable, i, 2);
+                pagedTableAppend(pagedTable, (void *) i, 2);
             }
         }
     }
     if (saveStateIndexGet() < 199 && (pagedTableGetKeyAt(pagedTable, 3) & 0x100) == 0) {
-        if (pagedTable->unmodeled_34 != 0) {
-            linkStatusBitsPtr = &pagedTable->linkedBlock->linkStatusBits;
-            *linkStatusBitsPtr |= 0x8100;
+        if (pagedTable->capacity != 0) {
+            keyFlags = &pagedTable->entryKeys[3].flags;
+            *keyFlags |= 0x8100;
         }
     }
-    gStreamPlayer.ringSlotCount = pagedTable->ringSlotCount;
+    gStreamPlayer.ringSlotCount = pagedTable->filledEntryCount;
     streamPlayer = gStreamPlayerBlock;
-    pagedTable->tableSetupFlags |= 0x16;
+    pagedTable->flags |= 0x16;
     streamPlayer->ringOffset = 0;
     gStreamPlayer.slotFade[0] = -128;
     gStreamPlayer.slotFade[1] = 0;
     gStreamPlayer.slotFade[2] = 0;
-    channelBase = gStreamPlayer.pagedTable.key * 1648 - 1008;
+    channelBase = gStreamPlayer.pagedTable.cursor * 1648 - 1008;
     gStreamPlayer.scrollPrevious = channelBase;
     gStreamPlayer.channelBaseOffset = channelBase;
     gStreamPlayer.scrollPosition = channelBase;
@@ -439,8 +415,6 @@ void func_0021A7E0(s32, s32, s32, s32);
 void func_0021ABB0(s32, s32, s32, s32);
 void fontDrawRotatedSpriteU143(StreamSpritePos *pos, s32, s32, s32);
 void fontDrawPanelFrame(StreamSpritePos *pos, s32, s32);
-u8 pagedTableGetSlotByte(StreamPagedTable *table, s32 slot);
-u8 pagedTableGetFlagByte(StreamPagedTable *table, s32 slot);
 
 typedef struct StreamPlayerRef {
     StreamPlayer *player;
@@ -456,7 +430,7 @@ static inline unsigned long long alphaMulView(s32 scale, s32 alpha) {
 
 /* Draws the stream player screen: scrolling slot panels, status sprites and the setup prompt. */
 void streamPlayerDraw(void) {
-    StreamPagedTable *pagedTableView = &streamPlayer()->pagedTable;
+    PagedTable *pagedTableView = &streamPlayer()->pagedTable;
     StreamSpritePos sprite;
     s32 alpha;
     s32 i;
@@ -578,7 +552,7 @@ void streamPlayerDraw(void) {
     if (streamPlayer()->setupPending != 0) {
         headerText = messageTextGet(0x313);
         key = pagedTableGetKeyAt(&streamPlayer()->pagedTable,
-                                                                             streamPlayer()->pagedTable.key);
+                                                                             streamPlayer()->pagedTable.cursor);
         if (key & 0x8000) {
             messageText = messageTextGet(0x314);
         } else {
@@ -600,8 +574,6 @@ void streamPlayerDraw(void) {
 extern u8 gStreamTrackIndex;
 extern s8 gVsyncsPerFrame;
 void seVoiceStartDefault(unsigned int handle);
-void pagedTableAnimateSlots(void *cursor);
-void pagedTableMoveCursor(void *block, s32 delta);
 s32 statusHeaderIsReadyMode20(void);
 s32 statusHeaderIsReadyMode40(void);
 void func_00220E00(void);
@@ -609,7 +581,7 @@ void func_002209C0(void);
 
 /* Per-frame stream update: fade timers, ring movement from the status header, slot fades and the play/stop state. */
 void streamPlayerUpdate(void) {
-    StreamPagedTable *cursor;
+    PagedTable *cursor;
     s32 i;
 
     if (streamPlayer()->fadeInTimer < 255) {
@@ -628,16 +600,16 @@ void streamPlayerUpdate(void) {
             }
         } else {
             if ((getStatusHeader()->repeated & 0x1000) && !(getStatusHeader()->held & 0x4000) &&
-                (cursor->key != 0 || (getStatusHeader()->pressed & 0x1000))) {
+                (cursor->cursor != 0 || (getStatusHeader()->pressed & 0x1000))) {
                 pagedTableMoveCursor(cursor, -1);
                 if (streamPlayer()->ringOffset > 0) {
                     streamPlayer()->ringOffset -= 1;
                 } else {
                     streamPlayer()->channelBaseOffset -= 0x670;
                 }
-                cursor->ringSlot = (cursor->key - streamPlayer()->ringOffset + streamPlayer()->ringSlotCount) %
+                cursor->pending = (cursor->cursor - streamPlayer()->ringOffset + streamPlayer()->ringSlotCount) %
                                  streamPlayer()->ringSlotCount;
-                if (cursor->key == streamPlayer()->ringSlotCount - 1) {
+                if (cursor->cursor == streamPlayer()->ringSlotCount - 1) {
                     streamPlayer()->scrollPosition += streamPlayer()->ringSlotCount * 0x670;
                     streamPlayer()->scrollPrevious += streamPlayer()->ringSlotCount * 0x670;
                     streamPlayer()->channelBaseOffset += streamPlayer()->ringSlotCount * 0x670;
@@ -645,16 +617,16 @@ void streamPlayerUpdate(void) {
                 seVoiceStartDefault(1);
             }
             if ((getStatusHeader()->repeated & 0x4000) && !(getStatusHeader()->held & 0x1000) &&
-                (cursor->key != streamPlayer()->ringSlotCount - 1 || (getStatusHeader()->pressed & 0x4000))) {
+                (cursor->cursor != streamPlayer()->ringSlotCount - 1 || (getStatusHeader()->pressed & 0x4000))) {
                 pagedTableMoveCursor(cursor, 1);
                 if (streamPlayer()->ringOffset < 2) {
                     streamPlayer()->ringOffset += 1;
                 } else {
                     streamPlayer()->channelBaseOffset += 0x670;
                 }
-                cursor->ringSlot = (cursor->key - streamPlayer()->ringOffset + streamPlayer()->ringSlotCount) %
+                cursor->pending = (cursor->cursor - streamPlayer()->ringOffset + streamPlayer()->ringSlotCount) %
                                  streamPlayer()->ringSlotCount;
-                if (cursor->key == 0) {
+                if (cursor->cursor == 0) {
                     streamPlayer()->scrollPosition -= streamPlayer()->ringSlotCount * 0x670;
                     streamPlayer()->scrollPrevious -= streamPlayer()->ringSlotCount * 0x670;
                     streamPlayer()->channelBaseOffset -= streamPlayer()->ringSlotCount * 0x670;
@@ -697,13 +669,13 @@ void streamPlayerUpdate(void) {
         choicePromptUpdate(&streamPlayer()->prompt, 0);
         if (statusHeaderIsReadyMode20() != 0) {
             if (pagedTableGetKeyAt(&streamPlayer()->pagedTable,
-                                                                     streamPlayer()->pagedTable.key) &
+                                                                     streamPlayer()->pagedTable.cursor) &
                 0x100) {
                 streamPlayer()->setupPending = 1;
                 mcStateSetupRequest(7, 0);
                 seVoiceStartDefault(3);
             } else {
-                streamPlayer()->channel = streamPlayer()->pagedTable.key;
+                streamPlayer()->channel = streamPlayer()->pagedTable.cursor;
                 setStreamActive(1);
                 seVoiceStartDefault(2);
             }
@@ -754,7 +726,6 @@ s32 streamPlayerRunLoop(void) {
 void memPoolInit(s32 base, s32 size);
 void memPoolReset();
 void func_00225938(s32 a, s16 b, s32 c);
-void pagedTablePoolShutdown();
 s32 runDecodePipeline();
 
 s32 runStreamPlayback(void) {

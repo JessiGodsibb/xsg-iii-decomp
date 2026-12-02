@@ -276,7 +276,7 @@ void battleUnitRollFirstDrop(BattleUnit *battleUnit, int percent)
         strcpy(battleDropMessage, stringTableGet(39));
     } else if (battleRollPercent(percent) != 0) {
         battleUnit->targetingFlags |= UNIT_FLAG_DROP_FIRST;
-        ov02AdjustRollUp(category, id);
+        ov02InventoryAddOne(category, id);
         strcpy(battleDropMessage, stringTableGet(36));
         name = ov02RecordNameByKind(category, id);
         func_0030E3D0(battleDropMessage, name);

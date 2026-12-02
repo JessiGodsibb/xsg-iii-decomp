@@ -211,7 +211,7 @@ s32 roboCommandSubmitSlot(void *);
 
 void queueRunTertiaryAction(BattleActor *commandUnit) {
     extern s32 roboBattleFlowSetState(s32, const char *, s32);
-    ov02AdjustRollDown(1, commandUnit->commandTargetIndex);
+    ov02InventoryTakeOne(1, commandUnit->commandTargetIndex);
     roboCommandSubmitSlot(commandUnit);
     roboBattleFlowSetState(2, queueSourceFile, 0x131);
 }

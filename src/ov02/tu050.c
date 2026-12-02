@@ -197,7 +197,7 @@ void battleUnitApplyFlagDamage(BattleUnit *battleUnit) {
     s32 damage;
 
     if (calcStatGet(battleUnit, 0, 0x4000) == 1) {
-        damage = *(s32 *) battleUnit->stats * 0x28;
+        damage = battleUnit->stats->maxHp * 0x28; /* 40% of the maximum HP */
         calcHp(battleUnit, -(damage / 100));
     }
 }

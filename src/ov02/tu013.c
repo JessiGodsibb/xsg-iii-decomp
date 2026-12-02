@@ -16,32 +16,32 @@ u16 ov02GetU16Entry(s32 tableRow) {
     return D_00AB7AAE[tableRow];
 }
 
-s32 ov02ItemCountGet(s32 dropId)
+s32 ov02ItemCountGet(s32 itemId)
 {
     if (D_004CC320.statusWords[0] == 1) {
         return 99;
     }
-    return Get_Rnd_001B8CD0(0, dropId);
+    return itemCountGet(0, itemId);
 }
 
-void ov02AdjustRollDown(s32 dropCategory, s32 dropId) {
-    s32 dropCategoryIndex;
-    s32 dropChancePercent;
+void ov02InventoryTakeOne(s32 category, s32 itemId) {
+    s32 categoryIndex;
+    s32 itemCount;
 
-    dropCategoryIndex = dropCategory - 1;
-    dropChancePercent = Get_Rnd_001B8CD0(dropCategoryIndex, dropId) - 1;
-    if (dropChancePercent >= 0) {
-        func_001B8D08(dropCategoryIndex, dropId, dropChancePercent);
+    categoryIndex = category - 1;
+    itemCount = itemCountGet(categoryIndex, itemId) - 1;
+    if (itemCount >= 0) {
+        itemCountSet(categoryIndex, itemId, itemCount);
     }
 }
 
-void ov02AdjustRollUp(s32 dropCategory, s32 dropId) {
-    s32 dropCategoryIndex;
-    s32 dropChancePercent;
+void ov02InventoryAddOne(s32 category, s32 itemId) {
+    s32 categoryIndex;
+    s32 itemCount;
 
-    dropCategoryIndex = dropCategory - 1;
-    dropChancePercent = Get_Rnd_001B8CD0(dropCategoryIndex, dropId) + 1;
-    if (dropChancePercent < 0x64) {
-        func_001B8D08(dropCategoryIndex, dropId, dropChancePercent);
+    categoryIndex = category - 1;
+    itemCount = itemCountGet(categoryIndex, itemId) + 1;
+    if (itemCount < 0x64) {
+        itemCountSet(categoryIndex, itemId, itemCount);
     }
 }

@@ -1,5 +1,6 @@
 #include "common.h"
 #include "main/tu176.h"
+#include "main/tu185.h"
 
 /* VM native: calls battleRosterEntryIdAdd with each script argument, from the first to the last. Returns 1. */
 s32 vmCallEachArgument(s32 vmThread) {
@@ -348,8 +349,6 @@ s32 vmStartSeVoiceFromArgGuarded(s32 vmThread) {
     cameraCaptureOrRestoreSlots(0);
     return seVoiceResult;
 }
-
-extern s32 pagedTableFlush();
 
 typedef struct NativeMethod {
     const char *name;

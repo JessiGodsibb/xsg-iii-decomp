@@ -7,6 +7,7 @@
 #include "main/tu160.h"
 #include "main/tu162.h"
 #include "main/tu156.h"
+#include "main/tu060.h"
 
 /* Starts the Yes/No prompt: title text, box width (widened to the text width + 0x30), selection state = stepDelta > 0,
    the other answer's highlight at 0x80, fade-in 0 and phase 0x80 (as clampedCounterInit). */
@@ -317,7 +318,6 @@ extern u8 gSaveAbortFlag;
 void *memset(void *destination, int value, unsigned int count);
 void xglClockRead(XglClock *clock);
 unsigned int xglClockDayTime2UInt(XglClock *clock_time);
-s32 func_001B8D08(s32 category, s32 item, s32 amount);
 
 /* New-game reset: clears the roster table, the play-state header and the save image regions, stamps the
    start time and writes the per-character defaults. */
@@ -352,7 +352,7 @@ void newGameStateReset(void)
   xglMcAgedEntriesReset();
   if (gSaveAbortFlag)
   {
-    func_001B8D08(2, 0x4D, 1);
+    itemCountSet(2, 0x4D, 1);
   }
   gSaveGameHeader.fileIndex = -1;
   gXglMcAgedEntries.newGameCounters[0] = 0;

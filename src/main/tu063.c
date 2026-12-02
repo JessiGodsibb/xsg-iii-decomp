@@ -444,15 +444,15 @@ void debugRandomTableEditor(void)
         }
         index += step;
         if (index < 0) {
-            index += RND_TABLE_STRIDE;
+            index += INVENTORY_CATEGORY_CAPACITY;
         }
-        if (index >= RND_TABLE_STRIDE) {
-            index -= RND_TABLE_STRIDE;
+        if (index >= INVENTORY_CATEGORY_CAPACITY) {
+            index -= INVENTORY_CATEGORY_CAPACITY;
         }
         D_003E63D0[D_00550B08] = index;
     }
     if (D_00550B08 < DEBUG_RANDOM_KIND_COUNT) {
-        value = Get_Rnd_001B8CD0(D_00550B08, index);
+        value = itemCountGet(D_00550B08, index);
         step = 0;
         if (buttons & PAD_TRIANGLE) {
             step = 1;
@@ -474,10 +474,10 @@ void debugRandomTableEditor(void)
             value -= DEBUG_RANDOM_VALUE_LIMIT;
         }
         if (step != 0) {
-            func_001B8D08(D_00550B08, index, value);
+            itemCountSet(D_00550B08, index, value);
         }
     } else {
-        value = Get_Rnd_001B8CD0(RND_KIND_STATE, 0);
+        value = itemCountGet(INVENTORY_KIND_MONEY, 0);
         step = 0;
         if (buttons & PAD_TRIANGLE) {
             step = 1;
@@ -499,18 +499,18 @@ void debugRandomTableEditor(void)
             value -= DEBUG_GOLD_LIMIT;
         }
         if (step != 0) {
-            func_001B8D08(RND_KIND_STATE, 0, value);
+            itemCountSet(INVENTORY_KIND_MONEY, 0, value);
         }
     }
     sprintf(textBuffer, gDebugCursorString);
     xglFontDebugPrintf(0x8, D_00550B08 * 8 + 0x18, textBuffer);
     for (i = 0; i < DEBUG_RANDOM_KIND_COUNT; i++) {
         sprintf(textBuffer, DEBUG_FONT_PREFIX "%s #%03d: %2d", D_003E63A8[i], D_003E63D0[i],
-                      Get_Rnd_001B8CD0(i, D_003E63D0[i]));
+                      itemCountGet(i, D_003E63D0[i]));
         xglFontDebugPrintf(0x10, i * 8 + 0x18, textBuffer);
     }
     /* i is now DEBUG_RANDOM_KIND_COUNT: the name entry of the GOLD row. */
-    sprintf(textBuffer, DEBUG_FONT_PREFIX "%s:  %8d", D_003E63A8[i], Get_Rnd_001B8CD0(RND_KIND_STATE, 0));
+    sprintf(textBuffer, DEBUG_FONT_PREFIX "%s:  %8d", D_003E63A8[i], itemCountGet(INVENTORY_KIND_MONEY, 0));
     xglFontDebugPrintf(0x10, 0x60, textBuffer);
 }
 

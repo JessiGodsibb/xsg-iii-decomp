@@ -1,63 +1,679 @@
 #include "common.h"
+#include "main/tu177.h"
+#include "main/tu185.h"
+#include "main/battle_shared.h"
+#include "main/tu060.h"
+#include "main/tu176.h"
+#include "ov02/tu009.h"
+#include "ov02/tu010.h"
+#include "ov02/tu015.h"
+#include "ov02/tu017.h"
 
-INCLUDE_ASM("asm/main/nonmatchings/tu177", func_00222598);
+/* Collects every item id 1..0xBF of category whose inventory count is > 0 into itemIds[]; returns the count. */
+s32 inventoryHeldItemsCollect(u8 *itemIds, s32 category) {
+    s32 itemId;
+    s32 count;
 
-typedef unsigned char u8;
-typedef int s32;
-typedef short s16;
+    count = 0;
+    for (itemId = 1; itemId < 0xC0; itemId++) {
+        if (itemCountGet(category, itemId) > 0) {
+            itemIds[count] = itemId;
+            count++;
+        }
+    }
+    return count;
+}
+
 extern unsigned char gPagedEntryKindTable[];
 
-u8 slotKindResolve(s32 pagedEntryId) {
+s32 slotKindResolve(s32 pagedEntryId) {
     if (!(pagedEntryId < 0xB)) {
         return 7;
     }
     return gPagedEntryKindTable[pagedEntryId];
 }
 
-INCLUDE_ASM("asm/main/nonmatchings/tu177", func_00222630);
+extern signed char gItemCategoryEquipSlots[];
 
-INCLUDE_ASM("asm/main/nonmatchings/tu177", func_00222710);
+/* The equip slot an item of category goes in (gItemCategoryEquipSlots); -1 when it cannot be equipped. Slot 0 items
+ * from 0x6C up go in slot 6 or 5 by their descriptor, slot 2 items in slot 3, 4 or 2 by their equipment type. */
+s32 itemEquipSlotGet(s32 category, s32 itemId) {
+    s32 slot;
+    EquipDescriptor *desc;
+    u16 type;
 
-INCLUDE_ASM("asm/main/nonmatchings/tu177", func_00222768);
-
-INCLUDE_ASM("asm/main/nonmatchings/tu177", func_00222848);
-
-INCLUDE_ASM("asm/main/nonmatchings/tu177", func_002228E8);
-
-INCLUDE_ASM("asm/main/nonmatchings/tu177", func_00222AC0);
-
-INCLUDE_ASM("asm/main/nonmatchings/tu177", func_00222BF8);
-
-INCLUDE_ASM("asm/main/nonmatchings/tu177", func_00222C60);
-
-INCLUDE_ASM("asm/main/nonmatchings/tu177", func_00222D18);
-
-INCLUDE_ASM("asm/main/nonmatchings/tu177", func_00222D48);
-
-s32 Get_Rnd_001B8CD0();
-
-void rndSkipOne(void) {
-    Get_Rnd_001B8CD0();
+    slot = gItemCategoryEquipSlots[category];
+    if (slot == 0) {
+        if (itemId >= 0x6C) {
+            desc = equipDescriptorGet(itemId);
+            if (desc->flags == 0) {
+                slot = 6;
+            } else {
+                desc = equipDescriptorGet(itemId);
+                if (desc->flags == 1) {
+                    slot = 5;
+                }
+            }
+        }
+    } else if (slot == 2) {
+        type = itemDataGet(category, itemId)->equipment.equipType;
+        switch (type) {
+        case 2:
+            slot = 3;
+            break;
+        case 1:
+            slot = 4;
+            break;
+        case 4:
+            break;
+        default:
+            slot = -1;
+            break;
+        }
+    }
+    return slot;
 }
 
-INCLUDE_ASM("asm/main/nonmatchings/tu177", func_00222E30);
+/* Can character equip/use the item (category,itemId): characterMask bit (character - 1). */
+s32 itemCharacterCanEquip(s32 character, s32 category, s32 itemId) {
+    ItemData *item;
+    s32 bit;
 
-INCLUDE_ASM("asm/main/nonmatchings/tu177", func_00222EA0);
+    item = itemDataGet(category, itemId);
+    if (item == 0 || character == 0) {
+        return 0;
+    }
+    bit = 1 << (character - 1);
+    return (bit & item->equipment.characterMask) != 0;
+}
 
-INCLUDE_ASM("asm/main/nonmatchings/tu177", func_00222FB8);
+/* Address of the item id in equipment slot `slot` of character: slots 0, 5 and 6 sit in the character's
+   gBattleRosterTable record (0 and 5 share newGameDefaults[0]); the others are in the character's BattleStats: slot 1
+   armor, 2..4 accessories, 7 frame, 8 generator, 9 cpu and 10..19 disks. */
+s16 *equipSlotGet(s32 character, s32 slot) {
+    BattleStats *stats = unitGetValueById(character);
+    s16 *slotItem;
 
-INCLUDE_ASM("asm/main/nonmatchings/tu177", func_00223228);
+    switch (slot) {
+    case 0:
+        slotItem = &gBattleRosterTable.characters[character].newGameDefaults[0];
+        break;
+    case 1:
+        slotItem = &stats->armor;
+        break;
+    case 2:
+    case 3:
+    case 4:
+        slotItem = &stats->accessories[slot - 2];
+        break;
+    case 5:
+    case 6:
+        slotItem = &gBattleRosterTable.characters[character].newGameDefaults[slot - 5];
+        break;
+    case 7:
+        slotItem = &stats->frame;
+        break;
+    case 8:
+        slotItem = &stats->generator;
+        break;
+    case 9:
+        slotItem = &stats->cpu;
+        break;
+    case 10:
+    default:
+        slotItem = &stats->disks[slot - 10];
+        break;
+    }
+    return slotItem;
+}
 
-INCLUDE_ASM("asm/main/nonmatchings/tu177", func_002232B8);
+/* Is itemId equipped by character in a slot of slotKind: slotKind 7 is the unit-skill slots (unitSkillHas),
+ * otherwise the 10 equipment slots are scanned for the first whose slotKindResolve matches slotKind. */
+s32 equipItemIsWorn(s32 character, s32 slotKind, s32 itemId) {
+    s32 slot;
+    s16 *slotItem;
 
-INCLUDE_ASM("asm/main/nonmatchings/tu177", func_002233A8);
+    if (itemId == 0) {
+        return 0;
+    }
+    if (slotKind == 7) {
+        return unitSkillHas(character, itemId) != 0;
+    }
+    for (slot = 0; slot < 0xA; slot++) {
+        if (slotKindResolve(slot) == slotKind) {
+            slotItem = equipSlotGet(character, slot);
+            if (*slotItem == itemId) {
+                return 1;
+            }
+        }
+    }
+    return 0;
+}
 
-INCLUDE_ASM("asm/main/nonmatchings/tu177", func_002234F8);
+/* Puts itemId (0 = none) into equipment slot `slot` of character and returns the item it replaces; clear empties the
+   slot instead of storing itemId. ov02EntryEquip is told of every change: for slot kind 1 the old item and its paired
+   item are taken off first, and a paired item of the new one goes into the other slot of the 5/6 pair. */
+s32 equipSlotItemSet(s32 character, s32 slot, s32 itemId, s32 clear) {
+    s32 kind;
+    s16 *slotItem;
+    s32 oldItemId;
+    EquipDescriptor *desc;
 
-INCLUDE_ASM("asm/main/nonmatchings/tu177", func_00223778);
+    kind = slotKindResolve(slot);
+    slotItem = equipSlotGet(character, slot);
+    oldItemId = *slotItem;
+    if (kind == 1) {
+        if (oldItemId != 0) {
+            desc = equipDescriptorGet(oldItemId);
+            ov02EntryEquip(character, 2, 0, desc->flags & 1);
+            if (desc->pairedItemId != 0 && desc->pairedItemId != oldItemId) {
+                ov02EntryEquip(character, 2, 0, equipDescriptorGet(desc->pairedItemId)->flags & 1);
+            }
+        }
+        if (itemId != 0) {
+            desc = equipDescriptorGet(itemId);
+            ov02EntryEquip(character, kind + 1, itemId, desc->flags & 1);
+            if (desc->pairedItemId != 0) {
+                if (slot == 5) {
+                    if (desc->pairedItemId != itemId) {
+                        equipSlotItemSet(character, 6, desc->pairedItemId, 1);
+                    } else {
+                        equipSlotItemSet(character, 6, 0, 1);
+                    }
+                } else if (desc->pairedItemId != itemId) {
+                    ov02EntryEquip(character, kind + 1, desc->pairedItemId,
+                                  equipDescriptorGet(desc->pairedItemId)->flags & 1);
+                }
+            }
+        }
+    } else if (kind == 3) {
+        ov02EntryEquip(character, 4, itemId, slot - 2);
+    } else {
+        ov02EntryEquip(character, kind + 1, itemId, 0);
+    }
+    if (clear) {
+        *slotItem = 0;
+    } else {
+        *slotItem = itemId;
+    }
+    return oldItemId;
+}
 
-INCLUDE_ASM("asm/main/nonmatchings/tu177", func_00223830);
+/* Equip command: puts itemId (0 = none) into slot of character when the inventory holds it, keeps the 5/6 pair
+   consistent and moves the old and new items between the slot and the inventory. Slot kind 7 (unit skills) goes to
+   unitSkillToggle. Returns 1 when the slot changed. */
+s32 equipSlotCommand(s32 character, s32 slot, s32 itemId) {
+    s32 kind;
+    s32 oldItemId;
 
+    kind = slotKindResolve(slot);
+    if (kind == 7) {
+        return unitSkillToggle(character, itemId);
+    }
+    if (itemId != 0 && itemCountGet(kind, itemId) == 0) {
+        return 0;
+    }
+    if (slot == 6 && equipDescriptorGet(*equipSlotGet(character, 5))->pairedItemId != 0) {
+        return 0;
+    }
+    if (slot == 5 && equipDescriptorGet(itemId)->pairedItemId != 0) {
+        equipSlotCommand(character, 6, 0);
+    }
+    oldItemId = equipSlotItemSet(character, slot, itemId, 0);
+    if (itemId == oldItemId) {
+        return 0;
+    }
+    if (itemId != 0) {
+        inventoryCountAdd(kind, itemId, -1);
+    }
+    if (oldItemId != 0) {
+        inventoryCountAdd(kind, oldItemId, 1);
+    }
+    return 1;
+}
+
+/* Char 13..17: slot 5's item has no paired item and slot 6 is empty. */
+s8 equipPairSlotOpen(s32 character) {
+    s16 *slot5;
+    s16 *slot6;
+    EquipDescriptor *desc;
+
+    if (character < 0xD || character > 0x11) {
+        return 0;
+    }
+    slot5 = equipSlotGet(character, 5);
+    desc = equipDescriptorGet(*slot5);
+    if (desc->pairedItemId == 0) {
+        slot6 = equipSlotGet(character, 6);
+        if (*slot6 == 0) {
+            return 1;
+        }
+    }
+    return 0;
+}
+
+/* Item data record of itemId in category, from the overlay table of that category (category 0 by default): the
+   ov02/tu009 entry getter of the category returns the ItemData member of that category. */
+ItemData *itemDataGet(s32 category, s32 itemId) {
+    void *item;
+
+    switch (category) {
+    default:
+    case 0:
+        item = ov02BattleSlotGet(itemId);
+        break;
+    case 1:
+        item = ov02TemplateEntryGet(itemId);
+        break;
+    case 2:
+        item = ov02ProfileEntryGet(itemId);
+        break;
+    case 3:
+        item = ov02TargetEntryGet(itemId);
+        break;
+    case 4:
+        item = ov02DefEntryGet(itemId);
+        break;
+    case 5:
+        item = ov02SequenceEntryGet(itemId);
+        break;
+    case 6:
+        item = ov02EffectEntryGet(itemId);
+        break;
+    case 7:
+        item = ov02MotionEntryGet(itemId);
+        break;
+    }
+    return item;
+}
+
+/* Item price (unaligned u32): category 0 at CombatCommand.price (+0x20), categories 1..7 at EquipRecord.price
+ * (+0x08). NULL-safe. */
+s32 itemPriceGet(s32 category, ItemData *item) {
+    if (item == 0) {
+        return 0;
+    }
+    if (category == 0) {
+        return item->consumable.price;
+    }
+    return item->equipment.price;
+}
+
+/* Text textKind (0 and 1 in the callers) of itemId in category, from the overlay text getter of that category
+   (category 0 by default). */
+char *itemTextGet(s32 category, s32 itemId, s32 textKind) {
+    char *text;
+
+    switch (category) {
+    default:
+    case 0:
+        text = ov02BattleSlotTextGet(itemId, textKind);
+        break;
+    case 1:
+        text = ov02TemplateEntryTextGet(itemId, textKind);
+        break;
+    case 2:
+        text = ov02ProfileEntryTextGet(itemId, textKind);
+        break;
+    case 3:
+        text = ov02TargetEntryTextGet(itemId, textKind);
+        break;
+    case 4:
+        text = ov02DefEntryTextGet(itemId, textKind);
+        break;
+    case 5:
+        text = ov02SequenceEntryTextGet(itemId, textKind);
+        break;
+    case 6:
+        text = ov02EffectEntryTextGet(itemId, textKind);
+        break;
+    case 7:
+        text = ov02MotionEntryTextGet(itemId, textKind);
+        break;
+    case 8:
+        text = ov02SmallEntryTextGet(itemId, textKind);
+        break;
+    }
+    return text;
+}
+
+/* Returns the inventory count of item in category (gInventoryTable). */
+s32 inventoryCountGet(s32 category, s32 item) {
+    return itemCountGet(category, item);
+}
+
+/* Adds delta to the inventory count of itemId in category and clamps it to 0..99. Returns the new count, as the
+ * tu060 setter itemCountSet returns the value it stores. */
+s32 inventoryCountAdd(s32 category, s32 itemId, s32 delta) {
+    s32 count;
+
+    count = inventoryCountGet(category, itemId) + delta;
+    if (count < 0) {
+        count = 0;
+    }
+    if (count > 99) {
+        count = 99;
+    }
+    gInventoryTable[itemId + category * INVENTORY_CATEGORY_CAPACITY] = count;
+    return count;
+}
+
+/* Whole-party branch of itemCharacterUse: usable when any member of the item's roster (readyFlags bit 0x10) is below
+ * max HP or EP; then applies the item through the roster's first member and removes one from the inventory. */
+s32 itemPartyUse(ItemData *item, s32 itemId) {
+    s32 canUse;
+    s32 i, count;
+    u32 readyFlags;
+    s32 roster;
+    s32 classFlags;
+    s32 rosterId;
+    BattleStats *stats;
+
+    canUse = 0;
+    i = 0;
+    readyFlags = item->consumable.readyFlags;
+    roster = (readyFlags >> 4) & 1;
+    count = battleRosterEntryIdCountGet(roster);
+    /* The plain `for (i = 0; i < count; i++)` and `while (i < count)` loops compile to a slt/beq entry test
+       and another register order; the original tests count > 0 once and runs a do-while. */
+    if (count > 0) {
+        do {
+            stats = unitGetValueById(battleRosterEntryIdGet(i++, roster));
+            classFlags = item->consumable.classFlags;
+            if ((classFlags & ITEM_RESTORES_HP) && stats->hp != stats->maxHp) {
+                canUse = 1;
+            }
+            if ((classFlags & ITEM_RESTORES_EP) && stats->ep != stats->maxEp) {
+                canUse = 1;
+            }
+            if (canUse) {
+                break;
+            }
+        } while (i < count);
+    }
+    if (canUse) {
+        rosterId = battleRosterEntryIdGet(0, roster);
+        unitUseBattleSlot(rosterId, rosterId, itemId);
+        inventoryCountAdd(0, itemId, -1);
+    }
+    return canUse;
+}
+
+/* Uses item (category 0) on character: checks the relevant stat caps for the item's effect bits (classFlags),
+ * applies it and removes one from the inventory. The whole-party target (ITEM_TARGETS_PARTY) is
+ * delegated to itemPartyUse with a tail call. */
+s32 itemCharacterUse(s32 character, s32 itemId) {
+    ItemData *item = itemDataGet(0, itemId);
+    s32 canUse = 0;
+    BattleStats *status;
+    Ov02ExpRecord *expRecord;
+    s32 classFlags;
+    u16 raisedStats;
+    s32 newCount;
+
+    if (item->consumable.flags & ITEM_TARGETS_PARTY) {
+        return itemPartyUse(item, itemId);
+    }
+
+    status = unitGetValueById(character);
+    expRecord = &gOv02ExpRecords[character - 1];
+    classFlags = item->consumable.classFlags;
+
+    if ((classFlags & ITEM_RESTORES_HP) && status->hp != status->maxHp) {
+        canUse = 1;
+    }
+    if ((classFlags & ITEM_RESTORES_EP) && status->ep != status->maxEp) {
+        canUse = 1;
+    }
+    if ((classFlags & ITEM_RESTORES_EXPERIENCE) && expRecord->expPoints < 99999) {
+        canUse = 1;
+    }
+    if (classFlags & ITEM_RESTORES_STATS) {
+        raisedStats = item->consumable.actionMask;
+        if ((raisedStats & ITEM_RAISES_PHYS_ATTACK) && status->physAttack < 999) {
+            canUse = 1;
+        }
+        if ((raisedStats & ITEM_RAISES_PHYS_DEFENCE) && status->physDefence < 999) {
+            canUse = 1;
+        }
+        if ((raisedStats & ITEM_RAISES_HIT_RATE) && status->hitRate < 99) {
+            canUse = 1;
+        }
+        if ((raisedStats & ITEM_RAISES_EVADE_RATE) && status->evadeRate < 99) {
+            canUse = 1;
+        }
+        if ((raisedStats & ITEM_RAISES_MAG_ATTACK) && status->magAttack < 999) {
+            canUse = 1;
+        }
+        if ((raisedStats & ITEM_RAISES_MAG_DEFENCE) && status->magDefence < 999) {
+            canUse = 1;
+        }
+        if ((raisedStats & ITEM_RAISES_ROLL_BIAS) && status->rollBias < 99) {
+            canUse = 1;
+        }
+        if ((raisedStats & ITEM_RAISES_CRIT_RATE) && status->critRate < 99) {
+            canUse = 1;
+        }
+        if ((raisedStats & ITEM_RAISES_MAX_HP) && status->maxHp < 9999) {
+            canUse = 1;
+        }
+        if ((raisedStats & ITEM_RAISES_MAX_EP) && status->maxEp < 999) {
+            canUse = 1;
+        }
+        if ((raisedStats & ITEM_RAISES_GAUGE) && status->gaugePercent < 100) {
+            canUse = 1;
+        }
+    }
+    if (classFlags & ITEM_ALWAYS_USABLE) {
+        canUse = 1;
+    }
+
+    if (canUse) {
+        newCount = inventoryCountGet(0, itemId) - 1;
+        if (newCount < 0) {
+            newCount = 0;
+        }
+        unitUseBattleSlot(character, character, itemId);
+        itemCountSet(0, itemId, newCount);
+    }
+    return canUse;
+}
+
+/* The zero-terminated list of values 1..7 characterSlotValuesCollect tests. */
+const u8 gCharacterSlotValues[] = { 1, 2, 3, 4, 5, 6, 7, 0 };
+
+/* Copies every value of gCharacterSlotValues that ov02SlotFlagIsSet accepts for character into values[];
+   returns the count. */
+s32 characterSlotValuesCollect(s32 character, u8 *values) {
+    s32 i;
+    s32 count;
+
+    count = 0;
+    for (i = 0; gCharacterSlotValues[i] != 0; i++) {
+        if (ov02SlotFlagIsSet(character, gCharacterSlotValues[i]) != 0) {
+            values[count] = gCharacterSlotValues[i];
+            count++;
+        }
+    }
+    return count;
+}
+
+/* Out-of-battle use of a healing entry of the EP-cost slot table (ov02SlotEntryGet): whole-party entries
+   (ITEM_TARGETS_PARTY) are usable when any roster-0 member is below max HP, the others when character is; then
+   applies it (unitUseSlotOnTargets). casterId is only forwarded to unitUseSlotOnTargets. */
+s32 etherHealUse(s32 casterId, s32 character, s32 slotId) {
+    s32 i, count;
+    s32 needsHeal;
+    s32 rosterId;
+    BattleStats *stats;
+
+    needsHeal = 0;
+    if (ov02SlotEntryGet(slotId)->flags & ITEM_TARGETS_PARTY) {
+        count = battleRosterEntryIdCountGet(0);
+        for (i = 0; i < count; i++) {
+            rosterId = battleRosterEntryIdGet(i, 0);
+            stats = unitGetValueById(rosterId);
+            if (stats->hp != stats->maxHp) {
+                needsHeal = 1;
+                break;
+            }
+        }
+    } else {
+        stats = unitGetValueById(character);
+        needsHeal = (stats->hp != stats->maxHp);
+    }
+    if (needsHeal) {
+        unitUseSlotOnTargets(casterId, character, slotId);
+    }
+    return needsHeal;
+}
+
+/* The EquipRecord.equipType each of the slots 2..4 takes ({4, 2, 1}, indexed by slot - 2; tu187 keeps its
+   own copy, gEquipKindTypes). */
+extern u8 gEquipSlotKindTypes[];
+
+/* Collects into itemIds[] every item id 1..0xBF character can put into slot: slot 0 refuses descriptors with flags
+   bit 1, slots 5 and 6 take only items whose descriptor names that slot, slots 2..4 only their equipment type.
+   Returns the count. */
+s32 equipCandidatesCollect(s32 character, u8 *itemIds, s32 slot) {
+    s32 kind;
+    s32 count;
+    s32 itemId;
+
+    count = 0;
+    kind = slotKindResolve(slot);
+    for (itemId = 1; itemId < 0xC0; itemId++) {
+        if (!itemCharacterCanEquip(character, kind, itemId)) {
+            continue;
+        }
+        if (slot == 0 && (equipDescriptorGet(itemId)->flags & 2)) {
+            continue;
+        }
+        if (slot == 5 && equipDescriptorGet(itemId)->flags != 1) {
+            continue;
+        }
+        if (slot == 6 && equipDescriptorGet(itemId)->flags != 0) {
+            continue;
+        }
+        if ((u32)(slot - 2) < 3 && itemDataGet(kind, itemId)->equipment.equipType != gEquipSlotKindTypes[slot - 2]) {
+            continue;
+        }
+        itemIds[count++] = itemId;
+    }
+    return count;
+}
+
+
+
+/* Fills the equip menu table for character's slot: a blank "take off" row first for slots 1..4 and 9, then every
+   item equipCandidatesCollect lists. An item the inventory has none of is listed only when a party member wears it;
+   its key gets 0x100 (greyed) then, and when the character cannot equip it. The cursor lands on the item equipped
+   now; the keys start at 0x102 instead of 2 for slot 6 when slot 5's item has a paired item. */
+void equipMenuTableFill(PagedTable *table, s32 character, u8 *itemIds, s32 slot) {
+    s32 kind;
+    s32 count;
+    s32 baseKey;
+    s32 entry;
+    s32 cursor;
+    s32 i;
+    s32 itemId;
+    s32 key;
+
+    baseKey = 2;
+    kind = slotKindResolve(slot);
+    count = equipCandidatesCollect(character, itemIds, slot);
+    if (slot == 6 && equipDescriptorGet(*equipSlotGet(character, 5))->pairedItemId != 0) {
+        baseKey = 0x102;
+    }
+    entry = 0;
+    if ((slot >= 1 && slot <= 4) || slot == 9) {
+        pagedTableSetEntry(table, entry++, 0, 2);
+    }
+    cursor = -1;
+    if (count != 0) {
+        for (i = 0; i < count; i++) {
+            key = baseKey;
+            itemId = itemIds[i];
+            if (kind != 7 && *equipSlotGet(character, slot) == itemId) {
+                cursor = entry;
+            } else if (kind == 7) {
+                if (unitSkillHas(character, itemId)) {
+                    if (cursor == -1) {
+                        cursor = entry;
+                    }
+                } else if (itemCountGet(7, itemId) == 0) {
+                    if (!unitSkillAnyHas(itemId)) {
+                        continue;
+                    }
+                    key |= 0x100;
+                }
+            } else if (itemCountGet(kind, itemId) == 0) {
+                if (!equipItemWearerCount(kind, itemId)) {
+                    continue;
+                }
+                key |= 0x100;
+            }
+            if (!itemCharacterCanEquip(character, kind, itemId)) {
+                key |= 0x100;
+            }
+            pagedTableSetEntry(table, entry++, (void *) itemId, (u16) key);
+        }
+        pagedTableSetTextBox(table, 0, 0xA0, 0x19);
+        table->flags |= 4;
+    }
+    if (cursor == -1) {
+        cursor = 0;
+    }
+    pagedTableSetCount(table, entry);
+    pagedTableSeek(table, (u16) cursor);
+    pagedTableUpdatePending(table);
+    table->flags |= 4;
+    pagedTableSetTextBox(table, 0, 0xB0, 0x16);
+    table->altPageSize |= 0x80;
+}
+
+/* Counts the party members (rosters 0 and 1) who have itemId equipped in a slot of slotKind. */
+s32 equipItemWearerCount(s32 slotKind, s32 itemId) {
+    s32 roster;
+    s32 count;
+    s32 i;
+    s32 rosterCount;
+    s32 entryId;
+
+    count = 0;
+    for (roster = 0; roster < 2; roster++) {
+        rosterCount = battleRosterEntryIdCountGet(roster);
+        for (i = 0; i < rosterCount; i++) {
+            entryId = battleRosterEntryIdGet(i, roster);
+            if (equipItemIsWorn(entryId, slotKind, itemId)) {
+                count++;
+            }
+        }
+    }
+    return count;
+}
+
+/* Whether any party member (rosters 0 and 1) has itemId equipped in a slot of slotKind. */
+s32 equipItemWornByParty(s32 slotKind, s32 itemId) {
+    s32 roster;
+    s32 i;
+    s32 rosterCount;
+    s32 entryId;
+
+    for (roster = 0; roster < 2; roster++) {
+        rosterCount = battleRosterEntryIdCountGet(roster);
+        for (i = 0; i < rosterCount; i++) {
+            entryId = battleRosterEntryIdGet(i, roster);
+            if (equipItemIsWorn(entryId, slotKind, itemId)) {
+                return 1;
+            }
+        }
+    }
+    return 0;
+}
+
+/* gBattleRosterTable.characters[0].recordSlotBits as its own symbol: indexing the record array instead adds the
+   record offset after the slot row, not before it (one addu differs), so the flat view stays. */
 extern unsigned char gRecordSlotBitTable[];
 
 s32 recordSlotFieldBitTest(s32 recordNumber, s32 slotNumber, s32 fieldDisplacement, s32 bitNumber)
@@ -77,7 +693,6 @@ void recordSlotFlagApply(s32 recordNumber, s32 slotNumber) {
     func_00223DC0(recordNumber, slotNumber, 7, 0);
 }
 
-s32 recordSlotFieldBitTest();
 
 s32 recordSlotFlagTest(s32 recordNumber, s32 slotNumber) {
     return recordSlotFieldBitTest(recordNumber, slotNumber, 7, 0);
@@ -94,9 +709,36 @@ s32 slotKindFromMode(s32 unused, s32 mode)
 
 INCLUDE_ASM("asm/main/nonmatchings/tu177", func_00223B08);
 
-INCLUDE_ASM("asm/main/nonmatchings/tu177", func_00223BC8);
+/* Skill-board node entries {type << 8 | value}: pages 0 and 1 of characters 1.. by [page][row][column], and
+   pages 2 and up (page & 1) of every character by [page][row - 1][column] (rows 1..6). */
+extern u16 gSkillBoardNodes[][2][8][4];
+extern u16 gSkillBoardUpperNodes[][2][6][8];
 
-INCLUDE_ASM("asm/main/nonmatchings/tu177", func_00223C58);
+/* Type (high byte) of the skill-board node at page, row and column of character; 0 for row 0 of pages 2 and up. */
+u8 skillBoardNodeTypeGet(s32 character, s32 page, s32 row, s32 column) {
+    if (page >= 2) {
+        page &= 1;
+        row--;
+        if (row < 0) {
+            return 0;
+        }
+        return gSkillBoardUpperNodes[character][page][row][column] >> 8;
+    }
+    return gSkillBoardNodes[character - 1][page][row][column] >> 8;
+}
+
+/* Value (low byte) of the same skill-board node. */
+u8 skillBoardNodeValueGet(s32 character, s32 page, s32 row, s32 column) {
+    if (page >= 2) {
+        page &= 1;
+        row--;
+        if (row < 0) {
+            return 0;
+        }
+        return gSkillBoardUpperNodes[character][page][row][column];
+    }
+    return gSkillBoardNodes[character - 1][page][row][column];
+}
 
 INCLUDE_ASM("asm/main/nonmatchings/tu177", func_00223CE0);
 
@@ -104,23 +746,192 @@ INCLUDE_ASM("asm/main/nonmatchings/tu177", func_00223D58);
 
 INCLUDE_ASM("asm/main/nonmatchings/tu177", func_00223DC0);
 
-INCLUDE_ASM("asm/main/nonmatchings/tu177", func_00223F70);
+extern EquipDescriptor gEquipDescriptors[];
 
-INCLUDE_ASM("asm/main/nonmatchings/tu177", func_00223F98);
+/* Equipment descriptor of item id; ids from 0xAE on get entry 0. */
+EquipDescriptor *equipDescriptorGet(s32 itemId) {
+    s32 idx;
 
-INCLUDE_ASM("asm/main/nonmatchings/tu177", func_00224058);
+    idx = itemId;
+    if (!(idx < 0xAE)) {
+        idx = 0;
+    }
+    return &gEquipDescriptors[idx];
+}
 
-INCLUDE_ASM("asm/main/nonmatchings/tu177", func_00224118);
+/* Char >= 13: returns every installed unit skill (equipment slots 10..19) to the inventory and clears them and the
+ * skill count/cost. Returns whether the character had any skill installed. */
+s32 unitSkillsClear(s32 character) {
+    s32 slot;
+    s32 itemId;
+    s16 *slotItem;
+    s32 hadAny;
 
-INCLUDE_ASM("asm/main/nonmatchings/tu177", func_002241A0);
+    if (character < 0xD) {
+        return 0;
+    }
+    hadAny = gBattleRosterTable.characters[character].skillCount != 0;
+    gBattleRosterTable.characters[character].skillCost = 0;
+    gBattleRosterTable.characters[character].skillCount = 0;
+    for (slot = 0; slot < 0xA; slot++) {
+        slotItem = equipSlotGet(character, slot + 0xA);
+        itemId = *slotItem;
+        if (itemId != 0) {
+            inventoryCountAdd(7, itemId, 1);
+            ov02EntryEquip(character, 8, 0, slot);
+        }
+    }
+    return hadAny;
+}
 
-INCLUDE_ASM("asm/main/nonmatchings/tu177", func_00224310);
+/* True if character (an E.S. unit, id 0xD and up) has skill itemId installed among the first skillCount non-empty
+   unit-skill slots (equipment slots 10..19). */
+s32 unitSkillHas(s32 character, s32 itemId) {
+    s32 skillCount;
+    s32 found;
+    s32 index;
+    s16 value;
 
-INCLUDE_ASM("asm/main/nonmatchings/tu177", func_00224420);
+    if (character < 0xD) {
+        return 0;
+    }
+    skillCount = gBattleRosterTable.characters[character].skillCount;
+    found = 0;
+    for (index = 0; index < 0xA && found < skillCount; index++) {
+        value = *equipSlotGet(character, index + 0xA);
+        if (value == itemId) {
+            return 1;
+        }
+        if (value != 0) {
+            found++;
+        }
+    }
+    return 0;
+}
 
-INCLUDE_ASM("asm/main/nonmatchings/tu177", func_00224508);
+/* True if any roster-1 member (the E.S. units) has skill itemId installed. */
+s32 unitSkillAnyHas(s32 itemId) {
+    s32 count;
+    s32 i;
+    s32 entryId;
 
-s16 *func_00222768(s32, s32);
+    count = battleRosterEntryIdCountGet(1);
+    for (i = 0; i < count; i++) {
+        entryId = battleRosterEntryIdGet(i, 1);
+        if (unitSkillHas(entryId, itemId)) {
+            return 1;
+        }
+    }
+    return 0;
+}
+
+/* Installs unit skill itemId into the first empty unit-skill slot of character (an E.S. unit, id 0xD and up) when it
+   has fewer than 10 skills, does not have this one yet and its slot-9 part can carry the summed cost. Returns whether
+   it was installed. */
+s32 unitSkillInstall(s32 character, s32 itemId) {
+    ItemData *part;
+    ItemData *skill;
+    s32 slot;
+
+    if (character < 0xD) {
+        return 0;
+    }
+    if (gBattleRosterTable.characters[character].skillCount >= 0xA) {
+        return 0;
+    }
+    part = itemDataGet(6, *equipSlotGet(character, 9));
+    if (part == 0) {
+        return 0;
+    }
+    skill = itemDataGet(7, itemId);
+    if (skill == 0) {
+        return 0;
+    }
+    if (unitSkillHas(character, itemId)) {
+        return 0;
+    }
+    if (part->equipment.capacity < skill->equipment.cost + gBattleRosterTable.characters[character].skillCost) {
+        return 0;
+    }
+    for (slot = 0; slot < 0xA; slot++) {
+        if (*equipSlotGet(character, slot + 0xA) == 0) {
+            ov02EntryEquip(character, 8, itemId, slot);
+            gBattleRosterTable.characters[character].skillCount++;
+            gBattleRosterTable.characters[character].skillCost += skill->equipment.cost;
+            return 1;
+        }
+    }
+    return 0;
+}
+
+/* Installs unit skill itemId into the first empty unit-skill slot (equipment slots 10..19) of character (an E.S.
+   unit, id 0xD and up) without the capacity test of unitSkillInstall, and adds it to the skill count and cost. Returns
+   whether it was installed. */
+s32 unitSkillInstallUnchecked(s32 character, s32 itemId) {
+    ItemData *item;
+    s32 slot;
+
+    if (character < 0xD) {
+        return 0;
+    }
+    if (gBattleRosterTable.characters[character].skillCount >= 0xA) {
+        return 0;
+    }
+    item = itemDataGet(7, itemId);
+    if (item == 0) {
+        return 0;
+    }
+    for (slot = 0; slot < 0xA; slot++) {
+        if (*equipSlotGet(character, slot + 0xA) == 0) {
+            ov02EntryEquip(character, 8, itemId, slot);
+            gBattleRosterTable.characters[character].skillCount++;
+            gBattleRosterTable.characters[character].skillCost += item->equipment.cost;
+            return 1;
+        }
+    }
+    return 0;
+}
+
+/* Removes unit skill itemId from character (an E.S. unit, id 0xD and up): clears its slot and takes it off the skill
+   count and summed cost. */
+void unitSkillRemove(s32 character, s32 itemId) {
+    ItemData *skill;
+    s32 slot;
+
+    if (character < 0xD) {
+        return;
+    }
+    if (gBattleRosterTable.characters[character].skillCount == 0) {
+        return;
+    }
+    skill = itemDataGet(7, itemId);
+    if (skill == 0) {
+        return;
+    }
+    for (slot = 0; slot < 0xA; slot++) {
+        if (*equipSlotGet(character, slot + 0xA) == itemId) {
+            ov02EntryEquip(character, 8, 0, slot);
+            gBattleRosterTable.characters[character].skillCount--;
+            gBattleRosterTable.characters[character].skillCost -= skill->equipment.cost;
+            return;
+        }
+    }
+}
+
+/* Toggles unit skill itemId on character: if already installed, removes it and returns it to inventory; otherwise
+   installs it from inventory when one is held and there is capacity. Returns 1 when it removed or installed it. */
+s32 unitSkillToggle(s32 character, s32 itemId) {
+    if (unitSkillHas(character, itemId)) {
+        unitSkillRemove(character, itemId);
+        inventoryCountAdd(7, itemId, 1);
+        return 1;
+    }
+    if (inventoryCountGet(7, itemId) > 0 && unitSkillInstall(character, itemId)) {
+        inventoryCountAdd(7, itemId, -1);
+        return 1;
+    }
+    return 0;
+}
 
 s32 recordActiveSlotCount(s32 recordNumber)
 {
@@ -132,7 +943,7 @@ s32 recordActiveSlotCount(s32 recordNumber)
   do
   {
     slotNumber = activeSlotIndex + 0xA;
-    if ((*func_00222768(recordNumber, slotNumber)) != 0)
+    if ((*equipSlotGet(recordNumber, slotNumber)) != 0)
     {
       activeSlotCount = activeSlotCount + 1;
     }

@@ -33,20 +33,26 @@ typedef struct BattleRosterPair {
     BattleRoster rosters[2];                                  /* +0x00 */
 } BattleRosterPair;
 
-/* 0x24-byte per-character record of gBattleRosterTable, from +0x48. func_00222768 returns the address of s16
-   slot n of a record. The stride-0x24 skill accessors use other bases into the same array: the skill count
-   and cost of character c sit at table +0x28 + c * 0x24 (+0x04/+0x05 of record c - 1), and the skill-board nibbles
-   at table +0x28 + c * 0x24 + (page >> 1) * 8 + row. */
+/* 0x24-byte per-character record of gBattleRosterTable, from +0x28, indexed by character id (ids 0xD.. are the
+   E.S. units of roster 1). recordSlotFieldBitTest addresses the skill-board bits as
+   [recordNumber * 0x24 + (slotNumber >> 1) * 8 + fieldDisplacement], the high nibble for odd slots; an E.S. unit has
+   no skill board and keeps its unit-skill count and cost in the first two bytes instead. equipSlotGet returns the
+   address of newGameDefaults[0] for equipment slots 0 and 5 and of newGameDefaults[1] for slot 6. */
 typedef struct BattleCharacterRecord {
-    s16 newGameDefaults[2];     /* +0x00: the two slots newGameStateReset gives a starting value */
-    u8 skillCount;              /* +0x04: skill count of character c + 1 */
-    u8 skillCost;               /* +0x05: skill cost of character c + 1 */
-    u8 unmodeled_06[0x24 - 0x06];                             /* +0x06 */
+    union {
+        u8 recordSlotBits[0x20];  /* +0x00: skill-board bits, 8 rows per pair of slots */
+        struct {
+            u8 skillCount;        /* +0x00: E.S. unit: installed unit skills (equipment slots 10..19), below 10 */
+            u8 skillCost;         /* +0x01: E.S. unit: summed EquipRecord.cost of those skills */
+        };
+    };
+    s16 newGameDefaults[2];       /* +0x20: the two slots newGameStateReset gives a starting value */
 } BattleCharacterRecord;
 
 /* gBattleRosterTable, 0x2B0 bytes (newGameStateReset clears it with one memset). The game also addresses parts of it
-   through their own symbols: gBattleRosterCursors (+0x01), gBattleRosterEntryIds (+0x02), D_003E6BA0 (+0x20),
-   gBattleCurrentRosterIndex (+0x26), gRecordSlotBitTable (+0x28), D_003E6BC8 (+0x48). */
+   through their own symbols: gBattleRosterCursors (+0x01), gBattleRosterEntryIds (+0x02), D_003E6BA0 (+0x20, the base
+   the unit-skill functions add character * 0x24 + 8 to), gBattleCurrentRosterIndex (+0x26), gRecordSlotBitTable
+   (+0x28, characters[0]), D_003E6BC8 (+0x48, characters[0].newGameDefaults). */
 typedef struct BattleRosterTable {
     BattleRosterPair rosterPair;                              /* +0x00 */
     s32 entryMask;                                            /* +0x20: bitmask read by testFlagBit */
@@ -54,9 +60,7 @@ typedef struct BattleRosterTable {
     s8 secondGuestEntryId;                                    /* +0x25 */
     u8 currentRosterIndex;                                    /* +0x26 */
     u8 unlockFlags;                                           /* +0x27: bit 0 written by vmSetRosterTableFlag */
-    u8 recordSlotBitTable[0x48 - 0x28];                       /* +0x28: skill-board nibbles (gRecordSlotBitTable) */
-    BattleCharacterRecord characters[(0x2AC - 0x48) / 0x24];  /* +0x48 */
-    u8 unmodeled_2AC[0x2B0 - 0x2AC];                          /* +0x2AC */
+    BattleCharacterRecord characters[(0x2B0 - 0x28) / 0x24];  /* +0x28: 18 records */
 } BattleRosterTable;
 
 /* Play-state header at gSaveGameHeader, 0x2C bytes (newGameStateReset clears it): the start time of the game, the
