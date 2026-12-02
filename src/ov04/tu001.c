@@ -98,7 +98,7 @@ void actorTableCreateEntry(s16 actorIndex, s16 character)
     model->unmodeled_12c = 0.0f;
     model->unmodeled_0a0 = 0.0f;
     model->unmodeled_0f8 = 0;
-    model->unmodeled_09c = 0;
+    model->shadowKind = 0;
     actor->position.vector.w = 1.0f;
     actor->rotation.vector.w = 1.0f;
     actor->scale.vector.x = actor->scale.vector.y = 1.0f;

@@ -49,10 +49,10 @@ typedef struct MoveScriptParam {
     float distance;                     /* 0x14 */
 } MoveScriptParam;
 
-/* MoveScriptParam.selectFlags: bit 0 is set for an odd current unit; these two follow RoboAttackSeq.unk_3C and
- * RoboAttackSeq.unk_38. */
-#define MVS_SELECT_UNK_3C 0x2
-#define MVS_SELECT_UNK_38 0x8
+/* MoveScriptParam.selectFlags: bit 0 is set for an odd current unit; these two follow RoboAttackSeq.moveSelectBit1 and
+ * RoboAttackSeq.moveSelectBit3; the bits are named by number because their effect on the script choice is unknown. */
+#define MVS_SELECT_BIT_1 0x2
+#define MVS_SELECT_BIT_3 0x8
 
 /* One move script player (pPl), 0x130 bytes. */
 typedef struct MoveScriptPlayer {

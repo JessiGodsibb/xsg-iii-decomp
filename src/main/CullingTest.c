@@ -5,14 +5,6 @@
 #include "main/xenoActor.h"
 #include "main/xgl_2.h"
 
-enum CullingTestRsrc {
-    XAct_Rsrc_MDL,
-    XAct_Rsrc_TEX,
-    XAct_Rsrc_XHR,
-    XAct_Rsrc_3,
-    XAct_Rsrc_XAP
-};
-
 typedef struct CullingTestPaths {
     const char *mdl;
     const char *tex;

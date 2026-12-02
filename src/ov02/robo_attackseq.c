@@ -145,8 +145,9 @@ void roboAttackSeqEnd(void) {
     mainEntry = recordBlock->attackers;
     attackSeq->attackPhase = 0;
     moveScriptClampHeight(&attackSeq->attackActor->position);
-    /* Union store is a codegen device: the plain `attackSeq->attackActor->homePosition.y =
-     * attackSeq->attackActor->position.y;` does not reload attackActor for the reset call (2 words differ). */
+    /* Stored through the DoublewordVector4 union (alias set 0, as the original's store): the plain
+     * `attackSeq->attackActor->homePosition.y = attackSeq->attackActor->position.y;` does not reload attackActor for
+     * the reset call (2 words differ). */
     ((DoublewordVector4 *) &attackSeq->attackActor->homePosition)->vector.y = attackSeq->attackActor->position.y;
     battleActorStateReset(attackSeq->attackActor, 0);
     roboAttackSeqRestoreStats();

@@ -24,26 +24,6 @@
 
 struct XenoActor;
 
-/* Indices of XenoActor.rsrc: the model pack (.pxy, xenoActor.c reads it as PxyModelHeader *), the texture (.txy), the
- * hierarchy (.xhr, XenoActorAllocMatrices builds the matrices from it), the motion tables (.xap: slot n is
- * XAct_Rsrc_XAP + n, slots 0..5 = indices 4..9) and a few entries xenoActor.c reads as pointers. The names of the
- * first seven are those of the original's asserts; no assert names the rest. */
-enum XActRsrc {
-    XAct_Rsrc_MDL,
-    XAct_Rsrc_TEX,
-    XAct_Rsrc_XHR,
-    XAct_Rsrc_3,                            /* entry passed to tiMRPackageSetAnimData */
-    XAct_Rsrc_XAP,                          /* OffsetTable * of slot 0 */
-    XAct_Rsrc_5,
-    XAct_Rsrc_XAP_Ext2,
-    XAct_Rsrc_7,
-    XAct_Rsrc_SlotEntry,                    /* slot 4, read as an int entry (the motion set's second entry) */
-    XAct_Rsrc_SlotTableB,                   /* slot 5, read as another table */
-    XAct_Rsrc_PAM,                          /* non-zero when a PAM pose is active */
-    XAct_Rsrc_EntryTableC,                  /* tiMRPackage range entry C */
-    XAct_Rsrc_Count
-};
-
 void XenoActorEnableChannelB(struct XenoActor *actor);
 void XenoActorSetChannelValueB(struct XenoActor *actor, float value);
 void XenoActorSetSelector(struct XenoActor *actor, int selector);

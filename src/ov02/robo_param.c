@@ -354,7 +354,7 @@ void roboActorModeStart(BattleActor *actor, s32 modeNumber) {
         delta = roboModeCostGet(actor, modeNumber);
         roboParamAdjustCurrent(actor, -delta);
     }
-    func_00AA5B20(actor, 0x1C, 0, 0);
+    battleActorStateSet(actor, 0x1C, 0, 0);
 }
 
 s32 sefEffectHandleRelease(s32);

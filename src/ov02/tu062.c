@@ -47,7 +47,7 @@ s32 unitCmdVanish(BattleUnit *battleUnit)
         actor->moveState = 2;
         unitSetChildFlags(battleUnit);
         unitSendAttackSefs(battleUnit);
-        battleUnit->motionActor->unmodeled_09c = 0;
+        battleUnit->motionActor->shadowKind = 0;
         seVoiceStartDefaultCall(0x31);
         battleUnit->commandQueue.commandSteps += 1;
         break;

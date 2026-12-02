@@ -110,7 +110,7 @@ void RgDispModelWaitIdle(void) {
 }
 
 
-char *RgDispModelFlush(s32 entryNumber) {
+char *battleKeyNameGet(s32 entryNumber) {
     return batUnitNameGet(entryNumber);
 }
 

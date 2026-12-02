@@ -196,7 +196,7 @@ void queueCommitWithEvent(BattleActor *commandUnit) {
     func_00AAB820(0x16, commandUnit, primaryUnit, queueSourceFile, 0x112);
     battleActorSetDispatchMode(commandUnit, 1);
     battleActorSpawnEvent(commandUnit, commandUnit, ROBO_EFFECT_CATEGORY, 0x13);
-    func_00AA5B20(commandUnit, 3, 0, 0);
+    battleActorStateSet(commandUnit, 3, 0, 0);
     roboBattleFlowSetState(6, queueSourceFile, 0x11B);
     queueAdvance(commandUnit);
 }
@@ -301,7 +301,7 @@ s32 queueGetTechNumber(BattleActor *commandUnit, s32 commandId) {
     return 0;
 }
 
-s32 queueGetSlotCount(BattleActor *unusedActor) {
+s32 roboCommandWeaponFirstGet(BattleActor *unusedActor) {
     return 6;
 }
 

@@ -10,14 +10,6 @@ INCLUDE_ASM("asm/main/nonmatchings/ScisTest", func_0024BF58);
 
 void func_0024BF58(void);
 
-enum BlendTestRsrc {
-    XAct_Rsrc_MDL,
-    XAct_Rsrc_TEX,
-    XAct_Rsrc_XHR,
-    XAct_Rsrc_3,
-    XAct_Rsrc_XAP
-};
-
 enum BlendTestPath {
     PATH_MDL,
     PATH_TEX,

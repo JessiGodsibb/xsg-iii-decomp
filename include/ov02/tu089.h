@@ -5,7 +5,7 @@
 /* ov02/tu089. */
 
 /* The name string of the battle key, as batUnitNameGet returns it. */
-char *RgDispModelFlush(int battleKey);
+char *battleKeyNameGet(int battleKey);
 int RgDispModelFindByName(const char *name);
 
 #endif

@@ -81,12 +81,12 @@ void battleActorInit(BattleActor *actor, s32 battleKey) {
     actor->battle_key = battleKey;
     actor->entryKey = entry->key;
     actor->secondRecordKey = entry->secondRecordKey;
-    actor->messageParam = RgDispModelFlush(battleKey);
+    actor->messageParam = battleKeyNameGet(battleKey);
     actor->gauge = 1;
     queueReset(actor);
     actor->actorState = 0;
     actor->endAction = 0;
-    actor->unk_CC = 0;
+    actor->motionEndMargin = 0;
     actor->chainMotion = 0;
     actor->motionEnded = 1;
     QuadwordCopy(&actor->position, &gDefaultSpringOffset);
@@ -97,7 +97,7 @@ void battleActorInit(BattleActor *actor, s32 battleKey) {
     QuadwordCopy(&actor->homeRotation.vector, &gDefaultSpringOffset);
     actor->ratioShadow = 1.0f;
     actor->ratio = 1.0f;
-    actor->unk_EC = 15.0f;
+    actor->distanceMargin = 15.0f;
     actor->updateFrameCount = 1;
     actor->unitIndex = 0;
     actor->actorFlags = 1;
@@ -231,7 +231,7 @@ void func_00AA2D88(BattleActor *actor) {
     actor->updateFrameCount = 1;
     actor->ratioShadow = 1.0f;
     actor->ratio = 1.0f;
-    func_00AA5B20(actor, 1, 0, 0);
+    battleActorStateSet(actor, 1, 0, 0);
     battleActorRequestSlotState(actor);
 }
 
@@ -470,7 +470,7 @@ void battleActorResetForTurn(BattleActor *actor) {
     }
     battleActorSetPosition(actor, &actor->homePosition);
     battleActorSetDispatchMode(actor, 1);
-    func_00AA5B20(actor, 1, 0, 0);
+    battleActorStateSet(actor, 1, 0, 0);
     if (roboCurrentIsEnemy(actor) != 0) {
         motion = actor->battleUnit != 0 ? actor->battleUnit->motionActor : 0;
         span = (motion->motionKeys[0]->rangeMax - motion->motionKeys[0]->rangeMin) * ENEMY_STAGGER_RANGE_SHARE;
@@ -590,7 +590,7 @@ s32 battleActorTryStart(BattleActor *actor) {
         startEntryId = stringTableEntryGet(startAction + 0x32);
         battleEntryStartDefault(startEntryId);
         if (startAction == 1) {
-            func_00AA5B20(actor, 0x1E, 0, 0);
+            battleActorStateSet(actor, 0x1E, 0, 0);
             seStartDefaultVoice(0x29);
             battleActorSpawnEvent(actor, actor, ROBO_EFFECT_CATEGORY, 0xD);
             unitSide = actor->battleUnit;
@@ -601,7 +601,7 @@ s32 battleActorTryStart(BattleActor *actor) {
             battleUnitSubmitQueuedValue(actor, scaledAmount, 1);
             battleActorPostStartEvent(actor);
         } else {
-            func_00AA5B20(actor, 1, 0, 0);
+            battleActorStateSet(actor, 1, 0, 0);
         }
         started = 1;
         battleActorRequestSlotState(actor);
@@ -748,7 +748,7 @@ void battleActorAttachActionPayload(BattleActor *actor, s32 actionNumber) {
     if (actor->battleUnit == 0 || actor->battleUnit->motionActor == 0) {
         assertFailed(gBattleRactorAssert, gBattleSourceFile, 0x4BC);
     }
-    if (battleActorMotionActor(actor)->rsrc[2] == 0) {
+    if (battleActorMotionActor(actor)->rsrc[XAct_Rsrc_XHR] == 0) {
         func_001936A8(gBattleRactorXhrAssert, gBattleSourceFile, 0x4BD, gBattleRactorXhrAssertFormat,
                       actor->battle_key, actor->messageParam);
     }
@@ -893,7 +893,7 @@ void battleActorPostEndEvent(BattleActor *actor) {
 }
 
 
-void battleActorClearSideRecord(BattleActor *actor, s32 number) {
+void battleActorSoundStart(BattleActor *actor, s32 number) {
     unitSoundSlotStart(actor->battleUnit, number);
 }
 

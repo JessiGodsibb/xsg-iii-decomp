@@ -64,7 +64,7 @@ typedef struct BattleActor {
     /* +0xC8: BATTLE_MOTION_END_*, what battleActorHandleMotionEnd does at the motion's end */
     int endAction;
     /* +0xCC: battleActorHandleMotionEnd takes the motion as done this many frames early */
-    int unk_CC;
+    int motionEndMargin;
     /* +0xD0: set when battleActorHandleMotionEnd holds or chains, cleared when it loops */
     int motionEnded;
     int chainMotion;                    /* +0xD4: the motion BATTLE_MOTION_END_CHAIN changes to */
@@ -73,7 +73,8 @@ typedef struct BattleActor {
     int gauge;                          /* +0xE0: 0..100 (roboParamAddGauge); set to 1 by battleActorBeginEntry */
     int unitIndex;                      /* +0xE4: slot handed to roboBattleUnitGet; also written by battleActorStoreAndRefresh */
     int updateFrameCount;               /* +0xE8 */
-    float unk_EC;                       /* +0xEC: battleActorInit sets 15.0 */
+    /* +0xEC: battleActorInit sets 15.0; roboAttackSeqStartAttackerScript subtracts it from the move distance */
+    float distanceMargin;
     MoveScriptPlayer moveScript;        /* +0xF0 */
     int unk_220;
     int unk_224;
@@ -85,8 +86,8 @@ typedef struct BattleActor {
     int modeSefHandle;                  /* +0x248 */
     int modeActive;                     /* +0x24C */
     int sequencePhase;                  /* +0x250: the dead sequence: 0 idle, 1..3 running, 3 done */
-    int unk_254;
-    float unk_258;                      /* +0x258: the timer of roboDeadseqUpdatePlayer */
+    int deadSeqState;                   /* +0x254: the state of roboDeadseqUpdatePlayer/Enemy */
+    float deadSeqTimer;                 /* +0x258: the timer of the dead sequence updates */
     void (*callback)(struct BattleActor *); /* +0x25C: set by roboDeadseqSetMotion */
     int commandCount;                   /* +0x260 */
     int commandIndex;                   /* +0x264: the next command of commands */
@@ -100,7 +101,7 @@ typedef struct BattleActor {
     int selectedCommandIndex;           /* +0x2D0 */
     int commandArgA;                    /* +0x2D4 */
     int commandArgB;                    /* +0x2D8 */
-    void *extMotion;                    /* +0x2DC ("pRobo->pExtMotion"): rsrc[XAct_Rsrc_XAP_Ext1] of the motion actor */
+    void *extMotion;                    /* +0x2DC ("pRobo->pExtMotion"): stored to rsrc[5] of the motion actor (XAct_Rsrc_5) */
     /* +0x2E0: the payload section battleActorFinishEntry hands to battleResultActivate */
     void *resultData;
     unsigned char unk_2E4[0x2F0 - 0x2E4];
@@ -118,7 +119,7 @@ void battleActorRequestSlotState(BattleActor *actor);
 void battleActorSetDispatchMode(BattleActor *actor, int mode);
 void battleActorReset(BattleActor *actor);
 /* Starts sound `number` of the actor's unit. */
-void battleActorClearSideRecord(BattleActor *actor, int number);
+void battleActorSoundStart(BattleActor *actor, int number);
 void battleActorRemove(BattleActor *actor, int flag);
 void func_00AA2D88(BattleActor *actor);
 void battleActorSetPosition(BattleActor *actor, const Vector4 *src);

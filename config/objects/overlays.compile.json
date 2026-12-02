@@ -5137,7 +5137,7 @@
       "asm/nonmatchings/ov02/tu071/battleActorPostResetEvents.s",
       "asm/nonmatchings/ov02/tu071/battleActorPostStartEvent.s",
       "asm/nonmatchings/ov02/tu071/battleActorPostEndEvent.s",
-      "asm/nonmatchings/ov02/tu071/battleActorClearSideRecord.s",
+      "asm/nonmatchings/ov02/tu071/battleActorSoundStart.s",
       "asm/nonmatchings/ov02/tu071/battleActorHandleCommand.s"
      ],
      "accepted_asm_files": [],
@@ -5273,7 +5273,7 @@
       "asm/nonmatchings/ov02/tu074/battleActorStartMotionLoop.s",
       "asm/nonmatchings/ov02/tu074/battleActorStartMotionHold.s",
       "asm/nonmatchings/ov02/tu074/battleActorStartMotionChain.s",
-      "asm/nonmatchings/ov02/tu074/func_00AA5B20.s",
+      "asm/nonmatchings/ov02/tu074/battleActorStateSet.s",
       "asm/nonmatchings/ov02/tu074/battleActorStateReset.s",
       "asm/nonmatchings/ov02/tu074/battleActorUpdateMoveScript.s"
      ],
@@ -5783,7 +5783,7 @@
       "asm/nonmatchings/ov02/tu081/func_00AAC6C0.s",
       "asm/nonmatchings/ov02/tu081/queueGetSlotValue.s",
       "asm/nonmatchings/ov02/tu081/queueGetTechNumber.s",
-      "asm/nonmatchings/ov02/tu081/queueGetSlotCount.s",
+      "asm/nonmatchings/ov02/tu081/roboCommandWeaponFirstGet.s",
       "asm/nonmatchings/ov02/tu081/queueGetCommandInfo.s"
      ],
      "accepted_asm_files": [],
@@ -6350,7 +6350,7 @@
       "asm/nonmatchings/ov02/tu089/RgDispModelSetLocalByName.s",
       "asm/nonmatchings/ov02/tu089/RgDispModelIsBusy.s",
       "asm/nonmatchings/ov02/tu089/RgDispModelWaitIdle.s",
-      "asm/nonmatchings/ov02/tu089/RgDispModelFlush.s",
+      "asm/nonmatchings/ov02/tu089/battleKeyNameGet.s",
       "asm/nonmatchings/ov02/tu089/stringTableEntryGet.s",
       "asm/nonmatchings/ov02/tu089/battleResultReset.s",
       "asm/nonmatchings/ov02/tu089/battleResultActivate.s",

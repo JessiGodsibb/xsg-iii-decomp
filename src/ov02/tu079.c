@@ -37,10 +37,10 @@ s32 func_00AAB628(void) {
     switch (attackSeq->unk_1C) {
     case 0:
     case 1:
-        if (attackSeq->unk_18 == 2) {
-            if (attackSeq->unk_70 == 1) {
+        if (attackSeq->bonusState == 2) {
+            if (attackSeq->bonusRoundsGranted == 1) {
                 result = 2;
-            } else if (attackSeq->unk_70 == 2) {
+            } else if (attackSeq->bonusRoundsGranted == 2) {
                 result = 3;
             }
         } else {

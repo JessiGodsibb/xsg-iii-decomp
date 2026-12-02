@@ -479,14 +479,6 @@ void tiWaterStepSub(TiWaterSub *waterSub)
 #define TI_WATER_EXIT (PAD_SELECT | (PAD_START << 16))
 #define TI_WATER_FRAMES 120.0f
 
-enum TiWaterRsrc {
-    XAct_Rsrc_MDL = 0,
-    XAct_Rsrc_TEX = 1,
-    XAct_Rsrc_XHR = 2,
-    XAct_Rsrc_XAP = 4,
-    XAct_Rsrc_XAP_Ext2 = 6
-};
-
 extern void *gifStateModeHook[];
 typedef struct TiWaterMulColorTable {
     DoublewordAlignedVector4 mulColor;

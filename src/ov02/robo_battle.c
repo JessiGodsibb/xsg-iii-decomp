@@ -222,9 +222,9 @@ void roboBattleReserveReplace(BattleActor *actor) {
         dead = 0;
         if (!curActorModeIsOneOrTwo(roboBattleStateBlockGet())) {
             motion = actor->battleUnit != 0 ? actor->battleUnit->motionActor : 0;
-            motion->unmodeled_09c = 2;
+            motion->shadowKind = 2;
         }
-        func_00AA5B20(actor, 1, 0, 0);
+        battleActorStateSet(actor, 1, 0, 0);
         if (roboCurrentIsPlayer(actor)) {
             for (i = 0; i < gRoboBattleTable.battleUnitCount; i++) {
                 candidate = gRoboBattleTable.battleUnits[i];

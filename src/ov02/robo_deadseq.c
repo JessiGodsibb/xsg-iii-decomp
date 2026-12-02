@@ -48,8 +48,8 @@ void roboDeadseqStart(BattleActor *robo)
         roboDeadseqSetMotion(robo, 2);
     }
     unitRollDrops(robo->battleUnit);
-    robo->unk_254 = 0;
-    robo->unk_258 = 0;
+    robo->deadSeqState = 0;
+    robo->deadSeqTimer = 0;
 }
 
 s32 roboDeadseqIsActive(BattleActor *robo) {
@@ -93,14 +93,14 @@ u32 xglSRand(void);
 void func_00AB6460(BattleActor *actor, s32 motionIndex);
 void roboDeadseqFinish(BattleActor *robo);
 
-/* The death sequence of a player, a state machine: unk_254 is the state (0 start, 1 wait, 2 motion watch). unk_258 is
- * the sequence timer, advanced by the camera default scale every call. */
+/* The death sequence of a player, a state machine: deadSeqState is the state (0 start, 1 wait, 2 motion watch).
+ * deadSeqTimer is the sequence timer, advanced by the camera default scale every call. */
 void roboDeadseqUpdatePlayer(BattleActor *robo)
 {
-    if (robo->unk_254 == 0) {
+    if (robo->deadSeqState == 0) {
         if (func_001EA050(robo->unk_230[1]) == 0) {
             func_00AB1AE8(gRoboDeadseqThinkName, 5, robo, 0, 0);
-            battleActorClearSideRecord(robo, 8);
+            battleActorSoundStart(robo, 8);
             robo->sequencePhase = 2;
             if (soundSlotsAllFree() != 0) {
                 func_00AAB820(0x17, robo, roboBattleUnitGet(robo->unitIndex, gRoboDeadseqSourceFile, 0x81),
@@ -110,33 +110,33 @@ void roboDeadseqUpdatePlayer(BattleActor *robo)
                 battleActorRequestSlotState(robo);
                 func_00AB6460(robo, (xglSRand() & 1) + 2);
             }
-            robo->unk_254 = 1;
+            robo->deadSeqState = 1;
         }
-    } else if (robo->unk_254 == 1) {
+    } else if (robo->deadSeqState == 1) {
         if (soundSlotsAllFree() != 0) {
             battleActorReset(robo);
             roboDeadseqReleaseSlot(robo);
-            robo->unk_254 = 2;
+            robo->deadSeqState = 2;
         }
-    } else if (robo->unk_254 == 2) {
+    } else if (robo->deadSeqState == 2) {
         if (func_001973D0(robo->ratioShadow, robo->ratio, 0.05f) != 0) {
             roboDeadseqSetMotion(robo, 4);
             roboDeadseqFinish(robo);
         }
     }
-    robo->unk_258 += xglCameraGetDefaultScale();
+    robo->deadSeqTimer += xglCameraGetDefaultScale();
 }
 
-/* The death sequence of an enemy, by BattleActor.unk_254: start the think script, after 15 time units play the voice
+/* The death sequence of an enemy, by BattleActor.deadSeqState: start the think script, after 15 time units play the voice
  * and effect for the unit's motion flags and release its slot, after 50 set the last motion and finish. */
 void roboDeadseqUpdateEnemy(BattleActor *robo)
 {
-    if (robo->unk_254 == 0) {
+    if (robo->deadSeqState == 0) {
         robo->sequencePhase = 2;
         func_00AB1AE8(gRoboDeadseqThinkName, 5, robo, 0, 0);
-        robo->unk_254 = 1;
-    } else if (robo->unk_254 == 1) {
-        if (robo->unk_258 >= 15.0f) {
+        robo->deadSeqState = 1;
+    } else if (robo->deadSeqState == 1) {
+        if (robo->deadSeqTimer >= 15.0f) {
             roboBattleUnitSlot(robo);
             if (ROBO_ACTOR_STATS(robo)->motionFlags & 0x01) {
                 seStartDefaultVoice(0x2A);
@@ -152,16 +152,16 @@ void roboDeadseqUpdateEnemy(BattleActor *robo)
             battleActorReset(robo);
             textResetMode();
             roboDeadseqReleaseSlot(robo);
-            robo->unk_254 = 2;
+            robo->deadSeqState = 2;
         }
-    } else if (robo->unk_254 == 2) {
-        if (robo->unk_258 >= 50.0f) {
+    } else if (robo->deadSeqState == 2) {
+        if (robo->deadSeqTimer >= 50.0f) {
             roboDeadseqSetMotion(robo, 4);
             roboDeadseqFinish(robo);
-            robo->unk_254 = 3;
+            robo->deadSeqState = 3;
         }
     }
-    robo->unk_258 += xglCameraGetDefaultScale();
+    robo->deadSeqTimer += xglCameraGetDefaultScale();
 }
 
 INCLUDE_ASM("asm/nonmatchings/ov02/robo_deadseq", func_00AA4EB0);

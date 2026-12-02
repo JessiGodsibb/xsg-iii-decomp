@@ -1156,7 +1156,7 @@ void GtestMultiActorMain(void) {
     loadCursor = GtestLoadActorFiles(sceneInfo.actor, &amuroPaths, loadCursor);
     sceneActor = sceneInfo.actor;
     ((union { float v; } *) &sceneActor->scale.x)->v = 1.0f;
-    sceneActor->unmodeled_09c = 9;
+    sceneActor->shadowKind = 9;
     ((union { float v; } *) &sceneInfo.actor->scale.y)->v = 1.0f;
     sceneInfo.actor->scale.z = 1.0f;
 

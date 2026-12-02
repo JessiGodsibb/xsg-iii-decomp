@@ -79,13 +79,13 @@ void monsRecordSpawnModel(RoboBattleState *state) {
     }
     /* The local copy: reading `payload` directly was compiled and is 112 words instead of 114. */
     links = payload;
-    actor->rsrc[0] = links->firstPresent != 0 ? (u8 *)links + links->firstOffset : 0;
-    actor->rsrc[1] = links->secondPresent != 0 ? (u8 *)links + links->secondOffset : 0;
+    actor->rsrc[XAct_Rsrc_MDL] = links->firstPresent != 0 ? (u8 *)links + links->firstOffset : 0;
+    actor->rsrc[XAct_Rsrc_TEX] = links->secondPresent != 0 ? (u8 *)links + links->secondOffset : 0;
     fourthSection = links->fourthPresent != 0 ? (u8 *)links + links->fourthOffset : 0;
     if (fourthSection != 0) {
         seSetStateIndex((s32)fourthSection);
     }
-    actor->unmodeled_09c = 0;
+    actor->shadowKind = 0;
     actor->unmodeled_0a0 = 0.4f;
     XenoActorRebuildBuffers(actor);
 

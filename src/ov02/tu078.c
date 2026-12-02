@@ -240,29 +240,29 @@ void roboAttackSeqUpdateBonus(void) {
     if ((attackSeq->tech->flags & ROBO_TECH_FLAG_NO_BONUS) != 0) {
         return;
     }
-    if (attackSeq->unk_18 == 0) {
+    if (attackSeq->bonusState == 0) {
         roll = xglSRand() % 100;
         roboAttackBonusChanceGet(attackSeq->attackActor, &chance);
-        if (roll < chance && attackSeq->unk_6C >= 2) {
+        if (roll < chance && attackSeq->bonusLevel >= 2) {
             /* The call is written in both branches: with the text index in a local and one call after them 10 words
              * differ. */
-            if (ROBO_ACTOR_STATS(attackSeq->attackActor)->activeMode > 0 && attackSeq->unk_6C == 3) {
-                attackSeq->unk_18 = 2;
-                attackSeq->unk_70 = 2;
+            if (ROBO_ACTOR_STATS(attackSeq->attackActor)->activeMode > 0 && attackSeq->bonusLevel == 3) {
+                attackSeq->bonusState = 2;
+                attackSeq->bonusRoundsGranted = 2;
                 battleEntryStartDefault(stringTableEntryGet(ROBO_BONUS_TEXT_TWO));
             } else {
-                attackSeq->unk_18 = 2;
-                attackSeq->unk_70 = 1;
+                attackSeq->bonusState = 2;
+                attackSeq->bonusRoundsGranted = 1;
                 battleEntryStartDefault(stringTableEntryGet(ROBO_BONUS_TEXT_ONE));
             }
         } else {
-            attackSeq->unk_18 = 1;
+            attackSeq->bonusState = 1;
             attackSeq->startDelayFrames = 10;
         }
     }
-    if (attackSeq->unk_18 == 2) {
-        if (attackSeq->unk_68 < attackSeq->unk_70) {
-            if (attackSeq->unk_68 == 0) {
+    if (attackSeq->bonusState == 2) {
+        if (attackSeq->roundsDone < attackSeq->bonusRoundsGranted) {
+            if (attackSeq->roundsDone == 0) {
                 roboAttackSeqSaveStats();
                 for (i = 0; i < ROBO_BATTLE_UNIT_COUNT; i++) {
                     unit = roboBattleUnitGet(i, gRoboSourceFile, 0x1E3);
@@ -312,7 +312,7 @@ void func_00AA8180(void) {
     attackSeq->targetScriptPending = 1;
     recordBlock->phase = 3;
     recordBlock->targets[0].kindWord = slotFlags & 0xFF00;
-    attackSeq->unk_18 = 1;
+    attackSeq->bonusState = 1;
     ROBO_ATTACK_SEQ_CLEAR_PENDING(attackSeq);
 }
 
@@ -347,7 +347,7 @@ static inline void roboAttackSeqStartSwapped(s32 actionFlags) {
     RoboCommandInfo info;
 
     attackSeq = roboAttackSeqGetState();
-    commandId = queueGetSlotCount(attackSeq->requestTarget);
+    commandId = roboCommandWeaponFirstGet(attackSeq->requestTarget);
     techNumber = queueGetTechNumber(attackSeq->requestTarget, commandId);
     tech = roboParamTouchEntry(techNumber);
     requestTarget = attackSeq->requestTarget;
@@ -365,8 +365,8 @@ static inline void roboAttackSeqStartSwapped(s32 actionFlags) {
     attackSeq->requestTarget = previousActor;
     attackSeq->unk_20 = 0;
     attackSeq->moveDistance = 0.0f;
-    func_00AA5B20(requestTarget, 1, 0, 0);
-    func_00AA5B20(previousActor, 1, 0, 0);
+    battleActorStateSet(requestTarget, 1, 0, 0);
+    battleActorStateSet(previousActor, 1, 0, 0);
     roboAttackSeqSetupFlags(attackSeq->attackActor, attackSeq->requestTarget, attackSeq->tech);
     func_00AA8E30(1);
     seStartDefaultVoice(0x23);
@@ -384,7 +384,7 @@ void func_00AA8348(void) {
     attackSeq = roboAttackSeqGetState();
     recordBlock = battleRecordBlockGet();
     recordBlock->phase = 2;
-    attackSeq->unk_18 = 1;
+    attackSeq->bonusState = 1;
     attackSeq->attackStartPending = 1;
     ROBO_ATTACK_SEQ_CLEAR_PENDING(attackSeq);
 }
@@ -499,7 +499,7 @@ s32 roboActorTableRelease(void) {
     loopCount = 0;
     actorTable = battleRecordBlockGet();
     mainActor = roboBattleActorFindByUnit(actorTable->attackers[0].unit);
-    func_00AA5B20(mainActor, 1, 0, 0);
+    battleActorStateSet(mainActor, 1, 0, 0);
     battleActorRequestSlotState(mainActor);
     actorCount = actorTable->targetCount;
     if (actorCount > 0) {
@@ -509,7 +509,7 @@ s32 roboActorTableRelease(void) {
             actorSlot += 1;
             loopCount += 1;
             actor = roboBattleActorFindByUnit(slotUnit);
-            func_00AA5B20(actor, 1, 0, 0);
+            battleActorStateSet(actor, 1, 0, 0);
             battleActorRequestSlotState(actor);
             actorCount = actorTable->targetCount;
             actorCount = loopCount < actorCount;
@@ -640,7 +640,7 @@ extern const char gRoboAttackSeqDefenderAssert[]; /* the assert message of a mis
 extern const char gRoboAttackSearchFailedFormat[]; /* the format of the failure report below */
 
 /* Starts the attack actor's move script towards the request target, over the attack's move distance plus the actor's
- * stats percent / 100 less its unk_EC; a failed start is reported with the assert printer. */
+ * stats percent / 100 less its distanceMargin; a failed start is reported with the assert printer. */
 void roboAttackSeqStartAttackerScript(void) {
     RoboAttackSeq *attackSeq;
     MoveScriptParam param;
@@ -656,20 +656,20 @@ void roboAttackSeqStartAttackerScript(void) {
     }
     battleActorStateReset(attackSeq->attackActor, &attackSeq->requestTarget->position);
     /* The separate oddUnit local is a codegen device: selectFlags = (roboOrderGetCurrentUnit() & 1) != 0 loads
-     * unk_3C and unk_38 later (6 words differ). */
+     * moveSelectBit1 and moveSelectBit3 later (6 words differ). */
     oddUnit = roboOrderGetCurrentUnit() & 1;
     selectFlags = oddUnit != 0;
-    if (attackSeq->unk_3C != 0) {
-        selectFlags |= MVS_SELECT_UNK_3C;
+    if (attackSeq->moveSelectBit1 != 0) {
+        selectFlags |= MVS_SELECT_BIT_1;
     }
-    if (attackSeq->unk_38 != 0) {
-        selectFlags |= MVS_SELECT_UNK_38;
+    if (attackSeq->moveSelectBit3 != 0) {
+        selectFlags |= MVS_SELECT_BIT_3;
     }
     /* The category and distance are written as arguments: with both in locals 9 words differ. */
     moveScriptParamInit(&param, moveScriptCategoryGet(attackSeq->attackFlags), selectFlags,
                         &attackSeq->attackActor->position, &attackSeq->requestTarget->position,
                         ROBO_ACTOR_STATS(attackSeq->attackActor)->percent / 100.0f + attackSeq->moveDistance
-                            - attackSeq->attackActor->unk_EC);
+                            - attackSeq->attackActor->distanceMargin);
     if (moveScriptStart(&attackSeq->attackActor->moveScript, &param) == 0) {
         func_001936A8(gRoboRequestAssert, gRoboSourceFile, 0x830, gRoboAttackSearchFailedFormat,
                       attackSeq->attackName, param.category, attackSeq->attackFlags);

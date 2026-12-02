@@ -5862,7 +5862,7 @@
      1
     ],
     [
-     "battleActorClearSideRecord",
+     "battleActorSoundStart",
      11160064,
      24,
      1
@@ -6006,7 +6006,7 @@
      1
     ],
     [
-     "func_00AA5B20",
+     "battleActorStateSet",
      11164448,
      1512,
      1
@@ -6714,7 +6714,7 @@
      1
     ],
     [
-     "queueGetSlotCount",
+     "roboCommandWeaponFirstGet",
      11192384,
      8,
      1
@@ -7428,7 +7428,7 @@
      1
     ],
     [
-     "RgDispModelFlush",
+     "battleKeyNameGet",
      11212584,
      20,
      1

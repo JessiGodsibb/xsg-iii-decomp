@@ -8,8 +8,9 @@
 
 void unitSetStatusBits(BattleActor *actor, int mask);
 void battleActorUpdateMoveScript(BattleActor *actor);
-/* Starts the actor's motion of the given kind; callerFile and callerLine are handed to the motion start. Declared
+/* Sets the actor state (actorState, +0xD8) and starts the motion that belongs to it (hold, chain or loop; the dispatch
+ * is a jump table over the state). callerFile and callerLine are handed to the motion start. Declared
  * void: no caller reads a result, and with an int return func_00AA8210 (ov02/tu078) differs by 4 words. */
-void func_00AA5B20(BattleActor *actor, int motion, const char *callerFile, int callerLine);
+void battleActorStateSet(BattleActor *actor, int state, const char *callerFile, int callerLine);
 
 #endif /* INCLUDE_OV02_TU074_H */

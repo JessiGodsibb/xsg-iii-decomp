@@ -33,7 +33,7 @@ short queueGetSlotValue(BattleActor *commandUnit, int slotId);
 /* The tech number of the command, 0 without one. */
 int queueGetTechNumber(BattleActor *commandUnit, int commandId);
 /* The parameter is not read; the callers pass the actor. */
-int queueGetSlotCount(BattleActor *unusedActor);
+int roboCommandWeaponFirstGet(BattleActor *unusedActor);
 void queueGetCommandInfo(BattleActor *commandUnit, int commandId, RoboCommandInfo *info);
 
 #endif /* INCLUDE_OV02_TU081_H */

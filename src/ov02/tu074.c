@@ -32,7 +32,7 @@ void battleActorHandleMotionEnd(BattleActor *actor)
 
   XenoActorGetSlotRange(battleActorMotionActor(actor), battleActorMotionActor(actor)->currentMotionTable,
                         battleActorMotionActor(actor)->currentMotionSlot, &rangeStart, &rangeEnd);
-  doneFrame = (float)(rangeEnd - actor->unk_CC);
+  doneFrame = (float)(rangeEnd - actor->motionEndMargin);
   if (doneFrame <= battleActorMotionActor(actor)->frame || XenoActorIsDone(battleActorMotionActor(actor)))
   {
     if (actor->endAction & BATTLE_MOTION_END_HOLD)
@@ -42,7 +42,7 @@ void battleActorHandleMotionEnd(BattleActor *actor)
     }
     else if (actor->endAction & BATTLE_MOTION_END_CHAIN)
     {
-      func_00AA5B20(actor, actor->chainMotion, 0, 0);
+      battleActorStateSet(actor, actor->chainMotion, 0, 0);
       actor->chainMotion = 0;
       actor->motionEnded = 1;
     }
@@ -138,9 +138,10 @@ extern const char gStatusBitsWeaponXhrAssertFormat[];
 extern const char gStatusBitsXapAssert[];
 extern const char gStatusBitsXapAssertFormat[];
 
-/* Starts the motion on the actor's motion actor and on those weapons in members that have rsrc[4], then sets the end
- * action and the chain motion. The float must be the third parameter: with it last the wrappers below swap two saved
- * registers (12 words). Codegen device: unk_CC is cleared before motionEnded; the other order differed by 2 words. */
+/* Starts the motion on the actor's motion actor and on those weapons in members that have
+ * rsrc[XAct_Rsrc_XAP], then sets the end action and the chain motion. The float must be the third parameter: with it
+ * last the wrappers below swap two saved registers (12 words). Codegen device: motionEndMargin is cleared before
+ * motionEnded; the other order differed by 2 words. */
 s32 battleActorStartMotion(BattleActor *actor, s32 mode, float channelValue, s32 chainMotion, s32 endAction,
                            const char *callerFile, int callerLine)
 {
@@ -152,7 +153,7 @@ s32 battleActorStartMotion(BattleActor *actor, s32 mode, float channelValue, s32
   }
   unitClearStatusBits(actor, -2);
   unitSetStatusBits(actor, 2);
-  if (battleActorMotionActor(actor)->rsrc[2] == 0)
+  if (battleActorMotionActor(actor)->rsrc[XAct_Rsrc_XHR] == 0)
   {
     func_001936A8(gStatusBitsXhrAssert, gStatusBitsAssertFile, 0x8C, gStatusBitsXhrAssertFormat,
                   roboBattleUnitSlot(actor), actor->battle_key, actor->messageParam);
@@ -162,9 +163,9 @@ s32 battleActorStartMotion(BattleActor *actor, s32 mode, float channelValue, s32
   XenoActorSetMode(battleActorMotionActor(actor), mode);
   for (memberIndex = 0; memberIndex < WPN_EQU_MAX; memberIndex++)
   {
-    if (actor->members[memberIndex] != 0 && actor->members[memberIndex]->rsrc[4] != 0)
+    if (actor->members[memberIndex] != 0 && actor->members[memberIndex]->rsrc[XAct_Rsrc_XAP] != 0)
     {
-      if (actor->members[memberIndex]->rsrc[2] == 0)
+      if (actor->members[memberIndex]->rsrc[XAct_Rsrc_XHR] == 0)
       {
         func_001936A8(gStatusBitsWeaponXhrAssert, gStatusBitsAssertFile, 0x94, gStatusBitsWeaponXhrAssertFormat,
                       roboBattleUnitSlot(actor), actor->battle_key, actor->messageParam);
@@ -174,13 +175,13 @@ s32 battleActorStartMotion(BattleActor *actor, s32 mode, float channelValue, s32
   }
   actor->endAction = endAction;
   actor->chainMotion = chainMotion;
-  actor->unk_CC = 0;
+  actor->motionEndMargin = 0;
   actor->motionEnded = 0;
   return 1;
 }
 
 /* Sets the channel value and enables the channels of the motion actor and of the weapon in members[3], then ends the
- * motion as HOLD. Codegen device: the store order (motionEnded, unk_CC, chainMotion, then endAction) is the one that
+ * motion as HOLD. Codegen device: the store order (motionEnded, motionEndMargin, chainMotion, then endAction) is the one that
  * matches; the plain order (endAction first) differed by 2 rows. */
 void battleActorStartExtMotion(BattleActor *actor, const char *callerFile, int callerLine, float channelValue)
 {
@@ -192,7 +193,7 @@ void battleActorStartExtMotion(BattleActor *actor, const char *callerFile, int c
   }
   unitClearStatusBits(actor, -2);
   unitSetStatusBits(actor, 2);
-  if (battleActorMotionActor(actor)->rsrc[2] == 0)
+  if (battleActorMotionActor(actor)->rsrc[XAct_Rsrc_XHR] == 0)
   {
     func_001936A8(gStatusBitsXhrAssert, gStatusBitsAssertFile, 0xB3, gStatusBitsXhrAssertFormat,
                   roboBattleUnitSlot(actor), actor->battle_key, actor->messageParam);
@@ -211,7 +212,7 @@ void battleActorStartExtMotion(BattleActor *actor, const char *callerFile, int c
     XenoActorSetModeInSlot(weapon, 1, 4);
   }
   actor->motionEnded = 0;
-  actor->unk_CC = 0;
+  actor->motionEndMargin = 0;
   actor->chainMotion = 0;
   actor->endAction = BATTLE_MOTION_END_HOLD;
 }
@@ -245,7 +246,7 @@ s32 battleActorStartMotionChain(BattleActor *actor, s32 mode, float channelValue
   return battleActorStartMotion(actor, mode, channelValue, chainMotion, BATTLE_MOTION_END_CHAIN, callerFile, callerLine);
 }
 
-INCLUDE_ASM("asm/nonmatchings/ov02/tu074", func_00AA5B20);
+INCLUDE_ASM("asm/nonmatchings/ov02/tu074", battleActorStateSet);
 
 void battleActorStateReset(BattleActor *actor, const Vector4 *stateTarget)
 {
@@ -266,7 +267,7 @@ void battleActorUpdateMoveScript(BattleActor *actor)
   Vector4 vec;
   Vector4 lookRotation;
   int motionIndex;
-  int motion;
+  int nextState;
 
   if (actor->battleUnit != 0 && actor->battleUnit->motionActor != 0)
   {
@@ -290,22 +291,22 @@ void battleActorUpdateMoveScript(BattleActor *actor)
           {
             if ((unsigned int)actor->actorState >= 6)
             {
-              func_00AA5B20(actor, 2, 0, 0);
+              battleActorStateSet(actor, 2, 0, 0);
             }
           }
         }
         else if (moveScriptIsAttackEnded(pl) == 0 && func_00A9F4F0(pl, &motionIndex) != 0)
         {
-          motion = gMoveScriptActorStates[motionIndex];
-          if (motion != 0 && actor->actorState != motion)
+          nextState = gMoveScriptActorStates[motionIndex];
+          if (nextState != 0 && actor->actorState != nextState)
           {
-            if (actor->unk_220 == 0 && motion < 13 && motion >= 7)
+            if (actor->unk_220 == 0 && nextState < 13 && nextState >= 7)
             {
-              battleActorClearSideRecord(actor, 0x11);
+              battleActorSoundStart(actor, 0x11);
               battleActorSpawnEvent(actor, actor, ROBO_ACTOR_STATS(actor)->sequenceIndex, 9);
               actor->unk_220 = 1;
             }
-            func_00AA5B20(actor, motion, 0, 0);
+            battleActorStateSet(actor, nextState, 0, 0);
           }
         }
       }
