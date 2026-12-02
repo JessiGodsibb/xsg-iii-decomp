@@ -1153,13 +1153,15 @@ u16 skillBoardNodeCostGet(s32 character, s32 page, s32 row, s32 column) {
     return gSkillBoardRowCosts[row];
 }
 
+#define SKILL_BOARD_ITEM_NODE_FIRST 0x59
+#define SKILL_BOARD_ITEM_NODE_LAST  0x66
+
 /* Applies an item node (values 0x59..0x66) of the skill board: uses the item it stands for on character. */
 void skillBoardItemNodeApply(s32 character, s32 nodeValue) {
-    u8 itemIds[14] = { 0x37, 0x3C, 0x3D, 0x3E, 0x3F, 0x40, 0x1D, 0x1E, 0x1F, 0x20, 0x22, 0x21, 0x23, 0x24 };
-    u32 index = nodeValue - 0x59;
+    u8 itemIds[] = { 0x37, 0x3C, 0x3D, 0x3E, 0x3F, 0x40, 0x1D, 0x1E, 0x1F, 0x20, 0x22, 0x21, 0x23, 0x24 };
 
-    if (index < 14) {
-        unitUseBattleSlot(character, character, itemIds[index]);
+    if (nodeValue >= SKILL_BOARD_ITEM_NODE_FIRST && nodeValue <= SKILL_BOARD_ITEM_NODE_LAST) {
+        unitUseBattleSlot(character, character, itemIds[nodeValue - SKILL_BOARD_ITEM_NODE_FIRST]);
     }
 }
 
