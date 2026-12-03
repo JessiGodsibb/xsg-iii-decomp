@@ -45120,31 +45120,31 @@
      2
     ],
     [
-     "recordSlotFieldBitTest",
+     "skillBoardRowBitTest",
      2242792,
      72,
      2
     ],
     [
-     "recordSlotFlagApply",
+     "skillBoardLastRowNodeLearn",
      2242864,
      28,
      2
     ],
     [
-     "recordSlotFlagTest",
+     "skillBoardLastRowNodeTest",
      2242896,
      28,
      2
     ],
     [
-     "func_00223970",
+     "skillBoardRowNibbleGet",
      2242928,
      64,
      2
     ],
     [
-     "func_002239B0",
+     "skillBoardRowAvailable",
      2242992,
      320,
      2
@@ -45156,7 +45156,7 @@
      2
     ],
     [
-     "func_00223B08",
+     "skillBoardRowVisible",
      2243336,
      192,
      2
@@ -45174,19 +45174,19 @@
      2
     ],
     [
-     "func_00223CE0",
+     "skillBoardNodeCostGet",
      2243808,
      116,
      2
     ],
     [
-     "func_00223D58",
+     "skillBoardItemNodeApply",
      2243928,
      104,
      2
     ],
     [
-     "func_00223DC0",
+     "skillBoardNodeLearn",
      2244032,
      428,
      2

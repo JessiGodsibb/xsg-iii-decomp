@@ -9,6 +9,13 @@
 #include "ov02/tu015.h"
 #include "ov02/tu017.h"
 
+/* One row of an upper skill-board page (pages 2 and 3): four node entries {type << 8 | value} and the cost of
+   learning each. */
+typedef struct SkillBoardUpperRow {
+    u16 nodes[4];               /* +0x00 */
+    u16 costs[4];               /* +0x08 */
+} SkillBoardUpperRow;
+
 /* Collects every item id 1..0xBF of category whose inventory count is > 0 into itemIds[]; returns the count. */
 s32 inventoryHeldItemsCollect(u8 *itemIds, s32 category) {
     s32 itemId;
@@ -676,43 +683,438 @@ s32 equipItemWornByParty(s32 slotKind, s32 itemId) {
    record offset after the slot row, not before it (one addu differs), so the flat view stays. */
 extern unsigned char gRecordSlotBitTable[];
 
-s32 recordSlotFieldBitTest(s32 recordNumber, s32 slotNumber, s32 fieldDisplacement, s32 bitNumber)
+s32 skillBoardRowBitTest(s32 character, s32 page, s32 row, s32 column)
 {
   s32 recordStrideOffset;
   s32 selectedBits;
   u8 *packedSlotByte;
-  recordStrideOffset = recordNumber * 0x24;
-  packedSlotByte = &gRecordSlotBitTable[((slotNumber >> 1) * 8) + (fieldDisplacement + recordStrideOffset)];
-  selectedBits = (*packedSlotByte) & (1 << (bitNumber + ((slotNumber & 1) * 4)));
+  recordStrideOffset = character * 0x24;
+  packedSlotByte = &gRecordSlotBitTable[((page >> 1) * 8) + (row + recordStrideOffset)];
+  selectedBits = (*packedSlotByte) & (1 << (column + ((page & 1) * 4)));
   return selectedBits != 0;
 }
 
-void func_00223DC0(s32 record, s32 slot, s32 field, s32 bit);
+void skillBoardNodeLearn(s32 character, s32 page, s32 row, s32 column);
 
-void recordSlotFlagApply(s32 recordNumber, s32 slotNumber) {
-    func_00223DC0(recordNumber, slotNumber, 7, 0);
+/* Learns the row-7 node (column 0) of a page of character. */
+void skillBoardLastRowNodeLearn(s32 character, s32 page) {
+    skillBoardNodeLearn(character, page, 7, 0);
 }
 
 
-s32 recordSlotFlagTest(s32 recordNumber, s32 slotNumber) {
-    return recordSlotFieldBitTest(recordNumber, slotNumber, 7, 0);
+/* Tests whether the row-7 node of a page of character is learned. */
+s32 skillBoardLastRowNodeTest(s32 character, s32 page) {
+    return skillBoardRowBitTest(character, page, 7, 0);
 }
 
-INCLUDE_ASM("asm/main/nonmatchings/tu177", func_00223970);
+/* Skill-board nibble of character at page and row: odd pages use the high nibble of the packed slot byte. */
+s32 skillBoardRowNibbleGet(s32 character, s32 page, s32 row)
+{
+  s32 recordStrideOffset;
+  u8 slotBits;
+  recordStrideOffset = character * 0x24;
+  slotBits = gRecordSlotBitTable[((page >> 1) * 8) + (row + recordStrideOffset)];
+  if (page & 1)
+  {
+    slotBits >>= 4;
+  }
+  return slotBits & 0xF;
+}
 
-INCLUDE_ASM("asm/main/nonmatchings/tu177", func_002239B0);
+/* Whether gBattleRosterTable.unlockFlags has unlockBit set: 0x04, 0x08 and 0x10 open rows 1-2, 3-4 and 5-6 of the
+   skill-board pages 2 and 3. */
+static inline s32 skillBoardRowsUnlocked(s32 unlockBit)
+{
+  return (gBattleRosterTable.unlockFlags & unlockBit) != 0;
+}
+
+/* Whether the skill-board row of character at page is open: row 7 needs every node of rows 0..6 learned (row 0 is
+   shared by both pages of a pair); on pages 0 and 1 a row opens once every node of the row before it is learned; on
+   pages 2 and 3 the unlock flags open rows 1-2, 3-4 and 5-6. learned holds the all-learned flag in the row 7 loop and
+   the previous row's nibble below (one variable: a separate one lets the compiler drop the sltu of learned != 0). */
+s32 skillBoardRowAvailable(s32 character, s32 page, s32 row)
+{
+  s32 learned;
+  s32 previousPage;
+  s32 i;
+
+  if (row == 7)
+  {
+    learned = 0;
+    for (i = 0; i < 7; i++)
+    {
+      if (skillBoardRowNibbleGet(character, (i != 0) ? page : (page & ~1), i) == 0xF)
+      {
+        learned = 1;
+      }
+      else
+      {
+        learned = 0;
+        break;
+      }
+    }
+    return learned != 0;
+  }
+  if (page >= 2)
+  {
+    switch (row)
+    {
+      case 0:
+      default:
+        return 0;
+      case 1:
+      case 2:
+        return skillBoardRowsUnlocked(0x4);
+      case 3:
+      case 4:
+        return skillBoardRowsUnlocked(0x8);
+      case 5:
+      case 6:
+        return skillBoardRowsUnlocked(0x10);
+    }
+  }
+  if (row == 0)
+  {
+    return 1;
+  }
+  previousPage = page;
+  if (row == 1)
+  {
+    previousPage -= page & 1;
+  }
+  learned = skillBoardRowNibbleGet(character, previousPage, row - 1);
+  return learned == 0xF;
+}
 
 s32 slotKindFromMode(s32 unused, s32 mode)
 {
   return (!(mode < 2)) ? (7) : (8);
 }
 
-INCLUDE_ASM("asm/main/nonmatchings/tu177", func_00223B08);
+/* Whether the skill-board cell at page and row can be shown: every row of pages 0 and 1 except row 0 of page 1;
+   rows 1-2, 3-4 and 5-6 of pages 2 and 3 once their unlock flag is set. */
+s32 skillBoardRowVisible(s32 character, s32 page, s32 row)
+{
+  if ((page == 0) || (page == 1))
+  {
+    if ((row == 0) && (page == 0))
+    {
+      return 1;
+    }
+    if (row == 7)
+    {
+      return 1;
+    }
+    return (row >= 1) && (row <= 6);
+  }
+  if ((page == 2) || (page == 3))
+  {
+    switch (row)
+    {
+      case 1:
+      case 2:
+        return skillBoardRowsUnlocked(0x4);
+      case 3:
+      case 4:
+        return skillBoardRowsUnlocked(0x8);
+      case 5:
+      case 6:
+        return skillBoardRowsUnlocked(0x10);
+    }
+  }
+  return 0;
+}
 
-/* Skill-board node entries {type << 8 | value}: pages 0 and 1 of characters 1.. by [page][row][column], and
-   pages 2 and up (page & 1) of every character by [page][row - 1][column] (rows 1..6). */
-extern u16 gSkillBoardNodes[][2][8][4];
-extern u16 gSkillBoardUpperNodes[][2][6][8];
+/* Skill-board node entries {type << 8 | value} of characters 1..7: pages 0 and 1 by [character - 1][page][row][column]
+   (rows 0..7), pages 2 and 3 by [character - 1][page & 1][row - 1] (rows 1..6), each with its own cost. The costs of
+   the pages 0 and 1 nodes depend on the row only: gSkillBoardRowCosts[row] (25, 35, 50, 70, 100, 200, 300). */
+const u16 gSkillBoardNodes[7][2][8][4] = {
+    { /* character 1 */
+        {
+            { 0x0117, 0x010A, 0x0124, 0x0136 },
+            { 0x0114, 0x0115, 0x0116, 0x010B },
+            { 0x010E, 0x0061, 0x0061, 0x005D },
+            { 0x0125, 0x0137, 0x0127, 0x0139 },
+            { 0x011B, 0x011C, 0x011D, 0x011E },
+            { 0x0126, 0x0138, 0x010F, 0x005D },
+            { 0x010C, 0x0128, 0x013A, 0x013F },
+            { 0x014B, 0x0000, 0x0000, 0x0000 },
+        },
+        {
+            { 0x0000, 0x0000, 0x0000, 0x0000 },
+            { 0x0205, 0x0059, 0x005D, 0x005F },
+            { 0x0207, 0x004F, 0x005F, 0x0060 },
+            { 0x0209, 0x0059, 0x0051, 0x0066 },
+            { 0x0204, 0x0146, 0x0052, 0x0053 },
+            { 0x0201, 0x020A, 0x0059, 0x005D },
+            { 0x0202, 0x0206, 0x0050, 0x0066 },
+            { 0x014E, 0x0000, 0x0000, 0x0000 },
+        },
+    },
+    { /* character 2 */
+        {
+            { 0x020C, 0x0059, 0x005C, 0x005F },
+            { 0x0059, 0x005F, 0x005F, 0x0065 },
+            { 0x0213, 0x005F, 0x005F, 0x0065 },
+            { 0x0059, 0x005F, 0x0060, 0x0063 },
+            { 0x0214, 0x0060, 0x0063, 0x0065 },
+            { 0x0211, 0x005F, 0x005F, 0x0065 },
+            { 0x020E, 0x0212, 0x005D, 0x005F },
+            { 0x0149, 0x0000, 0x0000, 0x0000 },
+        },
+        {
+            { 0x0000, 0x0000, 0x0000, 0x0000 },
+            { 0x0059, 0x005F, 0x0064, 0x0064 },
+            { 0x004F, 0x0052, 0x005C, 0x005F },
+            { 0x0253, 0x005F, 0x0064, 0x0064 },
+            { 0x0053, 0x0059, 0x005F, 0x0064 },
+            { 0x0215, 0x005F, 0x0064, 0x0066 },
+            { 0x020F, 0x0254, 0x005D, 0x005F },
+            { 0x0151, 0x0000, 0x0000, 0x0000 },
+        },
+    },
+    { /* character 3 */
+        {
+            { 0x0124, 0x012A, 0x0130, 0x0136 },
+            { 0x0127, 0x012D, 0x0133, 0x0139 },
+            { 0x0125, 0x012B, 0x0131, 0x0137 },
+            { 0x0128, 0x012E, 0x0134, 0x013A },
+            { 0x0126, 0x012C, 0x0132, 0x0138 },
+            { 0x0129, 0x012F, 0x0135, 0x013B },
+            { 0x0120, 0x0121, 0x005E, 0x005E },
+            { 0x014C, 0x0000, 0x0000, 0x0000 },
+        },
+        {
+            { 0x0000, 0x0000, 0x0000, 0x0000 },
+            { 0x0219, 0x0059, 0x005F, 0x005F },
+            { 0x0218, 0x021B, 0x005F, 0x005F },
+            { 0x0114, 0x0115, 0x0116, 0x0117 },
+            { 0x021A, 0x013E, 0x0050, 0x005F },
+            { 0x0216, 0x0146, 0x005B, 0x005E },
+            { 0x0217, 0x021C, 0x004F, 0x0051 },
+            { 0x014A, 0x0000, 0x0000, 0x0000 },
+        },
+    },
+    { /* character 4 */
+        {
+            { 0x021D, 0x0059, 0x005C, 0x0060 },
+            { 0x0059, 0x0060, 0x0062, 0x0064 },
+            { 0x0255, 0x0060, 0x0062, 0x0064 },
+            { 0x005A, 0x0060, 0x0062, 0x0064 },
+            { 0x021E, 0x005A, 0x005D, 0x0060 },
+            { 0x021F, 0x0115, 0x005B, 0x0060 },
+            { 0x0256, 0x005B, 0x005E, 0x0060 },
+            { 0x014F, 0x0000, 0x0000, 0x0000 },
+        },
+        {
+            { 0x0000, 0x0000, 0x0000, 0x0000 },
+            { 0x0221, 0x005F, 0x0063, 0x0063 },
+            { 0x0059, 0x005C, 0x005F, 0x0066 },
+            { 0x0222, 0x0059, 0x005C, 0x0052 },
+            { 0x0224, 0x0053, 0x005F, 0x0065 },
+            { 0x0223, 0x0229, 0x0114, 0x005F },
+            { 0x0225, 0x005F, 0x005D, 0x0066 },
+            { 0x0148, 0x0000, 0x0000, 0x0000 },
+        },
+    },
+    { /* character 5 */
+        {
+            { 0x022D, 0x005F, 0x0061, 0x0060 },
+            { 0x022B, 0x005F, 0x0061, 0x0063 },
+            { 0x0234, 0x0059, 0x005F, 0x0061 },
+            { 0x0232, 0x0053, 0x005F, 0x0066 },
+            { 0x0231, 0x0050, 0x0052, 0x005F },
+            { 0x022E, 0x0233, 0x0054, 0x005C },
+            { 0x0236, 0x0051, 0x005D, 0x005F },
+            { 0x014C, 0x0000, 0x0000, 0x0000 },
+        },
+        {
+            { 0x0000, 0x0000, 0x0000, 0x0000 },
+            { 0x0059, 0x0060, 0x0062, 0x0064 },
+            { 0x0235, 0x0059, 0x0060, 0x0062 },
+            { 0x0257, 0x005A, 0x005C, 0x0060 },
+            { 0x005A, 0x0060, 0x0062, 0x0064 },
+            { 0x022F, 0x0060, 0x0062, 0x0065 },
+            { 0x0237, 0x0258, 0x005B, 0x005D },
+            { 0x014D, 0x0000, 0x0000, 0x0000 },
+        },
+    },
+    { /* character 6 */
+        {
+            { 0x0238, 0x0239, 0x012A, 0x0130 },
+            { 0x010B, 0x0059, 0x005C, 0x0060 },
+            { 0x0115, 0x0116, 0x0119, 0x011A },
+            { 0x010E, 0x023D, 0x0243, 0x005F },
+            { 0x0240, 0x0111, 0x0113, 0x005D },
+            { 0x0244, 0x0241, 0x010C, 0x0050 },
+            { 0x0242, 0x023E, 0x023B, 0x0051 },
+            { 0x0150, 0x0000, 0x0000, 0x0000 },
+        },
+        {
+            { 0x0000, 0x0000, 0x0000, 0x0000 },
+            { 0x013C, 0x0118, 0x0061, 0x005C },
+            { 0x0114, 0x0117, 0x011B, 0x011C },
+            { 0x012D, 0x0133, 0x012B, 0x0131 },
+            { 0x013D, 0x012E, 0x0134, 0x0112 },
+            { 0x012C, 0x0132, 0x012F, 0x0135 },
+            { 0x0122, 0x0120, 0x0121, 0x005D },
+            { 0x0149, 0x0000, 0x0000, 0x0000 },
+        },
+    },
+    { /* character 7 */
+        {
+            { 0x0248, 0x005C, 0x005F, 0x0061 },
+            { 0x012A, 0x0130, 0x0136, 0x005F },
+            { 0x0249, 0x0061, 0x0063, 0x0065 },
+            { 0x012B, 0x0131, 0x0137, 0x0061 },
+            { 0x024B, 0x012C, 0x0132, 0x0138 },
+            { 0x024C, 0x024E, 0x0050, 0x005F },
+            { 0x0246, 0x024F, 0x005D, 0x0066 },
+            { 0x0147, 0x0000, 0x0000, 0x0000 },
+        },
+        {
+            { 0x0000, 0x0000, 0x0000, 0x0000 },
+            { 0x0101, 0x010A, 0x0104, 0x0062 },
+            { 0x0102, 0x005C, 0x0061, 0x0065 },
+            { 0x0119, 0x011A, 0x0117, 0x0062 },
+            { 0x0105, 0x010E, 0x010D, 0x0061 },
+            { 0x0103, 0x0108, 0x010B, 0x011E },
+            { 0x0106, 0x005D, 0x0061, 0x0066 },
+            { 0x014E, 0x0000, 0x0000, 0x0000 },
+        },
+    },
+};
+
+const SkillBoardUpperRow gSkillBoardUpperNodes[7][2][6] = {
+    { /* character 1 */
+        {
+            { { 0x012A, 0x0130, 0x0059, 0x005C }, { 50, 50, 50, 50 } },
+            { { 0x012D, 0x0133, 0x0118, 0x0061 }, { 50, 50, 50, 40 } },
+            { { 0x012B, 0x0131, 0x0119, 0x011A }, { 100, 100, 150, 150 } },
+            { { 0x012E, 0x0134, 0x0111, 0x0112 }, { 150, 150, 100, 100 } },
+            { { 0x012C, 0x0132, 0x0120, 0x0121 }, { 300, 300, 400, 400 } },
+            { { 0x013C, 0x013D, 0x0107, 0x0110 }, { 400, 400, 999, 800 } },
+        },
+        {
+            { { 0x005F, 0x0060, 0x0061, 0x0062 }, { 40, 40, 40, 40 } },
+            { { 0x005F, 0x0060, 0x0061, 0x0062 }, { 40, 40, 40, 40 } },
+            { { 0x005F, 0x0060, 0x0061, 0x0062 }, { 80, 80, 80, 80 } },
+            { { 0x0059, 0x005C, 0x0063, 0x0063 }, { 100, 100, 80, 80 } },
+            { { 0x0054, 0x005A, 0x005C, 0x0066 }, { 400, 300, 300, 250 } },
+            { { 0x0129, 0x012F, 0x0135, 0x013B }, { 400, 400, 400, 400 } },
+        },
+    },
+    { /* character 2 */
+        {
+            { { 0x0101, 0x0104, 0x011D, 0x0117 }, { 50, 70, 40, 40 } },
+            { { 0x0140, 0x0118, 0x013E, 0x011E }, { 30, 40, 40, 40 } },
+            { { 0x0102, 0x0105, 0x010B, 0x0108 }, { 100, 150, 80, 100 } },
+            { { 0x010D, 0x010E, 0x0111, 0x0112 }, { 100, 100, 100, 100 } },
+            { { 0x0103, 0x0106, 0x010C, 0x0109 }, { 300, 400, 200, 300 } },
+            { { 0x013D, 0x0120, 0x0110, 0x0054 }, { 400, 400, 800, 400 } },
+        },
+        {
+            { { 0x005F, 0x005F, 0x0061, 0x0061 }, { 40, 40, 40, 40 } },
+            { { 0x0127, 0x012D, 0x0133, 0x0139 }, { 70, 70, 70, 70 } },
+            { { 0x0119, 0x011A, 0x011B, 0x011C }, { 150, 150, 150, 150 } },
+            { { 0x0128, 0x012E, 0x0134, 0x013A }, { 150, 150, 150, 150 } },
+            { { 0x0114, 0x0115, 0x0116, 0x0113 }, { 400, 400, 400, 300 } },
+            { { 0x0129, 0x012F, 0x0135, 0x013B }, { 400, 400, 400, 400 } },
+        },
+    },
+    { /* character 3 */
+        {
+            { { 0x010A, 0x0118, 0x011E, 0x0061 }, { 40, 40, 40, 40 } },
+            { { 0x010B, 0x011D, 0x0062, 0x0062 }, { 70, 50, 40, 40 } },
+            { { 0x0119, 0x011A, 0x011B, 0x011C }, { 150, 150, 150, 150 } },
+            { { 0x010D, 0x0113, 0x0111, 0x0112 }, { 100, 100, 100, 100 } },
+            { { 0x010C, 0x013F, 0x0062, 0x0062 }, { 200, 300, 250, 250 } },
+            { { 0x013C, 0x013D, 0x0122, 0x0110 }, { 400, 400, 800, 800 } },
+        },
+        {
+            { { 0x005F, 0x0060, 0x0061, 0x0062 }, { 40, 40, 40, 40 } },
+            { { 0x0059, 0x005C, 0x005F, 0x005F }, { 50, 50, 40, 40 } },
+            { { 0x0060, 0x0060, 0x0063, 0x0063 }, { 80, 80, 80, 80 } },
+            { { 0x0059, 0x005C, 0x005F, 0x005F }, { 100, 100, 80, 80 } },
+            { { 0x0052, 0x0053, 0x0054, 0x0063 }, { 400, 400, 400, 250 } },
+            { { 0x005A, 0x005C, 0x005F, 0x005F }, { 300, 300, 250, 250 } },
+        },
+    },
+    { /* character 4 */
+        {
+            { { 0x0101, 0x0104, 0x011D, 0x0117 }, { 50, 70, 40, 40 } },
+            { { 0x0140, 0x0118, 0x013E, 0x011E }, { 30, 40, 40, 40 } },
+            { { 0x0102, 0x0105, 0x0113, 0x0108 }, { 100, 150, 100, 100 } },
+            { { 0x010D, 0x010E, 0x0111, 0x0112 }, { 100, 100, 100, 100 } },
+            { { 0x0103, 0x0106, 0x013F, 0x0109 }, { 300, 400, 300, 300 } },
+            { { 0x0116, 0x0110, 0x004F, 0x0054 }, { 400, 800, 400, 400 } },
+        },
+        {
+            { { 0x005F, 0x005F, 0x0061, 0x0061 }, { 40, 40, 40, 40 } },
+            { { 0x0127, 0x012D, 0x0133, 0x0139 }, { 70, 70, 70, 70 } },
+            { { 0x0119, 0x011A, 0x011B, 0x011C }, { 150, 150, 150, 150 } },
+            { { 0x0128, 0x012E, 0x0134, 0x013A }, { 150, 150, 150, 150 } },
+            { { 0x013C, 0x013D, 0x0120, 0x0121 }, { 400, 400, 400, 400 } },
+            { { 0x0129, 0x012F, 0x0135, 0x013B }, { 400, 400, 400, 400 } },
+        },
+    },
+    { /* character 5 */
+        {
+            { { 0x0101, 0x0104, 0x010A, 0x0117 }, { 50, 70, 40, 40 } },
+            { { 0x0140, 0x0118, 0x013E, 0x011E }, { 30, 40, 40, 40 } },
+            { { 0x0102, 0x0105, 0x010B, 0x0108 }, { 100, 150, 80, 100 } },
+            { { 0x010D, 0x010E, 0x0111, 0x0112 }, { 100, 100, 100, 100 } },
+            { { 0x0103, 0x0106, 0x010C, 0x0109 }, { 300, 400, 200, 300 } },
+            { { 0x013D, 0x0122, 0x0110, 0x004F }, { 400, 800, 800, 400 } },
+        },
+        {
+            { { 0x0124, 0x012A, 0x0130, 0x0136 }, { 50, 50, 50, 50 } },
+            { { 0x0127, 0x012D, 0x0133, 0x0139 }, { 70, 70, 70, 70 } },
+            { { 0x0125, 0x012B, 0x0131, 0x0137 }, { 100, 100, 100, 100 } },
+            { { 0x0128, 0x012E, 0x0134, 0x013A }, { 150, 150, 150, 150 } },
+            { { 0x0126, 0x012C, 0x0132, 0x0138 }, { 300, 300, 300, 300 } },
+            { { 0x0129, 0x012F, 0x0135, 0x013B }, { 400, 400, 400, 400 } },
+        },
+    },
+    { /* character 6 */
+        {
+            { { 0x0140, 0x011D, 0x013E, 0x011E }, { 30, 50, 40, 40 } },
+            { { 0x0124, 0x0136, 0x0127, 0x0139 }, { 50, 50, 70, 70 } },
+            { { 0x010F, 0x010D, 0x0059, 0x005C }, { 150, 100, 100, 100 } },
+            { { 0x0125, 0x0137, 0x0128, 0x013A }, { 100, 100, 150, 150 } },
+            { { 0x0126, 0x0138, 0x0129, 0x013B }, { 300, 300, 400, 400 } },
+            { { 0x0107, 0x0109, 0x013F, 0x0146 }, { 999, 300, 300, 200 } },
+        },
+        {
+            { { 0x005F, 0x0060, 0x0061, 0x0062 }, { 40, 40, 40, 40 } },
+            { { 0x0059, 0x005C, 0x005F, 0x0061 }, { 50, 50, 40, 40 } },
+            { { 0x005F, 0x0060, 0x0061, 0x0062 }, { 80, 80, 80, 80 } },
+            { { 0x0059, 0x005C, 0x005F, 0x0061 }, { 100, 100, 80, 80 } },
+            { { 0x0052, 0x0053, 0x004F, 0x0066 }, { 400, 400, 400, 250 } },
+            { { 0x005A, 0x005C, 0x005F, 0x0061 }, { 300, 300, 250, 250 } },
+        },
+    },
+    { /* character 7 */
+        {
+            { { 0x0140, 0x011D, 0x013E, 0x0118 }, { 30, 50, 40, 40 } },
+            { { 0x0116, 0x0063, 0x0063, 0x0064 }, { 50, 40, 40, 40 } },
+            { { 0x0114, 0x0115, 0x011B, 0x011C }, { 150, 150, 150, 150 } },
+            { { 0x010F, 0x0111, 0x0112, 0x0113 }, { 150, 100, 100, 100 } },
+            { { 0x010C, 0x0109, 0x0146, 0x013F }, { 200, 300, 200, 300 } },
+            { { 0x013C, 0x013D, 0x0122, 0x0110 }, { 400, 400, 800, 800 } },
+        },
+        {
+            { { 0x0059, 0x005C, 0x005F, 0x0061 }, { 50, 50, 40, 40 } },
+            { { 0x012D, 0x0133, 0x0139, 0x0064 }, { 70, 70, 70, 40 } },
+            { { 0x005A, 0x005D, 0x0060, 0x0062 }, { 100, 100, 80, 80 } },
+            { { 0x012E, 0x0134, 0x013A, 0x0066 }, { 150, 150, 150, 80 } },
+            { { 0x0052, 0x0053, 0x0054, 0x004F }, { 400, 400, 400, 400 } },
+            { { 0x0129, 0x012F, 0x0135, 0x013B }, { 400, 400, 400, 400 } },
+        },
+    },
+};
+
+const u16 gSkillBoardRowCosts[8] = { 25, 35, 50, 70, 100, 200, 300, 0 };
 
 /* Type (high byte) of the skill-board node at page, row and column of character; 0 for row 0 of pages 2 and up. */
 u8 skillBoardNodeTypeGet(s32 character, s32 page, s32 row, s32 column) {
@@ -722,7 +1124,7 @@ u8 skillBoardNodeTypeGet(s32 character, s32 page, s32 row, s32 column) {
         if (row < 0) {
             return 0;
         }
-        return gSkillBoardUpperNodes[character][page][row][column] >> 8;
+        return gSkillBoardUpperNodes[character - 1][page][row].nodes[column] >> 8;
     }
     return gSkillBoardNodes[character - 1][page][row][column] >> 8;
 }
@@ -735,16 +1137,83 @@ u8 skillBoardNodeValueGet(s32 character, s32 page, s32 row, s32 column) {
         if (row < 0) {
             return 0;
         }
-        return gSkillBoardUpperNodes[character][page][row][column];
+        return gSkillBoardUpperNodes[character - 1][page][row].nodes[column];
     }
     return gSkillBoardNodes[character - 1][page][row][column];
 }
 
-INCLUDE_ASM("asm/main/nonmatchings/tu177", func_00223CE0);
+/* Cost of the skill-board node at page, row and column of character; 0 for row 0 of pages 2 and up. */
+u16 skillBoardNodeCostGet(s32 character, s32 page, s32 row, s32 column) {
+    if (page >= 2) {
+        page &= 1;
+        row--;
+        if (row < 0) {
+            return 0;
+        }
+        return gSkillBoardUpperNodes[character - 1][page][row].costs[column];
+    }
+    return gSkillBoardRowCosts[row];
+}
 
-INCLUDE_ASM("asm/main/nonmatchings/tu177", func_00223D58);
+#define SKILL_BOARD_ITEM_NODE_FIRST 0x59
+#define SKILL_BOARD_ITEM_NODE_LAST  0x66
 
-INCLUDE_ASM("asm/main/nonmatchings/tu177", func_00223DC0);
+/* Applies an item node (values 0x59..0x66) of the skill board: uses the item it stands for on character. */
+void skillBoardItemNodeApply(s32 character, s32 nodeValue) {
+    u8 itemIds[] = { 0x37, 0x3C, 0x3D, 0x3E, 0x3F, 0x40, 0x1D, 0x1E, 0x1F, 0x20, 0x22, 0x21, 0x23, 0x24 };
+
+    if (nodeValue >= SKILL_BOARD_ITEM_NODE_FIRST && nodeValue <= SKILL_BOARD_ITEM_NODE_LAST) {
+        unitUseBattleSlot(character, character, itemIds[nodeValue - SKILL_BOARD_ITEM_NODE_FIRST]);
+    }
+}
+
+/* Five bytes 3..7 right after the item ids above. Nothing in the game reads them. */
+const u8 D_00538798[5] = { 3, 4, 5, 6, 7 };
+
+/* Learns the skill-board node at page, row and column of character: sets its slot bit, applies the node by type
+   and pays its cost from the character's experience points (clamped at 0). */
+void skillBoardNodeLearn(s32 character, s32 page, s32 row, s32 column)
+{
+  s32 nodeValue;
+  s32 nodeType;
+  Ov02ExpRecord *expRecord;
+  s32 expPoints;
+  s32 recordStrideOffset;
+
+  recordStrideOffset = character * 0x24;
+  gRecordSlotBitTable[((page >> 1) * 8) + (row + recordStrideOffset)] |= 1 << (column + ((page & 1) * 4));
+  nodeType = skillBoardNodeTypeGet(character, page, row, column);
+  nodeValue = skillBoardNodeValueGet(character, page, row, column);
+  switch (nodeType)
+  {
+    case 2:
+      ov02ItemFlagSet(character, nodeValue);
+      break;
+    case 1:
+      ov02SlotFlagSet(character, nodeValue);
+      break;
+    case 0:
+      if (ov02ExpRecordFlagIsSet(character, nodeValue) || (nodeValue >= 0x5E && nodeValue <= 0x66))
+      {
+        skillBoardItemNodeApply(character, nodeValue);
+      }
+      else
+      {
+        ov02ExpRecordFlagSet(character, nodeValue);
+      }
+      break;
+    case 3:
+      ov02ActionKeyAdd(character, nodeValue);
+      break;
+  }
+  expRecord = ov02GetExpRecord(character);
+  expPoints = expRecord->expPoints - skillBoardNodeCostGet(character, page, row, column);
+  if (expPoints < 0)
+  {
+    expPoints = 0;
+  }
+  expRecord->expPoints = expPoints;
+}
 
 extern EquipDescriptor gEquipDescriptors[];
 

@@ -78611,45 +78611,45 @@
     },
     {
      "binding": "GLOBAL",
-     "name": "recordSlotFieldBitTest",
+     "name": "skillBoardRowBitTest",
      "size": 72,
-     "splat_name": "recordSlotFieldBitTest",
+     "splat_name": "skillBoardRowBitTest",
      "va": "0x002238e8",
      "name_basis": "address",
      "provenance": "estimated"
     },
     {
      "binding": "GLOBAL",
-     "name": "recordSlotFlagApply",
+     "name": "skillBoardLastRowNodeLearn",
      "size": 28,
-     "splat_name": "recordSlotFlagApply",
+     "splat_name": "skillBoardLastRowNodeLearn",
      "va": "0x00223930",
      "name_basis": "address",
      "provenance": "estimated"
     },
     {
      "binding": "GLOBAL",
-     "name": "recordSlotFlagTest",
+     "name": "skillBoardLastRowNodeTest",
      "size": 28,
-     "splat_name": "recordSlotFlagTest",
+     "splat_name": "skillBoardLastRowNodeTest",
      "va": "0x00223950",
      "name_basis": "address",
      "provenance": "estimated"
     },
     {
      "binding": "GLOBAL",
-     "name": "func_00223970",
+     "name": "skillBoardRowNibbleGet",
      "size": 64,
-     "splat_name": "func_00223970",
+     "splat_name": "skillBoardRowNibbleGet",
      "va": "0x00223970",
      "name_basis": "address",
      "provenance": "estimated"
     },
     {
      "binding": "GLOBAL",
-     "name": "func_002239B0",
+     "name": "skillBoardRowAvailable",
      "size": 320,
-     "splat_name": "func_002239B0",
+     "splat_name": "skillBoardRowAvailable",
      "va": "0x002239b0",
      "name_basis": "address",
      "provenance": "estimated"
@@ -78665,9 +78665,9 @@
     },
     {
      "binding": "GLOBAL",
-     "name": "func_00223B08",
+     "name": "skillBoardRowVisible",
      "size": 192,
-     "splat_name": "func_00223B08",
+     "splat_name": "skillBoardRowVisible",
      "va": "0x00223b08",
      "name_basis": "address",
      "provenance": "estimated"
@@ -78692,27 +78692,27 @@
     },
     {
      "binding": "GLOBAL",
-     "name": "func_00223CE0",
+     "name": "skillBoardNodeCostGet",
      "size": 116,
-     "splat_name": "func_00223CE0",
+     "splat_name": "skillBoardNodeCostGet",
      "va": "0x00223ce0",
      "name_basis": "address",
      "provenance": "estimated"
     },
     {
      "binding": "GLOBAL",
-     "name": "func_00223D58",
+     "name": "skillBoardItemNodeApply",
      "size": 104,
-     "splat_name": "func_00223D58",
+     "splat_name": "skillBoardItemNodeApply",
      "va": "0x00223d58",
      "name_basis": "address",
      "provenance": "estimated"
     },
     {
      "binding": "GLOBAL",
-     "name": "func_00223DC0",
+     "name": "skillBoardNodeLearn",
      "size": 428,
-     "splat_name": "func_00223DC0",
+     "splat_name": "skillBoardNodeLearn",
      "va": "0x00223dc0",
      "name_basis": "address",
      "provenance": "estimated"
