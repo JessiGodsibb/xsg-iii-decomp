@@ -8,8 +8,8 @@
 
 /* One row of the cell colour table: the colours of four cells, then the colour of the whole row. */
 typedef struct CellColourRow {
-    u32 cellColours[4];
-    u32 rowColour;
+    u32 cellColours[4];  /* +0x00 */
+    u32 rowColour;       /* +0x10 */
 } CellColourRow;
 
 extern CellColourRow gCellColourRows[];

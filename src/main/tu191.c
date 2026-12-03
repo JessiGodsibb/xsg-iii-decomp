@@ -454,7 +454,7 @@ typedef struct ShortPoint {
 } ShortPoint;
 
 /* Draws four layers of drawRotatedSquare at (x, y), one per quarter turn, using the low 16 bits of drawSize as the size. */
-void drawTiFramePosLayers(s32 x, s32 y, s32 drawSize) {
+void drawScreenPointLayers(s32 x, s32 y, s32 drawSize) {
     ShortPoint point;
     s32 drawSizeU16;
 
@@ -479,7 +479,7 @@ void drawSpinningPointLayers(u16 x, u16 y, u16 drawSize) {
     if (gScreenSpinAngle > 6.2831855f) {
         gScreenSpinAngle -= 6.2831855f;
     }
-    drawTiFramePosLayers(x, y, drawSize);
+    drawScreenPointLayers(x, y, drawSize);
     point.x = x;
     point.y = y;
     drawRotatedSquare(&point.x, drawSize, 1, gScreenSpinAngle);

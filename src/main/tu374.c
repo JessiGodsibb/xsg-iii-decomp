@@ -1013,7 +1013,6 @@ typedef struct SeVoiceCharacterInfo {
 } SeVoiceCharacterInfo;
 
 void fontQueueRectTwoColors(s16 *frame, s32 colorTop, s32 colorBottom, s32 mode);
-void fontQueueColorState(s32 color);
 void xglFontDrawStringScaled(s32 x, s32 y, u8 *text, s32 size);
 void xglFontQueueCursorSprite(s32 x, s32 y, s32 size);
 void xglFontDrawDigits(s32 x, s32 y, s32 value, s32 size);

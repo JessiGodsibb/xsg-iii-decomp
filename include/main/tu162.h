@@ -16,7 +16,7 @@ typedef struct FontRect {
 } FontRect;
 
 /* GS coordinate of a screen cell: 16 sub-pixel units per cell, origin offset 0x6FF8 / 0x71F8. The snapped variants
-   clear the low 3 bits (the whole-pixel grid font drawing positions text on). */
+   clear the low 3 bits (the 8-unit grid xglFontDrawStringScaled and xglFontDrawDigits position text on). */
 #define GS_PIXEL_MASK 0xFFF8
 #define CELL_GS_X(cellX) (((cellX) << 4) + 0x6FF8)
 #define CELL_GS_Y(cellY) (((cellY) << 4) + 0x71F8)
