@@ -9908,3 +9908,4 @@ func_00316C10 = 0x00316C10;
 func_00316C70 = 0x00316C70;
 func_00316CD0 = 0x00316CD0;
 func_00317270 = 0x00317270;
+PROVIDE(__fixunssfdi = 0x003098D0); /* libgcc: float to unsigned long long */

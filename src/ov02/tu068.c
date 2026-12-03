@@ -18,6 +18,10 @@
 #include "ov02/tu019.h"
 #include "ov02/unit_tbl.h"
 #include "ov02/tu065.h"
+#include "ov02/tu071.h"
+#include "ov02/tu095.h"
+#include "ov02/robo_attackseq.h"
+#include "main/runtime.h"
 
 typedef int s32;
 s32 func_001B60B8();
@@ -53,13 +57,10 @@ void battleResultReset();
 void gifStateResetTimings();
 void roboUnitTableSerialBump();
 void roboOrderReset();
-void roboAttackSeqClear();
 void ov02ArmedTriggerReset();
 void unitCommandSlotsReset();
 void battleSourceTableInit();
 void seInitFlagClearThunk();
-void roboBattleFlowInit();
-void *memset(void *dest, s32 value, unsigned int count);
 
 void ov02BattleStateReset(void) {
     memset(&gRoboBattleTable, 0, sizeof(RoboBattleTable));
@@ -96,7 +97,6 @@ void ov02BattleStateReset(void) {
 extern XglRenderStateBlock D_004C8390;      /* main render state block */
 void roboScriptReleaseThreads(void);
 void soundSlotsShutdown(void);
-void func_00AA2420(BattleActor *actor, s32 flag);
 void monsRecordDestroy(RoboBattleState *state);
 void battleSourceTableInitWithCallback(void);
 
@@ -107,7 +107,7 @@ void ov02BattleShutdown(void) {
     D_004C8390.finalPacketCallbacks[RENDER_FINAL_CALLBACK_BATTLE] = 0;
     calcPara2Org();
     for (i = 0; i < ROBO_BATTLE_UNIT_COUNT; i++) {
-        func_00AA2420(&gRoboBattleTable.units[i], 0);
+        battleActorRemove(&gRoboBattleTable.units[i], 0);
     }
     monsRecordDestroy(&gRoboBattleTable.state);
     battleSourceTableInitWithCallback();

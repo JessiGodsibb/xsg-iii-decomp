@@ -1,14 +1,8 @@
 #include "common.h"
 #include "shared.h"
 
-enum GlowRsrc {
-    XAct_Rsrc_MDL,
-    XAct_Rsrc_TEX
-};
-
 #include "main/tu007.h"
 #include "main/xenoActor.h"
-
 
 extern struct PadRecord PadData[2];
 extern void *gifStateModeHook[];

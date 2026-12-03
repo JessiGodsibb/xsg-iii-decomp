@@ -29,7 +29,6 @@ struct PoolBlockTag {
 
 extern PoolBlockTag *gPoolActiveTagHead;
 extern s32 D_0055029C;
-void *memset(void *dest, s32 value, s32 size);
 
 /* Initialises the pool: the whole region becomes one free block (blockUnits excludes its own header). */
 void func_001B64D8(PoolBlockTag *poolBase, unsigned int poolBytes) {

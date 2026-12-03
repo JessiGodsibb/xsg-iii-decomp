@@ -5,6 +5,9 @@
 #include "shared.h"
 #include "quadword.h"
 #include "ov02/tu063.h"
+#include "main/assert_fail.h"
+#include "main/xgl_font_codes.h"
+#include "main/runtime.h"
 
 typedef signed char s8;
 typedef int s32;
@@ -23,26 +26,51 @@ f32 xglCameraGetDefaultScale(void) {
     return ((CameraTail *) xglStudioGetCamera2(0))->defaultScale;
 }
 
-INCLUDE_ASM("asm/nonmatchings/ov02/tu063", func_00A9AD10);
+extern char gTextBuildBuffer[];
 
-extern unsigned char D_00AB91D0[];
-s32 sprintf();
+/* Builds gTextBuildBuffer: font control codes for the color and the scale (xgl_font_codes.h; 1.0 is 0x80 for a color
+ * component and 16 for the scale), then text.
+ * Codegen: indexed stores (out[n] = ...) with a separate buffer local differ by 57 words; the running cursor (*out++)
+ * with the global returned directly matches the original.
+ */
+char *textBuildColored(const char *text, f32 red, f32 green, f32 blue, f32 scale) {
+    char *out = gTextBuildBuffer;
+
+    *out++ = FONT_OP_COLOR;
+    *out++ = (u32) (red * 128.0f);
+    *out++ = (u32) (green * 128.0f);
+    *out++ = (u32) (blue * 128.0f);
+    *out++ = FONT_OP_STYLE;
+    *out++ = FONT_STYLE_PROPORTIONAL | FONT_STYLE_WIDE_ASCII;
+    *out++ = FONT_OP_EFFECT_MODE;
+    *out++ = 3;
+    *out++ = FONT_OP_EFFECT_PARAMS;
+    *out++ = 1;
+    *out++ = 1;
+    *out++ = 0;
+    *out++ = 0;
+    *out++ = 0;
+    *out++ = FONT_OP_SCALE;
+    *out++ = (s32) (scale * 16.0f);
+    *out = (s32) (scale * 16.0f);
+    strcpy(out + 1, text);
+    return gTextBuildBuffer;
+}
+
+extern const char D_00AB91D0[];
 /* K&R form for these callers; src/main/tu058.c declares the prototype. */
 char *strncpy();
-/* The main/runtime.h form; that header is not included: its sprintf conflicts with the one above. */
-unsigned int strlen(const char *text);
 
-s32 formatCopyName(s32 nameBuffer, s32 nameBufferSize) {
-    s32 formattedName[0x80];
+char *formatCopyName(char *nameBuffer, s32 nameBufferSize) {
+    char formattedName[0x200];
 
-    sprintf(&formattedName[0], D_00AB91D0);
-    strncpy(nameBuffer, &formattedName[0], nameBufferSize);
+    sprintf(formattedName, D_00AB91D0);
+    strncpy(nameBuffer, formattedName, nameBufferSize);
     return nameBuffer;
 }
 
 extern const char gPathCopyAssertMessage[];
 extern const char gPathCopyAssertFile[];
-void assertFailed(const char *message, const char *file, int line);
 s8 *func_0030EF48(const s8 *, s32);
 
 /* Copies the directory part of the path src (everything before its last '\\' or '/') into dst. */
@@ -166,7 +194,7 @@ s8 *pathCopyWithSeparator(s8 *dst, s32 count, const s8 *src, s8 separator) {
     return dst;
 }
 
-INCLUDE_ASM("asm/nonmatchings/ov02/tu063", func_00A9B2B8);
+INCLUDE_ASM("asm/nonmatchings/ov02/tu063", keysFindSegment);
 
 void *memset(void *s, int c, unsigned int n);
 
@@ -191,4 +219,31 @@ void vectorRowsInit(VectorRows *rows, void *keys, s32 keyCount, const Vector4 *i
 
 INCLUDE_ASM("asm/nonmatchings/ov02/tu063", func_00A9B5A8);
 
-INCLUDE_ASM("asm/nonmatchings/ov02/tu063", func_00A9B8D8);
+/* Written by keysFindSegment: the four keys around a time (indices clamped to the table) and the
+ * fraction of the way from the second to the third. */
+typedef struct KeySegment {
+    s32 index[4];
+    f32 t;
+} KeySegment;
+
+s32 keysFindSegment(const void *keys, s32 stride, s32 keyCount, KeySegment *segment, f32 time);
+
+s32 scalarKeysInterpolate(const ScalarKey *keys, s32 keyCount, f32 *valueOut, f32 time) {
+    KeySegment segment;
+    f32 t;
+    f32 t2;
+    f32 t3;
+
+    if (keysFindSegment(keys, sizeof(ScalarKey), keyCount, &segment, time) == 0) {
+        return 0;
+    }
+    t = segment.t;
+    t2 = t * t;
+    t3 = t2 * t;
+    /* Every basis row keeps all four coefficients: writing the first as -t3 + 2t2 - t differs in 39 words. */
+    *valueOut = 0.5f * ((-1.0f * t3 + 2.0f * t2 - 1.0f * t + 0.0f) * keys[segment.index[0]].value
+                      + (3.0f * t3 - 5.0f * t2 + 0.0f * t + 2.0f) * keys[segment.index[1]].value
+                      + (-3.0f * t3 + 4.0f * t2 + 1.0f * t + 0.0f) * keys[segment.index[2]].value
+                      + (1.0f * t3 - 1.0f * t2 + 0.0f * t + 0.0f) * keys[segment.index[3]].value);
+    return 1;
+}

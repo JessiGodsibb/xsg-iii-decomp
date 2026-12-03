@@ -6,11 +6,7 @@
 #include "main/xgl_2.h"
 
 enum XstAnimTestRsrc {
-    XAct_Rsrc_MDL,
-    XAct_Rsrc_TEX,
-    XAct_Rsrc_XHR,
-    XAct_Rsrc_3,
-    XAct_Rsrc_XST = 14
+    XAct_Rsrc_XST = 14 /* the xst slot lies beyond XActRsrc */
 };
 
 typedef struct XstAnimTestPaths {

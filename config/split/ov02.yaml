@@ -131,7 +131,7 @@ segments:
       - [0x262F8, c, ov02/tu074]
       - [0x27348, c, ov02/tu075]
       - [0x27518, c, ov02/robo_param]
-      - [0x28010, c, ov02/robo_attackseq]
+      - [0x28160, c, ov02/robo_attackseq]
       - [0x28890, c, ov02/tu078]
       - [0x2C628, c, ov02/tu079]
       - [0x2CBC8, c, ov02/tu080]

@@ -4,6 +4,7 @@
 
 /* The attack sequence of ov02/robo_attackseq (also used by tu078 and tu079). */
 
+#include "ov02/tu003.h"
 #include "ov02/robo_battle_table.h"
 
 /* The move script distance of roboAttackSeqSetupFlags for a far or unlevel attack (else 0). */
@@ -34,19 +35,24 @@ typedef struct RoboAttackSeq {
     int attackPhase;                    /* 0x00: 1 while the callback runs in roboAttackSeqUpdate */
     RoboAttackSeqHandler handler;       /* 0x04 */
     int idleFrames;                     /* 0x0C: counts up to 0x14 before the start poll */
-    signed char *unk_10;                /* 0x10: func_00AAB628 tests its byte at +7 */
+    /* 0x10: the record of the running attack, a tech record for a queued command; func_00AAAAA0 also stores action and
+     * battle slot records here. */
+    CombatCommand *tech;
     const char *attackName;             /* 0x14: the %s of roboAttackSeqStartMoveScript's failure message */
-    int unk_18;                         /* 0x18: set to 1 when a record state is posted */
+    int bonusState;                     /* 0x18: 0 undecided, 1 no bonus (set when a record state is posted), 2 bonus granted */
     unsigned int unk_1C;                /* 0x1C: 0..2, selects the result of func_00AAB628 */
-    unsigned char unmodeled_20[0x4];
+    int unk_20;                         /* 0x20: func_00AA8210 and func_00AA8390 clear it with the role exchange */
     int startRequested;                 /* 0x24 */
-    /* 0x28: func_00AA7ED0 sets 10 and func_00AAAAA0 clears it; func_00AAA0F8 decrements it while positive, then calls
-     * roboAttackSeqIsStartReady, which requires it to be <= 0. */
+    /* 0x28: roboAttackSeqUpdateBonus sets 10 and func_00AAAAA0 clears it; func_00AAA0F8 decrements it while positive,
+     * then calls roboAttackSeqIsStartReady, which requires it to be <= 0. */
     int startDelayFrames;
     int targetScriptPending;            /* 0x2C: set by func_00AA8180; the hit state restarts the target's script */
     int attackStartPending;             /* 0x30: set by func_00AA8348; the hit state returns to as_state_attack_start */
     int keyRangeResetRequested;         /* 0x34: consumed by roboAttackSeqResetKeyRanges */
-    unsigned char unmodeled_38[0x8];
+    /* 0x38: when nonzero, roboAttackSeqStartAttackerScript sets bit 3 of MoveScriptParam.selectFlags */
+    int moveSelectBit3;
+    /* 0x3C: when nonzero, roboAttackSeqStartAttackerScript sets bit 1 of MoveScriptParam.selectFlags */
+    int moveSelectBit1;
     int pendingHandle;                  /* 0x40 */
     int pendingCount;                   /* 0x44 */
     unsigned char unmodeled_48[0x4];
@@ -55,8 +61,10 @@ typedef struct RoboAttackSeq {
     BattleActor *requestTarget;         /* 0x54: the actor whose move script roboAttackSeqApplyParams starts */
     int categoryBit;                    /* 0x58: moveScriptCategoryGet turns it into MoveScriptParam.category */
     BattleActor *targetActor;           /* 0x5C */
-    unsigned char unmodeled_60[0x10];
-    int unk_70;                         /* 0x70: func_00AAB628 returns 2 for 1 and 3 for 2 */
+    unsigned char unmodeled_60[0x8];
+    int roundsDone;                     /* 0x68: roboAttackSeqUpdateBonus selects state 5 while it is below bonusRoundsGranted */
+    int bonusLevel;                     /* 0x6C: roboAttackSeqUpdateBonus needs 2 or more for a bonus roll, 3 for two rounds */
+    int bonusRoundsGranted;             /* 0x70: 1 or 2; func_00AAB628 returns 2 for 1 and 3 for 2 */
     unsigned char unmodeled_74[0x4];
     float moveDistance;                 /* 0x78: MoveScriptParam.distance, 0 or 80 */
     int hasSavedStats;                  /* 0x7C: set by roboAttackSeqSaveStats, cleared by roboAttackSeqRestoreStats */
@@ -64,5 +72,7 @@ typedef struct RoboAttackSeq {
 } RoboAttackSeq;
 
 RoboAttackSeq *roboAttackSeqGetState(void);
+void roboAttackSeqClear(void);
+void roboAttackSeqEnd(void);
 
 #endif /* INCLUDE_OV02_ROBO_ATTACKSEQ_H */

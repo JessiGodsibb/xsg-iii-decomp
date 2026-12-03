@@ -57,6 +57,13 @@
 #define GIF_REGS_RGBAQ_XYZ2_X4 0x055551ee
 #define GIF_REGS_RGBAQ_ST_XYZ2_X4 0x252521ee
 
+/* GIFtag fields (GS manual), for tags whose NLOOP is only known at run time. */
+#define GIF_SET_TAG(nloop, eop, pre, prim, flg, nreg) \
+    ((u64)(nloop) | ((u64)(eop) << 15) | ((u64)(pre) << 46) | ((u64)(prim) << 47) | ((u64)(flg) << 58) \
+     | ((u64)(nreg) << 60))
+/* GIFtag FLG value: the data that follows is an image transfer. */
+#define GIF_FLG_IMAGE 2
+
 /* Appends one A+D register write (value, then register address) at the u64 cursor p. */
 #define GS_PUT(p, reg, value) ((p)[0] = (value), (p)[1] = (reg), (p) += 2)
 
@@ -94,7 +101,9 @@
 
 /* PRIM values: the line strip, the sprite primitive, with alpha blending (ABE 0x40), and the textured sprite
    (TME 0x10, FST 0x100). */
+#define GS_PRIM_LINE 0x01
 #define GS_PRIM_LINE_STRIP 0x02
+#define GS_PRIM_TRIANGLE_STRIP 0x04
 #define GS_PRIM_SPRITE 0x06
 #define GS_PRIM_SPRITE_ABE 0x46
 #define GS_PRIM_TEXTURED_SPRITE 0x156

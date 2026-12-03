@@ -19,33 +19,11 @@
 #include "ov02/unit_side_table.h"
 #include "ov02/tu048.h"
 #include "ov02/unit_tbl.h"
+#include "main/xeno_actor_motion.h"
 
 struct XenoActor;
 
-/* Indices of XenoActor.rsrc: the model pack (.pxy, xenoActor.c reads it as PxyModelHeader *), the texture (.txy), the
- * hierarchy (.xhr, XenoActorAllocMatrices builds the matrices from it), the motion tables (.xap: slot n is
- * XAct_Rsrc_XAP + n, slots 0..5 = indices 4..9) and a few entries xenoActor.c reads as pointers. The names of the
- * first seven are those of the original's asserts; no assert names the rest. */
-enum XActRsrc {
-    XAct_Rsrc_MDL,
-    XAct_Rsrc_TEX,
-    XAct_Rsrc_XHR,
-    XAct_Rsrc_3,                            /* entry passed to tiMRPackageSetAnimData */
-    XAct_Rsrc_XAP,                          /* OffsetTable * of slot 0 */
-    XAct_Rsrc_5,
-    XAct_Rsrc_XAP_Ext2,
-    XAct_Rsrc_7,
-    XAct_Rsrc_SlotEntry,                    /* slot 4, read as an int entry (the motion set's second entry) */
-    XAct_Rsrc_SlotTableB,                   /* slot 5, read as another table */
-    XAct_Rsrc_PAM,                          /* non-zero when a PAM pose is active */
-    XAct_Rsrc_EntryTableC,                  /* tiMRPackage range entry C */
-    XAct_Rsrc_Count
-};
-
-void XenoActorSetMode(struct XenoActor *actor, int mode);
-void XenoActorEnableChannel(struct XenoActor *actor);
 void XenoActorEnableChannelB(struct XenoActor *actor);
-void XenoActorSetChannelValue(struct XenoActor *actor, float value);
 void XenoActorSetChannelValueB(struct XenoActor *actor, float value);
 void XenoActorSetSelector(struct XenoActor *actor, int selector);
 
@@ -487,7 +465,66 @@ s32 unitCmdStartCodeA(BattleUnit *battleUnit) {
     return 0;
 }
 
-INCLUDE_ASM("asm/nonmatchings/ov02/tu061", func_00A99ED8);
+/* Runs one frame of a unit command that calls the slot record and the short z step. Each step returns from its own
+ * case in the switch, with a shared return 0 after it: an if-chain with a single exit differs by 55 words. The
+ * packed faceTarget word is read before the record: loading the record first differs by 2 words. The zero arm of the
+ * reverse flag is a ternary: an if that sets reverse = 0 first differs by 3 words. */
+/* command->faceTarget carries the packed kind/flag word and command->code the record's unit pointer for this command
+ * kind, as its producer in tu044.c (about line 657) stores them; BattleUnitCommand (main/res_get_path.h) declares them
+ * as BattleUnit * and int. */
+s32 func_00A99ED8(BattleUnit *battleUnit, BattleUnitCommand *command) {
+    CombatCommand *record;
+    s32 packed;
+    s32 kind;
+    s32 flag;
+    s32 reverse;
+
+    packed = (s32) command->faceTarget;
+    kind = packed & 0xFF;
+    flag = (packed >> 8) & 0xFF;
+    record = (CombatCommand *) command->state;
+    switch (battleUnit->commandQueue.commandSteps) {
+    case 0:
+        unitSetModeMotion(battleUnit, record, kind, flag);
+        reverse = command->code != 0 ? ((BattleUnit *) command->code)->targetingFlags & 0x80 : 0;
+        if (record != 0 && (record->moveFlags & OV02_SLOT_NO_SHORT_STEP) == 0) {
+            unitSetupShortStep(battleUnit, reverse);
+        }
+        battleUnit->commandQueue.commandSteps += 1;
+        break;
+    case 1:
+        if (kind != 2 && record != 0 && (record->flags & (OV02_SLOT_REFRESH_ON_DONE | OV02_SLOT_SINGLE_REACTION)) == 0
+            && (record->moveFlags & OV02_SLOT_NO_SHORT_STEP) == 0) {
+            if (unitUpdateShortStep(battleUnit) != 0) {
+                battleUnit->commandQueue.commandSteps += 1;
+            }
+        }
+        /* fall through */
+    case 2:
+        if (unitIsActorDone(battleUnit) != 0) {
+            battleUnit->targetingFlags &= ~BATTLE_UNIT_COMMAND_ACTIVE;
+            if (battleUnit->stats->hp == 0) {
+                return 1;
+            }
+            if (kind == 2) {
+                unitActorNudgeZ(battleUnit);
+                unitSetMotionPhase(battleUnit, 0x12);
+                battleUnit->commandQueue.commandSteps = 3;
+                break;
+            }
+            unitRefreshPhase(battleUnit);
+            return 1;
+        }
+        break;
+    default:
+        if (unitIsActorDone(battleUnit) != 0) {
+            unitRefreshPhase(battleUnit);
+            return 1;
+        }
+        break;
+    }
+    return 0;
+}
 
 s32 unitCmdWaitClearActive(BattleUnit *battleUnit) {
     if (battleUnit->commandQueue.commandSteps == 0) {

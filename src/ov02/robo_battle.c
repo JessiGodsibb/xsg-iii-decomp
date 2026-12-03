@@ -6,14 +6,20 @@
 #include "ov02/robo_battle_table.h"
 #include "ov02/robo_battle.h"
 #include "ov02/unit_tbl.h"
-
-INCLUDE_ASM("asm/nonmatchings/ov02/robo_battle", func_00AA00F8);
-
-INCLUDE_ASM("asm/nonmatchings/ov02/robo_battle", func_00AA0650);
-
-INCLUDE_ASM("asm/nonmatchings/ov02/robo_battle", func_00AA07D8);
-
-INCLUDE_ASM("asm/nonmatchings/ov02/robo_battle", func_00AA0910);
+#include "main/assert_fail.h"
+#include "ov02/tu071.h"
+#include "ov02/tu095.h"
+#include "ov02/robo_order.h"
+#include "ov02/robo_script.h"
+#include "ov02/robo_param.h"
+#include "ov02/robo_attackseq.h"
+#include "ov02/tu074.h"
+#include "ov02/tu083.h"
+#include "main/tu176.h"
+#include "main/xenoActor.h"
+#include "ov02/tu040.h"
+#include "main/tu237.h"
+#include "main/runtime.h"
 
 typedef int s32;
 typedef unsigned char u8;
@@ -27,16 +33,92 @@ extern const char gRoboUnitAddMessage[];
 extern const char gRoboUnitIndexAssert[];
 extern const char gRoboUnitIndexAssertFormat[];
 
-void assertFailed(const char *message, const char *file, int line);
-void func_001936F0(const char *file, s32 line, const char *message, s32 value);
-void func_001936A8();
 void func_00A9DD70(void);
 /* Unprototyped: it takes a unit index, which roboCurrentBattleUnitGet leaves in $a0 from its own caller. */
-u32 func_00AA1300(void);
-s32 roboCurrentIsPlayer(void);
-s32 battleActorHasUnitHandle(void *unit);
 void sefResetEffectWorld();
 void sefReleaseUnlistedOwnerRecords();
+s32 func_00AAD5B8(void);
+void func_00AB1100(void);
+/* void here: declared s32 roboBattleTurnBegin differs by 2 words. */
+void roboBattleFlowSetState(s32 kind, const char *file, s32 line);
+extern const char gRoboOrderPosAssert[];
+
+INCLUDE_ASM("asm/nonmatchings/ov02/robo_battle", func_00AA00F8);
+
+/* The records of enemyRecordTableGet that are listed; entryId is 0 if the slot is unused. The table has
+ * ENEMY_RECORD_COUNT (6) records, but a formation holds at most five enemies (BlockEntry.ids[5]): formationPickEntry
+ * clears records 0..4 and formationBuild places five (formationPlaceRecords(..., 5)), so the sixth record is never
+ * filled and the list stops at five. */
+#define ENEMY_RECORD_SLOTS 5
+/* The type of its definition in main/xgl_2.c; not declared in xgl_2.h: that header redefines the struct XglCamera of
+ * main/tu237.h (included above), and main/filter.c needs a u32 declaration (1 byte differs with this one). */
+unsigned short xglSRand(void);
+
+/* Collects the enemy ids of the enemy record table, then adds copies of randomly chosen ones as formationPickEntry asks. */
+void roboEnemyListBuild(void) {
+    s32 i;
+    s32 pending = 0;
+    s32 count;
+    FormationRecord *records;
+
+    memset(&gRoboEnemyList, 0, sizeof(gRoboEnemyList));
+    /* Empty delay loops (unk_04 here, one per listed enemy at the end). */
+    for (i = 0; i < gSbThreadBlock.unk_04; i++) {
+    }
+    if (gSbThreadBlock.unk_00 != 0) {
+        pending = formationPickEntry();
+    }
+    records = enemyRecordTableGet();
+    /* Pointer walk: compiled with the table indexed by i, 4 words differ. */
+    for (i = 0; i < ENEMY_RECORD_SLOTS; i++, records++) {
+        if (records->entryId != 0) {
+            gRoboEnemyList.ids[gRoboEnemyList.count++] = records->entryId;
+        }
+    }
+    count = gRoboEnemyList.count;
+    for (i = 0; i < pending; i++) {
+        gRoboEnemyList.ids[gRoboEnemyList.count++] = gRoboEnemyList.ids[xglSRand() % count];
+    }
+    for (i = 0; i < gRoboEnemyList.count; i++) {
+    }
+}
+
+/* Starts the turn order, resets the flow, the attack sequence and every actor, and enters flow state 1. */
+void roboBattleRoundStart(void) {
+    s32 index;
+    s32 flag;
+    s32 counter;
+    BattleActor *actor;
+
+    roboOrderStart(gRoboBattleTable.secondaryCounter);
+    func_00AB1100();
+    /* unk_2840 is cleared first: with resumeRequested first, 4 words differ. */
+    gRoboBattleTable.unk_2840 = 0;
+    gRoboBattleTable.resumeRequested = 0;
+    roboBattleFlowInit();
+    func_00AAD5B8();
+    roboAttackSeqClear();
+    for (index = 0; index < ROBO_BATTLE_UNIT_COUNT; index++) {
+        actor = roboBattleUnitGet(index, gRoboBattleSourceFile, 0x1BF);
+        if (battleActorHasUnitHandle(actor) != 0) {
+            func_00AA2D88(actor);
+        }
+    }
+    for (index = 0; index < ROBO_BATTLE_UNIT_COUNT; index++) {
+        actor = roboBattleUnitGet(index, gRoboBattleSourceFile, 0x1CA);
+        if (battleActorHasUnitHandle(actor) != 0 && roboParamPointsAreFixed(actor) != 0) {
+            ROBO_ACTOR_STATS(actor)->currentPoints = 0;
+        }
+    }
+    flag = roboOrderGetFlag();
+    counter = roboOrderGetCounter();
+    if (flag >= counter) {
+        assertFailed(gRoboOrderPosAssert, gRoboBattleSourceFile, 0x1D3);
+    }
+    roboBattleFlowSetState(1, gRoboBattleSourceFile, 0x1D5);
+}
+
+INCLUDE_ASM("asm/nonmatchings/ov02/robo_battle", func_00AA0910);
 
 void roboSceneHookCall(void) {
     func_00A9DD70();
@@ -72,20 +154,14 @@ void roboBattleEndedClear(void) {
 
 extern const char gRoboThinkName[];         /* "think" */
 
-s32 roboOrderGetFlag(void);
 void func_00AADE80(void);
 void roboParamEnsureActive(void);
 void roboSetActive(s32 active);
-void roboAttackSeqClear(void);
 void pxyObjectResetWord1B4(RoboBattleState *object);
 void entryTeardown(void);
-void func_00AA39A8(BattleActor *actor);
 s32 func_00AA1928(void);
 void battleActorBeginEntry(BattleActor *actor);
-s32 func_00AB1AE8(const char *name, s32 mode, BattleActor *actor, s32 arg3, s32 arg4);
 s32 func_00AAD490(BattleActor *actor);
-/* void here: declared s32 roboBattleTurnBegin differs by 2 words. */
-void roboBattleFlowSetState(s32 kind, const char *file, s32 line);
 
 /* Resets every battle actor, begins the entry of the order's current unit and sets battle flow state 0. */
 void roboBattleTurnBegin(void) {
@@ -101,7 +177,7 @@ void roboBattleTurnBegin(void) {
     pxyObjectResetWord1B4(roboBattleStateBlockGet());
     entryTeardown();
     for (slot = 0; slot < ROBO_BATTLE_UNIT_COUNT; slot++) {
-        func_00AA39A8(roboBattleUnitGet(slot, gRoboBattleSourceFile, 0x2B2));
+        battleActorResetForTurn(roboBattleUnitGet(slot, gRoboBattleSourceFile, 0x2B2));
     }
     actor = roboBattleUnitGet(func_00AA1928(), gRoboBattleSourceFile, 0x2B5);
     battleActorBeginEntry(actor);
@@ -125,7 +201,66 @@ void roboBattleUnitRegister(BattleActor *battleUnit)
     *battleUnitCounter += 1;
 }
 
-INCLUDE_ASM("asm/nonmatchings/ov02/robo_battle", func_00AA0DC8);
+/* BattleActor.actorFlags: a reserve member is to take the place of a dead unit ("RESERVER REPLASE"). */
+#define ROBO_ACTOR_FLAG_RESERVE_REPLACE 0x20
+
+extern const char gRoboReserveReplaceMessage[]; /* "RESERVER REPLASE new:%s" */
+extern const char gRoboDeadAssert[]; /* "pDead" */
+
+void func_00AA2698(BattleActor *actor);
+
+/* Brings in the reserve actor if it is flagged: takes a dead unit of its side out of the registered units
+   (players also swap roster entries) and appends the actor to the order. */
+void roboBattleReserveReplace(BattleActor *actor) {
+    BattleActor *dead;
+    BattleActor *candidate;
+    struct XenoActor *motion;
+    s32 deadRosterIndex;
+    s32 actorRosterIndex;
+    s32 i;
+
+    if (actor->actorFlags & ROBO_ACTOR_FLAG_RESERVE_REPLACE) {
+        func_001936F0(gRoboBattleSourceFile, 0x2D5, gRoboReserveReplaceMessage, actor->messageParam);
+        func_00AA2698(actor);
+        dead = 0;
+        if (!curActorModeIsOneOrTwo(roboBattleStateBlockGet())) {
+            motion = actor->battleUnit != 0 ? actor->battleUnit->motionActor : 0;
+            motion->shadowKind = 2;
+        }
+        battleActorStateSet(actor, 1, 0, 0);
+        if (roboCurrentIsPlayer(actor)) {
+            for (i = 0; i < gRoboBattleTable.battleUnitCount; i++) {
+                candidate = gRoboBattleTable.battleUnits[i];
+                if (candidate != 0 && roboCurrentIsPlayer(candidate)) {
+                    gRoboBattleTable.battleUnits[i] = 0;
+                    dead = candidate;
+                    break;
+                }
+            }
+            if (dead == 0) {
+                assertFailed(gRoboDeadAssert, gRoboBattleSourceFile, 0x2EA);
+            }
+            deadRosterIndex = battleRosterEntryIdIndexGet(dead->battle_key);
+            actorRosterIndex = battleRosterEntryIdIndexGet(actor->battle_key);
+            battleRosterEntrySwap(deadRosterIndex, actorRosterIndex, 1);
+        } else {
+            for (i = 0; i < gRoboBattleTable.battleUnitCount; i++) {
+                candidate = gRoboBattleTable.battleUnits[i];
+                if (candidate != 0 && roboCurrentIsEnemy(candidate)) {
+                    gRoboBattleTable.battleUnits[i] = 0;
+                    dead = candidate;
+                    break;
+                }
+            }
+        }
+        if (dead == 0) {
+            assertFailed(gRoboDeadAssert, gRoboBattleSourceFile, 0x2FB);
+        }
+        roboOrderAppend(roboBattleUnitSlot(actor));
+        battleClearEntryFlags();
+        actor->actorFlags &= ~ROBO_ACTOR_FLAG_RESERVE_REPLACE;
+    }
+}
 
 void roboNoopStep(void) {
 
@@ -140,7 +275,7 @@ void *roboBattleUnitGet(u32 battleSlotIndex, const char *caller_file, s32 caller
     return &gRoboBattleTable.units[battleSlotIndex];
 }
 
-INCLUDE_ASM("asm/nonmatchings/ov02/robo_battle", func_00AA1300);
+INCLUDE_ASM("asm/nonmatchings/ov02/robo_battle", roboBattleUnitSlot);
 
 BattleActor *roboBattleActorFindByUnit(BattleUnitSide *entry) {
     s32 index;
@@ -162,7 +297,6 @@ void *roboCurrentBattleUnitGet(s32 index) {
     return roboBattleActorFindByUnit(entry);
 }
 
-
 s32 roboUnitTblIndexFind(BattleActor *unit) {
     BattleUnit **table;
     s32 count;
@@ -183,12 +317,16 @@ RoboBattleState *roboBattleStateBlockGet(void) {
     return &gRoboBattleTable.state;
 }
 
-s32 roboCurrentIsPlayer(void) {
-    return func_00AA1300() < 4U;
+s32 roboCurrentIsPlayer(BattleActor *actor) {
+    s32 slot = roboBattleUnitSlot(actor);
+
+    return slot >= 0 && slot < ROBO_BATTLE_PLAYER_COUNT;
 }
 
-s32 roboCurrentIsEnemy(void) {
-    return func_00AA1300() - 4 < 9U;
+s32 roboCurrentIsEnemy(BattleActor *actor) {
+    s32 slot = roboBattleUnitSlot(actor);
+
+    return slot >= ROBO_BATTLE_PLAYER_COUNT && slot < ROBO_BATTLE_PLAYER_COUNT + ROBO_ENEMY_SLOT_COUNT;
 }
 
 s32 roboFirstSlotForSide(s32 isPlayer) {
@@ -203,8 +341,8 @@ s32 roboSlotCountForSide(s32 isPlayer) {
     return (isPlayer != 0) ? 4 : 9;
 }
 
-void roboGetSideRange(s32 unused_arg0, s32 sameSide, s32 *sideFirstSlot, s32 *sideEndSlot) {
-    if (roboCurrentIsPlayer() != 0) {
+void roboGetSideRange(BattleActor *actor, s32 sameSide, s32 *sideFirstSlot, s32 *sideEndSlot) {
+    if (roboCurrentIsPlayer(actor) != 0) {
         if (sameSide != 0) {
             *sideFirstSlot = 0;
             *sideEndSlot = 4;
@@ -328,8 +466,6 @@ void roboResumeRequest(s32 resumeAction) {
 s32 roboIsEnabled(void) {
     return 1;
 }
-
-void roboParamSetActive(BattleActor *actor, s32 isActive);
 
 void roboParamEnsureActive(void)
 {

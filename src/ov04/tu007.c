@@ -108,7 +108,6 @@ void textTemplatesInit(void)
 }
 
 s32 XenoActorCheckMode(struct XenoActor *actor, int motionSlot);
-s32 XenoActorEnableChannel(struct XenoActor *actor);
 
 void actorTableStartChannelValue(s16 actorIndex, s16 actorSelector, f32 channelValue) {
     MovingActorSlot *actorSlot;

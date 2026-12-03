@@ -6,6 +6,8 @@
 #include "main/xgl_2.h"
 #include "main/xgl_camera.h"
 #include "ov02/robo_attackseq.h"
+#include "ov02/tu009.h"
+#include "main/runtime.h"
 
 typedef int s32;
 typedef struct Ov02ArmedTrigger {
@@ -20,11 +22,11 @@ typedef struct Ov02ArmedTrigger {
 } Ov02ArmedTrigger;
 
 extern Ov02ArmedTrigger gOv02ArmedTrigger;
-/* Cleared by ov02ArmedTriggerReset; when non-zero, func_00AAB798 calls func_00AABC28 and activates the trigger. */
+/* Cleared by ov02ArmedTriggerReset; when non-zero, func_00AAB798 calls ov02DebugCameraUpdate and activates the
+ * trigger. */
 extern s32 gOv02ArmedTriggerRequest;
-void *memset(void *destination, s32 value, s32 size);
 void battleEnterModeOne(void);
-void func_00AABC28(void);
+void ov02DebugCameraUpdate(void);
 
 s32 func_00AAB628(void) {
     RoboAttackSeq *attackSeq;
@@ -35,10 +37,10 @@ s32 func_00AAB628(void) {
     switch (attackSeq->unk_1C) {
     case 0:
     case 1:
-        if (attackSeq->unk_18 == 2) {
-            if (attackSeq->unk_70 == 1) {
+        if (attackSeq->bonusState == 2) {
+            if (attackSeq->bonusRoundsGranted == 1) {
                 result = 2;
-            } else if (attackSeq->unk_70 == 2) {
+            } else if (attackSeq->bonusRoundsGranted == 2) {
                 result = 3;
             }
         } else {
@@ -46,7 +48,7 @@ s32 func_00AAB628(void) {
         }
         break;
     case 2:
-        if (attackSeq->unk_10 != 0 && attackSeq->unk_10[7] == 0) {
+        if (attackSeq->tech != 0 && attackSeq->tech->kind == 0) {
             result = 0;
         } else {
             result = 1;
@@ -92,7 +94,7 @@ void func_00AAB798(void)
     Ov02ArmedTrigger *trigger = &gOv02ArmedTrigger;
 
     if (gOv02ArmedTriggerRequest != 0) {
-        func_00AABC28();
+        ov02DebugCameraUpdate();
         trigger->active = 1;
     }
 }

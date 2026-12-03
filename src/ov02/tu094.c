@@ -7,6 +7,10 @@
 #include "ov02/tu013.h"
 #include "ov02/tu050.h"
 #include "ov02/tu004.h"
+#include "main/assert_fail.h"
+#include "ov02/tu063.h"
+#include "ov02/robo_battle.h"
+#include "ov02/tu081.h"
 
 typedef int s32;
 typedef unsigned char u8;
@@ -50,7 +54,6 @@ s32 roboStartCommandPlain(s32 actorId, s32 targetId, s32 commandValue) {
 INCLUDE_ASM("asm/nonmatchings/ov02/tu094", func_00AB3618);
 
 extern unsigned char D_00ABBBE0[];
-void *roboBattleUnitGet(u32 battleSlotIndex, const char *caller_file, s32 caller_line);
 
 s32 roboPairStatDelta(s32 *leftId, s32 *rightId) {
     BattleActor *left_unit;
@@ -132,10 +135,9 @@ INCLUDE_ASM("asm/nonmatchings/ov02/tu094", func_00AB3BE0);
 INCLUDE_ASM("asm/nonmatchings/ov02/tu094", func_00AB3CC8);
 
 extern unsigned char gRoboHitThresholdMessage[];
-s32 func_001936F0();
-s32 func_00A9B8D8(s32, s32, f32 *, f32);
 
-void roboUnitCalcHitThreshold(BattleActor *roboActor, s32 id, s32 actionMode, s32 *thresholdOut, s32 *percentOut) {
+void roboUnitCalcHitThreshold(BattleActor *roboActor, const ScalarKey *keys, s32 keyCount, s32 *thresholdOut,
+                              s32 *percentOut) {
     f32 hitThreshold;
     BattleStats *owner_stats;
     BattleStats *owner_base;
@@ -157,7 +159,7 @@ void roboUnitCalcHitThreshold(BattleActor *roboActor, s32 id, s32 actionMode, s3
     }
     divisor = owner_base->maxHp;
     percent = scaled_total / divisor;
-    if (func_00A9B8D8(id, actionMode, &hitThreshold, (0x64 - percent)) == 0) {
+    if (scalarKeysInterpolate(keys, keyCount, &hitThreshold, (0x64 - percent)) == 0) {
         func_001936F0(D_00ABBBE0, 0x253, gRoboHitThresholdMessage, roboActor->messageParam);
         return;
     }
@@ -168,44 +170,37 @@ void roboUnitCalcHitThreshold(BattleActor *roboActor, s32 id, s32 actionMode, s3
 
 INCLUDE_ASM("asm/nonmatchings/ov02/tu094", func_00AB3FE0);
 
-s32 func_00AA1300(s32);
-s32 queueRestartWithValue(BattleActor *, s32);
-s32 queueSetPair(BattleActor *, s32, s32);
-
-s32 roboUnitApplyFirstOwned(BattleActor *roboActor, s32 targetId, s32 *statIdList, s32 statIdCount) {
+void roboUnitApplyFirstOwned(BattleActor *roboActor, s32 targetId, s32 *statIdList, s32 statIdCount) {
     s32 *statIdCursor;
     s32 statIdIndex;
-    s32 restartResult;
+    s32 hasMore;
     s32 statId;
     s32 converted;
 
     statIdCursor = statIdList;
     statIdIndex = 0;
     for (;;) {
-        restartResult = statIdIndex < statIdCount;
+        hasMore = statIdIndex < statIdCount;
         statIdIndex += 1;
-        if (restartResult == 0) {
+        if (hasMore == 0) {
             break;
         }
         statId = *statIdCursor;
         statIdCursor += 1;
         if (roboUnitOwnedStat(roboActor, statId) != 0) {
-            converted = func_00AA1300(targetId);
+            converted = roboBattleUnitSlot((BattleActor *) targetId);
             queueSetPair(roboActor, statId, converted);
-            restartResult = queueRestartWithValue(roboActor, 0x12);
+            queueRestartWithValue(roboActor, 0x12);
             break;
         }
     }
-    return restartResult;
 }
 
 extern s32 gRoboOwnedStatIdsA[];
 extern s32 gRoboOwnedStatIdsB[];
 extern unsigned char gRoboRollMessage[];
-s32 queueIsEmpty();
 s32 func_00AB3240();
 s32 func_00AB3FE0();
-s32 roboUnitApplyFirstOwned();
 u32 xglSRand();
 
 void roboUnitRollAction(BattleActor *roboActor, s32 targetId, s32 actionMode) {
@@ -249,7 +244,7 @@ void roboUnitTickStatusEffects(BattleActor *roboActor, s32 chance)
     BattleStats *startStats;
     BattleStats *runningRestartStats;
 
-    if (!(queueIsEmpty() != 0))
+    if (!(queueIsEmpty(roboActor) != 0))
     {
         return;
     }

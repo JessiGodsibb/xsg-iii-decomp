@@ -9,6 +9,26 @@
 
 typedef struct XenoActor XenoActor;
 
+/* Indices of XenoActor.rsrc: the model pack (.pxy, xenoActor.c reads it as PxyModelHeader *), the texture (.txy), the
+ * hierarchy (.xhr, XenoActorAllocMatrices builds the matrices from it), the motion tables (.xap: slot n is
+ * XAct_Rsrc_XAP + n, slots 0..5 = indices 4..9) and a few entries xenoActor.c reads as pointers. The names of the
+ * first seven are those of the original's asserts; no assert names the rest. */
+enum XActRsrc {
+    XAct_Rsrc_MDL,
+    XAct_Rsrc_TEX,
+    XAct_Rsrc_XHR,
+    XAct_Rsrc_3,                            /* entry passed to tiMRPackageSetAnimData */
+    XAct_Rsrc_XAP,                          /* OffsetTable * of slot 0 */
+    XAct_Rsrc_5,
+    XAct_Rsrc_XAP_Ext2,
+    XAct_Rsrc_7,
+    XAct_Rsrc_SlotEntry,                    /* slot 4, read as an int entry (the motion set's second entry) */
+    XAct_Rsrc_SlotTableB,                   /* slot 5, read as another table */
+    XAct_Rsrc_PAM,                          /* non-zero when a PAM pose is active */
+    XAct_Rsrc_EntryTableC,                  /* tiMRPackage range entry C */
+    XAct_Rsrc_Count
+};
+
 /* XenoActor.drawFlags bits that ov02 sets: the actor is hidden, or fading (set by a fade's start). */
 #define ACTOR_STATE_HIDDEN 0x4
 #define ACTOR_STATE_FADING 0x10000
@@ -91,7 +111,7 @@ struct XenoActor {
     int drawFlags;                          /* +0x090 */
     float alpha;                            /* +0x094 */
     float unmodeled_098;                    /* +0x098: 1.0 in the actor init */
-    short unmodeled_09c;                    /* +0x09C: shadow kind 1..9, cleared by the actor init */
+    short shadowKind;                       /* +0x09C: shadow kind 1..9, cleared by the actor init */
     unsigned char unmodeled_09e[0xA0 - 0x9E];
     float unmodeled_0a0;                    /* +0x0A0 */
     int renderLevel;                        /* +0x0A4: the render level the draw passes to pxyAddRenderLevel */
@@ -185,6 +205,8 @@ struct XenoActor {
     unsigned char unmodeled_698[0x6A0 - 0x698];
     unsigned char collision[0x6D0 - 0x6A0]; /* +0x6A0: the block the actor init initializes (func_002A70E8) */
 };
+
+int XenoActorIsDone(XenoActor *actor);
 
 /* One motion state of the actor's TiMRPackage channel block (TiMRPackage.c's TiMRState, 0x50 bytes). */
 typedef struct XenoMotionState {
