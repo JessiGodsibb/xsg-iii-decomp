@@ -25966,64 +25966,29 @@
     {
      "range": [
       "0x003e72b8",
-      "0x003e72c8"
+      "0x003e72f4"
      ],
      "generated": [
       "0x003e72b8",
-      "0x003e72c8"
+      "0x003e72f4"
      ],
      "generated_by": [],
      "c_owned_symbols": [
-      "D_003E72B8"
+      "gCellColourRows"
      ],
      "c_input_spans": [
       {
        "section": ".data",
        "range": [
         "0x003e72b8",
-        "0x003e72c8"
+        "0x003e72f4"
        ],
        "object_range": [
         56,
-        72
+        116
        ],
        "symbols": [
-        "D_003E72B8"
-       ]
-      }
-     ],
-     "basis": {
-      "kind": "derived",
-      "tool": "tools/tu/data_carve.py derive",
-      "object": "build/main/build/c/tu166.o"
-     }
-    },
-    {
-     "range": [
-      "0x003e72c8",
-      "0x003e7300"
-     ],
-     "generated": [
-      "0x003e72c8",
-      "0x003e7300"
-     ],
-     "generated_by": [],
-     "c_owned_symbols": [
-      "D_003E72C8"
-     ],
-     "c_input_spans": [
-      {
-       "section": ".data",
-       "range": [
-        "0x003e72c8",
-        "0x003e7300"
-       ],
-       "object_range": [
-        72,
-        128
-       ],
-       "symbols": [
-        "D_003E72C8"
+        "gCellColourRows"
        ]
       }
      ],
@@ -26127,6 +26092,42 @@
       "kind": "derived",
       "tool": "tools/tu/data_carve.py derive",
       "object": "build/main/build/c/tu176.o"
+     }
+    }
+   ]
+  },
+  "main/tu177": {
+   ".rodata": [
+    {
+     "range": [
+      "0x00537e00",
+      "0x00537e80"
+     ],
+     "generated": [
+      "0x00537e00",
+      "0x00537e80"
+     ],
+     "generated_by": [
+      "equipSlotGet",
+      "itemDataGet",
+      "itemTextGet",
+      "characterSlotValuesCollect",
+      "skillBoardNodeTypeGet",
+      "skillBoardNodeValueGet"
+     ],
+     "c_owned_symbols": [
+      "jtbl_00537E00",
+      "jtbl_00537E30",
+      "jtbl_00537E50",
+      "gCharacterSlotValues"
+     ],
+     "also_referenced_by_c": [
+      "gSkillBoardUpperNodes"
+     ],
+     "basis": {
+      "kind": "derived",
+      "tool": "tools/tu/data_carve.py derive",
+      "object": "build/main/build/c/tu177.o"
      }
     }
    ]
@@ -87696,42 +87697,6 @@
       "kind": "derived",
       "tool": "tools/tu/data_carve.py derive",
       "object": "build/ov04/build/scaffold/src/ov04/tu022.o"
-     }
-    }
-   ]
-  },
-  "main/tu177": {
-   ".rodata": [
-    {
-     "range": [
-      "0x00537e00",
-      "0x00537e80"
-     ],
-     "generated": [
-      "0x00537e00",
-      "0x00537e80"
-     ],
-     "generated_by": [
-      "equipSlotGet",
-      "itemDataGet",
-      "itemTextGet",
-      "characterSlotValuesCollect",
-      "skillBoardNodeTypeGet",
-      "skillBoardNodeValueGet"
-     ],
-     "c_owned_symbols": [
-      "jtbl_00537E00",
-      "jtbl_00537E30",
-      "jtbl_00537E50",
-      "gCharacterSlotValues"
-     ],
-     "also_referenced_by_c": [
-      "gSkillBoardUpperNodes"
-     ],
-     "basis": {
-      "kind": "derived",
-      "tool": "tools/tu/data_carve.py derive",
-      "object": "build/main/build/c/tu177.o"
      }
     }
    ]

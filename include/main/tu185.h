@@ -7,12 +7,13 @@
 #include "shared.h"
 
 /* One entry key of a PagedTable: the low bits are the key the entry was appended with (bits 0..2 its kind, 1 = the
-   entry pointer is text), 0x100 marks a disabled entry, 0x200 an entry drawn with a rule under it. */
+   entry pointer is text); the flag bits are set per entry. */
 #define PAGED_TABLE_KEY_KIND_MASK 0x7
-#define PAGED_TABLE_KEY_RULE 0x200       /* an extra gap follows the entry */
-#define PAGED_TABLE_KEY_HIDDEN 0x400     /* neither frame nor text is drawn */
-#define PAGED_TABLE_KEY_DIMMED 0x800     /* drawn in the disabled colours */
-#define PAGED_TABLE_KEY_FIXED_FRAME 0x8000 /* the frame ignores the fade level */
+#define PAGED_TABLE_KEY_DISABLED 0x100      /* a greyed entry (tu177's equip menu sets it) */
+#define PAGED_TABLE_KEY_RULE 0x200          /* an extra gap follows the entry */
+#define PAGED_TABLE_KEY_HIDDEN 0x400        /* neither frame nor text is drawn */
+#define PAGED_TABLE_KEY_DIMMED 0x800        /* drawn in the disabled colours */
+#define PAGED_TABLE_KEY_FIXED_FRAME 0x8000  /* the frame ignores the fade level */
 typedef struct PagedTableKey {
     u16 flags;
 } PagedTableKey;

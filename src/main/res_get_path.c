@@ -561,7 +561,6 @@ XglPacket *xglPacketGetCurrent(void);
 void sceVif1PkCnt(XglPacket *packet, unsigned int count);
 void sceVif1PkAddDataN(XglPacket *packet, const void *data, unsigned int qwc);
 void sceVif1PkRef(XglPacket *packet, const void *data, unsigned int qwc, unsigned int a, unsigned int b, unsigned int c);
-void fontQueueColorState(int mask);
 void fontQueueSprite(unsigned short startX, unsigned short startY, unsigned short endX, unsigned short endY);
 void nmlPacketGsInit(void);
 int xglFontGetColorIndex(void);

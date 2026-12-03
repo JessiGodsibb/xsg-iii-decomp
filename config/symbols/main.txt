@@ -11286,6 +11286,7 @@ gFontRowFlagTable = 0x00538D40;
 gFontGlyphWidthTable = 0x00538DB8;
 gScreenSpinAngle = 0x00550C2C;
 gFontVifBlock = 0x003E7210;
+gCellColourRows = 0x003E72B8;
 gMovieSlotTable = 0x005A7960;
 gMovieSlotViews = 0x005A7988;
 gMovieObjectFlags = 0x005A7860;

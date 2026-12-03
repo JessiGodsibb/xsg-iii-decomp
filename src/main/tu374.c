@@ -11,6 +11,7 @@ typedef unsigned int u32;
 typedef unsigned short u16;
 #include "main/njPlane.h"
 #include "main/tu374.h"
+#include "main/tu162.h"
 
 /* The voice state block at D_005EF3E0. */
 typedef struct SeVoiceState {
@@ -1039,9 +1040,6 @@ void seVoiceEntryDraw(SeVoiceEntry *entry);
 /* Layout point n of seVoiceCursorStartPos, relative to the cursor. */
 #define SE_VOICE_LAYOUT_X(point) (seVoiceCursor->x + seVoiceCursorStartPos[(point) * 2])
 #define SE_VOICE_LAYOUT_Y(point) (seVoiceCursor->y + seVoiceCursorStartPos[(point) * 2 + 1])
-/* A screen pixel as a GS primitive coordinate (12.4 fixed point, centred and snapped). */
-#define SE_VOICE_GS_X(x) ((((x) * 16) + 0x6FF8) & 0xFFF8)
-#define SE_VOICE_GS_Y(y) ((((y) * 16) + 0x71F8) & 0xFFF8)
 
 /* A screen pixel as an unsnapped GS primitive coordinate (12.4 fixed point, centred). */
 static __inline__ s32 seVoiceGsX(s32 x)
@@ -1056,11 +1054,11 @@ static __inline__ s32 seVoiceGsY(s32 y)
 
 /* Text and digit positions: layout point converted to a snapped GS coordinate; the offsets are added after the
  * float position is truncated to a pixel (the _SHIFTED forms add a float shift before it). */
-#define SE_VOICE_TEXT_X(point) SE_VOICE_GS_X((s32) SE_VOICE_LAYOUT_X(point))
-#define SE_VOICE_TEXT_Y(point) SE_VOICE_GS_Y((s32) SE_VOICE_LAYOUT_Y(point))
-#define SE_VOICE_TEXT_Y_BELOW(point, pixels) SE_VOICE_GS_Y((s32) SE_VOICE_LAYOUT_Y(point) + (pixels))
-#define SE_VOICE_TEXT_X_SHIFTED(point, shift) SE_VOICE_GS_X((s32) (SE_VOICE_LAYOUT_X(point) + (shift)))
-#define SE_VOICE_TEXT_X_SHIFTED_INT(point, pixels) SE_VOICE_GS_X((s32) SE_VOICE_LAYOUT_X(point) + (pixels))
+#define SE_VOICE_TEXT_X(point) CELL_GS_X_SNAPPED((s32) SE_VOICE_LAYOUT_X(point))
+#define SE_VOICE_TEXT_Y(point) CELL_GS_Y_SNAPPED((s32) SE_VOICE_LAYOUT_Y(point))
+#define SE_VOICE_TEXT_Y_BELOW(point, pixels) CELL_GS_Y_SNAPPED((s32) SE_VOICE_LAYOUT_Y(point) + (pixels))
+#define SE_VOICE_TEXT_X_SHIFTED(point, shift) CELL_GS_X_SNAPPED((s32) (SE_VOICE_LAYOUT_X(point) + (shift)))
+#define SE_VOICE_TEXT_X_SHIFTED_INT(point, pixels) CELL_GS_X_SNAPPED((s32) SE_VOICE_LAYOUT_X(point) + (pixels))
 #define SE_VOICE_COLOR(rgb) (((u64) seVoiceCursor->alpha << 24) | (rgb))
 
 /* Draws the character status panel of the voice cursor from gFallbackSlotRecord: shaded halves, title, kind, the
@@ -1299,7 +1297,7 @@ void seVoiceCursorDrawStatusPanel(s8 compact)
     xglFontDrawStringScaled(SE_VOICE_TEXT_X_SHIFTED(9, seVoiceCursorStartPos[4]), SE_VOICE_TEXT_Y_BELOW(9, lineOffset), ":", 13);
     xglFontDrawStringScaled(SE_VOICE_TEXT_X_SHIFTED(10, seVoiceCursorStartPos[4]), SE_VOICE_TEXT_Y_BELOW(10, lineOffset), ":", 13);
     xglFontDrawStringScaled(SE_VOICE_TEXT_X_SHIFTED(25, seVoiceCursorStartPos[4]), SE_VOICE_TEXT_Y(25), ":", 13);
-    xglFontDrawStringScaled(SE_VOICE_GS_X((s32) (SE_VOICE_LAYOUT_X(29) + func_002D6BA0(labelText) + 4.0f)), SE_VOICE_TEXT_Y_BELOW(29, 6), ":", 13);
+    xglFontDrawStringScaled(CELL_GS_X_SNAPPED((s32) (SE_VOICE_LAYOUT_X(29) + func_002D6BA0(labelText) + 4.0f)), SE_VOICE_TEXT_Y_BELOW(29, 6), ":", 13);
     xglFontDrawStringScaled(SE_VOICE_TEXT_X_SHIFTED(31, seVoiceCursorStartPos[4]), SE_VOICE_TEXT_Y_BELOW(31, 6), ":", 13);
 
     fontQueueColorState(SE_VOICE_COLOR(0x808080));

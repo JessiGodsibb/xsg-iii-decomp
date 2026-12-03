@@ -1,7 +1,9 @@
 #include "common.h"
 #include "main/tu169.h"
 #include "main/tu162.h"
+#include "main/tu166.h"
 #include "main/tu185.h"
+#include "main/tu173.h"
 #include "main/tu191.h"
 #include "ov04/main_calls.h"
 #include "ov02/tu009.h"
@@ -33,7 +35,7 @@ void xglFontDrawFramedRect(FontRect *rect, s32 overlayLevel, s32 overlayColour);
 void xglFontQueueHighlightPanel(u16 x, u16 y, s32 highlighted, u8 alpha);
 s32 xglFontDrawStringScaled(u16 x, u16 y, char *text, s32 size);
 s32 xglFontDrawDigits(u16 x, u16 y, s32 value, s32 size);
-void glyphDrawPairSlot(ScreenPoint *drawTarget, s32 pairNumber);
+void glyphDrawPairSlot(TiFramePos *drawTarget, s32 pairNumber);
 char *messageTextGet(int index);
 char *func_00A84C68(s32 entryNumber, s32 field);
 
@@ -84,16 +86,8 @@ void flushPendingValue(void) {
 }
 
 
-/* A GS coordinate snapped to a whole pixel, and the colour bits of a font state mask. */
-#define GS_PIXEL_MASK 0xFFF8
+/* The colour bits of a font state mask. */
 #define COLOUR_RGB_MASK 0xFFFFFF
-
-/* A cell position (x, y) as a GS primitive coordinate (12.4 fixed point, centred). */
-#define CELL_GS_X(cellX) (((cellX) << 4) + 0x6FF8)
-#define CELL_GS_Y(cellY) (((cellY) << 4) + 0x71F8)
-/* The same, snapped to a whole pixel (the text origin of xglFontDrawStringScaled). */
-#define CELL_GS_X_SNAPPED(cellX) (CELL_GS_X(cellX) & GS_PIXEL_MASK)
-#define CELL_GS_Y_SNAPPED(cellY) (CELL_GS_Y(cellY) & GS_PIXEL_MASK)
 
 
 void rectDrawLevelFrame(FontRect *rect, s32 level, s32 mode)
@@ -220,8 +214,8 @@ void pagedTableDrawPage(PagedTable *table, s32 x, s32 y, s32 reveal) {
         } else if (frameFade > 0x10) {
             frameFade = 0x10;
         }
-        rect.left = (x << 4) + 0x6FF8;
-        rect.top = (y << 4) + 0x71F8;
+        rect.left = CELL_GS_X(x);
+        rect.top = CELL_GS_Y(y);
         rect.right = rect.left + (table->headerSize << 4);
         rect.bottom = rect.top + (table->headerOffset << 4);
         switch (table->entryKeys[entry].flags & PAGED_TABLE_KEY_KIND_MASK) {
@@ -332,10 +326,11 @@ void rectDrawCaptionPairBox(s32 x, s32 y, s32 firstPair, s32 secondPair) {
     } else {
         rect.left = CELL_GS_X(x + 0x66);
     }
-    glyphDrawPairSlot(&rect, firstPair);
+    /* The pair slot position is the rect's first two halfwords: left and top. */
+    glyphDrawPairSlot((TiFramePos *) &rect, firstPair);
     if (secondPair != 0) {
         rect.left = CELL_GS_X(x + 0x7F);
-        glyphDrawPairSlot(&rect, secondPair);
+        glyphDrawPairSlot((TiFramePos *) &rect, secondPair);
     }
 }
 
@@ -344,18 +339,16 @@ void rectDrawCaptionPairBox(s32 x, s32 y, s32 firstPair, s32 secondPair) {
 void labelledValueBoxDraw(s32 cellX, s32 cellY, s32 value) {
     FontRect box;
     char *label;
-    box.left = ((cellX + 0x6FF) << 4) + 8;
-    box.top = ((cellY + 0x71F) << 4) + 8;
-    box.right = ((cellX + 0x7AB) << 4) + 8;
-    box.bottom = ((cellY + 0x73C) << 4) + 8;
+    box.left = CELL_GS_X(cellX);
+    box.top = CELL_GS_Y(cellY);
+    box.right = CELL_GS_X(cellX + 0xAC);
+    box.bottom = CELL_GS_Y(cellY + 0x1D);
     fontQueueColorState(0x73221E1D);
     xglFontDrawBoxBlend(&box, 0x23, 0, 0);
     fontQueueColorState(0x80626262);
-    xglFontDrawDigits((((cellX + 0x790) << 4) + 8) & GS_PIXEL_MASK, (((cellY + 0x726) << 4) + 8) & GS_PIXEL_MASK,
-                      value, 0x10);
+    xglFontDrawDigits(CELL_GS_X_SNAPPED(cellX + 0x91), CELL_GS_Y_SNAPPED(cellY + 7), value, 0x10);
     label = messageTextGet(0x5C);
-    xglFontDrawStringScaled((((cellX + 0x794) << 4) + 8) & GS_PIXEL_MASK, (((cellY + 0x728) << 4) + 8) & GS_PIXEL_MASK,
-                            label, 0x10);
+    xglFontDrawStringScaled(CELL_GS_X_SNAPPED(cellX + 0x95), CELL_GS_Y_SNAPPED(cellY + 9), label, 0x10);
 }
 
 INCLUDE_ASM("asm/main/nonmatchings/tu169", func_0021BB68);
@@ -395,9 +388,9 @@ s32 rosterColumnXGet(s32 wideLayout, s32 index) {
         }
     }
     if (wideLayout != 0) {
-        columnX += index * 9 * 8 + index;
+        columnX += index * 73;
     } else {
-        columnX += index * 3 * 16;
+        columnX += index * 48;
     }
     return columnX;
 }
@@ -414,7 +407,7 @@ INCLUDE_ASM("asm/main/nonmatchings/tu169", func_0021D620);
 /* Draws a stat value at (x, y) coloured by its comparison with a reference: above it in 0x80713F37 with arrow
    sprite 0, below it in 0x8016164A with arrow sprite 2, equal in grey with no arrow. */
 void statValueDraw(u16 x, u16 y, s32 value, s32 reference) {
-    ScreenPoint arrowPosition;
+    TiFramePos arrowPosition;
     if (reference < value) {
         fontQueueColorState(0x80713F37);
         arrowPosition.x = x + 0x20;
@@ -477,19 +470,19 @@ void poolEntryRowDraw(s32 x, s32 y, s32 index, u8 itemNumber) {
 
     cellY = y + index * 0x77;
     height = (index != 0) ? 0x64 : 0x77;
-    rect.left = (x << 4) + 0x6FF8;
+    rect.left = CELL_GS_X(x);
     if (index >= 2) {
-        rect.top = cellY * 16 + 0x70C8;
+        rect.top = CELL_GS_Y(cellY - 0x13);
     } else {
-        rect.top = cellY * 16 + 0x71F8;
+        rect.top = CELL_GS_Y(cellY);
     }
-    rect.right = ((x + 0xE0) << 4) + 0x6FF8;
+    rect.right = CELL_GS_X(x + 0xE0);
     rect.bottom = rect.top + height * 16;
     fontQueueColorState(0x7A272120);
     xglFontDrawBoxBlend(&rect, 2, 0, 0);
     if (index == 0) {
         fontQueueColorState(0x80554643);
-        fontQueueSprite((rect.left + 0x40) & 0xFFFF, (rect.top + 0x40) & 0xFFFF, (rect.right + 0xFFC0U) & 0xFFFF,
+        fontQueueSprite((rect.left + 0x40) & 0xFFFF, (rect.top + 0x40) & 0xFFFF, (rect.right - 0x40) & 0xFFFF,
                         (rect.top + 0x160) & 0xFFFF);
         fontQueueColorState(0x80562E2D);
         xglFontDrawStringScaled(rect.left + 0x90, rect.top + 0x70, messageTextGet(0xF7), 0xD);
@@ -499,7 +492,7 @@ void poolEntryRowDraw(s32 x, s32 y, s32 index, u8 itemNumber) {
     rect.top += 0x50;
     fontQueueColorState(0x7A423732);
     for (i = 4; i >= 0; i--) {
-        fontQueueLine((rect.left + 0x20) & 0xFFFF, rect.top, (rect.right + 0xFFE0U) & 0xFFFF, rect.top);
+        fontQueueLine((rect.left + 0x20) & 0xFFFF, rect.top, (rect.right - 0x20) & 0xFFFF, rect.top);
         rect.top += 0x160;
     }
     if (itemNumber != 0) {
@@ -535,19 +528,16 @@ void poolEntryListDraw(s32 x, s32 y, s32 kind, s32 entryNumber) {
     }
 }
 
-extern unsigned int D_003E72B8[4];
-extern unsigned int D_003E72C8[14];
-
-/* Colour of a cell in a row: with useRowColour the row's entry of D_003E72C8, otherwise 0x7D6A5A for kind 7 and
-   else the D_003E72B8 colour for the cell's index within its group of four. */
+/* Colour of a cell in a row: with useRowColour the row's own colour, otherwise 0x7D6A5A for kind 7 and else the
+   row's colour for the cell's index within its group of four. */
 u32 cellColourGet(s32 cellIndex, s32 kind, s32 useRowColour, s32 row) {
     u32 colour;
     if (useRowColour != 0) {
-        colour = D_003E72C8[row * 5];
+        colour = gCellColourRows[row].rowColour;
     } else {
         colour = 0x7D6A5A;
         if (kind != 7) {
-            colour = D_003E72B8[row * 5 + (cellIndex & 3)];
+            colour = gCellColourRows[row].cellColours[cellIndex & 3];
         }
     }
     return colour;

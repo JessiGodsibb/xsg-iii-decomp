@@ -590,7 +590,6 @@ void soundPlaneObjectDraw();
 void xglFontFreeBuffer();
 s32 xglFontSetColorIndex(s32 colorIndex);
 u32 sineWaveValue32();
-void fontQueueColorState(s32 colorState);
 void fontDrawRotatedSpriteU143(s16 *position, s32 mode, s32 width, s32 height);
 void stateObjectInitPlane(PlaneObject *planeObject);
 void func_002D5658(PlaneObject *planeObject);

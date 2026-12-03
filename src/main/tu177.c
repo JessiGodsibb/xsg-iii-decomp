@@ -605,16 +605,16 @@ void equipMenuTableFill(PagedTable *table, s32 character, u8 *itemIds, s32 slot)
                     if (!unitSkillAnyHas(itemId)) {
                         continue;
                     }
-                    key |= 0x100;
+                    key |= PAGED_TABLE_KEY_DISABLED;
                 }
             } else if (itemCountGet(kind, itemId) == 0) {
                 if (!equipItemWearerCount(kind, itemId)) {
                     continue;
                 }
-                key |= 0x100;
+                key |= PAGED_TABLE_KEY_DISABLED;
             }
             if (!itemCharacterCanEquip(character, kind, itemId)) {
-                key |= 0x100;
+                key |= PAGED_TABLE_KEY_DISABLED;
             }
             pagedTableSetEntry(table, entry++, (void *) itemId, (u16) key);
         }

@@ -113,7 +113,6 @@ void counterEntryAdvancePhase(McGauge *gauge)
 }
 
 int colorModulateByte(int sourceChannel, int scaleByte);
-void fontQueueColorState(int mask);
 void fontQueueSprite(u16 startX, u16 startY, u16 endX, u16 endY);
 void fontQueueLine(u16 startX, u16 startY, u16 endX, u16 endY);
 void xglFontPrintTitle(void);

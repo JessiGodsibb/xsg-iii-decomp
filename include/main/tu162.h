@@ -15,6 +15,14 @@ typedef struct FontRect {
     u16 bottom;
 } FontRect;
 
+/* GS coordinate of a screen cell: 16 sub-pixel units per cell, origin offset 0x6FF8 / 0x71F8. The snapped variants
+   clear the low 3 bits (the whole-pixel grid font drawing positions text on). */
+#define GS_PIXEL_MASK 0xFFF8
+#define CELL_GS_X(cellX) (((cellX) << 4) + 0x6FF8)
+#define CELL_GS_Y(cellY) (((cellY) << 4) + 0x71F8)
+#define CELL_GS_X_SNAPPED(cellX) (CELL_GS_X(cellX) & GS_PIXEL_MASK)
+#define CELL_GS_Y_SNAPPED(cellY) (CELL_GS_Y(cellY) & GS_PIXEL_MASK)
+
 /* Draws the tinted box of rect, then either its inner rect (blendMode set) or a sprite fill of the same rect.
    inset packs the x inset (high bits) and the y inset (low nibble). */
 void xglFontDrawBoxBlend(FontRect *rect, int inset, u32 colour, u32 blendMode);
@@ -23,5 +31,8 @@ void xglFontDrawBoxBlend(FontRect *rect, int inset, u32 colour, u32 blendMode);
 void fontQueueSpriteBlack(void);
 
 void xglFontSetAlphaScale(s32 alphaScale);
+
+void fontQueueColorState(int mask);
+void fontQueueDepthTest(int depthTest);
 
 #endif /* INCLUDE_MAIN_TU162_H */
