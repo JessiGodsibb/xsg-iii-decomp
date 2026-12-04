@@ -6853,6 +6853,8 @@ void sefSetSceneMode(s32 mode);
 /* Runs the pending setup callback (message 0x1709) when one is pending, then sets scene mode 1. */
 void sefFlushPendingEffectSetup(void) {
     if (sefSetupPending != 0) {
+        /* JP: sefInitEffectCf(void)をymInitTypeEffect(YMINIT_CF_TYPE)に変えてください
+         * EN: Change sefInitEffectCf(void) to ymInitTypeEffect(YMINIT_CF_TYPE). */
         func_001936F0("seft.euc.c", 0x1709, "sefInitEffectCf(void)\244\362ymInitTypeEffect(YMINIT_CF_TYPE)\244\313\312\321\244\250\244\306\244\257\244\300\244\265\244\244");
     }
     sefSetSceneMode(1);
@@ -6864,6 +6866,8 @@ void sefResetEffectWorld(void);
 /* Runs the pending teardown callback (message 0x1719) once when pending, then resets the effect world. */
 void sefFlushPendingEffectTeardown(void) {
     if (sefTeardownPending != 0) {
+        /* JP: sefDestroyEffectCf(void)をymDestroyEffect(void)に変えてください
+         * EN: Change sefDestroyEffectCf(void) to ymDestroyEffect(void). */
         func_001936F0("seft.euc.c", 0x1719, "sefDestroyEffectCf(void)\244\362ymDestroyEffect(void)\244\313\312\321\244\250\244\306\244\257\244\300\244\265\244\244");
         sefTeardownPending = 0;
     }

@@ -72,7 +72,7 @@ void unitPayCommandCost(BattleUnit *battleUnit, BattleCommand *costRequest)
     }
 }
 
-extern s32 gActionStepDone;
+static s32 gActionStepDone;
 
 void sceneStateTailReset(void);
 
@@ -429,3 +429,6 @@ int battleStatusQueueWait(void)
     battleUnitsApplyStatDelta();
     return 1;
 }
+
+/* .bss: the uninitialized data of this file, in address order. */
+static s32 gActionStepDone;

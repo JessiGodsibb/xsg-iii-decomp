@@ -23,7 +23,7 @@
 
 void unitThinkParty(BattleUnit *attacker);
 
-extern s32 gSbLastResult;
+static s32 gSbLastResult;
 
 /* Clears the last result of the scripted thinking (gSbLastResult). */
 void sbLastResultClear(void) {
@@ -35,7 +35,6 @@ s32 sbLastResultGet(void) {
     return gSbLastResult;
 }
 
-extern char gValueThreadName[];
 int sbThreadEnqueueByName(struct SbImageHeader *image, const char *name, SbMessage *message);
 
 /* Posts postedValue to the value thread of the script image. */
@@ -43,10 +42,9 @@ void sbThreadPostValue(s32 postedValue, s32 unused) {
     SbMessage message;
 
     message.kind = postedValue;
-    sbThreadEnqueueByName(sbScriptImageGet(), gValueThreadName, &message);
+    sbThreadEnqueueByName(sbScriptImageGet(), "mainLoop", &message);
 }
 
-extern char gUnitEventThreadName[];
 
 /* Sends the event of kind about the unit to the unit event thread, when the unit has targeting flag 4. */
 void unitScriptEventSend(s32 eventKind, ScriptEvent *event) {
@@ -62,7 +60,7 @@ void unitScriptEventSend(s32 eventKind, ScriptEvent *event) {
         message.args[0] = message.args[0] | ((u8) event->attacker->stats->tblSlot << 8) | ((u8) event->commandId << 16);
     }
 
-    sbThreadEnqueueByName(sbScriptImageGet(), gUnitEventThreadName, &message);
+    sbThreadEnqueueByName(sbScriptImageGet(), "think", &message);
 }
 
 /* Resolves the command of the record through its kind (1, 3, 5 use the command tables, 15 keeps the argument)
@@ -398,3 +396,6 @@ void unitThinkEnemy(BattleUnit *battleUnit)
     }
     thinkDispatch(battleUnit, &choice);
 }
+
+/* .bss: the uninitialized data of this file, in address order. */
+static s32 gSbLastResult;

@@ -68,26 +68,58 @@ void debugTestMenuMain(void) {
                                XstAnimTestMain,    scisTestRun, narrEvCatPictureTest,    GtestMainMapAndPad,
                                GtestMultiActorMain,    func_00247790, motionViewerNoOp, movieTestMainLoop};
     const char *menuLabels[16] = {
+        /* JP: ・ＥＶＥＮＴ　ＶＩＥＷＥＲ
+         * EN: - EVENT VIEWER */
         "\xa1\xa6\xa3\xc5\xa3\xd6\xa3\xc5\xa3\xce\xa3\xd4\xa1\xa1\xa3\xd6\xa3\xc9\xa3\xc5\xa3\xd7\xa3\xc5\xa3\xd2" /* ・ＥＶＥＮＴ　ＶＩＥＷＥＲ */
         ,
+        /* JP: ・ＭＯＶＩＥ　ＶＩＥＷＥＲ
+         * EN: - MOVIE VIEWER */
         "\xa1\xa6\xa3\xcd\xa3\xcf\xa3\xd6\xa3\xc9\xa3\xc5\xa1\xa1\xa3\xd6\xa3\xc9\xa3\xc5\xa3\xd7\xa3\xc5\xa3\xd2" /* ・ＭＯＶＩＥ　ＶＩＥＷＥＲ */
         ,
+        /* JP: ・ＭＯＴＩＯＮ　ＶＩＥＷＥＲ
+         * EN: - MOTION VIEWER */
         "\xa1\xa6\xa3\xcd\xa3\xcf\xa3\xd4\xa3\xc9\xa3\xcf\xa3\xce\xa1\xa1\xa3\xd6\xa3\xc9\xa3\xc5\xa3\xd7\xa3\xc5\xa3\xd2" /* ・ＭＯＴＩＯＮ　ＶＩＥＷＥＲ */
         ,
+        /* JP: ・ＧＬＯＷ
+         * EN: - GLOW */
         "\xa1\xa6\xa3\xc7\xa3\xcc\xa3\xcf\xa3\xd7" /* ・ＧＬＯＷ */,
+        /* JP: ・ＷＡＴＥＲ
+         * EN: - WATER */
         "\xa1\xa6\xa3\xd7\xa3\xc1\xa3\xd4\xa3\xc5\xa3\xd2" /* ・ＷＡＴＥＲ */,
+        /* JP: ・ＢＬＥＮＤ
+         * EN: - BLEND */
         "\xa1\xa6\xa3\xc2\xa3\xcc\xa3\xc5\xa3\xce\xa3\xc4" /* ・ＢＬＥＮＤ */,
+        /* JP: ・ＣＵＬＬＩＮＧ
+         * EN: - CULLING */
         "\xa1\xa6\xa3\xc3\xa3\xd5\xa3\xcc\xa3\xcc\xa3\xc9\xa3\xce\xa3\xc7" /* ・ＣＵＬＬＩＮＧ */,
+        /* JP: ・ＢＲＡＶＥ　ＳＴＯＲＹ
+         * EN: - BRAVE STORY */
         "\xa1\xa6\xa3\xc2\xa3\xd2\xa3\xc1\xa3\xd6\xa3\xc5\xa1\xa1\xa3\xd3\xa3\xd4\xa3\xcf\xa3\xd2\xa3\xd9" /* ・ＢＲＡＶＥ　ＳＴＯＲＹ */
         ,
+        /* JP: ・ＸＳＴ　ＡＮＩＭ
+         * EN: - XST ANIM */
         "\xa1\xa6\xa3\xd8\xa3\xd3\xa3\xd4\xa1\xa1\xa3\xc1\xa3\xce\xa3\xc9\xa3\xcd" /* ・ＸＳＴ　ＡＮＩＭ */,
+        /* JP: ・ＳＣＩＳ
+         * EN: - SCIS */
         "\xa1\xa6\xa3\xd3\xa3\xc3\xa3\xc9\xa3\xd3" /* ・ＳＣＩＳ */,
+        /* JP: ・ＮＡＲＲ
+         * EN: - NARR */
         "\xa1\xa6\xa3\xce\xa3\xc1\xa3\xd2\xa3\xd2" /* ・ＮＡＲＲ */,
+        /* JP: ・ＡＭＵＲＯ
+         * EN: - AMURO */
         "\xa1\xa6\xa3\xc1\xa3\xcd\xa3\xd5\xa3\xd2\xa3\xcf" /* ・ＡＭＵＲＯ */,
+        /* JP: ・ＡＭＵＲＯ２
+         * EN: - AMURO 2 */
         "\xa1\xa6\xa3\xc1\xa3\xcd\xa3\xd5\xa3\xd2\xa3\xcf\xa3\xb2" /* ・ＡＭＵＲＯ２ */,
+        /* JP: ・ＧＵＮＤＡＭ
+         * EN: - GUNDAM */
         "\xa1\xa6\xa3\xc7\xa3\xd5\xa3\xce\xa3\xc4\xa3\xc1\xa3\xcd" /* ・ＧＵＮＤＡＭ */,
+        /* JP: ・ＭＯＤＥＬ　ＶＩＥＷＥＲ
+         * EN: - MODEL VIEWER */
         "\xa1\xa6\xa3\xcd\xa3\xcf\xa3\xc4\xa3\xc5\xa3\xcc\xa1\xa1\xa3\xd6\xa3\xc9\xa3\xc5\xa3\xd7\xa3\xc5\xa3\xd2" /* ・ＭＯＤＥＬ　ＶＩＥＷＥＲ */
         ,
+        /* JP: ・ＣＦ　ＬＩＧＨＴ
+         * EN: - CF LIGHT */
         "\xa1\xa6\xa3\xc3\xa3\xc6\xa1\xa1\xa3\xcc\xa3\xc9\xa3\xc7\xa3\xc8\xa3\xd4" /* ・ＣＦ　ＬＩＧＨＴ */
     };
     int selectedIndex;

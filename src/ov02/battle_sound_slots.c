@@ -42,14 +42,45 @@ typedef struct SoundDriverState {
     SoundBankSlot slots[SOUND_SLOT_COUNT];           /* +0x00 */
 } SoundDriverState;
 
-extern s32 gSoundSlotHandles[SOUND_SLOT_COUNT];
-extern SoundDriverState gSoundDriverState;
-extern s32 gCurrentSoundSlot;
-extern s32 gSoundLoadState;
+static s32 gSoundSlotHandles[SOUND_SLOT_COUNT];
+static SoundDriverState gSoundDriverState;
+static s32 gCurrentSoundSlot;
+static s32 gSoundLoadState;
 extern SoundSlotEntry gSoundHandleSlots[];
 extern s32 gCurrentSoundId;
-extern s32 gSoundAlternateToggle;
+static s32 gSoundAlternateToggle;
 int func_0018EC68(s32 soundId);
+
+/* .rodata: the sound name strings of this file, in address order. */
+const char gSoundNameBatVoicePrefix[16] = "bat_voice\\";
+const char gSoundNameKindAllen[8] = "allen";
+const char gSoundNameKeyCanan[8] = "canan";
+const char gSoundNameKeyMiyuki[8] = "miyuki";
+const char gSoundNameKeyJr[8] = "jr";
+const char gSoundNameKeyChaos[8] = "chaos";
+const char gSoundNameKeyKosmos[8] = "kosmos";
+const char gSoundNameKeyZiggy[8] = "ziggy";
+const char gSoundNameKeyMomo[8] = "momo";
+const char gSoundNameKeyJin[8] = "jin";
+const char gSoundNameKeyShion[8] = "shion";
+const char gSoundNameKindSp03a[8] = "sp03a";
+const char gSoundNameKindSp02a[8] = "sp02a";
+const char gSoundNameKindSp01a[8] = "sp01a";
+const char gSoundNameKindRec[8] = "rec";
+const char gSoundNameKindDead[8] = "dead";
+const char gSoundNameKindItm2[8] = "itm2";
+const char gSoundNameKindItm1[8] = "itm1";
+const char gSoundNameKindEtl5[8] = "etl5";
+const char gSoundNameKindEtl4[8] = "etl4";
+const char gSoundNameKindEtl3[8] = "etl3";
+const char gSoundNameKindEtl2[8] = "etl2";
+const char gSoundNameKindEtl1[8] = "etl1";
+const char gSoundNameKindBed[8] = "bed";
+const char gSoundNameKindBst[8] = "bst";
+const char gSoundNameSuffixTwo[8] = "2";
+const char gSoundNameSuffixOne[8] = "1";
+const char gSoundNameSuffixCommon[8] = "_";
+const char gSoundNameSuffixHighRoll[16] = "3";
 
 /* Clears every sound slot handle. */
 void soundSlotTableClear(void) {
@@ -310,21 +341,17 @@ s32 soundSlotPrimaryActive(void) {
     return primarySlotStatus < 4U;
 }
 
-extern char *gSoundNamePrefix;
-extern char *gSoundNameKeyTable[];
-extern char *gSoundNameKindTable[];
-extern char D_00AB8C48[];
-extern char D_00AB8C50[];
-extern char gSoundNameSuffixCommon[];
-extern char gSoundNameSuffixHighRoll[];
-extern char gSoundNameBuffer[];
+extern const char *gSoundNamePrefix;
+extern const char *gSoundNameKeyTable[];
+extern const char *gSoundNameKindTable[];
+static char gSoundNameBuffer[64];
 char *strcpy(char *dst, const char *src);
 char *func_0030E3D0(char *dst, const char *src);
 /* Builds the sound name of a unit and sound kind into gSoundNameBuffer; null for an out-of-range key or kind.
  * kept: the table sizes 10 and 14 and the roll thresholds 51 and 81 have no proven names. */
 char *unitSoundNameGet(BattleUnit *battleUnit, int soundKind)
 {
-    char *suffix;
+    const char *suffix;
     short lookupKey;
     int roll;
     u32 keyIndex;
@@ -343,9 +370,9 @@ char *unitSoundNameGet(BattleUnit *battleUnit, int soundKind)
     func_0030E3D0(gSoundNameBuffer, gSoundNameKeyTable[lookupKey]);
     if (lookupKey == 5) {
         if (saveProgressIsLate() != 0) {
-            suffix = D_00AB8C48;
+            suffix = gSoundNameSuffixTwo;
         } else {
-            suffix = D_00AB8C50;
+            suffix = gSoundNameSuffixOne;
         }
         func_0030E3D0(gSoundNameBuffer, suffix);
     }
@@ -356,16 +383,16 @@ char *unitSoundNameGet(BattleUnit *battleUnit, int soundKind)
         if (roll >= 81) {
             suffix = gSoundNameSuffixHighRoll;
         } else if (roll >= 51) {
-            suffix = D_00AB8C48;
+            suffix = gSoundNameSuffixTwo;
         } else {
-            suffix = D_00AB8C50;
+            suffix = gSoundNameSuffixOne;
         }
         func_0030E3D0(gSoundNameBuffer, suffix);
     } else if (soundKind == 2) {
         if (unitIsAtQuarter(battleUnit) != 0) {
-            suffix = D_00AB8C48;
+            suffix = gSoundNameSuffixTwo;
         } else {
-            suffix = D_00AB8C50;
+            suffix = gSoundNameSuffixOne;
         }
         func_0030E3D0(gSoundNameBuffer, suffix);
     }
@@ -419,7 +446,7 @@ s32 soundSlotAlternateStart(void) {
     return nextToggle;
 }
 
-extern char gUnitSoundName[];
+static char gUnitSoundName[64];
 
 /* Plays a named unit sound (sound number in values[3]); the late-progress variant applies to lookup key 5, and the id base is 0x5200000. */
 void unitSoundPlayNamed(BattleUnit *battleUnit, CombatCommand *command) {
@@ -438,3 +465,55 @@ void unitSoundPlayNamed(BattleUnit *battleUnit, CombatCommand *command) {
         soundSlotStartPrimary(gUnitSoundName);
     }
 }
+
+/* .data: the initialized data of this file, in address order. */
+SoundSlotEntry gSoundHandleSlots[] = {
+    { 4, 96 },
+    { 5, 120 },
+    { 6, 144 },
+    { 8, 168 },
+    { 9, 192 },
+    { 10, 216 },
+    { 11, 240 },
+    { 7, 64 },
+    { -1, -1 },
+};
+const char *gSoundNamePrefix = gSoundNameBatVoicePrefix;
+const char *gSoundNameKeyTable[] = {
+    0,
+    gSoundNameKeyShion,
+    gSoundNameKeyJin,
+    gSoundNameKeyMomo,
+    gSoundNameKeyZiggy,
+    gSoundNameKeyKosmos,
+    gSoundNameKeyChaos,
+    gSoundNameKeyJr,
+    gSoundNameKeyMiyuki,
+    gSoundNameKeyCanan,
+};
+const char *gSoundNameKindTable[] = {
+    gSoundNameKindAllen,
+    gSoundNameKindBst,
+    gSoundNameKindBed,
+    gSoundNameKindEtl1,
+    gSoundNameKindEtl2,
+    gSoundNameKindEtl3,
+    gSoundNameKindEtl4,
+    gSoundNameKindEtl5,
+    gSoundNameKindItm1,
+    gSoundNameKindItm2,
+    gSoundNameKindDead,
+    gSoundNameKindRec,
+    gSoundNameKindSp01a,
+    gSoundNameKindSp02a,
+    gSoundNameKindSp03a,
+};
+
+/* .bss: the uninitialized data of this file, in address order. */
+static char gSoundNameBuffer[64];
+static char gUnitSoundName[64];
+static s32 gSoundSlotHandles[SOUND_SLOT_COUNT];
+static SoundDriverState gSoundDriverState;
+static s32 gCurrentSoundSlot;
+static s32 gSoundLoadState;
+static s32 gSoundAlternateToggle;

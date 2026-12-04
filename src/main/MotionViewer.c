@@ -110,6 +110,8 @@ void motionViewerOpenPxyTxy(MotionViewerView **viewerSlot, char *fileName) {
 
     extension = func_0030EF98(fileName, ".pxy");
     if (extension == 0) {
+        /* JP: PXYを選択してください
+         * EN: Please select a PXY file. */
         motionViewerSetMessage("PXY\244\362\301\252\302\362\244\267\244\306\244\257\244\300\244\265\244\244");
         return;
     }
@@ -124,6 +126,8 @@ void motionViewerOpenPxyTxy(MotionViewerView **viewerSlot, char *fileName) {
     extension[3] = 'y';
     (*viewerSlot)->pxyModelData = motionViewerLoadFile(1, fileName);
     if ((*viewerSlot)->pxyModelData == 0) {
+        /* JP: PXYがありません
+         * EN: No PXY file. */
         motionViewerSetMessage("PXY\244\254\244\242\244\352\244\336\244\273\244\363");
         motionViewerFreeBuffers(*viewerSlot);
         XenoActorRelease(*viewerSlot);
@@ -135,6 +139,8 @@ void motionViewerOpenPxyTxy(MotionViewerView **viewerSlot, char *fileName) {
     extension[3] = 'y';
     (*viewerSlot)->txyTextureData = motionViewerLoadFile(1, fileName);
     if ((*viewerSlot)->txyTextureData == 0) {
+        /* JP: TEXがありません
+         * EN: No TEX file. */
         motionViewerSetMessage("TEX\244\254\244\242\244\352\244\336\244\273\244\363");
         motionViewerFreeBuffers(*viewerSlot);
         XenoActorRelease(*viewerSlot);
@@ -152,6 +158,8 @@ void motionViewerOpenSet(MotionViewerView **viewerSlot, char *fileName, char *ba
 
     extension = func_0030EF98(fileName, ".pxy");
     if (extension == 0) {
+        /* JP: PXYを選択してください
+         * EN: Please select a PXY file. */
         motionViewerSetMessage("PXY\244\362\301\252\302\362\244\267\244\306\244\257\244\300\244\265\244\244");
         return;
     }
@@ -167,6 +175,8 @@ void motionViewerOpenSet(MotionViewerView **viewerSlot, char *fileName, char *ba
     extension[3] = 'y';
     (*viewerSlot)->pxyModelData = motionViewerLoadFile(1, fileName);
     if ((*viewerSlot)->pxyModelData == 0) {
+        /* JP: PXYがありません
+         * EN: No PXY file. */
         motionViewerSetMessage("PXY\244\254\244\242\244\352\244\336\244\273\244\363");
         motionViewerFreeBuffers(*viewerSlot);
         XenoActorRelease(*viewerSlot);
@@ -178,6 +188,8 @@ void motionViewerOpenSet(MotionViewerView **viewerSlot, char *fileName, char *ba
     extension[3] = 'y';
     (*viewerSlot)->txyTextureData = motionViewerLoadFile(1, fileName);
     if ((*viewerSlot)->txyTextureData == 0) {
+        /* JP: TEXがありません
+         * EN: No TEX file. */
         motionViewerSetMessage("TEX\244\254\244\242\244\352\244\336\244\273\244\363");
         motionViewerFreeBuffers(*viewerSlot);
         XenoActorRelease(*viewerSlot);
@@ -189,6 +201,8 @@ void motionViewerOpenSet(MotionViewerView **viewerSlot, char *fileName, char *ba
     extension[3] = 'r';
     (*viewerSlot)->xhrData = motionViewerLoadFile(1, fileName);
     if ((*viewerSlot)->xhrData == 0) {
+        /* JP: XHRがありません
+         * EN: No XHR file. */
         motionViewerSetMessage("XHR\244\254\244\242\244\352\244\336\244\273\244\363");
         motionViewerFreeBuffers(*viewerSlot);
         XenoActorRelease(*viewerSlot);
@@ -219,12 +233,16 @@ void motionViewerLoadMotion(MotionViewerView **viewerSlot, char *fileName) {
 
     extension = func_0030EF98(fileName, ".xap");
     if (extension == 0) {
+        /* JP: .xapではありません
+         * EN: Not a .xap file. */
         sprintf(movieName, ".xap\244\307\244\317\244\242\244\352\244\336\244\273\244\363");
         motionViewerSetMessage(movieName);
         return;
     }
     viewer = *viewerSlot;
     if (viewer == 0) {
+        /* JP: モデルを読み込んでください
+         * EN: Please load a model. */
         motionViewerSetMessage(
             "\245\342\245\307\245\353\244\362\306\311\244\337\271\376\244\363\244\307\244\257\244\300\244\265\244\244");
         return;

@@ -14,8 +14,6 @@
 /* Text strings hold 2-byte characters: the offset steps and the index divisor. */
 /* Bytes below this are ASCII; the high-byte search skips them. */
 
-extern char gMusicNameM55[];
-extern char gMusicNameM09[];
 
 /* Starts background music 0 or 1 on sound slot 0 at full volume, unless it already plays.
    Callers: tu004. */
@@ -24,10 +22,10 @@ void musicPlay(s16 music)
     if (gScreenModeControlStorage.music != music) {
         switch (music) {
         case MUSIC_ID_M55:
-            soundSlotStartNumbered(SOUND_SLOT_MUSIC, gMusicNameM55);
+            soundSlotStartNumbered(SOUND_SLOT_MUSIC, "M55");
             break;
         case MUSIC_ID_M09:
-            soundSlotStartNumbered(SOUND_SLOT_MUSIC, gMusicNameM09);
+            soundSlotStartNumbered(SOUND_SLOT_MUSIC, "M09");
             break;
         }
         gScreenModeControlStorage.music = music;
@@ -60,6 +58,8 @@ int textIsNoLineStartChar(const unsigned char *character)
 /* Returns 1 when character is the full-width space (EUC-JP 0xA1A1). */
 s32 textIsFullWidthSpace(const unsigned char *character)
 {
+    /* JP: (全角スペース)
+     * EN: Full-width space (EUC-JP 0xA1A1) */
     unsigned char space[] = "\xA1\xA1";
 
     if (character[0] == space[0] && character[1] == space[1]) {

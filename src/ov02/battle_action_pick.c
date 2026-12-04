@@ -72,15 +72,15 @@ void targetPickLinked(BattleUnit *battleUnit, BattleCommand *choice) {
     thinkDispatch(battleUnit, choice);
 }
 
-extern s32 gPickChunkIndexes[8];
+static s32 gPickChunkIndexes[8];
 
-extern s32 gPickSlotNumbers[];
+static s32 gPickSlotNumbers[88];
 
-extern s32 gPickChunkCount;
+static s32 gPickChunkCount;
 
-extern s32 gPickSlotCount;
+static s32 gPickSlotCount;
 
-extern s32 gPickTargetCount;
+static s32 gPickTargetCount;
 
 /* Lists the affordable chunk keys and slot entries, then picks one with triangularRoll; the chunk and slot tables
  * are shared with the other pickers. */
@@ -200,7 +200,7 @@ s32 unitCollectUsableSlots(BattleUnit *battleUnit, s32 actionKind, s32 flagMask)
     return usableCount;
 }
 
-extern s32 gPickTargetIds[];
+static s32 gPickTargetIds[9];
 
 /* Tries, in order, a heal-kind slot on a unit at a quarter, two action kinds on the targets of their stat test and
  * a last kind on the units with a non-zero stat row. Each try rolls its own percent chance; returns 1 when one picked. */
@@ -319,3 +319,11 @@ void listOwnerPickState(BattleUnit *battleOwner, BattleCommand *pickedState) {
     }
     unitPickActionDescending(battleOwner, pickedState);
 }
+
+/* .bss: the uninitialized data of this file, in address order. */
+static s32 gPickChunkIndexes[8];
+static s32 gPickSlotNumbers[88];
+static s32 gPickTargetIds[9];
+static s32 gPickChunkCount;
+static s32 gPickSlotCount;
+static s32 gPickTargetCount;

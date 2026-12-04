@@ -9978,3 +9978,5 @@ gCreditPath = 0x00A852F0;
 gTitleFontModeText = 0x00A85310;
 gTitleSoundFile = 0x00A85380;
 gLogoTexts = 0x00A853AC;
+gLogoSpareWords = 0x00A820D8;
+gTitleFrameTags = 0x00A82A60;

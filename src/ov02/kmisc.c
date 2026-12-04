@@ -26,7 +26,7 @@ f32 xglCameraGetDefaultScale(void) {
     return ((CameraTail *) xglStudioGetCamera2(0))->defaultScale;
 }
 
-extern char gTextBuildBuffer[];
+static char gTextBuildBuffer[264];
 
 /* Font colour components and the scale are fixed point: 1.0 is 0x80 for a colour component and 16 for the scale. */
 #define FONT_COLOR_ONE 128.0f
@@ -63,19 +63,17 @@ char *textBuildColored(const char *text, f32 red, f32 green, f32 blue, f32 scale
     return gTextBuildBuffer;
 }
 
-extern const char D_00AB91D0[];
 /* K&R form for these callers; src/main/tu058.c declares the prototype. */
 char *strncpy();
 
 char *formatCopyName(char *nameBuffer, s32 nameBufferSize) {
     char formattedName[0x200];
 
-    sprintf(formattedName, D_00AB91D0);
+    sprintf(formattedName, "%s\\%s");
     strncpy(nameBuffer, formattedName, nameBufferSize);
     return nameBuffer;
 }
 
-extern const char gPathCopyAssertMessage[];
 extern const char gPathCopyAssertFile[];
 s8 *stringFindLastChar(const s8 *, s32);
 
@@ -94,7 +92,7 @@ s8 *pathDirectoryCopy(s8 *dirBuffer, s32 dirBufferSize, const s8 *pathSource) {
         lastSeparator = lastSlash;
     }
     if (dirBufferSize <= 0) {
-        assertFailed(gPathCopyAssertMessage, gPathCopyAssertFile, 0xA4);
+        assertFailed("0 < nBufSize", gPathCopyAssertFile, 0xA4);
     }
     *dirBuffer = 0;
     if (lastSeparator != 0) {
@@ -120,7 +118,7 @@ s8 *pathFileNameCopy(s8 *nameBuffer, s32 nameBufferSize, const s8 *pathSource) {
         lastSeparator = lastSlash;
     }
     if (nameBufferSize <= 0) {
-        assertFailed(gPathCopyAssertMessage, gPathCopyAssertFile, 0xBA);
+        assertFailed("0 < nBufSize", gPathCopyAssertFile, 0xBA);
     }
     *nameBuffer = 0;
     if (lastSeparator != 0) {
@@ -253,3 +251,19 @@ s32 scalarKeysInterpolate(const ScalarKey *keys, s32 keyCount, f32 *interpolated
                       + (1.0f * tCubed - 1.0f * tSquared + 0.0f * t + 0.0f) * keys[keySegment.keyIndex[3]].value);
     return 1;
 }
+
+/* .bss: the uninitialized data of this file, in address order. */
+static char gTextBuildBuffer[264];
+
+/* .rodata: the assert messages and the file name of this file, in address order. */
+const char gPathCopyAssertFile[16] = "kmisc.euc.c";
+const char gKeysFindSegmentAssertIndex0[64] = "0 <= pResult->anIndex[0] && pResult->anIndex[0] < nKeyNum";
+const char gKeysFindSegmentAssertIndex1[64] = "0 <= pResult->anIndex[1] && pResult->anIndex[1] < nKeyNum";
+const char gKeysFindSegmentAssertIndex2[64] = "0 <= pResult->anIndex[2] && pResult->anIndex[2] < nKeyNum";
+const char gKeysFindSegmentAssertIndex3[64] = "0 <= pResult->anIndex[3] && pResult->anIndex[3] < nKeyNum";
+const char gVectorRowsKeyAssert[120] = "pKey && (0 < nKeyNum)\x00" "\x00" "\x00" "\x00" "\x01" "\x00" "\x00" "\x00" "\x01" "\x00" "\x00" "\x00" "\x00" "\x00" "\x00" "\x00" "\x00" "\x00" "\x00" "\x00" "\x01" "\x00" "\x00" "\x00" "\x01" "\x00" "\x00" "\x01" "\x00" "\x00" "\x00" "\x00" "\x00" "\x00" "\x00" "\x00" "\x01" "\x00" "\x00" "\x00" "\x01" "\x00" "\x00" "\x13" "\x00" "\x00" "\x00" "\x10" "\x00" "\x00" "\x00" "\x00" "\x01" "\x00" "\x00" "\x00" "\x01" "\x00" "\x00" "\x14" "\x00" "\x00" "\x00" "\x10" "\x00" "\x00" "\x00" "\x00" "\x01" "\x00" "\x00" "\x80" "\x00" "\x00" "\x00" "\x00" "\x00" "\x00" "\x00" "\x00" "\x00" "\x00" "\x00" "\x00" "\x01" "\x00" "\x00" "\x80" "\x00" "\x00" "\x00" "\x01" "";
+/* Two texture descriptors read as words (width, height, psm, dbp), used by func_00A9DD70 of ov02/kaogura. */
+const s32 gSoundSlotTextureDescriptors[8] = {
+    128, 128, 1, 0,
+    128, 64, 0, 0,
+};

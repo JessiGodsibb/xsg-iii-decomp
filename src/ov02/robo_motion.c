@@ -12,8 +12,9 @@
 
 typedef int s32;
 
-extern const char gStatusBitsAssertFile[];
-extern const char gStatusBitsAssertMessage[];
+/* The actor state of each motion script motion, 0 for none. */
+const int gMoveScriptActorStates[8] = { 2, 7, 10, 8, 9, 7, 10, 0 };
+
 s32 battleActorStartMotionLoop(BattleActor *actor, s32 mode, float channelValue, const char *callerFile,
                                int callerLine);
 
@@ -48,7 +49,7 @@ void battleActorHandleMotionEnd(BattleActor *actor)
     }
     else
     {
-      battleActorStartMotionLoop(actor, battleActorMotionActor(actor)->currentMotionSlot, 0.0f, gStatusBitsAssertFile,
+      battleActorStartMotionLoop(actor, battleActorMotionActor(actor)->currentMotionSlot, 0.0f, "robo_motion.euc.c",
                                  0x59);
       actor->motionEnded = 0;
     }
@@ -66,7 +67,7 @@ void unitClearStatusBits(BattleActor *actor, s32 mask)
   XenoActor *motionActor;
   if (actor == 0 || (motionUnit = actor->battleUnit) == 0 || (motionUnit->motionActor) == 0)
   {
-    assertFailed(gStatusBitsAssertMessage, gStatusBitsAssertFile, 0x64);
+    assertFailed("pRobo && RACTOR(pRobo)", "robo_motion.euc.c", 0x64);
   }
   motionActor = 0;
   if (actor->battleUnit != 0)
@@ -103,7 +104,7 @@ void unitSetStatusBits(BattleActor *actor, s32 mask)
   XenoActor *motionActor;
   if (actor == 0 || (motionUnit = actor->battleUnit) == 0 || (motionUnit->motionActor) == 0)
   {
-    assertFailed(gStatusBitsAssertMessage, gStatusBitsAssertFile, 0x73);
+    assertFailed("pRobo && RACTOR(pRobo)", "robo_motion.euc.c", 0x73);
   }
   motionActor = 0;
   if (actor->battleUnit != 0)
@@ -129,14 +130,6 @@ void unitSetStatusBits(BattleActor *actor, s32 mask)
 
 }
 
-extern const char gRactorNullAssert[];                   /* "RACTOR(pRobo)" */
-extern const char gCallerLocationFormat[];                   /* "%s:%d" */
-extern const char gStatusBitsXhrAssert[];
-extern const char gStatusBitsXhrAssertFormat[];
-extern const char gStatusBitsWeaponXhrAssert[];
-extern const char gStatusBitsWeaponXhrAssertFormat[];
-extern const char gStatusBitsXapAssert[];
-extern const char gStatusBitsXapAssertFormat[];
 
 /* Starts the motion on the actor's motion actor and on those weapons in members that have
  * rsrc[XAct_Rsrc_XAP], then sets the end action and the chain motion. The float must be the third parameter: with it
@@ -149,13 +142,15 @@ s32 battleActorStartMotion(BattleActor *actor, s32 mode, float channelValue, s32
 
   if (actor->battleUnit == 0 || actor->battleUnit->motionActor == 0)
   {
-    func_001936A8(gRactorNullAssert, gStatusBitsAssertFile, 0x82, gCallerLocationFormat, callerFile, callerLine);
+    func_001936A8("RACTOR(pRobo)", "robo_motion.euc.c", 0x82, "%s:%d", callerFile, callerLine);
   }
   unitClearStatusBits(actor, -2);
   unitSetStatusBits(actor, 2);
   if (battleActorMotionActor(actor)->rsrc[XAct_Rsrc_XHR] == 0)
   {
-    func_001936A8(gStatusBitsXhrAssert, gStatusBitsAssertFile, 0x8C, gStatusBitsXhrAssertFormat,
+    /* JP: 緊急事態＞XHRが無い!! %d bic:%d name:%s
+     * EN: Emergency: XHR is missing!! %d bic:%d name:%s */
+    func_001936A8("RACTOR(pRobo)->rsrc[XAct_Rsrc_XHR]", "robo_motion.euc.c", 0x8C, "\266\333\265\336\273\366\302\326\241\344XHR\244\254\314\265\244\244!! %d bic:%d name:%s",
                   roboBattleUnitSlot(actor), actor->battleKey, actor->messageParam);
   }
   XenoActorSetChannelValue(battleActorMotionActor(actor), channelValue);
@@ -167,7 +162,9 @@ s32 battleActorStartMotion(BattleActor *actor, s32 mode, float channelValue, s32
     {
       if (actor->members[memberIndex]->rsrc[XAct_Rsrc_XHR] == 0)
       {
-        func_001936A8(gStatusBitsWeaponXhrAssert, gStatusBitsAssertFile, 0x94, gStatusBitsWeaponXhrAssertFormat,
+        /* JP: XAPはあるのにXHRが無い!! %d bic:%d name:%s
+         * EN: XAP is present but XHR is missing!! %d bic:%d name:%s */
+        func_001936A8("RWEAPON(pRobo,i)->rsrc[XAct_Rsrc_XHR]", "robo_motion.euc.c", 0x94, "XAP\244\317\244\242\244\353\244\316\244\313XHR\244\254\314\265\244\244!! %d bic:%d name:%s",
                       roboBattleUnitSlot(actor), actor->battleKey, actor->messageParam);
       }
       XenoActorSetMode(actor->members[memberIndex], mode);
@@ -189,18 +186,20 @@ void battleActorStartExtMotion(BattleActor *actor, const char *callerFile, int c
 
   if (actor->battleUnit == 0 || actor->battleUnit->motionActor == 0)
   {
-    func_001936A8(gRactorNullAssert, gStatusBitsAssertFile, 0xA9, gCallerLocationFormat, callerFile, callerLine);
+    func_001936A8("RACTOR(pRobo)", "robo_motion.euc.c", 0xA9, "%s:%d", callerFile, callerLine);
   }
   unitClearStatusBits(actor, -2);
   unitSetStatusBits(actor, 2);
   if (battleActorMotionActor(actor)->rsrc[XAct_Rsrc_XHR] == 0)
   {
-    func_001936A8(gStatusBitsXhrAssert, gStatusBitsAssertFile, 0xB3, gStatusBitsXhrAssertFormat,
+    /* JP: 緊急事態＞XHRが無い!! %d bic:%d name:%s
+     * EN: Emergency: XHR is missing!! %d bic:%d name:%s */
+    func_001936A8("RACTOR(pRobo)->rsrc[XAct_Rsrc_XHR]", "robo_motion.euc.c", 0xB3, "\266\333\265\336\273\366\302\326\241\344XHR\244\254\314\265\244\244!! %d bic:%d name:%s",
                   roboBattleUnitSlot(actor), actor->battleKey, actor->messageParam);
   }
   if (battleActorMotionActor(actor)->rsrc[XAct_Rsrc_5] == 0)
   {
-    func_001936A8(gStatusBitsXapAssert, gStatusBitsAssertFile, 0xB4, gStatusBitsXapAssertFormat, actor->battleKey,
+    func_001936A8("RACTOR(pRobo)->rsrc[XAct_Rsrc_XAP_Ext1]", "robo_motion.euc.c", 0xB4, "bic:%d name:%s", actor->battleKey,
                   actor->messageParam);
   }
   XenoActorSetChannelValue(battleActorMotionActor(actor), channelValue);
@@ -222,7 +221,7 @@ s32 battleActorStartMotionLoop(BattleActor *actor, s32 mode, float channelValue,
 {
   if (actor->battleUnit == 0 || actor->battleUnit->motionActor == 0)
   {
-    func_001936A8(gRactorNullAssert, gStatusBitsAssertFile, 0xCA, gCallerLocationFormat, callerFile, callerLine);
+    func_001936A8("RACTOR(pRobo)", "robo_motion.euc.c", 0xCA, "%s:%d", callerFile, callerLine);
   }
   return battleActorStartMotion(actor, mode, channelValue, 0, BATTLE_MOTION_END_LOOP, callerFile, callerLine);
 }
@@ -231,7 +230,7 @@ s32 battleActorStartMotionHold(BattleActor *actor, s32 mode, float channelValue,
 {
   if (actor->battleUnit == 0 || actor->battleUnit->motionActor == 0)
   {
-    func_001936A8(gRactorNullAssert, gStatusBitsAssertFile, 0xD2, gCallerLocationFormat, callerFile, callerLine);
+    func_001936A8("RACTOR(pRobo)", "robo_motion.euc.c", 0xD2, "%s:%d", callerFile, callerLine);
   }
   return battleActorStartMotion(actor, mode, channelValue, 0, BATTLE_MOTION_END_HOLD, callerFile, callerLine);
 }
@@ -241,7 +240,7 @@ s32 battleActorStartMotionChain(BattleActor *actor, s32 mode, float channelValue
 {
   if (actor->battleUnit == 0 || actor->battleUnit->motionActor == 0)
   {
-    func_001936A8(gRactorNullAssert, gStatusBitsAssertFile, 0xDA, gCallerLocationFormat, callerFile, callerLine);
+    func_001936A8("RACTOR(pRobo)", "robo_motion.euc.c", 0xDA, "%s:%d", callerFile, callerLine);
   }
   return battleActorStartMotion(actor, mode, channelValue, chainMotion, BATTLE_MOTION_END_CHAIN, callerFile, callerLine);
 }
@@ -257,7 +256,6 @@ void battleActorStateReset(BattleActor *actor, const Vector4 *stateTarget)
   actor->facesScriptTarget = 0;
 }
 
-extern int gMoveScriptActorStates[]; /* the actor state for each motion script motion, 0 for none */
 
 /* Runs the actor's move script: moves and turns the actor by it, changes the actor state with the script's motion and
  * ends states 6..12 when the script has finished; while facesScriptTarget is set, keeps the actor facing the script's target.

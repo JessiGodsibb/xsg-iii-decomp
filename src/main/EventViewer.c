@@ -35,6 +35,8 @@ const TagTableBytes D_00539048 = {
     }
 };
 
+/* JP: メモリがたりないくさい
+ * EN: Looks like we're short on memory. */
 const char D_00539070[24] = "\xa5" "\xe1" "\xa5" "\xe2" "\xa5" "\xea" "\xa4" "\xac" "\xa4" "\xbf" "\xa4" "\xea" "\xa4" "\xca" "\xa4" "\xa4" "\xa4" "\xaf" "\xa4" "\xb5" "\xa4" "\xa4" "";
 
 extern u32 D_00550CA8;
@@ -97,6 +99,8 @@ s32 func_002437A0(u32 limit) {
         }
         if (fitResult == 0) {
             if (&D_00539070 != 0) {
+                /* JP: メモリがたりないくさい
+                 * EN: Looks like we're short on memory. */
                 assertFailed(
                     "nTop!=0 || !\"\245\341\245\342\245\352\244\254\244\277\244\352\244\312\244\244\244\257\244\265\244\244\"",
                     "EventViewer.euc.c", 0x51);

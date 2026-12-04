@@ -21,7 +21,7 @@ typedef struct ArmedTrigger {
     unsigned char unk_58[0x60 - 0x58];      /* the reset clears 0x60 bytes */
 } ArmedTrigger;
 
-extern ArmedTrigger gBattleArmedTrigger;
+static ArmedTrigger gBattleArmedTrigger;
 /* Cleared by armedTriggerReset; when non-zero, armedTriggerRequestPoll calls debugCameraUpdate and activates the
  * trigger. */
 extern s32 gBattleArmedTriggerRequest;
@@ -116,3 +116,6 @@ void battleFlagPoll(void) {
 }
 
 INCLUDE_ASM("asm/nonmatchings/ov02/armed_trigger", func_00AAB820);
+
+/* .bss: the uninitialized data of this file, in address order. */
+static ArmedTrigger gBattleArmedTrigger;

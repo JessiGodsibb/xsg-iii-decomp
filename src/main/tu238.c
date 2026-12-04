@@ -89,6 +89,8 @@ void textStateSuspend(void) {
 void textStateReset(void) {
     gBattleChatterControl.currentTextState = 0;
     gBattleChatterControl.lastTextState = 0;
+    /* JP: カメラ無し
+     * EN: No camera (battle chatter state name) */
     gBattleChatterControl.stateEntryIds = "\245\253\245\341\245\351\314\265\244\267";
 }
 

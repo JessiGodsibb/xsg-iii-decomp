@@ -23,7 +23,7 @@
  * is not proven). */
 #define DROP_ACTION_KIND_HALF_BONUS 4
 
-extern unsigned char gBattleSceneState[];
+static unsigned char gBattleSceneState[108];
 void *memset(void *destination, int value, unsigned int count);
 
 /* Clears the scene state of the battle (the drops so far). */
@@ -99,3 +99,6 @@ void unitRollDrops(BattleUnit *defeatedUnit) {
         sceneState->itemCount++;
     }
 }
+
+/* .bss: the uninitialized data of this file, in address order. */
+static unsigned char gBattleSceneState[108];

@@ -139,8 +139,8 @@ void battleSceneMain(void)
     scriptImageBlocksAlloc();
     sbNativeOwnersAddExtra();
     cameraRegisterBcamNatives();
-    D_004CC320.statusWords[0] = 1;
-    D_004CC320.statusWords[6] = 1;
+    gBattleStatusBlock.statusWords[0] = 1;
+    gBattleStatusBlock.statusWords[6] = 1;
     gBattleSceneRunning = 1;
     for (;;) {
         battleSceneInit();

@@ -61,8 +61,19 @@ void *xglPacketGetCurrent(void);
 void sceVif1PkAddDataN(void *packet, const void *data, unsigned int qwc);
 extern XglRenderStateBlock gRenderStateBlock;
 
+typedef struct TitleWidthTagPacket {
+    unsigned char unmodeled_00[0x30];
+    u64 gs_tag;                              /* +0x30 */
+    unsigned char unmodeled_38[0x8];
+} TitleWidthTagPacket;
+typedef struct TitleFrameTags {
+    unsigned char unmodeled_00[0x30];
+    u64 gs_tag;                              /* +0x30 */
+    unsigned char unmodeled_38[0x18];
+} TitleFrameTags;
 extern TitleVifBuffer gTitleSpritePacket;
-extern TitleVifBuffer gTitleWidthTagPacket;
+extern TitleWidthTagPacket gTitleWidthTagPacket;
+extern TitleFrameTags gTitleFrameTags;
 
 /* The state of the title screen. */
 typedef struct TitleState {
@@ -87,7 +98,7 @@ typedef struct TitleState {
     float lights[24][4];                    /* +0x40 */
 } TitleState;
 
-extern TitleState gTitleState;
+static TitleState gTitleState;
 extern u64 gTitleFadeBuffer[];
 /* The same fade buffer read as 32-bit words: the fade level in words 16..18. */
 #define titleFadeWords ((s32 *) gTitleFadeBuffer)
@@ -104,13 +115,13 @@ int titleNoGroupResult(void) {
 /* Sends the title frame's GS tag buffers: the frame tag, the two sprite tags and the width tag. */
 void titleSendFrameTags(void) {
     void *packet;
-    TitleVifBuffer *frameTagBuffer;
+    TitleFrameTags *frameTagBuffer;
     unsigned int tagBit;
 
     tagBit = 0x80000;
 
     packet = xglPacketGetCurrent();
-    frameTagBuffer = &gTitleVifPiece.frameTags;
+    frameTagBuffer = &gTitleFrameTags;
     frameTagBuffer->gs_tag = 0x24020000 | (gRenderStateBlock.prev_dispfb_base << 5) | (0xE400ULL << 20);
     sceVif1PkCnt(packet, 0);
     sceVif1PkAddDataN(packet, frameTagBuffer, 20);
@@ -131,7 +142,7 @@ void titleFrameHookNoOp(void) {
 
 }
 
-extern s32 gTitleDirectBlock;
+extern s32 gTitleDirectBlock[];
 
 /* Sends the 0x20-byte direct block gTitleDirectBlock. */
 void titleSendDirectBlock(void) {
@@ -388,18 +399,24 @@ typedef struct TitleMovieSlot {
     unsigned char unmodeled_00[0x07];
     s8 movieIndex;                          /* +0x07 */
 } TitleMovieSlot;
-extern TitleMovieSlot *gTitleMovieSlot;
+/* gTitleMovieSlot: the movie file name (its slot pointer) and two more words of the movie state. */
+typedef struct TitleMovie {
+    TitleMovieSlot *slot;
+    s32 unk04;
+    char unk08[8];
+} TitleMovie;
+extern TitleMovie gTitleMovieSlot;
 
 void moviePlayerStartFile(s32 movie, TitleMovieSlot *slot);
 
 /* Starts the title movie: index 0x31 when restarting, otherwise the next index from gMovieIndexTable, picked by xglSRand() & 1. */
 void titleAdvanceMovie(s32 movie, s32 restartMovie) {
     if (restartMovie != 0) {
-        gTitleMovieSlot->movieIndex = TITLE_MOVIE_RESTART_INDEX;
+        gTitleMovieSlot.slot->movieIndex = TITLE_MOVIE_RESTART_INDEX;
     } else {
-        gTitleMovieSlot->movieIndex = gMovieIndexTable[(gTitleMovieSlot->movieIndex * 2) + (xglSRand() & 1)];
+        gTitleMovieSlot.slot->movieIndex = gMovieIndexTable[(gTitleMovieSlot.slot->movieIndex * 2) + (xglSRand() & 1)];
     }
-    moviePlayerStartFile(movie, gTitleMovieSlot);
+    moviePlayerStartFile(movie, gTitleMovieSlot.slot);
 }
 
 /* The two vectors Title clears, as unions: an alias-0 store keeps the resource stores behind them, and a pointer to a member
@@ -422,7 +439,6 @@ void pngContextReadInfo(PngContext *context);
 void pngContextReadImage(PngContext *context, void *pixels);
 extern unsigned char gGameLoopRuntimeStorage[];
 extern const char gTitleFontModeText[];
-extern const char gTitleSoundFile[];
 extern char *gTitleTexturePath;
 extern char *gTitleMenuTexturePath;
 extern char *gTitleBackgroundPath;
@@ -469,6 +485,179 @@ int saveScreenRun(int mode);
 
 void Game(void);
 void runGuardedStep(void);
+
+/* .data: the initialized data of this file, in address order (all of it before Title, whose literals follow the
+   resource paths). */
+TitleVifPiece gTitleVifPiece = {
+    { 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x06, 0x00, 0x00, 0x51,
+        0x01, 0x80, 0x00, 0x00, 0x00, 0x40, 0x23, 0x50, 0xEE, 0x51, 0x05, 0x00, 0x00, 0x00, 0x00, 0x00,
+        0x00, 0x00, 0x03, 0x00, 0x00, 0x00, 0x00, 0x00, 0x47, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
+        0x44, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x42, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00 },
+    { 0, 0, 0, 128 },
+    { 0xF8, 0x6F, 0x00, 0x00, 0xF7, 0x71, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
+        0xF8, 0x8F, 0x00, 0x00, 0xF7, 0x8D, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
+        0xC8, 0x09, 0x21, 0x63, 0x70, 0xBA, 0x25, 0x02, 0x00, 0x0C, 0xAA, 0x04, 0xE0, 0x19, 0x24, 0x02,
+        0x58, 0xE9, 0x20, 0x02, 0x50, 0xBA, 0x25, 0x02, 0x90, 0x8B, 0x25, 0x02, 0xB0, 0x51, 0x27, 0x02,
+        0x98, 0x70, 0x28, 0x02, 0xD8, 0xB2, 0x2A, 0x02, 0x50, 0xB9, 0x2A, 0x02, 0x08, 0xA6, 0x28, 0x02,
+        0xF0, 0x10, 0x1D, 0x02, 0x10, 0x0D, 0xA8, 0x63, 0x00, 0x10, 0xA8, 0x63, 0xE8, 0xD0, 0xA8, 0x63 }
+};
+
+TitleFrameTags gTitleFrameTags = {
+    { 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x04, 0x00, 0x00, 0x50,
+        0x03, 0x80, 0x00, 0x00, 0x00, 0x00, 0x00, 0x10, 0x0E, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
+        0x01, 0x10, 0x03, 0x00, 0x00, 0x00, 0x00, 0x00, 0x47, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00 },
+    0x0ULL,
+    { 0x06, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x60, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
+        0x14, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00 }
+};
+
+TitleVifBuffer gTitleSpritePacket = {
+    { 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x07, 0x00, 0x00, 0x50,
+        0x01, 0x80, 0x00, 0x00, 0x00, 0x40, 0x8B, 0x60, 0xEE, 0x53, 0x53, 0x00, 0x00, 0x00, 0x00, 0x00,
+        0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x3F, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00 },
+    0x0ULL,
+    { 0x4C, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
+        0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0xF8, 0x6F, 0x00, 0x00, 0xF7, 0x71, 0x00, 0x00,
+        0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x20, 0x00, 0x00, 0x00, 0x1C, 0x00, 0x00,
+        0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00 },
+    0x8FF8,
+    0x8DF7
+};
+
+TitleWidthTagPacket gTitleWidthTagPacket = {
+    { 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x03, 0x00, 0x00, 0x50,
+        0x02, 0x80, 0x00, 0x00, 0x00, 0x00, 0x00, 0x10, 0x0E, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
+        0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x3F, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00 },
+    0x0ULL,
+    { 0x4C, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00 }
+};
+
+s32 gTitleDirectBlock[32] = {
+    0, 0, 0, 1358954503, 32769, 1610825728, 5592350, 0,
+    196608, 0, 71, 0, 0, 0, 0, 0,
+    28664, 29175, 0, 0, 36856, 29495, 0, 0,
+    28664, 34615, 0, 0, 36856, 36343, 0, 0
+};
+
+int gTitleBackgroundPacket[44] = {
+    0, 0, 0, 1358954506, 32769, -1867825152, 892462830, 5,
+    0, 0, 63, 0, 196621, 0, 71, 0,
+    1677868032, 6, 6, 0, 68, 128, 66, 0,
+    128, 128, 128, 128, 0, 0, 0, 0,
+    28664, 29175, 0, 0, 8192, 1792, 0, 0,
+    36856, 36343, 0, 0
+};
+
+unsigned char gTitleBackgroundUploadPacket[112] = {
+    0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x06, 0x00, 0x00, 0x51,
+    0x04, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x10, 0x0E, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
+    0x00, 0x00, 0x00, 0x00, 0x00, 0x3C, 0x08, 0x00, 0x50, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
+    0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x51, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
+    0x00, 0x02, 0x00, 0x00, 0x70, 0x00, 0x00, 0x00, 0x52, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
+    0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x53, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
+    0x00, 0x38, 0x00, 0x00, 0x00, 0x00, 0x00, 0x08, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00
+};
+
+u32 gTitleMenuPacket[180] = {
+    0, 0, 0, 0x5100002C, 2, 0x10000000, 14, 0,
+    0x30000, 0, 71, 0, 68, 0, 66, 0,
+    32788, 0x20264000, 81, 0, 255, 255, 255, 128,
+    28664, 29175, 0, 0, 255, 255, 255, 128,
+    36856, 29175, 0, 0, 255, 255, 255, 128,
+    28664, 29495, 0, 0, 255, 255, 255, 128,
+    36856, 29495, 0, 0, 192, 192, 192, 0,
+    28664, 30567, 0, 0, 192, 192, 192, 0,
+    36856, 30567, 0, 0, 255, 255, 255, 128,
+    28664, 29495, 0, 32768, 255, 255, 255, 128,
+    36856, 29495, 0, 32768, 192, 192, 192, 77,
+    28664, 31095, 0, 0, 192, 192, 192, 77,
+    36856, 31095, 0, 0, 192, 192, 192, 77,
+    28664, 33015, 0, 0, 192, 192, 192, 77,
+    36856, 33015, 0, 0, 255, 255, 255, 128,
+    28664, 34615, 0, 0, 255, 255, 255, 128,
+    36856, 34615, 0, 0, 192, 192, 192, 0,
+    28664, 33543, 0, 32768, 192, 192, 192, 0,
+    36856, 33543, 0, 32768, 255, 255, 255, 128,
+    28664, 34615, 0, 0, 255, 255, 255, 128,
+    36856, 34615, 0, 0, 255, 255, 255, 128,
+    28664, 36343, 0, 0, 255, 255, 255, 128,
+    36856, 36343, 0, 0
+};
+
+TitleSlotPacket gTitleSlotPacket = {
+    { 0, 0, 0, 0x5100000C, 32769, 0xB0AB4000, 0x31EEEEEE, 1333, 0, 0, 63, 0, 5, 0, 8, 0, 96, 0, 20, 0, 0x30000, 0, 71, 0 },
+    0x0ULL,
+    { 6, 0, 68, 128, 66, 0, 128, 128, 128 },
+    128,
+    0,
+    0,
+    { 0, 0 },
+    28664,
+    33271,
+    { 0, 0 },
+    2240,
+    1152,
+    { 0, 0 },
+    30584,
+    30327,
+    { 0, 0 }
+};
+
+u16 gTitleGroupRows[8] = {
+    340, 357, 374, 391, 391, 0, 0, 0
+};
+
+u64 gTitleFadePacket[20] = {
+    0x0ULL, 0x5100000800000000ULL, 0x70AB400000008001ULL, 0x5353E6EULL,
+    0x31001ULL, 0x47ULL, 0x0ULL, 0x6ULL,
+    0x0ULL, 0x42ULL, 0x0ULL, 0x0ULL,
+    0x71F700006FF8ULL, 0x0ULL, 0xE0000001000ULL, 0x0ULL,
+    0x8DF700008FF8ULL, 0x0ULL, 0x0ULL, 0x0ULL
+};
+
+u64 gTitleFadeBuffer[18] = {
+    0x0ULL, 0x5000000800000000ULL, 0x708B400000008001ULL, 0x535316EULL,
+    0x30000ULL, 0x47ULL, 0x0ULL, 0x6ULL,
+    0x8000000080ULL, 0x8000000080ULL, 0x0ULL, 0x0ULL,
+    0x71F700006FF8ULL, 0x0ULL, 0x1C0000002000ULL, 0x0ULL,
+    0x8DF700008FF8ULL, 0x0ULL
+};
+
+TitleMovie gTitleMovieSlot = { (TitleMovieSlot *) "titlebg1.sfd", 0, "231312" };
+
+/* The text Title prints first to reset the font mode. */
+const char gTitleFontModeText[] = "$init;";
+
+/* The title resources; the "xx" of the texture paths is replaced by the language code. */
+char *gTitleTexturePath = "mnu\\xx\\title1.png";
+char *gTitleMenuTexturePath = "mnu\\xx\\titleobj.xtx";
+char *gTitleBackgroundPath = "mnu\\titlebg.png";
+char *gTitleModelPath = "mdl\\obj\\E3obj288.chr";
+char *gTitleMotionPath = "mnu\\obj288.xap";
+
+float gTitleLightAngles[7][2] = {
+    { 5.82561588f, 5.38277721f },
+    { 2.35619402f, 1.36335599f },
+    { 0.359865993f, 3.87982798f },
+    { 0.0f, 0.0f },
+    { 0.0f, 0.0f },
+    { 0.0f, 0.0f },
+    { 1.57079601f, 0.0f }
+};
+
+Vector4 gTitleLightPoints[8] = {
+    { 0.800000012f, 0.800000012f, 0.800000012f, 0.0f },
+    { 0.5f, 0.5f, 0.5f, 0.0f },
+    { 0.5f, 0.5f, 0.5f, 0.0f },
+    { 0.0f, 0.0f, 0.0f, 0.0f },
+    { 0.0f, 0.0f, 0.0f, 0.0f },
+    { 0.0f, 0.0f, 0.0f, 0.0f },
+    { 0.25f, 0.25f, 0.25f, 0.0f },
+    { 0.25f, 0.25f, 0.25f, 0.0f }
+};
+
+Vector4 gTitleLightDirection = { 0.0f, 0.0f, 1.0f, 1.0f };
+
 
 /* The title screen: loads the title data, runs the menu loop until a group is accepted, then returns the next overlay entry (0 or -1 for no entry). */
 unsigned int Title(void)
@@ -693,7 +882,7 @@ unsigned int Title(void)
             if (frames > TITLE_SOUND_START_FRAMES) {
                 frames = TITLE_FRAMES_DONE;
                 soundSlotStop(0);
-                soundSlotStartNumbered(0, gTitleSoundFile);
+                soundSlotStartNumbered(0, "M78");
                 soundSlotSetVolume(0, 0, 0);
                 soundSlotSetVolume(0, 96, 1);
             }
@@ -763,3 +952,5 @@ accepted:
         return 0;
     }
 }
+
+unsigned char gMcDirectoryBuffer[0x2000] = { 0 };

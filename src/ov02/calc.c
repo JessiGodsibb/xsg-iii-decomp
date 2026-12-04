@@ -230,3 +230,9 @@ BattleUnit *unitSideGet(s32 unitId) {
 BattleUnit *unitSideTouch(s32 unitId) {
     return unitSideSetup(unitId, 1);
 }
+
+/* .bss: the uninitialized data of this file, in address order (pool A holds 10 entries, pool B 5). */
+BattleStats gBattlePoolA[BATTLE_POOL_A_COUNT];
+BattleStats gBattlePoolB[BATTLE_POOL_B_COUNT];
+BattleUnit gUnitSideRecords[2];
+BattleStats gUnitSideEntries[2];

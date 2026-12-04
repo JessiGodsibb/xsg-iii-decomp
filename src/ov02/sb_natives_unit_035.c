@@ -12,9 +12,9 @@
 
 struct XenoLight;
 /* The runtime position and direction; unit_cmd.c copies them whole into every battle actor's color and colorBlock. */
-extern DoublewordVector4 runtimePos;
-extern DoublewordVector4 runtimeDir;
-extern XenoLight lightBlock;
+static DoublewordVector4 runtimePos;
+static DoublewordVector4 runtimeDir;
+static XenoLight lightBlock;
 void func_001975C8(XenoLight *light);
 void pxyModelRenderStateLoadLight(XenoLight *light);
 
@@ -206,3 +206,8 @@ int batSetLight(struct SbThread *call)
     unitTblBodySetLight((XenoLight *) light);
     return 1;
 }
+
+/* .bss: the uninitialized data of this file, in address order. */
+static XenoLight lightBlock;
+static DoublewordVector4 runtimePos;
+static DoublewordVector4 runtimeDir;

@@ -34,7 +34,7 @@ typedef struct BattleIdList {
     s32 ids[30];
 } BattleIdList;
 
-extern BattleIdList gBossFormationIds;
+extern const BattleIdList gBossFormationIds;
 
 /* Counts one battle in mode modeIndex (0: monsters, 1: E.S.), its frames and turns; a battle whose advance block
  * entry is in gBossFormationIds also counts as a boss battle. */
@@ -221,3 +221,13 @@ void battleCountersCollect(void)
         }
     }
 }
+
+/* Boss formation ids, 0-terminated. */
+const BattleIdList gBossFormationIds = {
+    {
+        1, 14, 15, 35, 71, 78, 80, 128,
+        130, 192, 218, 245, 246, 247, 248, 9,
+        16, 29, 34, 79, 214, 215, 216, 217,
+        219, 241, 242, 243, 244, 0
+    }
+};

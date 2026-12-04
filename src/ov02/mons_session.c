@@ -35,10 +35,10 @@
 
 extern MonsQueuedCommand monsCommandSlots[];
 extern MonsStep monsSecondaryCommandSlots[];
-extern CommandQueue monsCommandQueueCursor;
-extern s32 monsCommandQueueStorage;
-extern CommandQueue monsSecondaryCommandQueueCursor;
-extern s32 monsSecondaryCommandQueueStorage;
+static CommandQueue monsCommandQueueCursor;
+static BattleCommand monsCommandQueueStorage[0x40];
+static CommandQueue monsSecondaryCommandQueueCursor;
+static BattleCommand monsSecondaryCommandQueueStorage[0x30];
 void *memset(void *destination, int value, unsigned int count);
 /* Clears the primary and secondary mons command queues (cursors, slots and storage) and initialises both cursors. */
 void monsCommandQueuesInit(void) {
@@ -898,3 +898,46 @@ s32 monsActorTickCallback(CommandQueue *queue, MonsStep *step) {
     unitCommandQueuePush(step->queued.unit, (BattleUnitCommand *) &step->queued.command);
     return 1;
 }
+
+s32 battleTargetUnitStep(CommandQueue *queue, MonsStep *monsStep);
+s32 actionStateStep(CommandQueue *queue);
+s32 battleStatusQueueTryClose(void);
+s32 battleExecDead(void);
+s32 battleTurnEndUpdate(void);
+int battleStatusQueueWait(void);
+s32 unitStepSendPairA(CommandQueue *queue, MonsStep *monsStep);
+s32 unitPlaceAt(CommandQueue *queue, MonsStep *monsStep);
+s32 unitStepCanAdvance(void);
+s32 unitStepSendPairB(CommandQueue *queue, MonsStep *monsStep);
+s32 unitActionApply(CommandQueue *queue, MonsStep *monsStep);
+s32 unitStepHasPending(void);
+s32 unitActionInitFromTable(CommandQueue *queue, MonsStep *monsStep);
+s32 menuWepSpPanelSetUnits(void);
+
+/* Step table of the secondary queue, indexed by MonsStep.step (0 to 0xF). */
+MonsSecondaryStep gMonsSecondarySteps[0x10] = {
+    monsAlwaysReady,
+    monsActorTickCallback,
+    battleTargetUnitStep,
+    actionStateStep,
+    battleStatusQueueTryClose,
+    battleExecDead,
+    battleTurnEndUpdate,
+    battleStatusQueueWait,
+    unitStepSendPairA,
+    unitPlaceAt,
+    unitStepCanAdvance,
+    unitStepSendPairB,
+    unitActionApply,
+    unitStepHasPending,
+    unitActionInitFromTable,
+    menuWepSpPanelSetUnits,
+};
+
+/* .bss: the uninitialized data of this file, in address order. */
+static CommandQueue monsCommandQueueCursor;
+static BattleCommand monsCommandQueueStorage[0x40];
+MonsQueuedCommand monsCommandSlots[0x600 / sizeof(MonsQueuedCommand)];
+static CommandQueue monsSecondaryCommandQueueCursor;
+static BattleCommand monsSecondaryCommandQueueStorage[0x30];
+MonsStep monsSecondaryCommandSlots[0x540 / sizeof(MonsStep)];

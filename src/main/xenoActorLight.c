@@ -529,8 +529,12 @@ const char xenoActorLightMsgElementTag[40] = "*** Element is not \"ELGT\" %c%c%c
 
 const char xenoActorLightAssertActor[8] = "pAct";
 
+/* JP: CFライトのIDで%d番が指定されました\n
+ * EN: CF light with ID %d was specified\n */
 const char xenoActorLightMsgBadIndex[40] = "CF\xa5" "\xe9" "\xa5" "\xa4" "\xa5" "\xc8" "\xa4" "\xce" "ID\xa4" "\xc7" "%d\xc8" "\xd6" "\xa4" "\xac" "\xbb" "\xd8" "\xc4" "\xea" "\xa4" "\xb5" "\xa4" "\xec" "\xa4" "\xde" "\xa4" "\xb7" "\xa4" "\xbf" "\n";
 
+/* JP: CFライトは%d番までしかありません\n
+ * EN: CF light only goes up to %d\n */
 const char xenoActorLightMsgMaxIndex[40] = "CF\xa5" "\xe9" "\xa5" "\xa4" "\xa5" "\xc8" "\xa4" "\xcf" "%d\xc8" "\xd6" "\xa4" "\xde" "\xa4" "\xc7" "\xa4" "\xb7" "\xa4" "\xab" "\xa4" "\xa2" "\xa4" "\xea" "\xa4" "\xde" "\xa4" "\xbb" "\xa4" "\xf3" "\n";
 
 const u8 gDropShadowSubQuadIndices[14][4] = {

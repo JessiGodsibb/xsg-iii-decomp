@@ -121,7 +121,7 @@ void battleUnitVPadEnable(BattleUnit *battleUnit) {
     sceneStateDispatch(targetingSlotGet(battleUnit, 0)->line);
 }
 
-extern VPadMenuSlot gVPadMenuSlots[8];
+static VPadMenuSlot gVPadMenuSlots[8];
 extern s8 gVPadSlotIds[];
 
 /* Returns the id of the top menu line at the vertical cursor (0 when the line is not usable) and targets it in mode 0. */
@@ -161,7 +161,7 @@ typedef struct VPadMenuTable {
     VPadMenuEntry lines[8];
 } VPadMenuTable;
 
-extern VPadMenuTable gVPadMenuTable;
+extern const VPadMenuTable gVPadMenuTable;
 
 void *memset(void *destination, int value, unsigned int count);
 
@@ -237,7 +237,7 @@ void vpadMenuBuild(BattleUnit *battleUnit)
     func_002AC328(gVPadMenuSlots, 8);
 }
 
-extern struct FadeTask *gVPadTask;
+static struct FadeTask * gVPadTask;
 
 /* Claims a battle task for the virtual pad, keeps it in gVPadTask and sets its update to vpadTickAll. Returns 0
  * when no task is free. */
@@ -319,7 +319,7 @@ void sceneSlotParamApply(int slotIndex, VPadStatSnapshot *slotParams);
 
 void sceneCellBytesSet(s8 cellByte);
 
-extern VPadStatSnapshot gVPadPartyStats;
+static VPadStatSnapshot gVPadPartyStats;
 
 /* Updates the party panels: snapshot and scene slot i + 1 for each unit of the unit table, or a cleared entry when a
  * unit is missing or has targetingFlags 0x4000 (kept). Then sets the cell bytes from L1 and L2. */
@@ -347,7 +347,7 @@ void vpadPartyStatsUpdate(void) {
     sceneCellBytesSet((dataVPadReadButtons(0) & (PAD_L2 | PAD_L1)) != 0);
 }
 
-extern VPadStatSnapshot gVPadTargetStats;
+static VPadStatSnapshot gVPadTargetStats;
 
 void sceneDataByteSet(signed char value);
 
@@ -401,7 +401,7 @@ void dataVPadReset(void) {
 }
 
 /* Lookup keys of the live units, 32 ints: keyBuffClear rebuilds them. */
-extern int gBattleUnitLookupKeys[32];
+static int gBattleUnitLookupKeys[32];
 
 void menuWepSpPanelApplySlots(int *list);
 
@@ -552,3 +552,24 @@ void vpadBoostGaugesUpdate(void) {
     gaugeSnapshot.maxStock = gauge->maxStock;
     sceneQuadPairSet(1, &gaugeSnapshot);
 }
+
+/* .bss: the uninitialized data of this file, in address order. */
+static VPadStatSnapshot gVPadPartyStats;
+static VPadStatSnapshot gVPadTargetStats;
+static int gBattleUnitLookupKeys[32];
+static struct FadeTask * gVPadTask;
+static VPadMenuSlot gVPadMenuSlots[8];
+
+/* .rodata: the top command menu lines (id, name string id, help string id). */
+const VPadMenuTable gVPadMenuTable = {
+    {
+        { 1, 1, 2 },
+        { 2, 3, 4 },
+        { 3, 5, 6 },
+        { 4, 9, 10 },
+        { 5, 7, 8 },
+        { 6, 105, 106 },
+        { 7, 11, 12 },
+        { 8, 13, 14 }
+    }
+};

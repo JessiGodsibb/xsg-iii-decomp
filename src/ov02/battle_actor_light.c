@@ -74,3 +74,6 @@ s32 sbNativeSetColor(s32 vm) {
     monsColorStore((DoublewordVector4 *) &color);
     return 1;
 }
+
+/* .bss: the uninitialized data of this file, in address order. */
+f32 unitTblCachedFloat;

@@ -297,7 +297,7 @@ int CreateThread(ThreadParam *param);
 int StartThread(int thread, void *arg);
 void battleLoadComplete(void);
 void battleLoadCompleteForOwner(void);
-extern int battleSceneDone;
+static int battleSceneDone;
 void battleStepSceneScript(struct SaveStack *saveStack);
 void battleStepLoadUnitFiles(struct SaveStack *saveStack);
 void battleStepAwaitPartyLoad(struct SaveStack *saveStack);
@@ -571,7 +571,7 @@ void func_002ABB48(void);
 
 void battleStepAwaitSounds(struct SaveStack *saveStack);
 
-extern s32 gBattleReadyCountBase;
+static s32 gBattleReadyCountBase;
 
 /* Shows the monster actors and the units, plays the start-mode event message (the string id is 0x3A for start mode
  * bit 4, 0x3B for bit 1, 0x3C for bit 2; the ids are kept as numbers), then goes to battleStepAwaitSounds. */
@@ -703,7 +703,7 @@ void battleStepStartFrameWait(struct SaveStack *saveStack) {
     battleStackSetSlot(saveStack, 0, BATTLE_START_WAIT_FRAMES);
 }
 
-extern s32 gSceneScratchpadParams;
+extern s32 gSceneScratchpadParams[];
 s32 scratchpadSendCmd23Mode1(s32 *);
 void battleStepAwaitPendingCount(struct SaveStack *saveStack);
 
@@ -751,3 +751,15 @@ void battleStepRelease(struct SaveStack *saveStack) {
         scratchpadSendCmd23Mode0(gBattleEndScratchpadCommand);
     }
 }
+
+/* .bss: the uninitialized data of this file, in address order. */
+static int battleSceneDone;
+static s32 gBattleReadyCountBase;
+
+/* Scratchpad command parameters of the scene start (command 23, mode 1) and the battle end command (mode 0). */
+s32 gSceneScratchpadParams[6] = {
+    30, 0, 0, 0, 128, 0
+};
+s32 gBattleEndScratchpadCommand[5] = {
+    1, 0, 0, 0, 128
+};

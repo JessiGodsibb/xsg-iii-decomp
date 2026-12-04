@@ -33,10 +33,10 @@ void battleCountersDumpAll(void) {
     }
 }
 
-extern char gEmptyEntry[];
+const char gEmptyEntry[8] = { 0 };
 /* The template entry text of id, or the empty entry text when there is none. */
-char *battleTemplateTextOrEmpty(s32 id) {
-    char *entryOrEmpty;
+const char *battleTemplateTextOrEmpty(s32 id) {
+    const char *entryOrEmpty;
 
     entryOrEmpty = battleTemplateEntryTextGet(id, 0);
     if (entryOrEmpty == 0) {
@@ -46,8 +46,8 @@ char *battleTemplateTextOrEmpty(s32 id) {
 }
 
 /* The profile entry text of id, or the empty entry text when there is none. */
-char *battleProfileTextOrEmpty(s32 id) {
-    char *entryOrEmpty;
+const char *battleProfileTextOrEmpty(s32 id) {
+    const char *entryOrEmpty;
 
     entryOrEmpty = battleProfileEntryTextGet(id, 0);
     if (entryOrEmpty == 0) {
@@ -57,8 +57,8 @@ char *battleProfileTextOrEmpty(s32 id) {
 }
 
 /* The target entry text of id, or the empty entry text when there is none. */
-char *battleTargetTextOrEmpty(s32 id) {
-    char *entryOrEmpty;
+const char *battleTargetTextOrEmpty(s32 id) {
+    const char *entryOrEmpty;
 
     entryOrEmpty = battleTargetEntryTextGet(id, 0);
     if (entryOrEmpty == 0) {
@@ -68,8 +68,8 @@ char *battleTargetTextOrEmpty(s32 id) {
 }
 
 /* The definition entry text of id, or the empty entry text when there is none. */
-char *battleDefTextOrEmpty(s32 id) {
-    char *entryOrEmpty;
+const char *battleDefTextOrEmpty(s32 id) {
+    const char *entryOrEmpty;
 
     entryOrEmpty = battleDefEntryTextGet(id, 0);
     if (entryOrEmpty == 0) {
@@ -79,8 +79,8 @@ char *battleDefTextOrEmpty(s32 id) {
 }
 
 /* The sequence entry text of id, or the empty entry text when there is none. */
-char *battleSequenceTextOrEmpty(s32 id) {
-    char *entryOrEmpty;
+const char *battleSequenceTextOrEmpty(s32 id) {
+    const char *entryOrEmpty;
 
     entryOrEmpty = battleSequenceEntryTextGet(id, 0);
     if (entryOrEmpty == 0) {
@@ -90,8 +90,8 @@ char *battleSequenceTextOrEmpty(s32 id) {
 }
 
 /* The effect entry text of id, or the empty entry text when there is none. */
-char *battleEffectTextOrEmpty(s32 id) {
-    char *entryOrEmpty;
+const char *battleEffectTextOrEmpty(s32 id) {
+    const char *entryOrEmpty;
 
     entryOrEmpty = battleEffectEntryTextGet(id, 0);
     if (entryOrEmpty == 0) {
@@ -101,8 +101,8 @@ char *battleEffectTextOrEmpty(s32 id) {
 }
 
 /* The motion entry text of id, or the empty entry text when there is none. */
-char *battleMotionTextOrEmpty(s32 id) {
-    char *entryOrEmpty;
+const char *battleMotionTextOrEmpty(s32 id) {
+    const char *entryOrEmpty;
 
     entryOrEmpty = battleMotionEntryTextGet(id, 0);
     if (entryOrEmpty == 0) {
@@ -111,7 +111,6 @@ char *battleMotionTextOrEmpty(s32 id) {
     return entryOrEmpty;
 }
 
-extern char gEmptyMessage[];
 char *messageTextGet(int index);
 
 /* Message 0 is the empty text. */
@@ -119,12 +118,17 @@ char *messageGetOrEmpty(s32 messageId) {
     char *text;
 
     if (messageId == 0) {
-        text = gEmptyMessage;
+        /* JP: はじめから
+         * EN: From the beginning */
+        text = "\244\317\244\270\244\341\244\253\244\351";
     } else {
         text = messageTextGet(messageId);
     }
     return text;
 }
+
+const char gDumpFilePrefix[48] = "host0:/home/xeno3/work/testplaydata/xeno3_";
+const char gDumpCsvExtension[8] = "csv";
 
 int sceWrite(int descriptor, const void *buffer, int size);
 
@@ -140,33 +144,11 @@ s32 dumpWriteText(s32 descriptor, const char *text) {
     return written == strlen(shiftJis);
 }
 
-extern char gDumpLine[];
-extern char gDumpCell[];
-extern char *gDumpDirectory;
-extern char *gDumpExtension;
-extern char gDumpPathFormat[];
-extern char gDumpTitle[];
-extern char gDumpStartPositionFormat[];
-extern char gDumpEndPositionFormat[];
-extern char gDumpPlayersTitle[];
-extern char gDumpPlayersHeader[];
-extern char gDumpPlayerFormat[];
-extern char gDumpEsTitle[];
-extern char gDumpEsHeader[];
-extern char gDumpEsFormat[];
-extern char gDumpTotalsTitle[];
-extern char gDumpPlayTimeFormat[];
-extern char gDumpBattleCountFormat[];
-extern char gDumpEscapeCountFormat[];
-extern char gDumpGoldFormat[];
-extern char gDumpSegmentCountFormat[];
-extern char gDumpBoostCountFormat[];
-extern char gDumpChargeCountFormat[];
-extern char gDumpUsesHeader[];
-extern char gDumpIndexFormat[];
-extern char gDumpUseFormat[];
-extern char gDumpNoUse[];
-extern char gDumpLineEnd[];
+static char gDumpLine[512];
+static char gDumpCell[512];
+extern const char *gDumpDirectory;
+extern const char *gDumpExtension;
+extern const char gDumpLineEnd[];
 
 int sceOpen(const char *path, int flags, ...);
 
@@ -184,23 +166,33 @@ void battleCountersDump(s32 fileNumber) {
     s32 i;
 
     counterRecord = battleCountersGet();
-    sprintf(gDumpLine, gDumpPathFormat, gDumpDirectory, fileNumber, gDumpExtension);
+    sprintf(gDumpLine, "%s%02d.%s", gDumpDirectory, fileNumber, gDumpExtension);
     /* 0x602: write, create and truncate; 0x1FF: the file mode. */
     fd = sceOpen(gDumpLine, 0x602, 0x1FF);
     if (fd >= 0) {
-        sprintf(gDumpLine, gDumpTitle);
+        /* JP: ゼノサーガ ＥＰ\255\267 テストプレイデータ\n\n
+         * EN: Xenosaga EP III test play data */
+        sprintf(gDumpLine, "\245\274\245\316\245\265\241\274\245\254 \243\305\243\320\255\267 \245\306\245\271\245\310\245\327\245\354\245\244\245\307\241\274\245\277\n\n");
         dumpWriteText(fd, gDumpLine);
-        sprintf(gDumpLine, gDumpStartPositionFormat, messageGetOrEmpty(counterRecord->startPosition));
+        /* JP: 開始位置,%s\n
+         * EN: Start position,%s */
+        sprintf(gDumpLine, "\263\253\273\317\260\314\303\326,%s\n", messageGetOrEmpty(counterRecord->startPosition));
         dumpWriteText(fd, gDumpLine);
-        sprintf(gDumpLine, gDumpEndPositionFormat, messageGetOrEmpty(counterRecord->endPosition));
+        /* JP: 終了位置,%s\n
+         * EN: End position,%s */
+        sprintf(gDumpLine, "\275\252\316\273\260\314\303\326,%s\n", messageGetOrEmpty(counterRecord->endPosition));
         dumpWriteText(fd, gDumpLine);
-        sprintf(gDumpLine, gDumpPlayersTitle);
+        /* JP: \n■キャラバトル\n\n
+         * EN: \n■Character battles\n\n */
+        sprintf(gDumpLine, "\n\242\243\245\255\245\343\245\351\245\320\245\310\245\353\n\n");
         dumpWriteText(fd, gDumpLine);
-        sprintf(gDumpLine, gDumpPlayersHeader);
+        /* JP: 名前,Ｌｖ,戦闘参加数,スキル習得数,武器Ｌ,武器Ｒ,防具,リング,ブレスレット,ネックレス\n
+         * EN: Name,Lv,Battles joined,Skills learned,Weapon L,Weapon R,Armor,Ring,Bracelet,Necklace\n */
+        sprintf(gDumpLine, "\314\276\301\260,\243\314\243\366,\300\357\306\256\273\262\262\303\277\364,\245\271\245\255\245\353\275\254\306\300\277\364,\311\360\264\357\243\314,\311\360\264\357\243\322,\313\311\266\361,\245\352\245\363\245\260,\245\326\245\354\245\271\245\354\245\303\245\310,\245\315\245\303\245\257\245\354\245\271\n");
         dumpWriteText(fd, gDumpLine);
 
         for (i = 0; i < PLAYER_COUNTER_COUNT; i++) {
-            sprintf(gDumpLine, gDumpPlayerFormat,
+            sprintf(gDumpLine, "%s,%d,%d,%d,%s,%s,%s,%s,%s,%s\n",
                     batUnitNameGet(i + 1),
                     counterRecord->body.players[i].level,
                     counterRecord->body.players[i].battleEntryCount,
@@ -215,13 +207,17 @@ void battleCountersDump(s32 fileNumber) {
         }
 
         battleCountersDumpMode(fd, 0);
-        sprintf(gDumpLine, gDumpEsTitle);
+        /* JP: \n■Ｅ．Ｓ．バトル\n\n
+         * EN: \n■E.S. battles\n\n */
+        sprintf(gDumpLine, "\n\242\243\243\305\241\245\243\323\241\245\245\320\245\310\245\353\n\n");
         dumpWriteText(fd, gDumpLine);
-        sprintf(gDumpLine, gDumpEsHeader);
+        /* JP: 名前,戦闘参加数,武器Ｌ,武器Ｒ,フレーム,ジェネレータ,ＣＰＵ,ディスク1,ディスク2,ディスク3,ディスク4,ディスク5,ディスク6,ディスク7,ディスク8,ディスク9,ディスク10\n
+         * EN: Name,Battles joined,Weapon L,Weapon R,Frame,Generator,CPU,Disk 1,Disk 2,Disk 3,Disk 4,Disk 5,Disk 6,Disk 7,Disk 8,Disk 9,Disk 10\n */
+        sprintf(gDumpLine, "\314\276\301\260,\300\357\306\256\273\262\262\303\277\364,\311\360\264\357\243\314,\311\360\264\357\243\322,\245\325\245\354\241\274\245\340,\245\270\245\247\245\315\245\354\241\274\245\277,\243\303\243\320\243\325,\245\307\245\243\245\271\245\2571,\245\307\245\243\245\271\245\2572,\245\307\245\243\245\271\245\2573,\245\307\245\243\245\271\245\2574,\245\307\245\243\245\271\245\2575,\245\307\245\243\245\271\245\2576,\245\307\245\243\245\271\245\2577,\245\307\245\243\245\271\245\2578,\245\307\245\243\245\271\245\2579,\245\307\245\243\245\271\245\25710\n");
         dumpWriteText(fd, gDumpLine);
 
         for (i = 0; i < ES_COUNTER_COUNT; i++) {
-            sprintf(gDumpLine, gDumpEsFormat,
+            sprintf(gDumpLine, "%s,%d,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s\n",
                     batUnitNameGet(i + ES_UNIT_FIRST_ID),
                     counterRecord->body.es[i].battleEntryCount,
                     battleTemplateTextOrEmpty(counterRecord->body.es[i].weaponLeft),
@@ -243,45 +239,63 @@ void battleCountersDump(s32 fileNumber) {
         }
 
         battleCountersDumpMode(fd, 1);
-        sprintf(gDumpLine, gDumpTotalsTitle);
+        /* JP: \n■全体\n\n
+         * EN: \n■Overall\n\n */
+        sprintf(gDumpLine, "\n\242\243\301\264\302\316\n\n");
         dumpWriteText(fd, gDumpLine);
 
         splitSecondsToHms(counterRecord->playTime, &hours, &minutes, &seconds);
-        sprintf(gDumpLine, gDumpPlayTimeFormat, hours, minutes, seconds);
+        /* JP: プレイ時間,%d:%d:%d\n
+         * EN: Play time,%d:%d:%d\n */
+        sprintf(gDumpLine, "\245\327\245\354\245\244\273\376\264\326,%d:%d:%d\n", hours, minutes, seconds);
         dumpWriteText(fd, gDumpLine);
-        sprintf(gDumpLine, gDumpBattleCountFormat, counterRecord->battleCount);
+        /* JP: エンカウント数,%d\n
+         * EN: Encounters,%d\n */
+        sprintf(gDumpLine, "\245\250\245\363\245\253\245\246\245\363\245\310\277\364,%d\n", counterRecord->battleCount);
         dumpWriteText(fd, gDumpLine);
-        sprintf(gDumpLine, gDumpEscapeCountFormat, counterRecord->escapeCount);
+        /* JP: 逃亡数,%d\n
+         * EN: Escapes,%d\n */
+        sprintf(gDumpLine, "\306\250\313\264\277\364,%d\n", counterRecord->escapeCount);
         dumpWriteText(fd, gDumpLine);
-        sprintf(gDumpLine, gDumpGoldFormat, counterRecord->gold);
+        /* JP: 金,%d\n
+         * EN: Money,%d\n */
+        sprintf(gDumpLine, "\266\342,%d\n", counterRecord->gold);
         dumpWriteText(fd, gDumpLine);
-        sprintf(gDumpLine, gDumpSegmentCountFormat, counterRecord->segmentCount);
+        /* JP: セグメント数,%d\n
+         * EN: Segments,%d\n */
+        sprintf(gDumpLine, "\245\273\245\260\245\341\245\363\245\310\277\364,%d\n", counterRecord->segmentCount);
         dumpWriteText(fd, gDumpLine);
-        sprintf(gDumpLine, gDumpBoostCountFormat, counterRecord->boostCount);
+        /* JP: ブースト使用数,%d\n
+         * EN: Boost uses,%d\n */
+        sprintf(gDumpLine, "\245\326\241\274\245\271\245\310\273\310\315\321\277\364,%d\n", counterRecord->boostCount);
         dumpWriteText(fd, gDumpLine);
-        sprintf(gDumpLine, gDumpChargeCountFormat, counterRecord->chargeCount);
+        /* JP: チャージ使用数,%d\n
+         * EN: Charge uses,%d\n */
+        sprintf(gDumpLine, "\245\301\245\343\241\274\245\270\273\310\315\321\277\364,%d\n", counterRecord->chargeCount);
         dumpWriteText(fd, gDumpLine);
-        sprintf(gDumpLine, gDumpUsesHeader);
+        /* JP: \nID,■アーツ使用回数,,,■エーテル使用回数,,,■必殺技使用回数\n
+         * EN: \nID,Arts uses,,,Ether uses,,,Special move uses\n */
+        sprintf(gDumpLine, "\nID,\242\243\245\242\241\274\245\304\273\310\315\321\262\363\277\364,,,\242\243\245\250\241\274\245\306\245\353\273\310\315\321\262\363\277\364,,,\242\243\311\254\273\246\265\273\273\310\315\321\262\363\277\364\n");
         dumpWriteText(fd, gDumpLine);
 
         for (i = 0; i < ITEM_NUMBER_COUNT; i++) {
-            sprintf(gDumpLine, gDumpIndexFormat, i + 1);
+            sprintf(gDumpLine, "%d,", i + 1);
             if (i < ITEM_NUMBER_COUNT && (counterRecord->body.artsUses[i] & BATTLE_COUNTER_OWNED_FLAG)) {
-                sprintf(gDumpCell, gDumpUseFormat, battleItemEntryTextGet(i + 1, 0), counterRecord->body.artsUses[i] & BATTLE_COUNTER_USE_MASK);
+                sprintf(gDumpCell, "%s,%d,,", battleItemEntryTextGet(i + 1, 0), counterRecord->body.artsUses[i] & BATTLE_COUNTER_USE_MASK);
             } else {
-                sprintf(gDumpCell, gDumpNoUse);
+                sprintf(gDumpCell, ",,,");
             }
             func_0030E3D0(gDumpLine, gDumpCell);
             if (i < SLOT_NUMBER_COUNT && (counterRecord->body.etherUses[i] & BATTLE_COUNTER_OWNED_FLAG)) {
-                sprintf(gDumpCell, gDumpUseFormat, battleSlotEntryTextGet(i + 1, 0), counterRecord->body.etherUses[i] & BATTLE_COUNTER_USE_MASK);
+                sprintf(gDumpCell, "%s,%d,,", battleSlotEntryTextGet(i + 1, 0), counterRecord->body.etherUses[i] & BATTLE_COUNTER_USE_MASK);
             } else {
-                sprintf(gDumpCell, gDumpNoUse);
+                sprintf(gDumpCell, ",,,");
             }
             func_0030E3D0(gDumpLine, gDumpCell);
             if (i < ACTION_KEY_NUMBER_COUNT && (counterRecord->body.specialUses[i] & BATTLE_COUNTER_OWNED_FLAG)) {
-                sprintf(gDumpCell, gDumpUseFormat, battleActionEntryTextGet(i + 1, 0), counterRecord->body.specialUses[i] & BATTLE_COUNTER_USE_MASK);
+                sprintf(gDumpCell, "%s,%d,,", battleActionEntryTextGet(i + 1, 0), counterRecord->body.specialUses[i] & BATTLE_COUNTER_USE_MASK);
             } else {
-                sprintf(gDumpCell, gDumpNoUse);
+                sprintf(gDumpCell, ",,,");
             }
             func_0030E3D0(gDumpLine, gDumpCell);
             func_0030E3D0(gDumpLine, gDumpLineEnd);
@@ -292,13 +306,11 @@ void battleCountersDump(s32 fileNumber) {
     }
 }
 
-extern const char gDumpAverageTimeFormat[];
 
-extern const char gDumpBossTimeFormat[];
 
-extern const char gDumpAverageTurnsFormat[];
 
-extern const char gDumpBossTurnsFormat[];
+
+const char gDumpLineEnd[8] = "\n";
 
 /* Frames to seconds at the given frame rate. */
 static inline s32 counterSeconds(s32 frames, s32 rate)
@@ -322,26 +334,34 @@ void battleCountersDumpMode(s32 fileDescriptor, s32 modeSlot)
         averageValue /= counterRecord->body.modes[modeSlot].count;
     }
     splitSecondsToHms(averageValue, &hours, &minutes, &seconds);
-    sprintf(gDumpLine, gDumpAverageTimeFormat, hours, minutes, seconds);
+    /* JP: \n平均戦闘時間,%d:%d:%d\n
+     * EN: \nAverage battle time,%d:%d:%d\n */
+    sprintf(gDumpLine, "\n\312\277\266\321\300\357\306\256\273\376\264\326,%d:%d:%d\n", hours, minutes, seconds);
     dumpWriteText(fileDescriptor, gDumpLine);
     averageValue = counterSeconds(counterRecord->body.modes[modeSlot].bossFrames, COUNTER_FRAME_RATE);
     if (counterRecord->body.modes[modeSlot].bossCount > 0) {
         averageValue /= counterRecord->body.modes[modeSlot].bossCount;
     }
     splitSecondsToHms(averageValue, &hours, &minutes, &seconds);
-    sprintf(gDumpLine, gDumpBossTimeFormat, hours, minutes, seconds);
+    /* JP: ボス平均戦闘時間,%d:%d:%d\n
+     * EN: Boss average battle time,%d:%d:%d\n */
+    sprintf(gDumpLine, "\245\334\245\271\312\277\266\321\300\357\306\256\273\376\264\326,%d:%d:%d\n", hours, minutes, seconds);
     dumpWriteText(fileDescriptor, gDumpLine);
     averageTurns = counterRecord->body.modes[modeSlot].turns;
     if (counterRecord->body.modes[modeSlot].count > 0) {
         averageTurns /= counterRecord->body.modes[modeSlot].count;
     }
-    sprintf(gDumpLine, gDumpAverageTurnsFormat, averageTurns);
+    /* JP: 平均戦闘ターン数,%d\n
+     * EN: Average battle turns,%d\n */
+    sprintf(gDumpLine, "\312\277\266\321\300\357\306\256\245\277\241\274\245\363\277\364,%d\n", averageTurns);
     dumpWriteText(fileDescriptor, gDumpLine);
     averageValue = counterRecord->body.modes[modeSlot].bossTurns;
     if (counterRecord->body.modes[modeSlot].bossCount > 0) {
         averageValue /= counterRecord->body.modes[modeSlot].bossCount;
     }
-    sprintf(gDumpLine, gDumpBossTurnsFormat, averageValue);
+    /* JP: ボス平均戦闘ターン数,%d\n
+     * EN: Boss average battle turns,%d\n */
+    sprintf(gDumpLine, "\245\334\245\271\312\277\266\321\300\357\306\256\245\277\241\274\245\363\277\364,%d\n", averageValue);
     dumpWriteText(fileDescriptor, gDumpLine);
 }
 
@@ -366,7 +386,7 @@ void splitSecondsToHms(s32 total_seconds, s32 *hours, s32 *minutes, s32 *seconds
 /* The EUC-JP single shift 2 byte, which introduces a half-width katakana. */
 #define EUC_SS2 0x8E
 
-extern u8 gShiftJisBuffer[];
+static u8 gShiftJisBuffer[512];
 
 /* Converts an EUC-JP string to Shift-JIS in gShiftJisBuffer: EUC_SS2 introduces a half-width katakana (one byte),
  * a byte of 0x01..0x7E is ASCII, and any other byte starts a two-byte JIS character whose lead and trail bytes are
@@ -411,3 +431,11 @@ char *eucToShiftJis(const char *text)
     gShiftJisBuffer[outPos] = 0;
     return (char *) gShiftJisBuffer;
 }
+
+const char *gDumpDirectory = gDumpFilePrefix;
+const char *gDumpExtension = gDumpCsvExtension;
+
+/* .bss: the uninitialized data of this file, in address order. */
+static u8 gShiftJisBuffer[512];
+static char gDumpLine[512];
+static char gDumpCell[512];

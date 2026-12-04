@@ -27,9 +27,9 @@
 #define DROP_ACTION_WAIT_FRAMES 0x10
 
 /* Step counter of the drop action (gDropActionStep) and frames counted in step 0 (gDropActionFrames). */
-extern int gDropActionStep;
+static int gDropActionStep;
 
-extern int gDropActionFrames;
+static int gDropActionFrames;
 
 /* Arms the drop request for the command kinds that drop: 2 with command 0x40, 3 with command 0x1A. */
 void battleDropActionArm(Combatant *combatant) {
@@ -271,8 +271,8 @@ s32 battleDropRequestConsume(void) {
 
 char *strcpy(char *destination, const char *source);
 char *func_0030E3D0(char *destination, const char *source);
-extern char battleDropMessage[];
-extern int gDropMessageFrames;
+static char battleDropMessage[128];
+static int gDropMessageFrames;
 
 /*
  * Rolls the first drop of the unit: the record of the enemy picks an item (category and id) that is added to
@@ -333,3 +333,17 @@ void battleUnitSetResetFlagAndDispatch(BattleUnit *battleUnit, s32 actionSlot) {
     actor->resetFlags = actorResetFlags;
     actionDispatchDefault(actionSlot, battleStats->tblSlot);
 }
+
+/* .data: the scratchpad command words of the drop sequence (gDropFirstScratchpadCommand, gDropSecondScratchpadCommand). */
+s32 gDropFirstScratchpadCommand[6] = {
+    6, 0, 0, 0, 128, 0
+};
+s32 gDropSecondScratchpadCommand[6] = {
+    4, 0, 0, 0, 128, 0
+};
+
+/* .bss: the uninitialized data of this file, in address order. */
+static int gDropActionStep;
+static int gDropActionFrames;
+static char battleDropMessage[128];
+static int gDropMessageFrames;

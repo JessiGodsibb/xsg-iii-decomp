@@ -10,19 +10,19 @@
 /* Item counts run 0..INVENTORY_ITEM_MAX; the add path stops below INVENTORY_ITEM_MAX + 1. */
 #define INVENTORY_ITEM_MAX 99
 
-extern u16 gBattleUnitRowU16Table[];
+extern u16 gBattleUnitRowMasks[];
 
-/* Returns the u16 entry of the battle unit row, 0 for a row past BATTLE_UNIT_COUNT. */
+/* Returns the bit of the battle unit row (rows count from 1), 0 for a row past BATTLE_UNIT_COUNT. */
 u16 battleGetU16Entry(s32 tableRow) {
     if (!(tableRow < BATTLE_UNIT_COUNT)) {
         return 0;
     }
-    return gBattleUnitRowU16Table[tableRow];
+    return gBattleUnitRowMasks[tableRow - 1];
 }
 
-/* Item count seen in battle: INVENTORY_ITEM_MAX while D_004CC320.statusWords[0] is 1. */
+/* Item count seen in battle: INVENTORY_ITEM_MAX while gBattleStatusBlock.statusWords[0] is 1. */
 s32 battleItemCountGet(s32 itemId) {
-    if (D_004CC320.statusWords[0] == 1) {
+    if (gBattleStatusBlock.statusWords[0] == 1) {
         return INVENTORY_ITEM_MAX;
     }
     return itemCountGet(0, itemId);
@@ -51,3 +51,8 @@ void battleInventoryAddOne(s32 category, s32 itemId) {
         itemCountSet(categoryIndex, itemId, battleItemTotal);
     }
 }
+
+/* .data: the bit of each battle unit row; rows count from 1. */
+u16 gBattleUnitRowMasks[18] = {
+    1, 2, 4, 8, 0x10, 0x20, 0x40, 0x80, 0x100, 0x200, 0, 0, 0x1000, 0x2000, 0x4000, 0x8000, 0, 0
+};

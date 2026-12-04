@@ -30,7 +30,7 @@ s32 unitCommandSlotActive(BattleActor *actor) {
 }
 
 /* Four s32 slots: the three command slots (0, 2, 3) are reset to -1; slot 1 is the current index. */
-extern s32 gUnitCommandSlots[4];
+static s32 gUnitCommandSlots[4];
 
 /* Clears the four command slots, then sets slots 0, 2 and 3 to -1. */
 void unitCommandSlotsReset(void) {
@@ -135,8 +135,12 @@ s32 unitGetCommandIndex(BattleActor *actor) {
 }
 
 /* Indexed by (current is enemy ? 2 : 0) | (side != 0). */
-extern RoboSlotRange gRoboCommandSlotRanges[4];
-extern const char gRoboHistorySourceFile[];          /* "robo_history.euc.c": the source name the assert passes */
+const RoboSlotRange gRoboCommandSlotRanges[4] = {
+    { 0, 4 },
+    { 4, 13 },
+    { 4, 13 },
+    { 0, 4 },
+};
 
 /* Returns the first slot of the selected range whose unit has a handle, or -1. The actor's side selects the range. */
 s32 roboSideFirstSlot(BattleActor *actor, s32 side) {
@@ -151,7 +155,7 @@ s32 roboSideFirstSlot(BattleActor *actor, s32 side) {
         slotRangeIndex |= 1;
     }
     for (candidateSlot = gRoboCommandSlotRanges[slotRangeIndex].firstSlot; candidateSlot < gRoboCommandSlotRanges[slotRangeIndex].endSlot; candidateSlot++) {
-        if (battleActorHasUnitHandle(roboBattleUnitGet(candidateSlot, gRoboHistorySourceFile, 0xB2)) != 0) {
+        if (battleActorHasUnitHandle(roboBattleUnitGet(candidateSlot, "robo_history.euc.c", 0xB2)) != 0) {
             return candidateSlot;
         }
     }
@@ -171,14 +175,17 @@ s32 unitGetCommandTarget(BattleActor *actor, s32 commandIndex) {
     if ((battleSlotGet(commandIndex)->flags & BATTLE_SLOT_TARGETS_ARG_A) != 0) {
         command = unitCommandSlotActive(actor) != 0 ? commandSlots[2] : actor->commandArgA;
         /* A combined guard with the fallback in one branch: returning the command first differs by 15 words. */
-        if (command == -1 || battleActorHasUnitHandle(roboBattleUnitGet(command, gRoboHistorySourceFile, 0xCD)) == 0) {
+        if (command == -1 || battleActorHasUnitHandle(roboBattleUnitGet(command, "robo_history.euc.c", 0xCD)) == 0) {
             command = battleActorFirstOpponentSlot(actor);
         }
         return command;
     }
     command = unitCommandSlotActive(actor) != 0 ? commandSlots[3] : actor->commandArgB;
-    if (command == -1 || battleActorHasUnitHandle(roboBattleUnitGet(command, gRoboHistorySourceFile, 0xDD)) == 0) {
+    if (command == -1 || battleActorHasUnitHandle(roboBattleUnitGet(command, "robo_history.euc.c", 0xDD)) == 0) {
         command = battleActorFirstAllySlot(actor);
     }
     return command;
 }
+
+/* .bss: the uninitialized data of this file, in address order. */
+static s32 gUnitCommandSlots[4];

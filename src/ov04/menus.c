@@ -49,7 +49,7 @@ extern char gResultTimesText[];
 extern char gResultScoresText[];
 s32 stageMilestoneCheck(signed char mode);
 
-extern char gStageFileErrorText[];
+extern const char gStageFileErrorText[];
 
 /* Opens the stage group menu on screenMode: one text per group, the locked groups marked. The screen it
    was opened from is kept as the return screen. */
@@ -235,6 +235,13 @@ void stageGroupMenuUpdate(void)
     }
 }
 
+/* .rodata: the stage menu strings, after the jump tables of stageGroupMenuUpdate. */
+const char gStageMenuRowPrefix[8] = " 0.";
+/* JP: ×
+ * EN: × (an empty stage row) */
+const char gStageEmptyText[8] = "\xa1" "\xdf" "";
+const char gStageFileErrorText[40] = "That stage file doesn't exist.";
+
 /* Opens the stage menu of a group (ten rows): each row shows its stage name, or the locked text. Group 8 rows
    show the titles of the saved boards 82..91. */
 void stageMenuOpen(s16 screenMode, s16 stageGroup)
@@ -248,7 +255,8 @@ void stageMenuOpen(s16 screenMode, s16 stageGroup)
     s32 lastRowIndex;
     s16 stageNumber;
     ScreenModeControl *screen;
-    __builtin_memcpy(rowTemplate, gStageMenuRowPrefix, 4);
+    const char *rowPrefix = gStageMenuRowPrefix;
+    __builtin_memcpy(rowTemplate, rowPrefix, 4);
 
     screen = &gScreenModeControlStorage;
     if (stageGroup == -1) {
@@ -2078,3 +2086,14 @@ void menuCursorInit(s16 restoreSaved)
             gScreenModeControlStorage.menuTextColors[i]);
     }
 }
+
+/* .data: the menu texts and the zero-filled text buffers of this file, in address order. */
+char gResultTimesText[168] = "<s0>$prop1;$xx3,12;$xx7,1;$han1;$zoom16,16;[TIME RANK] \\n1st --:--:--\\n2nd --:--:--\\n3rd --:--:--\\n4th --:--:--\\n5th --:--:--$prop0;$xx3,0;$xx7,0;$zoom16,16;$han0;";
+char gResultScoresText[168] = "<s0>$prop1;$xx3,12;$xx7,1;$han1;$zoom16,16;[NUMS RANK] \\n1st ---- pts\\n2nd ---- pts\\n3rd ---- pts\\n4th ---- pts\\n5th ---- pts$prop0;$xx3,0;$xx7,0;$zoom16,16;$han0;";
+/* JP: <○> 1P <×> 1P <△> 1P <□> 1P
+ * EN: <○> 1P <×> 1P <△> 1P <□> 1P (lift pad legend: circle, cross, triangle and square buttons, each with its player 1P number) */
+char gLiftPadText[56] = "<s0>$xx3,1;<\xa1" "\xfb" "> 1P <\xa1" "\xdf" "> 1P <\xa2" "\xa4" "> 1P <\xa2" "\xa2" "> 1P$xx3,0;";
+char gBoardStatusText[256] = { 0 };
+char gBoardCursorText[256] = { 0 };
+char gBestTimesText[256] = { 0 };
+char gBestScoresText[256] = { 0 };

@@ -65,8 +65,6 @@ s32 curActorModeIsOneOrTwo(RoboBattleState *unused) {
 int xcLocatePayload(XcPayloadLinks **payload, u8 *source);
 void func_001975C8(XenoLight *light);
 void cfeDirectionFromAngles(float *direction, const float *angles);
-extern const char gRoboMapSuccessAssert[]; /* "bSuccess" */
-extern const char gRoboMapSourceFile[]; /* "robo_map.euc.c" */
 
 /* Spawns the record's monster, attaches the sections of its model payload to the actor and sets up the four light
  * directions of the record's light set (angles in radians). */
@@ -82,7 +80,7 @@ void monsRecordSpawnModel(RoboBattleState *monsterRecord) {
     func_001975C8(light);
     /* The dispModel handle is the record's address in this engine, reused as a pointer here. */
     if (xcLocatePayload(&modelPayload, (u8 *)RgDispModelFindByName(monsterRecord->modelName)) == 0) {
-        assertFailed(gRoboMapSuccessAssert, gRoboMapSourceFile, 127);
+        assertFailed("bSuccess", "robo_map.euc.c", 127);
     }
     /* The local copy: reading `payload` directly was compiled and is 112 words instead of 114. */
     links = modelPayload;

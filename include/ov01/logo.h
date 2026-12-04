@@ -40,12 +40,11 @@ typedef struct TitleVifBuffer {
     u32 ofs_74;
 } TitleVifBuffer;
 
-/* The splat piece gTitleVifPiece: the blank-row words at +0x40..+0x4c and the frame tag buffer at +0xB0. */
+/* gTitleVifPiece: a VIF packet piece with the blank-row words at +0x40..+0x4c. */
 typedef struct TitleVifPiece {
     unsigned char unmodeled_00[0x40];
     u32 blank_rows[4];
     unsigned char unmodeled_50[0x60];
-    TitleVifBuffer frameTags;               /* +0xB0 */
 } TitleVifPiece;
 
 extern TitleVifPiece gTitleVifPiece;

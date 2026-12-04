@@ -91,8 +91,30 @@ typedef struct SoundTable {
 /* Slot 1 is the voice slot: soundPlayMovieTrack and soundSetPaused play and pause it. */
 #define SOUND_SLOT_VOICE 1
 
-extern SoundTable gSoundSlots;
+static SoundTable gSoundSlots;
 extern s32 gSoundFlag;
+/* Read-only tables of this TU (read by asm functions and by the C ones below), in address order. */
+const SoundSlotPlacement gSoundSlotPlacements[3] = {
+    { { 0.0f, 1.5f, -10.0f, 1.0f }, { 0.0f, 0.34906587f, 0.0f, 0.0f } },
+    { { -2.79999995f, 0.0f, -10.0f, 1.0f }, { 0.261799395f, 0.0f, 0.0f, 0.0f } },
+    { { 2.79999995f, 0.0f, -10.0f, 1.0f }, { -0.261799395f, 0.0f, 0.0f, 0.0f } }
+};
+const f32 gSoundSlotKeyframeTriples[36] = {
+    0.5f, 0.00999999978f, 1.0f, 0.75f, 0.00999999978f, 1.0f,
+    1.0f, 0.0149999997f, 1.0f, 1.25f, 0.0199999996f, 1.0f,
+    1.5f, 0.0250000004f, 1.0f, 1.20000005f, 0.100000001f, 0.5f,
+    1.10000002f, 0.5f, 0.699999988f, 1.0f, 0.800000012f, 0.800000012f,
+    1.0f, 0.899999976f, 0.899999976f, 1.0f, 0.939999998f, 1.0f,
+    1.0f, 0.980000019f, 1.0f, 1.0f, 1.0f, 1.0f
+};
+const f32 gSoundSlotColourKeys[16] = {
+    1.0f, 1.0f, 1.0f, 1.0f, 0.699999988f, 0.800000012f, 1.0f, 0.600000024f,
+    0.600000024f, 1.0f, 0.400000006f, 0.400000006f, 1.0f, 0.200000003f, 0.200000003f, 0.0f
+};
+const s32 gSoundSlotTextureSize[6] = { 0, 0, 256, 128, 0, 0 };
+const char gSoundCaptionControlCodes[120] = "$bg3;$prop1;$han1;$xx0,24;$xx1,8;$xx2,0;$xx6,1;$alpha0,2,0,2,0,0x80;$shadow+1,+1,01000000;$col707070;\x12" "\x10" "\x10" "";
+const f32 gSoundSlotDefaultRect[4] = { 0.0f, 0.0f, 0.300000012f, 1.0f };
+
 void xglCameraSetWindow(struct XglCamera *camera, s32 left, s32 top, s32 right, s32 bottom);
 
 void soundSlotSetState(SoundSlotRecord *soundSlot, s32 newPlayState) {
@@ -189,10 +211,8 @@ void soundSetPaused(s32 paused) {
 INCLUDE_ASM("asm/nonmatchings/ov02/kaogura", func_00A9DD70);
 
 extern const SoundSlotPlacement gSoundSlotPlacements[]; /* indexed by SOUND_SLOT_PLACEMENT_* */
-extern const char gBattleFaceImageFormat[];               /* "bat\\bat_face\\%s.jpg" */
-extern const char gBattleCaptionPathFormat[];               /* "mov/%s/bat/%s.txt" */
-extern char gSoundSlotPathBuffer[];                     /* path buffer */
-extern char gSoundSlotLanguageCode[];                     /* language code */
+static char gSoundSlotPathBuffer[128];
+static char gSoundSlotLanguageCode[16];
 int xglCdGetFileSize(const char *path);
 void soundSlotJpegLoad(SoundSlotRecord *soundSlot, const char *path, f32 value);
 void soundSlotEnable(SoundSlotRecord *soundSlot);
@@ -242,14 +262,14 @@ void soundSlotStart(s32 slotNumber, const SoundSlotImage *image, const char **ca
     xglMatrixStackSave(soundSlot->matrix);
 
     if (image != 0) {
-        sprintf(gSoundSlotPathBuffer, gBattleFaceImageFormat, image->name);
+        sprintf(gSoundSlotPathBuffer, "bat\\bat_face\\%s.jpg", image->name);
         soundSlotJpegLoad(soundSlot, gSoundSlotPathBuffer, image->unk_04);
     } else {
         soundSlotEnable(soundSlot);
     }
     if (captionName != 0) {
         xglGetLanguageCode(gSoundSlotLanguageCode);
-        sprintf(gSoundSlotPathBuffer, gBattleCaptionPathFormat, gSoundSlotLanguageCode, *captionName);
+        sprintf(gSoundSlotPathBuffer, "mov/%s/bat/%s.txt", gSoundSlotLanguageCode, *captionName);
         if (xglCdGetFileSize(gSoundSlotPathBuffer) > 0) {
             soundConfirmLoad(gSoundSlotPathBuffer);
         } else {
@@ -258,12 +278,11 @@ void soundSlotStart(s32 slotNumber, const SoundSlotImage *image, const char **ca
     }
 }
 
-extern const char gMoviePlayFormat[];   /* "bat_voice\\%s" */
-extern char gMoviePlayBuffer[];
+static char gMoviePlayBuffer[128];
 
 void soundPlayMovieTrack(const char **voiceName) {
     if (voiceName != 0) {
-        sprintf(gMoviePlayBuffer, gMoviePlayFormat, *voiceName);
+        sprintf(gMoviePlayBuffer, "bat_voice\\%s", *voiceName);
         soundSlotStartNumbered(SOUND_SLOT_VOICE, gMoviePlayBuffer);
     }
 }
@@ -279,8 +298,6 @@ s32 func_00A9E1F8(s32 value) {
     return 1;
 }
 
-extern const char gKaoguraReadAssert[];
-extern const char gKaoguraSourceFile[];
 void soundSlotJpegLoad(SoundSlotRecord *soundSlot, const char *path, f32 value) {
     CdFileRequest cdRequest;
 
@@ -293,7 +310,7 @@ void soundSlotJpegLoad(SoundSlotRecord *soundSlot, const char *path, f32 value) 
     cdRequest.callbackParam = (int) soundSlot;
     cdRequest.channel = 0;
     if (xglCdReadRecordPrepare(&cdRequest) == 0) {
-        assertFailed(gKaoguraReadAssert, gKaoguraSourceFile, 0x2B2);
+        assertFailed("bSuccess", "kaogura.euc.c", 0x2B2);
     }
 }
 
@@ -320,7 +337,7 @@ void soundConfirmLoad(const char *path) {
     cdRequest.channel = 0;
     caption_begin(0);
     if (xglCdReadRecordPrepare(&cdRequest) == 0) {
-        assertFailed(gKaoguraReadAssert, gKaoguraSourceFile, 0x2D3);
+        assertFailed("bSuccess", "kaogura.euc.c", 0x2D3);
     }
 }
 
@@ -437,3 +454,11 @@ void soundFlagSet(void) {
 void soundFlagClear(void) {
     gSoundFlag = 0;
 }
+
+/* .bss: the uninitialized data of this file, in address order. */
+static char gSoundSlotPathBuffer[128];
+static char gSoundSlotLanguageCode[16];
+static char gMoviePlayBuffer[128];
+static SoundTable gSoundSlots;
+
+s32 gSoundFlag = 1;

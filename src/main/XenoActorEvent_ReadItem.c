@@ -1,4 +1,5 @@
 #include "common.h"
+#include "game_assert.h"
 
 typedef unsigned int u32;
 
@@ -547,19 +548,14 @@ s32 itemSourceResolveIndex(s32 selectorMode, ItemSourceTable *sourceTable) {
     tableEntry = sourceTable->entries;
     gXglCdBlockStream.expectedIndexWord = sourceTable->headerWord;
     if (gXglCdBlockStream.streamCursor == 0) {
-        if ("not read" != 0) {
-            assertFailed("!\"not read\"", "XenoActorEvent_ReadItem.euc.c", 537);
-        }
+        ASSERT(!"not read", "XenoActorEvent_ReadItem.euc.c", 537);
     }
     cursor = gXglCdBlockStream.streamCursor;
     recordCount = ((ItemSourceIndex *) cursor)->count;
     if (recordCount != gXglCdBlockStream.expectedIndexWord) {
-        if ("\245\242\245\244\245\306\245\340\277\364\244\254\260\354\303\327\244\267\244\336\244\273\244\363" !=
-            0) {
-            assertFailed(
-                "!\"\245\242\245\244\245\306\245\340\277\364\244\254\260\354\303\327\244\267\244\336\244\273\244\363\"",
-                "XenoActorEvent_ReadItem.euc.c", 543);
-        }
+        /* JP: アイテム数が一致しません
+         * EN: Item count does not match. */
+        ASSERT_TEXT(!"\245\242\245\244\245\306\245\340\277\364\244\254\260\354\303\327\244\267\244\336\244\273\244\363", "!\"\245\242\245\244\245\306\245\340\277\364\244\254\260\354\303\327\244\267\244\336\244\273\244\363\"", "XenoActorEvent_ReadItem.euc.c", 543);
     }
     gXglCdBlockStream.itemStatus = xenoActorEventGetStatus45C();
     for (i = 0; i < recordCount; i++) {
@@ -605,19 +601,13 @@ s32 itemSourceResolveIndex(s32 selectorMode, ItemSourceTable *sourceTable) {
             xenoActorEventRegisterEffect(cursor, record, tableEntry);
         } else if (kind != 4) {
             if (kind == 0) {
-                if ("\311\324\300\265\244\312\245\263\245\363\245\320\241\274\245\310\244\254\271\324\244\357\244\354\244\336\244\267\244\277" !=
-                    0) {
-                    assertFailed(
-                        "!\"\311\324\300\265\244\312\245\263\245\363\245\320\241\274\245\310\244\254\271\324\244\357\244\354\244\336\244\267\244\277\"",
-                        "XenoActorEvent_ReadItem.euc.c", 635);
-                }
+                /* JP: 不正なコンバートが行われました
+                 * EN: Invalid conversion was performed. */
+                ASSERT_TEXT(!"\311\324\300\265\244\312\245\263\245\363\245\320\241\274\245\310\244\254\271\324\244\357\244\354\244\336\244\267\244\277", "!\"\311\324\300\265\244\312\245\263\245\363\245\320\241\274\245\310\244\254\271\324\244\357\244\354\244\336\244\267\244\277\"", "XenoActorEvent_ReadItem.euc.c", 635);
             } else {
-                if ("\245\321\245\303\245\255\245\363\245\260\245\307\241\274\245\277\244\254\262\365\244\354\244\306\244\244\244\336\244\271" !=
-                    0) {
-                    assertFailed(
-                        "!\"\245\321\245\303\245\255\245\363\245\260\245\307\241\274\245\277\244\254\262\365\244\354\244\306\244\244\244\336\244\271\"",
-                        "XenoActorEvent_ReadItem.euc.c", 640);
-                }
+                /* JP: パッキングデータが壊れています
+                 * EN: Packing data is corrupted. */
+                ASSERT_TEXT(!"\245\321\245\303\245\255\245\363\245\260\245\307\241\274\245\277\244\254\262\365\244\354\244\306\244\244\244\336\244\271", "!\"\245\321\245\303\245\255\245\363\245\260\245\307\241\274\245\277\244\254\262\365\244\354\244\306\244\244\244\336\244\271\"", "XenoActorEvent_ReadItem.euc.c", 640);
             }
         }
         tableEntry++;

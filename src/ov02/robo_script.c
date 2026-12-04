@@ -19,7 +19,6 @@ s32 sbNativeBufferGet(s32);
 s32 roboScriptLoadImage(void) {
     return sbNativeBufferGet(1);
 }
-extern const char D_00ABB6C0[];
 s32 sbRunThreads();
 s32 sbImageLinkImports(s32);
 s32 sbStartImage(s32);
@@ -31,7 +30,7 @@ void roboScriptStart(void) {
 
     imageId = roboScriptLoadImage();
     if (sbImageLinkImports(imageId) == 0) {
-        assertFailed(D_00ABB6C0, gRoboScriptSourceFile, 0x3B);
+        assertFailed("bSuccess", gRoboScriptSourceFile, 0x3B);
     }
     sbStartImage(imageId);
     sbRunThreads();
@@ -51,6 +50,19 @@ void roboScriptReleaseThreads(void) {
     imageId = roboScriptLoadImage();
     sbThreadsRelease(imageId);
 }
+
+/* Strings of the robo script: source file name, the assert text and the sound and unit format strings. */
+const char gRoboScriptSourceFile[24] = "robo_script.euc.c";
+const char gRoboScriptRoboName[8] = "pRobo";
+/* JP: uno:%d インスタンス取得に失敗しました
+ * EN: uno:%d failed to get the instance */
+const char gRoboScriptUnitMissingFormat[40] ="uno:%d \245\244\245\363\245\271\245\277\245\363\245\271\274\350\306\300\244\313\274\272\307\324\244\267\244\336\244\267\244\277";
+/* JP: インスタンス取得に失敗しました
+ * EN: Failed to get the instance */
+const char gRoboScriptInstanceMissingMessage[32] ="\245\244\245\363\245\271\245\277\245\363\245\271\274\350\306\300\244\313\274\272\307\324\244\267\244\336\244\267\244\277";
+/* JP: 検索に失敗 group:%d type:%d
+ * EN: Search failed: group:%d type:%d */
+const char gRoboScriptSearchFailedFormat[40] ="\270\241\272\367\244\313\274\272\307\324 group:%d type:%d";
 
 INCLUDE_ASM("asm/nonmatchings/ov02/robo_script", func_00AB1AE8);
 
@@ -149,8 +161,6 @@ INCLUDE_ASM("asm/nonmatchings/ov02/robo_script", func_00AB1E28);
 
 INCLUDE_ASM("asm/nonmatchings/ov02/robo_script", func_00AB1E90);
 
-extern const char D_00ABB6E8[];
-extern const char D_00ABB6F0[];
 s32 vmArgGet(s32 thread, s32 argIndex);
 
 BattleActor *roboCurrentBattleUnitGet(s32 unitId);
@@ -166,7 +176,7 @@ s32 roboVmObjectSetValue(s32 thread) {
     queuedValue = vmArgGet(thread, 2);
     battleUnit = roboCurrentBattleUnitGet(unitId);
     if (battleUnit == 0) {
-        func_00193730(D_00ABB6E8, gRoboScriptSourceFile, 0x100, D_00ABB6F0, unitId);
+        func_00193730(gRoboScriptRoboName, gRoboScriptSourceFile, 0x100, gRoboScriptUnitMissingFormat, unitId);
     } else {
         queuePush(battleUnit, queuedValue);
     }
@@ -182,7 +192,7 @@ s32 roboVmObjectReset(s32 thread) {
     unitId = vmArgGet(thread, 1);
     battleUnit = roboCurrentBattleUnitGet(unitId);
     if (battleUnit == 0) {
-        func_00193730(D_00ABB6E8, gRoboScriptSourceFile, 0x115, D_00ABB6F0, unitId);
+        func_00193730(gRoboScriptRoboName, gRoboScriptSourceFile, 0x115, gRoboScriptUnitMissingFormat, unitId);
     } else {
         queueAssertNotEmptyAndFlag(battleUnit);
     }
@@ -270,8 +280,6 @@ INCLUDE_ASM("asm/nonmatchings/ov02/robo_script", func_00AB2370);
 
 INCLUDE_ASM("asm/nonmatchings/ov02/robo_script", func_00AB2450);
 
-extern const char D_00ABB7A8[];
-extern const char D_00ABB7B0[];
 
 /* VM native: stores the battle slot of the target unit (second argument) into the unit's unitIndex; asserts
  * when the target is missing. */
@@ -289,7 +297,9 @@ s32 roboVmUnitStoreResult(s32 thread) {
     if (battleUnit != 0) {
         targetBattleUnit = roboCurrentBattleUnitGet(targetUnitId);
         if (targetBattleUnit == 0) {
-            func_00193730(D_00ABB7A8, gRoboScriptSourceFile, 0x2A4, D_00ABB7B0, targetUnitId);
+            /* JP: uno:%d ターゲットが見つかりません
+             * EN: uno:%d: target not found (the expression name is "pTarget") */
+            func_00193730("pTarget", gRoboScriptSourceFile, 0x2A4, "uno:%d \245\277\241\274\245\262\245\303\245\310\244\254\270\253\244\304\244\253\244\352\244\336\244\273\244\363", targetUnitId);
         }
         targetBattleSlot = roboBattleUnitSlot(targetBattleUnit);
         battleUnit->unitIndex = targetBattleSlot;
@@ -299,7 +309,6 @@ s32 roboVmUnitStoreResult(s32 thread) {
 
 INCLUDE_ASM("asm/nonmatchings/ov02/robo_script", func_00AB2A18);
 
-extern const char D_00ABB7D8[];
 
 /* VM native: returns the battle slot of the unit; asserts and returns -1 when the unit is missing. */
 s32 roboVmUnitGetValue(s32 thread) {
@@ -312,7 +321,9 @@ s32 roboVmUnitGetValue(s32 thread) {
     if (battleUnit != 0) {
         return roboBattleUnitSlot(battleUnit);
     }
-    func_001936F0(gRoboScriptSourceFile, 0x2D9, D_00ABB7D8, unitId);
+    /* JP: インスタンス取得に失敗 uno:%d
+     * EN: Failed to get the instance uno:%d */
+    func_001936F0(gRoboScriptSourceFile, 0x2D9,"\245\244\245\363\245\271\245\277\245\363\245\271\274\350\306\300\244\313\274\272\307\324 uno:%d", unitId);
     return -1;
 }
 
@@ -332,7 +343,7 @@ s32 roboVmUnitAddFlags(s32 thread) {
     addedFlags = vmArgGet(thread, 2);
     battleUnit = roboCurrentBattleUnitGet(unitId);
     if (battleUnit == 0) {
-        func_00193730(D_00ABB6E8, gRoboScriptSourceFile, 0x318, D_00ABB6F0, unitId);
+        func_00193730(gRoboScriptRoboName, gRoboScriptSourceFile, 0x318, gRoboScriptUnitMissingFormat, unitId);
     } else {
         combinedFlags = battleUnit->actorFlags | addedFlags;
         battleUnit->actorFlags = combinedFlags;
@@ -398,3 +409,6 @@ s32 roboVmSeVoiceStop(void) {
 }
 
 INCLUDE_ASM("asm/nonmatchings/ov02/robo_script", func_00AB2E90);
+
+/* Keyed entry argument of roboVmDispatchKeyed: two pointers, zero until a keyed call. */
+const char *roboKeyedEntryArg[2];

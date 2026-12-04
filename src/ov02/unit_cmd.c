@@ -727,3 +727,46 @@ s32 unitCmdResetPlacement(BattleUnit *battleUnit) {
     battleUnit->targetingFlags |= 0x80;
     return 1;
 }
+
+s32 func_00A9A210(BattleUnit *battleUnit, BattleUnitCommand *command);
+s32 func_00A9A8C0(BattleUnit *battleUnit);
+s32 unitCmdVanish(BattleUnit *battleUnit);
+s32 counterReachesLimit(BattleUnit *battleUnit, BattleUnitCommand *command);
+s32 unitTryStartPending(void);
+s32 unitCmdStartCode7(BattleUnit *battleUnit);
+void unitPollBusyState(void);
+
+s32 (*gUnitCommandHandlers[UNIT_COMMAND_COUNT + 3])(BattleUnit *battleUnit, BattleUnitCommand *command) = {
+    unitCmdNoop,
+    unitCmdStartSlotCode,
+    unitCmdStartSlotCodeRefresh,
+    unitCmdRefreshPhaseWait,
+    unitCmdRefreshPhaseWait2,
+    unitCmdDeadMotionWait,
+    unitCmdRelease,
+    unitCmdFadeOut,
+    unitCmdFinish,
+    unitCmdFinishFlagged,
+    unitCmdStartCodeA,
+    unitCmdSlotMotionStep,
+    unitCmdWaitClearActive,
+    unitCmdShortStep,
+    func_00A9A210,
+    unitCmdStartCode,
+    unitCmdPoseArrive,
+    unitCmdClearActive,
+    unitCmdSoundWaitRefresh,
+    unitCmdSetupPhaseActor,
+    unitCmdPlayCodeSound,
+    unitCmdPlayOwnerSound,
+    func_00A9A8C0,
+    unitCmdResetPlacement,
+    unitCmdVanish,
+    counterReachesLimit,
+    unitTryStartPending,
+    unitCmdStartCode7,
+    unitPollBusyState,
+    0,
+    0,
+    0,
+};

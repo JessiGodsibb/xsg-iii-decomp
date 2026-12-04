@@ -11541,3 +11541,4 @@ gXcPayloadBuffer = 0x003C75C0;
 gSoftResetPressed = 0x00551304;
 gTargetingSlotsDisabled = 0x004B3786;
 gBattleSceneRunning = 0x004B377F;
+gBattleStatusBlock = 0x004CC320;

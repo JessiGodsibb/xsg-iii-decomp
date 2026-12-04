@@ -184,3 +184,7 @@ s32 unitIsAtQuarter(BattleUnit *battleUnit)
     }
     return 0;
 }
+
+/* .bss: the two boost gauges (gauge 1 is the entry at 0x00ABCD14), then the 8 bytes after them. */
+struct BoostGauge gBoostGaugeTable[2];
+u8 gBoostGaugeTail[8];

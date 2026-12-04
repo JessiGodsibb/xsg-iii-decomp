@@ -26,6 +26,7 @@
 #include "ov04/edge_lights.h"
 #include "ov04/helpers.h"
 #include "ov04/options.h"
+#include "ov04/work_area.h"
 #include "ov04/voice.h"
 #include "main/sound_driver.h"
 #include "main/tu065.h"
@@ -38,6 +39,166 @@
 #define OPTION_PHOTO_MODE 0x100
 #define MASTER_CODE_RETAIL 0
 #define MASTER_CODE_DEBUG 1
+
+/* Initialized data of OV04, in address order: first the buffers in the fixed work area. */
+TransformPool *gTransformPool = (TransformPool *) MINIGAME_WORK_AREA->transformPool;
+PlacedRecord *gPlacedRecordTable = (PlacedRecord *) MINIGAME_WORK_AREA->placedRecords;
+BoardImage *gBoardTable = (BoardImage *) MINIGAME_WORK_AREA->boardTable;
+unsigned char *gPasswordData = MINIGAME_WORK_AREA->passwordData;
+char *gPasswordTextBuffer = MINIGAME_WORK_AREA->passwordTextBuffers[0];
+char *gPasswordTextBuffer1 = MINIGAME_WORK_AREA->passwordTextBuffers[1]; /* no reader */
+unsigned char *gPasswordText = (unsigned char *) MINIGAME_WORK_AREA->passwordText;
+char *gPasswordTextCopy = MINIGAME_WORK_AREA->passwordTextCopy;
+char *gWrappedPasswordText = MINIGAME_WORK_AREA->wrappedPasswordText;
+s8 gCheatCodesEnabled = 1;
+s8 gMasterCodeActive = 0;
+const char *gResourcePaths[RESOURCE_COUNT] = {
+    "mg1\\xx\\Message.Dat",
+    "mg1\\xx\\Picture.xtx",
+    "mg1\\com\\Stage\\World.Dat",
+    "mg1\\com\\ModelExt\\nulblock.pxy",
+    "mg1\\com\\ModelExt\\nulblock.txy",
+    "mg1\\com\\ModelExt\\brok_Ts01.pxy",
+    "mg1\\com\\ModelExt\\brok_Ts01.txy",
+    "mg1\\com\\ModelExt\\brok_As01.pxy",
+    "mg1\\com\\ModelExt\\brok_As01.txy",
+    "mg1\\com\\ModelExt\\brok_Bs01.pxy",
+    "mg1\\com\\ModelExt\\brok_Bs01.txy",
+    "mg1\\com\\ModelExt\\brok_Cs01.pxy",
+    "mg1\\com\\ModelExt\\brok_Cs01.txy",
+    "mg1\\com\\ModelExt\\brok_Ds01.pxy",
+    "mg1\\com\\ModelExt\\brok_Ds01.txy",
+    "mg1\\com\\ModelExt\\brok_Es01.pxy",
+    "mg1\\com\\ModelExt\\brok_Es01.txy",
+    "mg1\\com\\ModelExt\\brok_Fs01.pxy",
+    "mg1\\com\\ModelExt\\brok_Fs01.txy",
+    "mg1\\com\\ModelExt\\brok_Ts02.pxy",
+    "mg1\\com\\ModelExt\\brok_Ts02.txy",
+    "mg1\\com\\ModelExt\\brok_As02.pxy",
+    "mg1\\com\\ModelExt\\brok_As02.txy",
+    "mg1\\com\\ModelExt\\brok_Bs02.pxy",
+    "mg1\\com\\ModelExt\\brok_Bs02.txy",
+    "mg1\\com\\ModelExt\\brok_Cs02.pxy",
+    "mg1\\com\\ModelExt\\brok_Cs02.txy",
+    "mg1\\com\\ModelExt\\brok_Ds02.pxy",
+    "mg1\\com\\ModelExt\\brok_Ds02.txy",
+    "mg1\\com\\ModelExt\\brok_Es02.pxy",
+    "mg1\\com\\ModelExt\\brok_Es02.txy",
+    "mg1\\com\\ModelExt\\brok_Fs02.pxy",
+    "mg1\\com\\ModelExt\\brok_Fs02.txy",
+    "mg1\\com\\ModelExt\\brok_Tt01.pxy",
+    "mg1\\com\\ModelExt\\brok_Tt01.txy",
+    "mg1\\com\\ModelExt\\brok_At01.pxy",
+    "mg1\\com\\ModelExt\\brok_At01.txy",
+    "mg1\\com\\ModelExt\\brok_Bt01.pxy",
+    "mg1\\com\\ModelExt\\brok_Bt01.txy",
+    "mg1\\com\\ModelExt\\brok_Ct01.pxy",
+    "mg1\\com\\ModelExt\\brok_Ct01.txy",
+    "mg1\\com\\ModelExt\\brok_Dt01.pxy",
+    "mg1\\com\\ModelExt\\brok_Dt01.txy",
+    "mg1\\com\\ModelExt\\brok_Et01.pxy",
+    "mg1\\com\\ModelExt\\brok_Et01.txy",
+    "mg1\\com\\ModelExt\\brok_Ft01.pxy",
+    "mg1\\com\\ModelExt\\brok_Ft01.txy",
+    "mg1\\com\\ModelExt\\gimic02.pxy",
+    "mg1\\com\\ModelExt\\gimic02.txy",
+    "mg1\\com\\ModelExt\\gimic03.pxy",
+    "mg1\\com\\ModelExt\\gimic03.txy",
+    "mg1\\com\\ModelExt\\gimic01.pxy",
+    "mg1\\com\\ModelExt\\gimic01.txy",
+    "mg1\\com\\ModelExt\\gimic04.pxy",
+    "mg1\\com\\ModelExt\\gimic04.txy",
+    "mg1\\com\\ModelExt\\start01.pxy",
+    "mg1\\com\\ModelExt\\start01.txy",
+    "mg1\\com\\ModelExt\\start02.pxy",
+    "mg1\\com\\ModelExt\\start02.txy",
+    "mg1\\com\\ModelExt\\start03.pxy",
+    "mg1\\com\\ModelExt\\start03.txy",
+    "mg1\\com\\ModelExt\\start04.pxy",
+    "mg1\\com\\ModelExt\\start04.txy",
+    "mg1\\com\\ModelExt\\start05.pxy",
+    "mg1\\com\\ModelExt\\start05.txy",
+    "mg1\\com\\ModelExt\\goal01.pxy",
+    "mg1\\com\\ModelExt\\goal01.txy",
+    "mg1\\com\\ModelExt\\goal02.pxy",
+    "mg1\\com\\ModelExt\\goal02.txy",
+    "mg1\\com\\ModelExt\\goal03.pxy",
+    "mg1\\com\\ModelExt\\goal03.txy",
+    "mg1\\com\\ModelExt\\goal04.pxy",
+    "mg1\\com\\ModelExt\\goal04.txy",
+    "mg1\\com\\ModelExt\\goal05.pxy",
+    "mg1\\com\\ModelExt\\goal05.txy",
+    "mg1\\com\\ModelExt\\cursor.pxy",
+    "mg1\\com\\ModelExt\\cursor.txy",
+    "mg1\\com\\ModelExt\\cursor01.pxy",
+    "mg1\\com\\ModelExt\\cursor01.txy",
+    "mg1\\com\\ModelExt\\cursor02.pxy",
+    "mg1\\com\\ModelExt\\cursor02.txy",
+    "mg1\\com\\ModelExt\\sym01.pxy",
+    "mg1\\com\\ModelExt\\sym01.txy",
+    "mg1\\com\\ModelExt\\sym02.pxy",
+    "mg1\\com\\ModelExt\\sym02.txy",
+    "mg1\\com\\ModelExt\\sym03.pxy",
+    "mg1\\com\\ModelExt\\sym03.txy",
+    "mg1\\com\\ModelExt\\sym04.pxy",
+    "mg1\\com\\ModelExt\\sym04.txy",
+    "mg1\\com\\ModelExt\\sym05.pxy",
+    "mg1\\com\\ModelExt\\sym05.txy",
+    "mg1\\com\\ModelExt\\yajirusi.pxy",
+    "mg1\\com\\ModelExt\\yajirusi.txy",
+    "mg1\\com\\ModelExt\\bgTt.pxy",
+    "mg1\\com\\ModelExt\\bgTt.txy",
+    "mg1\\com\\ModelExt\\bg01.pxy",
+    "mg1\\com\\ModelExt\\bg01.txy",
+    "mg1\\com\\ModelExt\\bg02.pxy",
+    "mg1\\com\\ModelExt\\bg02.txy",
+    "mg1\\com\\ModelExt\\bg03.pxy",
+    "mg1\\com\\ModelExt\\bg03.txy",
+    "mg1\\com\\ModelExt\\bg04.pxy",
+    "mg1\\com\\ModelExt\\bg04.txy",
+    "mg1\\com\\ModelExt\\bg05.pxy",
+    "mg1\\com\\ModelExt\\bg05.txy",
+    "mg1\\com\\ModelExt\\bg06.pxy",
+    "mg1\\com\\ModelExt\\bg06.txy"
+};
+const char *gSoundFilePaths[] = {
+    "mg1\\com\\Sound\\system\\MINI_SYS.dap",
+    "mg1\\com\\Sound\\voice\\MINI_shi.dat",
+    "mg1\\com\\Sound\\voice\\MINI_jr.dat",
+    "mg1\\com\\Sound\\voice\\MINI_mom.dat",
+    "mg1\\com\\Sound\\voice\\MINI_zig.dat",
+    "mg1\\com\\Sound\\voice\\MINI_jin.dat",
+    "mg1\\com\\Sound\\voice\\MINI_cha.dat",
+    "mg1\\com\\Sound\\voice\\MINI_kos.dat",
+    "mg1\\com\\Sound\\voice\\MINI_kos.dat",
+    "mg1\\com\\Sound\\voice\\MINI_all.dat",
+    "mg1\\com\\Sound\\voice\\MINI_mat.dat",
+    "mg1\\com\\Sound\\voice\\MINI_ton.dat",
+    "mg1\\com\\Sound\\voice\\MINI_ham.dat",
+    "mg1\\com\\Sound\\voice\\MINI_hak.dat",
+    "mg1\\com\\Sound\\voice\\MINI_sco.dat",
+    "mg1\\com\\Sound\\voice\\MINI_miy.dat",
+    "mg1\\com\\Sound\\voice\\MINI_alb.dat",
+    "mg1\\com\\Sound\\voice\\MINI_hya.dat",
+    "mg1\\com\\Sound\\voice\\MINI_gai.dat",
+    "mg1\\com\\Sound\\voice\\MINI_can.dat",
+    "mg1\\com\\Sound\\voice\\MINI_mar.dat",
+    "mg1\\com\\Sound\\voice\\MINI_she.dat"
+};
+s16 gSpawnRateLevels[SPAWN_RATE_LEVEL_COUNT] = {
+    0, 1, 2, 3, 5, 6, 7, 9,
+    2, 3, 4, 5, 6, 7, 8, 9,
+    5, 5, 6, 6, 7, 7, 8, 9,
+    0, 1, 2, 4, 6, 7, 8, 9
+};
+s16 gSpawnDelayMinimums[SPAWN_DELAY_TABLE_COUNT] = {
+    250, 230, 215, 200, 190, 150, 100, 75,
+    50, 25, 0, 0
+};
+s16 gSpawnDelayMaximums[SPAWN_DELAY_TABLE_COUNT] = {
+    300, 290, 280, 250, 200, 200, 120, 100,
+    60, 30, 0, 0
+};
 
 /* Screen modes: the values of ScreenModeControl.screenMode that the screen functions below run for. Screens 0 to 5,
  * 22 and 38 are named by the comments of screen_modes.c; the others by the handler they run. The values that share one
@@ -666,10 +827,8 @@ void loadingScreenRun(void)
     gEffectRecordBase = gLoadedResources[2];
 }
 
-extern void *gLoadedSoundBank;
-
 /* Loads sound bank `bank` + 0x100 from OV04 file `fileNumber` (or, when `useLoadedBank` is set, from the data already at
-   gLoadedSoundBank) and waits until the sound driver has taken it. */
+   xglCdReadFileTable[2].result) and waits until the sound driver has taken it. */
 void soundBankLoad(int bank, s16 fileNumber, signed char useLoadedBank)
 {
     struct CdFileRequest fileRequest;
@@ -683,7 +842,7 @@ void soundBankLoad(int bank, s16 fileNumber, signed char useLoadedBank)
             xglSleep();
         }
     } else {
-        bankData = gLoadedSoundBank;
+        bankData = xglCdReadFileTable[2].result;
     }
     seBankInstall(bank + SE_BANK_ID_BASE, bankData);
     while (seBankBusy(bank + SE_BANK_ID_BASE) > 0) {
@@ -692,9 +851,6 @@ void soundBankLoad(int bank, s16 fileNumber, signed char useLoadedBank)
     poolBlockFree(bankData);
 }
 
-extern s16 gSpawnRateLevels[SPAWN_RATE_LEVEL_COUNT];
-extern s16 gSpawnDelayMinimums[SPAWN_DELAY_TABLE_COUNT];
-extern s16 gSpawnDelayMaximums[SPAWN_DELAY_TABLE_COUNT];
 
 /* One frame of a board being played: the spawns, the lift speed, the cheats and the pause and result menus. */
 void boardPlayUpdate(void)
@@ -1239,3 +1395,16 @@ void messageLogInit(void)
     }
 }
 
+
+/* Zero-initialized storage of OV04 (0xAA9320..0xABD110), in address order. */
+ScreenModeControl gScreenModeControlStorage = { 0 };
+EffectRecordTable *gEffectRecordBase = 0;
+OptionState gOptionWords = { 0 };
+CdFileReadSlot xglCdReadFileTable[4] = { 0 };
+int *gTextOffsets = 0;
+s16 *gTextAlignments = 0;
+s16 *gTextDefaultX = 0;
+s16 *gTextDefaultY = 0;
+unsigned char *gTextData = 0;
+void *gLoadedResources[RESOURCE_COUNT] = { 0 };
+unsigned char gMinigameSpareBuffer[188] = { 0 };

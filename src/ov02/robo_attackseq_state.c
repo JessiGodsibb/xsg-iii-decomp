@@ -30,6 +30,7 @@ unsigned short xglSRand(void);
 
 void scSampleEnableSet();
 extern const char gRoboSourceFile[];
+const char gRoboSourceFile[32] = "robo_attackseq_state.euc.c";
 void roboRecordShowActors(void);
 
 /* Moves actor to its home position at its current height and the unit in the slot of actor->unitIndex to that unit's
@@ -67,9 +68,6 @@ void roboCommandSubmitFromHome(BattleActor *actor) {
         (seq)->pendingHandle = 0; \
     } while (0)
 
-extern const char gRoboActionMissingMessage[];
-extern const char gRoboStatMissingMessage[];
-extern const char gRoboAttackTargetMessage[];
 
 /* Submits the queued command of commandUnit as kind 1: its current queue entry is looked up, advanced and sent to
  * roboCommandSubmit with the unit handle of the unit at its unitIndex. */
@@ -111,7 +109,7 @@ void roboCommandSubmitLookup(BattleActor *commandUnit, s32 paramIndex) {
     submitExtra = battleActionEntryTextGet(keyRecord, 0);
     actionHandle = battleActionEntryGet(keyRecord);
     if (actionHandle == 0) {
-        assertFailed(gRoboActionMissingMessage, gRoboSourceFile, 0xC1);
+        assertFailed("pSpec", gRoboSourceFile, 0xC1);
     }
     queueAdvance(commandUnit);
     roboCommandSubmit(2, commandUnit, unitHandle, actionHandle, submitExtra, 0, keyRecord, 0, 0);
@@ -128,7 +126,7 @@ void roboCommandSubmitSlot(BattleActor *commandUnit) {
     battleSlot = battleSlotGet(commandUnit->commandTargetIndex);
     submitExtra = battleSlotTextGet(commandUnit->commandTargetIndex, 0);
     if (battleSlot == 0) {
-        assertFailed(gRoboStatMissingMessage, gRoboSourceFile, 0xCF);
+        assertFailed("pItem", gRoboSourceFile, 0xCF);
     }
     queueAdvance(commandUnit);
     roboCommandSubmit(3, commandUnit, unitHandle, battleSlot, submitExtra, commandUnit->commandTargetIndex, 0, 0, 0);
@@ -403,7 +401,6 @@ void roboAttackSeqStartSwappedFlagsTwo(void) {
 void sefObjectSetStateIdle(SefSpawnRequest *request);
 s32 sefSpawnEffectFromRequest(SefSpawnRequest *request);
 s32 func_00AA6E88(BattleActor *actor, CombatCommand *tech);
-extern const char gRoboDefenderAssert[];
 
 /* Spawns the effect of an attack from actor to target: the request takes both motion actors, the attack's effect
  * group, the actor's members and the target's percent. targetSlot->kindWord (+0x10) selects the request flags. */
@@ -411,7 +408,7 @@ void roboAttackSpawnEffect(BattleActor *actor, BattleActor *targetActor, CombatC
     SefSpawnRequest spawnRequest;
 
     if (targetActor == 0) {
-        assertFailed(gRoboDefenderAssert, gRoboSourceFile, 0x29F);
+        assertFailed("pDefender", gRoboSourceFile, 0x29F);
     }
     sefObjectSetStateIdle(&spawnRequest);
     spawnRequest.actor = actor->battleUnit != 0 ? (s32) actor->battleUnit->motionActor : 0;
@@ -436,6 +433,36 @@ void roboAttackSpawnEffect(BattleActor *actor, BattleActor *targetActor, CombatC
     targetActor->unk_230[1] = sefSpawnEffectFromRequest(&spawnRequest);
 }
 
+const char gRoboAttackSeqTecAssertText[16] = "pAS->pTec";
+
+const char gRoboAttackSeqZeroText[8] = "0";
+
+/* JP: %s 未対応アトリビュート pDef->hitAtr 0x%X
+ * EN: %s: unsupported attribute pDef->hitAtr 0x%X */
+const char gRoboAttackSeqUnsupportedAtrFormat[48] = "%s \xcc" "\xa4" "\xc2" "\xd0" "\xb1" "\xfe" "\xa5" "\xa2" "\xa5" "\xc8" "\xa5" "\xea" "\xa5" "\xd3" "\xa5" "\xe5" "\xa1" "\xbc" "\xa5" "\xc8" " pDef->hitAtr 0x%X";
+
+/* JP: %s スーパーノックバック scale:%f
+ * EN: %s: super knockback scale:%f */
+const char gRoboAttackSeqSuperKnockbackFormat[40] = "%s \xa5" "\xb9" "\xa1" "\xbc" "\xa5" "\xd1" "\xa1" "\xbc" "\xa5" "\xce" "\xa5" "\xc3" "\xa5" "\xaf" "\xa5" "\xd0" "\xa5" "\xc3" "\xa5" "\xaf" " scale:%f";
+
+const char gRoboAttackSeqThinkName[8] = "think";
+
+/* JP: %s ノックバック禁止技 scale:%f
+ * EN: %s: knockback-prohibited move scale:%f */
+const char gRoboAttackSeqNoKnockbackFormat[32] = "%s \xa5" "\xce" "\xa5" "\xc3" "\xa5" "\xaf" "\xa5" "\xd0" "\xa5" "\xc3" "\xa5" "\xaf" "\xb6" "\xd8" "\xbb" "\xdf" "\xb5" "\xbb" " scale:%f";
+
+const f32 gRoboLookKeys[3][2] = {
+    { 0.0f, 0.0f },
+    { 5.0f, 3.5f },
+    { 10.0f, 5.0f },
+};
+
+const f32 gRoboAttackSeqOffsetVector[4] = {
+    0.0f, 0.0f, -40.0f, 1.0f,
+};
+
+const char gRoboAttackSeqAttackerCountAssertText[48] = "pAS->nAttackerCurrent + 1 < pAS->nAttackerNum";
+
 INCLUDE_ASM("asm/nonmatchings/ov02/robo_attackseq_state", func_00AA8620);
 
 INCLUDE_ASM("asm/nonmatchings/ov02/robo_attackseq_state", func_00AA88C0);
@@ -443,7 +470,7 @@ INCLUDE_ASM("asm/nonmatchings/ov02/robo_attackseq_state", func_00AA88C0);
 float func_00197168(float angle);
 
 /* Three (time, value) key pairs handed to vectorRowsInit. */
-extern f32 gRoboLookKeys[3][2];
+extern const f32 gRoboLookKeys[3][2];
 
 /* Starts the vector rows of target along the attacker-to-target look direction and turns target to the reverse of it,
  * flipped back when it already faces within a quarter turn of it. */
@@ -588,11 +615,10 @@ void roboAttackSeqUpdateIdle(void) {
 INCLUDE_ASM("asm/nonmatchings/ov02/robo_attackseq_state", func_00AAA690);
 
 /* The states of the attack sequence, indexed by stateIndex. */
-extern RoboAttackSeqHandler gRoboAttackSeqStates[ROBO_ATTACK_SEQ_STATE_COUNT];
-
 /* Selects the handler of stateIndex, falling back to entry 0; file and line are unused. The entries are copied member
  * by member: a struct assignment compiles to unaligned doubleword moves (46 words instead of 39). */
 void roboAttackSeqSelectState(s32 stateIndex, s32 idleFrameValue, const char *file, s32 line) {
+    extern RoboAttackSeqHandler gRoboAttackSeqStates[ROBO_ATTACK_SEQ_STATE_COUNT];
     RoboAttackSeq *attackSeq;
     s32 i;
 
@@ -637,11 +663,49 @@ void roboRecordShowActors(void) {
     }
 }
 
-extern const char gRoboAttackerAssert[];
-extern const char gRoboRequestAssert[];
-extern const char gRoboRequestAssertFormat[];
-extern const char gRoboAttackSeqDefenderAssert[]; /* the assert message of a missing request target */
-extern const char gRoboAttackSearchFailedFormat[]; /* the format of the failure report below */
+
+void roboAttackSeqPoll(void);
+void func_00AA9608(void);
+void func_00AA98D8(void);
+void func_00AA9BF0(void);
+void func_00AAA0F8(void);
+void func_00AAA690(void);
+void roboAttackSeqUpdateIdle(void);
+
+extern const char gRoboAttackSeqStateDeactiveName[];
+extern const char gRoboAttackSeqStateSpecialLoadingName[];
+extern const char gRoboAttackSeqStateItemLoadingName[];
+extern const char gRoboAttackSeqStateAttackStartName[];
+extern const char gRoboAttackSeqStateAttackHitName[];
+extern const char gRoboAttackSeqStateCombinationStartName[];
+extern const char gRoboAttackSeqStateAnalyzeName[];
+
+const RoboAttackSeqHandler gRoboAttackSeqStates[ROBO_ATTACK_SEQ_STATE_COUNT] = {
+    { roboAttackSeqPoll, gRoboAttackSeqStateDeactiveName },
+    { func_00AA9608, gRoboAttackSeqStateSpecialLoadingName },
+    { func_00AA98D8, gRoboAttackSeqStateItemLoadingName },
+    { func_00AA9BF0, gRoboAttackSeqStateAttackStartName },
+    { func_00AAA0F8, gRoboAttackSeqStateAttackHitName },
+    { func_00AAA690, gRoboAttackSeqStateCombinationStartName },
+    { roboAttackSeqUpdateIdle, gRoboAttackSeqStateAnalyzeName },
+};
+
+const char gRoboAttackSeqStateAnalyzeName[24] = "as_state_analyze";
+
+const char gRoboAttackSeqStateCombinationStartName[32] = "as_state_combination_start";
+
+const char gRoboAttackSeqStateAttackHitName[24] = "as_state_attack_hit";
+
+const char gRoboAttackSeqStateAttackStartName[24] = "as_state_attack_start";
+
+const char gRoboAttackSeqStateItemLoadingName[24] = "as_state_item_loading";
+
+const char gRoboAttackSeqStateSpecialLoadingName[32] = "as_state_special_loading";
+
+const char gRoboAttackSeqStateDeactiveName[24] = "as_state_deactive";
+
+const char gRoboAttackSeqTrgInfoFormat[16] = "trgInfo 0x%X";
+
 
 /* Starts the attack actor's move script towards the request target, over the attack's move distance plus the actor's
  * stats percent / 100 less its distanceMargin; a failed start is reported with the assert printer. */
@@ -653,10 +717,10 @@ void roboAttackSeqStartAttackerScript(void) {
 
     attackSeq = roboAttackSeqGetState();
     if (attackSeq->attackActor == 0) {
-        assertFailed(gRoboAttackerAssert, gRoboSourceFile, 0x817);
+        assertFailed("pAS->pAttacker", gRoboSourceFile, 0x817);
     }
     if (attackSeq->requestTarget == 0) {
-        assertFailed(gRoboAttackSeqDefenderAssert, gRoboSourceFile, 0x818);
+        assertFailed("pAS->pDefender", gRoboSourceFile, 0x818);
     }
     battleActorStateReset(attackSeq->attackActor, &attackSeq->requestTarget->position);
     /* The separate oddUnit local is a codegen device: selectFlags = (roboOrderGetCurrentUnit() & 1) != 0 loads
@@ -675,7 +739,9 @@ void roboAttackSeqStartAttackerScript(void) {
                         ROBO_ACTOR_STATS(attackSeq->attackActor)->percent / 100.0f + attackSeq->moveDistance
                             - attackSeq->attackActor->distanceMargin);
     if (moveScriptStart(&attackSeq->attackActor->moveScript, &moveParam) == 0) {
-        func_001936A8(gRoboRequestAssert, gRoboSourceFile, 0x830, gRoboAttackSearchFailedFormat,
+        /* JP: bSuccess攻撃行動の検索に失敗 %s cate:%d flag:0x%X
+         * EN: bSuccess: attack action search failed %s cate:%d flag:0x%X */
+        func_001936A8("bSuccess", gRoboSourceFile, 0x830, "\271\266\267\342\271\324\306\260\244\316\270\241\272\367\244\313\274\272\307\324 %s cate:%d flag:0x%X",
                       attackSeq->attackName, moveParam.category, attackSeq->attackFlags);
     }
 }
@@ -688,23 +754,25 @@ void roboAttackSeqStartMoveScript(BattleActor *targetActor, s32 category) {
 
     attackSeq = roboAttackSeqGetState();
     if (attackSeq->attackActor == 0) {
-        assertFailed(gRoboAttackerAssert, gRoboSourceFile, 0x83B);
+        assertFailed("pAS->pAttacker", gRoboSourceFile, 0x83B);
     }
     if (targetActor == 0) {
-        assertFailed(gRoboDefenderAssert, gRoboSourceFile, 0x83C);
+        assertFailed("pDefender", gRoboSourceFile, 0x83C);
     }
     battleActorStateReset(targetActor, &attackSeq->attackActor->position);
     moveScriptParamInit(&moveParam, category, roboOrderGetCurrentUnit() & 1, &targetActor->position,
                     &attackSeq->attackActor->position, attackSeq->moveDistance);
     if (moveScriptStart(&targetActor->moveScript, &moveParam) == 0) {
-        func_00193730(gRoboRequestAssert, gRoboSourceFile, 0x850, gRoboRequestAssertFormat, attackSeq->attackName, moveParam.category,
+        /* JP: bSuccess回避行動の検索に失敗 %s cate:%d flag:0x%X
+         * EN: bSuccess: evasion action search failed %s cate:%d flag:0x%X */
+        func_00193730("bSuccess", gRoboSourceFile, 0x850, "\262\363\310\362\271\324\306\260\244\316\270\241\272\367\244\313\274\272\307\324 %s cate:%d flag:0x%X", attackSeq->attackName, moveParam.category,
                       attackSeq->categoryBit);
     }
 }
 
 void roboAttackSeqStart(BattleActor *targetActor) {
     if (targetActor == 0) {
-        assertFailed(gRoboAttackTargetMessage, gRoboSourceFile, 0x856);
+        assertFailed("pOld", gRoboSourceFile, 0x856);
     }
     battleActorReset(targetActor);
     battleActorStateReset(targetActor, 0);
@@ -746,5 +814,17 @@ void roboAttackSeqSetupFlags(BattleActor *firstActor, BattleActor *secondActor, 
     }
     attackSeq->moveDistance = ROBO_ATTACK_MOVE_DISTANCE;
 }
+
+/* JP: 自分より遅い敵を発見
+ * EN: Found an enemy slower than self */
+const char gRoboAttackSeqSlowerEnemyFoundText[24] = "\xbc" "\xab" "\xca" "\xac" "\xa4" "\xe8" "\xa4" "\xea" "\xc3" "\xd9" "\xa4" "\xa4" "\xc5" "\xa8" "\xa4" "\xf2" "\xc8" "\xaf" "\xb8" "\xab" "";
+
+/* JP: 自分より遅い敵がいないので若い順に決定
+ * EN: No enemy slower than self, so chosen in youngest-first order */
+const char gRoboAttackSeqYoungestOrderText[40] = "\xbc" "\xab" "\xca" "\xac" "\xa4" "\xe8" "\xa4" "\xea" "\xc3" "\xd9" "\xa4" "\xa4" "\xc5" "\xa8" "\xa4" "\xac" "\xa4" "\xa4" "\xa4" "\xca" "\xa4" "\xa4" "\xa4" "\xce" "\xa4" "\xc7" "\xbc" "\xe3" "\xa4" "\xa4" "\xbd" "\xe7" "\xa4" "\xcb" "\xb7" "\xe8" "\xc4" "\xea" "";
+
+/* JP: %s 攻撃対象変更 next:%d
+ * EN: %s attack target changed, next:%d */
+const char gRoboAttackSeqTargetChangeFormat[24] = "%s \xb9" "\xb6" "\xb7" "\xe2" "\xc2" "\xd0" "\xbe" "\xdd" "\xca" "\xd1" "\xb9" "\xb9" " next:%d";
 
 INCLUDE_ASM("asm/nonmatchings/ov02/robo_attackseq_state", func_00AAB400);

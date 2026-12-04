@@ -182,7 +182,7 @@ s32 unitEntryCostCheck(s32 unitId, s32 entryId) {
     return entryCostGet(sideUnit, battleSlotEntryGet(entryId));
 }
 
-extern s32 gSlotTargetIds[];
+static s32 gSlotTargetIds[18];
 
 /* Uses a slot entry of the unit on its target, or on every party roster entry when the entry targets the party. */
 void unitUseSlotOnTargets(s32 unitId, s32 targetId, s32 slotId) {
@@ -217,7 +217,7 @@ void unitUseSlotOnTargets(s32 unitId, s32 targetId, s32 slotId) {
     }
 }
 
-extern s32 gBattleSlotTargetIds[BATTLE_UNIT_COUNT];
+static s32 gBattleSlotTargetIds[BATTLE_UNIT_COUNT];
 
 /* Applies a battle slot to its target unit, or to every unit of a range when the slot targets the party. The range
  * is 13..16 when readyFlags bit 0x10 is set, else 1..10 (kept as numbers: their meaning is not proven). */
@@ -262,3 +262,8 @@ void unitUseBattleSlot(s32 unused, s32 targetId, s32 slotNumber) {
         } while (i != 0);
     }
 }
+
+/* .bss: the uninitialized data of this file, in address order. */
+static s32 gSlotTargetIds[18];
+static s32 gBattleSlotTargetIds[BATTLE_UNIT_COUNT];
+XenoActor *gUnitActorTable[10];

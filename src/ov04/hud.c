@@ -346,12 +346,12 @@ void recordTextShowEntry(s16 entryId, s16 glyphRecord, s16 x, s16 y, s16 glyphWi
     recordTextShow(entryText, glyphRecord, x, y, glyphWidth, glyphScale, glyphSet, lifetimeFrames);
 }
 
-extern char gComboBonusTemplate[COMBO_BONUS_TEXT_SIZE];
-extern s16 gComboLifeBonus[COMBO_SLOT_COUNT];
-
 /* Shows the combo count (2 or more, capped at 9) at the projected position and, with showScore, its bonus "+NN". */
 void hudShowComboCount(s16 comboCount, Vector4 *position, signed char showScore)
 {
+    extern char gComboBonusTemplate[8];
+    extern s16 gComboLifeBonus[12];
+
     ScreenVector4 screen;
     char bonusText[COMBO_BONUS_TEXT_SIZE];
     s16 bonusScores[COMBO_SLOT_COUNT];
@@ -376,6 +376,13 @@ void hudShowComboCount(s16 comboCount, Vector4 *position, signed char showScore)
         recordTextShow(bonusText, RECORD_COMBO_BONUS_TEXT, 32, 56, 12, 1.0f, 1, 90);
     }
 }
+
+const char gComboBonusTemplate[8] = "+00";
+
+const s16 gComboLifeBonus[12] = {
+    0, 0, 1, 3, 6, 10, 15, 21,
+    28, 36, 0, 0,
+};
 
 /* Shows the message of the combo that just ended (combo count 2..8, texts 0x382..0x388), then clears the combo timer
    and the combo count. */
@@ -763,3 +770,21 @@ void backgroundColorPresetSet(s16 presetIndex)
     gBackgroundGridColorTarget[1] = gBackgroundColorPresets[presetIndex][1];
     gBackgroundGridColorTarget[2] = gBackgroundColorPresets[presetIndex][2];
 }
+
+/* .data: the background grid and its wave constants, in address order. */
+f32 gBackgroundWaveDamping = 0.959999979f;
+f32 gBackgroundWaveInertia = 4.0f;
+f32 gBackgroundGridImpulseKernel[5][5] = {
+    {0.0799999982f, 0.109999999f, 0.25f, 0.109999999f, 0.0799999982f},
+    {0.109999999f, 0.349999994f, 0.5f, 0.349999994f, 0.109999999f},
+    {0.25f, 0.5f, 1.0f, 0.5f, 0.25f},
+    {0.109999999f, 0.349999994f, 0.5f, 0.349999994f, 0.109999999f},
+    {0.0799999982f, 0.109999999f, 0.25f, 0.109999999f, 0.0799999982f},
+};
+s32 gScratchpadSendValue[6] = { 0, 0, 0, 0, 128, 0 };
+f32 gBackgroundGridColor[4] = { 0.0f, 0.0f, 0.0f, 0.0f };
+f32 gBackgroundGridColorTarget[4] = { 0.0f, 0.0f, 0.0f, 0.0f };
+f32 gBackgroundGridHeights[2][BACKGROUND_GRID_SIZE][BACKGROUND_GRID_SIZE] = { 0 };
+f32 gBackgroundGridVelocities[BACKGROUND_GRID_SIZE][BACKGROUND_GRID_SIZE] = { 0 };
+s16 gBackgroundGridDelays[BACKGROUND_GRID_SIZE][BACKGROUND_GRID_SIZE] = { 0 };
+s16 gBackgroundGridCurrent = 0;

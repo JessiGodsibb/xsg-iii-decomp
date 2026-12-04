@@ -819,3 +819,18 @@ void helpMenuUpdate(void)
         messageCloseKind(MESSAGE_KIND_HELP_POPUP);
     }
 }
+
+/* .data: the wave colour patterns (one s16 red, green, blue triple each) and the character select colours. */
+s16 gWaveColorPatterns[8][3] = {
+    { 128, 64, 64 },
+    { 64, 128, 64 },
+    { 64, 64, 128 },
+    { 128, 128, 64 },
+    { 128, 64, 128 },
+    { 64, 128, 128 },
+    { 128, 96, 64 },
+    { 96, 128, 64 }
+};
+int gCharacterSelectColors[4] = {
+    0x803F3F7F, 0x807F3F3F, 0x803F7F3F, 0x807F3F7F
+};

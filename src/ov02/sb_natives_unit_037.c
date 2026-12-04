@@ -187,3 +187,6 @@ int batScale(struct SbThread *call)
     ((Vector4Elements *)&battleUnit->motionActor->scale)->component[2] = scale;
     return 1;
 }
+
+/* .bss: the uninitialized data of this file, in address order. */
+int bgmIndex;

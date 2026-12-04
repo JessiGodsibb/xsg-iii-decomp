@@ -31,7 +31,7 @@
 
 s32 unitChildModelBind(BattleUnit *battleUnit, s32 childIndex, void *childBlock);
 
-extern struct SbImageHeader *gSbScriptImageHandle;
+static struct SbImageHeader * gSbScriptImageHandle;
 unsigned char *sbNativeBufferGet(s32 nativeBufferId);
 
 /* Caches the script image header, which the sb natives keep in native buffer 1. */
@@ -494,3 +494,7 @@ void battleDataSectionsLoad(void) {
         xglSleep();
     }
 }
+
+/* .bss: the uninitialized data of this file, in address order. */
+static struct SbImageHeader * gSbScriptImageHandle;
+u64 gMenuUnitKeys[16];

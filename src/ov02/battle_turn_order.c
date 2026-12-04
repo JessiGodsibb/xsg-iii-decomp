@@ -132,9 +132,9 @@ int calcWct(BattleUnit *battleUnit)
     return derived + adjust;
 }
 
-extern s32 gBattleUnitCount;
+static s32 gBattleUnitCount;
 
-extern s32 gBattleCounter;
+static s32 gBattleCounter;
 
 /* Starts the turn order from battleStartModeGet: the mode bits pick the sides that join, and a side that joins facing away gets BATTLE_UNIT_FACING_AWAY; then battleEmptyHook runs. */
 void battleTurnOrderInit(void)
@@ -487,3 +487,18 @@ unsigned short dataVPadReadTailWord(int buttonState)
     }
     return padButtons;
 }
+
+/* .bss: the uninitialized data of this file, in address order. */
+BattleUnit *gBattleUnitTable[BATTLE_TURN_TABLE_COUNT];
+static s32 gBattleUnitCount;
+static s32 gBattleCounter;
+BattleUnit *gBattleUnitGrid[4];
+int padMode;
+short padData;
+u64 gRunEffEntry[2];
+
+/* .data: the virtual pad conversion table (16 entries; the first 14 buttons). */
+unsigned short padConvTbl[16] = {
+    0x1000, 0x4000, 0x8000, 0x2000, 0x0010, 0x0040, 0x0080, 0x0020,
+    0x0004, 0x0001, 0x0008, 0x0002, 0x0800, 0x0100, 0x0000, 0x0000
+};

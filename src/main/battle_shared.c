@@ -9,7 +9,7 @@ int partyRecordTable[PARTY_RECORD_WORDS] = { 0 };
 
 int enemyRecordTable[ENEMY_RECORD_WORDS] = { 0 };
 
-BattleStatusBlock D_004CC320 = { { 0 } };
+BattleStatusBlock gBattleStatusBlock = { { 0 } };
 
 BattleCounterBlock gBattleCounters = { { 0 } };
 

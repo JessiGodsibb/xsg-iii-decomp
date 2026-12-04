@@ -862,12 +862,20 @@ const char D_0053AD00[32] = "_prog\\zaku\\cf\\E2_SUI02.id";
 
 const float D_0053AD20[4] = { 186.149994f, 100.521004f, 100.521004f, 1.0f };
 
+/* JP: ブレンド開始
+ * EN: Blend start */
 const char D_0053AD30[16] = "\245\326\245\354\245\363\245\311\263\253\273\317\000\000\000\000";
 
+/* JP: モーション
+ * EN: Motion */
 const char D_0053AD40[16] = "\245\342\241\274\245\267\245\347\245\363\000\000\000\000\000\000";
 
+/* JP: アクター
+ * EN: Actor */
 const char D_0053AD50[16] = "\245\242\245\257\245\277\241\274\000\000\000\000\000\000\000\000";
 
+/* JP: マップ host0:/home/xeno/work/
+ * EN: Map (host0:/home/xeno/work/) */
 const char D_0053AD60[32] = "\245\336\245\303\245\327\000\000\150\157\163\164\060\072\057\150\157\155\145\057\170\145\156\157\057\167\157\162\153\057\000\000";
 
 /* Loads the four files named in paths into the buffer at bufferCursor (each when strcmp accepts its name),

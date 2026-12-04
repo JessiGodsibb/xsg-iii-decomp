@@ -107,7 +107,7 @@ void unitStatTurn(BattleUnit *unit) {
     calcStatTurn(unit);
 }
 
-extern CombatSession gBattleSessionState;
+static CombatSession gBattleSessionState;
 void *memset(void *destination, int value, unsigned int count);
 
 void battleRecordBlockClear(void) {
@@ -1040,3 +1040,10 @@ void battleEntriesResetToMax(s32 reserved0, s32 reserved1) {
         battleEntry->hp = copiedStatValue;
     } while (hasMoreSlots != 0);
 }
+
+/* .bss: the uninitialized data of this file, in address order. */
+static CombatSession gBattleSessionState;
+
+/* Bonus flag tables: gHitTypeBonusFlags is indexed by motionFlags & 3, gDamageTypeBonusFlags by the select value of calcDmg. */
+s32 gHitTypeBonusFlags[4] = { 1, 2, 4, 0 };
+s32 gDamageTypeBonusFlags[4] = { 1, 2, 4, 0 };

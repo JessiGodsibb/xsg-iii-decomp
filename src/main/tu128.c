@@ -1200,6 +1200,8 @@ s32 func_001F6698(SefBurstRequest *burstRequest) {
         sefGetCurrentRotation(&rotation);
         /* Resource kind 100 spawns into several groups; every other kind is one groupPick. */
         if (((burstRequest->resourceId >> 12) & 0x3FF) == 100) {
+            /* JP: ブロックサイズ scale %f
+             * EN: Block size scale %f */
             LOG(volume, "\245\326\245\355\245\303\245\257\245\265\245\244\245\272 scale %f", scale);
             for (spawnIndex = 0; spawnIndex < burstRequest->groupCount; spawnIndex++) {
                 groupSpawns[spawnIndex] = 1;

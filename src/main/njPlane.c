@@ -70,6 +70,8 @@ void njPlaneSetMode(NjPlane *plane, s32 mode);
 
 void njPlaneInit(NjPlane *plane) {
     if (plane == 0) {
+        /* JP: >> Init 板ポリデータがありません
+         * EN: >> Init: no plate polygon data. */
         func_001936A8(gNjPlaneAssertCondition, gNjPlaneSourceFileName, 0x22D, ">> Init \310\304\245\335\245\352\245\307\241\274\245\277\244\254\244\242\244\352\244\336\244\273\244\363");
     }
     njPlaneSetOffset(plane, 0.0f, 0.0f);
@@ -83,6 +85,8 @@ void njPlaneInit(NjPlane *plane) {
 
 void njPlaneSetOffset(NjPlane *plane, f32 x, f32 y) {
     if (plane == 0) {
+        /* JP: >> SetPos 板ポリデータがありません
+         * EN: >> SetPos: no plate polygon data. */
         func_001936A8(gNjPlaneAssertCondition, gNjPlaneSourceFileName, 0x242, ">> SetPos \310\304\245\335\245\352\245\307\241\274\245\277\244\254\244\242\244\352\244\336\244\273\244\363");
     }
     plane->offset_x = x;
@@ -91,6 +95,8 @@ void njPlaneSetOffset(NjPlane *plane, f32 x, f32 y) {
 
 void njPlaneSetColor(NjPlane *plane, s32 color) {
     if (plane == 0) {
+        /* JP: >> SetPos 板ポリデータがありません
+         * EN: >> SetPos: no plate polygon data. */
         func_001936A8(gNjPlaneAssertCondition, gNjPlaneSourceFileName, 0x252, ">> SetPos \310\304\245\335\245\352\245\307\241\274\245\277\244\254\244\242\244\352\244\336\244\273\244\363");
     }
     plane->color = color;
@@ -98,6 +104,8 @@ void njPlaneSetColor(NjPlane *plane, s32 color) {
 
 void njPlaneSetOrigin(NjPlane *plane, f32 x, f32 y) {
     if (plane == 0) {
+        /* JP: >> SetSize 板ポリデータがありません
+         * EN: >> SetSize: no plate polygon data. */
         func_001936A8(gNjPlaneAssertCondition, gNjPlaneSourceFileName, 0x261, ">> SetSize \310\304\245\335\245\352\245\307\241\274\245\277\244\254\244\242\244\352\244\336\244\273\244\363");
     }
     plane->origin_x = x;
@@ -106,8 +114,12 @@ void njPlaneSetOrigin(NjPlane *plane, f32 x, f32 y) {
 
 extern const char gNjPlaneSetVecAssertMessage[40];
 
+/* JP: >> SetVec 板ポリデータがありません
+ * EN: >> SetVec: no plate polygon data. */
 const char gNjPlaneSetVecAssertMessage[40] = ">> SetVec \xc8" "\xc4" "\xa5" "\xdd" "\xa5" "\xea" "\xa5" "\xc7" "\xa1" "\xbc" "\xa5" "\xbf" "\xa4" "\xac" "\xa4" "\xa2" "\xa4" "\xea" "\xa4" "\xde" "\xa4" "\xbb" "\xa4" "\xf3" "";
 
+/* JP: >> SetColor 板ポリデータがありません
+ * EN: >> SetColor: no plate polygon data. */
 const char gNjPlaneSetTintAssertMessage[40] = ">> SetColor \xc8" "\xc4" "\xa5" "\xdd" "\xa5" "\xea" "\xa5" "\xc7" "\xa1" "\xbc" "\xa5" "\xbf" "\xa4" "\xac" "\xa4" "\xa2" "\xa4" "\xea" "\xa4" "\xde" "\xa4" "\xbb" "\xa4" "\xf3" "";
 
 /* Copies the 4x4 matrix (16 floats) into the plane matrix block at offset 0x40; asserts the plane (message SetVec). */
@@ -155,6 +167,8 @@ void njPlaneSetTintWord(NjPlane *plane, unsigned long long color) {
 
 void njPlaneSetLevel(NjPlane *plane, f32 level) {
     if (plane == 0) {
+        /* JP: >> SetAlpha 板ポリデータがありません
+         * EN: >> SetAlpha: no plate polygon data. */
         func_001936A8(gNjPlaneAssertCondition, gNjPlaneSourceFileName, 0x2A5, ">> SetAlpha \310\304\245\335\245\352\245\307\241\274\245\277\244\254\244\242\244\352\244\336\244\273\244\363");
     }
     if (level < 0.0f) {
@@ -168,6 +182,8 @@ void njPlaneSetLevel(NjPlane *plane, f32 level) {
 
 void njPlaneSetMode(NjPlane *plane, s32 modeBits) {
     if (plane == 0) {
+        /* JP: >> SetFlag 板ポリデータがありません
+         * EN: >> SetFlag: no plate polygon data. */
         func_001936A8(gNjPlaneAssertCondition, gNjPlaneSourceFileName, 0x2B8, ">> SetFlag \310\304\245\335\245\352\245\307\241\274\245\277\244\254\244\242\244\352\244\336\244\273\244\363");
     }
     plane->modeBits = modeBits;
@@ -175,6 +191,8 @@ void njPlaneSetMode(NjPlane *plane, s32 modeBits) {
 
 void njPlaneSetBounds(NjPlane *plane, s32 boundX, s32 boundY, s32 boundWidth, s32 boundHeight) {
     if (plane == 0) {
+        /* JP: >> SetTexTrim 板ポリデータがありません
+         * EN: >> SetTexTrim: no plate polygon data. */
         func_001936A8(gNjPlaneAssertCondition, gNjPlaneSourceFileName, 0x2C7, ">> SetTexTrim \310\304\245\335\245\352\245\307\241\274\245\277\244\254\244\242\244\352\244\336\244\273\244\363");
     }
     plane->bounds[0] = boundX;
@@ -185,12 +203,20 @@ void njPlaneSetBounds(NjPlane *plane, s32 boundX, s32 boundY, s32 boundWidth, s3
 
 extern const char gNjPlaneDisp2DTexAssertMessage[40];
 
+/* JP: >> Disp_2D_Tex 板ポリデータがありません
+ * EN: >> Disp_2D_Tex: no plate polygon data. */
 const char gNjPlaneDisp2DTexAssertMessage[40] = ">> Disp_2D_Tex \xc8" "\xc4" "\xa5" "\xdd" "\xa5" "\xea" "\xa5" "\xc7" "\xa1" "\xbc" "\xa5" "\xbf" "\xa4" "\xac" "\xa4" "\xa2" "\xa4" "\xea" "\xa4" "\xde" "\xa4" "\xbb" "\xa4" "\xf3" "";
 
+/* JP: >> Disp_3D 板ポリデータがありません
+ * EN: >> Disp_3D: no plate polygon data. */
 const char gNjPlaneDisp3DAssertMessage[40] = ">> Disp_3D \xc8" "\xc4" "\xa5" "\xdd" "\xa5" "\xea" "\xa5" "\xc7" "\xa1" "\xbc" "\xa5" "\xbf" "\xa4" "\xac" "\xa4" "\xa2" "\xa4" "\xea" "\xa4" "\xde" "\xa4" "\xbb" "\xa4" "\xf3" "";
 
+/* JP: >> Disp_Frame 板ポリデータがありません
+ * EN: >> Disp_Frame: no plate polygon data. */
 const char gNjPlaneDispFrameAssertMessage[40] = ">> Disp_Frame \xc8" "\xc4" "\xa5" "\xdd" "\xa5" "\xea" "\xa5" "\xc7" "\xa1" "\xbc" "\xa5" "\xbf" "\xa4" "\xac" "\xa4" "\xa2" "\xa4" "\xea" "\xa4" "\xde" "\xa4" "\xbb" "\xa4" "\xf3" "";
 
+/* JP: >> Disp_JPG 板ポリデータがありません
+ * EN: >> Disp_JPG: no plate polygon data. */
 const char gNjPlaneDispJpgAssertMessage[48] = ">> Disp_JPG \xc8" "\xc4" "\xa5" "\xdd" "\xa5" "\xea" "\xa5" "\xc7" "\xa1" "\xbc" "\xa5" "\xbf" "\xa4" "\xac" "\xa4" "\xa2" "\xa4" "\xea" "\xa4" "\xde" "\xa4" "\xbb" "\xa4" "\xf3" "";
 
 extern int xglDirectQueueCount;

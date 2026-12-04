@@ -8,6 +8,8 @@ typedef unsigned int u32;
 
 typedef float f32;
 
+/* JP: スクリCam
+ * EN: Screen cam */
 const char D_00530A40[16] = "\xa5" "\xb9" "\xa5" "\xaf" "\xa5" "\xea" "Cam";
 
 extern unsigned char gBattleRecordBuffer[];

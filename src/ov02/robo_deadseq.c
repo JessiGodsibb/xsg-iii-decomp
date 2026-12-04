@@ -229,7 +229,7 @@ s32 roboDeadseqAnyMotionFlagged(void) {
     return found;
 }
 
-extern void (*roboMotionIdTable[])(BattleActor *);
+extern void (* const roboMotionIdTable[])(BattleActor *);
 
 /* Sets the actor's callback to the motion roboMotionIdTable[motionIndex]. */
 void roboDeadseqSetMotion(BattleActor *robo, s32 motionIndex) {
@@ -238,3 +238,22 @@ void roboDeadseqSetMotion(BattleActor *robo, s32 motionIndex) {
     callback = roboMotionIdTable[motionIndex];
     robo->callback = callback;
 }
+
+/* .rodata: the name strings, the Shift-JIS text of func_00AA4EB0, its float constants and the motion table, in address order. */
+void func_00AA4EB0(BattleActor *robo);
+
+const char gRoboDeadseqThinkName[8] = "think";
+const char gRoboDeadseqSourceFile[24] = "robo_deadseq.euc.c";
+/* JP: 同時発生のため特殊死亡をスキップ %s
+ * EN: Skipping the special death because of a simultaneous occurrence %s */
+const char gRoboDeadseqSkipFormat[48] = "\xc6" "\xb1" "\xbb" "\xfe" "\xc8" "\xaf" "\xc0" "\xb8" "\xa4" "\xce" "\xa4" "\xbf" "\xa4" "\xe1" "\xc6" "\xc3" "\xbc" "\xec" "\xbb" "\xe0" "\xcb" "\xb4" "\xa4" "\xf2" "\xa5" "\xb9" "\xa5" "\xad" "\xa5" "\xc3" "\xa5" "\xd7" " %s";
+const float gRoboDeadseqHeightOffsets[4] = {
+    0.0f, -15.0f, -90.0f, 0.0f
+};
+void (* const roboMotionIdTable[8])(BattleActor *) = {
+    roboDeadseqReset,
+    roboDeadseqUpdatePlayer,
+    roboDeadseqUpdateEnemy,
+    func_00AA4EB0,
+    roboDeadseqNoop
+};

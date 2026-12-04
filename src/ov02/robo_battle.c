@@ -27,11 +27,19 @@ typedef unsigned int u32;
 typedef short s16;
 typedef float f32;
 
-extern const char gRoboBattleSourceFile[];
-extern const char gRoboUnitListFullMessage[];
-extern const char gRoboUnitAddMessage[];
-extern const char gRoboUnitIndexAssert[];
-extern const char gRoboUnitIndexAssertFormat[];
+const char gRoboBattleAdrTag[8] = "adr";
+const char gRoboBattleSourceFile[24] = "robo_battle.euc.c";
+/* JP: バトルマップのメモリが確保されていません
+ * EN: The battle map memory is not allocated. */
+const char gRoboBattleMapMemoryMissingText[48] = "\245\320\245\310\245\353\245\336\245\303\245\327\244\316\245\341\245\342\245\352\244\254\263\316\312\335\244\265\244\354\244\306\244\244\244\336\244\273\244\363";
+/* JP: リーダーを確認 %s
+ * EN: Check the leader %s */
+const char gRoboBattleCheckLeaderFormat[24] = "\245\352\241\274\245\300\241\274\244\362\263\316\307\247 %s";
+const char gRoboBattleLeaderSettingName[16] = "bLeaderSetting";
+/* JP: バトル突入時にリーダーが設定されていません
+ * EN: The leader is not set when entering battle. */
+const char gRoboBattleLeaderNotSetText[48] = "\245\320\245\310\245\353\306\315\306\376\273\376\244\313\245\352\241\274\245\300\241\274\244\254\300\337\304\352\244\265\244\354\244\306\244\244\244\336\244\273\244\363";
+const char gRoboBattleMainLoopName[16] = "mainLoop";
 
 void func_00A9DD70(void);
 /* Unprototyped: it takes a unit index, which roboCurrentBattleUnitGet leaves in $a0 from its own caller. */
@@ -41,7 +49,6 @@ s32 func_00AAD5B8(void);
 void func_00AB1100(void);
 /* void here: declared s32 roboBattleTurnBegin differs by 2 words. */
 void roboBattleFlowSetState(s32 kind, const char *file, s32 line);
-extern const char gRoboOrderPosAssert[];
 
 INCLUDE_ASM("asm/nonmatchings/ov02/robo_battle", func_00AA00F8);
 
@@ -113,7 +120,7 @@ void roboBattleRoundStart(void) {
     orderFlag = roboOrderGetCursor();
     orderCounter = roboOrderGetCounter();
     if (orderFlag >= orderCounter) {
-        assertFailed(gRoboOrderPosAssert, gRoboBattleSourceFile, 0x1D3);
+        assertFailed("RBOrderGetCurrentPos() < RBOrderGetNum()", gRoboBattleSourceFile, 0x1D3);
     }
     roboBattleFlowSetState(1, gRoboBattleSourceFile, 0x1D5);
 }
@@ -158,7 +165,6 @@ void roboBattleEndedClear(void) {
     gRoboBattleTable.battleEnded = 0;
 }
 
-extern const char gRoboThinkName[];         /* "think" */
 
 void func_00AADE80(void);
 void roboParamEnsureActive(void);
@@ -187,7 +193,7 @@ void roboBattleTurnBegin(void) {
     }
     actor = roboBattleUnitGet(func_00AA1928(), gRoboBattleSourceFile, 0x2B5);
     battleActorBeginEntry(actor);
-    func_00AB1AE8(gRoboThinkName, 4, actor, 0, 0);
+    func_00AB1AE8("think", 4, actor, 0, 0);
     func_00AAD490(actor);
     roboBattleFlowSetState(0, gRoboBattleSourceFile, 0x2BE);
     gRoboBattleTable.battleUnitCount = 0;
@@ -199,9 +205,9 @@ void roboBattleUnitRegister(BattleActor *battleUnit) {
     s32 *battleUnitCounter;
 
     if (battleTable->battleUnitCount >= ROBO_BATTLE_UNIT_COUNT) {
-        assertFailed(gRoboUnitListFullMessage, gRoboBattleSourceFile, 0x2C7);
+        assertFailed("s_RB.nDeadListNum < (int)NUM_OF(s_RB.apDeadList)", gRoboBattleSourceFile, 0x2C7);
     }
-    func_001936F0(gRoboBattleSourceFile, 0x2C9, gRoboUnitAddMessage, battleUnit->messageParam);
+    func_001936F0(gRoboBattleSourceFile, 0x2C9, "DEAD LIST ADD %s", battleUnit->messageParam);
     battleUnitCounter = &battleTable->battleUnitCount;
     battleTable->battleUnits[*battleUnitCounter] = battleUnit;
     *battleUnitCounter += 1;
@@ -210,8 +216,6 @@ void roboBattleUnitRegister(BattleActor *battleUnit) {
 /* BattleActor.actorFlags: a reserve member is to take the place of a dead unit ("RESERVER REPLASE"). */
 #define ROBO_ACTOR_FLAG_RESERVE_REPLACE 0x20
 
-extern const char gRoboReserveReplaceMessage[]; /* "RESERVER REPLASE new:%s" */
-extern const char gRoboDeadAssert[]; /* "pDead" */
 
 void func_00AA2698(BattleActor *actor);
 
@@ -226,7 +230,7 @@ void roboBattleReserveReplace(BattleActor *actor) {
     s32 i;
 
     if (actor->actorFlags & ROBO_ACTOR_FLAG_RESERVE_REPLACE) {
-        func_001936F0(gRoboBattleSourceFile, 0x2D5, gRoboReserveReplaceMessage, actor->messageParam);
+        func_001936F0(gRoboBattleSourceFile, 0x2D5, "RESERVER REPLASE new:%s", actor->messageParam);
         func_00AA2698(actor);
         dead = 0;
         if (!curActorModeIsOneOrTwo(roboBattleStateBlockGet())) {
@@ -244,7 +248,7 @@ void roboBattleReserveReplace(BattleActor *actor) {
                 }
             }
             if (dead == 0) {
-                assertFailed(gRoboDeadAssert, gRoboBattleSourceFile, 0x2EA);
+                assertFailed("pDead", gRoboBattleSourceFile, 0x2EA);
             }
             deadRosterIndex = battleRosterEntryIdIndexGet(dead->battleKey);
             actorRosterIndex = battleRosterEntryIdIndexGet(actor->battleKey);
@@ -260,7 +264,7 @@ void roboBattleReserveReplace(BattleActor *actor) {
             }
         }
         if (dead == 0) {
-            assertFailed(gRoboDeadAssert, gRoboBattleSourceFile, 0x2FB);
+            assertFailed("pDead", gRoboBattleSourceFile, 0x2FB);
         }
         roboOrderAppend(roboBattleUnitSlot(actor));
         battleClearEntryFlags();
@@ -277,7 +281,9 @@ INCLUDE_ASM("asm/nonmatchings/ov02/robo_battle", func_00AA0FC0);
 /* Address of the unit slot battleSlotIndex, with an assert on the index and the caller's file and line. */
 void *roboBattleUnitGet(u32 battleSlotIndex, const char *callerFile, s32 callerLine) {
     if (battleSlotIndex >= ROBO_BATTLE_UNIT_COUNT) {
-        func_001936A8(gRoboUnitIndexAssert, gRoboBattleSourceFile, 0x393, gRoboUnitIndexAssertFormat, callerFile, callerLine, battleSlotIndex);
+        /* JP: 何を指定した？ %s:%d index:%d
+         * EN: What was specified? %s:%d index:%d */
+        func_001936A8("0 <= nIndex && nIndex < RINST_NUM", gRoboBattleSourceFile, 0x393, "\262\277\244\362\273\330\304\352\244\267\244\277\241\251 %s:%d index:%d", callerFile, callerLine, battleSlotIndex);
     }
     return &gRoboBattleTable.units[battleSlotIndex];
 }
@@ -517,3 +523,7 @@ void roboParamEnsureActive(void) {
         }
     }
 }
+
+/* .bss: the uninitialized data of this file, in address order. */
+RoboBattleTable gRoboBattleTable;
+RoboEnemyList gRoboEnemyList;

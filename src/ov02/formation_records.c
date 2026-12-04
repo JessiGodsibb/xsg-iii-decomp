@@ -11,14 +11,15 @@
 #include "main/tu176.h"
 #include "main/battle_shared.h"
 #include "ov02/battle_data_records.h"
+#include "main/find_native_method.h"
 
-extern s32 bgmNativeTable;
-extern s32 bgmModuleName;
-s32 sbNativeOwnerAdd(s32 *, s32 *);
+extern SbNativeMethod bgmNativeTable[];
+extern const char bgmModuleName[8];
+s32 sbNativeOwnerAdd(const char *, SbNativeMethod *);
 
 /* Registers the BGM module name and native table with sbNativeOwnerAdd, then resets the BGM state. */
 void bgmInit(void) {
-    sbNativeOwnerAdd(&bgmModuleName, &bgmNativeTable);
+    sbNativeOwnerAdd(bgmModuleName, bgmNativeTable);
     bgmResetState();
 }
 
@@ -73,7 +74,7 @@ void formationTablesInit(void) {
 /* Party slots placed by formationBuild, and the party size from which only FORMATION_PARTY_SLOTS are kept. */
 #define FORMATION_PARTY_SLOTS 3
 
-extern s32 gFormationCandidates[];
+static s32 gFormationCandidates[64];
 
 void *memset(void *destination, int value, unsigned int count);
 
@@ -236,3 +237,157 @@ s32 formationEntryGap(s32 entryId)
     }
     return gap;
 }
+
+/* Native method table of the BGM module: name, function, argument count; a null name ends it. */
+int VPadDisable();
+int VPadEnable();
+int VPadSet();
+int batScale();
+int batSetLight();
+int battleContextTailGet();
+int bgmPlay();
+int cdChannelPollFlag();
+int initLight();
+int overlayBlockEnable();
+int partsHide();
+int partsShow();
+int runEffSet();
+int runEffWait();
+int runtimeSetFog();
+int sbNativeArgPairApply();
+int sbNativeArgPairApplyAlt();
+int sbNativeArgPairCall();
+int sbNativeArgTripleCall();
+int sbNativeBoostGaugeByteSet();
+int sbNativeCommandUsable();
+int sbNativeFindUnit();
+int sbNativeFlagReset();
+int sbNativeFlagSetByKey();
+int sbNativeIndexForward();
+int sbNativePickTarget();
+int sbNativeRandom();
+int sbNativeRandomFacing();
+int sbNativeRecordPointsAdd();
+int sbNativeSeVoicePlay();
+int sbNativeSeVoiceStop();
+int sbNativeSetColor();
+int sbNativeSideIsOnly();
+int sbNativeSlotFlagsSet();
+int sbNativeSoundSlot0Play();
+int sbNativeSoundSlot1Play();
+int sbNativeSoundSlot1Wait();
+int sbNativeSrsPrepare();
+int sbNativeSrsSpawn();
+int sbNativeSuspendEnter();
+int sbNativeSuspendLeave();
+int sbNativeUnitCommand();
+int sbNativeUnitFlagTest();
+int sbNativeUnitLiveNumRead();
+int sbNativeUnitRefresh();
+int sbNativeUnitRefreshPhase();
+int sbNativeUnitReset();
+int sbNativeUnitSetMode();
+int sbNativeUnitSetupPhase();
+int sbNativeUnitStatApply();
+int sbNativeUnitStatBitsUpdate();
+int sbNativeUnitStatFlagSet();
+int sbNativeUnitStatRowMask();
+int sbNativeUnitTryEffect();
+int sbNativeUnitTryEffectQuiet();
+int sbNativeValueForward();
+int sbNativeVoiceBusy();
+int sbNativeVoicePosition();
+int sbSavedThreadSlotGet();
+int seVoiceClearCurrent();
+
+SbNativeMethod bgmNativeTable[61] = {
+    { "thinkG", sbNativeUnitRefresh, 1 },
+    { "thinkDmgG", sbNativeUnitReset, 1 },
+    { "thinkSet", sbNativeUnitCommand, 4 },
+    { "tgtGet", sbNativePickTarget, 2 },
+    { "tgtBicGet", sbNativeFindUnit, 3 },
+    { "tgtBicOnlyChk", sbNativeSideIsOnly, 2 },
+    { "unitParaGet", sbNativeArgPairCall, 2 },
+    { "unitParaSet", sbNativeArgTripleCall, 3 },
+    { "tecParaGet", sbNativeArgPairApply, 2 },
+    { "partyParaGet", sbNativeArgPairApplyAlt, 2 },
+    { "partyParaSet", sbNativeBoostGaugeByteSet, 3 },
+    { "thinkChk", sbNativeCommandUsable, 3 },
+    { "statGet", sbNativeUnitStatRowMask, 2 },
+    { "statSet", sbNativeUnitStatApply, 3 },
+    { "statClr", sbNativeUnitStatFlagSet, 3 },
+    { "boost", sbNativeUnitTryEffect, 2 },
+    { "boostChk", sbNativeUnitTryEffectQuiet, 2 },
+    { "boostAct", sbNativeUnitFlagTest, 1 },
+    { "statBadProtect", sbNativeUnitStatBitsUpdate, 3 },
+    { "spAdd", sbNativeRecordPointsAdd, 2 },
+    { "rnd", sbNativeRandom, 1 },
+    { "VPadEnable", VPadEnable, 0 },
+    { "VPadDisable", VPadDisable, 0 },
+    { "VPadSet", VPadSet, 1 },
+    { "msgOn", sbNativeFlagSetByKey, 1 },
+    { "msgOff", sbNativeFlagReset, 0 },
+    { "msgOpen", sbNativeSeVoicePlay, 3 },
+    { "msgWait", sbNativeVoiceBusy, 0 },
+    { "msgClose", sbNativeSeVoiceStop, 0 },
+    { "tutorial", sbSavedThreadSlotGet, 0 },
+    { "showCursor", sbNativeVoicePosition, 2 },
+    { "hideCursor", seVoiceClearCurrent, 0 },
+    { "setFog", runtimeSetFog, 8 },
+    { "initLight", initLight, 0 },
+    { "setLight", batSetLight, 1 },
+    { "mapAngle", sbNativeRandomFacing, 2 },
+    { "mapColor", sbNativeSetColor, 3 },
+    { "learnSPset", sbNativeIndexForward, 1 },
+    { "learnElset", sbNativeSlotFlagsSet, 1 },
+    { "mapFieldType", bgmPlay, 1 },
+    { "sndMode", sbNativeValueForward, 1 },
+    { "bgm", sbNativeSoundSlot0Play, 1 },
+    { "adxPlay", sbNativeSoundSlot1Play, 1 },
+    { "adxWait", sbNativeSoundSlot1Wait, 0 },
+    { "caption", runEffSet, 1 },
+    { "captionWait", runEffWait, 0 },
+    { "scale", batScale, 2 },
+    { "rainLoad", sbNativeSrsPrepare, 0 },
+    { "rainLoadWait", cdChannelPollFlag, 0 },
+    { "rain", sbNativeSrsSpawn, 0 },
+    { "rainOff", overlayBlockEnable, 0 },
+    { "faceSet", sbNativeUnitSetupPhase, 2 },
+    { "eneSet", battleContextTailGet, 0 },
+    { "partsHide", partsHide, 2 },
+    { "partsShow", partsShow, 2 },
+    { "cinemaOn", sbNativeSuspendEnter, 0 },
+    { "cinemaOff", sbNativeSuspendLeave, 0 },
+    { "motSet", sbNativeUnitSetMode, 2 },
+    { "motGet", sbNativeUnitRefreshPhase, 1 },
+    { "liveGet", sbNativeUnitLiveNumRead, 1 },
+    { 0, 0, 0 },
+};
+
+/* Name of the BGM native owner. */
+const char bgmModuleName[8] = "bat";
+
+/* Default party formation records, copied by formationTablesInit. */
+PartyRecordTable gPartyRecordDefaults = {
+    {
+        { 5, 0, 0, 0.0f },
+        { 7, 0, 0, 0.0f },
+        { 4, 0, 0, 0.0f },
+        { 0, 0, 0, 0.0f },
+    }
+};
+
+/* Default enemy formation records, copied by formationTablesInit. */
+EnemyRecordTable gEnemyRecordDefaults = {
+    {
+        { 20, 0, 0, 0.0f },
+        { 21, 0, 0, 0.0f },
+        { 0, 0, 0, 0.0f },
+        { 0, 0, 0, 0.0f },
+        { 0, 0, 0, 0.0f },
+        { 0, 0, 0, 0.0f },
+    }
+};
+
+/* .bss: the uninitialized data of this file, in address order. */
+static s32 gFormationCandidates[64];

@@ -14,7 +14,11 @@ extern void *memset(void *dst, int value, unsigned int size);
 const char movieListPageFormat[16] = "%2d / %2d";
 const char movieListTextColourGrey[56] = "$bg3;$prop1;$han1;$xx0,36;$xx1,8;$xx2,0;$col707070;";
 const char movieListTextColourGreen[56] = "$bg3;$prop1;$han1;$xx0,36;$xx1,8;$xx2,0;$col60c000;";
+/* JP: □：ＤｏｌｂｙＤｉｇｉｔａｌ .%s
+ * EN: □: Dolby Digital .%s */
 const char D_0053AFB0[40] = "\xa2" "\xa2" "\xa1" "\xa7" "\xa3" "\xc4" "\xa3" "\xef" "\xa3" "\xec" "\xa3" "\xe2" "\xa3" "\xf9" "\xa3" "\xc4" "\xa3" "\xe9" "\xa3" "\xe7" "\xa3" "\xe9" "\xa3" "\xf4" "\xa3" "\xe1" "\xa3" "\xec" " .%s";
+/* JP: ＬＲ：ＶＯＬ .%d
+ * EN: LR: VOL .%d */
 const char D_0053AFD8[24] = "\xa3" "\xcc" "\xa3" "\xd2" "\xa1" "\xa7" "\xa3" "\xd6" "\xa3" "\xcf" "\xa3" "\xcc" " .%d";
 
 /* Loads the movie list file `name` into `buffer` and splits it into text lines. The table at 0x00980000

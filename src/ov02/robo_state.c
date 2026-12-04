@@ -23,8 +23,15 @@ typedef struct RoboBattleFlowState {
     u8 unk_28[0x88];
 } RoboBattleFlowState;
 
-extern char gRoboBattleFlowSourceFile[];
-extern RoboBattleFlowState gRoboBattleFlowState;
+static RoboBattleFlowState gRoboBattleFlowState;
+
+const s32 gRoboBonusLevelThresholds[4] = { 80, 95, 100, 0 };
+const char gRoboBattleFlowSourceFile[24] = "robo_state.euc.c";
+const char gRoboBonusLevelAssertMessage[24] = "1 <= nBonusLevel";
+const char gRoboAnimaBonusFormat[24] = "%s ANIMA BONUS point:%d";
+/* JP: 演出スキップ
+ * EN: Effect skip */
+const char gRoboEffectSkipText[16] = "\261\351\275\320\245\271\245\255\245\303\245\327";
 
 /* Clears the battle flow block, activates it and sets the state to 0. */
 void roboBattleFlowInit(void) {
@@ -59,7 +66,6 @@ void roboBattleFlowTraceAttackIdle(void) {
     }
 }
 
-extern char gUnitHandleAssertMessage[];
 #include "ov02/robo_battle.h"
 s32 func_00AA1928();
 s32 battleActorIsStateActive(BattleActor *actor);
@@ -74,7 +80,7 @@ void roboBattleFlowFinishUnit(void) {
     currentUnitId = func_00AA1928();
     currentBattleUnit = roboBattleUnitGet(currentUnitId, gRoboBattleFlowSourceFile, 0x155);
     if (battleActorHasUnitHandle(currentBattleUnit) == 0) {
-        assertFailed(gUnitHandleAssertMessage, gRoboBattleFlowSourceFile, 0x157);
+        assertFailed("RoboIsEnable(pRobo)", gRoboBattleFlowSourceFile, 0x157);
     }
     if (battleActorIsStateActive(currentBattleUnit) == 0) {
         return;
@@ -89,6 +95,73 @@ void roboBattleFlowStubLeave(void) {
 
 }
 
+/* Forward declarations for the flow state table below (functions defined later in this file, or asm). */
+void func_00AB4D98(void);
+void func_00AB5270(void);
+void func_00AB54C0(void);
+void func_00AB5708(void);
+void func_00AB58D0(void);
+void roboBattleFlowSetScriptIfActive(void);
+void roboBattleFlowSetScriptOnIdle(void);
+void roboBattleFlowRunSeqSetScript(void);
+void roboBattleFlowSetScriptOnFlag(void);
+extern const char gRoboStateNameInput[];
+extern const char gRoboStateNameBattleStart[];
+extern const char gRoboStateNameAttackWait[];
+extern const char gRoboStateNameMotionStandWait[];
+extern const char gRoboStateNameWait[];
+extern const char gRoboStateNameMotionStandNext[];
+extern const char gRoboStateNameChargeNext[];
+extern const char gRoboStateNameFadeCompleteNext[];
+extern const char gRoboStateNameAttackFinalNext[];
+extern const char gRoboStateNameKaoguraCompleteNext[];
+extern const char gRoboStateNamePlayerWin[];
+extern const char gRoboStateNamePlayerLose[];
+extern const char gRoboStateNamePlayerEscape[];
+
+/* JP: イベントにつなぐため演出スキップ
+ * EN: Effect skip to connect to the next event */
+const char gRoboEventEffectSkipText[40] = "\245\244\245\331\245\363\245\310\244\313\244\304\244\312\244\260\244\277\244\341\261\351\275\320\245\271\245\255\245\303\245\327";
+/* JP: ユーザー入力による演出スキップ
+ * EN: Effect skip by user input */
+const char gRoboUserEffectSkipText[32] = "\245\346\241\274\245\266\241\274\306\376\316\317\244\313\244\350\244\353\261\351\275\320\245\271\245\255\245\303\245\327";
+const float gRoboFlowPositionDeltas[4] = { 0.0f, 0.0f, 50.0f, -75.0f };
+const float gRoboFlowPositionLimits[4] = { 0.0f, 0.0f, 75.0f, 75.0f };
+const void *const gRoboBattleFlowStateTable[40] = {
+    roboBattleFlowStubEnter, roboBattleFlowStubLeave, gRoboStateNameInput,
+    func_00AB4D98, roboBattleFlowStubLeave, gRoboStateNameBattleStart,
+    roboBattleFlowTraceAttackIdle, roboBattleFlowStubLeave, gRoboStateNameAttackWait,
+    roboBattleFlowFinishUnit, roboBattleFlowStubLeave, gRoboStateNameMotionStandWait,
+    roboBattleFlowStubLeave, roboBattleFlowStubLeave, gRoboStateNameWait,
+    roboBattleFlowSetScriptIfActive, roboBattleFlowStubLeave, gRoboStateNameMotionStandNext,
+    func_00AB5270, roboBattleFlowStubLeave, gRoboStateNameChargeNext,
+    roboBattleFlowSetScriptOnIdle, roboBattleFlowStubLeave, gRoboStateNameFadeCompleteNext,
+    roboBattleFlowRunSeqSetScript, roboBattleFlowStubLeave, gRoboStateNameAttackFinalNext,
+    roboBattleFlowSetScriptOnFlag, roboBattleFlowStubLeave, gRoboStateNameKaoguraCompleteNext,
+    roboBattleFlowStubLeave, func_00AB54C0, gRoboStateNamePlayerWin,
+    roboBattleFlowStubLeave, func_00AB5708, gRoboStateNamePlayerLose,
+    roboBattleFlowStubLeave, func_00AB58D0, gRoboStateNamePlayerEscape,
+    0
+};
+const char gRoboStateNamePlayerEscape[24] = "state_player_escape";
+const char gRoboStateNamePlayerLose[24] = "state_player_lose";
+const char gRoboStateNamePlayerWin[24] = "state_player_win";
+const char gRoboStateNameKaoguraCompleteNext[32] = "state_kaogura_complete_next";
+const char gRoboStateNameAttackFinalNext[24] = "state_attack_final_next";
+const char gRoboStateNameFadeCompleteNext[32] = "state_fade_complete_next";
+const char gRoboStateNameChargeNext[24] = "state_charge_next";
+const char gRoboStateNameMotionStandNext[24] = "state_motion_stand_next";
+const char gRoboStateNameWait[16] = "state_wait";
+const char gRoboStateNameMotionStandWait[24] = "state_motion_stand_wait";
+const char gRoboStateNameAttackWait[24] = "state_attack_wait";
+const char gRoboStateNameBattleStart[24] = "state_battle_start";
+const char gRoboStateNameInput[16] = "state_input";
+const char gRoboStateAssertMessage[24] = "eState < RSTATE_NUM";
+/* JP: 全員行動終了。リスト更新
+ * EN: All units have finished acting. Updating the list. */
+const char gRoboAllUnitsDoneText[32] = "\301\264\260\367\271\324\306\260\275\252\316\273\241\243\245\352\245\271\245\310\271\271\277\267";
+const char gRoboReserveRequestFormat[16] = "reserver req %d";
+
 extern s32 gMovieScriptState;
 
 /* Sets the movie script state to 1 and the flow state to 0 while the current unit's state is active. */
@@ -100,7 +173,7 @@ void roboBattleFlowSetScriptIfActive(void) {
     currentUnitId = func_00AA1928();
     currentBattleUnit = roboBattleUnitGet(currentUnitId, gRoboBattleFlowSourceFile, 0x16D);
     if (battleActorHasUnitHandle(currentBattleUnit) == 0) {
-        assertFailed(gUnitHandleAssertMessage, gRoboBattleFlowSourceFile, 0x16F);
+        assertFailed("RoboIsEnable(pRobo)", gRoboBattleFlowSourceFile, 0x16F);
     }
     if (battleActorIsStateActive(currentBattleUnit) != 0) {
         gMovieScriptState = 1;
@@ -214,3 +287,6 @@ s32 scGetMovieScriptState(void);
 s32 scWaitParseMovieScript(void) {
     return scGetMovieScriptState() == 0;
 }
+
+/* .bss: the uninitialized data of this file, in address order. */
+static RoboBattleFlowState gRoboBattleFlowState;

@@ -8,14 +8,14 @@
 typedef int s32;
 typedef float f32;
 extern s32 gActiveEntryIndex;
-extern s32 gActiveEntryTable[];
+extern char *gActiveEntryTable[];
 
 s32 activeEntryIndexGet(void) {
     return gActiveEntryIndex;
 }
 
 s32 activeEntryGet(void) {
-    return gActiveEntryTable[gActiveEntryIndex];
+    return (s32) gActiveEntryTable[gActiveEntryIndex];
 }
 
 f32 cameraYawOpposite(void) {
@@ -65,3 +65,35 @@ void debugCameraUpdate(void) {
     xglCameraSetPadPort(camera, 1);
     func_00193850(pad.held, pad.pressed, pad.repeated, pad.rightX, pad.rightY, pad.leftX, pad.leftY);
 }
+
+/* Names of the camera entries (activeEntryGet returns the one at gActiveEntryIndex). */
+char *gActiveEntryTable[28] = {
+    "NOCTRL",
+    "MENU",
+    "FAR_MOVE",
+    "NEAR_MOVE",
+    "STEPIN",
+    "NEXTTARGET_SHOT",
+    "NEXTTARGET_BLOW",
+    "SHOT_START",
+    "UP_SHOT_START",
+    "BLOW_START",
+    "DIRECT_SHOT_START",
+    "ALL_START",
+    "COMBINATION_BLOW_START",
+    "COMBINATION_SHOT_START",
+    "ANIMA",
+    "SPECIAL",
+    "ITEM_SELECT",
+    "ITEM_TARGET_SELECT",
+    "ITEM_ANALYZE_SELECT",
+    "ITEM_USE",
+    "ITEM_USE_TARGET",
+    "ITEM_USE_TARGET_ALL",
+    "CHARGE",
+    "PC_DEAD",
+    "START",
+    "WIN",
+    "LOSE",
+    "ESCAPE",
+};

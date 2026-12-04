@@ -644,6 +644,8 @@ void objectAdvanceToTarget(ObjectTransform *transform) {
     targetPosition = transform->targetPosition;
     __asm__ __volatile__("lqc2 vf20, 0(%0)\n\tlqc2 vf21, 0(%1)\n\tvadd.xyzw vf20, vf20, vf21\n\tsqc2 vf20, 0(%0)" :  : "r"(targetPosition), "r"(transform->velocity) : "memory");
     if ( mapProbeSpanHit(transform, transform->advanceMode, targetPosition, transform->rotation, transform->offsetZ) == 0) {
+        /* JP: ID見失った
+         * EN: Lost track of ID. */
         xglFontDebugPrintAt(0x28, 0x32, "ID\270\253\274\272\244\303\244\277");
     }
     copiedValue = transform->sourceValue;
@@ -651,6 +653,8 @@ void objectAdvanceToTarget(ObjectTransform *transform) {
     objectApplyAxisFlags(transform);
 }
 
+/* JP: カメラ座標を見失いました。
+ * EN: Lost track of the camera position. */
 const unsigned char D_00530CD0[32] = "\xa5\xab\xa5\xe1\xa5\xe9\xba\xc2\xc9\xb8\xa4\xf2\xb8\xab\xbc\xba\xa4\xa4\xa4\xde\xa4\xb7\xa4\xbf\xa1\xa3";
 
 s32 mapProbeObjectReset();

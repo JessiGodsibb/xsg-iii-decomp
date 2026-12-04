@@ -526,8 +526,8 @@ void boardPlayStart(void)
     }
     if (gScreenModeControlStorage.stageNumber >= 60 && gScreenModeControlStorage.stageNumber < 80) {
         gScreenModeControlStorage.liftTravel = 6;
-        messageLogAdd(gGimmickSpeedNoticeLine1);
-        messageLogAdd(gGimmickSpeedNoticeLine2);
+        messageLogAdd("This Stage's GimmickSpeed is the same as -");
+        messageLogAdd("the Japanese edition. With a thing!");
     } else {
         gScreenModeControlStorage.liftTravel = 7;
     }
@@ -745,7 +745,11 @@ typedef struct DirectionKeyTable {
     s16 keys[DIRECTION_KEYS_PER_QUADRANT * DIRECTION_KEY_QUADRANT_COUNT];
 } DirectionKeyTable;
 
-extern DirectionKeyTable gCursorDirectionKeys;
+/* Read-only cursor key masks: four per camera quadrant, in the order of the DIRECTION_KEY_* indices. */
+const DirectionKeyTable gCursorDirectionKeys = {
+    4096, 8192, 16384, -32768, 8192, 16384, -32768, 4096,
+    16384, -32768, 4096, 8192, -32768, 4096, 8192, 16384
+};
 
 void boardSetLiftPath(EntryCoord *cursor, EntryCoord *target);
 s16 boardCountFreeLifts(void);

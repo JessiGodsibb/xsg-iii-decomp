@@ -19,8 +19,8 @@ void stageGroupMenuOpen(s16 screenMode);
 void optionMenuOpen(s16 screenMode);
 void stageReadyOpen(void);
 
-extern char gStageMenuRowPrefix[4];
-extern char gStageEmptyText[];
+extern const char gStageMenuRowPrefix[8];
+extern const char gStageEmptyText[8];
 extern char gStageMenuTexts[10][32];
 
 void stageMenuOpen(s16 screenMode, s16 group);

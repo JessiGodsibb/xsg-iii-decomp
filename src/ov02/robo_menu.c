@@ -43,7 +43,9 @@ typedef struct EntryActor {
 } EntryActor;
 
 typedef struct BattleSourceTable {
-    u8 unmodeled_00[0x18];
+    u8 unmodeled_00[0x0C];
+    s32 actorEntryStarted;                  /* +0x0C */
+    u8 unmodeled_10[0x18 - 0x10];
     BattleSourceRecord *activeSourceRecords[BATTLE_SOURCE_ACTIVE_MAX];       /* +0x18 */
     s32 activeSourceIds[BATTLE_SOURCE_ACTIVE_MAX];             /* +0x44 */
     s32 activeRecordCount;                /* +0x70 */
@@ -73,6 +75,96 @@ typedef struct EntryTemplate {
     s32 secondTextIndex;                     /* +0x04 */
     s32 flaggedValue;                      /* +0x08 */
 } EntryTemplate;
+
+/* .rodata: the named data of this file in address order: the tables and strings that the asm functions read. */
+const EntryTemplate gEntryTemplateTable[21] = {
+    { -1, -1, 0 },
+    { -1, -1, 1 },
+    { -1, -1, 2 },
+    { -1, -1, 3 },
+    { 32, 33, 4 },
+    { 34, 35, 5 },
+    { -1, -1, 6 },
+    { -1, -1, 7 },
+    { -1, -1, 8 },
+    { -1, -1, 9 },
+    { -1, -1, 10 },
+    { -1, -1, 11 },
+    { 25, 26, 12 },
+    { 27, 28, 13 },
+    { 29, 30, 14 },
+    { -1, -1, 15 },
+    { -1, -1, 16 },
+    { -1, -1, 17 },
+    { -1, -1, 18 },
+    { 15, 16, 19 },
+    { 17, 18, 20 }
+};
+const int gEntryFrameTable[9] = {
+    19, 20, 21, 21, 22, 22, 23, 24,
+    23
+};
+const char gEntryPadName[8] = "pPad";
+const char gBattleEntrySourceFile[16] = "robo_menu.euc.c";
+const char gEntryMenuInputExpr[32] = "pInput->pMenuState->input";
+const char gEntryThinkName[8] = "think";
+const char gEntryDefenderName[16] = "pDefender";
+const char gEntryRoboName[8] = "pRobo";
+/* JP: メニューが開いていないのに、メニュー操作をしようとしました %s mode:%d
+ * EN: Tried to operate the menu although no menu is open: %s mode:%d */
+const char gEntryMenuNotOpenFormat[72] = "\xa5" "\xe1" "\xa5" "\xcb" "\xa5" "\xe5" "\xa1" "\xbc" "\xa4" "\xac" "\xb3" "\xab" "\xa4" "\xa4" "\xa4" "\xc6" "\xa4" "\xa4" "\xa4" "\xca" "\xa4" "\xa4" "\xa4" "\xce" "\xa4" "\xcb" "\xa1" "\xa2" "\xa5" "\xe1" "\xa5" "\xcb" "\xa5" "\xe5" "\xa1" "\xbc" "\xc1" "\xe0" "\xba" "\xee" "\xa4" "\xf2" "\xa4" "\xb7" "\xa4" "\xe8" "\xa4" "\xa6" "\xa4" "\xc8" "\xa4" "\xb7" "\xa4" "\xde" "\xa4" "\xb7" "\xa4" "\xbf" " %s mode:%d";
+const char gEntryFaceCountAssert[56] = "pInput->nFaceNum < (int)NUM_OF(pInput->anFaceList)";
+const int gEntryQueueDefaultBlock[6] = {
+    5, 0, 0, 0, 128, 0
+};
+const int gEntryQueuePrimaryBlock[6] = {
+    7, 0, 0, 0, 128, 0
+};
+const int gEntryQueueAlternateBlock[6] = {
+    0, 0, 0, 0, 128, 0
+};
+/* jtbl_00ABB2B0 (80 bytes, 0xABB2B0) is the jump table of the asm function func_00AAE6C0: not C. */
+const char gEntryAnimaLevelAssert[64] = "0 <= RPARAM(pCurrent)->animaLv && RPARAM(pCurrent)->animaLv < 4";
+const int gEntryKindTable[12] = {
+    0, 4, 2, 4, 13, 1, 4, 13,
+    1, 0, 4, 2
+};
+const char gEntryRoboZeroName[8] = "pRobo0";
+/* JP: 作戦設定 %d:%d %d%d
+ * EN: Strategy setting %d:%d %d%d */
+const char gEntryStrategyFormat[24] = "\xba" "\xee" "\xc0" "\xef" "\xc0" "\xdf" "\xc4" "\xea" " %d:%d %d%d";
+/* Two function pointers per entry, 12 entries (the handlers the asm functions call). */
+void entryHookNoop(void);
+void entryPublishCurrent(s32 battleUnitHandle);
+void func_00AAE318();
+void func_00AAE5A0();
+void func_00AAE6C0();
+void func_00AAE9B8();
+void func_00AAEA78();
+void func_00AAEC80();
+void func_00AAEDA8();
+void func_00AAEEE8();
+void func_00AAF0B0();
+void func_00AAF200();
+void func_00AAF368();
+void func_00AAF690();
+void func_00AAF918();
+void func_00AAFB60();
+void (*const gEntryHandlerTable[12][2])() = {
+    { 0, 0 },
+    { entryHookNoop, func_00AAE318 },
+    { func_00AAE5A0, func_00AAE6C0 },
+    { func_00AAE9B8, 0 },
+    { func_00AAEA78, func_00AAEC80 },
+    { 0, func_00AAEDA8 },
+    { func_00AAEEE8, 0 },
+    { func_00AAF0B0, func_00AAF200 },
+    { 0, func_00AAF368 },
+    { entryPublishCurrent, 0 },
+    { func_00AAF690, func_00AAF918 },
+    { 0, func_00AAFB60 },
+};
+const char gEntryMenuCountAssert[56] = "pConstructor->nNum < (int)NUM_OF(pConstructor->aMenu)";
 
 s32 func_002E3850();
 
@@ -106,7 +198,6 @@ s32 func_00AA1928();
 /* Reads the voice pad record: while the voice is enabled, a press of the 0x800, 0x20 or 0x40 buttons advances the text.
  * The playback flag is set while the held buttons 4 or 1 are down. */
 void seVoiceUpdateFlags(s32 padButtonsRecord) {
-    extern unsigned char gBattleEntrySourceFile[];
     s32 voiceUnitSlot;
     voiceUnitSlot = func_00AA1928();
     roboBattleUnitGet(voiceUnitSlot, gBattleEntrySourceFile, 0x107);
@@ -300,7 +391,6 @@ void battleSlotsAndVoiceClear(void) {
 
 /* Publishes the record of one battle unit slot that holds a handle, as record 5. */
 void publishEntryRecord(s32 battleUnitSlot) {
-    extern unsigned char gBattleEntrySourceFile[];
     extern s32 func_002E4290();
     extern s32 func_002E4858();
     extern s32 func_00AB0180();
@@ -324,7 +414,6 @@ s32 roboUnitTblIndexFind();
 
 /* Publishes the records of the four battle unit slots that hold a handle, then the remaining enemy count. */
 void publishEntryRecords(void) {
-    extern unsigned char gBattleEntrySourceFile[];
     extern void func_002E4290();
     extern void func_002E4858();
     extern void func_00AB0180();
@@ -438,25 +527,22 @@ s32 entryQueueHasItems(void) {
     return slotRecord2CountDiff() > 0;
 }
 
-extern s32 gEntryQueueDefaultBlock;
-s32 scratchpadSendCmd23Mode1(s32 *);
+s32 scratchpadSendCmd23Mode1(const s32 *);
 
 /* Flushes the default entry queue block. */
 void entryQueueFlushDefault(void) {
-    scratchpadSendCmd23Mode1(&gEntryQueueDefaultBlock);
+    scratchpadSendCmd23Mode1(gEntryQueueDefaultBlock);
 }
 
-extern s32 gEntryQueuePrimaryBlock;
-extern s32 gEntryQueueAlternateBlock;
-s32 scratchpadSendCmd23Mode0(s32 *);
+s32 scratchpadSendCmd23Mode0(const s32 *);
 
 /* Flushes the alternate block when alternate is nonzero, else the primary block. */
 void entryQueueFlushSelected(s32 alternate) {
     if (alternate != 0) {
-        scratchpadSendCmd23Mode0(&gEntryQueueAlternateBlock);
+        scratchpadSendCmd23Mode0(gEntryQueueAlternateBlock);
         return;
     }
-    scratchpadSendCmd23Mode0(&gEntryQueuePrimaryBlock);
+    scratchpadSendCmd23Mode0(gEntryQueuePrimaryBlock);
 }
 
 /* An empty hook. */
@@ -493,7 +579,6 @@ s32 battleUnitSetStatValue(s32, s32, s32);
 
 /* Sends the unit action (0x12 for action kind 0x1A, else 0x11), publishes the records and sets the stat value of the current source. */
 void entryPublishCurrent(s32 battleUnitHandle) {
-    extern s32 gBattleEntrySourceFile;
     extern BattleSourceTable gBattleSourceTable;
     extern s32 func_002E4858(s32, s32);
     extern s32 func_00AAB820(s32, s32, s32, s32 *, s32);
@@ -536,16 +621,15 @@ void battleResetToSlot(s32 actionSlot) {
     func_00AAFCC8(actionSlot);
 }
 
-extern s32 gActorEntryStarted;
 s32 mainActorPrepare();
 
 /* Starts the actor's entry: prepares it, sends its unit to the entry action and resets slot 1. */
 void startActorEntry(EntryActor *actor) {
-    extern unsigned char gBattleEntrySourceFile[];
+    extern BattleSourceTable gBattleSourceTable;
     extern s32 func_00AAB820(s32, void *, void *, void *, s32);
     extern s32 func_00AAFCC8(s32);
     void *actorUnitSlot;
-    gActorEntryStarted = 1;
+    gBattleSourceTable.actorEntryStarted = 1;
     mainActorPrepare();
     actorUnitSlot = roboBattleUnitGet(actor->entryId, gBattleEntrySourceFile, 0x6B8);
     func_00AAB820(1, actor, actorUnitSlot, gBattleEntrySourceFile, 0x6B8);
@@ -565,15 +649,13 @@ void setActorState(EntryActor *actor, s32 actionState) {
 
 INCLUDE_ASM("asm/nonmatchings/ov02/robo_menu", func_00AAFDF0);
 
-extern char gSetEntryRecordAssertMessage[];
 
 /* Fills text record textRecordIndex: its two texts, the third value, then the flagged value (usesFlagValue) or the fallback. */
 void setBattleEntryRecord(BattleTextRecord *textRecords, s32 textRecordIndex, const char *firstText, const char *secondText, s32 thirdValue, s32 flaggedValue, s32 fallbackValue, s32 usesFlagValue) {
-    extern char gBattleEntrySourceFile[];
     BattleTextRecord *textRecord;
 
     if (textRecordIndex >= BATTLE_TEXT_RECORD_COUNT) {
-        assertFailed(gSetEntryRecordAssertMessage, gBattleEntrySourceFile, 0x6DE);
+        assertFailed("nRow < (int)NUM_OF(pConstructor->aMenu)", gBattleEntrySourceFile, 0x6DE);
     }
     textRecord = &textRecords[textRecordIndex];
     textRecord->firstText = firstText;
@@ -593,14 +675,14 @@ INCLUDE_ASM("asm/nonmatchings/ov02/robo_menu", func_00AAFF88);
 
 INCLUDE_ASM("asm/nonmatchings/ov02/robo_menu", func_00AAFFD0);
 
-extern EntryTemplate gEntryTemplateTable[];
-extern unsigned char gEntryTemplateAssertMessage[];
+const char gEntryTemplateAssertMessage[16] = "eCmd < RCMD_NUM";
+const char gEntryInfoCountAssert[32] = "nNum <= (int)NUM_OF(aInfo)";
+const char gEntryZeroName[8] = "0";
 
 /* Fills text record textRecordIndex from entry template templateIndex, its two texts through stringTableEntryGet. */
 void setEntryRecordFromTemplate(BattleTextRecord *textRecords, s32 textRecordIndex, u32 templateIndex, s32 usesFlagValue) {
-    extern unsigned char gBattleEntrySourceFile[];
     const char *firstText;
-    EntryTemplate *templateEntry;
+    const EntryTemplate *templateEntry;
     const char *secondText;
 
     if (templateIndex >= ENTRY_TEMPLATE_COUNT) {
@@ -641,3 +723,10 @@ void actorSetOwnerMode(EntryActor *actor, s32 ownerMode) {
 }
 
 INCLUDE_ASM("asm/nonmatchings/ov02/robo_menu", func_00AB0350);
+
+/* .bss: the uninitialized data of this file, in address order. */
+BattleSourceTable gBattleSourceTable;
+s32 gEntryRecordTableA[0x608 / 4];
+s32 gEntryRecordTableB[0x608 / 4];
+s32 gEntryStateTable[0x48 / 4];
+EntrySourceIdList gBattleSourceIdList;

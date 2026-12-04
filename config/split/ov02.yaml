@@ -151,16 +151,114 @@ segments:
       - [0x35AB8, c, ov02/robo_state]
       - [0x37298, c, ov02/robo_kaogura]
       - [0x37770, c, ov02/test]
-      - [0x388E8, data, ov02/unsplit]
+      - [0x388E8, data, ov02/battle_advance]
+      - [0x38930, data, ov02/calc_hit]
+      - [0x38950, data, ov02/battle_sef]
+      - [0x38A80, data, ov02/scene_load]
+      - [0x38AB0, data, ov02/battle_inventory]
+      - [0x38AD4, data, ov02/mons_slot]
+      - [0x38AD8, data, ov02/targeting_slot]
+      - [0x38AE0, data, ov02/battle_turn_order]
+      - [0x38B00, data, ov02/formation_records]
+      - [0x38E80, data, ov02/mons_session]
+      - [0x38EC0, data, ov02/battle_sound_slots]
+      - [0x38F70, data, ov02/battle_drop_action]
+      - [0x38FA0, data, ov02/battle_stat_flags]
+      - [0x38FB8, data, ov02/battle_counters_dump]
+      - [0x38FC0, data, ov02/unit_cmd]
+      - [0x39040, data, ov02/ksprite]
+      - [0x39110, data, ov02/kaogura]
+      - [0x39118, data, ov02/movescript]
+      - [0x39180, data, ov02/debug_camera]
+      - [0x391F0, data, ov02/sound_effect]
+      - [0x391F8, data, ov02/robo_think]
+      - [0x393A0, data, ov02/test]
+      - [0x39520, rodata, ov02/battle_advance]
+      - [0x395B0, rodata, ov02/calc_hit]
+      - [0x39630, rodata, ov02/battle_data_records]
+      - [0x39658, rodata, ov02/battle_text]
+      - [0x39690, rodata, ov02/battle_unit_equip]
+      - [0x396E0, rodata, ov02/battle_unit_slots]
+      - [0x39700, rodata, ov02/exp_record]
+      - [0x39730, rodata, ov02/data_vpad]
+      - [0x39790, rodata, ov02/battle_menu]
+      - [0x397B0, rodata, ov02/sb_natives_unit]
+      - [0x397D0, rodata, ov02/sb_natives_unit_035]
+      - [0x397F0, rodata, ov02/formation_records]
+      - [0x39AE0, rodata, ov02/mons_session]
+      - [0x39B60, rodata, ov02/battle_action_state]
+      - [0x39B78, rodata, ov02/battle_sound_slots]
+      - [0x39C70, rodata, ov02/battle_drop_action]
+      - [0x39CC0, rodata, ov02/battle_think]
+      - [0x39DB8, rodata, ov02/battle_counters]
+      - [0x39E30, rodata, ov02/battle_counters_dump]
+      - [0x3A1D0, rodata, ov02/kmisc]
+      - [0x3A390, rodata, ov02/ksprite]
+      - [0x3A490, rodata, ov02/kaogura]
+      - [0x3A6C0, rodata, ov02/movescript]
+      - [0x3ACB8, rodata, ov02/robo_battle]
+      - [0x3AE60, rodata, ov02/robo_order]
+      - [0x3AED8, rodata, ov02/robo]
+      - [0x3B470, rodata, ov02/robo_deadseq]
+      - [0x3B4F0, rodata, ov02/robo_motion]
+      - [0x3B6D0, rodata, ov02/robo_param]
+      - [0x3B7E0, rodata, ov02/robo_attackseq]
+      - [0x3B870, rodata, ov02/robo_attackseq_state]
+      - [0x3BB90, rodata, ov02/debug_camera]
+      - [0x3BDA0, rodata, ov02/robo_cmd]
+      - [0x3C010, rodata, ov02/robo_history]
+      - [0x3C048, rodata, ov02/robo_map]
+      - [0x3C070, rodata, ov02/robo_menu]
+      - [0x3C488, rodata, ov02/robo_pos]
+      - [0x3C648, rodata, ov02/robo_res]
+      - [0x3C6C0, rodata, ov02/robo_script]
+      - [0x3C7F8, rodata, ov02/robo_think]
+      - [0x3CF28, rodata, ov02/robo_state]
+      - [0x3D230, rodata, ov02/robo_kaogura]
+      - [0x3D8B0, rodata, ov02/test]
       - [0x3DCD0]
-      - { type: bss, vram: 0x00ABCCD0, name: ov02/unsplit }
+      - { type: bss, vram: 0x00ABCCD0, name: ov02/battle_advance }
+      - { type: bss, vram: 0x00ABCD10, name: ov02/boost_gauge }
+      - { type: bss, vram: 0x00ABCD20, name: ov02/calc_hit }
+      - { type: bss, vram: 0x00ABD150, name: ov02/target_queue }
+      - { type: bss, vram: 0x00ABD1C0, name: ov02/battle_sef }
+      - { type: bss, vram: 0x00ABD1F0, name: ov02/scene_load }
+      - { type: bss, vram: 0x00ABD1F8, name: ov02/battle_unit_slots }
+      - { type: bss, vram: 0x00ABD2B0, name: ov02/battle_drops }
+      - { type: bss, vram: 0x00ABD31C, name: ov02/mons_slot }
+      - { type: bss, vram: 0x00ABD350, name: ov02/data_vpad }
+      - { type: bss, vram: 0x00ABD4C8, name: ov02/battle_menu }
       - { type: bss, vram: 0x00ABFA70, name: ov02/battle_slot }
       - { type: bss, vram: 0x00ABFB30, name: ov02/battle_task }
       - { type: bss, vram: 0x00ABFEB0, name: ov02/mons_slot_run }
       - { type: bss, vram: 0x00ABFF70, name: ov02/unit_side_table }
-      - { type: bss, vram: 0x00AC1B00, name: ov02/unsplit_1 }
+      - { type: bss, vram: 0x00AC1B00, name: ov02/battle_turn_order }
+      - { type: bss, vram: 0x00AC1BB0, name: ov02/sb_natives_unit_035 }
+      - { type: bss, vram: 0x00AC1D50, name: ov02/battle_actor_light }
+      - { type: bss, vram: 0x00AC1D54, name: ov02/sb_natives_unit_037 }
+      - { type: bss, vram: 0x00AC1D58, name: ov02/formation_records }
+      - { type: bss, vram: 0x00AC1E58, name: ov02/battle_model_load }
+      - { type: bss, vram: 0x00AC1EE0, name: ov02/mons_session }
+      - { type: bss, vram: 0x00AC3320, name: ov02/battle_action_state }
+      - { type: bss, vram: 0x00AC3328, name: ov02/battle_sound_slots }
+      - { type: bss, vram: 0x00AC3418, name: ov02/battle_drop_action }
+      - { type: bss, vram: 0x00AC34A8, name: ov02/battle_think }
+      - { type: bss, vram: 0x00AC34B0, name: ov02/battle_action_pick }
+      - { type: bss, vram: 0x00AC3660, name: ov02/battle_counters_dump }
+      - { type: bss, vram: 0x00AC3C60, name: ov02/calc }
       - { type: bss, vram: 0x00AC51F0, name: ov02/unit_tbl }
-      - { type: bss, vram: 0x00AC5218, name: ov02/unsplit_2 }
+      - { type: bss, vram: 0x00AC5218, name: ov02/kmisc }
+      - { type: bss, vram: 0x00AC5320, name: ov02/kaogura }
+      - { type: bss, vram: 0x00AC5570, name: ov02/robo_battle }
+      - { type: bss, vram: 0x00AC7DF8, name: ov02/robo_order }
+      - { type: bss, vram: 0x00AC7E70, name: ov02/robo }
+      - { type: bss, vram: 0x00AC7F90, name: ov02/robo_attackseq }
+      - { type: bss, vram: 0x00AC8080, name: ov02/armed_trigger }
+      - { type: bss, vram: 0x00AC80E0, name: ov02/robo_history }
+      - { type: bss, vram: 0x00AC80F0, name: ov02/robo_menu }
+      - { type: bss, vram: 0x00AC8EC0, name: ov02/robo_res }
+      - { type: bss, vram: 0x00AC9010, name: ov02/robo_script }
+      - { type: bss, vram: 0x00AC9020, name: ov02/robo_state }
   - [0x3DCD0, pad, ov02_bss_file_image]
   - [0x4A0D4, bin, elf_shstrtab]
   - [0x4A0F4, bin, elf_section_headers]

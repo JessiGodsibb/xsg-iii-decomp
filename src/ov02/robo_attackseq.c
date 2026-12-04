@@ -16,7 +16,7 @@
 
 typedef int s32;
 
-extern RoboAttackSeq gRoboAttackSeq;
+static RoboAttackSeq gRoboAttackSeq;
 
 /* The attack sequence state block. */
 RoboAttackSeq *roboAttackSeqGetState(void) {
@@ -30,8 +30,6 @@ void roboAttackSeqClear(void) {
     memset(attackSeq, 0, sizeof(RoboAttackSeq));
 }
 
-extern char gRoboAttackSeqFileName[];
-extern char gRoboAttackSeqCallbackMessage[];
 void battleActorAdvanceMoveScript(BattleActor *);
 s32 roboActorIsSettled(BattleActor *);
 void robotEntryUpdateStep(s32);
@@ -51,13 +49,13 @@ void roboAttackSeqUpdate(void) {
     attackSeq = roboAttackSeqGetState();
     scriptSlot = 0;
     do {
-        scriptActor = roboBattleUnitGet(scriptSlot, gRoboAttackSeqFileName, 0x27);
+        scriptActor = roboBattleUnitGet(scriptSlot, "robo_attackseq.euc.c", 0x27);
         battleActorUpdateMoveScript(scriptActor);
         scriptSlot += 1;
     } while (scriptSlot < ROBO_BATTLE_UNIT_COUNT);
     if (attackSeq->attackPhase == ROBO_ATTACK_PHASE_CALLBACK) {
         if (attackSeq->handler.callback == 0) {
-            assertFailed(gRoboAttackSeqCallbackMessage, gRoboAttackSeqFileName, 0x2B);
+            assertFailed("pAS->StateFunc", "robo_attackseq.euc.c", 0x2B);
         }
         attackSeq->handler.callback();
         targetActor = attackSeq->targetActor;
@@ -68,7 +66,7 @@ void roboAttackSeqUpdate(void) {
     robotEntryUpdateStep(entryStepFlag);
     advanceSlot = 0;
     do {
-        advanceActor = roboBattleUnitGet(advanceSlot, gRoboAttackSeqFileName, 0x3F);
+        advanceActor = roboBattleUnitGet(advanceSlot, "robo_attackseq.euc.c", 0x3F);
         battleActorAdvanceMoveScript(advanceActor);
         advanceSlot += 1;
     } while (advanceSlot < ROBO_BATTLE_UNIT_COUNT);
@@ -86,7 +84,7 @@ void roboAttackSeqResetKeyRanges(void)
     attackSeq = roboAttackSeqGetState();
     if (attackSeq->keyRangeResetRequested != 0) {
         for (index = 0; index < ROBO_BATTLE_UNIT_COUNT; index += 1) {
-            slotActor = roboBattleUnitGet(index, gRoboAttackSeqFileName, 0x4B);
+            slotActor = roboBattleUnitGet(index, "robo_attackseq.euc.c", 0x4B);
             if (battleActorHasUnitHandle(slotActor) != 0) {
                 /* Null-guarded: slotActor->battleUnit->motionActor alone differs by 13 words. */
                 scKeyRangeReset((s32) (slotActor->battleUnit != 0 ? slotActor->battleUnit->motionActor : 0));
@@ -147,11 +145,20 @@ void roboAttackSeqSetState(BattleActor *targetActor, s32 flag) {
     attackSeq = roboAttackSeqGetState();
     if ((queueIsExhausted(targetActor) != 0) || (flag != 0)) {
         attackSeq->attackPhase = 3;
-        roboBattleFlowSetState(8, gRoboAttackSeqFileName, 0x9F);
+        roboBattleFlowSetState(8, "robo_attackseq.euc.c", 0x9F);
         return;
     }
     attackSeq->attackPhase = 2;
 }
+
+const int gRoboAttackSeqFullWeights[4] = {
+    128, 128, 128, 128
+};
+const int gRoboAttackSeqMaskTable[20] = {
+    128, 0, 0, 128, 0, 128, 0, 128,
+    0, 0, 128, 128, 128, 128, 0, 128,
+    128, 0, 128, 128
+};
 
 INCLUDE_ASM("asm/nonmatchings/ov02/robo_attackseq", func_00AA74F0);
 
@@ -169,7 +176,7 @@ void roboAttackSeqSaveStats(void) {
     attackSeq = roboAttackSeqGetState();
     attackSeq->hasSavedStats = 1;
     for (index = 0; index < ROBO_BATTLE_UNIT_COUNT; index++) {
-        slotActor = roboBattleUnitGet(index, gRoboAttackSeqFileName, 0x103);
+        slotActor = roboBattleUnitGet(index, "robo_attackseq.euc.c", 0x103);
         if (battleActorHasUnitHandle(slotActor) != 0) {
             attackSeq->savedStats[index].evadeRate = ROBO_ACTOR_STATS(slotActor)->evadeRate;
             attackSeq->savedStats[index].hitRate = ROBO_ACTOR_STATS(slotActor)->hitRate;
@@ -186,7 +193,7 @@ void roboAttackSeqRestoreStats(void) {
     attackSeq = roboAttackSeqGetState();
     if (attackSeq->hasSavedStats != 0) {
         for (index = 0; index < ROBO_BATTLE_UNIT_COUNT; index++) {
-            slotActor = roboBattleUnitGet(index, gRoboAttackSeqFileName, 0x116);
+            slotActor = roboBattleUnitGet(index, "robo_attackseq.euc.c", 0x116);
             if (battleActorHasUnitHandle(slotActor) != 0) {
                 ROBO_ACTOR_STATS(slotActor)->evadeRate = attackSeq->savedStats[index].evadeRate;
                 ROBO_ACTOR_STATS(slotActor)->hitRate = attackSeq->savedStats[index].hitRate;
@@ -195,3 +202,6 @@ void roboAttackSeqRestoreStats(void) {
         attackSeq->hasSavedStats = 0;
     }
 }
+
+/* .bss: the uninitialized data of this file, in address order. */
+static RoboAttackSeq gRoboAttackSeq;

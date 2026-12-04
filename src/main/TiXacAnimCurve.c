@@ -1,4 +1,5 @@
 #include "common.h"
+#include "game_assert.h"
 #include "shared.h"
 /* The key type is the low 12 bits of typeFlags. */
 #define XAC_KEY_TYPE_MASK 0xfff
@@ -185,9 +186,7 @@ f32 xacEvalCurve(f32 curveParam, u8 **keyCursor) {
             break;
         }
         case 4:
-            if ("XacKeyType_Hermite" != 0) {
-                assertFailed("!\"XacKeyType_Hermite\"", "TiXacAnimCurve.euc.c", 169);
-            }
+            ASSERT(!"XacKeyType_Hermite", "TiXacAnimCurve.euc.c", 169);
             break;
         case 2: {
             TiXacKey *nextKey;
@@ -306,9 +305,7 @@ f32 xacEvalCurve(f32 curveParam, u8 **keyCursor) {
             break;
         }
         default:
-            if ("IllegalCurveType" != 0) {
-                assertFailed("!\"IllegalCurveType\"", "TiXacAnimCurve.euc.c", 335);
-            }
+            ASSERT(!"IllegalCurveType", "TiXacAnimCurve.euc.c", 335);
             lastKey = 0;
             break;
         }

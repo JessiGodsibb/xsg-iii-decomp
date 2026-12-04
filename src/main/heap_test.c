@@ -812,13 +812,29 @@ void heapOverviewWindowOpen(int parentWindow)
 /* Heap windows: the heap-state flags, the window titles and the row templates the windows copy. */
 int heapArenaInitialized[HEAP_MAX] = { 0 };
 
+/* JP: メモリ
+ * EN: Memory */
 char heapOverviewTitle[8] = "\xa5" "\xe1" "\xa5" "\xe2" "\xa5" "\xea" "";
+/* JP: メモリ確保位置
+ * EN: Memory allocation position */
 char heapWindowAllocTitle[16] = "\xa5" "\xe1" "\xa5" "\xe2" "\xa5" "\xea" "\xb3" "\xce" "\xca" "\xdd" "\xb0" "\xcc" "\xc3" "\xd6" "";
+/* JP: メモリ０配置状況
+ * EN: Memory 0 layout status */
 char heapWindowTitleHeapZero[24] = "\xa5" "\xe1" "\xa5" "\xe2" "\xa5" "\xea" "\xa3" "\xb0" "\xc7" "\xdb" "\xc3" "\xd6" "\xbe" "\xf5" "\xb6" "\xb7" "";
+/* JP: メモリ１配置状況
+ * EN: Memory 1 layout status */
 char heapWindowTitleHeapOne[24] = "\xa5" "\xe1" "\xa5" "\xe2" "\xa5" "\xea" "\xa3" "\xb1" "\xc7" "\xdb" "\xc3" "\xd6" "\xbe" "\xf5" "\xb6" "\xb7" "";
+/* JP: メモリ２配置状況
+ * EN: Memory 2 layout status */
 char heapWindowTitleHeapTwo[24] = "\xa5" "\xe1" "\xa5" "\xe2" "\xa5" "\xea" "\xa3" "\xb2" "\xc7" "\xdb" "\xc3" "\xd6" "\xbe" "\xf5" "\xb6" "\xb7" "";
+/* JP: メモリ３配置状況
+ * EN: Memory 3 layout status */
 char heapWindowTitleHeapThree[24] = "\xa5" "\xe1" "\xa5" "\xe2" "\xa5" "\xea" "\xa3" "\xb3" "\xc7" "\xdb" "\xc3" "\xd6" "\xbe" "\xf5" "\xb6" "\xb7" "";
+/* JP: システム配置状況
+ * EN: System layout status */
 char heapWindowTitleSystem[24] = "\xa5" "\xb7" "\xa5" "\xb9" "\xa5" "\xc6" "\xa5" "\xe0" "\xc7" "\xdb" "\xc3" "\xd6" "\xbe" "\xf5" "\xb6" "\xb7" "";
+/* JP: マトリクス配置状況
+ * EN: Matrix layout status */
 char heapWindowTitleMatrix[24] = "\xa5" "\xde" "\xa5" "\xc8" "\xa5" "\xea" "\xa5" "\xaf" "\xa5" "\xb9" "\xc7" "\xdb" "\xc3" "\xd6" "\xbe" "\xf5" "\xb6" "\xb7" "";
 char *heapWindowTitles[8] = {
     heapWindowTitleHeapZero, heapWindowTitleHeapOne, heapWindowTitleHeapTwo,

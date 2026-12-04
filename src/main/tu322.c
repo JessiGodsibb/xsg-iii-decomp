@@ -377,10 +377,14 @@ s32 gChannelTableEnabled = 1;
 
 s32 D_00550E48 = 0;
 
+/* JP: ＞
+ * EN: Cursor mark (menu pointer) */
 char D_00550E50[4] = "\xa1\xe4";
 
 char channelTableFormatName[4] = "%s";
 
+/* JP: ○
+ * EN: Circle mark */
 char D_00550E60[4] = "\xa1\xfb";
 
 s32 D_00550E68 = 0xDCA1;
@@ -402,12 +406,18 @@ const void *const D_0053C2B8[8] = {
     D_0053C2D8, movieTestInit, movieTestUpdate, movieReleaseActors, &D_00550E48, 0, 0, 0
 };
 
+/* JP:  1. 画面エフェクトテスト
+ * EN:  1. Screen effect test */
 const char D_0053C2D8[32] = " 1. \xb2" "\xe8" "\xcc" "\xcc" "\xa5" "\xa8" "\xa5" "\xd5" "\xa5" "\xa7" "\xa5" "\xaf" "\xa5" "\xc8" "\xa5" "\xc6" "\xa5" "\xb9" "\xa5" "\xc8" "";
 
 const char D_0053C2F8[16] = "now loading...";
 
+/* JP: ＴＥＳＴ　ＭＥＮＵ
+ * EN: TEST MENU */
 const char D_0053C308[24] = "\xa3" "\xd4" "\xa3" "\xc5" "\xa3" "\xd3" "\xa3" "\xd4" "\xa1" "\xa1" "\xa3" "\xcd" "\xa3" "\xc5" "\xa3" "\xce" "\xa3" "\xd5" "";
 
+/* JP: ×：ＥＸＩＴ
+ * EN: (X): EXIT */
 const char D_0053C320[16] = "\xa1" "\xdf" "\xa1" "\xa7" "\xa3" "\xc5" "\xa3" "\xd8" "\xa3" "\xc9" "\xa3" "\xd4" "";
 
 const unsigned int channelTableDebugPrefix[4] = {
@@ -420,8 +430,12 @@ const char channelTableFormatHex[8] = "%s0x%x";
 
 const char channelTableFormatFloat[8] = "%s%f";
 
+/* JP: ＯＮ
+ * EN: ON */
 const char channelTableLabelOn[8] = "\xa3" "\xcf" "\xa3" "\xce" "";
 
+/* JP: ＯＦＦ
+ * EN: OFF */
 const char channelTableLabelOff[8] = "\xa3" "\xcf" "\xa3" "\xc6" "\xa3" "\xc6" "";
 
 const char channelTableFormatInt[8] = "%s%d";

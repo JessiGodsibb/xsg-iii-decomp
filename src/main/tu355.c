@@ -41,6 +41,8 @@ void xglFontDebugPrefixReset(void) {
 const char debugFontPrefixGrey[16] = "$colc0c0c0;";
 const char debugFontPrefixGreen[16] = "$col00c000;";
 const char debugRuleLine[16] = "--------------";
+/* JP: == 前の画面に戻る ==
+ * EN: == Back to previous screen == */
 const char D_0053D368[24] = "== \xc1" "\xb0" "\xa4" "\xce" "\xb2" "\xe8" "\xcc" "\xcc" "\xa4" "\xcb" "\xcc" "\xe1" "\xa4" "\xeb" " ==";
 
 struct PadMenuEntry {

@@ -69,7 +69,10 @@ s32 battleActorHasUnitHandle(BattleActor *actor) {
     return hasUnitActor;
 }
 
-extern const char gBattleSourceFile[];
+/* Status effect bit tables: the first set bit of each stat group shows an effect. */
+const s32 gStatusEffectBits0[6] = { 8, 16, 32, 64, 128, 256 };
+const s32 gStatusEffectBits1[6] = { 0x40, 0x80, 0x100, 0x200, 0x400, 0x136 };
+const char gBattleSourceFile[16] = "robo.euc.c";
 
 /* True when the battle slot holds a battle actor with a unit handle; slot -1 is none. */
 s32 battleSlotHasUnitHandle(s32 battleSlotIndex) {
@@ -80,8 +83,6 @@ s32 battleSlotHasUnitHandle(s32 battleSlotIndex) {
     return 1;
 }
 
-extern const char gBattleBicInfoAssert[];  /* "pBICInfo" */
-extern const char gBattleBicIndexAssertFormat[];  /* the assert's format: the BIC key */
 
 /* Initialises the battle actor of the given key from its table entry. */
 void battleActorInit(BattleActor *actor, s32 battleKey) {
@@ -89,7 +90,9 @@ void battleActorInit(BattleActor *actor, s32 battleKey) {
 
     gameOverEntry = func_001B5C68(battleKey);
     if (gameOverEntry == 0) {
-        func_001936A8(gBattleBicInfoAssert, gBattleSourceFile, 0x3F, gBattleBicIndexAssertFormat, battleKey);
+        /* JP: BIC:%dは無効なインデックスです
+         * EN: BIC:%d is an invalid index */
+        func_001936A8("pBICInfo", gBattleSourceFile, 0x3F, "BIC:%d\244\317\314\265\270\372\244\312\245\244\245\363\245\307\245\303\245\257\245\271\244\307\244\271", battleKey);
     }
     memset(actor, 0, sizeof(BattleActor));
     actor->battleKey = battleKey;
@@ -164,8 +167,6 @@ void battleActorRemove(BattleActor *actor, s32 activateNext) {
     battleActorDetachUnitSide(actor);
 }
 
-extern const char gBattleAssertUnitSideNull[];
-extern const char gBattleAssertEntryNull[];
 s32 roboActorModeClear(void *, void *);
 
 /* Claims a unit side for the actor and gives it the actor's battle entry; asserts when either is missing. */
@@ -178,7 +179,7 @@ void battleActorAttachUnitSide(BattleActor *actor) {
     unitSide = unitSideClaim();
     actor->battleUnit = unitSide;
     if (unitSide == 0) {
-        assertFailed(gBattleAssertUnitSideNull, gBattleSourceFile, 0xB5);
+        assertFailed("pRobo->pObjUnit", gBattleSourceFile, 0xB5);
     }
     unitSide->targetingFlags = 0;
     commandQueueInit(&unitSide->commandQueue, unitSide->commandQueueStorage, 0x20);
@@ -186,7 +187,7 @@ void battleActorAttachUnitSide(BattleActor *actor) {
     acquiredEntry = battleEntryAcquire(actor->battleUnit, actor->battleKey);
     actor->battleUnit->stats = acquiredEntry;
     if (acquiredEntry == 0) {
-        assertFailed(gBattleAssertEntryNull, gBattleSourceFile, 0xBD);
+        assertFailed("pRobo->pObjUnit->pUnitData", gBattleSourceFile, 0xBD);
     }
     if (entryForKey == 0) {
         unitSideInitEntry(actor->battleUnit, actor->battleKey);
@@ -206,6 +207,42 @@ void battleActorDetachUnitSide(BattleActor *actor) {
     unitSideRelease(actor->battleUnit);
     actor->battleUnit = 0;
 }
+
+const char gBattleImageTypeName[8] = "image";
+/* JP: リソース取得に失敗 %s chr:0x%X
+ * EN: Resource acquisition failed %s chr:0x%X */
+const char gBattleResourceFailedFormat[32] = "\245\352\245\275\241\274\245\271\274\350\306\300\244\313\274\272\307\324 %s chr:0x%X";
+const char gBattleMdlAssertMessage[32] = "pAct->rsrc[XAct_Rsrc_MDL]";
+/* JP: PXYが見つかりません %s
+ * EN: PXY not found %s */
+const char gBattlePxyNotFoundFormat[24] = "PXY\244\254\270\253\244\304\244\253\244\352\244\336\244\273\244\363 %s";
+const char gBattleTexAssertMessage[32] = "pAct->rsrc[XAct_Rsrc_TEX]";
+/* JP: TXYが見つかりません %s
+ * EN: TXY not found %s */
+const char gBattleTxyNotFoundFormat[24] = "TXY\244\254\270\253\244\304\244\253\244\352\244\336\244\273\244\363 %s";
+const char gBattleXhrAssertMessage[32] = "pAct->rsrc[XAct_Rsrc_XHR]";
+/* JP: XHRが見つかりません %s
+ * EN: XHR not found %s */
+const char gBattleXhrNotFoundFormat[24] = "XHR\244\254\270\253\244\304\244\253\244\352\244\336\244\273\244\363 %s";
+const char gBattleEpfAssertMessage[32] = "pAct->rsrc[XAct_Rsrc_EPF]";
+/* JP: EPFが見つかりません %s
+ * EN: EPF not found %s */
+const char gBattleEpfNotFoundFormat[24] = "EPF\244\254\270\253\244\304\244\253\244\352\244\336\244\273\244\363 %s";
+const char gBattlePayloadAssert[16] = "bSuccess";
+const char gBattlePvSoundName[8] = "pvSound";
+/* JP: キャラ常駐SEが見つかりません %s
+ * EN: Character-resident SE not found %s */
+const char gBattleCharSeNotFoundFormat[32] = "\245\255\245\343\245\351\276\357\303\363SE\244\254\270\253\244\304\244\253\244\352\244\336\244\273\244\363 %s";
+const char gBattleXapAssertMessage[32] = "pAct->rsrc[XAct_Rsrc_XAP]";
+/* JP: XAPが見つかりません %s
+ * EN: XAP not found %s */
+const char gBattleXapNotFoundFormat[24] = "XAP\244\254\270\253\244\304\244\253\244\352\244\336\244\273\244\363 %s";
+const char gBattleUnoAssertMessage[16] = "uno != - 1";
+/* JP: ユニットに空きがありません %s
+ * EN: No free unit slot %s */
+const char gBattleNoFreeUnitFormat[32] = "\245\346\245\313\245\303\245\310\244\313\266\365\244\255\244\254\244\242\244\352\244\336\244\273\244\363 %s";
+const char gBattlePDeadName[8] = "pDead";
+const char gBattleWeaponKeyFormat[24] = "wpn:0x%X key:0x%X";
 
 INCLUDE_ASM("asm/nonmatchings/ov02/robo", func_00AA2698);
 
@@ -253,8 +290,6 @@ void battleActorResetToStart(BattleActor *actor) {
     battleActorRequestSlotState(actor);
 }
 
-extern const char gBattleStatusSetArgument[];
-extern const char gBattleStatusClearArgument[];
 s64 sefActorFlagsGet(struct XenoActor *);
 s32 unitClearStatusBits(void *, s32);
 
@@ -279,12 +314,12 @@ void battleActorApplyEntryFlags(BattleActor *actor)
     if (unitSefFlags & 0x10)
     {
       unitSetStatusBits(actor, 1);
-      func_001936F0(gBattleSourceFile, 0x1D7, gBattleStatusSetArgument, actor->messageParam);
+      func_001936F0(gBattleSourceFile, 0x1D7, "%s MOTOFF", actor->messageParam);
     }
     if (unitSefFlags & 8)
     {
       unitClearStatusBits(actor, -2);
-      func_001936F0(gBattleSourceFile, 0x1DB, gBattleStatusClearArgument, actor->messageParam);
+      func_001936F0(gBattleSourceFile, 0x1DB, "%s MOTON", actor->messageParam);
     }
     if (unitSefFlags & 0x10000000)
     {
@@ -292,6 +327,11 @@ void battleActorApplyEntryFlags(BattleActor *actor)
     }
   }
 }
+
+const double gBattleSettleRatio = 0.3;
+const char gBattleTurnDebugFormat[48] = "Turn:%d Tar:%d Act:%d Mot:%d/%d F:%g(%d/%d)";
+const char gBattleAnimPackNullFormat[40] = "Turn:%d Tar:%d Act:%d AnimPack==NULL";
+const char gBattleEnAnDebugFormat[32] = "EN:%d/%d AN:%d/%d use:%d";
 
 INCLUDE_ASM("asm/nonmatchings/ov02/robo", func_00AA2EC8);
 
@@ -317,13 +357,12 @@ void battleActorRetireDeadSeq(BattleActor *actor)
 
 INCLUDE_ASM("asm/nonmatchings/ov02/robo", func_00AA33D0);
 
-extern const char gBattleActorLabelFormat[];
-extern char gBattleLabelBuffer[];
+static char gBattleLabelBuffer[32];
 /* Formats the actor's slot and battle key into gBattleLabelBuffer and returns it (name kept, see the report). */
 char *battleActorLabel(BattleActor *actor) {
     s32 labelSlot;
     labelSlot = roboBattleUnitSlot(actor);
-    sprintf(gBattleLabelBuffer, gBattleActorLabelFormat, labelSlot, actor->battleKey);
+    sprintf(gBattleLabelBuffer, "index:%d BIC:%d", labelSlot, actor->battleKey);
     return gBattleLabelBuffer;
 }
 
@@ -427,7 +466,7 @@ s32 battleActorIsStateActive(BattleActor *actor) {
 }
 
 /* Players first, then enemies. */
-extern RoboSlotRange gRoboSideSlotRanges[];
+const RoboSlotRange gRoboSideSlotRanges[2] = { { 0, 4 }, { 4, 13 } };
 
 /* Writes the slot range of the actor's side; advance selects the other side. */
 void battleActorSideSlotRange(BattleActor *actor, s32 advance, s32 *sideFirstSlot, s32 *sideEndSlot) {
@@ -562,7 +601,6 @@ void battleActorBeginEntry(BattleActor *actor) {
     func_00AAE040(actor->unitIndex);
 }
 
-extern const char gBattleAssertActorNull[];
 void func_00AAE158(void *);
 
 /* Per-frame update: counts down the running mode's wait, shows the member actors 0 and 1, and sets actorFlags 0x8000. */
@@ -572,7 +610,7 @@ void battleActorUpdate(BattleActor *actor) {
     struct XenoActor *childActorB;
 
     if (actor == 0) {
-        assertFailed(gBattleAssertActorNull, gBattleSourceFile, 0x3BF);
+        assertFailed("pRobo", gBattleSourceFile, 0x3BF);
     }
     if (ROBO_ACTOR_STATS(actor)->activeMode > 0) {
         waitCount = actor->modeWaitCount;
@@ -598,6 +636,28 @@ void battleActorUpdate(BattleActor *actor) {
     publishEntryRecords();
     actor->updateFrameCount += 1;
 }
+
+const char gBattleMountDebugFormat[16] = "%s MOUNT:%d";
+const char gBattleRweaponAssertMessage[40] = "RWEAPON(pParent,nActorIndex) == NULL";
+/* JP: リソース取得に失敗 %s biw:0x%X
+ * EN: Resource acquisition failed %s biw:0x%X */
+const char gBattleBiwResourceFailedFormat[32] = "\245\352\245\275\241\274\245\271\274\350\306\300\244\313\274\272\307\324 %s biw:0x%X";
+/* JP: PXYが見つかりません biw:0x%X
+ * EN: PXY not found biw:0x%X */
+const char gBattleBiwPxyNotFoundFormat[32] = "PXY\244\254\270\253\244\304\244\253\244\352\244\336\244\273\244\363 biw:0x%X";
+/* JP: TXYが見つかりません biw:0x%X
+ * EN: TXY not found biw:0x%X */
+const char gBattleBiwTxyNotFoundFormat[32] = "TXY\244\254\270\253\244\304\244\253\244\352\244\336\244\273\244\363 biw:0x%X";
+/* JP: XHRが見つかりません biw:0x%X
+ * EN: XHR not found biw:0x%X */
+const char gBattleBiwXhrNotFoundFormat[32] = "XHR\244\254\270\253\244\304\244\253\244\352\244\336\244\273\244\363 biw:0x%X";
+/* JP: EPFが見つかりません biw:0x%X
+ * EN: EPF not found biw:0x%X */
+const char gBattleBiwEpfNotFoundFormat[32] = "EPF\244\254\270\253\244\304\244\253\244\352\244\336\244\273\244\363 biw:0x%X";
+const char gBattleXapExt1AssertMessage[32] = "pAct->rsrc[XAct_Rsrc_XAP_Ext1]";
+/* JP: XAPが見つかりません biw:0x%X
+ * EN: XAP not found biw:0x%X */
+const char gBattleBiwXapNotFoundFormat[32] = "XAP\244\254\270\253\244\304\244\253\244\352\244\336\244\273\244\363 biw:0x%X";
 
 void battleActorPostStartEvent(BattleActor *actor);
 s32 roboSetActive(s32);
@@ -669,7 +729,6 @@ static inline struct XenoActor *battleActorMotionActor(BattleActor *actor) {
     return actor->battleUnit != 0 ? actor->battleUnit->motionActor : 0;
 }
 
-extern const char gBattleActorWeaponIndexAssert[];
 int XenoActorReleaseChild(struct XenoActor *parent, struct XenoActor *child);
 void roboModeEffectRelease(BattleActor *actor);
 void battleActorPostResetEvents(BattleActor *actor);
@@ -677,7 +736,7 @@ void battleActorPostResetEvents(BattleActor *actor);
 /* Releases the weapon member at weaponIndex (0 to WPN_EQU_MAX - 1). */
 void battleActorReleaseWeapon(BattleActor *actor, s32 weaponIndex) {
     if (weaponIndex < 0 || weaponIndex >= WPN_EQU_MAX) {
-        assertFailed(gBattleActorWeaponIndexAssert, gBattleSourceFile, 0x466);
+        assertFailed("0 <= nActorIndex && nActorIndex < WPN_EQU_MAX", gBattleSourceFile, 0x466);
     }
     if (actor->members[weaponIndex] != 0) {
         XenoActorReleaseChild(battleActorMotionActor(actor), actor->members[weaponIndex]);
@@ -754,14 +813,7 @@ int xcLocatePayload(XcPayloadLinks **payload, u8 *source);
 /* Fixed address of the payload handed to xcLocatePayload. */
 #define BATTLE_PAYLOAD_ADDRESS 0x00980000
 
-extern const char gBattleRactorAssert[];  /* "RACTOR(pRobo)" */
-extern const char gBattleRactorXhrAssert[];  /* "RACTOR(pRobo)->rsrc[XAct_Rsrc_XHR]" */
-extern const char gBattleRactorXhrAssertFormat[];  /* the assert's format: no XHR, with the BIC key and name */
-extern const char gBattleExtMotionAssert[];  /* "pRobo->pExtMotion" */
 /* the assert's format: no extended motion, with the BIC key and name */
-extern const char gBattleExtMotionAssertFormat[];
-extern const char gBattleExtSoundCondition[];  /* "pExtSound" */
-extern const char gBattleExtSoundMessage[];  /* the log message: sound not found */
 
 /* Applies the action entry's weapon data to the actor and attaches the sections of the fixed payload: the first is
  * the extended motion, the second the result data, the third is the extended sound.
@@ -788,24 +840,29 @@ void battleActorAttachActionPayload(BattleActor *actor, s32 actionNumber) {
     actor->extMotion = payloadLinks->firstPresent != 0 ? (u8 *) payloadLinks + payloadLinks->firstOffset : 0;
     extSound = payloadLinks->thirdPresent != 0 ? (u8 *) payloadLinks + payloadLinks->thirdOffset : 0;
     if (actor->battleUnit == 0 || actor->battleUnit->motionActor == 0) {
-        assertFailed(gBattleRactorAssert, gBattleSourceFile, 0x4BC);
+        assertFailed("RACTOR(pRobo)", gBattleSourceFile, 0x4BC);
     }
     if (battleActorMotionActor(actor)->rsrc[XAct_Rsrc_XHR] == 0) {
-        func_001936A8(gBattleRactorXhrAssert, gBattleSourceFile, 0x4BD, gBattleRactorXhrAssertFormat,
+        /* JP: XHRが無い bic:%d name:%s
+         * EN: XHR missing bic:%d name:%s */
+        func_001936A8("RACTOR(pRobo)->rsrc[XAct_Rsrc_XHR]", gBattleSourceFile, 0x4BD, "XHR\244\254\314\265\244\244 bic:%d name:%s",
                       actor->battleKey, actor->messageParam);
     }
     if (actor->extMotion == 0) {
-        func_001936A8(gBattleExtMotionAssert, gBattleSourceFile, 0x4BE, gBattleExtMotionAssertFormat,
+        /* JP: 拡張モーションが無い bic:%d name:%s
+         * EN: Extended motion missing bic:%d name:%s */
+        func_001936A8("pRobo->pExtMotion", gBattleSourceFile, 0x4BE, "\263\310\304\245\245\342\241\274\245\267\245\347\245\363\244\254\314\265\244\244 bic:%d name:%s",
                       actor->battleKey, actor->messageParam);
     }
     if (extSound == 0) {
-        func_00193730(gBattleExtSoundCondition, gBattleSourceFile, 0x4C1, gBattleExtSoundMessage);
+        /* JP: サウンドが見つかりません
+         * EN: Sound not found */
+        func_00193730("pExtSound", gBattleSourceFile, 0x4C1, "\245\265\245\246\245\363\245\311\244\254\270\253\244\304\244\253\244\352\244\336\244\273\244\363");
     } else {
         seSetSoundStateValue(extSound);
     }
 }
 
-extern const char gBattleResultEventOwner[];
 extern const char gBattleResultEventArgument[];
 
 /* Hides the member actors 0 and 1, stores the extended motion in the motion actor's rsrc[5] and activates the result data. */
@@ -830,12 +887,17 @@ void battleActorFinishEntry(BattleActor *actor) {
         childActorB->drawFlags |= ACTOR_STATE_HIDDEN;
     }
     if (actor->resultData == 0) {
-        func_00193730(gBattleResultEventOwner, gBattleSourceFile, 0x4DB, gBattleResultEventArgument, actor->messageParam);
+        func_00193730("pRobo->pExtEffect", gBattleSourceFile, 0x4DB, gBattleResultEventArgument, actor->messageParam);
     }
     battleResultActivate(actor->resultData);
 }
 
 /* Activates the second section of the fixed payload as the battle result and hands the third to the sound state. */
+/* Format text, then four words (0, 1, 2, 3) that no code reads. */
+/* JP: %s 必殺技エフェクトが見つかりません
+ * EN: %s special-move effect not found */
+const char gBattleResultEventArgument[64] = "%s \311\254\273\246\265\273\245\250\245\325\245\247\245\257\245\310\244\254\270\253\244\304\244\253\244\352\244\336\244\273\244\363\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\000\001\000\000\000\002\000\000\000\003";
+
 void battleResultPayloadActivate(void) {
     XcPayloadLinks *payloadLinks;
     u8 *resultSection;
@@ -897,8 +959,6 @@ void battleActorPostEvent(BattleActor *actor, s32 category, s32 event) {
 
 #define STATUS_EFFECT_BITS0_COUNT 6
 #define STATUS_EFFECT_BITS1_COUNT 5
-extern const s32 gStatusEffectBits0[];         /* the status bits of stat group 0 that show effect 0x1C */
-extern const s32 gStatusEffectBits1[];         /* the status bits of stat group 1 that show effect 0x1D */
 
 /* Starts the status effects of the unit: one for the first set bit of each table, and one for bit 0x4000. */
 void battleActorSpawnStatusEffects(BattleActor *actor) {
@@ -953,3 +1013,7 @@ void battleActorHandleCommand(BattleActor *actor, CombatCommand *command) {
     }
     unitSoundStartRecord(actor->battleUnit, command);
 }
+
+/* .bss: the uninitialized data of this file, in address order. */
+static u64 gBattleDebugTextBuffer[32];
+static char gBattleLabelBuffer[32];

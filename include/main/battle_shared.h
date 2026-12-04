@@ -138,7 +138,7 @@ extern BattleStats gBattleKeySlots[];
 extern ExpRecord gExpRecords[];
 extern int partyRecordTable[];
 extern int enemyRecordTable[];
-extern BattleStatusBlock D_004CC320;
+extern BattleStatusBlock gBattleStatusBlock;
 extern BattleCounterBlock gBattleCounters;
 extern unsigned char battleDataSectionTable[];
 

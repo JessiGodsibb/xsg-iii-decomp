@@ -47,7 +47,7 @@
 #define SE_VOICE_REFUSE 3
 #define SE_VOICE_CANCEL 6
 
-extern AdvanceBlock gAdvanceBlock;
+static AdvanceBlock gAdvanceBlock;
 void *memset(void *destination, int value, unsigned int count);
 
 /* Clears the advance block and makes it pending at step 1. */
@@ -549,7 +549,7 @@ void actorApplyLevelMode(BattleUnit *levelOwner, s32 vpadBindMode)
 }
 
 /* kept: the menu timer, its name (gAdvanceMenuTimer) is a proposal for the integrator. */
-extern s32 gAdvanceMenuTimer;
+static s32 gAdvanceMenuTimer;
 
 /* Enables the vpad for the unit, clears the entry kind and the menu timer. */
 void advanceReset(BattleUnit *battleUnit) {
@@ -866,3 +866,20 @@ void advanceQueueResultMotion(void)
 s32 advanceStatusGet(void) {
     return gAdvanceBlock.advanceStatus;
 }
+
+/* .data: the hit result phase table of the advance menu (0x48 bytes; the last entry is the zero terminator). */
+AdvancePhaseEntry gHitResultPhases[9] = {
+    { 1, 3 },
+    { 2, 6 },
+    { 3, 9 },
+    { 5, 12 },
+    { 4, 15 },
+    { 6, 18 },
+    { 7, 19 },
+    { 8, 21 },
+    { 0, 0 }
+};
+
+/* .bss: the uninitialized data of this file, in address order. */
+static AdvanceBlock gAdvanceBlock;
+static s32 gAdvanceMenuTimer;

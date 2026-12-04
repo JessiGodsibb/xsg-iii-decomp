@@ -165,7 +165,7 @@ s32 battleWordTableGet(s32 battleWordIndex) {
     return gStatSefWords[battleWordIndex];
 }
 
-extern s32 gStatSefCounts[];
+static s32 gStatSefCounts[12];
 
 extern s32 gStatBadSefCodes[];
 
@@ -277,3 +277,21 @@ void unitRestartAttackSefs(BattleUnit *battleUnit) {
         }
     }
 }
+
+/* Stat effect words, the counts they are matched against and the bad and good status codes. */
+s32 gStatSefWords[12] = {
+    10, 11, 12, 22, 23, 24, 25, 26,
+    27, 28, 29, 30
+};
+s32 gStatBadSefCodes[32] = {
+    22, 23, 24, 28, 28, 28, 28, 28,
+    28, 10, 11, 12, 25, 28, 26, 27,
+    0, 0, 0, 0, 0, 0, 0, 0,
+    0, 0, 0, 0, 0, 0, 0, 0
+};
+s32 gStatGoodSefCodes[32] = {
+    0, 0, 0, 0, 0, 29, 29, 29,
+    29, 30, 30, 30, 30, 30, 30, 30,
+    30, 30, 30, 30, 0, 0, 0, 0,
+    0, 0, 0, 0, 0, 0, 0, 0
+};

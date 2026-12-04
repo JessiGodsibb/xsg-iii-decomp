@@ -23,6 +23,15 @@ s32 poolBlockTagWordSet();
 void xcBlockClear(void *block);
 s32 xcLoadToPool();
 
+/* Read-only strings of this file, in address order: the messages and names the functions pass to assertFailed and the table entries. */
+const char gDispModelPoolFailMessage[16] = "bSuccess";
+const char gDispModelSourceFile[16] = "robo_res.euc.c";
+const char gDispModelNotFoundMessage[8] = "adr";
+const char gRoboResLoadSizeFormat[32] = "load [%s] bufsize:%dbyte(%dKB)";
+const char gRoboResLoadAddressFormat[24] = "load [%s] adr:0x%X";
+const char gStringTableNullEntry[8] = "dummy";
+const char gRoboResZeroString[16] = "0";
+
 /* Creates the disp model of the name from the pool when no model of that name exists yet. */
 void RgDispModelCreateIfMissing(s8 *name) {
     DispModelBinding binding;
@@ -119,21 +128,21 @@ char *battleKeyNameGet(s32 entryNumber) {
     return batUnitNameGet(entryNumber);
 }
 
-extern char gStringTableNullEntry;
+
 
 /* The string table entry, or the empty entry for a negative index. */
 char *stringTableEntryGet(s32 stringIndex) {
     if (stringIndex < 0) {
-        return &gStringTableNullEntry;
+        return (char *) &gStringTableNullEntry;
     }
     return stringTableGet(stringIndex);
 }
 
-extern s32 gBattleResultBuffer;
+static s32 gBattleResultBuffer[20];
 
-/* Clears the battle result buffer (0x50 bytes). */
+/* Clears the battle result buffer. */
 void battleResultReset(void) {
-    memset(&gBattleResultBuffer, 0, 0x50);
+    memset(gBattleResultBuffer, 0, sizeof(gBattleResultBuffer));
 }
 
 s32 srsStartResourceLoad();
@@ -146,3 +155,7 @@ void battleResultActivate(void *resultRecord) {
 INCLUDE_ASM("asm/nonmatchings/ov02/robo_res", func_00AB17B0);
 
 INCLUDE_ASM("asm/nonmatchings/ov02/robo_res", func_00AB1880);
+
+/* .bss: the uninitialized data of this file, in address order. */
+static u64 gRoboResScratchBuffer[32];
+static s32 gBattleResultBuffer[20];

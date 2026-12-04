@@ -24,19 +24,19 @@ struct MonsActorRecord;
  * gMonsActiveSlot is the one-entry table of MonsActorRecord pointers and gMonsActiveSlotCount its count:
  * monsActiveInsert fills the entry and bumps the count, monsActiveRemove clears it and drops the count.
  */
-extern struct MonsActorRecord *gMonsActiveSlot;
-extern int gMonsActiveSlotCount;
+static struct MonsActorRecord * gMonsActiveSlot;
+static int gMonsActiveSlotCount;
 struct MonsActorRecord *monsterClaimInit(void *initArgument);
 void monsSlotEmptyUpdate(void);
 int monsActiveInsert(struct MonsActorRecord *monster);
 
-extern s32 gMonsReadyCount;
+static s32 gMonsReadyCount;
 
 void monsReadyCountReset(void) {
     gMonsReadyCount = 0;
 }
 
-extern s32 gBattleSceneLoopState;
+static s32 gBattleSceneLoopState;
 void pxySetHeaderScanEnabled(s32 enabled);
 void pxyEnableFlag8(void);
 void sbRunThreads(void);
@@ -103,7 +103,7 @@ s32 monsReadyCountGet(void) {
     return gMonsReadyCount;
 }
 
-extern DoublewordVector4 gMonsColor;
+static DoublewordVector4 gMonsColor;
 
 /* Resets the monster colour to white (1.0 in all four components) and empties the active record table. */
 void monsSlotsReset(void)
@@ -202,15 +202,15 @@ void monsSlotHideActor(struct MonsActorRecord *monster) {
     actor->drawFlags |= ACTOR_STATE_HIDDEN;
 }
 
-/* D_00AB7AD4: set and read only by monsValueSet and monsValueGet in this TU; its meaning is not yet known. */
-extern s32 D_00AB7AD4;
+/* gMonsSlotValue: set and read only by monsValueSet and monsValueGet in this TU; its meaning is not yet known. */
+extern s32 gMonsSlotValue;
 
 void monsValueSet(s32 newMonsValue) {
-    D_00AB7AD4 = newMonsValue;
+    gMonsSlotValue = newMonsValue;
 }
 
 s32 monsValueGet(void) {
-    return D_00AB7AD4;
+    return gMonsSlotValue;
 }
 
 /* Stores the address of gMonsActiveSlot in activeSlotsOut and returns 1. */
@@ -263,3 +263,13 @@ int battleRollPercent(int percent)
     }
     return 1;
 }
+
+/* .data: gMonsSlotValue, the only initialized object of this file. */
+s32 gMonsSlotValue = 1;
+
+/* .bss: the uninitialized data of this file, in address order. */
+static s32 gMonsReadyCount;
+static s32 gBattleSceneLoopState;
+static struct MonsActorRecord * gMonsActiveSlot;
+static int gMonsActiveSlotCount;
+static DoublewordVector4 gMonsColor;

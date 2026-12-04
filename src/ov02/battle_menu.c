@@ -273,7 +273,7 @@ void battleFlagClearD(void) {
 }
 
 /* Unit keys of the reserve panels (vpadReservePanelsUpdate). */
-extern s32 battleSlotValues[];
+static s32 battleSlotValues[10];
 
 void sceneSlotParamApply(int slotIndex, VPadStatSnapshot *slotParams);
 
@@ -425,3 +425,11 @@ void unitShowCommandName(BattleUnit *battleUnit, s32 entryNumber, CombatCommand 
     }
     sceneStateSetup(text, drawFlagB, (battleUnit->stats->lookupKey < BATTLE_UNIT_COUNT) ? 2 : 1);
 }
+
+/* .bss: the uninitialized data of this file, in address order. */
+VPadMenuSlot battleSlotRecords[256];
+BattleSlotLevelRecord gVPadActionSlots[256];
+s8 gVPadSlotIds[256];
+static s32 battleSlotValues[10];
+u64 gTargetingSlotTable[15];
+u64 gTargetingSharedSlot[1];

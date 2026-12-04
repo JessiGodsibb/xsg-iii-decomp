@@ -98,18 +98,26 @@ s32 roboParamCurrentModeCost(BattleActor *actor)
     return roboModeCostGet(actor, battleStats->modeNumber);
 }
 
+/* .rodata: the robo tables, in address order. gRoboTableBlock is one block: word 0 is 100, gRoboModeInitialTable starts at
+ * word 1 and gRoboModeCostTable (the cost of modes 0..3) at word 8. */
+/* One 8-byte entry of the mode table gRoboModeInitialTable: the mode's frame count (BattleActor.modeWaitCount), then four
+ * bytes read nowhere. */
+typedef struct RoboModeInitial {
+    s32 waitCount;                      /* +0x00 */
+    s32 unk_04;                         /* +0x04 */
+} RoboModeInitial;
+
+const s32 gRoboTableBlock[12] = { 100, 0, 80, 2, 75, 2, 75, 3, 0, 100, 200, 300 };
+extern const RoboModeInitial gRoboModeInitialTable[];
+extern s32 gRoboModeCostTable[];
+const s32 gRoboAnimaPointBaseTable[6] = { 3, 1, 0, 0, 25, 0 };
+
 /* The current points of one level (BattleStats.currentPoints / ROBO_POINTS_PER_LEVEL is the level). */
 #define ROBO_POINTS_PER_LEVEL 100
 /* Entries of gRoboAnimaPointBaseTable ("s_anAnimaPointBaseTable" in its range assert), the base points gained at each
  * level. */
 #define ROBO_ANIMA_BASE_LEVEL_COUNT 4
 
-extern s32 gRoboAnimaPointBaseTable[];
-extern const char gRoboBaseLevelAssert[];
-extern const char gRoboPointBonusMessage[];
-extern const char gRoboParamSourceFile[];
-extern const char gRoboTechAssert[];
-extern const s32 gRoboModeChanceBonus[4]; /* indexed by BattleStats.activeMode */
 
 /* Adds anima points for amount to the actor's current points: the base of its level plus amount scaled by the pool bonus
  * (unit pool kind 0xD, subkind 1), over the rate of its current points. When the level went up, plays voice 0x22
@@ -127,14 +135,16 @@ void roboParamAddAnimaPoints(BattleActor *actor, s32 amount) {
     level = ROBO_ACTOR_STATS(actor)->currentPoints / ROBO_POINTS_PER_LEVEL;
     if (amount > 0 && ROBO_ACTOR_STATS(actor)->activeMode <= 0 && ROBO_ACTOR_STATS(actor)->modeNumber != 0) {
         if ((u32) level >= ROBO_ANIMA_BASE_LEVEL_COUNT) {
-            assertFailed(gRoboBaseLevelAssert, gRoboParamSourceFile, 0x57);
+            assertFailed("0 <= nBaseLevel && nBaseLevel < (int)NUM_OF(s_anAnimaPointBaseTable)", "robo_param.euc.c", 0x57);
         }
         levelRate = ROBO_ACTOR_STATS(actor)->currentPoints * 2 / 3 + 100;
         levelBasePoints = gRoboAnimaPointBaseTable[level];
         bonusScale = 100;
         if (unitPoolBonusGet(actor->battleUnit, 0xD, 1, &poolBonus) != 0) {
             bonusScale = poolBonus + 100;
-            func_001936F0(gRoboParamSourceFile, 0x65, gRoboPointBonusMessage, poolBonus, bonusScale);
+            /* JP: アニマブースト +%d％ scale:%d
+             * EN: Anima boost +%d%% scale:%d */
+            func_001936F0("robo_param.euc.c", 0x65, "\245\242\245\313\245\336\245\326\241\274\245\271\245\310 +%d\241\363 scale:%d", poolBonus, bonusScale);
         }
         /* A separate statement: with the sum written as the call argument, after the points read, 49 words differ. */
         pointsDelta = levelBasePoints + amount * bonusScale / levelRate / 100;
@@ -331,16 +341,6 @@ void roboActorModeClear(BattleActor *actor) {
     battleStats->activeMode = 0;
 }
 
-/* One 8-byte entry of the mode table gRoboModeInitialTable: the mode's frame count (BattleActor.modeWaitCount), then four
- * bytes read nowhere. */
-typedef struct RoboModeInitial {
-    s32 waitCount;                      /* +0x00 */
-    s32 unk_04;                         /* +0x04 */
-} RoboModeInitial;
-
-extern RoboModeInitial gRoboModeInitialTable[];
-extern const char gRoboModeNumberAssert[];
-extern const char gRoboModeNumberAssertFormat[];
 s32 battleActorPostResetEvents();
 
 /* Starts mode modeNumber (1..ROBO_MODE_COUNT): sets the unit's activeMode, the mode wait count from the mode table and
@@ -357,7 +357,7 @@ void roboActorModeStart(BattleActor *actor, s32 modeNumber) {
     zeroBasedMode = modeNumber - 1;
     if (zeroBasedMode >= ROBO_MODE_COUNT) {
         actorSlot = roboBattleUnitSlot(actor);
-        func_001936A8(gRoboModeNumberAssert, gRoboParamSourceFile, 0x125, gRoboModeNumberAssertFormat, actorSlot, actor->messageParam, modeNumber);
+        func_001936A8("1 <= lv && lv <= 3", "robo_param.euc.c", 0x125, "%d %s lv:%d", actorSlot, actor->messageParam, modeNumber);
     }
     actorUnit = actor->battleUnit;
     battleStats = 0;
@@ -454,7 +454,7 @@ s32 roboParamSumMatching(s32 bonusKind, s32 bonusSubKind, s32 *bonusTotal) {
     do {
         playerIndex = visitedPlayers;
         visitedPlayers += 1;
-        actor = roboBattleUnitGet(playerIndex, gRoboParamSourceFile, 0x185);
+        actor = roboBattleUnitGet(playerIndex, "robo_param.euc.c", 0x185);
         if ((battleActorHasUnitHandle(actor) != 0) && (unitPoolBonusGet(actor->battleUnit, bonusKind, bonusSubKind, &bonus) != 0)) {
             anyMatch = 1;
             bonusSum += bonus;
@@ -468,6 +468,8 @@ s32 roboParamSumMatching(s32 bonusKind, s32 bonusSubKind, s32 *bonusTotal) {
 
 /* The percent chance roboAttackSeqUpdateBonus rolls against: the mode bonus of every player unit plus the chance
  * bonus of every queued tech; 0 unless the actor is the player's. */
+const s32 gRoboModeChanceBonus[4] = { 0, 10, 20, 30 };
+
 void roboAttackBonusChanceGet(BattleActor *actor, s32 *chance) {
     s32 modeBonusSum = 0;
     s32 techBonusSum = 0;
@@ -480,7 +482,7 @@ void roboAttackBonusChanceGet(BattleActor *actor, s32 *chance) {
         return;
     }
     for (index = 0; index < ROBO_BATTLE_PLAYER_COUNT; index++) {
-        playerActor = roboBattleUnitGet(index, gRoboParamSourceFile, 0x1A3);
+        playerActor = roboBattleUnitGet(index, "robo_param.euc.c", 0x1A3);
         if (battleActorHasUnitHandle(playerActor) != 0) {
             modeBonusSum += gRoboModeChanceBonus[ROBO_ACTOR_STATS(playerActor)->activeMode];
         }
@@ -488,7 +490,7 @@ void roboAttackBonusChanceGet(BattleActor *actor, s32 *chance) {
     for (index = 0; index < actor->commandCount; index++) {
         tech = roboParamTouchEntry(queueGetTechNumber(actor, actor->commands[index]));
         if (tech == 0) {
-            assertFailed(gRoboTechAssert, gRoboParamSourceFile, 0x1AE);
+            assertFailed("pTec", "robo_param.euc.c", 0x1AE);
         }
         techBonusSum += tech->unk_10;
     }

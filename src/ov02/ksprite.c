@@ -32,17 +32,45 @@ extern GifAdBufferState gGifAdBufferState;
 extern const char gGifAdAssertFile[];
 extern const char gGifAdAssertMessage[];
 
-extern const char gGifAdPacketOpenAssert[];
 extern GifAdPair *gGifAdPacketStart;
+
+/* Texture descriptor, 16 bytes. */
+typedef struct GifAdTextureDesc {
+    s32 width;
+    s32 height;
+    s32 psm;
+    s32 dbp;
+} GifAdTextureDesc;
+
+/* The default texture descriptors (8 of 16 bytes), read by gsPacketSetTexture. */
+const GifAdTextureDesc gGifAdDefaultTextureDesc[8] = {
+    { 0x400, 0x100, 0x13, 0x10 },
+    { 0x40, 0x40, 0, 0 },
+    { 0, 0, 0x100, 0x100 },
+    { 0, 0, 0, 0 },
+    { 0x100, 0x100, 0x10, 0 },
+    { 0, 0, 0x100, 0x100 },
+    { 0x10, 0, 0, 0 },
+    { 0x40, 0x40, 0, 0 },
+};
 
 void gsPacketBegin(void) {
     if (gGifAdBufferState != GIF_AD_BUFFER_CLOSED) {
-        assertFailed(gGifAdPacketOpenAssert, gGifAdAssertFile, 0x3E);
+        assertFailed("!s_bPacketOpen", gGifAdAssertFile, 0x3E);
     }
     gGifAdBufferState = GIF_AD_BUFFER_OPEN;
     nmlPacketGsInit();
     gGifAdPacketStart = gGifAdWriteCursor = (GifAdPair *) (xglDirectQueueBuffer + xglDirectQueueCount);
 }
+
+/* Assert strings of this file (the asserts pass gGifAdAssertFile as the file name). */
+const char gGifAdAssertFile[16] = "ksprite.euc.c";
+const char gGifAdAssertMessage[16] = "s_bPacketOpen";
+/* Strings read by the asm functions below (with their own labels). */
+const char gGifAdAssertTexInfoExpr[16] = "pPrim->pTexInfo";
+/* JP: TexInfoを設定する必要があります
+ * EN: TexInfo must be set */
+const char gGifAdAssertTexInfoMessage[32] = "TexInfo\xa4\xf2\xc0\xdf\xc4\xea\xa4\xb9\xa4\xeb\xc9\xac\xcd\xd7\xa4\xac\xa4\xa2\xa4\xea\xa4\xde\xa4\xb9";
 
 void gsPacketAddAD(s64 gsRegister, s64 gsRegisterValue) {
     GifAdPair *adPair;
@@ -287,27 +315,17 @@ INCLUDE_ASM("asm/nonmatchings/ov02/ksprite", func_00A9CE98);
 
 INCLUDE_ASM("asm/nonmatchings/ov02/ksprite", func_00A9D2E0);
 
-/* Texture descriptor, 16 bytes. */
-typedef struct GifAdTextureDesc {
-    s32 width;
-    s32 height;
-    s32 psm;
-    s32 dbp;
-} GifAdTextureDesc;
-
-extern const char gGifAdTextureAssert[];
 extern GifAdTextureDesc gGifAdTextureDesc;
-extern GifAdTextureDesc gGifAdDefaultTextureDesc;
 
 void xglPacketTextureTrans(void *textureSet);
 
 void gsPacketSetTexture(void *textureSet) {
     /* The source address is formed at entry: with gGifAdDefaultTextureDesc written in the copy the function differs
      * by 31 words. */
-    GifAdTextureDesc *defaultTextureDesc = &gGifAdDefaultTextureDesc;
+    const GifAdTextureDesc *defaultTextureDesc = gGifAdDefaultTextureDesc;
 
     if (textureSet == 0) {
-        assertFailed(gGifAdTextureAssert, gGifAdAssertFile, 0x204);
+        assertFailed("pvXTX", gGifAdAssertFile, 0x204);
     }
     if (gGifAdBufferState == GIF_AD_BUFFER_CLOSED) {
         assertFailed(gGifAdAssertMessage, gGifAdAssertFile, 0x205);
@@ -317,16 +335,14 @@ void gsPacketSetTexture(void *textureSet) {
     gsPacketAddAD(GS_TEXFLUSH, 0);
 }
 
-extern const char gGifAdTexTransAssert[];
-extern const char gGifAdPixelAssert[];
 void gsImageUpload(const void *pixelData, s32 dbp, u32 width, s32 height, u32 qwc);
 
 void gsTextureTransfer(const GifAdTextureDesc *textureDesc, const void *pixelData) {
     if (textureDesc == 0) {
-        assertFailed(gGifAdTexTransAssert, gGifAdAssertFile, 0x211);
+        assertFailed("pTexTrans", gGifAdAssertFile, 0x211);
     }
     if (pixelData == 0) {
-        assertFailed(gGifAdPixelAssert, gGifAdAssertFile, 0x212);
+        assertFailed("pPixel", gGifAdAssertFile, 0x212);
     }
     if (gGifAdBufferState == GIF_AD_BUFFER_CLOSED) {
         assertFailed(gGifAdAssertMessage, gGifAdAssertFile, 0x214);
@@ -404,3 +420,22 @@ void gsImageUpload(const void *pixelData, s32 dbp, u32 width, s32 height, u32 qw
     sceVif1PkRef(packet, pixelData, qwc, 0, qwc | VIF_CODE_DIRECT, 0);
     sceVif1PkRef(packet, &gGifAdTexFlushPacket, sizeof(gGifAdTexFlushPacket) / 16, 0, 0, 0);
 }
+
+/* A+D write cursor, packet start and the open/closed state of the A+D buffer (zero until a packet opens). */
+GifAdPair *gGifAdWriteCursor = 0;
+GifAdPair *gGifAdPacketStart = 0;
+/* Texture descriptor of the last texture transfer, copied from the default table. */
+GifAdTextureDesc gGifAdTextureDesc = { 0x400, 0x100, 0x13, 1 };
+GifAdBufferState gGifAdBufferState = GIF_AD_BUFFER_CLOSED;
+/* The image setup packet: VIF codes, GIF tag (4 A+D pairs) and the BITBLTBUF, TRXPOS, TRXREG and TRXDIR writes. */
+GsImageSetupPacket gGifAdImageSetupPacket = {
+    { { 0, 0, 0, 0x51000005 }, { 0x1000000000000004, 0xE } },
+    { 0, 0x50 },
+    { 0, 0x51 },
+    { 0, 0x52 },
+    { 0, 0x53 },
+};
+/* The IMAGE mode GIF tag that precedes the image data. */
+GsDirectHeader gGifAdImageTagPacket = { { 0, 0, 0, 0x50000001 }, { 0, 0 } };
+/* The TEXFLUSH write sent after the image data. */
+GsTexFlushPacket gGifAdTexFlushPacket = { { { 0, 0, 0, 0x50000002 }, { 0x1000000000008001, 0xE } }, { 0, 0x3F } };

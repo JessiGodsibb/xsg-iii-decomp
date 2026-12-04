@@ -7,8 +7,12 @@
 /* .rodata: the named constants that precede the literal of moviePlayLocalized in address order. */
 const unsigned char D_00530EB0[24] = "$colc0c0c0;$bg1;%04d";
 
+/* JP: $col2000c0;▽
+ * EN: Down-pointing triangle marker (cursor), colour tag $col2000c0; */
 const unsigned char D_00530EC8[16] = "$col2000c0;\xa2" "\xa6" "";
 
+/* JP: $col2000c0;△
+ * EN: Up-pointing triangle marker (cursor), colour tag $col2000c0; */
 const unsigned char D_00530ED8[16] = "$col2000c0;\xa2" "\xa4" "";
 
 const unsigned char D_00530EE8[16] = "ScaleReserve";
@@ -51,14 +55,20 @@ const unsigned char D_00530F88[56] = {
     0, 0, 0, 0, 0, 0, 0, 0
 };
 
+/* JP: <s0>%s%s:\n\014誓\300%s%s%s\014誓\300%s
+ * EN: subtitle header <s0>%s%s: newline, glyph mark, %s%s%s, glyph mark, %s */
 const unsigned char D_00530FC0[32] = "<s0>%s%s:\\n\x0c" "\xc0" "\xc0" "\xc0" "%s%s%s\x0c" "\xc0" "\xc0" "\xc0" "%s";
 
 const unsigned char D_00530FE0[16] = "$col509030;";
 
 const unsigned char D_00530FF0[16] = "$col404080;";
 
+/* JP: <s0>%s%s:\n\014誓\300%s
+ * EN: subtitle header <s0>%s%s: newline, glyph mark, %s */
 const unsigned char D_00531000[24] = "<s0>%s%s:\\n\x0c" "\xc0" "\xc0" "\xc0" "%s";
 
+/* JP: %s%s\014誓\300
+ * EN: %s%s followed by a glyph mark */
 const unsigned char D_00531018[16] = "%s%s\x0c" "\xc0" "\xc0" "\xc0" "";
 
 typedef int s32;
@@ -1035,6 +1045,8 @@ void moviePlayLocalized(s32 movieId, s32 variant) {
 
     firstTextId = messageTextGet(0x17);
     secondTextId = messageTextGet(0x18);
+    /* JP: <s0>%s%s:\n\014誓\300%s%s%dG\014誓\300%s
+     * EN: subtitle header <s0>%s%s: newline, glyph mark, %s%s%dG, glyph mark, %s */
     sprintf(moviePathBuffer, "<s0>%s%s:\\n\014\300\300\300%s%s%dG\014\300\300\300%s", D_00530FE0, movieId, firstTextId, D_00530FF0, variant, secondTextId);
     movieSubtitleShow(moviePathBuffer);
 }
@@ -1916,6 +1928,8 @@ const unsigned char D_00531048[8] = "mev\\";
 
 const unsigned char D_00531050[48] = "$prop0;<s0>%s                       \\n$prop0;%s";
 
+/* JP: $colc0c020;▽$colc0c0c0;
+ * EN: Down-pointing triangle marker (cursor) in colour $colc0c020;, then colour reset $colc0c0c0; */
 const unsigned char D_00531080[32] = "$colc0c020;\xa2" "\xa6" "$colc0c0c0;";
 
 MovieNativeEntry D_003E4120[4] = {

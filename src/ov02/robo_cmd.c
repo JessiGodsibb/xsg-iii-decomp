@@ -21,6 +21,27 @@ typedef short s16;
 /* Command index limit of queueIsValidSlot and queueIsSlotEightCommand: the valid command indices are 0 to 17. */
 #define ROBO_COMMAND_INDEX_LIMIT 0x12
 
+/* .rodata: the named data of this file in address order (the strings and the table the asm function reads). */
+const char gQueueRoboName[8] = "pRobo";
+const char queueSourceFile[16] = "robo_cmd.euc.c";
+const char gQueueCommandCountAssert[24] = "0 < pRobo->Cmd.nNum";
+/* JP: 入力されてないのに実行しようとした %s
+ * EN: Tried to execute %s although no input was given */
+const char gQueueNoInputFormat[40] ="\xc6" "\xfe" "\xce" "\xcf" "\xa4" "\xb5" "\xa4" "\xec" "\xa4" "\xc6" "\xa4" "\xca" "\xa4" "\xa4" "\xa4" "\xce" "\xa4" "\xcb" "\xbc" "\xc2" "\xb9" "\xd4" "\xa4" "\xb7" "\xa4" "\xe8" "\xa4" "\xa6" "\xa4" "\xc8" "\xa4" "\xb7" "\xa4" "\xbf" " %s";
+const char gQueueTargetName[8] = "pTarget";
+/* JP: 次の攻撃目標を設定し、攻撃
+ * EN: Set the next attack target, then attack */
+const char gQueueTargetSetMessage[32] ="\xbc" "\xa1" "\xa4" "\xce" "\xb9" "\xb6" "\xb7" "\xe2" "\xcc" "\xdc" "\xc9" "\xb8" "\xa4" "\xf2" "\xc0" "\xdf" "\xc4" "\xea" "\xa4" "\xb7" "\xa1" "\xa2" "\xb9" "\xb6" "\xb7" "\xe2" "";
+const char gQueueZeroName[8] = "0";
+/* JP: 無効なコマンドをプッシュするのは禁止 %s %d
+ * EN: Pushing an invalid command is forbidden: %s %d */
+const char gQueueInvalidPushFormat[56] ="\xcc" "\xb5" "\xb8" "\xfa" "\xa4" "\xca" "\xa5" "\xb3" "\xa5" "\xde" "\xa5" "\xf3" "\xa5" "\xc9" "\xa4" "\xf2" "\xa5" "\xd7" "\xa5" "\xc3" "\xa5" "\xb7" "\xa5" "\xe5" "\xa4" "\xb9" "\xa4" "\xeb" "\xa4" "\xce" "\xa4" "\xcf" "\xb6" "\xd8" "\xbb" "\xdf" " %s %d";
+/* jtbl_00ABAE60 (72 bytes at 0xABAE60) is the jump table of the asm function func_00AABE68: not C. */
+const char gQueueCommandLimitAssert[48] = "pRobo->Cmd.nNum < (int)NUM_OF(pRobo->Cmd.aCmd)";
+/* JP: %s コマンド追加限界 %d
+ * EN: %s command queue limit %d */
+const char gQueueCommandLimitAssertFormat[24] ="%s \xa5" "\xb3" "\xa5" "\xde" "\xa5" "\xf3" "\xa5" "\xc9" "\xc4" "\xc9" "\xb2" "\xc3" "\xb8" "\xc2" "\xb3" "\xa6" " %d";
+
 /* Clears the 0x7C bytes from commandCount on and sets both command targets to -1. */
 void queueReset(BattleActor *commandUnit)
 {
@@ -69,13 +90,6 @@ void queueAdvance(BattleActor *commandUnit) {
     }
 }
 
-extern const char queueSourceFile[];
-extern const char gQueueCommandLimitAssert[];
-extern const char gQueueCommandLimitAssertFormat[];
-extern const char gQueueExecRequestedMessage[];
-extern const char gQueueNoTechMessage[];
-extern const char gQueueEnergyShortMessage[];
-
 void queueRestartWithValue(BattleActor *commandUnit, s32 commandId) {
     queueClearCommands(commandUnit);
     queuePush(commandUnit, commandId);
@@ -92,17 +106,23 @@ void queuePush(BattleActor *commandUnit, s32 commandId) {
                       commandUnit->messageParam, commandId);
     }
     if (commandUnit->execRequested != 0) {
-        func_001936F0(queueSourceFile, 0xAB, gQueueExecRequestedMessage);
+        /* JP: すでにbExecRequestが来ています。入力をスキップしました
+         * EN: bExecRequest is already set; the input was skipped. */
+        func_001936F0(queueSourceFile, 0xAB, "\244\271\244\307\244\313bExecRequest\244\254\315\350\244\306\244\244\244\336\244\271\241\243\306\376\316\317\244\362\245\271\245\255\245\303\245\327\244\267\244\336\244\267\244\277");
         return;
     }
     if ((u32) (commandId - ROBO_COMMAND_WEAPON_FIRST) < ROBO_COMMAND_WEAPON_COUNT) {
         queueGetCommandInfo(commandUnit, commandId, &info);
         if (info.hasTech == 0) {
-            func_001936F0(queueSourceFile, 0xB4, gQueueNoTechMessage, commandUnit->messageParam, commandId);
+            /* JP: %s cmd:%d 対応する技を持っていません。入力をスキップしました
+             * EN: %s cmd:%d: the unit has no matching technique; the input was skipped. */
+            func_001936F0(queueSourceFile, 0xB4, "%s cmd:%d \302\320\261\376\244\271\244\353\265\273\244\362\273\375\244\303\244\306\244\244\244\336\244\273\244\363\241\243\306\376\316\317\244\362\245\271\245\255\245\303\245\327\244\267\244\336\244\267\244\277", commandUnit->messageParam, commandId);
             return;
         }
         if (info.affordable == 0) {
-            func_001936F0(queueSourceFile, 0xB9, gQueueEnergyShortMessage, commandUnit->messageParam, info.name,
+            /* JP: %s %s cost:%d エネルギーが足りません。入力をスキップしました
+             * EN: %s %s cost:%d: not enough energy; the input was skipped. */
+            func_001936F0(queueSourceFile, 0xB9, "%s %s cost:%d \245\250\245\315\245\353\245\256\241\274\244\254\302\255\244\352\244\336\244\273\244\363\241\243\306\376\316\317\244\362\245\271\245\255\245\303\245\327\244\267\244\336\244\267\244\277", commandUnit->messageParam, info.name,
                           info.cost);
             return;
         }
@@ -129,11 +149,12 @@ void queuePop(BattleActor *commandUnit) {
     }
 }
 
-extern const char queueNotEmptyAssertText[];
 
 void queueAssertNotEmptyAndFlag(BattleActor *commandUnit) {
     if (queueIsEmpty(commandUnit) != 0) {
-        func_001936F0(queueSourceFile, 0xD3, queueNotEmptyAssertText);
+        /* JP: コマンドが空なのに終了させようとしています
+         * EN: Tried to end the command although the queue is empty. */
+        func_001936F0(queueSourceFile, 0xD3, "\245\263\245\336\245\363\245\311\244\254\266\365\244\312\244\316\244\313\275\252\316\273\244\265\244\273\244\350\244\246\244\310\244\267\244\306\244\244\244\336\244\271");
     }
     commandUnit->execRequested = 1;
 }
@@ -247,7 +268,9 @@ s32 queueIsSlotEightCommand(s32 commandIndex, s32 slotNumber) {
     return 0;
 }
 
-extern s32 queueSlotValueIndices[];
+const int queueSlotValueIndices[4] = {
+    1, 0, 2, 0
+};
 
 s16 queueGetSlotValue(BattleActor *commandUnit, s32 slotId) {
     BattleUnitSide *unitSide;
@@ -266,8 +289,6 @@ s16 queueGetSlotValue(BattleActor *commandUnit, s32 slotId) {
     return stats->weapons[queueSlotValueIndices[parameterIndex]];
 }
 
-extern const char gQueueNormalTechAssert[];
-extern const char gQueueWeaponDataAssert[];
 
 s32 queueGetTechNumber(BattleActor *commandUnit, s32 commandId) {
     s16 *normalTechs;
@@ -279,7 +300,7 @@ s32 queueGetTechNumber(BattleActor *commandUnit, s32 commandId) {
     techIndex = -1;
     normalTechs = roboParamTouchKey(commandUnit);
     if (normalTechs == 0) {
-        assertFailed(gQueueNormalTechAssert, queueSourceFile, 0x166);
+        assertFailed("pNorm", queueSourceFile, 0x166);
     }
     if (roboCurrentIsPlayer(commandUnit) != 0) {
         if (queueIsValidSlot(commandUnit->battleKey, commandId) != 0) {
@@ -287,7 +308,7 @@ s32 queueGetTechNumber(BattleActor *commandUnit, s32 commandId) {
             if (slotValue != 0) {
                 weapon = battleTemplateEntryGet(slotValue);
                 if (weapon == 0) {
-                    assertFailed(gQueueWeaponDataAssert, queueSourceFile, 0x170);
+                    assertFailed("pWpnData", queueSourceFile, 0x170);
                 }
                 techIndex = weapon->techNumber - 1;
             }
@@ -310,3 +331,6 @@ s32 roboCommandWeaponFirstGet(BattleActor *unusedActor) {
 }
 
 INCLUDE_ASM("asm/nonmatchings/ov02/robo_cmd", queueGetCommandInfo);
+
+const char gQueueDummyName[8] = "dummy";
+const char gQueueOrzName[8] = "orz";

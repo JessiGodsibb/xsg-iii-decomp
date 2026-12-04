@@ -1211,206 +1211,408 @@ void movieCueDeactivate0C(void) {
 }
 
 /* Debug menu texts read by no code of this file, in address order. */
+/* JP: Ｂ　　　　　：
+ * EN: B: */
 const char D_0053C3A8[16] = "\xa3" "\xc2" "\xa1" "\xa1" "\xa1" "\xa1" "\xa1" "\xa1" "\xa1" "\xa1" "\xa1" "\xa1" "\xa1" "\xa7" "";
 
+/* JP: Ｇ　　　　　：
+ * EN: G: */
 const char D_0053C3B8[16] = "\xa3" "\xc7" "\xa1" "\xa1" "\xa1" "\xa1" "\xa1" "\xa1" "\xa1" "\xa1" "\xa1" "\xa1" "\xa1" "\xa7" "";
 
+/* JP: Ｒ　　　　　：
+ * EN: R: */
 const char D_0053C3C8[16] = "\xa3" "\xd2" "\xa1" "\xa1" "\xa1" "\xa1" "\xa1" "\xa1" "\xa1" "\xa1" "\xa1" "\xa1" "\xa1" "\xa7" "";
 
+/* JP: クリアカラー
+ * EN: Clear colour */
 const char D_0053C3D8[16] = "\xa5" "\xaf" "\xa5" "\xea" "\xa5" "\xa2" "\xa5" "\xab" "\xa5" "\xe9" "\xa1" "\xbc" "";
 
+/* JP: Ｙ１　　　　：
+ * EN: Y1: */
 const char D_0053C3E8[16] = "\xa3" "\xd9" "\xa3" "\xb1" "\xa1" "\xa1" "\xa1" "\xa1" "\xa1" "\xa1" "\xa1" "\xa1" "\xa1" "\xa7" "";
 
+/* JP: Ｘ１　　　　：
+ * EN: X1: */
 const char D_0053C3F8[16] = "\xa3" "\xd8" "\xa3" "\xb1" "\xa1" "\xa1" "\xa1" "\xa1" "\xa1" "\xa1" "\xa1" "\xa1" "\xa1" "\xa7" "";
 
+/* JP: Ｙ０　　　　：
+ * EN: Y0: */
 const char D_0053C408[16] = "\xa3" "\xd9" "\xa3" "\xb0" "\xa1" "\xa1" "\xa1" "\xa1" "\xa1" "\xa1" "\xa1" "\xa1" "\xa1" "\xa7" "";
 
+/* JP: Ｘ０　　　　：
+ * EN: X0: */
 const char D_0053C418[16] = "\xa3" "\xd8" "\xa3" "\xb0" "\xa1" "\xa1" "\xa1" "\xa1" "\xa1" "\xa1" "\xa1" "\xa1" "\xa1" "\xa7" "";
 
+/* JP: シザリング
+ * EN: Scissoring (wipe) */
 const char D_0053C428[16] = "\xa5" "\xb7" "\xa5" "\xb6" "\xa5" "\xea" "\xa5" "\xf3" "\xa5" "\xb0" "";
 
+/* JP: 出力
+ * EN: Output */
 const char D_0053C438[8] = "\xbd" "\xd0" "\xce" "\xcf" "";
 
+/* JP: リセット
+ * EN: Reset */
 const char D_0053C440[16] = "\xa5" "\xea" "\xa5" "\xbb" "\xa5" "\xc3" "\xa5" "\xc8" "";
 
+/* JP: Ｙ方向　　　：
+ * EN: Y direction: */
 const char D_0053C450[16] = "\xa3" "\xd9" "\xca" "\xfd" "\xb8" "\xfe" "\xa1" "\xa1" "\xa1" "\xa1" "\xa1" "\xa1" "\xa1" "\xa7" "";
 
+/* JP: Ｘ方向　　　：
+ * EN: X direction: */
 const char D_0053C460[16] = "\xa3" "\xd8" "\xca" "\xfd" "\xb8" "\xfe" "\xa1" "\xa1" "\xa1" "\xa1" "\xa1" "\xa1" "\xa1" "\xa7" "";
 
+/* JP: 拡大率　↓　：
+ * EN: Zoom rate down: */
 const char D_0053C470[16] = "\xb3" "\xc8" "\xc2" "\xe7" "\xce" "\xa8" "\xa1" "\xa1" "\xa2" "\xad" "\xa1" "\xa1" "\xa1" "\xa7" "";
 
+/* JP: 拡大率　↑　：
+ * EN: Zoom rate up: */
 const char D_0053C480[16] = "\xb3" "\xc8" "\xc2" "\xe7" "\xce" "\xa8" "\xa1" "\xa1" "\xa2" "\xac" "\xa1" "\xa1" "\xa1" "\xa7" "";
 
+/* JP: 拡大率　→　：
+ * EN: Zoom rate right: */
 const char D_0053C490[16] = "\xb3" "\xc8" "\xc2" "\xe7" "\xce" "\xa8" "\xa1" "\xa1" "\xa2" "\xaa" "\xa1" "\xa1" "\xa1" "\xa7" "";
 
+/* JP: 拡大率　←　：
+ * EN: Zoom rate left: */
 const char D_0053C4A0[16] = "\xb3" "\xc8" "\xc2" "\xe7" "\xce" "\xa8" "\xa1" "\xa1" "\xa2" "\xab" "\xa1" "\xa1" "\xa1" "\xa7" "";
 
+/* JP: ブレンド　　：
+ * EN: Blend: */
 const char D_0053C4B0[16] = "\xa5" "\xd6" "\xa5" "\xec" "\xa5" "\xf3" "\xa5" "\xc9" "\xa1" "\xa1" "\xa1" "\xa1" "\xa1" "\xa7" "";
 
+/* JP: α　　　　　：
+ * EN: Alpha: */
 const char D_0053C4C0[16] = "\xa6" "\xc1" "\xa1" "\xa1" "\xa1" "\xa1" "\xa1" "\xa1" "\xa1" "\xa1" "\xa1" "\xa1" "\xa1" "\xa7" "";
 
+/* JP: ブラー
+ * EN: Blur */
 const char D_0053C4D0[8] = "\xa5" "\xd6" "\xa5" "\xe9" "\xa1" "\xbc" "";
 
+/* JP: ブラー　　　：
+ * EN: Blur: */
 const char D_0053C4D8[16] = "\xa5" "\xd6" "\xa5" "\xe9" "\xa1" "\xbc" "\xa1" "\xa1" "\xa1" "\xa1" "\xa1" "\xa1" "\xa1" "\xa7" "";
 
+/* JP: 間隔　　　　：
+ * EN: Interval: */
 const char D_0053C4E8[16] = "\xb4" "\xd6" "\xb3" "\xd6" "\xa1" "\xa1" "\xa1" "\xa1" "\xa1" "\xa1" "\xa1" "\xa1" "\xa1" "\xa7" "";
 
+/* JP: Ｙ位置　　　：
+ * EN: Y position: */
 const char D_0053C4F8[16] = "\xa3" "\xd9" "\xb0" "\xcc" "\xc3" "\xd6" "\xa1" "\xa1" "\xa1" "\xa1" "\xa1" "\xa1" "\xa1" "\xa7" "";
 
+/* JP: Ｘ位置　　　：
+ * EN: X position: */
 const char D_0053C508[16] = "\xa3" "\xd8" "\xb0" "\xcc" "\xc3" "\xd6" "\xa1" "\xa1" "\xa1" "\xa1" "\xa1" "\xa1" "\xa1" "\xa7" "";
 
+/* JP: Ｚ　　　　　：
+ * EN: Z: */
 const char D_0053C518[16] = "\xa3" "\xda" "\xa1" "\xa1" "\xa1" "\xa1" "\xa1" "\xa1" "\xa1" "\xa1" "\xa1" "\xa1" "\xa1" "\xa7" "";
 
+/* JP: 波状ブラー
+ * EN: Wave blur */
 const char D_0053C528[16] = "\xc7" "\xc8" "\xbe" "\xf5" "\xa5" "\xd6" "\xa5" "\xe9" "\xa1" "\xbc" "";
 
+/* JP: ずらし幅　　：
+ * EN: Shift width: */
 const char D_0053C538[16] = "\xa4" "\xba" "\xa4" "\xe9" "\xa4" "\xb7" "\xc9" "\xfd" "\xa1" "\xa1" "\xa1" "\xa1" "\xa1" "\xa7" "";
 
+/* JP: 分割数　　　：
+ * EN: Split count: */
 const char D_0053C548[16] = "\xca" "\xac" "\xb3" "\xe4" "\xbf" "\xf4" "\xa1" "\xa1" "\xa1" "\xa1" "\xa1" "\xa1" "\xa1" "\xa7" "";
 
+/* JP: サイズ　　　：
+ * EN: Size: */
 const char D_0053C558[16] = "\xa5" "\xb5" "\xa5" "\xa4" "\xa5" "\xba" "\xa1" "\xa1" "\xa1" "\xa1" "\xa1" "\xa1" "\xa1" "\xa7" "";
 
+/* JP: 波状ブラー２
+ * EN: Wave blur 2 */
 const char D_0053C568[16] = "\xc7" "\xc8" "\xbe" "\xf5" "\xa5" "\xd6" "\xa5" "\xe9" "\xa1" "\xbc" "\xa3" "\xb2" "";
 
+/* JP: Ｙ速度　　　：
+ * EN: Y speed: */
 const char D_0053C578[16] = "\xa3" "\xd9" "\xc2" "\xae" "\xc5" "\xd9" "\xa1" "\xa1" "\xa1" "\xa1" "\xa1" "\xa1" "\xa1" "\xa7" "";
 
+/* JP: Ｘ速度　　　：
+ * EN: X speed: */
 const char D_0053C588[16] = "\xa3" "\xd8" "\xc2" "\xae" "\xc5" "\xd9" "\xa1" "\xa1" "\xa1" "\xa1" "\xa1" "\xa1" "\xa1" "\xa7" "";
 
+/* JP: 波長　　　　：
+ * EN: Wavelength: */
 const char D_0053C598[16] = "\xc7" "\xc8" "\xc4" "\xb9" "\xa1" "\xa1" "\xa1" "\xa1" "\xa1" "\xa1" "\xa1" "\xa1" "\xa1" "\xa7" "";
 
+/* JP: 歪曲
+ * EN: Distortion */
 const char D_0053C5A8[8] = "\xcf" "\xc4" "\xb6" "\xca" "";
 
+/* JP: 振幅　　　　：
+ * EN: Amplitude: */
 const char D_0053C5B0[16] = "\xbf" "\xb6" "\xc9" "\xfd" "\xa1" "\xa1" "\xa1" "\xa1" "\xa1" "\xa1" "\xa1" "\xa1" "\xa1" "\xa7" "";
 
+/* JP: うねり
+ * EN: Undulation */
 const char D_0053C5C0[8] = "\xa4" "\xa6" "\xa4" "\xcd" "\xa4" "\xea" "";
 
+/* JP: Ｙ波長　　　：
+ * EN: Y wavelength: */
 const char D_0053C5C8[16] = "\xa3" "\xd9" "\xc7" "\xc8" "\xc4" "\xb9" "\xa1" "\xa1" "\xa1" "\xa1" "\xa1" "\xa1" "\xa1" "\xa7" "";
 
+/* JP: Ｙ振幅　　　：
+ * EN: Y amplitude: */
 const char D_0053C5D8[16] = "\xa3" "\xd9" "\xbf" "\xb6" "\xc9" "\xfd" "\xa1" "\xa1" "\xa1" "\xa1" "\xa1" "\xa1" "\xa1" "\xa7" "";
 
+/* JP: Ｘ波長　　　：
+ * EN: X wavelength: */
 const char D_0053C5E8[16] = "\xa3" "\xd8" "\xc7" "\xc8" "\xc4" "\xb9" "\xa1" "\xa1" "\xa1" "\xa1" "\xa1" "\xa1" "\xa1" "\xa7" "";
 
+/* JP: Ｘ振幅　　　：
+ * EN: X amplitude: */
 const char D_0053C5F8[16] = "\xa3" "\xd8" "\xbf" "\xb6" "\xc9" "\xfd" "\xa1" "\xa1" "\xa1" "\xa1" "\xa1" "\xa1" "\xa1" "\xa7" "";
 
+/* JP: うねり２
+ * EN: Undulation 2 */
 const char D_0053C608[16] = "\xa4" "\xa6" "\xa4" "\xcd" "\xa4" "\xea" "\xa3" "\xb2" "";
 
+/* JP: 速度　　　　：
+ * EN: Speed: */
 const char D_0053C618[16] = "\xc2" "\xae" "\xc5" "\xd9" "\xa1" "\xa1" "\xa1" "\xa1" "\xa1" "\xa1" "\xa1" "\xa1" "\xa1" "\xa7" "";
 
+/* JP: Ｙサイズ　　：
+ * EN: Y size: */
 const char D_0053C628[16] = "\xa3" "\xd9" "\xa5" "\xb5" "\xa5" "\xa4" "\xa5" "\xba" "\xa1" "\xa1" "\xa1" "\xa1" "\xa1" "\xa7" "";
 
+/* JP: Ｘサイズ　　：
+ * EN: X size: */
 const char D_0053C638[16] = "\xa3" "\xd8" "\xa5" "\xb5" "\xa5" "\xa4" "\xa5" "\xba" "\xa1" "\xa1" "\xa1" "\xa1" "\xa1" "\xa7" "";
 
+/* JP: 波紋 (SCR指定)
+ * EN: Ripple (set by the SCR script) */
 const char D_0053C648[16] = "\xc7" "\xc8" "\xcc" "\xe6" " (SCR\xbb" "\xd8" "\xc4" "\xea" ")";
 
+/* JP: 波紋２ (SCR指定)
+ * EN: Ripple 2 (set by the SCR script) */
 const char D_0053C658[24] = "\xc7" "\xc8" "\xcc" "\xe6" "\xa3" "\xb2" " (SCR\xbb" "\xd8" "\xc4" "\xea" ")";
 
+/* JP: フロント　　：
+ * EN: Front: */
 const char D_0053C670[16] = "\xa5" "\xd5" "\xa5" "\xed" "\xa5" "\xf3" "\xa5" "\xc8" "\xa1" "\xa1" "\xa1" "\xa1" "\xa1" "\xa7" "";
 
+/* JP: 回数　　　　：
+ * EN: Count: */
 const char D_0053C680[16] = "\xb2" "\xf3" "\xbf" "\xf4" "\xa1" "\xa1" "\xa1" "\xa1" "\xa1" "\xa1" "\xa1" "\xa1" "\xa1" "\xa7" "";
 
+/* JP: 被写界深度
+ * EN: Depth of field */
 const char D_0053C690[16] = "\xc8" "\xef" "\xbc" "\xcc" "\xb3" "\xa6" "\xbf" "\xbc" "\xc5" "\xd9" "";
 
+/* JP: 被写界深度２
+ * EN: Depth of field 2 */
 const char D_0053C6A0[16] = "\xc8" "\xef" "\xbc" "\xcc" "\xb3" "\xa6" "\xbf" "\xbc" "\xc5" "\xd9" "\xa3" "\xb2" "";
 
+/* JP: 減光色　一括：
+ * EN: Dimming colour, all: */
 const char D_0053C6B0[16] = "\xb8" "\xba" "\xb8" "\xf7" "\xbf" "\xa7" "\xa1" "\xa1" "\xb0" "\xec" "\xb3" "\xe7" "\xa1" "\xa7" "";
 
+/* JP: 減光色　Ｂ　：
+ * EN: Dimming colour B: */
 const char D_0053C6C0[16] = "\xb8" "\xba" "\xb8" "\xf7" "\xbf" "\xa7" "\xa1" "\xa1" "\xa3" "\xc2" "\xa1" "\xa1" "\xa1" "\xa7" "";
 
+/* JP: 減光色　Ｇ　：
+ * EN: Dimming colour G: */
 const char D_0053C6D0[16] = "\xb8" "\xba" "\xb8" "\xf7" "\xbf" "\xa7" "\xa1" "\xa1" "\xa3" "\xc7" "\xa1" "\xa1" "\xa1" "\xa7" "";
 
+/* JP: 減光色　Ｒ　：
+ * EN: Dimming colour R: */
 const char D_0053C6E0[16] = "\xb8" "\xba" "\xb8" "\xf7" "\xbf" "\xa7" "\xa1" "\xa1" "\xa3" "\xd2" "\xa1" "\xa1" "\xa1" "\xa7" "";
 
+/* JP: スペキュラー
+ * EN: Specular */
 const char D_0053C6F0[16] = "\xa5" "\xb9" "\xa5" "\xda" "\xa5" "\xad" "\xa5" "\xe5" "\xa5" "\xe9" "\xa1" "\xbc" "";
 
+/* JP: ブレンド　：
+ * EN: Blend: */
 const char D_0053C700[16] = "\xa5" "\xd6" "\xa5" "\xec" "\xa5" "\xf3" "\xa5" "\xc9" "\xa1" "\xa1" "\xa1" "\xa7" "";
 
+/* JP: α　　　　：
+ * EN: Alpha: */
 const char D_0053C710[16] = "\xa6" "\xc1" "\xa1" "\xa1" "\xa1" "\xa1" "\xa1" "\xa1" "\xa1" "\xa1" "\xa1" "\xa7" "";
 
+/* JP: Ｂ　　　　：
+ * EN: B: */
 const char D_0053C720[16] = "\xa3" "\xc2" "\xa1" "\xa1" "\xa1" "\xa1" "\xa1" "\xa1" "\xa1" "\xa1" "\xa1" "\xa7" "";
 
+/* JP: Ｇ　　　　：
+ * EN: G: */
 const char D_0053C730[16] = "\xa3" "\xc7" "\xa1" "\xa1" "\xa1" "\xa1" "\xa1" "\xa1" "\xa1" "\xa1" "\xa1" "\xa7" "";
 
+/* JP: Ｒ　　　　：
+ * EN: R: */
 const char D_0053C740[16] = "\xa3" "\xd2" "\xa1" "\xa1" "\xa1" "\xa1" "\xa1" "\xa1" "\xa1" "\xa1" "\xa1" "\xa7" "";
 
+/* JP: 個数　　　：
+ * EN: Count: */
 const char D_0053C750[16] = "\xb8" "\xc4" "\xbf" "\xf4" "\xa1" "\xa1" "\xa1" "\xa1" "\xa1" "\xa1" "\xa1" "\xa7" "";
 
+/* JP: Ｙサイズ　：
+ * EN: Y size: */
 const char D_0053C760[16] = "\xa3" "\xd9" "\xa5" "\xb5" "\xa5" "\xa4" "\xa5" "\xba" "\xa1" "\xa1" "\xa1" "\xa7" "";
 
+/* JP: Ｘサイズ　：
+ * EN: X size: */
 const char D_0053C770[16] = "\xa3" "\xd8" "\xa5" "\xb5" "\xa5" "\xa4" "\xa5" "\xba" "\xa1" "\xa1" "\xa1" "\xa7" "";
 
+/* JP: タイプ　　：
+ * EN: Type: */
 const char D_0053C780[16] = "\xa5" "\xbf" "\xa5" "\xa4" "\xa5" "\xd7" "\xa1" "\xa1" "\xa1" "\xa1" "\xa1" "\xa7" "";
 
+/* JP: Ｙ位置　　：
+ * EN: Y position: */
 const char D_0053C790[16] = "\xa3" "\xd9" "\xb0" "\xcc" "\xc3" "\xd6" "\xa1" "\xa1" "\xa1" "\xa1" "\xa1" "\xa7" "";
 
+/* JP: Ｘ位置　　：
+ * EN: X position: */
 const char D_0053C7A0[16] = "\xa3" "\xd8" "\xb0" "\xcc" "\xc3" "\xd6" "\xa1" "\xa1" "\xa1" "\xa1" "\xa1" "\xa7" "";
 
+/* JP: Ｚ　　　　：
+ * EN: Z: */
 const char D_0053C7B0[16] = "\xa3" "\xda" "\xa1" "\xa1" "\xa1" "\xa1" "\xa1" "\xa1" "\xa1" "\xa1" "\xa1" "\xa7" "";
 
+/* JP: ノイズ (SCR指定)
+ * EN: Noise (set by the SCR script) */
 const char D_0053C7C0[24] = "\xa5" "\xce" "\xa5" "\xa4" "\xa5" "\xba" " (SCR\xbb" "\xd8" "\xc4" "\xea" ")";
 
+/* JP: 四角
+ * EN: Square */
 const char D_0053C7D8[8] = "\xbb" "\xcd" "\xb3" "\xd1" "";
 
+/* JP: 全体
+ * EN: Whole */
 const char D_0053C7E0[8] = "\xc1" "\xb4" "\xc2" "\xce" "";
 
+/* JP: 発生率（％）：
+ * EN: Occurrence rate (%): */
 const char D_0053C7E8[16] = "\xc8" "\xaf" "\xc0" "\xb8" "\xce" "\xa8" "\xa1" "\xca" "\xa1" "\xf3" "\xa1" "\xcb" "\xa1" "\xa7" "";
 
+/* JP: 幅　　　　　：
+ * EN: Width: */
 const char D_0053C7F8[16] = "\xc9" "\xfd" "\xa1" "\xa1" "\xa1" "\xa1" "\xa1" "\xa1" "\xa1" "\xa1" "\xa1" "\xa1" "\xa1" "\xa7" "";
 
+/* JP: タイプ　　　：
+ * EN: Type: */
 const char D_0053C808[16] = "\xa5" "\xbf" "\xa5" "\xa4" "\xa5" "\xd7" "\xa1" "\xa1" "\xa1" "\xa1" "\xa1" "\xa1" "\xa1" "\xa7" "";
 
+/* JP: ノイズ２
+ * EN: Noise 2 */
 const char D_0053C818[16] = "\xa5" "\xce" "\xa5" "\xa4" "\xa5" "\xba" "\xa3" "\xb2" "";
 
+/* JP: 縦ずれ
+ * EN: Vertical shift */
 const char D_0053C828[8] = "\xbd" "\xc4" "\xa4" "\xba" "\xa4" "\xec" "";
 
+/* JP: 横ずれ
+ * EN: Horizontal shift */
 const char D_0053C830[8] = "\xb2" "\xa3" "\xa4" "\xba" "\xa4" "\xec" "";
 
+/* JP: ずらし率　　：
+ * EN: Shift rate: */
 const char D_0053C838[16] = "\xa4" "\xba" "\xa4" "\xe9" "\xa4" "\xb7" "\xce" "\xa8" "\xa1" "\xa1" "\xa1" "\xa1" "\xa1" "\xa7" "";
 
+/* JP: 歪み率　　　：
+ * EN: Distortion rate: */
 const char D_0053C848[16] = "\xcf" "\xc4" "\xa4" "\xdf" "\xce" "\xa8" "\xa1" "\xa1" "\xa1" "\xa1" "\xa1" "\xa1" "\xa1" "\xa7" "";
 
+/* JP: トーラス (SCR指定)
+ * EN: Torus (set by the SCR script) */
 const char D_0053C858[24] = "\xa5" "\xc8" "\xa1" "\xbc" "\xa5" "\xe9" "\xa5" "\xb9" " (SCR\xbb" "\xd8" "\xc4" "\xea" ")";
 
+/* JP: 拡張　　　：
+ * EN: Expansion: */
 const char D_0053C870[16] = "\xb3" "\xc8" "\xc4" "\xa5" "\xa1" "\xa1" "\xa1" "\xa1" "\xa1" "\xa1" "\xa1" "\xa7" "";
 
+/* JP: ブラー　　：
+ * EN: Blur: */
 const char D_0053C880[16] = "\xa5" "\xd6" "\xa5" "\xe9" "\xa1" "\xbc" "\xa1" "\xa1" "\xa1" "\xa1" "\xa1" "\xa7" "";
 
+/* JP: 屈曲率　　：
+ * EN: Bend rate: */
 const char D_0053C890[16] = "\xb6" "\xfe" "\xb6" "\xca" "\xce" "\xa8" "\xa1" "\xa1" "\xa1" "\xa1" "\xa1" "\xa7" "";
 
+/* JP: 屈曲
+ * EN: Bend */
 const char D_0053C8A0[8] = "\xb6" "\xfe" "\xb6" "\xca" "";
 
+/* JP: 寿命　　　　：
+ * EN: Lifetime: */
 const char D_0053C8A8[16] = "\xbc" "\xf7" "\xcc" "\xbf" "\xa1" "\xa1" "\xa1" "\xa1" "\xa1" "\xa1" "\xa1" "\xa1" "\xa1" "\xa7" "";
 
+/* JP: 範囲　　　　：
+ * EN: Range: */
 const char D_0053C8B8[16] = "\xc8" "\xcf" "\xb0" "\xcf" "\xa1" "\xa1" "\xa1" "\xa1" "\xa1" "\xa1" "\xa1" "\xa1" "\xa1" "\xa7" "";
 
+/* JP: 個数　　　　：
+ * EN: Count: */
 const char D_0053C8C8[16] = "\xb8" "\xc4" "\xbf" "\xf4" "\xa1" "\xa1" "\xa1" "\xa1" "\xa1" "\xa1" "\xa1" "\xa1" "\xa1" "\xa7" "";
 
+/* JP: 速度範囲　　：
+ * EN: Speed range: */
 const char D_0053C8D8[16] = "\xc2" "\xae" "\xc5" "\xd9" "\xc8" "\xcf" "\xb0" "\xcf" "\xa1" "\xa1" "\xa1" "\xa1" "\xa1" "\xa7" "";
 
+/* JP: 陽炎 (SCR指定)
+ * EN: Heat haze (set by the SCR script) */
 const char D_0053C8E8[16] = "\xcd" "\xdb" "\xb1" "\xea" " (SCR\xbb" "\xd8" "\xc4" "\xea" ")";
 
+/* JP: サイズ　　：
+ * EN: Size: */
 const char D_0053C8F8[16] = "\xa5" "\xb5" "\xa5" "\xa4" "\xa5" "\xba" "\xa1" "\xa1" "\xa1" "\xa1" "\xa1" "\xa7" "";
 
+/* JP: モザイク
+ * EN: Mosaic */
 const char D_0053C908[16] = "\xa5" "\xe2" "\xa5" "\xb6" "\xa5" "\xa4" "\xa5" "\xaf" "";
 
+/* JP: 高さ　　　　：
+ * EN: Height: */
 const char D_0053C918[16] = "\xb9" "\xe2" "\xa4" "\xb5" "\xa1" "\xa1" "\xa1" "\xa1" "\xa1" "\xa1" "\xa1" "\xa1" "\xa1" "\xa7" "";
 
+/* JP: ネガポジ
+ * EN: Negative/positive */
 const char D_0053C928[16] = "\xa5" "\xcd" "\xa5" "\xac" "\xa5" "\xdd" "\xa5" "\xb8" "";
 
+/* JP: Ｖ　　　　　：
+ * EN: V: */
 const char D_0053C938[16] = "\xa3" "\xd6" "\xa1" "\xa1" "\xa1" "\xa1" "\xa1" "\xa1" "\xa1" "\xa1" "\xa1" "\xa1" "\xa1" "\xa7" "";
 
+/* JP: Ｓ　　　　　：
+ * EN: S: */
 const char D_0053C948[16] = "\xa3" "\xd3" "\xa1" "\xa1" "\xa1" "\xa1" "\xa1" "\xa1" "\xa1" "\xa1" "\xa1" "\xa1" "\xa1" "\xa7" "";
 
+/* JP: Ｈ　　　　　：
+ * EN: H: */
 const char D_0053C958[16] = "\xa3" "\xc8" "\xa1" "\xa1" "\xa1" "\xa1" "\xa1" "\xa1" "\xa1" "\xa1" "\xa1" "\xa1" "\xa1" "\xa7" "";
 
+/* JP: モノクロ
+ * EN: Monochrome */
 const char D_0053C968[16] = "\xa5" "\xe2" "\xa5" "\xce" "\xa5" "\xaf" "\xa5" "\xed" "";
 
+/* JP: コントラスト：
+ * EN: Contrast: */
 const char D_0053C978[16] = "\xa5" "\xb3" "\xa5" "\xf3" "\xa5" "\xc8" "\xa5" "\xe9" "\xa5" "\xb9" "\xa5" "\xc8" "\xa1" "\xa7" "";
 
+/* JP: 明度　　　　：
+ * EN: Brightness: */
 const char D_0053C988[16] = "\xcc" "\xc0" "\xc5" "\xd9" "\xa1" "\xa1" "\xa1" "\xa1" "\xa1" "\xa1" "\xa1" "\xa1" "\xa1" "\xa7" "";
 
+/* JP: 画像補正
+ * EN: Image correction */
 const char D_0053C998[16] = "\xb2" "\xe8" "\xc1" "\xfc" "\xca" "\xe4" "\xc0" "\xb5" "";
 
+/* JP: ブラー値　　：
+ * EN: Blur value: */
 const char D_0053C9A8[16] = "\xa5" "\xd6" "\xa5" "\xe9" "\xa1" "\xbc" "\xc3" "\xcd" "\xa1" "\xa1" "\xa1" "\xa1" "\xa1" "\xa7" "";
 
+/* JP: ソフトフォーカス
+ * EN: Soft focus */
 const char D_0053C9B8[24] = "\xa5" "\xbd" "\xa5" "\xd5" "\xa5" "\xc8" "\xa5" "\xd5" "\xa5" "\xa9" "\xa1" "\xbc" "\xa5" "\xab" "\xa5" "\xb9" "";
 
 const char D_0053C9D0[8] = "Column";
@@ -1421,92 +1623,180 @@ const char D_0053C9E0[8] = "Cross";
 
 const char D_0053C9E8[8] = "Normal";
 
+/* JP: ロード
+ * EN: Load */
 const char D_0053C9F0[8] = "\xa5" "\xed" "\xa1" "\xbc" "\xa5" "\xc9" "";
 
+/* JP: ＥＸ１４：
+ * EN: EX14: */
 const char D_0053C9F8[16] = "\xa3" "\xc5" "\xa3" "\xd8" "\xa3" "\xb1" "\xa3" "\xb4" "\xa1" "\xa7" "";
 
+/* JP: ＥＸ１３：
+ * EN: EX13: */
 const char D_0053CA08[16] = "\xa3" "\xc5" "\xa3" "\xd8" "\xa3" "\xb1" "\xa3" "\xb3" "\xa1" "\xa7" "";
 
+/* JP: ＥＸ１２：
+ * EN: EX12: */
 const char D_0053CA18[16] = "\xa3" "\xc5" "\xa3" "\xd8" "\xa3" "\xb1" "\xa3" "\xb2" "\xa1" "\xa7" "";
 
+/* JP: ＥＸ１１：
+ * EN: EX11: */
 const char D_0053CA28[16] = "\xa3" "\xc5" "\xa3" "\xd8" "\xa3" "\xb1" "\xa3" "\xb1" "\xa1" "\xa7" "";
 
+/* JP: ＥＸ１０：
+ * EN: EX10: */
 const char D_0053CA38[16] = "\xa3" "\xc5" "\xa3" "\xd8" "\xa3" "\xb1" "\xa3" "\xb0" "\xa1" "\xa7" "";
 
+/* JP: ＥＸ９　：
+ * EN: EX9: */
 const char D_0053CA48[16] = "\xa3" "\xc5" "\xa3" "\xd8" "\xa3" "\xb9" "\xa1" "\xa1" "\xa1" "\xa7" "";
 
+/* JP: ＥＸ８　：
+ * EN: EX8: */
 const char D_0053CA58[16] = "\xa3" "\xc5" "\xa3" "\xd8" "\xa3" "\xb8" "\xa1" "\xa1" "\xa1" "\xa7" "";
 
+/* JP: ＥＸ７　：
+ * EN: EX7: */
 const char D_0053CA68[16] = "\xa3" "\xc5" "\xa3" "\xd8" "\xa3" "\xb7" "\xa1" "\xa1" "\xa1" "\xa7" "";
 
+/* JP: ＥＸ６　：
+ * EN: EX6: */
 const char D_0053CA78[16] = "\xa3" "\xc5" "\xa3" "\xd8" "\xa3" "\xb6" "\xa1" "\xa1" "\xa1" "\xa7" "";
 
+/* JP: ＥＸ５　：
+ * EN: EX5: */
 const char D_0053CA88[16] = "\xa3" "\xc5" "\xa3" "\xd8" "\xa3" "\xb5" "\xa1" "\xa1" "\xa1" "\xa7" "";
 
+/* JP: ＥＸ４　：
+ * EN: EX4: */
 const char D_0053CA98[16] = "\xa3" "\xc5" "\xa3" "\xd8" "\xa3" "\xb4" "\xa1" "\xa1" "\xa1" "\xa7" "";
 
+/* JP: ＥＸ３　：
+ * EN: EX3: */
 const char D_0053CAA8[16] = "\xa3" "\xc5" "\xa3" "\xd8" "\xa3" "\xb3" "\xa1" "\xa1" "\xa1" "\xa7" "";
 
+/* JP: ＥＸ２　：
+ * EN: EX2: */
 const char D_0053CAB8[16] = "\xa3" "\xc5" "\xa3" "\xd8" "\xa3" "\xb2" "\xa1" "\xa1" "\xa1" "\xa7" "";
 
+/* JP: ＥＸ１　：
+ * EN: EX1: */
 const char D_0053CAC8[16] = "\xa3" "\xc5" "\xa3" "\xd8" "\xa3" "\xb1" "\xa1" "\xa1" "\xa1" "\xa7" "";
 
+/* JP: ＥＸ０　：
+ * EN: EX0: */
 const char D_0053CAD8[16] = "\xa3" "\xc5" "\xa3" "\xd8" "\xa3" "\xb0" "\xa1" "\xa1" "\xa1" "\xa7" "";
 
+/* JP: １３　　：
+ * EN: 13: */
 const char D_0053CAE8[16] = "\xa3" "\xb1" "\xa3" "\xb3" "\xa1" "\xa1" "\xa1" "\xa1" "\xa1" "\xa7" "";
 
+/* JP: １２　　：
+ * EN: 12: */
 const char D_0053CAF8[16] = "\xa3" "\xb1" "\xa3" "\xb2" "\xa1" "\xa1" "\xa1" "\xa1" "\xa1" "\xa7" "";
 
+/* JP: １１　　：
+ * EN: 11: */
 const char D_0053CB08[16] = "\xa3" "\xb1" "\xa3" "\xb1" "\xa1" "\xa1" "\xa1" "\xa1" "\xa1" "\xa7" "";
 
+/* JP: １０　　：
+ * EN: 10: */
 const char D_0053CB18[16] = "\xa3" "\xb1" "\xa3" "\xb0" "\xa1" "\xa1" "\xa1" "\xa1" "\xa1" "\xa7" "";
 
+/* JP: ９　　　：
+ * EN: 9: */
 const char D_0053CB28[16] = "\xa3" "\xb9" "\xa1" "\xa1" "\xa1" "\xa1" "\xa1" "\xa1" "\xa1" "\xa7" "";
 
+/* JP: ８　　　：
+ * EN: 8: */
 const char D_0053CB38[16] = "\xa3" "\xb8" "\xa1" "\xa1" "\xa1" "\xa1" "\xa1" "\xa1" "\xa1" "\xa7" "";
 
+/* JP: ７　　　：
+ * EN: 7: */
 const char D_0053CB48[16] = "\xa3" "\xb7" "\xa1" "\xa1" "\xa1" "\xa1" "\xa1" "\xa1" "\xa1" "\xa7" "";
 
+/* JP: ６　　　：
+ * EN: 6: */
 const char D_0053CB58[16] = "\xa3" "\xb6" "\xa1" "\xa1" "\xa1" "\xa1" "\xa1" "\xa1" "\xa1" "\xa7" "";
 
+/* JP: ５　　　：
+ * EN: 5: */
 const char D_0053CB68[16] = "\xa3" "\xb5" "\xa1" "\xa1" "\xa1" "\xa1" "\xa1" "\xa1" "\xa1" "\xa7" "";
 
+/* JP: ４　　　：
+ * EN: 4: */
 const char D_0053CB78[16] = "\xa3" "\xb4" "\xa1" "\xa1" "\xa1" "\xa1" "\xa1" "\xa1" "\xa1" "\xa7" "";
 
+/* JP: ３　　　：
+ * EN: 3: */
 const char D_0053CB88[16] = "\xa3" "\xb3" "\xa1" "\xa1" "\xa1" "\xa1" "\xa1" "\xa1" "\xa1" "\xa7" "";
 
+/* JP: ２　　　：
+ * EN: 2: */
 const char D_0053CB98[16] = "\xa3" "\xb2" "\xa1" "\xa1" "\xa1" "\xa1" "\xa1" "\xa1" "\xa1" "\xa7" "";
 
+/* JP: １　　　：
+ * EN: 1: */
 const char D_0053CBA8[16] = "\xa3" "\xb1" "\xa1" "\xa1" "\xa1" "\xa1" "\xa1" "\xa1" "\xa1" "\xa7" "";
 
+/* JP: ０　　　：
+ * EN: 0: */
 const char D_0053CBB8[16] = "\xa3" "\xb0" "\xa1" "\xa1" "\xa1" "\xa1" "\xa1" "\xa1" "\xa1" "\xa7" "";
 
+/* JP: 第１実験室
+ * EN: Laboratory 1 */
 const char D_0053CBC8[16] = "\xc2" "\xe8" "\xa3" "\xb1" "\xbc" "\xc2" "\xb8" "\xb3" "\xbc" "\xbc" "";
 
+/* JP: 第２実験室
+ * EN: Laboratory 2 */
 const char D_0053CBD8[16] = "\xc2" "\xe8" "\xa3" "\xb2" "\xbc" "\xc2" "\xb8" "\xb3" "\xbc" "\xbc" "";
 
+/* JP: 第３実験室
+ * EN: Laboratory 3 */
 const char D_0053CBE8[16] = "\xc2" "\xe8" "\xa3" "\xb3" "\xbc" "\xc2" "\xb8" "\xb3" "\xbc" "\xbc" "";
 
+/* JP: 第４実験室
+ * EN: Laboratory 4 */
 const char D_0053CBF8[16] = "\xc2" "\xe8" "\xa3" "\xb4" "\xbc" "\xc2" "\xb8" "\xb3" "\xbc" "\xbc" "";
 
+/* JP: 第５実験室
+ * EN: Laboratory 5 */
 const char D_0053CC08[16] = "\xc2" "\xe8" "\xa3" "\xb5" "\xbc" "\xc2" "\xb8" "\xb3" "\xbc" "\xbc" "";
 
+/* JP: 第６実験室
+ * EN: Laboratory 6 */
 const char D_0053CC18[16] = "\xc2" "\xe8" "\xa3" "\xb6" "\xbc" "\xc2" "\xb8" "\xb3" "\xbc" "\xbc" "";
 
+/* JP: 第７実験室
+ * EN: Laboratory 7 */
 const char D_0053CC28[16] = "\xc2" "\xe8" "\xa3" "\xb7" "\xbc" "\xc2" "\xb8" "\xb3" "\xbc" "\xbc" "";
 
+/* JP: シザリング　　　
+ * EN: Scissoring (wipe) */
 const char D_0053CC38[24] = "\xa5" "\xb7" "\xa5" "\xb6" "\xa5" "\xea" "\xa5" "\xf3" "\xa5" "\xb0" "\xa1" "\xa1" "\xa1" "\xa1" "\xa1" "\xa1" "";
 
+/* JP: クリアカラー　　
+ * EN: Clear colour */
 const char D_0053CC50[24] = "\xa5" "\xaf" "\xa5" "\xea" "\xa5" "\xa2" "\xa5" "\xab" "\xa5" "\xe9" "\xa1" "\xbc" "\xa1" "\xa1" "\xa1" "\xa1" "";
 
+/* JP: グリッド　　　：
+ * EN: Grid: */
 const char D_0053CC68[24] = "\xa5" "\xb0" "\xa5" "\xea" "\xa5" "\xc3" "\xa5" "\xc9" "\xa1" "\xa1" "\xa1" "\xa1" "\xa1" "\xa1" "\xa1" "\xa7" "";
 
+/* JP: 回転速度　　　：
+ * EN: Rotation speed: */
 const char D_0053CC80[24] = "\xb2" "\xf3" "\xc5" "\xbe" "\xc2" "\xae" "\xc5" "\xd9" "\xa1" "\xa1" "\xa1" "\xa1" "\xa1" "\xa1" "\xa1" "\xa7" "";
 
+/* JP: 移動速度　　　：
+ * EN: Movement speed: */
 const char D_0053CC98[24] = "\xb0" "\xdc" "\xc6" "\xb0" "\xc2" "\xae" "\xc5" "\xd9" "\xa1" "\xa1" "\xa1" "\xa1" "\xa1" "\xa1" "\xa1" "\xa7" "";
 
+/* JP: グロー描画　　：
+ * EN: Glow drawing: */
 const char D_0053CCB0[24] = "\xa5" "\xb0" "\xa5" "\xed" "\xa1" "\xbc" "\xc9" "\xc1" "\xb2" "\xe8" "\xa1" "\xa1" "\xa1" "\xa1" "\xa1" "\xa7" "";
 
+/* JP: オプション
+ * EN: Options */
 const char D_0053CCC8[16] = "\xa5" "\xaa" "\xa5" "\xd7" "\xa5" "\xb7" "\xa5" "\xe7" "\xa5" "\xf3" "";
 
 void moviePlayFloatBankA(void)
@@ -1599,6 +1889,8 @@ void moviePlayDefault(void) {
 /* The blank text the movie menu prints, also the name of the empty channel rows. */
 char gMovieFormatDefault[4] = " ";
 
+/* JP: 円
+ * EN: Circle */
 char D_00550EB0[] = "\xb1\xdf";
 
 unsigned char gMovieFormatBank03[] = "%d";
@@ -3346,80 +3638,154 @@ s32 gHudOffsetLimits[8] = {
 };
 
 /* Menu texts after the float format, in address order (the D_0053CF48.. ones are read by asm movieTestInit). */
+/* JP: ＥＸＩＴ　　　
+ * EN: EXIT */
 const char D_0053CCE0[16] = "\xa3" "\xc5" "\xa3" "\xd8" "\xa3" "\xc9" "\xa3" "\xd4" "\xa1" "\xa1" "\xa1" "\xa1" "\xa1" "\xa1" "";
 
+/* JP: エンカウント　
+ * EN: Encounter */
 const char D_0053CCF0[16] = "\xa5" "\xa8" "\xa5" "\xf3" "\xa5" "\xab" "\xa5" "\xa6" "\xa5" "\xf3" "\xa5" "\xc8" "\xa1" "\xa1" "";
 
+/* JP: ＳＰ列挙　　　
+ * EN: SP enumeration */
 const char D_0053CD00[16] = "\xa3" "\xd3" "\xa3" "\xd0" "\xce" "\xf3" "\xb5" "\xf3" "\xa1" "\xa1" "\xa1" "\xa1" "\xa1" "\xa1" "";
 
+/* JP: オプション　　
+ * EN: Options */
 const char D_0053CD10[16] = "\xa5" "\xaa" "\xa5" "\xd7" "\xa5" "\xb7" "\xa5" "\xe7" "\xa5" "\xf3" "\xa1" "\xa1" "\xa1" "\xa1" "";
 
+/* JP: マップ　　　：
+ * EN: Map: */
 const char D_0053CD20[16] = "\xa5" "\xde" "\xa5" "\xc3" "\xa5" "\xd7" "\xa1" "\xa1" "\xa1" "\xa1" "\xa1" "\xa1" "\xa1" "\xa7" "";
 
+/* JP: キャラ　　　：
+ * EN: Character: */
 const char D_0053CD30[16] = "\xa5" "\xad" "\xa5" "\xe3" "\xa5" "\xe9" "\xa1" "\xa1" "\xa1" "\xa1" "\xa1" "\xa1" "\xa1" "\xa7" "";
 
+/* JP: 実験室７　　：
+ * EN: Laboratory 7: */
 const char D_0053CD40[16] = "\xbc" "\xc2" "\xb8" "\xb3" "\xbc" "\xbc" "\xa3" "\xb7" "\xa1" "\xa1" "\xa1" "\xa1" "\xa1" "\xa7" "";
 
+/* JP: 実験室６　　：
+ * EN: Laboratory 6: */
 const char D_0053CD50[16] = "\xbc" "\xc2" "\xb8" "\xb3" "\xbc" "\xbc" "\xa3" "\xb6" "\xa1" "\xa1" "\xa1" "\xa1" "\xa1" "\xa7" "";
 
+/* JP: 実験室５　　：
+ * EN: Laboratory 5: */
 const char D_0053CD60[16] = "\xbc" "\xc2" "\xb8" "\xb3" "\xbc" "\xbc" "\xa3" "\xb5" "\xa1" "\xa1" "\xa1" "\xa1" "\xa1" "\xa7" "";
 
+/* JP: 実験室４　　：
+ * EN: Laboratory 4: */
 const char D_0053CD70[16] = "\xbc" "\xc2" "\xb8" "\xb3" "\xbc" "\xbc" "\xa3" "\xb4" "\xa1" "\xa1" "\xa1" "\xa1" "\xa1" "\xa7" "";
 
+/* JP: 実験室３　　：
+ * EN: Laboratory 3: */
 const char D_0053CD80[16] = "\xbc" "\xc2" "\xb8" "\xb3" "\xbc" "\xbc" "\xa3" "\xb3" "\xa1" "\xa1" "\xa1" "\xa1" "\xa1" "\xa7" "";
 
+/* JP: 実験室２　　：
+ * EN: Laboratory 2: */
 const char D_0053CD90[16] = "\xbc" "\xc2" "\xb8" "\xb3" "\xbc" "\xbc" "\xa3" "\xb2" "\xa1" "\xa1" "\xa1" "\xa1" "\xa1" "\xa7" "";
 
+/* JP: 実験室　　　：
+ * EN: Laboratory: */
 const char D_0053CDA0[16] = "\xbc" "\xc2" "\xb8" "\xb3" "\xbc" "\xbc" "\xa1" "\xa1" "\xa1" "\xa1" "\xa1" "\xa1" "\xa1" "\xa7" "";
 
+/* JP: ソフト　　　：
+ * EN: Soft: */
 const char D_0053CDB0[16] = "\xa5" "\xbd" "\xa5" "\xd5" "\xa5" "\xc8" "\xa1" "\xa1" "\xa1" "\xa1" "\xa1" "\xa1" "\xa1" "\xa7" "";
 
+/* JP: 画像補正　　：
+ * EN: Image correction: */
 const char D_0053CDC0[16] = "\xb2" "\xe8" "\xc1" "\xfc" "\xca" "\xe4" "\xc0" "\xb5" "\xa1" "\xa1" "\xa1" "\xa1" "\xa1" "\xa7" "";
 
+/* JP: モノクロ　　：
+ * EN: Monochrome: */
 const char D_0053CDD0[16] = "\xa5" "\xe2" "\xa5" "\xce" "\xa5" "\xaf" "\xa5" "\xed" "\xa1" "\xa1" "\xa1" "\xa1" "\xa1" "\xa7" "";
 
+/* JP: ネガポジ　　：
+ * EN: Negative/positive: */
 const char D_0053CDE0[16] = "\xa5" "\xcd" "\xa5" "\xac" "\xa5" "\xdd" "\xa5" "\xb8" "\xa1" "\xa1" "\xa1" "\xa1" "\xa1" "\xa7" "";
 
+/* JP: モザイク　　：
+ * EN: Mosaic: */
 const char D_0053CDF0[16] = "\xa5" "\xe2" "\xa5" "\xb6" "\xa5" "\xa4" "\xa5" "\xaf" "\xa1" "\xa1" "\xa1" "\xa1" "\xa1" "\xa7" "";
 
+/* JP: 陽炎　　　　：
+ * EN: Heat haze: */
 const char D_0053CE00[16] = "\xcd" "\xdb" "\xb1" "\xea" "\xa1" "\xa1" "\xa1" "\xa1" "\xa1" "\xa1" "\xa1" "\xa1" "\xa1" "\xa7" "";
 
+/* JP: 屈曲　　　　：
+ * EN: Bend: */
 const char D_0053CE10[16] = "\xb6" "\xfe" "\xb6" "\xca" "\xa1" "\xa1" "\xa1" "\xa1" "\xa1" "\xa1" "\xa1" "\xa1" "\xa1" "\xa7" "";
 
+/* JP: トーラス　　：
+ * EN: Torus: */
 const char D_0053CE20[16] = "\xa5" "\xc8" "\xa1" "\xbc" "\xa5" "\xe9" "\xa5" "\xb9" "\xa1" "\xa1" "\xa1" "\xa1" "\xa1" "\xa7" "";
 
+/* JP: ノイズ２　　：
+ * EN: Noise 2: */
 const char D_0053CE30[16] = "\xa5" "\xce" "\xa5" "\xa4" "\xa5" "\xba" "\xa3" "\xb2" "\xa1" "\xa1" "\xa1" "\xa1" "\xa1" "\xa7" "";
 
+/* JP: ノイズ　　　：
+ * EN: Noise: */
 const char D_0053CE40[16] = "\xa5" "\xce" "\xa5" "\xa4" "\xa5" "\xba" "\xa1" "\xa1" "\xa1" "\xa1" "\xa1" "\xa1" "\xa1" "\xa7" "";
 
+/* JP: スペキュラー：
+ * EN: Specular: */
 const char D_0053CE50[16] = "\xa5" "\xb9" "\xa5" "\xda" "\xa5" "\xad" "\xa5" "\xe5" "\xa5" "\xe9" "\xa1" "\xbc" "\xa1" "\xa7" "";
 
+/* JP: 被写界深度２：
+ * EN: Depth of field 2: */
 const char D_0053CE60[16] = "\xc8" "\xef" "\xbc" "\xcc" "\xb3" "\xa6" "\xbf" "\xbc" "\xc5" "\xd9" "\xa3" "\xb2" "\xa1" "\xa7" "";
 
+/* JP: 被写界深度　：
+ * EN: Depth of field: */
 const char D_0053CE70[16] = "\xc8" "\xef" "\xbc" "\xcc" "\xb3" "\xa6" "\xbf" "\xbc" "\xc5" "\xd9" "\xa1" "\xa1" "\xa1" "\xa7" "";
 
+/* JP: 波紋２　　　：
+ * EN: Ripple 2: */
 const char D_0053CE80[16] = "\xc7" "\xc8" "\xcc" "\xe6" "\xa3" "\xb2" "\xa1" "\xa1" "\xa1" "\xa1" "\xa1" "\xa1" "\xa1" "\xa7" "";
 
+/* JP: 波紋　　　　：
+ * EN: Ripple: */
 const char D_0053CE90[16] = "\xc7" "\xc8" "\xcc" "\xe6" "\xa1" "\xa1" "\xa1" "\xa1" "\xa1" "\xa1" "\xa1" "\xa1" "\xa1" "\xa7" "";
 
+/* JP: うねり２　　：
+ * EN: Undulation 2: */
 const char D_0053CEA0[16] = "\xa4" "\xa6" "\xa4" "\xcd" "\xa4" "\xea" "\xa3" "\xb2" "\xa1" "\xa1" "\xa1" "\xa1" "\xa1" "\xa7" "";
 
+/* JP: うねり　　　：
+ * EN: Undulation: */
 const char D_0053CEB0[16] = "\xa4" "\xa6" "\xa4" "\xcd" "\xa4" "\xea" "\xa1" "\xa1" "\xa1" "\xa1" "\xa1" "\xa1" "\xa1" "\xa7" "";
 
+/* JP: 歪曲　　　　：
+ * EN: Distortion: */
 const char D_0053CEC0[16] = "\xcf" "\xc4" "\xb6" "\xca" "\xa1" "\xa1" "\xa1" "\xa1" "\xa1" "\xa1" "\xa1" "\xa1" "\xa1" "\xa7" "";
 
+/* JP: 波状ブラー２：
+ * EN: Wave blur 2: */
 const char D_0053CED0[16] = "\xc7" "\xc8" "\xbe" "\xf5" "\xa5" "\xd6" "\xa5" "\xe9" "\xa1" "\xbc" "\xa3" "\xb2" "\xa1" "\xa7" "";
 
+/* JP: 波状ブラー　：
+ * EN: Wave blur: */
 const char D_0053CEE0[16] = "\xc7" "\xc8" "\xbe" "\xf5" "\xa5" "\xd6" "\xa5" "\xe9" "\xa1" "\xbc" "\xa1" "\xa1" "\xa1" "\xa7" "";
 
+/* JP: 設定
+ * EN: Settings */
 const char D_0053CEF0[8] = "\xc0" "\xdf" "\xc4" "\xea" "";
 
 const char D_0053CEF8[8] = "ZIGGY";
 
+/* JP: ネピリム
+ * EN: Nephilim */
 const char D_0053CF00[16] = "\xa5" "\xcd" "\xa5" "\xd4" "\xa5" "\xea" "\xa5" "\xe0" "";
 
+/* JP: ゾハル
+ * EN: Zohar */
 const char D_0053CF10[8] = "\xa5" "\xbe" "\xa5" "\xcf" "\xa5" "\xeb" "";
 
+/* JP: ロボ
+ * EN: Robo */
 const char D_0053CF18[8] = "\xa5" "\xed" "\xa5" "\xdc" "";
 
 const char D_0053CF20[8] = "KOS-MOS";
@@ -3464,4 +3830,6 @@ const char D_0053D258[48] = "host0:/home/xeno/work/tetsuya/map/E2_MOM14.txy";
 
 const char D_0053D288[48] = "host0:/home/xeno/work/tetsuya/map/E2_MOM24.pxy";
 
+/* JP: host0:/home/xeno/work/tetsuya/map/E2_MOM24.txy\000\000  ある\n
+ * EN: Map file path on the host, with a trailing 'aru' (is present) note. */
 const char D_0053D2B8[56] = "host0:/home/xeno/work/tetsuya/map/E2_MOM24.txy\x00" "\x00" "  \xa4" "\xa2" "\xa4" "\xeb" "\n";

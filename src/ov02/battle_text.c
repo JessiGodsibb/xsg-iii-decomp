@@ -9,7 +9,6 @@
 #include "ov02/battle_data_records.h"
 #include "ov02/battle_text.h"
 
-extern char gEmptyUnitName[];
 
 /* Section ids of battleDataSectionTable, the same ids as ov02/battle_data_records.c. */
 #define SECTION_STRING 0x64
@@ -59,7 +58,7 @@ typedef struct TextPairRecord {
     u8 unmodeled_04[4];
 } TextPairRecord;
 
-/* The name of a unit: the entry 0 unit name is gEmptyUnitName, entries past UNIT_RECORD_END have none. */
+/* The name of a unit: the entry 0 unit name is "Null", entries past UNIT_RECORD_END have none. */
 char *batUnitNameGet(s32 entryNumber)
 {
     s32 entryIndex;
@@ -67,7 +66,7 @@ char *batUnitNameGet(s32 entryNumber)
     u8 *sectionTable;
 
     if (entryNumber == 0) {
-        return gEmptyUnitName;
+        return "Null";
     }
     if (entryNumber < BATTLE_UNIT_COUNT) {
         entryIndex = entryNumber - 1;

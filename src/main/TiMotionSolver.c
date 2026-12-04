@@ -1,4 +1,5 @@
 #include "common.h"
+#include "game_assert.h"
 #include "shared.h"
 #include "main/TiDynamicsColl.h"
 #include "main/TiMRPackage.h"
@@ -235,10 +236,7 @@ float *tiMotionFindParentScale(TiMRPackage *pMRPack, int scaleNodeIndex)
         }
         return dynamics->scale;
     }
-    /* kept: the assert's string test, as the original expands it */
-    if ("can not found parent scale" != 0) {
-        assertFailed("!\"can not found parent scale\"", gTiMotionSolverFileName, 204);
-    }
+    ASSERT(!"can not found parent scale", gTiMotionSolverFileName, 204);
     return 0;
 }
 

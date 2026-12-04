@@ -36,7 +36,7 @@ typedef struct RoboOrderTable {
     s32 currentKey;                      /* 0x74: key of the entry the order last stopped on */
 } RoboOrderTable;
 
-extern RoboOrderTable gRoboOrderTable;
+static RoboOrderTable gRoboOrderTable;
 
 /* The unit the order last set as current. */
 s32 roboOrderGetCurrentUnit(void) {
@@ -48,9 +48,10 @@ void roboOrderSetCurrentUnit(s32 unitId) {
     gRoboBattleTable.orderCurrentUnit = unitId;
 }
 
+const char gRoboOrderCallerFile[24] = "robo_order.euc.c";
+
 INCLUDE_ASM("asm/nonmatchings/ov02/robo_order", func_00AA1928);
 
-extern const char gRoboOrderCallerFile[];
 void roboOrderReset(void);
 s32 roboOrderAdvance(s32 orderMode);
 
@@ -129,14 +130,13 @@ void roboOrderAdvanceDefault(void) {
     roboOrderAdvance(0);
 }
 
-extern const char gRoboOrderListFullAssert[];
 
 /* Appends an active entry for battleSlot at the end of the order. */
 void roboOrderAppend(s32 battleSlot) {
     s32 entryPosition;
 
     if (gRoboOrderTable.orderEntryCount >= ROBO_BATTLE_UNIT_COUNT) {
-        assertFailed(gRoboOrderListFullAssert, gRoboOrderCallerFile, 0x7E);
+        assertFailed("pOrder->nListNum < (int)NUM_OF(pOrder->aList)", gRoboOrderCallerFile, 0x7E);
     }
     roboBattleUnitGet(battleSlot, gRoboOrderCallerFile, 0x81);
     gRoboOrderTable.orderEntries[gRoboOrderTable.orderEntryCount].key = battleSlot;
@@ -146,8 +146,6 @@ void roboOrderAppend(s32 battleSlot) {
     gRoboOrderTable.orderEntries[entryPosition].active = ROBO_ORDER_ENTRY_ACTIVE;
 }
 
-extern const char gRoboOrderKeyMissingMessage[];               /* EUC-JP "replacement source not found" */
-extern const char gRoboOrderPosRangeAssert[];               /* "0 <= pOrder->nPos" */
 
 /* Inserts an active entry for newKey in front of the entry keyed key, keeps the cursor on the same entry and
  * refreshes the current key; logs an error when key is not in the order. */
@@ -164,7 +162,9 @@ void roboOrderInsertBefore(s32 key, s32 newKey) {
         }
     }
     if (insertPosition == -1) {
-        func_001936F0(gRoboOrderCallerFile, 0x9C, gRoboOrderKeyMissingMessage);
+        /* JP: 置換元が見つかりません
+         * EN: Replacement source not found */
+        func_001936F0(gRoboOrderCallerFile, 0x9C, "\303\326\264\271\270\265\244\254\270\253\244\304\244\253\244\352\244\336\244\273\244\363");
         return;
     }
     {
@@ -183,7 +183,7 @@ void roboOrderInsertBefore(s32 key, s32 newKey) {
         order->orderCursor++;
     }
     if (order->orderCursor < 0) {
-        assertFailed(gRoboOrderPosRangeAssert, gRoboOrderCallerFile, 0xAF);
+        assertFailed("0 <= pOrder->nPos", gRoboOrderCallerFile, 0xAF);
     }
     order->currentKey = order->orderEntries[order->orderCursor].key;
 }
@@ -235,7 +235,7 @@ s32 roboOrderAdvance(s32 orderMode) {
         if (battleActorHasUnitHandle(actor) != 0 && ROBO_ACTOR_STATS(actor)->hp != 0) {
             roboBattleUnitGet(order->orderEntries[order->orderCursor].key, gRoboOrderCallerFile, 0xE8);
             if (order->orderCursor < 0) {
-                assertFailed(gRoboOrderPosRangeAssert, gRoboOrderCallerFile, 0xED);
+                assertFailed("0 <= pOrder->nPos", gRoboOrderCallerFile, 0xED);
             }
             order->currentKey = order->orderEntries[order->orderCursor].key;
             break;
@@ -265,3 +265,6 @@ s32 roboOrderCompare(s32 *firstUnitId, s32 *secondUnitId) {
 }
 
 INCLUDE_ASM("asm/nonmatchings/ov02/robo_order", func_00AA1FA0);
+
+/* .bss: the uninitialized data of this file, in address order. */
+static RoboOrderTable gRoboOrderTable;

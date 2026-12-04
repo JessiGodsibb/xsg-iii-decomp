@@ -107,3 +107,5 @@ void targetingSlotClearWhenDisabled(BattleUnit *targetingUnit) {
         memset(gTargetingSlotTable[targetingUnit->stats->tblSlot], 0, sizeof(gTargetingSlotTable[0]));
     }
 }
+
+TargetingSlot gEmptyTargetingSlot = { 0 };

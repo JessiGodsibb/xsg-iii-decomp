@@ -687,9 +687,6 @@ s16 textCountLineStartChars(char *text)
     return lineStartCount;
 }
 
-extern char gPasswordTextHeader[];
-extern char gTextTagColorGrey[];
-extern char gTextTagColorBlue[];
 
 /* Copies passwordText into wrappedText after a fixed 12-byte prefix, breaking lines with the two characters \n after 40
    bytes where a line may start. Then marks the strings gPasswordWrongText and gPasswordWrongCheck where they occur in
@@ -703,7 +700,7 @@ void textFormatWrapped(unsigned char *passwordText, char *wrappedText)
     s16 foundEnd;
 
     /* kept: __builtin_memcpy of the constant 12 bytes is the inline copy the original emits */
-    __builtin_memcpy(wrappedText, gPasswordTextHeader, PASSWORD_HEADER_BYTES);
+    __builtin_memcpy(wrappedText, "<s0>$prop0;", PASSWORD_HEADER_BYTES);
     wrappedText[PASSWORD_HEADER_BYTES - 1] = passwordText[0];
     while (passwordText[passwordOffset] != 0) {
         wrappedText[wrappedOffset++] = passwordText[passwordOffset + 1];
@@ -720,15 +717,20 @@ void textFormatWrapped(unsigned char *passwordText, char *wrappedText)
     if (strlen(gPasswordWrongText) != 0) {
         foundEnd = textFindSkippingAscii(wrappedText, gPasswordWrongText, &foundOffset);
         if (foundEnd != -1) {
-            textInsert(wrappedText, gTextTagColorGrey, foundOffset + 1, -1);
-            textInsert(wrappedText, gTextTagColorBlue, foundEnd, -1);
+            textInsert(wrappedText, "$colc0c0c0;", foundOffset + 1, -1);
+            textInsert(wrappedText, "$col6060c0;", foundEnd, -1);
         }
     }
     if (strlen(gPasswordWrongCheck) != 0) {
         foundEnd = textFindSkippingAscii(wrappedText, gPasswordWrongCheck, &foundOffset);
         if (foundEnd != -1) {
-            textInsert(wrappedText, gTextTagColorGrey, foundOffset + 1, -1);
-            textInsert(wrappedText, gTextTagColorBlue, foundEnd, -1);
+            textInsert(wrappedText, "$colc0c0c0;", foundOffset + 1, -1);
+            textInsert(wrappedText, "$col6060c0;", foundEnd, -1);
         }
     }
 }
+
+/* Password check state: the size of the last packed board and the wrong line and check text of the last check. */
+s16 gLastPasswordSize = 0;
+char gPasswordWrongText[48] = { 0 };
+char gPasswordWrongCheck[44] = { 0 };

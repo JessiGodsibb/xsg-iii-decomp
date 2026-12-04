@@ -49,9 +49,17 @@ void moviePlaybackDrawText(s32 x, s32 y);
 
 /* The four rows of the movie test menu. */
 MovieMenuItem gMovieMenuItems[4] = {
+    /* JP: マップ
+     * EN: Map */
     { "\245\336\245\303\245\327", 0, movieDecodeToFixed, 0, 0, 0, 0 },
+    /* JP: アクター
+     * EN: Actor */
     { "\245\242\245\257\245\277\241\274", 0, movieFileLoadNext, 0, 0, movieSlotMoveCursor, moviePlaybackDrawText },
+    /* JP: モーション
+     * EN: Motion */
     { "\245\342\241\274\245\267\245\347\245\363", 0, movieDecodeToSlot, 0, 0, 0, 0 },
+    /* JP: ブレンド開始
+     * EN: Start blend */
     { "\245\326\245\354\245\363\245\311\263\253\273\317", 0, moviePlaybackStartNext, 0, moviePlaybackStartSwapIds, moviePlaybackStepFrame, moviePlaybackDrawInfo },
 };
 
@@ -179,6 +187,8 @@ void cflLightTestViewLoadPxyTxy(CflLightTestView **viewerSlot, char *fileName) {
 
     extension = func_0030EF98(fileName, ".pxy");
     if (extension == 0) {
+        /* JP: PXYを選択してください
+         * EN: Please select a PXY file. */
         cflLightTestSetMessage("PXY\244\362\301\252\302\362\244\267\244\306\244\257\244\300\244\265\244\244");
         return;
     }
@@ -193,6 +203,8 @@ void cflLightTestViewLoadPxyTxy(CflLightTestView **viewerSlot, char *fileName) {
     extension[3] = 'y';
     (*viewerSlot)->pxyFile = cflLightTestLoadFile(1, fileName);
     if ((*viewerSlot)->pxyFile == 0) {
+        /* JP: PXYがありません
+         * EN: No PXY file. */
         cflLightTestSetMessage("PXY\244\254\244\242\244\352\244\336\244\273\244\363");
         cflLightTestFreeBuffers(*viewerSlot);
         XenoActorRelease(*viewerSlot);
@@ -204,6 +216,8 @@ void cflLightTestViewLoadPxyTxy(CflLightTestView **viewerSlot, char *fileName) {
     extension[3] = 'y';
     (*viewerSlot)->txyFile = cflLightTestLoadFile(1, fileName);
     if ((*viewerSlot)->txyFile == 0) {
+        /* JP: TEXがありません
+         * EN: No TEX file. */
         cflLightTestSetMessage("TEX\244\254\244\242\244\352\244\336\244\273\244\363");
         cflLightTestFreeBuffers(*viewerSlot);
         XenoActorRelease(*viewerSlot);
@@ -220,6 +234,8 @@ void cflLightTestViewLoadAll(CflLightTestView **viewerSlot, char *fileName, char
 
     extension = func_0030EF98(fileName, ".pxy");
     if (extension == 0) {
+        /* JP: PXYを選択してください
+         * EN: Please select a PXY file. */
         cflLightTestSetMessage("PXY\244\362\301\252\302\362\244\267\244\306\244\257\244\300\244\265\244\244");
         return;
     }
@@ -236,6 +252,8 @@ void cflLightTestViewLoadAll(CflLightTestView **viewerSlot, char *fileName, char
     extension[3] = 'y';
     (*viewerSlot)->pxyFile = cflLightTestLoadFile(1, fileName);
     if ((*viewerSlot)->pxyFile == 0) {
+        /* JP: PXYがありません
+         * EN: No PXY file. */
         cflLightTestSetMessage("PXY\244\254\244\242\244\352\244\336\244\273\244\363");
         cflLightTestFreeBuffers(*viewerSlot);
         XenoActorRelease(*viewerSlot);
@@ -246,6 +264,8 @@ void cflLightTestViewLoadAll(CflLightTestView **viewerSlot, char *fileName, char
         extension[3] = 'y';
         (*viewerSlot)->txyFile = cflLightTestLoadFile(1, fileName);
         if ((*viewerSlot)->txyFile == 0) {
+            /* JP: TEXがありません
+             * EN: No TEX file. */
             cflLightTestSetMessage("TEX\244\254\244\242\244\352\244\336\244\273\244\363");
             cflLightTestFreeBuffers(*viewerSlot);
             XenoActorRelease(*viewerSlot);
@@ -256,6 +276,8 @@ void cflLightTestViewLoadAll(CflLightTestView **viewerSlot, char *fileName, char
             extension[3] = 'r';
             (*viewerSlot)->xhrFile = cflLightTestLoadFile(1, fileName);
             if ((*viewerSlot)->xhrFile == 0) {
+                /* JP: XHRがありません
+                 * EN: No XHR file. */
                 cflLightTestSetMessage("XHR\244\254\244\242\244\352\244\336\244\273\244\363");
                 cflLightTestFreeBuffers(*viewerSlot);
                 XenoActorRelease(*viewerSlot);
@@ -289,12 +311,16 @@ void cflLightTestViewReloadXap(CflLightTestView **viewerSlot, char *fileName) {
 
     extension = func_0030EF98(fileName, ".xap");
     if (extension == 0) {
+        /* JP: .xapではありません
+         * EN: Not a .xap file. */
         sprintf(movieName, ".xap\244\307\244\317\244\242\244\352\244\336\244\273\244\363");
         cflLightTestSetMessage(movieName);
         return;
     }
     viewer = *viewerSlot;
     if (viewer == 0) {
+        /* JP: モデルを読み込んでください
+         * EN: Please load a model. */
         cflLightTestSetMessage("\245\342\245\307\245\353\244\362\306\311\244\337\271\376\244\363\244\307\244\257\244\300\244\265\244\244");
         return;
     }

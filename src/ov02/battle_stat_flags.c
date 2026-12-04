@@ -314,3 +314,8 @@ void battleUnitsApplyStatDelta(void)
         }
     }
 }
+
+/* Random stat bit masks, picked by unitRollRandomStat. */
+s32 gRandomStatMasks[6] = {
+    8, 16, 32, 64, 128, 256
+};

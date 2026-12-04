@@ -26,7 +26,7 @@ typedef struct RecordQueue {
     BattleUnit *lastTargetB;            /* +0x34 */
 } RecordQueue;
 
-extern RecordQueue gRecordQueueTable[2];
+static RecordQueue gRecordQueueTable[2];
 
 void *memset(void *destination, int value, unsigned int count);
 
@@ -165,3 +165,6 @@ BattleUnit *battleRecordPeekNext(BattleUnit *unit) {
 /* An empty callback, used where the queue needs a function and nothing has to happen. */
 void battleRecordNoOp(void) {
 }
+
+/* .bss: the uninitialized data of this file, in address order. */
+static RecordQueue gRecordQueueTable[2];
