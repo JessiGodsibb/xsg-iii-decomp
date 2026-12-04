@@ -1,5 +1,6 @@
 #include "common.h"
 #include "shared.h"
+#include "main/tu166.h"
 #include "main/tu177.h"
 
 extern f32 D_003E7280[];
@@ -104,10 +105,8 @@ f32 D_003E7290[8] = {
 signed char D_003E72B0[8] = {
     0, 13, 12, 14, 15, 0, 0, 0
 };
-unsigned int D_003E72B8[4] = {
-    0x5D317Fu, 0x7F285Du, 0x7B504Au, 0x7B504Au
-};
-unsigned int D_003E72C8[14] = {
-    0x717F2Fu, 0x6E587Fu, 0x7F4E6Cu, 0x7B504Au, 0x7B504Au, 0x717F2Fu, 0x65437Fu, 0x7F3562u,
-    0x7B504Au, 0x7B504Au, 0x767F4Cu, 0, 0, 0
+CellColourRow gCellColourRows[3] = {
+    {{0x5D317Fu, 0x7F285Du, 0x7B504Au, 0x7B504Au}, 0x717F2Fu},
+    {{0x6E587Fu, 0x7F4E6Cu, 0x7B504Au, 0x7B504Au}, 0x717F2Fu},
+    {{0x65437Fu, 0x7F3562u, 0x7B504Au, 0x7B504Au}, 0x767F4Cu},
 };

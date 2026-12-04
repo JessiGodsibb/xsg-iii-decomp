@@ -390,8 +390,6 @@ void njPlaneQueueMatrixRows(NjPlane *plane) {
 
 INCLUDE_ASM("asm/main/nonmatchings/njPlane", func_002D0828);
 
-void fontQueueColorState(s32 mask);
-void fontQueueDepthTest(s32 depthTest);
 s32 xglFontGetStateMask(void);
 void fontQueueAlphaBlend(s32 alphaBlendMode);
 

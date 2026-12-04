@@ -528,7 +528,6 @@ s8 runFrameCallbackAndGetFlag(void)
   return tuState->frameCallbackFlag;
 }
 
-s32 fontQueueColorState(s32);
 s32 xglFontSetColorIndex();
 s32 xglFontGetColorIndex();
 s32 xglFontGetStateMask();
@@ -594,7 +593,6 @@ typedef struct FontRectView {
     unsigned short bottom;
 } FontRectView;
 
-void fontQueueDepthTest(s32 depth);
 void xglFontDrawDefault(FontRectView *rect, s32 mode);
 void xglFontFreeBuffer(void);
 void xglFontQueueHighlightPanel(unsigned short left, unsigned short top, s32 a, s32 b);

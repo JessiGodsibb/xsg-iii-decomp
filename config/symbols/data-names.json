@@ -1346,6 +1346,7 @@
    "0x00538db8": "gFontGlyphWidthTable",
    "0x00550c2c": "gScreenSpinAngle",
    "0x003e7210": "gFontVifBlock",
+   "0x003e72b8": "gCellColourRows",
    "0x005a7960": "gMovieSlotTable",
    "0x005a7988": "gMovieSlotViews",
    "0x005a7860": "gMovieObjectFlags",

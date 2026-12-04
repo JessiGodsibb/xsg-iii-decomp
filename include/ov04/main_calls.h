@@ -3,6 +3,7 @@
 
 #include "shared.h"
 #include "main/tu045.h"
+#include "main/tu162.h"
 #include "main/tu055.h"
 #include "main/control_entry.h"
 #include "main/tu278.h"
@@ -61,8 +62,6 @@ void gsFadeBandDrawA(void);
 void gsFadeOverlayDrawB(void);
 void xglRenderClearFrame(void);
 void xglFontQueueTextureBind(void *fontBuffer);
-void fontQueueDepthTest(int depthTest);
-void fontQueueColorState(int mask);
 void xglFontSetColorIndex(int index);
 void xglFontSetColorScale(int scale);
 int xglFontGetColorIndex(void);

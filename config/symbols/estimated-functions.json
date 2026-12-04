@@ -44442,7 +44442,7 @@
      2
     ],
     [
-     "func_0021AF70",
+     "pagedTableDrawPage",
      2207600,
      1444,
      2
@@ -44460,13 +44460,13 @@
      2
     ],
     [
-     "func_0021B948",
+     "rectDrawCaptionPairBox",
      2210120,
      308,
      2
     ],
     [
-     "func_0021BA80",
+     "labelledValueBoxDraw",
      2210432,
      228,
      2
@@ -44502,7 +44502,7 @@
      2
     ],
     [
-     "func_0021CB40",
+     "rosterColumnXGet",
      2214720,
      76,
      2
@@ -44532,7 +44532,7 @@
      2
     ],
     [
-     "func_0021D968",
+     "statValueDraw",
      2218344,
      208,
      2
@@ -44556,7 +44556,7 @@
      2
     ],
     [
-     "func_0021E9A8",
+     "highlightBarDraw",
      2222504,
      188,
      2
@@ -44586,19 +44586,19 @@
      2
     ],
     [
-     "func_0021F028",
+     "poolEntryRowDraw",
      2224168,
      568,
      2
     ],
     [
-     "func_0021F260",
+     "poolEntryListDraw",
      2224736,
      264,
      2
     ],
     [
-     "func_0021F368",
+     "cellColourGet",
      2225000,
      100,
      2

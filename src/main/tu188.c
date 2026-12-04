@@ -102,7 +102,7 @@ void xglFontResetState(void) {
 }
 
 /* Screen rectangle of one glyph run: screen origin, texel origin, size and the CLUT offset. */
-typedef struct FontRect {
+typedef struct GlyphRect {
     u16 screenX;
     u16 screenY;
     u16 texU;
@@ -110,14 +110,14 @@ typedef struct FontRect {
     u16 width;
     u16 height;
     u16 clutOffset;
-} FontRect;
+} GlyphRect;
 
 #define GS_TEX2_1 0x16
 
 s32 xglFontGetColorIndex(void);
 
 /* Queues one textured glyph rectangle (font texture, two sprite vertices) and submits the packet. */
-void xglFontQueueGlyphRect(FontRect *rect) {
+void xglFontQueueGlyphRect(GlyphRect *rect) {
     QueueRecord *cursor;
     QueueRecord *queueWriteStart;
     QueueRecord *queueBase;

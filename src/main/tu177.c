@@ -590,7 +590,7 @@ void equipMenuTableFill(PagedTable *table, s32 character, u8 *itemIds, s32 slot)
     kind = slotKindResolve(slot);
     count = equipCandidatesCollect(character, itemIds, slot);
     if (slot == 6 && equipDescriptorGet(*equipSlotGet(character, 5))->pairedItemId != 0) {
-        baseKey = 0x102;
+        baseKey = 2 | PAGED_TABLE_KEY_DISABLED;
     }
     entry = 0;
     if ((slot >= 1 && slot <= 4) || slot == 9) {
@@ -612,16 +612,16 @@ void equipMenuTableFill(PagedTable *table, s32 character, u8 *itemIds, s32 slot)
                     if (!unitSkillAnyHas(itemId)) {
                         continue;
                     }
-                    key |= 0x100;
+                    key |= PAGED_TABLE_KEY_DISABLED;
                 }
             } else if (itemCountGet(kind, itemId) == 0) {
                 if (!equipItemWearerCount(kind, itemId)) {
                     continue;
                 }
-                key |= 0x100;
+                key |= PAGED_TABLE_KEY_DISABLED;
             }
             if (!itemCharacterCanEquip(character, kind, itemId)) {
-                key |= 0x100;
+                key |= PAGED_TABLE_KEY_DISABLED;
             }
             pagedTableSetEntry(table, entry++, (void *) itemId, (u16) key);
         }

@@ -1132,7 +1132,6 @@ void xglFontSetAlphaScale(unsigned char scale);
 void fontQueueSpriteReset(void);
 void shardFieldUpdate(SeVoiceRecordsView *state);
 void xglFontFreeBuffer(void);
-void func_0021AF70(void *table, s32 a1, s32 a2, s32 a3);
 void func_0021ABB0(s32 a0, s32 a1, s32 a2, s32 a3);
 void func_0021CB90(s32 a0, s32 a1, void *a2, s32 a3);
 void xglFontResetState(void);
@@ -1156,7 +1155,7 @@ void seVoiceScreenDraw(void) {
     fontQueueColorState(0x80808080);
     xglFontSetAlphaScale(((SeVoiceRecordsView *) gSeVoiceState)->alpha1104);
     if (((SeVoiceRecordsView *) gSeVoiceState)->fadePhase >= 57) {
-        func_0021AF70(&((SeVoiceRecordsView *) gSeVoiceState)->commandMenu, 16, 47,
+        pagedTableDrawPage(&((SeVoiceRecordsView *) gSeVoiceState)->commandMenu, 16, 47,
                       (((SeVoiceRecordsView *) gSeVoiceState)->fadePhase - 56) << 1);
     }
     if (((SeVoiceRecordsView *) gSeVoiceState)->fadePhase >= 21) {
@@ -1281,8 +1280,6 @@ void func_0021FCE0(TiFrameSheet *sheet);
 void func_00220130(TiFrameSheet *sheet, s32 index, s32 mask);
 void sheetFrameSetCellAlpha(TiFrameSheet *sheet, s32 index, u64 alpha);
 void func_0021FAB8(s32 a, s32 b, void *table);
-void func_0021F260(s32 a, s32 b, s32 c, s32 d);
-void func_0021E9A8(s32 a, s32 b, s32 c, s32 d);
 void fontDrawSprite16(s32 x, s32 y);
 void fontDrawRotatedSpriteU232(TiFramePos *rect, s32 a, s32 b, s32 c);
 
@@ -1478,7 +1475,7 @@ void seVoicePanelDraw(s32 alpha) {
         } else {
             fontQueueColorState(0x73F98980);
         }
-        func_0021E9A8(0x8588, 0x83D8, 1600, 304);
+        highlightBarDraw(0x8588, 0x83D8, 1600, 304);
         if (((SeVoiceFrameView *) gSeVoiceState)->rowMode == 1) {
             fontQueueColorState(0x80767B5D);
         } else {
@@ -1542,9 +1539,9 @@ void seVoicePanelDraw(s32 alpha) {
     if (((SeVoiceFrameView *) gSeVoiceState)->scaleMode == 2) {
         xglFontSetColorScale(128);
         if (((SeVoiceFrameView *) gSeVoiceState)->voiceTable.filledEntryCount == 0) {
-            func_0021F260(272, 42, ((SeVoiceFrameView *) gSeVoiceState)->bitRowIndex, 0);
+            poolEntryListDraw(272, 42, ((SeVoiceFrameView *) gSeVoiceState)->bitRowIndex, 0);
         } else {
-            func_0021F260(
+            poolEntryListDraw(
                 272, 42, ((SeVoiceFrameView *) gSeVoiceState)->bitRowIndex,
                 (s32) pagedTableGetCurrentEntry(&((SeVoiceFrameView *) gSeVoiceState)->voiceTable));
         }

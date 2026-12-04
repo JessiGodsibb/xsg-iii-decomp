@@ -230,7 +230,6 @@ void xglFontQueueFrameCapLower(s32 x, s32 y) {
     queueCommit(cursor, queueWriteStart);
 }
 
-void fontQueueColorState(int mask);
 void fontQueueSprite(u16 startX, u16 startY, u16 endX, u16 endY);
 void fontQueueRectTwoColors(FontRect *rect, u32 firstColour, u32 secondColour, u32 colourNibbles);
 

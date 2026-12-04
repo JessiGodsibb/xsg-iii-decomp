@@ -1,4 +1,5 @@
 #include "common.h"
+#include "main/tu169.h"
 #include "shared.h"
 #include "main/tu173.h"
 #include "main/tu176.h"
@@ -112,10 +113,8 @@ void counterEntryAdvancePhase(McGauge *gauge)
 }
 
 int colorModulateByte(int sourceChannel, int scaleByte);
-void fontQueueColorState(int mask);
 void fontQueueSprite(u16 startX, u16 startY, u16 endX, u16 endY);
 void fontQueueLine(u16 startX, u16 startY, u16 endX, u16 endY);
-void func_0021E9A8(u16 x, u16 y, u16 width, u16 height);
 void xglFontPrintTitle(void);
 void xglFontPrintEscapeByte(int escapeArgument);
 void xglFontPrintExtendedColor(int red, int green, int blue);
@@ -179,19 +178,19 @@ void choicePromptDraw(McGauge *gauge, s32 visible, s32 y)
   if (visible)
   {
     fontQueueColorState(((u64) (u8) colorModulateByte(0x73, alpha) << 24) | 0xF98980);
-    func_0021E9A8(rect.left, rect.top + gauge->state * 0x160 + 0x1E0, gauge->width << 4, 0x160);
+    highlightBarDraw(rect.left, rect.top + gauge->state * 0x160 + 0x1E0, gauge->width << 4, 0x160);
   }
   else
   {
     fontQueueColorState(
         ((u64) (u8) colorModulateByte(colorModulateByte((u8) ((statusByte0Get() >> 2) + 0x20), gauge->negative),
                                       alpha) << 24) | 0xE3FF5F);
-    func_0021E9A8(rect.left, rect.top + 0x1E0, gauge->width << 4, 0x160);
+    highlightBarDraw(rect.left, rect.top + 0x1E0, gauge->width << 4, 0x160);
     fontQueueColorState(
         ((u64) (u8) colorModulateByte(colorModulateByte((u8) ((statusByte0Get() >> 2) + 0x20),
                                                         (u8) (0x80 - gauge->negative)),
                                       alpha) << 24) | 0xE3FF5F);
-    func_0021E9A8(rect.left, rect.top + 0x340, gauge->width << 4, 0x160);
+    highlightBarDraw(rect.left, rect.top + 0x340, gauge->width << 4, 0x160);
   }
   if (gauge->state == 0)
   {

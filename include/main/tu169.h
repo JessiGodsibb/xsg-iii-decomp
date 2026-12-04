@@ -4,10 +4,20 @@
 
 /* Functions of main/tu169 used by other TUs. */
 
+#include "main/tu185.h"
 #include "shared.h"
 
 /* Draw text in a box at (x, y) width pixels wide. */
 s32 func_0021EA68(s32 x, s32 y, u8 *text, s32 width);
 void func_0021EBD0(s32 x, s32 y, u8 *text, s32 width);
+
+/* Draws a half-width highlight bar of the font state's colour over the box at (x, y). */
+void highlightBarDraw(u16 x, u16 y, u16 width, u16 height);
+
+/* Draws the entry page of table at cell (x, y) plus its text box origin; reveal counts the fade-in steps. */
+void pagedTableDrawPage(PagedTable *table, s32 x, s32 y, s32 reveal);
+
+/* Draws the slot list of the kind 3 or kind 7 pool entry entryNumber at cell (x, y). */
+void poolEntryListDraw(s32 x, s32 y, s32 kind, s32 entryNumber);
 
 #endif /* INCLUDE_MAIN_TU169_H */
