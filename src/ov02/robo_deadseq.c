@@ -2,15 +2,15 @@
  * OV02 original TU 72: 0x00aa4a50..0x00aa52f8 (14 functions)
  */
 #include "common.h"
-#include "ov02/tu071.h"
-#include "ov02/tu016.h"
-#include "ov02/tu063.h"
-#include "ov02/tu065.h"
+#include "ov02/robo.h"
+#include "ov02/battle_drops.h"
+#include "ov02/kmisc.h"
+#include "ov02/kaogura.h"
 #include "ov02/robo_deadseq.h"
 #include "ov02/robo_script.h"
 #include "ov02/robo_param.h"
-#include "ov02/tu085.h"
-#include "ov02/tu090.h"
+#include "ov02/robo_menu.h"
+#include "ov02/sound_effect.h"
 #include "main/tu240.h"
 
 typedef int s32;
@@ -21,32 +21,40 @@ typedef unsigned char u8;
 #include "ov02/robo_battle.h"
 #include "ov02/robo_battle_table.h"
 
+/* Enemy death sequence timer thresholds: the voice and effect at 15, the last motion and the finish at 50. */
+#define ROBO_DEADSEQ_ENEMY_EFFECT_TIME 15.0f
+#define ROBO_DEADSEQ_ENEMY_FINISH_TIME 50.0f
+
 /* The type of its definition in main/xgl_2.c; not declared in xgl_2.h: that header redefines the struct XglCamera of
  * main/tu237.h, and main/filter.c needs a u32 declaration (1 byte differs with this one). */
 unsigned short xglSRand(void);
 
 void roboDeadseqSetMotion(BattleActor *robo, s32 motionIndex);
 
+/* Sets the actor's callback to motion 0 of roboMotionIdTable. */
 void roboDeadseqSetFirstMotion(BattleActor *robo) {
     roboDeadseqSetMotion(robo, 0);
 }
 
+/* Starts the death sequence: motion 3 when the unit's stats have bit 0x80, else motion 1 for a battle key below 0x12,
+ * else motion 2; then the unit rolls its drops. */
 void roboDeadseqStart(BattleActor *robo)
 {
     BattleUnitSide *unitSide;
-    BattleStats *stats;
+    BattleStats *actorStats;
 
     roboActorModeEnd(robo);
     unitSide = robo->battleUnit;
-    robo->sequencePhase = 1;
-    stats = 0;
+    robo->sequencePhase = ROBO_DEADSEQ_PHASE_STARTED;
+    actorStats = 0;
     if (unitSide != 0) {
-        stats = unitSide->stats;
+        actorStats = unitSide->stats;
     }
-    if (stats->motionFlags & 0x80) {
+    if (actorStats->motionFlags & 0x80) {
         roboDeadseqSetMotion(robo, 3);
+        /* kept: the empty do/while is a codegen spacer; without it STRICT fails (the store to deadSeqState moves). */
         do { } while (0);
-    } else if ((u32) robo->battle_key < 0x12U) {
+    } else if (robo->battleKey < 0x12U) {
         roboDeadseqSetMotion(robo, 1);
     } else {
         roboDeadseqSetMotion(robo, 2);
@@ -56,14 +64,17 @@ void roboDeadseqStart(BattleActor *robo)
     robo->deadSeqTimer = 0;
 }
 
+/* True while the death sequence is phase 1 to 3. */
 s32 roboDeadseqIsActive(BattleActor *robo) {
     return robo->sequencePhase - 1 < 3U;
 }
 
+/* True when the death sequence is done (phase 3). */
 s32 roboDeadseqIsDone(BattleActor *robo) {
-    return robo->sequencePhase == 3;
+    return robo->sequencePhase == ROBO_DEADSEQ_PHASE_DONE;
 }
 
+/* Puts the actor back to phase 0 (idle). */
 void roboDeadseqReset(BattleActor *robo) {
     robo->sequencePhase = 0;
 }
@@ -73,6 +84,8 @@ s32 roboRemainingEnemiesSet(s32);
 s32 roboOrderClearKey(s32);
 void publishEntryRecords(void);
 
+/* Releases the actor's battle slot: an enemy leaves the remaining count, then its order key is cleared and its source
+ * record released. */
 void roboDeadseqReleaseSlot(BattleActor *robo) {
     s32 enemyCount;
     s32 orderKey;
@@ -133,11 +146,11 @@ void roboDeadseqUpdatePlayer(BattleActor *robo)
 void roboDeadseqUpdateEnemy(BattleActor *robo)
 {
     if (robo->deadSeqState == 0) {
-        robo->sequencePhase = 2;
+        robo->sequencePhase = ROBO_DEADSEQ_PHASE_RUNNING;
         func_00AB1AE8(gRoboDeadseqThinkName, 5, robo, 0, 0);
         robo->deadSeqState = 1;
     } else if (robo->deadSeqState == 1) {
-        if (robo->deadSeqTimer >= 15.0f) {
+        if (robo->deadSeqTimer >= ROBO_DEADSEQ_ENEMY_EFFECT_TIME) {
             roboBattleUnitSlot(robo);
             if (ROBO_ACTOR_STATS(robo)->motionFlags & 0x01) {
                 seStartDefaultVoice(0x2A);
@@ -156,7 +169,7 @@ void roboDeadseqUpdateEnemy(BattleActor *robo)
             robo->deadSeqState = 2;
         }
     } else if (robo->deadSeqState == 2) {
-        if (robo->deadSeqTimer >= 50.0f) {
+        if (robo->deadSeqTimer >= ROBO_DEADSEQ_ENEMY_FINISH_TIME) {
             roboDeadseqSetMotion(robo, 4);
             roboDeadseqFinish(robo);
             robo->deadSeqState = 3;
@@ -167,44 +180,47 @@ void roboDeadseqUpdateEnemy(BattleActor *robo)
 
 INCLUDE_ASM("asm/nonmatchings/ov02/robo_deadseq", func_00AA4EB0);
 
+/* Does nothing. */
 void roboDeadseqNoop(void) {
 
 }
 
+/* Sets phase 3 (done) and flags the actor for removal (ROBO_ACTOR_FLAG_DEAD_SEQ_DONE). */
 void roboDeadseqFinish(BattleActor *robo) {
-    robo->sequencePhase = 3;
-    robo->actorFlags |= 0x800;
+    robo->sequencePhase = ROBO_DEADSEQ_PHASE_DONE;
+    robo->actorFlags |= ROBO_ACTOR_FLAG_DEAD_SEQ_DONE;
 }
 
 /* True when no unit with a handle is in death sequence phase 1 or 2. */
 s32 roboDeadseqNoneInProgress(void) {
-    s32 index;
-    s32 result;
+    s32 battleSlotIndex;
+    s32 noneInProgress;
     BattleActor *robo;
 
-    result = 1;
-    for (index = 0; index < ROBO_BATTLE_UNIT_COUNT; index++) {
-        robo = roboBattleUnitGet(index, gRoboDeadseqSourceFile, 0x173);
-        if (battleActorHasUnitHandle(robo) != 0 && (u32) (robo->sequencePhase - 1) < 2) {
-            result = 0;
+    noneInProgress = 1;
+    for (battleSlotIndex = 0; battleSlotIndex < ROBO_BATTLE_UNIT_COUNT; battleSlotIndex++) {
+        robo = roboBattleUnitGet(battleSlotIndex, gRoboDeadseqSourceFile, 0x173);
+        if (battleActorHasUnitHandle(robo) != 0 && (u32) (robo->sequencePhase - ROBO_DEADSEQ_PHASE_STARTED) < 2) {
+            noneInProgress = 0;
             break;
         }
     }
-    return result;
+    return noneInProgress;
 }
 
-s32 func_00AA5228(void) {
-    s32 index;
+/* True when a unit with a handle is in phase 2 and its stats have motion flag 0x80. (Placeholder name: no caller in src/ov02.) */
+s32 roboDeadseqAnyMotionFlagged(void) {
+    s32 battleSlotIndex;
     s32 found;
     BattleActor *robo;
-    BattleStats *stats;
+    BattleStats *actorStats;
 
     found = 0;
-    for (index = 0; index < ROBO_BATTLE_UNIT_COUNT; index++) {
-        robo = roboBattleUnitGet(index, gRoboDeadseqSourceFile, 0x185);
-        if (battleActorHasUnitHandle(robo) != 0 && robo->sequencePhase == 2) {
-            stats = ROBO_ACTOR_STATS(robo);
-            if (stats->motionFlags & 0x80) {
+    for (battleSlotIndex = 0; battleSlotIndex < ROBO_BATTLE_UNIT_COUNT; battleSlotIndex++) {
+        robo = roboBattleUnitGet(battleSlotIndex, gRoboDeadseqSourceFile, 0x185);
+        if (battleActorHasUnitHandle(robo) != 0 && robo->sequencePhase == ROBO_DEADSEQ_PHASE_RUNNING) {
+            actorStats = ROBO_ACTOR_STATS(robo);
+            if (actorStats->motionFlags & 0x80) {
                 found = 1;
                 break;
             }
@@ -215,6 +231,7 @@ s32 func_00AA5228(void) {
 
 extern void (*roboMotionIdTable[])(BattleActor *);
 
+/* Sets the actor's callback to the motion roboMotionIdTable[motionIndex]. */
 void roboDeadseqSetMotion(BattleActor *robo, s32 motionIndex) {
     void (*callback)(BattleActor *);
 

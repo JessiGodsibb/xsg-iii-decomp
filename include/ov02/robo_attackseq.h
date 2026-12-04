@@ -4,7 +4,7 @@
 
 /* The attack sequence of ov02/robo_attackseq (also used by tu078 and tu079). */
 
-#include "ov02/tu003.h"
+#include "ov02/calc_hit.h"
 #include "ov02/robo_battle_table.h"
 
 /* The move script distance of roboAttackSeqSetupFlags for a far or unlevel attack (else 0). */
@@ -13,7 +13,7 @@
 #define ROBO_ATTACK_SEQ_STATE_COUNT 7
 
 /* RoboAttackSeq.attackFlags. */
-#define ROBO_ATTACK_FLAG_REFRESH_ON_DONE 0x01 /* the slot record asks for OV02_SLOT_REFRESH_ON_DONE */
+#define ROBO_ATTACK_FLAG_REFRESH_ON_DONE 0x01 /* the slot record asks for BATTLE_SLOT_REFRESH_ON_DONE */
 #define ROBO_ATTACK_FLAG_NEAR 0x04          /* the actors are within range of each other (roboActorsAreNear) */
 #define ROBO_ATTACK_FLAG_TARGET_ABOVE 0x08  /* the second actor is higher */
 #define ROBO_ATTACK_FLAG_TARGET_BELOW 0x10  /* the second actor is lower */
@@ -35,19 +35,19 @@ typedef struct RoboAttackSeq {
     int attackPhase;                    /* 0x00: 1 while the callback runs in roboAttackSeqUpdate */
     RoboAttackSeqHandler handler;       /* 0x04 */
     int idleFrames;                     /* 0x0C: counts up to 0x14 before the start poll */
-    /* 0x10: the record of the running attack, a tech record for a queued command; func_00AAAAA0 also stores action and
+    /* 0x10: the record of the running attack, a tech record for a queued command; roboCommandSubmit also stores action and
      * battle slot records here. */
     CombatCommand *tech;
     const char *attackName;             /* 0x14: the %s of roboAttackSeqStartMoveScript's failure message */
     int bonusState;                     /* 0x18: 0 undecided, 1 no bonus (set when a record state is posted), 2 bonus granted */
     unsigned int unk_1C;                /* 0x1C: 0..2, selects the result of func_00AAB628 */
-    int unk_20;                         /* 0x20: func_00AA8210 and func_00AA8390 clear it with the role exchange */
+    int unk_20;                         /* 0x20: roboAttackSeqStartSwappedFlagsOne and roboAttackSeqStartSwappedFlagsTwo clear it with the role exchange */
     int startRequested;                 /* 0x24 */
-    /* 0x28: roboAttackSeqUpdateBonus sets 10 and func_00AAAAA0 clears it; func_00AAA0F8 decrements it while positive,
+    /* 0x28: roboAttackSeqUpdateBonus sets 10 and roboCommandSubmit clears it; func_00AAA0F8 decrements it while positive,
      * then calls roboAttackSeqIsStartReady, which requires it to be <= 0. */
     int startDelayFrames;
-    int targetScriptPending;            /* 0x2C: set by func_00AA8180; the hit state restarts the target's script */
-    int attackStartPending;             /* 0x30: set by func_00AA8348; the hit state returns to as_state_attack_start */
+    int targetScriptPending;            /* 0x2C: set by roboAttackSeqBeginTargetScript; the hit state restarts the target's script */
+    int attackStartPending;             /* 0x30: set by roboAttackSeqBeginAttackStart; the hit state returns to as_state_attack_start */
     int keyRangeResetRequested;         /* 0x34: consumed by roboAttackSeqResetKeyRanges */
     /* 0x38: when nonzero, roboAttackSeqStartAttackerScript sets bit 3 of MoveScriptParam.selectFlags */
     int moveSelectBit3;
@@ -74,5 +74,8 @@ typedef struct RoboAttackSeq {
 RoboAttackSeq *roboAttackSeqGetState(void);
 void roboAttackSeqClear(void);
 void roboAttackSeqEnd(void);
+
+/* RoboAttackSeq.attackPhase value. RoboAttackSeq.attackPhase while the handler callback runs in roboAttackSeqUpdate (the header comment of attackPhase). */
+#define ROBO_ATTACK_PHASE_CALLBACK 1
 
 #endif /* INCLUDE_OV02_ROBO_ATTACKSEQ_H */

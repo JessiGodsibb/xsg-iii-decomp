@@ -180,21 +180,21 @@ typedef int s32;
 
 extern s32 movieListCount;
 extern s32 movieListCursor;
-extern u8 D_004B377F[];
+extern u8 gBattleSceneRunning[];
 extern PadRecord PadData;
-s32 func_0018F7E8(s32 size);
-s32 func_001B6520(s32 value);
-s32 func_001B6798(s32 value);
+s32 soundWorkBufferSize(s32 size);
+s32 poolBlockAlloc(s32 value);
+s32 poolBlockFree(s32 value);
 s32 func_001B6840(void);
 s32 func_001B3858(s32 value);
-s32 func_001B64D8(s32 a, s32 b);
+s32 poolInit(s32 a, s32 b);
 void movieListMenuFrame(void);
 void soundWorkSource(s32 a, s32 b, s32 c);
 void xglSleep(void);
 void xglRenderClearFrame(void);
 void xglRenderLockClear(void);
 
-/* Movie list screen: loads mov/sfd.lst into a buffer from func_001B6520 and shows it through movieListMenuFrame until
+/* Movie list screen: loads mov/sfd.lst into a buffer from poolBlockAlloc and shows it through movieListMenuFrame until
  * the held-and-pressed combination 0x08000100 is seen. The pressed bit 0x20 passes the selected line's text to func_001B3858. */
 void movieListScreen(void) {
     s32 listText;
@@ -203,16 +203,16 @@ void movieListScreen(void) {
     PadRecord pad;
 
     xglSleep();
-    func_001B64D8(0xE00000, 0xFEE50000);
+    poolInit(0xE00000, 0xFEE50000);
     func_001B6840();
-    listText = func_001B6520(func_001B6840());
+    listText = poolBlockAlloc(func_001B6840());
     lineCount = movieListLoadLines((char *) listText, (const char *) "mov/sfd.lst");
     movieListCount = lineCount;
     if (lineCount > 0) {
-        func_001B6798(listText);
-        soundSlot = func_0018F7E8(8);
-        soundWorkSource(0, func_001B6520(soundSlot), soundSlot);
-        D_004B377F[0] = 1;
+        poolBlockFree(listText);
+        soundSlot = soundWorkBufferSize(8);
+        soundWorkSource(0, poolBlockAlloc(soundSlot), soundSlot);
+        gBattleSceneRunning[0] = 1;
         if ((PadData.heldAndPressed & 0x08000100) != 0x08000100) {
             do {
                 if (PadData.pressed & 0x20) {

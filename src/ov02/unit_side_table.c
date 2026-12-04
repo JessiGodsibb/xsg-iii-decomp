@@ -10,6 +10,10 @@ void dataObjResetAll(void);
 
 #define OBJ_SLOT_COUNT 64         /* slots in objSlotTable */
 
+/* Bits of a unit side slot's claimAndSkipFlags word: the claim bit of battleSlotClaim, 0x2 and 0x4 the update and draw skip bits. */
+#define UNIT_SIDE_SKIP_UPDATE 0x2
+#define UNIT_SIDE_SKIP_DRAW 0x4
+
 struct ObjSlot;
 
 /* One 0xB0-byte slot of the 64-slot table objSlotTable.
@@ -36,6 +40,7 @@ void monsSlotReleaseRecord(void)
     battleSlotRelease();
 }
 
+/* Entries in the unit side table gUnitSideSlotTable (the unit-side slots of the battle units). */
 #define UNIT_SIDE_COUNT 9
 
 struct UnitSideSlot {
@@ -47,6 +52,7 @@ struct UnitSideSlot {
 
 static struct UnitSideSlot gUnitSideSlotTable[UNIT_SIDE_COUNT];
 
+/* Clears every unit side slot (battleSlotClear on each). */
 void unitSideClearAll(void)
 {
     int i;
@@ -56,8 +62,7 @@ void unitSideClearAll(void)
     }
 }
 
-#define UNIT_SIDE_SKIP_UPDATE 0x2
-
+/* Update sweep over the unit side table: runs each slot's update unless flags & UNIT_SIDE_SKIP_UPDATE. */
 void unitSideRunUpdate(void)
 {
     struct UnitSideSlot *unitSideSlot;
@@ -72,8 +77,7 @@ void unitSideRunUpdate(void)
     }
 }
 
-#define UNIT_SIDE_SKIP_DRAW 0x4
-
+/* Draw sweep over the unit side table: runs each slot's draw unless flags & UNIT_SIDE_SKIP_DRAW. */
 void unitSideRunDraw(void)
 {
     struct UnitSideSlot *unitSideSlot;
@@ -88,6 +92,7 @@ void unitSideRunDraw(void)
     }
 }
 
+/* Claims the first free unit side slot and returns it as a unit, or 0 when all slots are claimed. */
 BattleUnit *unitSideClaim(void)
 {
     struct UnitSideSlot *unitSideSlot;
@@ -110,6 +115,7 @@ void unitSideRelease(struct BattleUnit *battleUnit) {
 
 void unitSideClearAll(void);
 
+/* Clears the task table, the monster callback table and the unit side table. */
 void battleClearTaskAndSlotTables(void)
 {
     battleTaskClearAll();
@@ -125,7 +131,11 @@ void battleResetCallbacksAndTables(void) {
 
 void unitSideRunUpdate(void);
 
-void menuSceneUnloadAssets(void)
+/*
+ * Per-frame update of every table, called once a frame by battleSceneLoop (mons_slot.c). The published name is
+ * battleRunUpdateAll; the name the code proves is battleRunUpdateAll (report), the X2 homolog ov01UpdateAll.
+ */
+void battleRunUpdateAll(void)
 {
     battleCallbackSlotsRunUpdate();
     battleTaskRunUpdate();
@@ -135,6 +145,7 @@ void menuSceneUnloadAssets(void)
 
 void unitSideRunDraw(void);
 
+/* Draw pass over every table, in the order the monster, unit side and task sweeps run. */
 void battleRunDrawAll(void)
 {
     monsSlotRunDraw();

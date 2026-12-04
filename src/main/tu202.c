@@ -383,8 +383,8 @@ void sdvStoreValue();
 void studioCameraAt();
 void pxySetHeaderScanEnabled();
 void motionViewerDrawMessage();
-void func_002911C0();
-void func_002912B0();
+void XenoActorDoit();
+void XenoActorDisp();
 void xglRenderClearFrame();
 
 /* Movie menu loop: sets up the heaps, actor pool and studio camera, then runs until the held-and-pressed combination
@@ -478,8 +478,8 @@ void movieMenuRun(void) {
             holdState = 1;
         }
         motionViewerDrawMessage();
-        func_002911C0();
-        func_002912B0();
+        XenoActorDoit();
+        XenoActorDisp();
         ((void (*)()) xglSleep)();
     }
     sdvStoreValue(0);

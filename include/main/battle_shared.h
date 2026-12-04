@@ -41,11 +41,11 @@ typedef struct SbThreadBlock {
     SbThreadEntryTable *threadEntryTable; /* +0x28 */
 } SbThreadBlock;
 
-typedef struct Ov02ExpRecord {
+typedef struct ExpRecord {
     int exp;                            /* +0x00 */
     int expToNext;                      /* +0x04: points left to the next level */
     int expPoints;                      /* +0x08 */
-    unsigned short growth[11];          /* +0x0C: the applied part of Ov02FormEntry's growth targets */
+    unsigned short growth[11];          /* +0x0C: the applied part of PartyGrowthEntry's growth targets */
     unsigned char slotFlags[11];        /* +0x22: one bit per slot number */
     unsigned char itemFlags[11];        /* +0x2D: one bit per item number */
     unsigned char flagBits[15];         /* +0x38 */
@@ -55,10 +55,10 @@ typedef struct Ov02ExpRecord {
         unsigned short up;
         short sv;
     } actionCounts[4];
-} Ov02ExpRecord;
+} ExpRecord;
 
 /* The battle counters of one party member. */
-typedef struct Ov02PlayerCounter {
+typedef struct BattlePlayerCounter {
     signed char level;                  /* +0x00 */
     int battleEntryCount;               /* +0x04 */
     int skillCount;                 /* +0x08 */
@@ -66,10 +66,10 @@ typedef struct Ov02PlayerCounter {
     short weaponRight;
     short armor;
     short accessories[3];             /* +0x12 */
-} Ov02PlayerCounter;
+} BattlePlayerCounter;
 
 /* The battle counters of one E.S. (units 13..16). */
-typedef struct Ov02EsCounter {
+typedef struct BattleEsCounter {
     int battleEntryCount;               /* +0x00 */
     short weaponLeft;                   /* +0x04: the left and right weapon, the parts and the disks */
     short weaponRight;
@@ -77,31 +77,31 @@ typedef struct Ov02EsCounter {
     short generator;
     short cpu;
     short disks[10];            /* +0x0E */
-} Ov02EsCounter;
+} BattleEsCounter;
 
 /* The battles of one mode, then the ones with a formation of gBossFormationIds (the bosses). */
-typedef struct Ov02ModeCounter {
+typedef struct BattleModeCounter {
     int count;                          /* +0x00 */
     int frames;                         /* +0x04 */
     int turns;                          /* +0x08 */
     int bossCount;                    /* +0x0C */
     int bossFrames;                   /* +0x10 */
     int bossTurns;                    /* +0x14 */
-} Ov02ModeCounter;
+} BattleModeCounter;
 
-typedef struct Ov02CounterBody {
-    Ov02PlayerCounter players[10];      /* +0x000 */
-    Ov02EsCounter es[4];           /* +0x0F0 */
-    Ov02ModeCounter modes[2];           /* +0x180 */
+typedef struct BattleCounterBody {
+    BattlePlayerCounter players[10];      /* +0x000 */
+    BattleEsCounter es[4];           /* +0x0F0 */
+    BattleModeCounter modes[2];           /* +0x180 */
     int artsUses[88];                   /* +0x1B0: the use count; the top bit is set when a unit owns the item */
     int etherUses[88];                   /* +0x310 */
     int specialUses[54];                 /* +0x470 */
-} Ov02CounterBody;
+} BattleCounterBody;
 
-typedef struct Ov02BattleCounterBlock {
+typedef struct BattleCounterBlock {
     int startPosition;                  /* +0x000: a message number */
     int endPosition;                    /* +0x004 */
-    Ov02CounterBody body;               /* +0x008 */
+    BattleCounterBody body;               /* +0x008 */
     int playTime;                       /* +0x550: seconds */
     int battleCount;                    /* +0x554 */
     int escapeCount;                     /* +0x558: battles with the advance status 3 */
@@ -109,7 +109,7 @@ typedef struct Ov02BattleCounterBlock {
     int segmentCount;                   /* +0x560 */
     int boostCount;            /* +0x564 */
     int chargeCount;            /* +0x568 */
-} Ov02BattleCounterBlock;
+} BattleCounterBlock;
 
 /* Where a unit starts the battle. */
 typedef struct FormationRecord {
@@ -135,11 +135,37 @@ typedef struct BattleStatusBlock {
 
 extern SbThreadBlock gSbThreadBlock;
 extern BattleStats gBattleKeySlots[];
-extern Ov02ExpRecord gOv02ExpRecords[];
+extern ExpRecord gExpRecords[];
 extern int partyRecordTable[];
 extern int enemyRecordTable[];
 extern BattleStatusBlock D_004CC320;
-extern Ov02BattleCounterBlock gOv02BattleCounters;
-extern unsigned char ov02DataSectionTable[];
+extern BattleCounterBlock gBattleCounters;
+extern unsigned char battleDataSectionTable[];
+
+/* Layout of the experience record ExpRecord (main/battle_shared.h): EXP_RECORD_SIZE bytes per record. The flag arrays hold 11 bytes of slot flags, 11 bytes of item flags and 15 bytes of flag bits. */
+#define EXP_RECORD_SIZE 0x58
+#define EXP_SLOT_FLAG_BITS 0x58
+#define EXP_ITEM_FLAG_BITS 0x58
+#define EXP_FLAG_BITS 120
+#define EXP_RECORD_ACTION_KEYS 4
+#define EXP_RECORD_GROWTH_COUNT 11
+
+/* The top bit of an artsUses, etherUses or specialUses entry: the unit owns the number. Its low 31 bits are the use count. */
+#define BATTLE_COUNTER_OWNED_FLAG 0x80000000
+
+/* The array sizes of BattleCounterBody: item numbers 1..88 index artsUses, slot numbers 1..88 etherUses, action key numbers 1..54 specialUses. */
+#define ITEM_NUMBER_COUNT 0x58
+#define SLOT_NUMBER_COUNT 0x58
+#define ACTION_KEY_NUMBER_COUNT 0x36
+
+/* escapeCount counts the battles whose advance status is 3. */
+#define ADVANCE_STATUS_ESCAPED 3
+
+/* The top bit of an artsUses, etherUses or specialUses entry: the unit owns the number. The low 31 bits are the count. */
+#define BATTLE_COUNTER_USE_MASK 0x7FFFFFFF
+
+/* One hour and one minute, in seconds. */
+#define SECONDS_PER_HOUR 3600
+#define SECONDS_PER_MINUTE 60
 
 #endif

@@ -4,7 +4,7 @@
 
 #include "main/battle_shared.h"
 #include "shared.h"
-#include "ov02/tu071.h"
+#include "ov02/robo.h"
 #include "ov02/tu060.h"
 
 void battleEntryClearPools(void);

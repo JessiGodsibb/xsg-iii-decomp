@@ -1,95 +1,79 @@
 {
  "provenance": "estimated",
  "text": {
-  "ov04/tu000": [
+  "ov04/actor": [
    "0x00a80000",
-   "0x00a802a0"
-  ],
-  "ov04/tu001": [
-   "0x00a802a0",
-   "0x00a80930"
-  ],
-  "ov04/tu002": [
-   "0x00a80930",
    "0x00a864a8"
   ],
-  "ov04/tu003": [
+  "ov04/board_setup": [
    "0x00a864a8",
    "0x00a870a8"
   ],
-  "ov04/tu004": [
+  "ov04/board_play": [
    "0x00a870a8",
    "0x00a8deb0"
   ],
-  "ov04/tu005": [
+  "ov04/screen_modes": [
    "0x00a8deb0",
    "0x00a90940"
   ],
-  "ov04/tu006": [
+  "ov04/menus": [
    "0x00a90940",
    "0x00a974e0"
   ],
-  "ov04/tu007": [
+  "ov04/transform_pool": [
    "0x00a974e0",
    "0x00a98450"
   ],
-  "ov04/tu008": [
+  "ov04/hud": [
    "0x00a98450",
    "0x00a9a2a0"
   ],
-  "ov04/tu009": [
+  "ov04/background": [
    "0x00a9a2a0",
    "0x00a9a640"
   ],
-  "ov04/tu010": [
+  "ov04/edge_lights": [
    "0x00a9a640",
    "0x00a9a8d8"
   ],
-  "ov04/tu011": [
+  "ov04/helpers": [
    "0x00a9a8d8",
    "0x00a9a9d0"
   ],
-  "ov04/tu012": [
+  "ov04/password": [
    "0x00a9a9d0",
    "0x00a9c918"
   ],
-  "ov04/tu013": [
+  "ov04/options": [
    "0x00a9c918",
    "0x00a9d408"
   ],
-  "ov04/tu014": [
+  "ov04/voice": [
    "0x00a9d408",
    "0x00a9dd40"
   ],
-  "ov04/tu015": [
+  "ov04/text_util": [
    "0x00a9dd40",
    "0x00a9e368"
   ],
-  "ov04/tu016": [
+  "ov04/board_script": [
    "0x00a9e368",
    "0x00a9f6e0"
   ],
-  "ov04/tu017": [
+  "ov04/get": [
    "0x00a9f6e0",
-   "0x00a9fb30"
-  ],
-  "ov04/tu018": [
-   "0x00a9fb30",
-   "0x00a9fe40"
-  ],
-  "ov04/tu019": [
-   "0x00a9fe40",
    "0x00aa0c00"
   ],
-  "ov04/tu020": [
+  "ov04/minigame_main": [
    "0x00aa0c00",
    "0x00aa3d40"
   ],
-  "ov04/tu021": [
+  "ov04/best_records": [
    "0x00aa3d40",
    "0x00aa4248"
   ],
-  "ov04/tu022": [
+  "ov04/cd_read": [
    "0x00aa4248",
    "0x00aa4484"
   ]

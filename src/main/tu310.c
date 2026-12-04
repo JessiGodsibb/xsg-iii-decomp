@@ -1657,7 +1657,7 @@ void movieChannelsInit(void) {
 void xglSetOffsetValue(f32 value);
 void channelTableBegin(void *table);
 void XenoActorPoolInitDefault(void);
-s32 func_0028D670();
+s32 XenoActorAlloc();
 s32 testLoadFile(s32 *buf, const char *name);
 void xglStudioReset();
 void setCurrentStudio(s32 studio);
@@ -1686,14 +1686,14 @@ s32 movieTestInit(void) {
     latchLoadBuffer[0] = 0x00E00000;
     XenoActorPoolInitDefault();
     gMovieLatchTable05[0] = 0;
-    gMovieLatchTable05[1] = func_0028D670();
-    gMovieLatchTable05[2] = func_0028D670();
-    gMovieLatchTable05[3] = func_0028D670();
-    gMovieLatchTable05[4] = func_0028D670();
-    gMovieLatchTable05[5] = func_0028D670();
+    gMovieLatchTable05[1] = XenoActorAlloc();
+    gMovieLatchTable05[2] = XenoActorAlloc();
+    gMovieLatchTable05[3] = XenoActorAlloc();
+    gMovieLatchTable05[4] = XenoActorAlloc();
+    gMovieLatchTable05[5] = XenoActorAlloc();
     gMovieLatchTable02[0] = 0;
-    gMovieLatchTable02[1] = func_0028D670();
-    gMovieLatchTable02[2] = func_0028D670();
+    gMovieLatchTable02[1] = XenoActorAlloc();
+    gMovieLatchTable02[2] = XenoActorAlloc();
     gMovieLatchValue05 = gMovieLatchTable05[1];
     gMovieLatchValue02 = gMovieLatchTable02[1];
 

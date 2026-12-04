@@ -28,7 +28,7 @@ enum SlotFlags {
     SLOT_FLAGS_WIDTH = 0x7fffffff
 };
 
-/* The model (actor) a spawned slot object draws, allocated by func_0028D670. */
+/* The model (actor) a spawned slot object draws, allocated by XenoActorAlloc. */
 typedef struct SpawnedModel {
     s32 unmodeled_00;
     s32 active; /* +0x04 */
@@ -101,7 +101,7 @@ s32 RgDispModelNextId(void);
 
 SpawnSlot *RgDispModelAlloc(s32 id);
 
-SpawnedModel *func_0028D670(void);
+SpawnedModel *XenoActorAlloc(void);
 
 void RgDispModelSetLocal();
 
@@ -152,7 +152,7 @@ s32 flatSlotSpawn(SpawnRequest *request) {
         slot->update = func_001C7C48;
         state->spawnParam = request->spawnParam;
         state->clearedWord = 0;
-        model = func_0028D670();
+        model = XenoActorAlloc();
         slot->model = model;
         if (model == 0) {
             RgDispModelSetLocal(slot);

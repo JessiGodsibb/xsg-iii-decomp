@@ -6,8 +6,8 @@
 #include "main/tu173.h"
 #include "main/tu191.h"
 #include "ov04/main_calls.h"
-#include "ov02/tu009.h"
-#include "ov02/tu010.h"
+#include "ov02/battle_data_records.h"
+#include "ov02/battle_text.h"
 
 INCLUDE_ASM("asm/main/nonmatchings/tu169", func_00219C30);
 
@@ -514,10 +514,10 @@ void poolEntryListDraw(s32 x, s32 y, s32 kind, s32 entryNumber) {
 
     record = 0;
     if (kind == 3) {
-        record = ov02TargetEntryGet(entryNumber);
+        record = battleTargetEntryGet(entryNumber);
     }
     if (kind == 7) {
-        record = ov02MotionEntryGet(entryNumber);
+        record = battleMotionEntryGet(entryNumber);
     }
     if (record != 0) {
         for (i = 0; i < 4 && (i == 0 || record->items[i] != 0); i++) {

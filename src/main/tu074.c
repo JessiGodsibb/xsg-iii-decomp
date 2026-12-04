@@ -89,7 +89,7 @@ extern unsigned char RgDispModelResetTable[];
 ActorScanEntry *actorScanEntryFind(s32 bound);
 s32 bitmapSecondTestBit(s32 bit);
 ActorObject *RgDispModelAlloc(s32 index);
-DisplayModelState *func_0028D670(void);
+DisplayModelState *XenoActorAlloc(void);
 void RgDispModelSetLocal(ActorObject *actor);
 void payloadSectionsLocate(DisplayModelState *state, s32 value);
 u8 *indexedTableGet();
@@ -160,7 +160,7 @@ s32 actorScanLookupStart(ActorScanRequest *lookupRequest) {
         actor->actorFlags |= 8;
         break;
     }
-    displayState = func_0028D670();
+    displayState = XenoActorAlloc();
     actor->displayState = displayState;
     if (displayState == 0) {
         RgDispModelSetLocal(actor);

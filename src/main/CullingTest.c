@@ -17,11 +17,11 @@ typedef struct CullingTestPathTable {
 } CullingTestPathTable;
 
 extern PadRecord PadData[2];
-XenoActor *func_0028D670(void);
+XenoActor *XenoActorAlloc(void);
 int XenoActorRebuildBuffers(XenoActor *actor);
 void func_0019C538(int rsrc);
-void func_002911C0(void);
-void func_002912B0(void);
+void XenoActorDoit(void);
+void XenoActorDisp(void);
 void XenoActorPoolInitDefault(void);
 void XenoActorReleaseAll(void);
 void XenoActorSetHoldFlag(void);
@@ -68,7 +68,7 @@ void cullingTestMain(void) {
     camera->cameraState = 2;
     xglCameraSetPadPort(camera, 0);
 
-    mapActor = func_0028D670();
+    mapActor = XenoActorAlloc();
     if (mapActor == 0) {
         assertFailed("pMap", "CullingTest.euc.c", 65);
     }
@@ -85,7 +85,7 @@ void cullingTestMain(void) {
     actorPaths = actorPathTable.actor;
     actorSlot = actors;
     for (i = 0; i < 2; i++) {
-        *actorSlot = func_0028D670();
+        *actorSlot = XenoActorAlloc();
         (*actorSlot)->rsrc[XAct_Rsrc_MDL] = testLoadFile(&loadCursor, actorPaths->mdl);
         (*actorSlot)->rsrc[XAct_Rsrc_TEX] = testLoadFile(&loadCursor, actorPaths->tex);
         (*actorSlot)->rsrc[XAct_Rsrc_XHR] = testLoadFile(&loadCursor, actorPaths->xhr);
@@ -133,7 +133,7 @@ void cullingTestMain(void) {
                 holdMode = 2;
             }
             if (holdMode != 1) {
-                func_002911C0();
+                XenoActorDoit();
             }
             if (holdMode == 1) {
                 XenoActorSetHoldFlag();
@@ -143,7 +143,7 @@ void cullingTestMain(void) {
             if (holdMode == 2) {
                 holdMode = 1;
             }
-            func_002912B0();
+            XenoActorDisp();
             xglSleep();
         } while ((PadData[0].heldAndPressed & (PAD_SELECT | (PAD_START << 16))) !=
                  (PAD_SELECT | (PAD_START << 16)));

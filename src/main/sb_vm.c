@@ -89,10 +89,10 @@ extern void func_A85B50(void);
 extern void func_A96EA8(int mode);
 extern void func_A85C68(void);
 extern void runWithStateBlockOnce(int mode);
-extern int D_00551304;
+extern int gSoftResetPressed;
 extern int D_004C83D0[];
 
-/* Resets the render, sound and VM block state, then runs the state block once unless D_00551304 is set. */
+/* Resets the render, sound and VM block state, then runs the state block once unless gSoftResetPressed is set. */
 void func_001D1108(void)
 {
     int blockMode;
@@ -107,7 +107,7 @@ void func_001D1108(void)
     soundSlotSetDriverParam(1, 0);
     func_A8E160();
     func_AB1A38();
-    D_00551304 = 0;
+    gSoftResetPressed = 0;
     if (gSbThreadBlock.threadFlags & 1) {
         func_A9FF88();
         func_AA00F8();
@@ -135,7 +135,7 @@ void func_001D1108(void)
     if (blockStatusWord & 0x10) {
         stateMode |= 4;
     }
-    if (D_00551304 == 0) {
+    if (gSoftResetPressed == 0) {
         runWithStateBlockOnce(stateMode);
     }
     xglCullingDisable();
@@ -1826,7 +1826,7 @@ int sbOpSwitch(SbThread *thread)
     return 0;
 }
 
-int D_00551304 = 0;
+int gSoftResetPressed = 0;
 
 signed char sbOpLengthTable[104] = {
     1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1,

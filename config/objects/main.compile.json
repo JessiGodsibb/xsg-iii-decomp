@@ -932,10 +932,10 @@
     "-g"
    ]
   },
-  "rg_heap_debug": {
+  "heap_test": {
    "id": "main/tu050",
    "ordinal": 50,
-   "path": "src/main/rg_heap_debug.c",
+   "path": "src/main/heap_test.c",
    "kind": "gcc",
    "category": "game",
    "in_scope": true,
@@ -4010,10 +4010,10 @@
     "-g"
    ]
   },
-  "test_222": {
+  "test": {
    "id": "main/tu222",
    "ordinal": 222,
-   "path": "src/main/test_222.c",
+   "path": "src/main/test.c",
    "kind": "gcc",
    "category": "game",
    "in_scope": true,
@@ -7734,10 +7734,10 @@
     "-g"
    ]
   },
-  "sef": {
+  "seft": {
    "id": "main/tu131",
    "ordinal": 131,
-   "path": "src/main/sef.c",
+   "path": "src/main/seft.c",
    "kind": "gcc",
    "category": "game",
    "in_scope": true,
@@ -7879,7 +7879,36 @@
    },
    "evidence": "reports/x3-compiler-calibration.md",
    "all_functions_accepted": false,
-   "accepted_functions": "0/65",
+   "accepted_functions": "0/57",
+   "assembler_options": [
+    "-g"
+   ]
+  },
+  "XenoActorEvent_Effect": {
+   "id": "main/tu212",
+   "ordinal": 212,
+   "path": "src/main/XenoActorEvent_Effect.c",
+   "kind": "gcc",
+   "category": "game",
+   "in_scope": true,
+   "mode": "asm",
+   "language": "c",
+   "compiler_profile": "ee-gcc2_96-realconv-lp7",
+   "flags": [
+    "-O2",
+    "-G4"
+   ],
+   "assembler": "LA29-vsqrt-swap-g (corrected ee-as with the per-object flag -g)",
+   "owners": {
+    ".text": "c",
+    ".data": "asm",
+    ".rodata": "asm",
+    ".lit4": "asm",
+    ".sdata": "asm"
+   },
+   "evidence": "reports/x3-compiler-calibration.md",
+   "all_functions_accepted": false,
+   "accepted_functions": "0/8",
    "assembler_options": [
     "-g"
    ]

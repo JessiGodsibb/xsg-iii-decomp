@@ -16,7 +16,7 @@
 #include "main/tu160.h"
 #include "main/tu162.h"
 #include "main/tu156.h"
-#include "ov02/tu015.h"
+#include "ov02/battle_unit_slots.h"
 
 void *memset(void *destination, int value, unsigned int count);
 
@@ -1825,7 +1825,7 @@ unsigned char *stateBlockGet(void);
 void pxySetColorScale(void *colorScale);
 void pxyEnableFlag8(void);
 void movieStepIfActive(void);
-void func_002912B0(void);
+void XenoActorDisp(void);
 void xglPadSetRepeat(s32 a, s32 b, s32 c, s32 d);
 
 /* Builds the save screen menus, the first thumbnail and the file read for the current mode, then runs the attack sequence. */
@@ -1882,7 +1882,7 @@ void saveScreenSetup(void) {
                 pxySetColorScale(stateBlockGet() + 0x850);
                 pxyEnableFlag8();
                 movieStepIfActive();
-                func_002912B0();
+                XenoActorDisp();
                 statusBlockFrameUpdate();
             }
             scratchpadSendCmd23Mode0(&command);
@@ -1944,7 +1944,7 @@ s32 saveScreenRun(s32 mode) {
         pxySetColorScale(stateBlockGet() + 0x850);
         pxyEnableFlag8();
         movieStepIfActive();
-        func_002912B0();
+        XenoActorDisp();
         statusBlockFrameUpdate();
     }
     gVsyncsPerFrame = 1;

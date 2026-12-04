@@ -35,7 +35,7 @@ s32 runGuardedStepFallback(void) {
 }
 
 extern unsigned char stateKeyTableRoot[];
-void func_001B5F28();
+void xglCdWaitQueueDrain();
 void xcBlockClear(void *block);
 
 void tableSubmitRequest(void) {
@@ -44,8 +44,8 @@ void tableSubmitRequest(void) {
     xcBlockClear(&packet);
     packet.key = 0x0900000A;
     packet.buffer = stateKeyTableRoot;
-    func_001B70F0(&packet);
-    func_001B5F28(0, 0, 0);
+    xcLoadFile(&packet);
+    xglCdWaitQueueDrain(0, 0, 0);
 }
 
 s32 tableGetWord(u8 *table, s32 offset);
@@ -292,7 +292,7 @@ void runGuardedStep(void) {
 
 
 void clearSaveTables(void);
-void func_001BAFB8(void);
+void Game(void);
 void func_00225108(void);
 void tuStateStartupReset(void);
 s32 jpegBuffersRelease(void);
@@ -309,7 +309,7 @@ void *xglStudioGetActiveCamera(void);
 void xglSleep(void);
 void tuStateDraw(void);
 void allocateBuffers(void);
-extern u8 D_004C8390[];
+extern u8 gRenderStateBlock[];
 extern void (*gGameLoopCallbacks[])(void);
 extern u8 gGameLoopRuntimeStorage[];
 extern u8 gSavedPlacement[];
@@ -337,9 +337,9 @@ s32 tuStateMachineRun(void) {
         case 2: {
             TuState *state = (&D_005FA500);
             jpegBuffersRelease();
-            func_001B5F28(3, 0, 0);
+            xglCdWaitQueueDrain(3, 0, 0);
             gVsyncsPerFrame = 2;
-            func_001BAFB8();
+            Game();
             gVsyncsPerFrame = 1;
             xglRenderLockClear();
             *(s32 *) ((u8 *) xglStudioGetActiveCamera() + 4) = 4;
@@ -384,7 +384,7 @@ s32 tuStateMachineRun(void) {
             break;
         }
         case 3: {
-            void **callbackBlock = (void **) D_004C8390;
+            void **callbackBlock = (void **) gRenderStateBlock;
             callbackBlock[17] = 0;
             narrEvPlayEpisode(0);
             callbackBlock[17] = (void *) tuStateDraw;
@@ -401,7 +401,7 @@ s32 tuStateMachineRun(void) {
             break;
         }
         case 4: {
-            void **callbackBlock = (void **) D_004C8390;
+            void **callbackBlock = (void **) gRenderStateBlock;
             callbackBlock[17] = 0;
             narrEvPlayEpisode(1);
             callbackBlock[17] = (void *) tuStateDraw;
@@ -414,7 +414,7 @@ s32 tuStateMachineRun(void) {
             break;
         }
         case 5: {
-            void **callbackBlock = (void **) D_004C8390;
+            void **callbackBlock = (void **) gRenderStateBlock;
             callbackBlock[17] = 0;
             narrEvPlayEpisode(3);
             callbackBlock[17] = (void *) tuStateDraw;
@@ -443,8 +443,8 @@ void initStateTable(void);
 void decodeGroupRowsInit(void);
 void tuStateSheetLookupSetup(s32 index);
 void sineWavesReset(void);
-void func_001B6BD8();
-void func_001B64D8();
+void xcLoadTablesReset();
+void poolInit();
 void xglCdReadQueueClear();
 
 /*
@@ -459,9 +459,9 @@ void tuStateStartupReset(void) {
     gEnvFlags.color.green = 0;
     gEnvFlags.color.blue = 0;
     gEnvFlags.color.alpha = 0;
-    func_001B64D8(0xF00000, 0x1100000);
+    poolInit(0xF00000, 0x1100000);
     xglCdReadQueueClear();
-    func_001B6BD8();
+    xcLoadTablesReset();
     tableSubmitRequest();
     (&D_005FA500)->sheetIndex = 0;
     (&D_005FA500)->groupOneKeyOneLookup = 0;
@@ -1051,9 +1051,9 @@ void decodeGroupSelectTick(void) {
             switch (decodeCounterGetEnd(FRAME_DRAW)) {
             case 0:
                 if ((FRAME_DRAW->enabledMask & 0x1) != 0) {
-                    func_001B64D8(0xF00000, 0x1100000);
+                    poolInit(0xF00000, 0x1100000);
                     xglCdReadQueueClear();
-                    func_001B6BD8();
+                    xcLoadTablesReset();
                     allocateBuffers();
                     tuStateGet()->unk_3E0 = 0;
                     tuStateGet()->unk_3E8 = 0;
@@ -1067,9 +1067,9 @@ void decodeGroupSelectTick(void) {
                 break;
             case 1:
                 if ((FRAME_DRAW->enabledMask & 0x2) != 0) {
-                    func_001B64D8(0xE00000, 0x1200000);
+                    poolInit(0xE00000, 0x1200000);
                     xglCdReadQueueClear();
-                    func_001B6BD8();
+                    xcLoadTablesReset();
                     tuStateGet()->frameCallback = decodeTextSlotsInit;
                     callback = decodeTextSlotsInit;
                     callback();
@@ -1080,9 +1080,9 @@ void decodeGroupSelectTick(void) {
                 break;
             case 2:
                 if ((FRAME_DRAW->enabledMask & 0x4) != 0) {
-                    func_001B64D8(0xE00000, 0x1200000);
+                    poolInit(0xE00000, 0x1200000);
                     xglCdReadQueueClear();
-                    func_001B6BD8();
+                    xcLoadTablesReset();
                     *(s32 *) gGameLoopCallbacks = 0;
                     tuStateGet()->stateIndex = 4;
                 } else {
@@ -1092,9 +1092,9 @@ void decodeGroupSelectTick(void) {
                 break;
             case 3:
                 if ((FRAME_DRAW->enabledMask & 0x8) != 0) {
-                    func_001B64D8(0xE00000, 0x1200000);
+                    poolInit(0xE00000, 0x1200000);
                     xglCdReadQueueClear();
-                    func_001B6BD8();
+                    xcLoadTablesReset();
                     *(s32 *) gGameLoopCallbacks = 0;
                     tuStateGet()->stateIndex = 5;
                 } else {
@@ -1104,9 +1104,9 @@ void decodeGroupSelectTick(void) {
                 break;
             case 4:
                 if ((FRAME_DRAW->enabledMask & 0x10) != 0) {
-                    func_001B64D8(0xE00000, 0x1200000);
+                    poolInit(0xE00000, 0x1200000);
                     xglCdReadQueueClear();
-                    func_001B6BD8();
+                    xcLoadTablesReset();
                     *(s32 *) gGameLoopCallbacks = 0;
                     tuStateGet()->stateIndex = 6;
                 } else {
@@ -1485,19 +1485,19 @@ void decodeStateTickB(void) {
     decodeUpdate();
 }
 
-s32 func_001B6520();
+s32 poolBlockAlloc();
 
 void allocateBuffers(void) {
     s32 jpegSource;
     s32 jpegDestination;
 
-    jpegSource = func_001B6520(0x9800);
+    jpegSource = poolBlockAlloc(0x9800);
     (&D_005FA500)->jpegSource = jpegSource;
-    jpegDestination = func_001B6520(0x25000);
+    jpegDestination = poolBlockAlloc(0x25000);
     (&D_005FA500)->jpegDestination = jpegDestination;
 }
 
-s32 func_001B6798(void *payload);
+s32 poolBlockFree(void *payload);
 
 /*
  * Clears the JPEG source and destination buffers and frees the destination (and then the source) if set.
@@ -1513,10 +1513,10 @@ s32 jpegBuffersRelease(void) {
     jpegDestinationPtr = tuState->jpegDestination;
     freeStatus = clearedDestination;
     if (jpegDestinationPtr != 0) {
-        func_001B6798(jpegDestinationPtr);
+        poolBlockFree(jpegDestinationPtr);
         freeStatus = tuState->jpegDestination;
         if (freeStatus != 0) {
-            return func_001B6798(tuState->jpegSource);
+            return poolBlockFree(tuState->jpegSource);
         }
     }
     return freeStatus;
@@ -2519,7 +2519,7 @@ s32 masterFlagIsSet(void) {
 }
 
 extern unsigned char jpegDecodeStatus[];
-s32 func_001B60B8();
+s32 xglCdReadQueuedCount();
 s32 xglJpegDecode();
 
 void runJpegDecode(void)
@@ -2534,7 +2534,7 @@ void runJpegDecode(void)
     jpegDecodeStatus[0] = 0;
     return;
   }
-  pollStatus = func_001B60B8(0);
+  pollStatus = xglCdReadQueuedCount(0);
   if (pollStatus == 1)
   {
     memset(&jpegRequest[0], 0, 0x20);
@@ -2593,7 +2593,7 @@ s32 decodeRecordRead(s32 recordNumber) {
         request.callback = (void (*)(void *)) runJpegDecode;
         request.callbackParam = (int) tuState;
         result = xglCdReadRecordPrepare(&request);
-        func_001B5F28(0, 0, 0);
+        xglCdWaitQueueDrain(0, 0, 0);
     }
     return result;
 }
@@ -2679,7 +2679,7 @@ void func_002CF038(void **buffer, const char *path) {
     request.callback = 0;
     request.channel = 0;
     xglCdReadRecordPrepare(&request);
-    func_001B5F28(0, 0, 0);
+    xglCdWaitQueueDrain(0, 0, 0);
 }
 
 /* Initialized data, in address order. */

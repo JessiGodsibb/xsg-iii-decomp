@@ -4,22 +4,16 @@
 
 /* Bits of a slot record's flags word (CallbackSlot, TaskRecord, MonsActorRecord, UnitSideSlot, DataObjectSlot, ObjSlot):
  * the claim bit of battleSlotClaim, the update sweep skips a record with SKIP_UPDATE, the draw sweep with SKIP_DRAW. */
-#define BATTLE_SLOT_CLAIM 0x1
-
-#define BATTLE_SLOT_SKIP_UPDATE 0x2
-#define BATTLE_SLOT_SKIP_DRAW 0x4
-
-void battleSlotRelease();
 
 /* Entries in the two-entry callback slot table. */
-#define BATTLE_CALLBACK_SLOT_COUNT 2
 
 #include "ov02/tu025.h"
 
 static CallbackSlot battleCallbackSlotTable[BATTLE_CALLBACK_SLOT_COUNT];
 
-void battleSlotClear(void *slot) {
-    CallbackSlot *hookSlot = slot;
+/* Clears one slot record: the claim word and both hooks. Used on every slot table of this overlay. */
+void battleSlotClear(void *callbackSlot) {
+    CallbackSlot *hookSlot = callbackSlot;
 
     hookSlot->claimAndSkipFlags = 0;
     hookSlot->updateHook = 0;
@@ -36,10 +30,10 @@ int battleSlotClaim(int *claimFlags) {
 }
 
 /* Releases one slot: clears the claim bit and both callbacks. Same body as battleSlotClear. */
-void battleSlotRelease(CallbackSlot *slot) {
-    slot->claimAndSkipFlags = 0;
-    slot->updateHook = 0;
-    slot->drawHook = 0;
+void battleSlotRelease(CallbackSlot *callbackSlot) {
+    callbackSlot->claimAndSkipFlags = 0;
+    callbackSlot->updateHook = 0;
+    callbackSlot->drawHook = 0;
 }
 
 /* Returns nonzero while the claim bit 0x1 of *flags is set. */
@@ -50,6 +44,7 @@ int battleSlotInUse(int *claimFlags) {
     return 0;
 }
 
+/* Clears both entries of the callback table (battleSlotClear on each). */
 void battleCallbackSlotsClear(void) {
     int i;
 
@@ -96,6 +91,7 @@ void *battleCallbackSlotClaim(void) {
     return 0;
 }
 
-void battleCallbackSlotRelease(void *slot) {
-    battleSlotRelease(slot);
+/* Releases a callback slot taken by battleCallbackSlotClaim; same body as battleSlotRelease. */
+void battleCallbackSlotRelease(void *callbackSlot) {
+    battleSlotRelease(callbackSlot);
 }

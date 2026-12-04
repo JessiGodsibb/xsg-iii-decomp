@@ -7,7 +7,7 @@
 
 extern XglDirectQueueEntry *xglDirectQueueBuffer;
 extern int xglDirectQueueCount;
-extern XglRenderStateBlock D_004C8390;
+extern XglRenderStateBlock gRenderStateBlock;
 
 void nmlPacketGsInit(void);
 void nmlPacketAddGsFlushWide(void);
@@ -18,10 +18,10 @@ void nmlPacketAddGsFlushWide(void);
 /* XYZ2 vertex at (x, y) in pixels. */
 #define XY(x, y) GS_SET_XYZ((x) << 4, (y) << 4, 0)
 /* Half the frame size. */
-#define SCREEN_HALF_WIDTH ((s16) (D_004C8390.frame_width / 2))
-#define SCREEN_HALF_HEIGHT ((s16) (D_004C8390.frame_height / 2))
+#define SCREEN_HALF_WIDTH ((s16) (gRenderStateBlock.frame_width / 2))
+#define SCREEN_HALF_HEIGHT ((s16) (gRenderStateBlock.frame_height / 2))
 /* FRAME buffer width of the frame (64-pixel units). */
-#define SCREEN_FBW ((s16) (D_004C8390.frame_width / 64))
+#define SCREEN_FBW ((s16) (gRenderStateBlock.frame_width / 64))
 
 /* A line colour, one int per channel; func_0019D6F0 clamps a copy of it to 0..255. */
 typedef struct PxyLineColor {
@@ -121,14 +121,14 @@ void pxyFillFrameAlpha80(u32 frameMask, u32 frameBase)
     queueIndex = xglDirectQueueCount;
     cursor = (u64 *) &xglDirectQueueBuffer[queueIndex];
     start = cursor;
-    GS_PUT(cursor, GS_ZBUF_1, GS_SET_ZBUF(D_004C8390.zbuf_base, 1, 1));
-    GS_PUT(cursor, GS_FRAME_1, GS_SET_FRAME(frameBase, SCREEN_FBW, D_004C8390.psm, 0xFFFFFF));
+    GS_PUT(cursor, GS_ZBUF_1, GS_SET_ZBUF(gRenderStateBlock.zbuf_base, 1, 1));
+    GS_PUT(cursor, GS_FRAME_1, GS_SET_FRAME(frameBase, SCREEN_FBW, gRenderStateBlock.psm, 0xFFFFFF));
     GS_PUT(cursor, GS_TEST_1, GS_SET_TEST(0, 0, 0, 0, 0, 0, 1, 1));
     GS_PUT(cursor, GS_RGBAQ, GS_SET_RGBAQ(0, 0, 0, 0x80, GS_Q_ONE));
     GS_PUT(cursor, GS_PRIM, GS_SET_PRIM(6, 0, 0, 0, 0, 0, 0, 0, 0));
     GS_PUT(cursor, GS_XYZF2, XY(GS_ORIGIN - SCREEN_HALF_WIDTH, GS_ORIGIN - SCREEN_HALF_HEIGHT));
     GS_PUT(cursor, GS_XYZF2, XY(GS_ORIGIN + SCREEN_HALF_WIDTH, GS_ORIGIN + SCREEN_HALF_HEIGHT));
-    GS_PUT(cursor, GS_FRAME_1, GS_SET_FRAME(frameBase, SCREEN_FBW, D_004C8390.psm, frameMask));
+    GS_PUT(cursor, GS_FRAME_1, GS_SET_FRAME(frameBase, SCREEN_FBW, gRenderStateBlock.psm, frameMask));
     GS_PUT(cursor, GS_TEST_1, GS_SET_TEST(0, 0, 0, 0, 0, 0, 1, 2));
     xglDirectQueueCount = queueIndex + (((u32) cursor - (u32) start) >> 4);
     nmlPacketAddGsFlushWide();
@@ -146,7 +146,7 @@ void pxyModulateFrameByAlpha(int unusedFrameBase, float unusedScale)
     cursor = (u64 *) &xglDirectQueueBuffer[queueIndex];
     start = cursor;
     GS_PUT(cursor, GS_ALPHA_1, GS_SET_ALPHA(1, 2, 1, 2, 0));
-    GS_PUT(cursor, GS_ZBUF_1, GS_SET_ZBUF(D_004C8390.zbuf_base, 1, 1));
+    GS_PUT(cursor, GS_ZBUF_1, GS_SET_ZBUF(gRenderStateBlock.zbuf_base, 1, 1));
     GS_PUT(cursor, GS_TEST_1, GS_SET_TEST(0, 0, 0, 0, 0, 0, 1, 1));
     GS_PUT(cursor, GS_RGBAQ, GS_SET_RGBAQ(0x80, 0x80, 0x80, 0x80, GS_Q_ONE));
     GS_PUT(cursor, GS_PRIM, GS_SET_PRIM(6, 0, 0, 0, 1, 0, 0, 0, 0));

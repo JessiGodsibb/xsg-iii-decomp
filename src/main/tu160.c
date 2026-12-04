@@ -143,7 +143,7 @@ void stepValueTowardTarget(SteppedValue *stepped) {
 
 /* gSwapWordsFlag is the flag that says the two swapBlock below are exchanged. */
 extern s8 gSwapWordsFlag;
-extern unsigned char D_004C8390[];
+extern unsigned char gRenderStateBlock[];
 
 /* The two 32-bit swapBlock that the swap flag exchanges (fields at +0x38 and +0x44). */
 typedef struct SwapWordBlock {
@@ -153,7 +153,7 @@ typedef struct SwapWordBlock {
     s32 swapWordB;
 } SwapWordBlock;
 
-#define gSwapWordBlock (*(SwapWordBlock *) D_004C8390)
+#define gSwapWordBlock (*(SwapWordBlock *) gRenderStateBlock)
 
 typedef struct Cmd8Block {
     unsigned char packet[8];

@@ -481,7 +481,7 @@ void svDrawSendStaticRef(void)
     sceVif1PkRef(packet, svStaticRefQuadwords, svStaticRefQuadwordCount[0], 0, 0, 0);
 }
 
-extern s16 D_004C8390[];
+extern s16 gRenderStateBlock[];
 /* One GS register setting of a packed A+D packet. */
 typedef struct SvGsRegister {
     u64 value;
@@ -522,7 +522,7 @@ static inline void svViewCopyQuadword(Vector4 *copyDestination, Vector4 *copySou
 }
 
 /*
- * Uploads the per-frame view block to VU0: a 4-halfword camera block from D_004C8390 into
+ * Uploads the per-frame view block to VU0: a 4-halfword camera block from gRenderStateBlock into
  * D_00475540 and D_00475550, the unit and view matrices, the scale and offset vectors
  * (from the 3D list or the camera, by _draw3D) and the 0xA-quadword view block.
  */
@@ -551,14 +551,14 @@ void svUploadViewFrame(void) {
     sceVif1PkAddCode(packet, 0x11000000);
 
     if (svEffectSceneFlag != 0) {
-        scaled = D_004C8390[2] / 64;
-        lowHalf = ((u16 *) D_004C8390)[7];
-        highByte = D_004C8390[1];
+        scaled = gRenderStateBlock[2] / 64;
+        lowHalf = ((u16 *) gRenderStateBlock)[7];
+        highByte = gRenderStateBlock[1];
         D_004754E0[6].value = lowHalf | ((u64) scaled << 16) | ((u64) highByte << 24);
     } else {
-        scaled = D_004C8390[2] / 64;
-        lowHalf = ((u16 *) D_004C8390)[11];
-        highByte = D_004C8390[1];
+        scaled = gRenderStateBlock[2] / 64;
+        lowHalf = ((u16 *) gRenderStateBlock)[11];
+        highByte = gRenderStateBlock[1];
         D_004754E0[6].value = lowHalf | ((u64) scaled << 16) | ((u64) highByte << 24);
     }
 

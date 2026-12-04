@@ -28,7 +28,7 @@ enum SlotFlags {
     SLOT_FLAGS_WIDTH = 0x7fffffff
 };
 
-/* The model (actor) a spawned spawnSlot object draws, allocated by func_0028D670. */
+/* The model (actor) a spawned spawnSlot object draws, allocated by XenoActorAlloc. */
 typedef struct SpawnedModel {
     s32 unmodeled_00;
     s32 active; /* +0x04: set to 1 on creation */
@@ -148,7 +148,7 @@ struct GameWorldTables {
 
 struct GameWorldTables *stateBlockGet(void);
 SpawnSlot *RgDispModelAlloc(s32 flags);
-SpawnedModel *func_0028D670(void);
+SpawnedModel *XenoActorAlloc(void);
 void RgDispModelSetLocal(SpawnSlot *spawnSlot);
 float MMathCalcLengthXZ(const Vector4 *vector);
 Vector4 *MMathCalcAngleMatrixZ(Vector4 *outAngles, Matrix4 *matrix);
@@ -200,7 +200,7 @@ s32 childTableSlotSpawn(SpawnRequest *spawnRequest) {
     childState->tableRow = worldTables->childTable + childState->rowIndex * 112;
     childState->sourceMatrix = (Matrix4 *) ((u8 *) worldTables->matrixTable + worldTables->matrixTable->firstMatrixOffset) + spawnRequest->rowIndex;
     QuadwordCopyMatrixT0(childState->matrix, childState->sourceMatrix);
-    model = func_0028D670();
+    model = XenoActorAlloc();
     spawnSlot->model = model;
     if (model == 0) {
         RgDispModelSetLocal(spawnSlot);
@@ -338,7 +338,7 @@ int descriptorSlotSpawn(SpawnRequest *spawnRequest) {
         descriptorState->resourceKeyA = (descriptorState->descriptorFlags & 2) ? 0x2040188 : 0x2040187;
         descriptorState->resourceKeyB = func_001B93C0(0x17);
         descriptorState->scale = scale;
-        model = func_0028D670();
+        model = XenoActorAlloc();
         spawnSlot->model = model;
         if (model == 0) {
             RgDispModelSetLocal(spawnSlot);

@@ -104,7 +104,7 @@ void gameLoopStartMenuUpdate(void) {
     valueSlotChangeRequest(gGameLoopRuntime.slotId, gGameLoopRuntime.slotIndex);
 }
 
-void func_001B6AB0(void);
+void poolBlockWalkReport(void);
 void debugMenuLoop(void);
 void func_00A83D00(void);
 void cycleStepIdle(void);
@@ -117,7 +117,7 @@ void gameLoopDebugPadUpdate(void) {
     held = PadData[0].held;
     if (held & 0x100) {
         if (pressed & 1) {
-            func_001B6AB0();
+            poolBlockWalkReport();
         }
     }
     if (held & 4) {
@@ -139,9 +139,9 @@ void gameLoopDebugPadUpdate(void) {
 }
 
 void soundWorkSource(s32, s32, s32);
-s32 func_0018F7E8(s32);
-s32 func_001B6520(s32);
-s32 func_001B6918(s32, s32, s32, s32);
+s32 soundWorkBufferSize(s32);
+s32 poolBlockAlloc(s32);
+s32 poolBlockFindByTag(s32, s32, s32, s32);
 void poolBlockTagWordSet(s32, s32, s32);
 s32 soundWorkSourcesInit(void);
 
@@ -155,18 +155,18 @@ s32 soundWorkSourcesInit(void) {
         soundWorkSource(workSourceIndex, 0, 0);
         workSourceIndex += 1;
     } while (workSourceIndex < 4);
-    workBufferAddress = func_001B6918(0, 1, 0xCF800000, -1);
+    workBufferAddress = poolBlockFindByTag(0, 1, 0xCF800000, -1);
     if (workBufferAddress == 0) {
-        workBufferAddress = func_001B6520(0x100000);
+        workBufferAddress = poolBlockAlloc(0x100000);
         if (workBufferAddress == 0) {
             return 0;
         }
         poolBlockTagWordSet(workBufferAddress, 1, 0xCF800000);
     }
-    firstSourceSize = func_0018F7E8(7);
+    firstSourceSize = soundWorkBufferSize(7);
     soundWorkSource(0, workBufferAddress, firstSourceSize);
     workBufferAddress += firstSourceSize;
-    soundWorkSource(1, workBufferAddress, func_0018F7E8(8));
+    soundWorkSource(1, workBufferAddress, soundWorkBufferSize(8));
     return 1;
 }
 
@@ -425,7 +425,7 @@ void sefFlagSetBit26(void) {
     gGameLoopRuntime.loopFlags |= LOOP_FLAG_BIT26;
 }
 
-s32 func_0018FAC8(s32);
+s32 soundSongSelect(s32);
 s32 vmStreamPoll(s32);
 s32 func_001B9B88(s32);
 s32 func_A85A20();
@@ -437,16 +437,16 @@ void sceneOverlayReset(void) {
     func_AA0C30();
     xglCdLoadOverlay(2);
     xglRenderClearFrame();
-    func_0018FAC8(0);
+    soundSongSelect(0);
     soundWorkSourcesInit();
     vmStreamPoll(1);
     func_001B9B88(1);
     func_A85A20();
 }
 
-void func_001B64D8(s32 a, s32 b);
+void poolInit(s32 a, s32 b);
 void xglCdReadQueueClear(void);
-void func_001B6BD8(void);
+void xcLoadTablesReset(void);
 void memoryBanksTest(s32 flag);
 void hwStatusReady(void);
 void *memset(void *destination, int value, unsigned int count);
@@ -482,9 +482,9 @@ static inline s32 clearRenderThenSlotSet(void) {
 s32 gameRuntimeFullReset(void) {
     GameLoopBlock *loopRuntime;
 
-    func_001B64D8(0xE00000, 0x1200000);
+    poolInit(0xE00000, 0x1200000);
     xglCdReadQueueClear();
-    func_001B6BD8();
+    xcLoadTablesReset();
     memoryBanksTest(1);
     soundWorkSourcesInit();
     hwStatusReady();
@@ -503,7 +503,7 @@ s32 gameRuntimeFullReset(void) {
     soundStateReset();
     subsystemResetClearState();
     xglPadSetDefaults();
-    func_0018FAC8(0);
+    soundSongSelect(0);
     xglRenderClearDepth();
     xglRenderLockClear();
     xglPacketSetSendMode(0);
@@ -517,7 +517,7 @@ s32 gameRuntimeFullReset(void) {
     loopRuntime->displayFlags = 0;
     loopRuntime->loopFlags |= 0x100000;
     loopRuntime->subFlags |= 0x10010000;
-    func_001B6AB0();
+    poolBlockWalkReport();
     switch (gGameBootMode) {
     case 0:
     default:

@@ -155,7 +155,7 @@ int moviePlayerStartFile(MoviePlayerRecord *player, const char *name)
     return 0;
 }
 
-extern XglRenderStateBlock D_004C8390;
+extern XglRenderStateBlock gRenderStateBlock;
 /* BITBLTBUF of the frame upload: the destination page (the previous display page) in DBP as page * 32,
  * and DBW 8 (512 pixels). */
 #define MOVIE_BITBLTBUF_DBP_SHIFT 37
@@ -207,7 +207,7 @@ int moviePlayerUpdate(MoviePlayerRecord *player)
         player->frame_height = frame.height;
         makeGstransChain(player->dma_address, frame.image, player);
         dma_words = (u64 *) ((player->dma_address & 0x0FFFFFFF) | 0x20000000);
-        dma_words[4] = ((u64) D_004C8390.prev_dispfb_base << MOVIE_BITBLTBUF_DBP_SHIFT) | MOVIE_BITBLTBUF_DBW_512;
+        dma_words[4] = ((u64) gRenderStateBlock.prev_dispfb_base << MOVIE_BITBLTBUF_DBP_SHIFT) | MOVIE_BITBLTBUF_DBW_512;
         func_002F49F8(packet, player->dma_address, 0);
         player->frame_held = 1;
     }
@@ -235,7 +235,7 @@ int moviePlayerPause(MoviePlayerRecord *player, int value)
         packet = xglPacketGetCurrent();
         dma_address = player->dma_address;
         dma_words = (u64 *) ((dma_address & 0x0FFFFFFF) | 0x20000000);
-        dma_words[4] = ((u64) D_004C8390.prev_dispfb_base << MOVIE_BITBLTBUF_DBP_SHIFT) | MOVIE_BITBLTBUF_DBW_512;
+        dma_words[4] = ((u64) gRenderStateBlock.prev_dispfb_base << MOVIE_BITBLTBUF_DBP_SHIFT) | MOVIE_BITBLTBUF_DBW_512;
         func_002F49F8(packet, dma_address, 0);
     }
     return 0;

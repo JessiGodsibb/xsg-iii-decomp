@@ -9,7 +9,7 @@
 #include "quadword.h"
 #include "main/sef_132.h"
 
-/* Functions of src/main/sef.c called by src/main/sef_132.c. */
+/* Functions of src/main/seft.c called by src/main/sef_132.c. */
 struct SefLocalData;
 SefEntry *sefFindEntryById(int key);
 f32 sefGetEntryScale(s32 id);

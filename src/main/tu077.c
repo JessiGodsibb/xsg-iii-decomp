@@ -181,7 +181,7 @@ void streamBeginRecord(s32 handle, s32 a, s32 b, s32 c);
 void streamFlushNoop(void);
 void func_0027B450(s32 stream, s32 a, s32 b, s32 c);
 void func_0027AB00(s32 stream);
-SpawnModel *func_0028D670(void);
+SpawnModel *XenoActorAlloc(void);
 SpawnActor *RgDispModelAlloc(s32 key);
 typedef struct StateBlockHeader {
     s32 unmodeled_00;
@@ -264,7 +264,7 @@ s32 func_001C3FD0(SpawnParams *spawnParams) {
     spawnActor->release = emitterSlotRelease;
     spawnActor->effectHandle = 0;
     spawnState->valueAux = requestNameMappedPathGet(spawnParams->value);
-    actorModel = func_0028D670();
+    actorModel = XenoActorAlloc();
     spawnActor->actor = actorModel;
     if (actorModel == 0) {
         RgDispModelSetLocal(spawnActor);
@@ -426,7 +426,7 @@ int func_001C4410(SpawnParams *spawnParams) {
     spawnState->word08 = decodedRecord.word20;
     spawnState->word0C = decodedRecord.word24;
     spawnState->word10 = decodedRecord.word28;
-    actorModel = func_0028D670();
+    actorModel = XenoActorAlloc();
     spawnActor->actor = actorModel;
     if (actorModel == 0) {
         RgDispModelSetLocal(spawnActor);
@@ -593,7 +593,7 @@ SpawnActor *func_001C4778(void) {
     spawnActor->update = playerFrameUpdate;
     spawnActor->release = xenoActorReleaseSlots;
     spawnActor->effectHandle = 0;
-    actorModel = func_0028D670();
+    actorModel = XenoActorAlloc();
     spawnActor->actor = actorModel;
     if (actorModel == 0) {
         RgDispModelSetLocal(spawnActor);
@@ -778,7 +778,7 @@ typedef struct Payload {
 } Payload;
 
 s32 gameOverSlotAt();
-s32 func_001B6918();
+s32 poolBlockFindByTag();
 void xcLocatePayload(Payload **payload, s32 base);
 s32 XenoActorAttachChildToJoint(SpawnModel *actor, SpawnModel *child, s32 jointId);
 
@@ -792,11 +792,11 @@ s32 emitterActorAttachChild(SpawnModel *parentModel, s32 resourceKey, s32 jointI
     if (resourceKey == 0) {
         return 0;
     }
-    resourceBase = func_001B6918(0, 0, *(s32 *) gameOverSlotAt(resourceKey), -1);
+    resourceBase = poolBlockFindByTag(0, 0, *(s32 *) gameOverSlotAt(resourceKey), -1);
     if (resourceBase == 0) {
         return 0;
     }
-    childModel = func_0028D670();
+    childModel = XenoActorAlloc();
     __asm__ __volatile__("sqc2 vf0, 0(%0)" : : "r"(&childModel->position) : "memory");
     __asm__ __volatile__("sqc2 vf0, 0(%0)" : : "r"(&childModel->rotation) : "memory");
     __asm__ __volatile__("vmaxw.xyzw vf1, vf0, vf0w\n\tsqc2 vf1, 0(%0)" : : "r"(&childModel->scale) : "memory");
@@ -821,6 +821,6 @@ s32 emitterActorAttachChild(SpawnModel *parentModel, s32 resourceKey, s32 jointI
 
 unsigned char gEmitterModelTable[32768] = { 0 };
 unsigned char gFontBuffer[266240] = { 0 };
-char D_003635C0[196608] = { 0 };
-char D_003935C0[196608] = { 0 };
+char gSceneMode1File[196608] = { 0 };
+char gSceneMode0File[196608] = { 0 };
 unsigned char gBufferArena[16384] = { 0 };

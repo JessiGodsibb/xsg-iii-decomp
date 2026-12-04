@@ -28,9 +28,9 @@ void xglCdSetDiskStatus(s8 diskStatus) {
 extern u64 D_003EBBC0[];
 extern u64 D_003EBC20[];
 extern u64 D_003EBC40[];
-extern u16 D_004C8390[];
+extern u16 gRenderStateBlock[];
 /* The render state block at 0x004C8390 (include/main/xgl_render.h). */
-#define gRenderState (*(XglRenderStateBlock *) &D_004C8390)
+#define gRenderState (*(XglRenderStateBlock *) &gRenderStateBlock)
 
 /* Stride of one NarrEv entry (the NarrEvEntryTable records) and of one 0x7EC-byte text block of entryTextBlock. */
 #define NARR_EV_ENTRY_SIZE 0x290
@@ -551,7 +551,7 @@ void xglEnvelopeTableUpdate(EnvelopeTable *envelopeTable, s32 time) {
     }
 }
 
-void func_001B6798(int handle);
+void poolBlockFree(int handle);
 
 typedef struct NarrEvSlot {
     int primaryHandle;                       /* +0 */
@@ -576,9 +576,9 @@ void narrEvReleaseSlots(NarrEvState *narrState) {
     for (i = 0; i < NARR_EV_SLOT_COUNT; i++) {
         NarrEvSlot *decodeSlot = &narrState->decodeSlots[i];
         if (decodeSlot->primaryHandle != 0) {
-            func_001B6798(decodeSlot->primaryHandle);
+            poolBlockFree(decodeSlot->primaryHandle);
             decodeSlot->primaryHandle = 0;
-            func_001B6798(decodeSlot->secondaryHandle);
+            poolBlockFree(decodeSlot->secondaryHandle);
             decodeSlot->secondaryHandle = 0;
             decodeSlot->unk_48 = 0;
         }
@@ -586,7 +586,7 @@ void narrEvReleaseSlots(NarrEvState *narrState) {
 }
 
 void assertFailed(const char *message, const char *file, int line);
-s32 func_001B6520(s32);
+s32 poolBlockAlloc(s32);
 s32 xglCdGetFileSize(s32);
 s32 xglCdReadFile(s32, s32, s32, s32);
 
@@ -596,7 +596,7 @@ void narrEvLoadFile(s32 *outLoadedAddr, s32 fileHandle) {
     s32 fileSize;
 
     fileSize = xglCdGetFileSize(fileHandle);
-    loadedAddr = func_001B6520((fileSize + 0x800) & ~0x7FF);
+    loadedAddr = poolBlockAlloc((fileSize + 0x800) & ~0x7FF);
     *outLoadedAddr = loadedAddr;
     if (loadedAddr == 0) {
         assertFailed("(*ppLogoImage)", "NarrEv.euc.c", 0x260);
@@ -652,14 +652,14 @@ void narrEvLoadSlotFile(NarrEvSlotView *decodeSlot) {
     s32 fileSize;
 
     if (decodeSlot->primaryHandle != 0) {
-        func_001B6798(decodeSlot->primaryHandle);
-        func_001B6798(decodeSlot->secondaryHandle);
+        poolBlockFree(decodeSlot->primaryHandle);
+        poolBlockFree(decodeSlot->secondaryHandle);
         decodeSlot->primaryHandle = 0;
         decodeSlot->secondaryHandle = 0;
     }
     fileSize = xglCdGetFileSize(decodeSlot->fileName);
-    decodeSlot->primaryHandle = func_001B6520((fileSize + 0x800) & ~0x7FF);
-    decodeSlot->secondaryHandle = func_001B6520(0xE0000);
+    decodeSlot->primaryHandle = poolBlockAlloc((fileSize + 0x800) & ~0x7FF);
+    decodeSlot->secondaryHandle = poolBlockAlloc(0xE0000);
     if (decodeSlot->primaryHandle == 0 || decodeSlot->secondaryHandle == 0) {
         assertFailed("pData->pImage!=NULL && pData->pDecodeBuf!=NULL", "NarrEv.euc.c", 662);
     }
@@ -918,7 +918,7 @@ s32 narrEvLoadEntryText(s32 fileHandle, char *fileBuffer, NarrEvLoad *narrLoad) 
     {
         s32 *loadedCountPtr = &narrLoad->loadedEntryCount;
 
-        narrLoad->entryTextBlock = (char *) func_001B6520(*loadedCountPtr * 2028);
+        narrLoad->entryTextBlock = (char *) poolBlockAlloc(*loadedCountPtr * 2028);
     }
     if (narrLoad->entryTextBlock == 0) {
         assertFailed("pInfo->pMes", "NarrEv.euc.c", 0x37E);
@@ -1012,7 +1012,7 @@ s32 narrEvParseScript(s32 fileHandle, char *fileBuffer) {
     }
     sscanf(cursor, D_00550DCC, gNarrEvEntryTable + 20);
     gNarrHud.narrEntryBase =
-        (char *) func_001B6520(gNarrHud.scriptEntryCount * NARR_EV_ENTRY_SIZE);
+        (char *) poolBlockAlloc(gNarrHud.scriptEntryCount * NARR_EV_ENTRY_SIZE);
     if (gNarrHud.narrEntryBase == 0) {
         assertFailed("g_sEpisode.pCut!=NULL", "NarrEv.euc.c", 944);
     }
@@ -1277,10 +1277,10 @@ extern const char D_0053B398[];
 extern char *D_00550DEC;
 extern char *D_00550DF0;
 extern signed char gVsyncsPerFrame;
-void func_001B6AB0(void);
+void poolBlockWalkReport(void);
 void xglRenderLockClear(void);
 s32 xglFontLoad(s32, s32);
-s32 func_0018F7E8(s32);
+s32 soundWorkBufferSize(s32);
 void soundWorkSource(s32, s32, s32);
 s32 soundSlotStatus(s32);
 void xglGetLanguageCode(s32);
@@ -1299,20 +1299,20 @@ void narrEvPlayEpisode(s32 episode) {
     unsigned int entryNumber;
 
     gNarrEvMatchFound = 1;
-    func_001B6AB0();
+    poolBlockWalkReport();
     xglRenderLockClear();
     while (xglCdGetServicePending() != 0) {
         xglSleep();
     }
     xglFontLoad(0, 0);
     gVsyncsPerFrame = 1;
-    soundWorkSize = func_0018F7E8(12);
-    gNarrEvEntryOther.pSoundBuf = func_001B6520(soundWorkSize);
+    soundWorkSize = soundWorkBufferSize(12);
+    gNarrEvEntryOther.pSoundBuf = poolBlockAlloc(soundWorkSize);
     if (gNarrEvEntryOther.pSoundBuf == 0) {
         assertFailed("g_sEpisode.pSoundBuf", "NarrEv.euc.c", 1241);
     }
     soundWorkSource(0, gNarrEvEntryOther.pSoundBuf, soundWorkSize);
-    gNarrEvEntryOther.pszStrWork = func_001B6520(0x1000);
+    gNarrEvEntryOther.pszStrWork = poolBlockAlloc(0x1000);
     if (gNarrEvEntryOther.pszStrWork == 0) {
         assertFailed(D_0053B2F0, "NarrEv.euc.c", 1246);
     }
@@ -1321,7 +1321,7 @@ void narrEvPlayEpisode(s32 episode) {
     }
     narrEvResetEntryTable(&gNarrEvEntryTable);
     episodeFiles = D_0053B380;
-    scriptBuffer = func_001B6520(0x19000);
+    scriptBuffer = poolBlockAlloc(0x19000);
     if (narrEvParseScript(episodeFiles.names[episode], scriptBuffer) == 0) {
         assertFailed(D_0053B398, "NarrEv.euc.c", 1267);
     }
@@ -1344,7 +1344,7 @@ void narrEvPlayEpisode(s32 episode) {
     narrEvLoadFile(&gNarrEvEntryOther.loadedAddr, (s32) logoInfo);
     narrEvStartOnNameMatch(&gNarrEvEntryTable);
     narrEvAdvanceEntry(&gNarrEvEntryTable);
-    (*(NarrEvFrameHook *) &D_004C8390).frameCallback = narrEvDrawHud;
+    (*(NarrEvFrameHook *) &gRenderStateBlock).frameCallback = narrEvDrawHud;
     if (((*(PadRecord *) &PadData).pressed & 0x40) == 0) {
         do {
             narrEvIncrementCounter(&gNarrEvEntryTable);
@@ -1374,7 +1374,7 @@ void narrEvPlayEpisode(s32 episode) {
             ((void (*)(void)) xglSleep)();
         } while (((*(PadRecord *) &PadData).pressed & 0x40) == 0);
     }
-    (*(NarrEvFrameHook *) &D_004C8390).frameCallback = 0;
+    (*(NarrEvFrameHook *) &gRenderStateBlock).frameCallback = 0;
     soundSlotStop(0);
     entryNumber = 0;
     while (entryNumber < gNarrEvEntryOther.scriptEntryCount) {
@@ -1382,13 +1382,13 @@ void narrEvPlayEpisode(s32 episode) {
             (NarrEvState *) (gNarrEvEntryOther.narrEntryBase + entryNumber * NARR_EV_ENTRY_SIZE));
         entryNumber++;
     }
-    func_001B6798(gNarrEvEntryOther.unk_10);
-    func_001B6798((s32) gNarrEvEntryOther.pCut);
-    func_001B6798((s32) gNarrEvEntryOther.narrEntryBase);
-    func_001B6798(gNarrEvEntryOther.pszStrWork);
-    func_001B6798(gNarrEvEntryOther.pSoundBuf);
-    func_001B6798(gNarrEvEntryOther.loadedAddr);
-    func_001B6AB0();
+    poolBlockFree(gNarrEvEntryOther.unk_10);
+    poolBlockFree((s32) gNarrEvEntryOther.pCut);
+    poolBlockFree((s32) gNarrEvEntryOther.narrEntryBase);
+    poolBlockFree(gNarrEvEntryOther.pszStrWork);
+    poolBlockFree(gNarrEvEntryOther.pSoundBuf);
+    poolBlockFree(gNarrEvEntryOther.loadedAddr);
+    poolBlockWalkReport();
     while (xglCdGetServicePending() != 0) {
         xglSleep();
     }

@@ -1,5 +1,5 @@
 #include "common.h"
-#include "ov02/tu036.h"
+#include "ov02/battle_actor_light.h"
 #include "ov02/sb_natives_unit_035.h"
 #include "shared.h"
 #include "main/sef_117.h"
@@ -23,6 +23,10 @@ struct BattleUnit;
 struct SbThread;
 int vmArgGet(struct SbThread *call, int index);
 float vmArgFloatGet(struct SbThread *call, int index);
+/* runtimeSetFog target flags: bit 0 fogs the monster actor, bit 1 fogs the side-two units. */
+#define FOG_TARGET_MONS_ACTOR 1
+#define FOG_TARGET_SIDE_TWO 2
+
 /* Script command: fills the runtime position and direction from the call's arguments, then fogs the units that the
  * flags select. */
 int runtimeSetFog(struct SbThread *call)
@@ -37,24 +41,24 @@ int runtimeSetFog(struct SbThread *call)
     runtimeDir.vector.x = vmArgGet(call, 6);
     runtimeDir.vector.y = vmArgGet(call, 7);
     runtimeDir.vector.z = vmArgGet(call, 8);
-    if (fogTargetFlags & 1) {
+    if (fogTargetFlags & FOG_TARGET_MONS_ACTOR) {
         monsActorSetFog(&runtimePos, &runtimeDir);
     }
-    if (fogTargetFlags & 2) {
+    if (fogTargetFlags & FOG_TARGET_SIDE_TWO) {
         unitTblBodySetFog(&runtimePos, &runtimeDir);
     }
     return 1;
 }
 
+/* Fogs the first active monster actor: sets its draw flag, copies the position into its colour and the direction into
+ * its colour block, then sets the fog override. */
 void monsActorSetFog(DoublewordVector4 *pos, DoublewordVector4 *dir)
 {
-    struct MonsActorRecord **slots;
-    struct MonsActorRecord **active;
+    struct MonsActorRecord **activeSlots;
     struct XenoActor *actor;
 
-    monsActiveSlotsGet(&slots);
-    active = slots;
-    actor = active[0]->actor;
+    monsActiveSlotsGet(&activeSlots);
+    actor = activeSlots[0]->actor;
     actor->drawFlags |= 1;
     actor->color[0] = pos->vector.x;
     actor->color[1] = pos->vector.y;
@@ -129,24 +133,26 @@ int vmArgTagIsZero(struct SbThread *call, int index);
 
 /* One quadword copy. An inline function, not the macro directly: its asm keeps one source line for every caller, so
  * the compiler merges the three identical bodies of kinds 0-2 after register allocation. */
-static inline void lightCopy(Vector4 *destination, AlignedVector4 *source)
+static inline void lightCopy(Vector4 *lightVector, AlignedVector4 *valueVector)
 {
-    QuadwordCopyT0(destination, source);
+    QuadwordCopyT0(lightVector, valueVector);
 }
 
+/* Script command bat.setLight: writes one light (kind 0-7, see above) from the call's colour and direction arguments
+ * into the light block, then loads the block into the render state and the side-two units. */
 int batSetLight(struct SbThread *call)
 {
     XglLightSet *light;
     AlignedVector4 color;
     AlignedVector4 direction;
-    AlignedVector4 *dir;
-    int kind;
-    int index;
+    AlignedVector4 *directionSource;
+    int lightKind;
+    int shadowIndex;
 
     light = (XglLightSet *) lightBlockGet();
     Vu0SetOrigin(&color);
     Vu0SetOrigin(&direction);
-    kind = vmArgGet(call, 1);
+    lightKind = vmArgGet(call, 1);
     color.x = vmArgGet(call, 2) * (1.0f / 255.0f);
     color.y = vmArgGet(call, 3) * (1.0f / 255.0f);
     color.z = vmArgGet(call, 4) * (1.0f / 255.0f);
@@ -154,7 +160,7 @@ int batSetLight(struct SbThread *call)
     direction.y = vmArgFloatGet(call, 6);
     direction.z = vmArgFloatGet(call, 7);
     /* The copies below go through this pointer: the &direction above then stays a block-local pseudo in $16. */
-    dir = &direction;
+    directionSource = &direction;
     if (vmArgTagIsZero(call, 2)) {
         color.x = 0.5f;
         color.y = 0.5f;
@@ -166,21 +172,21 @@ int batSetLight(struct SbThread *call)
         direction.z = 1.0f;
     }
     /* Kinds 0-2 as three identical bodies (merged by the compiler): their extra uses raise the priority of dir. */
-    switch (kind) {
+    switch (lightKind) {
     case 0:
-        lightCopy((Vector4 *) light->directions[kind], dir);
-        lightCopy((Vector4 *) light->colors[kind], &color);
+        lightCopy((Vector4 *) light->directions[lightKind], directionSource);
+        lightCopy((Vector4 *) light->colors[lightKind], &color);
         break;
     case 1:
-        lightCopy((Vector4 *) light->directions[kind], dir);
-        lightCopy((Vector4 *) light->colors[kind], &color);
+        lightCopy((Vector4 *) light->directions[lightKind], directionSource);
+        lightCopy((Vector4 *) light->colors[lightKind], &color);
         break;
     case 2:
-        lightCopy((Vector4 *) light->directions[kind], dir);
-        lightCopy((Vector4 *) light->colors[kind], &color);
+        lightCopy((Vector4 *) light->directions[lightKind], directionSource);
+        lightCopy((Vector4 *) light->colors[lightKind], &color);
         break;
     case LIGHT_KIND_VIEW:
-        lightCopy(&light->viewDirection, dir);
+        lightCopy(&light->viewDirection, directionSource);
         lightCopy(&light->ambientColor, &color);
         break;
     case LIGHT_KIND_AMBIENT_LOWER:
@@ -189,10 +195,10 @@ int batSetLight(struct SbThread *call)
     case LIGHT_KIND_SHADOW:
     case LIGHT_KIND_SHADOW + 1:
     case LIGHT_KIND_SHADOW + 2:
-        index = kind - LIGHT_KIND_SHADOW;
-        lightCopy(&light->shadows[index], dir);
+        shadowIndex = lightKind - LIGHT_KIND_SHADOW;
+        lightCopy(&light->shadows[shadowIndex], directionSource);
         if (vmArgTagIsZero(call, 2) || vmArgTagIsZero(call, 5)) {
-            light->shadows[index].w = 0.0f;
+            light->shadows[shadowIndex].w = 0.0f;
         }
         break;
     }

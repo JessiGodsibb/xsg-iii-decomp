@@ -5,7 +5,7 @@
 #include "main/tu278.h"
 #include "ov04/edge_buffer.h"
 
-/* Coordinate of one cell of the board at gEntryCellTable (see ov04/board.h). */
+/* Coordinate of one cell of the board at gBoardTable (see ov04/board.h). */
 typedef struct EntryCoord {
     s16 cellGroupIndex;
     s16 rowIndex;
@@ -19,10 +19,10 @@ typedef union TransformPosition {
     int ivector[4];
 } TransformPosition;
 
-typedef struct Ov04MessageStep {
+typedef struct MessageStep {
     TextStep step;
     u8 unmodeled_AC[4];
-} Ov04MessageStep;
+} MessageStep;
 
 /* The position of a message; messageShow addresses w as element 3 of an array. */
 typedef union MessagePosition {
@@ -30,14 +30,14 @@ typedef union MessagePosition {
     f32 components[4];
 } MessagePosition;
 
-typedef struct Ov04MessageTable {
-    Ov04MessageStep messages[32];  /* 0x2290 */
+typedef struct MessageTable {
+    MessageStep messages[32];  /* 0x2290 */
     signed char messageActive[32]; /* 0x3890 */
     s16 messageKind[32];           /* 0x38B0 */
     s16 messageActor[32];          /* 0x38F0 */
     s16 messageTransform[32];      /* 0x3930 */
     MessagePosition messagePosition[32];   /* 0x3970 */
-} Ov04MessageTable;
+} MessageTable;
 
 /* One line of the message log (0x130 bytes). Positions and heights count lines of text. */
 typedef struct MessageLogLine {
@@ -61,7 +61,7 @@ typedef struct MessageLogLine {
 typedef struct ScreenModeControl {
     int modeBits;                  /* 0x0000: SCREEN_MODE_* */
     int previousModeBits;
-    int pulseTimer;                /* 0x0008: frames, counted up every update */
+    int elapsedFrames;                /* 0x0008: frames, counted up every update */
     int waveStep;                  /* 0x000C: step of the title wave, 0..31 */
     int frameParity;                    /* 0x0010: not sure; 0 and 1 in turn, every frame */
     u8 unmodeled_0014[2];
@@ -165,9 +165,9 @@ typedef struct ScreenModeControl {
     s16 spawnDelayTicks;          /* 0x2274: initialized to 30 for play */
     s16 comboCount;                /* 0x2276 */
     s16 comboTimer;                /* 0x2278 */
-    s16 displayLimit;              /* 0x227A: final denominator in the HUD text; not sure what limits it */
+    s16 quota;              /* 0x227A: final denominator in the HUD text; not sure what limits it */
     s16 progressCount;             /* 0x227C: capped at 9999 */
-    s16 displayCount;              /* 0x227E: capped at 99 */
+    s16 remainingCharacters;              /* 0x227E: capped at 99 */
     s16 spawnedCount;              /* 0x2280: not sure; actors spawned while SCREEN_MODE 0x100 is clear */
     s16 spawnCursor;               /* 0x2282: the spawn point used last, 0..3 */
     s16 spawnRateIndex;           /* 0x2284: cleared for play */
@@ -176,7 +176,7 @@ typedef struct ScreenModeControl {
        (flag 0x400), the pad button of the lift lane under the standing actor. */
     u16 demoButtons;
     u8 unmodeled_228C[4];
-    Ov04MessageTable messageTable; /* 0x2290 */
+    MessageTable messageTable; /* 0x2290 */
     f32 textX[32];                 /* 0x3B70 */
     f32 textY[32];                 /* 0x3BF0 */
     f32 textWidth[32];             /* 0x3C70 */
@@ -198,5 +198,118 @@ extern ScreenModeControl gScreenModeControlStorage;
 #define SCREEN_MODE_PLACING 0x01000000
 #define SCREEN_MODE_LOCKED 0x02000000
 #define SCREEN_MODE_SOUND_TEST 0x10000000
+
+/* Bits of ScreenModeControl.modeBits whose meaning the actor and camera code shows. */
+#define SCREEN_MODE_CAMERA_INPUT_OFF 0x20 /* the sticks do not move the camera (boardCameraUpdate) */
+#define SCREEN_MODE_TITLE_DEMO 0x200 /* the demo board behind the title (set with 0x100 by the title screen): voices are silent and a fallen actor is replaced */
+#define SCREEN_MODE_RECORDING 0x400 /* the lift lane buttons are recorded into demoButtons */
+#define SCREEN_MODE_APPEAR_VOICE_0 0x1000 /* character 0 has played its appearance voice; cleared when its files are swapped */
+#define SCREEN_MODE_APPEAR_VOICE_1 0x2000 /* character 1, as SCREEN_MODE_APPEAR_VOICE_0 */
+#define SCREEN_MODE_APPEAR_VOICE_2 0x4000 /* character 2, as SCREEN_MODE_APPEAR_VOICE_0 */
+#define SCREEN_MODE_APPEAR_VOICE_3 0x8000 /* character 3, as SCREEN_MODE_APPEAR_VOICE_0 */
+#define SCREEN_MODE_CAMERA_SNAPPING 0x8000000 /* a direction press snaps the camera home at the camera speed */
+
+/* Spawn point and spawn character counts of ScreenModeControl. */
+#define SPAWN_POINT_COUNT 4
+#define SPAWN_CHARACTER_RANDOM 4 /* spawnCharacters entry 4 picks one of the first four characters */
+#define SPAWN_CHARACTER_RANDOM_LAST 3
+
+/* Constants of ov04/background.c. */
+#define EDGE_LIGHT_SET_COUNT 3
+
+/* Constants of ov04/board_play.c. */
+#define SPAWN_DELAY_PLAY_TICKS 30
+#define BOARD_LOAD_STATE_IDLE 0
+#define BOARD_LOAD_STATE_LEAVING 1
+#define BOARD_LOAD_STATE_SWAP 2
+#define BOARD_LOAD_STATE_GROWING 3
+#define BOARD_LOAD_STATE_DONE 4
+
+/* Constants of ov04/board_script.c. */
+#define SCREEN_MODE_SCRIPT_RUNNING 0x8
+
+/* Constants of ov04/edge_lights.c. */
+#define EDGE_BUFFER_CURRENT 0
+#define EDGE_BUFFER_TARGET 1
+#define EDGE_BUFFER_ACTOR 2
+
+/* Constants of ov04/hud.c. */
+#define PROGRESS_MAX 9999
+#define REMAINING_MAX 99
+#define SCORE_MAX 10000
+#define TIMER_FRAMES_MAX 27000
+
+/* Constants of ov04/menus.c. */
+#define SCREEN_MODE_TEST_PLAY 0x4
+#define SCREEN_MODE_FIRST_CLEAR 0x400000
+#define SCREEN_MODE_LANES_SPLIT 0x200000
+
+/* Constants of ov04/minigame_main.c. */
+#define SCREEN_MODE_SOFT_RESET 0x100000
+
+/* Table sizes and counts of ScreenModeControl and its message tables. */
+#define MESSAGE_COUNT 32 /* messageTable slots */
+#define MESSAGE_POSITION_WORLD 1.0f /* messagePosition w: the message follows a world position */
+#define MESSAGE_POSITION_SCREEN 2.0f /* messagePosition w: the message stays at a screen position */
+#define MESSAGE_LOG_LINES 8 /* messageLog lines */
+#define SPEED_LEVEL_MAX 2 /* the highest index of the speed tables */
+#define STAGE_COUNT 100 /* stageCacheLoaded: one flag per stage */
+#define CHARACTER_BUFFER_COUNT 5 /* modelBuffers and motionBuffers */
+
+/* Constants of ov04/text_util.c. */
+#define MUSIC_ID_M55 0
+#define MUSIC_ID_M09 1
+#define MUSIC_ID_NONE -1
+#define SOUND_SLOT_MUSIC 0
+#define SOUND_VOLUME_FULL 255
+#define SOUND_RAMP_STEP_FADE_OUT 0x1E
+#define TEXT_ID_NO_LINE_START 0x24D
+#define TEXT_CHAR_BYTES 2
+#define TEXT_ASCII_LIMIT 0x7F
+
+/* Values of screenMode: the screen minigameMainLoop runs . */
+#define SCREEN_TITLE_DELAY 0 /* waits before the title */
+#define SCREEN_EXITING 1 /* fades out, then SCREEN_END */
+#define SCREEN_COUNTDOWN 2
+#define SCREEN_TITLE 3 /* title, with a demo board behind it */
+#define SCREEN_MAIN_MENU 4
+#define SCREEN_HELP_MENU 5
+#define SCREEN_GROUP_MENU_FROM_MAIN 6
+#define SCREEN_STAGE_MENU_FROM_MAIN 7
+#define SCREEN_PLAY 9 /* a stage being played */
+#define SCREEN_PAUSE_MENU 10
+#define SCREEN_GROUP_MENU_FROM_PAUSE 11
+#define SCREEN_STAGE_MENU_FROM_PAUSE 12
+#define SCREEN_STAGE_READY 13
+#define SCREEN_STAGE_START_MENU 14
+#define SCREEN_GROUP_MENU_FROM_STAGE_START 15
+#define SCREEN_STAGE_MENU_FROM_STAGE_START 16
+#define SCREEN_GAME_OVER 17 /* no character left */
+#define SCREEN_RESULT_MENU 18
+#define SCREEN_GROUP_MENU_FROM_RESULT 19
+#define SCREEN_STAGE_MENU_FROM_RESULT 20
+#define SCREEN_STAGE_CLEAR 21 /* quota met */
+#define SCREEN_CHARACTER_SELECT 22
+#define SCREEN_OPTIONS 23
+#define SCREEN_EDITOR 25
+#define SCREEN_EDITOR_MENU 26
+#define SCREEN_EDITOR_TOOLS_MENU 27
+#define SCREEN_GROUP_MENU_EDITOR_LOAD 28
+#define SCREEN_STAGE_MENU_EDITOR_LOAD 29
+#define SCREEN_GROUP_MENU_EDITOR_SAVE 30
+#define SCREEN_STAGE_MENU_EDITOR_SAVE 31
+#define SCREEN_PASSWORD 32
+#define SCREEN_EDITOR_NOTICE 33
+#define SCREEN_BOARD_TITLE_INPUT 34
+#define SCREEN_EDITOR_HELP 35
+#define SCREEN_HELP_PAGES 36
+#define SCREEN_MILESTONE 37 /* milestone texts, continues on a button */
+#define SCREEN_END 38 /* minigameMainLoop stops; the game leaves OV04 */
+
+/* Stages come in groups of ten (stage number / 10 = group). */
+#define STAGES_PER_GROUP 10
+
+/* Times (the HUD timer, the best times) are kept in frames and shown as minutes and seconds. */
+#define SECONDS_PER_MINUTE 60
 
 #endif

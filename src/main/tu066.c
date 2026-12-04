@@ -482,7 +482,7 @@ typedef struct UnsignedRuntimeStateBlock {
 } UnsignedRuntimeStateBlock;
 
 void func_001BCAD0(void);
-s32 func_001B60B8();
+s32 xglCdReadQueuedCount();
 RuntimeStateBlock *stateBlockGet();
 void soundStateClearCounters();
 void stateBlockCommit();
@@ -497,7 +497,7 @@ void func_001BC9B0(void) {
     sceneStateBlock = ((UnsignedRuntimeStateBlock * (*) ()) stateBlockGet)();
     runtimeSceneRecord = &sceneStateBlock->runtimeRecord;
     sceneRecord = &sceneStateBlock->sceneRecord;
-    if (func_001B60B8(2) != 0) {
+    if (xglCdReadQueuedCount(2) != 0) {
         return;
     }
     sceneState = sceneRecord->sceneState;
@@ -648,7 +648,7 @@ void func_001BCCA0(void) {
 
 s32 GameSynopsisCrossfadeWait();
 s32 xglRenderLockClear();
-s32 func_001B5F28();
+s32 xglCdWaitQueueDrain();
 s32 func_001B8508();
 s32 func_001B9850();
 s32 vmStreamPoll();
@@ -681,7 +681,7 @@ void sceneRecordUpdate(void) {
         sceneBlock = stateBlockGet();
         func_001B8508(&sceneBlock->sceneRecord);
     }
-    func_001B5F28(0, 1, 0);
+    xglCdWaitQueueDrain(0, 1, 0);
     soundCueReset();
     vmStreamPoll(1);
     func_001B9B88(0);
@@ -858,13 +858,13 @@ void func_001BD1F8(void) {
     sbNativeValueSlotSet(padCheckResetCombo, 0);
 }
 
-s32 func_001B6AB0();
+s32 poolBlockWalkReport();
 void func_001BD450();
 s32 sbNativeBlockLoad();
 
 /* Re-applies the combo state and handles; the map-id combo 0xDAC/0xDB6 clears the pad directions and buttons. */
 void padCheckResetCombo(void) {
-    func_001B6AB0();
+    poolBlockWalkReport();
     if (gGameLoopRuntime.loopFlags & 0x20000000) {
         soundDriverPlay(gGameLoopRuntime.comboState, -1, 8, 0x20);
     } else {
@@ -890,7 +890,7 @@ void padCheckResetCombo(void) {
 void func_001BD378(void) {
     s32 imageId;
 
-    if (func_001B60B8(0) == 0 && slotRecord1CountDiff() == 0) {
+    if (xglCdReadQueuedCount(0) == 0 && slotRecord1CountDiff() == 0) {
         ((void (*)()) slotReleaseFixedSlots)();
         gGameLoopRuntime.colorBlue = 0;
         gGameLoopRuntime.colorGreen = 0;
@@ -899,7 +899,7 @@ void func_001BD378(void) {
         gEnvFlags.color.green = 0;
         gEnvFlags.color.red = 0;
         gGameLoopRuntime.loopFlags = (gGameLoopRuntime.loopFlags & 0xFF3FFFFF) | 0x100;
-        func_001B6AB0();
+        poolBlockWalkReport();
         sbNativeValueSlotSet(func_001BD450, 0);
         if (sbNativeOwnerGetValue(0) != 0) {
             imageId = sbNativeBufferGet(0);
@@ -1226,7 +1226,7 @@ void gameActorSetupStep(void) {
 }
 
 s32 soundDriverCheckStatus();
-s32 func_0018FAC8();
+s32 soundSongSelect();
 s32 func_001B9BF0();
 void func_001BDDD8(void);
 s32 soundCueSnapshotRestore();
@@ -1237,7 +1237,7 @@ s32 cameraStepPending();
 s32 gameEnterPlayState(void) {
     s32 playStateResult;
 
-    playStateResult = func_001B60B8(3);
+    playStateResult = xglCdReadQueuedCount(3);
     if (playStateResult == 0) {
         soundDriverCheckStatus(0x13);
         cameraStepPending(1);
@@ -1248,7 +1248,7 @@ s32 gameEnterPlayState(void) {
             sbNativeValueSlotPop(0);
             return sbNativeValueSlotSet(func_001BE320, 0);
         }
-        func_0018FAC8(0);
+        soundSongSelect(0);
         func_001B9228();
         func_001B9B88(1);
         func_001B9BF0();
@@ -1455,7 +1455,7 @@ void gameResetFlagsAndWait(void) {
 
 /* Returns to gameResetRuntimeState when the slot record count is back to zero. */
 void gameWaitSceneDone(void) {
-    func_001B5F28(3, 1, 0);
+    xglCdWaitQueueDrain(3, 1, 0);
     if (slotRecord1CountDiff() == 0) {
         sbNativeValueSlotSet(gameResetRuntimeState, 0);
     }
@@ -1502,7 +1502,7 @@ s32 mapCollisionInit();
 
 /* Initializes the map collision and returns to gameResetRuntimeState. */
 void gameFinishSceneReset(void) {
-    func_001B5F28(3, 1, 0);
+    xglCdWaitQueueDrain(3, 1, 0);
     mapCollisionInit(0);
     sbNativeValueSlotSet(gameResetRuntimeState, 0);
 }

@@ -2,7 +2,7 @@
 #ifndef INCLUDE_OV02_DATA_VPAD_H
 #define INCLUDE_OV02_DATA_VPAD_H
 
-#include "ov02/tu071.h"
+#include "ov02/robo.h"
 #include "shared.h"
 #include "ov02/tu060.h"
 
@@ -21,9 +21,9 @@ typedef struct VPadStatSnapshot {
     int maxHp;          /* +0x08 */
     int ep;     /* +0x0C */
     int maxEp;        /* +0x10 */
-    int field14;             /* +0x14 */
-    int field18;             /* +0x18 */
-    int field1C;             /* +0x1C */
+    int breakAmount;         /* +0x14: the unit's break gauge */
+    int maxBreak;            /* +0x18 */
+    int lookupKey;           /* +0x1C: the unit's lookup key */
     int field20;             /* +0x20 */
     int rowMask1;            /* +0x24 */
     int rowMask0;            /* +0x28 */
@@ -58,5 +58,12 @@ void vpadUnitPanelClear(BattleUnit *unit);
 void battleUnitVPadEnable(BattleUnit *battleUnit);
 void vpadStatSnapshotFill(BattleUnit *battleUnit, VPadStatSnapshot *out);
 void vpadApplyCountLimit(BattleUnit *battleUnit, s32 count);
+
+/* Lines of the top command menu (gVPadMenuSlots), by the submenu each line opens. */
+#define VPAD_TOP_LINE_ITEM 1
+#define VPAD_TOP_LINE_SLOT 2
+#define VPAD_TOP_LINE_ACTION 3
+#define VPAD_TOP_LINE_BATTLE_SLOT 4
+#define VPAD_TOP_LINE_RESERVE 6
 
 #endif /* INCLUDE_OV02_DATA_VPAD_H */

@@ -3,10 +3,10 @@
 #include "main/tu160.h"
 #include "main/tu169.h"
 #include "main/tu177.h"
-#include "ov02/tu015.h"
+#include "ov02/battle_unit_slots.h"
 #include "ov02/calc.h"
 #include "main/tu185.h"
-#include "ov02/tu009.h"
+#include "ov02/battle_data_records.h"
 #include "main/tu060.h"
 #include "main/runtime.h"
 
@@ -117,9 +117,9 @@ ItemData *seVoiceLookupSlot(void) {
             lookupKey = (s32) pagedTableGetCurrentEntry(&gSeVoiceState->voiceTable);
             keyedVoiceSlot = itemDataGet(resolvedSlot, lookupKey);
         } else {
-            /* The original calls ov02BattleSlotGet itself (itemDataGet(0, ...) adds a call); its CombatCommand is
+            /* The original calls battleSlotGet itself (itemDataGet(0, ...) adds a call); its CombatCommand is
                ItemData's category 0 member. */
-            keyedVoiceSlot = (ItemData *) ov02BattleSlotGet(currentVoiceSlot);
+            keyedVoiceSlot = (ItemData *) battleSlotGet(currentVoiceSlot);
         }
         voiceSlot = keyedVoiceSlot;
     }
@@ -202,7 +202,7 @@ u8 *stateBlockGet(void);
 void pxySetColorScale(void *scale);
 void pxyEnableFlag8(void);
 void movieStepIfActive(void);
-void func_002912B0(void);
+void XenoActorDisp(void);
 void statusBlockFrameUpdate(void);
 void shardFieldInit(void *field);
 void mcModuleReset(void);
@@ -275,7 +275,7 @@ s32 seVoiceScreenInit(s32 playMode) {
             pxySetColorScale(stateBlockGet() + 0x850);
             pxyEnableFlag8();
             movieStepIfActive();
-            func_002912B0();
+            XenoActorDisp();
             statusBlockFrameUpdate();
         }
         scratchpadSendCmd23Mode0(&cdCommand);

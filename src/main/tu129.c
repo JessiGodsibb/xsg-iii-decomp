@@ -901,7 +901,7 @@ typedef struct VuObject {
     unsigned char drawFlag;
 } VuObject;
 
-/* The screen parameters at D_004C8390: packed into the packet with the scene flag, as shorts and unsigned words. */
+/* The screen parameters at gRenderStateBlock: packed into the packet with the scene flag, as shorts and unsigned words. */
 typedef struct VuScreenParams {
     short unmodeled_00;
     short unmodeled_02;
@@ -963,7 +963,7 @@ typedef struct VuTailBlock {
 } VuTailBlock;
 
 extern VuUploadBlock D_00408180;
-extern VuScreenParams D_004C8390;
+extern VuScreenParams gRenderStateBlock;
 extern unsigned long long sdvAlphaBlendTable[];
 extern int svEffectSceneFlag;
 extern unsigned char D_1FC0[];
@@ -1028,11 +1028,11 @@ int sefBuildDrawPacket(VuObject *object, VuLight *light, int mode) {
     D_00408180.words[4] = object->drawFlag != 0 ? 5 : 0;
     D_00408180.words[8] = sdvAlphaBlendTable[object->header[-1]];
     if (svEffectSceneFlag != 0) {
-        D_00408180.words[10] = (unsigned long long) D_004C8390.sceneLowWord | ((long long) (D_004C8390.unmodeled_04 / 64) << 16) |
-                               ((long long) D_004C8390.unmodeled_02 << 24);
+        D_00408180.words[10] = (unsigned long long) gRenderStateBlock.sceneLowWord | ((long long) (gRenderStateBlock.unmodeled_04 / 64) << 16) |
+                               ((long long) gRenderStateBlock.unmodeled_02 << 24);
     } else {
-        D_00408180.words[10] = (unsigned long long) D_004C8390.plainLowWord | ((long long) (D_004C8390.unmodeled_04 / 64) << 16) |
-                               ((long long) D_004C8390.unmodeled_02 << 24);
+        D_00408180.words[10] = (unsigned long long) gRenderStateBlock.plainLowWord | ((long long) (gRenderStateBlock.unmodeled_04 / 64) << 16) |
+                               ((long long) gRenderStateBlock.unmodeled_02 << 24);
     }
     sceVif1PkCnt(packet, 0);
     sceVif1PkOpenUpkCode(packet, 0, 0x6C, 1, 1);

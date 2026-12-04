@@ -223,7 +223,7 @@ typedef struct ModelCollision {
     s32 attribute; /* +0x24: attribute word, shown as ATTR; bits 8 and up hold the surface kind */
 } ModelCollision;
 
-/* The model object made by func_0028D670: the head follows the XenoActor layout of include/main/xenoActor.h. */
+/* The model object made by XenoActorAlloc: the head follows the XenoActor layout of include/main/xenoActor.h. */
 typedef struct ActorModel {
     s32 unk_00;
     s32 unk_04;
@@ -1151,7 +1151,7 @@ static inline void VectorSetUniformXyz(Vector4 *destination, f32 value) {
 }
 
 FocusObject *RgDispModelAlloc();
-ActorModel *func_0028D670();
+ActorModel *XenoActorAlloc();
 void RgDispModelSetLocal();
 s32 payloadSectionsLoad();
 void emitterSoundUpdate();
@@ -1204,7 +1204,7 @@ int func_001C6830(FocusRequest *focusRequest) {
     focusState->moveValue = 0.10471975f;
     focusState->unk_00 = 0;
     focusState->unk_18 = 0;
-    model = func_0028D670();
+    model = XenoActorAlloc();
     focusObject->model = model;
     if (model == 0) {
         RgDispModelSetLocal(focusObject);

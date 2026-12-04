@@ -1201,7 +1201,7 @@ typedef struct ActorPayloadWords {
     s32 sectionOffset; /* +0x04 */
 } ActorPayloadWords;
 
-s32 func_001B6918(s32 unit, s32 channel, s32 command, s32 timeout);
+s32 poolBlockFindByTag(s32 unit, s32 channel, s32 command, s32 timeout);
 s32 xcLocatePayload(ActorPayloadWords **out, s32 handle);
 
 /* Script native ExMotion(thread, modelKey, payloadKey): stores the payload pointer of the section into the
@@ -1227,7 +1227,7 @@ s32 enepcExMotion(SbThread *thread) {
         if (instanceSlot == -1 && modelKey != 0) {
             goto tail;
         }
-        payloadId = func_001B6918(0, 0, payloadKey, -1);
+        payloadId = poolBlockFindByTag(0, 0, payloadKey, -1);
         if (payloadId == 0) {
             goto ret;
         }

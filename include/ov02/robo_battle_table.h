@@ -4,14 +4,14 @@
 
 /* The robo battle table of ov02/robo_battle, also read and written by ov02/robo_order. */
 
-#include "ov02/tu071.h"
-#include "ov02/tu083.h"
+#include "ov02/robo.h"
+#include "ov02/robo_map.h"
 
 #define ROBO_BATTLE_UNIT_COUNT 0xD
 /* The player slots come first; the enemy slots are the rest. */
 #define ROBO_BATTLE_PLAYER_COUNT 4
 
-/* gRoboBattleTable, 0x2860 bytes (cleared whole by ov02BattleStateReset). */
+/* gRoboBattleTable, 0x2860 bytes (cleared whole by roboBattleStateReset). */
 typedef struct RoboBattleTable {
     BattleActor units[ROBO_BATTLE_UNIT_COUNT];       /* +0x0000 */
     BattleActor *battleUnits[ROBO_BATTLE_UNIT_COUNT]; /* +0x2630: filled by roboBattleUnitRegister */
@@ -26,7 +26,7 @@ typedef struct RoboBattleTable {
     int remainingEnemies;               /* +0x2844 */
     int secondaryCounter;               /* +0x2848 */
     int flag;                           /* +0x284C: returned by roboFlagGet */
-    int serial;                         /* +0x2850: bumped by roboUnitTableSerialBump, returned by roboModeGet */
+    int serial;                         /* +0x2850: bumped by roboUnitTableSerialBump, returned by roboSerialGet */
     int unk_2854;                       /* +0x2854 */
     int exitRequested;                  /* +0x2858: leave the ended battle (func_00AA0910, roboBattleExitRequest) */
     int battleEnded;                    /* +0x285C */

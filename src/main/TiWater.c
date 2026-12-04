@@ -277,7 +277,7 @@ static inline unsigned int tiWaterCoordinate(float centre, float span) {
 }
 
 u64 func_003098D0(f32 value);
-extern u16 D_004C8390[];
+extern u16 gRenderStateBlock[];
 
 /* Fills the water GIF state template (frame, texture, two coordinate highs) and sends it in a VIF1 direct packet
  * with the two scissor rectangles. */
@@ -290,10 +290,10 @@ void tiWaterSendStateTemplate(void) {
     /* kept: the block scopes decide the emitted order (STRICT). */
     {
         TiWaterStateTemplate *stateTemplate = &tiWaterStateTemplate;
-        u64 frame = GS_SET_FRAME((u64) D_004C8390[7], 8, 0, 0);
+        u64 frame = GS_SET_FRAME((u64) gRenderStateBlock[7], 8, 0, 0);
 
         stateTemplate->frame1 = frame;
-        stateTemplate->tex0_1 = GS_SET_TEX0(D_004C8390[11] << 5, 8, 0, 9, 9, 1, 0, 0, 0, 0, 0, 0);
+        stateTemplate->tex0_1 = GS_SET_TEX0(gRenderStateBlock[11] << 5, 8, 0, 9, 9, 1, 0, 0, 0, 0, 0, 0);
     }
     span = (camera->screen.window.vector.w + camera->screen.window.vector.y) * 0.5f -
            camera->screen.resolution.vector.y * 0.5f;
@@ -343,9 +343,9 @@ void tiWaterDrawItem(TiWatSimItem *waterItem)
         sceVif1PkOpenDirectHLCode(packet, 0);
         gifStateAddReg(GS_CLAMP_1, GS_SET_CLAMP(GS_REGION_CLAMP, GS_REGION_CLAMP, 256, 510, 0, 222));
         gifStateAddReg(GS_FBA_1, 1);
-        gifStateAddReg(GS_FRAME_1, GS_SET_FRAME(D_004C8390[11], 8, 0, 0));
+        gifStateAddReg(GS_FRAME_1, GS_SET_FRAME(gRenderStateBlock[11], 8, 0, 0));
         gifStateAddReg(GS_ALPHA_1, GS_SET_ALPHA(0, 1, 2, 1, 0x4F));
-        gifStateAddReg(GS_TEX0_1, GS_SET_TEX0(D_004C8390[7] << 5, 8, 0, 9, 9, 0, 0, 0, 0, 0, 0, 0));
+        gifStateAddReg(GS_TEX0_1, GS_SET_TEX0(gRenderStateBlock[7] << 5, 8, 0, 9, 9, 0, 0, 0, 0, 0, 0, 0));
         gifStateAddReg(GS_TEX1_1, GS_SET_TEX1(0, 0, 1, 1, 0, 0, 0));
         gifStateAddReg(GS_TEST_1, GS_SET_TEST(0, 0, 0, 0, 0, 0, 1, 2));
         gifStateAddReg(GS_TEXFLUSH, 0);
@@ -361,9 +361,9 @@ void tiWaterDrawItem(TiWatSimItem *waterItem)
         sceVif1PkOpenDirectHLCode(packet, 0);
         gifStateAddReg(GS_CLAMP_1, GS_SET_CLAMP(GS_REGION_CLAMP, GS_REGION_CLAMP, 0, 254, 0, 222));
         gifStateAddReg(GS_FBA_1, 1);
-        gifStateAddReg(GS_FRAME_1, GS_SET_FRAME(D_004C8390[11], 8, 0, 0));
+        gifStateAddReg(GS_FRAME_1, GS_SET_FRAME(gRenderStateBlock[11], 8, 0, 0));
         gifStateAddReg(GS_ALPHA_1, GS_SET_ALPHA(0, 2, 2, 1, 0x40));
-        gifStateAddReg(GS_TEX0_1, GS_SET_TEX0(D_004C8390[7] << 5, 8, 0, 8, 8, 1, 0, 0, 0, 0, 0, 0));
+        gifStateAddReg(GS_TEX0_1, GS_SET_TEX0(gRenderStateBlock[7] << 5, 8, 0, 8, 8, 1, 0, 0, 0, 0, 0, 0));
         gifStateAddReg(GS_TEX1_1, GS_SET_TEX1(0, 0, 1, 1, 0, 0, 0));
         gifStateAddReg(GS_TEST_1, GS_SET_TEST(0, 0, 0, 0, 0, 0, 1, 2));
         gifStateAddReg(GS_TEXFLUSH, 0);
@@ -491,10 +491,10 @@ void xglSleep(void);
 void XenoActorReleaseAll(void);
 void studioCameraAt(struct XglCamera **camera, int index);
 void pxyEnableFlag8(void);
-void func_002911C0(void);
-void func_002912B0(void);
+void XenoActorDoit(void);
+void XenoActorDisp(void);
 void XenoActorPoolInitDefault(void);
-XenoActor *func_0028D670(void);
+XenoActor *XenoActorAlloc(void);
 int testLoadFile(int *loadAddr, const char *path);
 void XenoActorRebuildBuffers(XenoActor *actor);
 void XenoActorSetChannelValue(XenoActor *actor, float value);
@@ -510,7 +510,7 @@ void tiWaterSceneLoop(void) {
 
     heap = 0x00e00000;
     XenoActorPoolInitDefault();
-    pLandscape = func_0028D670();
+    pLandscape = XenoActorAlloc();
     if (pLandscape == 0) {
         assertFailed("pLandscape", "TiWater.euc.c", 569);
     }
@@ -522,7 +522,7 @@ void tiWaterSceneLoop(void) {
     if (pLandscape->rsrc[XAct_Rsrc_TEX] == 0) {
         assertFailed("pLandscape->rsrc[XAct_Rsrc_TEX]", "TiWater.euc.c", 573);
     }
-    pKosmos = func_0028D670();
+    pKosmos = XenoActorAlloc();
     if (pKosmos == 0) {
         assertFailed("pKosmos", "TiWater.euc.c", 576);
     }
@@ -574,8 +574,8 @@ void tiWaterSceneLoop(void) {
             pLandscape->frame = 0.0f;
         }
         studioCameraAt(&camera, 0);
-        func_002911C0();
-        func_002912B0();
+        XenoActorDoit();
+        XenoActorDisp();
         tiWaterUpdateSource(pKosmos);
         xglSleep();
     }

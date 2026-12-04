@@ -87,7 +87,7 @@ s32 jpegLoadSync(const char *path) {
     request.callback = 0;
     request.channel = 0;
     readResult = xglCdReadRecordPrepare(&request);
-    func_001B5F28(0, 0, 0);
+    xglCdWaitQueueDrain(0, 0, 0);
     if (readResult == 0) {
         return 0;
     }
@@ -104,16 +104,16 @@ s32 jpegDecodeIsDone(void) {
     return gJpegDecodeStage[0] == 2;
 }
 
-s32 func_001B60B8(s32 mode);
+s32 xglCdReadQueuedCount(s32 mode);
 
-/* Decodes the image once func_001B60B8 reports 1: the decoder gets the pixel buffer and the wide buffer. */
+/* Decodes the image once xglCdReadQueuedCount reports 1: the decoder gets the pixel buffer and the wide buffer. */
 void jpegDecodeOnce(void)
 {
     JpegDecodeState *decodeState;
     void *decodeArgs[8];
     s32 pollResult;
 
-    pollResult = func_001B60B8(0);
+    pollResult = xglCdReadQueuedCount(0);
     decodeState = &gJpegDecodeState;
     decodeState->pollResult = pollResult;
     if (pollResult == 1) {
@@ -156,7 +156,7 @@ s32 jpegLoadAsync(const char *path) {
     request.callback = jpegDecodeOnce;
     request.channel = 0;
     readResult = xglCdReadRecordPrepare(&request);
-    func_001B5F28(0, 0, 0);
+    xglCdWaitQueueDrain(0, 0, 0);
     return readResult;
 }
 

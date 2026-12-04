@@ -4,7 +4,7 @@
 
 /* ov02/robo_script. */
 
-#include "ov02/tu071.h"
+#include "ov02/robo.h"
 
 /* void: roboDeadseqUpdateEnemy matches only with it (with int its first state store takes v1); no caller reads a
  * result. */

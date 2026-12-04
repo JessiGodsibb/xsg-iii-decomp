@@ -56,9 +56,10 @@ segments:
     align: 4
     subalign: null
     subsegments:
-      - [0x1000, c, ov01/tu000]
-      - [0x1008, c, ov01/tu001]
-      - [0x30D0, c, ov01/tu002]
+      - [0x1000, c, ov01/boot_display]
+      - [0x1008, c, ov01/logo]
+      - [0x1D90, c, ov01/title]
+      - [0x30D0, c, ov01/frame_end_hook]
       - [0x30D8, data, ov01/unsplit]
       - [0x63B0]
       - { type: bss, vram: 0x00A853B0, name: ov01/unsplit }

@@ -273,12 +273,12 @@ void eBattleResetState(void) {
     srsSetEffectIndexFlag(0, 1);
 }
 
-s32 func_001B60B8(s32);
+s32 xglCdReadQueuedCount(s32);
 
 s32 xglCdControlThread();
 
 void xglCdWaitControl(void) {
-    while (func_001B60B8(3) != 0) {
+    while (xglCdReadQueuedCount(3) != 0) {
         xglCdControlThread();
     }
 }

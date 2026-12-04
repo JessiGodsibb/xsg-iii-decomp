@@ -69,7 +69,7 @@ enum SpawnerFlags {
     SPAWNER_FLAGS_WIDTH = 0x7fffffff /* filler: only widens the enum */
 };
 
-/* Model object of a spawner slot (layout of the XenoActor made by func_0028D670). */
+/* Model object of a spawner slot (layout of the XenoActor made by XenoActorAlloc). */
 typedef struct {
     s32 unk_00;
     s32 shape;                       /* +0x04: 0 = cylinder (x radius, y height), 1 = box */

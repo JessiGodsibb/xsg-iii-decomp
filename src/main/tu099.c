@@ -110,7 +110,7 @@ s32 sbNativeBlockLoad(s32 fileKey, s32 channel) {
     nativeLoadRequest.channel = channel;
     nativeLoadRequest.key = fileKey;
     nativeLoadRequest.buffer = gSbNativeBlockBuffer;
-    succeeded = func_001B70F0(&nativeLoadRequest);
+    succeeded = xcLoadFile(&nativeLoadRequest);
     if (succeeded == 0) {
         gSbNativeOwnerFlags[1] = 0;
         return 0;

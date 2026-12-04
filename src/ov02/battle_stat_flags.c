@@ -1,0 +1,316 @@
+/*
+ * Battle unit stat flags: the status bits of a unit in two rows (set, reset, turn countdown, end-of-turn
+ * drains and the stat delta of the untargetable units). Battle overlay, original 0x00a93ea0..0x00a947e8.
+ */
+#include "common.h"
+#include "ov02/unit_cmd.h"
+#include "ov02/battle_stat_flags.h"
+#include "ov02/mons_slot.h"
+#include "ov02/calc_hit.h"
+#include "ov02/tu060.h"
+#include "ov02/robo.h"
+#include "ov02/boost_gauge.h"
+#include "ov02/battle_action_state.h"
+#include "ov02/battle_sef.h"
+#include "ov02/battle_data_records.h"
+#include "ov02/unit_tbl.h"
+
+/* The stat codes start at STAT_CODE_BASE; statNumber is the index from it. */
+#define STAT_CODE_BASE 0x7A
+
+s32 statCodeFromIndex(s32 statNumber) {
+    return statNumber + STAT_CODE_BASE;
+}
+
+/* Index of the lowest set bit of mask; 0x20 when no bit is set. */
+/* kept: the loop shape (flagMask copy, bitStep short, for(;;)) decides the emitted code; a plain for loop changes it. */
+s32 statFlagBitIndex(u32 mask)
+{
+    u32 flagMask;
+    s32 bitIndex;
+    short bitStep;
+    s32 bitMask;
+    bitMask = 1;
+    bitIndex = 0;
+    bitStep = 1;
+    if (!(mask & bitStep))
+    {
+        for (;;)
+        {
+            bitIndex += bitStep;
+            flagMask = mask;
+            bitMask *= 2;
+            if (bitIndex < 0x20)
+            {
+                if (!(flagMask & bitMask))
+                {
+                    continue;
+                }
+            }
+            break;
+        }
+
+    }
+    return bitIndex;
+}
+
+/* Single bit mask of bitIndex. */
+s32 statFlagFromBitIndex(s32 bitIndex) {
+    return 1 << bitIndex;
+}
+
+/* Value of the stat bit statMask in row (0 when row is 2 or more). */
+int calcStatGet(BattleUnit *battleUnit, int row, int statMask)
+{
+    int bitIndex;
+
+    if (row >= 2) {
+        return 0;
+    }
+    bitIndex = statFlagBitIndex(statMask);
+    return battleUnit->stats->byBit[row][bitIndex];
+}
+
+/* Sets every bit of statMask in row (rows 0 and 1), through calcStatSetBit. */
+void calcStatSet(BattleUnit *battleUnit, s32 row, s32 statMask)
+{
+    s32 bitMask;
+    s32 bitIndex;
+
+    if (row < 2) {
+        bitMask = 1;
+        for (bitIndex = 0; bitIndex < 0x20; bitIndex++) {
+            if (statMask & bitMask) {
+                calcStatSetBit(battleUnit, row, statMask, bitIndex);
+            }
+            bitMask *= 2;
+        }
+    }
+}
+
+/* Stores the turns of bit bitIndex in row, unless a guard of the bit keeps the old value. */
+void calcStatSetBit(BattleUnit *battleUnit, s32 row, s32 statMask, s32 bitIndex)
+{
+    s16 turns;
+
+    if (row == 0) {
+        if (statMask == 0x2000) {
+            if ((battleUnit->stats->motionFlags & 3) == 0) {
+                return;
+            }
+        }
+        if (statMask == 0x1000) {
+            if (battleUnit->stats->byBit[0][bitIndex] > 0) {
+                return;
+            }
+            if (battleRollPercent(battleUnit->stats->gaugePercent) != 0) {
+                return;
+            }
+        }
+    }
+    if (battleUnit->stats->modeNumber > 0 && battleUnit->stats->activeMode > 0) {
+        return;
+    }
+    if (row == 0 && statMask == 0x4000) {
+        if (battleUnit->stats->byBit[0][bitIndex] > 0) {
+            return;
+        }
+    }
+    turns = battlePairEntryGet(row, bitIndex)->turns;
+    battleUnit->stats->byBit[row][bitIndex] = turns;
+}
+
+/* Clears every bit of statMask in row, through calcStatClearBit. */
+void calcStatReset(BattleUnit *battleUnit, int row, int statMask)
+{
+    int bitIndex;
+    int bitMask;
+
+    if (row < 2) {
+        bitMask = 1;
+        bitIndex = 0;
+        do {
+            if (statMask & bitMask) {
+                calcStatClearBit(battleUnit, row, statMask, bitIndex);
+            }
+            bitMask *= 2;
+            bitIndex += 1;
+        } while (bitIndex < 0x20);
+    }
+}
+
+/* Clears the turns of bit bitIndex in row; statMaskUnused is the mask the caller passed and is not read. */
+void calcStatClearBit(BattleUnit *battleUnit, s32 row, s32 statMaskUnused, s32 bitIndex) {
+    battleUnit->stats->byBit[row][bitIndex] = 0;
+}
+
+/* Mask of every bit that is set in row. */
+s32 calcStatRowMask(BattleUnit *battleUnit, s32 row) {
+    s32 flagBit;
+    s32 bitIndex;
+    s32 mask;
+
+    bitIndex = 0;
+    mask = 0;
+    do {
+        flagBit = 1 << bitIndex;
+        bitIndex += 1;
+        if (calcStatGet(battleUnit, row, flagBit) != 0) {
+            mask = mask | flagBit;
+        }
+    } while (bitIndex < 0x20);
+    return mask;
+}
+
+/* Counts every stat bit down by one turn; the break-amount reset of bit 1 of row 0 queues command 9. */
+void calcStatTurn(BattleUnit *battleUnit)
+{
+    BattleStats *battleStats;
+    s32 row;
+    s32 bit;
+    s32 turnsLeft;
+    BattleUnitCommand turnCommand;
+
+    battleStats = battleUnit->stats;
+    for (row = 0; row < 2; row++) {
+        for (bit = 0; bit < 0x20; bit++) {
+            turnsLeft = battleStats->byBit[row][bit];
+            if (turnsLeft > 0) {
+                turnsLeft = turnsLeft - 1;
+                if (turnsLeft <= 0) {
+                    turnsLeft = 0;
+                    if (row == 0 && bit == statFlagBitIndex(1)) {
+                        battleUnit->stats->breakAmount = 0;
+                        turnCommand.command = 9;
+                        unitCommandQueuePush(battleUnit, &turnCommand);
+                    }
+                }
+                battleStats->byBit[row][bit] = turnsLeft;
+            }
+        }
+    }
+    unitUpdateStatSefs(battleUnit);
+}
+
+extern s32 gRandomStatMasks[];
+
+/* Queues command 0x18 while bit 0x1000 of row 0 is set, otherwise sets one random stat bit. */
+void unitRollRandomStat(BattleUnit *battleUnit)
+{
+    BattleUnitCommand command;
+
+    if (calcStatGet(battleUnit, 0, 0x1000) == 1) {
+        command.command = 0x18;
+        unitCommandQueuePush(battleUnit, &command);
+        battleUnit->targetingFlags |= BATTLE_UNIT_COMMAND_ACTIVE;
+    } else {
+        calcStatSet(battleUnit, 0, gRandomStatMasks[rnd(5)]);
+    }
+}
+
+/* While bit 0x4000 of row 0 is set, takes 40% of the maximum HP. */
+void battleUnitApplyFlagDamage(BattleUnit *battleUnit) {
+    s32 damage;
+
+    if (calcStatGet(battleUnit, 0, 0x4000) == 1) {
+        damage = battleUnit->stats->maxHp * 40; /* 40% of the maximum HP */
+        calcHp(battleUnit, -(damage / 100));
+    }
+}
+
+/* End-of-turn HP, EP and break changes of the unit from its stat bits. */
+void unitTurnEndDrains(BattleUnit *battleUnit, CombatTarget *attackTarget)
+{
+    s32 damage;
+    s32 epDelta;
+    s32 breakDelta;
+
+    damage = 0;
+    breakDelta = 0;
+    epDelta = 0;
+    if (calcStatGet(battleUnit, 0, 0x8000) != 0 && attackTarget->unit != 0 && (u8) attackTarget->kindWord == 1) {
+        if (battleUnit->stats->lastDamage > 0) {
+            damage = battleUnit->stats->lastDamage;
+        }
+    }
+    if (calcStatGet(battleUnit, 0, 4) != 0) {
+        damage += battleUnit->stats->maxHp / 5;
+    }
+    if (calcStatGet(battleUnit, 1, 4) != 0) {
+        damage -= battleUnit->stats->maxHp / 10;
+    }
+    if (calcStatGet(battleUnit, 1, 8) != 0) {
+        epDelta = -(battleUnit->stats->maxEp / 20);
+    }
+    if (calcStatGet(battleUnit, 1, 0x10) != 0) {
+        breakDelta = -(battleUnit->stats->maxBreak / 6);
+    }
+    if (calcStatGet(battleUnit, 1, 0x100000) != 0) {
+        battleUnit->stats->physAttack += 5;
+    }
+    if (calcStatGet(battleUnit, 1, 0x200000) != 0) {
+        battleUnit->stats->magAttack += 5;
+    }
+    if (calcStatGet(battleUnit, 1, 0x400000) != 0) {
+        battleUnit->stats->physDefence += 5;
+    }
+    if (calcStatGet(battleUnit, 1, 0x800000) != 0) {
+        battleUnit->stats->magDefence += 5;
+    }
+    if (damage != 0) {
+        if (damage >= battleUnit->stats->hp) {
+            damage = battleUnit->stats->hp - 1;
+            if (damage < 0) {
+                damage = 0;
+            }
+        }
+        calcHp(battleUnit, -damage);
+        unitShowTurnDamage(battleUnit, damage, 0);
+        battleUnit->stats->mainEntryUnit = 0;
+    }
+    if (epDelta != 0) {
+        calcEp(battleUnit, -epDelta);
+        unitShowTurnDamage(battleUnit, epDelta, 1);
+    }
+    if (breakDelta != 0) {
+        calcBreak(battleUnit, breakDelta);
+        unitShowTurnDamage(battleUnit, breakDelta, 2);
+    }
+    if (calcStatGet(battleUnit, 0, 0x1000) != 0) {
+        unitRollRandomStat(battleUnit);
+    }
+}
+
+/* Applies the stat delta of the untargetable units (row 1 bits 2 and 1), then resets those bits. */
+void battleUnitsApplyStatDelta(void)
+{
+    BattleUnit **battleUnitPtrs;
+    BattleUnit *affectedUnit;
+    int battleUnitTotal;
+    int i;
+    int statDelta;
+
+    battleUnitTotal = unitTblGet(2, &battleUnitPtrs);
+    for (i = 0; i < battleUnitTotal; i++) {
+        statDelta = 0;
+        affectedUnit = battleUnitPtrs[i];
+        if (affectedUnit == 0) {
+            continue;
+        }
+        if (affectedUnit->targetingFlags & BATTLE_UNIT_UNTARGETABLE) {
+            if (calcStatGet(affectedUnit, 1, 2) != 0) {
+                statDelta = -affectedUnit->stats->maxHp;
+                calcStatReset(affectedUnit, 1, 2);
+            } else if (calcStatGet(affectedUnit, 1, 1) != 0) {
+                statDelta = affectedUnit->stats->maxHp / 2;
+                statDelta = -statDelta;
+                calcStatReset(affectedUnit, 1, 1);
+            }
+        }
+        if (statDelta != 0) {
+            affectedUnit->targetingFlags = (affectedUnit->targetingFlags & ~BATTLE_UNIT_UNTARGETABLE) | BATTLE_UNIT_COMMAND_ACTIVE;
+            calcHp(affectedUnit, -statDelta);
+            unitShowTurnDamage(affectedUnit, statDelta, 3);
+        }
+    }
+}

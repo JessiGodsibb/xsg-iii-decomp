@@ -136,13 +136,13 @@ static unsigned int gifStateNumPacket;
 
 /* Scaffold u16 words at 0x004C8390 (no config name): the frame-buffer pages of the render state, in 32-word
  * units (tu119 reads the same words as outlinePage +0x0E, glowSourcePage +0x12 and screenPage +0x16). */
-extern u16 D_004C8390[];
+extern u16 gRenderStateBlock[];
 
-#define GIF_PAGE_OUTLINE D_004C8390[7]
-#define GIF_PAGE_GLOW_SOURCE D_004C8390[9]
-#define GIF_PAGE_SCREEN D_004C8390[11]
-/* The render state block at D_004C8390, read as the struct (its page slots are the GIF_PAGE_* indices above). */
-#define gRenderState (*(XglRenderStateBlock *) D_004C8390)
+#define GIF_PAGE_OUTLINE gRenderStateBlock[7]
+#define GIF_PAGE_GLOW_SOURCE gRenderStateBlock[9]
+#define GIF_PAGE_SCREEN gRenderStateBlock[11]
+/* The render state block at gRenderStateBlock, read as the struct (its page slots are the GIF_PAGE_* indices above). */
+#define gRenderState (*(XglRenderStateBlock *) gRenderStateBlock)
 /* The frame register and the texture register that address a page (PSMCT32, 512 pixels wide, 512x512 texture). */
 #define GIF_PAGE_FRAME(page) GS_SET_FRAME(page, 8, GS_PRIM, 0xFF000000)
 #define GIF_PAGE_TEX0(page) GS_SET_TEX0((page) << 5, 8, GS_PRIM, 9, 9, 1, 0, 0, 0, 0, 0, 0)
@@ -156,13 +156,13 @@ extern u16 D_004C8390[];
  * context registers: clamp, frame, the alpha blend picked by the effect state, texture, test and z buffer. */
 void gifStateSetupContext(XglPacket *packet, signed char alphaFix)
 {
-    gifStateSetupPacket[6].adPair[0] = GS_SET_FRAME(D_004C8390[7], 8, GS_PRIM, 0);
+    gifStateSetupPacket[6].adPair[0] = GS_SET_FRAME(gRenderStateBlock[7], 8, GS_PRIM, 0);
     switch (gifStatus.fbp) {
     case 0:
         gifStateSetupPacket[7].adPair[0] = GIF_PAGE_TEX0(GIF_PAGE_SCREEN);
         break;
     case 1:
-        gifStateSetupPacket[7].adPair[0] = GS_SET_TEX0(D_004C8390[12] << 5, 8, GS_PRIM, 9, 9, 1, 0, 0, 0, 0, 0, 0);
+        gifStateSetupPacket[7].adPair[0] = GS_SET_TEX0(gRenderStateBlock[12] << 5, 8, GS_PRIM, 9, 9, 1, 0, 0, 0, 0, 0, 0);
         break;
     default:
         gifStateSetupPacket[7].adPair[0] = GIF_PAGE_TEX0(GIF_PAGE_SCREEN);
@@ -208,7 +208,7 @@ void gifStateSetupContext(XglPacket *packet, signed char alphaFix)
     }
     gifStateAddReg(GS_CLAMP_1, GS_SET_CLAMP(2, 2, 0, GIF_STATE_WIDTH - 1, 0, GIF_STATE_HEIGHT - 1));
     gifStateAddReg(GS_TEX1_1, GS_SET_TEX1(0, 0, 1, 1, 0, 0, 0));
-    gifStateAddReg(GS_TEX0_1, GS_SET_TEX0(D_004C8390[7] << 5, 8, GS_PRIM, 9, 9, 0, 0, 0, 0, 0, 0, 0));
+    gifStateAddReg(GS_TEX0_1, GS_SET_TEX0(gRenderStateBlock[7] << 5, 8, GS_PRIM, 9, 9, 0, 0, 0, 0, 0, 0, 0));
     gifStateAddReg(GS_TEST_1, GS_SET_TEST(0, 0, 0, 0, 0, 0, 1, 2));
     gifStateAddReg(GS_TEXFLUSH, 0);
     gifStateAddReg(GS_ZBUF_1, GS_SET_ZBUF(0, 0x31, 1));
@@ -1677,7 +1677,7 @@ void gifStateDrawOffsetCopies(XglPacket *packet, f32 *offsetPerCopy, int maxCopy
 
 /*
  * Keeps the camera travel position as the previous one (gifStateCameraPrevPosition), rebuilds the camera rotation and its
- * inverse, then draws two packets: an outline-page copy (texture D_004C8390[12]) and an alpha pass with gifStateTravelAlpha.
+ * inverse, then draws two packets: an outline-page copy (texture gRenderStateBlock[12]) and an alpha pass with gifStateTravelAlpha.
  */
 void gifStateDrawCameraTravelBlur(XglPacket *packet) {
     extern XglCamera *xglStudioSelectGetActiveCamera(int studio_index);
@@ -1724,7 +1724,7 @@ void gifStateDrawCameraTravelBlur(XglPacket *packet) {
     gifStateAddReg(GS_ALPHA_1, GIF_BLEND_FIXED_ALPHA(0x80));
     gifStateAddReg(GS_TEX1_1, GS_SET_TEX1(0, 0, 1, 1, 0, 0, 0));
     gifStateAddReg(GS_FRAME_1, GIF_PAGE_FRAME(GIF_PAGE_OUTLINE));
-    gifStateAddReg(GS_TEX0_1, GIF_PAGE_TEX0(D_004C8390[12]));
+    gifStateAddReg(GS_TEX0_1, GIF_PAGE_TEX0(gRenderStateBlock[12]));
     gifStateAddReg(GS_RGBAQ, GIF_RGBAQ_NEUTRAL);
     gifStateAddReg(GS_PRIM, GS_SET_PRIM(6, 0, 1, 0, 0, 0, 1, 0, 0));
     gifStateAddReg(GS_UV, GS_SET_UV(0, 0));

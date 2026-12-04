@@ -38,9 +38,9 @@ void xglDirectQueueAppendTextureTrans(void *textureSet) {
     xglLastTextureTransSet = (s32) textureSet;
 }
 
-void func_001B5F28();
-s32 func_001B6520();
-s32 func_001B6798(s32 bitstreamBuffer);
+void xglCdWaitQueueDrain();
+s32 poolBlockAlloc();
+s32 poolBlockFree(s32 bitstreamBuffer);
 void xcBlockClear(void *block);
 void *memset();
 
@@ -58,17 +58,17 @@ void xglJpegDecodeImage(JpegDecodeRequest *jpegRequest) {
     JpegDecodeControl jpegParams;
     s32 bitstreamBuffer;
 
-    bitstreamBuffer = func_001B6520(jpegRequest->width * jpegRequest->height);
+    bitstreamBuffer = poolBlockAlloc(jpegRequest->width * jpegRequest->height);
     xcBlockClear(&jpegDecoder);
     jpegDecoder.buffer = (void *) bitstreamBuffer;
     jpegDecoder.key = jpegRequest->decoderSource;
-    func_001B70F0(&jpegDecoder);
-    func_001B5F28(0, 0, 0);
+    xcLoadFile(&jpegDecoder);
+    xglCdWaitQueueDrain(0, 0, 0);
     memset(&jpegParams, 0, sizeof(JpegDecodeControl));
     jpegParams.jpegBytes = (u8 *) bitstreamBuffer;
     jpegParams.decodedBuffer = (u8 *) jpegRequest->imageDestination;
     xglJpegDecode(&jpegParams);
-    func_001B6798(bitstreamBuffer);
+    poolBlockFree(bitstreamBuffer);
 }
 
 INCLUDE_ASM("asm/main/nonmatchings/tu389", func_002CF1A0);

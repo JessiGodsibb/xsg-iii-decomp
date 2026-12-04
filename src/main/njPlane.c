@@ -9,7 +9,7 @@ typedef signed char s8;
 #include "main/tu162.h"
 
 extern XglDirectQueueEntry *xglDirectQueueBuffer;
-extern XglRenderStateBlock D_004C8390;
+extern XglRenderStateBlock gRenderStateBlock;
 
 /* kept: the union view makes the matrix reads alias set 0, which decides the emitted order of the queue stores */
 typedef union NjMatrixRowView {
@@ -1112,14 +1112,14 @@ void njPlaneSetHook(s32 installHook)
 {
   if (installHook != 0)
   {
-    if (D_004C8390.finalPacketCallbacks[10] != func_002D2FA8)
+    if (gRenderStateBlock.finalPacketCallbacks[10] != func_002D2FA8)
     {
-      D_004C8390.finalPacketCallbacks[10] = func_002D2FA8;
+      gRenderStateBlock.finalPacketCallbacks[10] = func_002D2FA8;
     }
   }
   else
   {
-    D_004C8390.finalPacketCallbacks[10] = 0;
+    gRenderStateBlock.finalPacketCallbacks[10] = 0;
   }
 }
 

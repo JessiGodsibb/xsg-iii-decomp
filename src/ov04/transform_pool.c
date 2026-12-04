@@ -1,0 +1,363 @@
+/*
+ * OV04 original TU 7: 0x00a974e0..0x00a98450 (8 functions)
+ */
+#include "common.h"
+#include "ov04/transform_pool.h"
+#include "ov04/board.h"
+#include "ov04/main_calls.h"
+#include "gs.h"
+#include "main/xgl_render.h"
+#include "main/tu162.h"
+#include "ov04/placed_record.h"
+#include "ov04/hud.h"
+#include "ov04/get.h"
+#include "ov04/libc.h"
+#include "ov04/minigame_main.h"
+#include "ov04/text_util.h"
+#include "main/pxy_packet_state.h"
+
+extern char gRankTextPrefix[];
+extern char gRankTextSuffix[];
+extern char gBoardTextPrefix[];
+extern char gBoardTextSuffix[];
+
+/* Text table entries of the templates that stageTextTemplatesInit builds. */
+#define TEXT_ENTRY_BEST_TIMES 0x376
+#define TEXT_ENTRY_BEST_SCORES 0x377
+#define TEXT_ENTRY_BOARD_STATUS 0x378
+#define TEXT_ENTRY_BOARD_CURSOR 0x379
+
+/* Digit fields of the template texts: the 5 best times with 3 fields each, 5 best scores, 6 board status fields and
+ * 3 board cursor fields (the sizes of the arrays declared in the header). */
+
+/* The placed records of gPlacedRecordTable that placedRecordsDraw steps and draws. */
+/* Frames a placed record fades out after its lifetime ends (placed_record.h fadeFrames). */
+/* Lifetime in frames of a particle (transformParticleSpawn). */
+
+/* Fills the text templates of the best times, best scores, board status and board cursor (prefix, the entry text and
+ * suffix) and the offsets of their digit fields. */
+void stageTextTemplatesInit(void)
+{
+    char *timeText = TEXT_ENTRY(TEXT_ENTRY_BEST_TIMES);
+    char *scoreText = TEXT_ENTRY(TEXT_ENTRY_BEST_SCORES);
+    char *statusText = TEXT_ENTRY(TEXT_ENTRY_BOARD_STATUS);
+    char *cursorText = TEXT_ENTRY(TEXT_ENTRY_BOARD_CURSOR);
+    s16 i = 0;
+
+    gBestTimesText[0] = 0;
+    strcat(gBestTimesText, gRankTextPrefix);
+    strcat(gBestTimesText, timeText);
+    strcat(gBestTimesText, gRankTextSuffix);
+    gBestScoresText[0] = 0;
+    strcat(gBestScoresText, gRankTextPrefix);
+    strcat(gBestScoresText, scoreText);
+    strcat(gBestScoresText, gRankTextSuffix);
+    gBoardStatusText[0] = 0;
+    strcat(gBoardStatusText, gBoardTextPrefix);
+    strcat(gBoardStatusText, statusText);
+    strcat(gBoardStatusText, gBoardTextSuffix);
+    gBoardCursorText[0] = 0;
+    strcat(gBoardCursorText, gBoardTextPrefix);
+    strcat(gBoardCursorText, cursorText);
+    strcat(gBoardCursorText, gBoardTextSuffix);
+    gBestTimesDigitOffsets[0][0] = textFindString(timeText, "h1");
+    gBestTimesDigitOffsets[0][1] = textFindString(timeText, "m1");
+    gBestTimesDigitOffsets[0][2] = textFindString(timeText, "s1");
+    gBestTimesDigitOffsets[1][0] = textFindString(timeText, "h2");
+    gBestTimesDigitOffsets[1][1] = textFindString(timeText, "m2");
+    gBestTimesDigitOffsets[1][2] = textFindString(timeText, "s2");
+    gBestTimesDigitOffsets[2][0] = textFindString(timeText, "h3");
+    gBestTimesDigitOffsets[2][1] = textFindString(timeText, "m3");
+    gBestTimesDigitOffsets[2][2] = textFindString(timeText, "s3");
+    gBestTimesDigitOffsets[3][0] = textFindString(timeText, "h4");
+    gBestTimesDigitOffsets[3][1] = textFindString(timeText, "m4");
+    gBestTimesDigitOffsets[3][2] = textFindString(timeText, "s4");
+    gBestTimesDigitOffsets[4][0] = textFindString(timeText, "h5");
+    gBestTimesDigitOffsets[4][1] = textFindString(timeText, "m5");
+    gBestTimesDigitOffsets[4][2] = textFindString(timeText, "s5");
+    for (i = 0; i < BEST_TIMES_DIGIT_COUNT; i++) {
+        gBestTimesDigitOffsets[0][i] += strlen(gRankTextPrefix);
+    }
+    gBestScoresDigitOffsets[0] = textFindString(scoreText, "num1");
+    gBestScoresDigitOffsets[1] = textFindString(scoreText, "num2");
+    gBestScoresDigitOffsets[2] = textFindString(scoreText, "num3");
+    gBestScoresDigitOffsets[3] = textFindString(scoreText, "num4");
+    gBestScoresDigitOffsets[4] = textFindString(scoreText, "num5");
+    for (i = 0; i < BEST_SCORES_DIGIT_COUNT; i++) {
+        gBestScoresDigitOffsets[i] += strlen(gRankTextPrefix);
+    }
+    gBoardStatusDigitOffsets[0] = textFindString(statusText, "#l");
+    gBoardStatusDigitOffsets[1] = textFindString(statusText, "#n");
+    gBoardStatusDigitOffsets[2] = textFindString(statusText, "#bl");
+    gBoardStatusDigitOffsets[3] = textFindString(statusText, "#g");
+    gBoardStatusDigitOffsets[4] = textFindString(statusText, "$");
+    gBoardStatusDigitOffsets[5] = textFindString(statusText, "#m");
+    for (i = 0; i < BOARD_STATUS_DIGIT_COUNT; i++) {
+        gBoardStatusDigitOffsets[i] += strlen(gBoardTextPrefix);
+    }
+    gBoardStatusText[gBoardStatusDigitOffsets[0]] =
+        gBoardStatusText[gBoardStatusDigitOffsets[0] + 1] =
+        gBoardStatusText[gBoardStatusDigitOffsets[1]] =
+        gBoardStatusText[gBoardStatusDigitOffsets[1] + 1] =
+        gBoardStatusText[gBoardStatusDigitOffsets[2]] =
+        gBoardStatusText[gBoardStatusDigitOffsets[2] + 1] =
+        gBoardStatusText[gBoardStatusDigitOffsets[2] + 2] =
+        gBoardStatusText[gBoardStatusDigitOffsets[3]] =
+        gBoardStatusText[gBoardStatusDigitOffsets[3] + 1] =
+        gBoardStatusText[gBoardStatusDigitOffsets[4]] =
+        gBoardStatusText[gBoardStatusDigitOffsets[5]] =
+        gBoardStatusText[gBoardStatusDigitOffsets[5] + 1] = '0';
+    gBoardCursorDigitOffsets[0] = textFindString(cursorText, "xx");
+    gBoardCursorDigitOffsets[1] = textFindString(cursorText, "yy");
+    gBoardCursorDigitOffsets[2] = textFindString(cursorText, "zz");
+    for (i = 0; i < BOARD_CURSOR_DIGIT_COUNT; i++) {
+        gBoardCursorDigitOffsets[i] += strlen(gBoardTextPrefix);
+    }
+    gBoardCursorText[gBoardCursorDigitOffsets[0]] =
+        gBoardCursorText[gBoardCursorDigitOffsets[0] + 1] =
+        gBoardCursorText[gBoardCursorDigitOffsets[1]] =
+        gBoardCursorText[gBoardCursorDigitOffsets[1] + 1] =
+        gBoardCursorText[gBoardCursorDigitOffsets[2]] =
+        gBoardCursorText[gBoardCursorDigitOffsets[2] + 1] = '0';
+}
+
+s32 XenoActorCheckMode(struct XenoActor *actor, int motionSlot);
+
+/* Starts a channel of the actor in slot actorIndex: channel value 5, channel enabled, the mode for actorSelector, and
+ * the actor's state speed set to channelValue. */
+void actorTableStartChannelValue(s16 actorIndex, s16 actorSelector, f32 channelValue) {
+    MovingActorSlot *actorSlot;
+    f32 stateSpeed;
+    s16 selector;
+    struct XenoActor *actor;
+
+    selector = actorSelector;
+    actorSlot = &gMovingActorSlots.slots[actorIndex];
+    stateSpeed = channelValue;
+    actor = actorSlot->model;
+    XenoActorSetChannelValue(actor, 5.0f);
+    XenoActorEnableChannel(actor);
+    XenoActorCheckMode(actor, selector);
+    actor->stateSpeed = stateSpeed;
+}
+
+void XenoActorSetChannelValueB(struct XenoActor *actor, float channelValue);
+void XenoActorEnableChannelB(struct XenoActor *actor);
+void XenoActorSetSelector(struct XenoActor *actor, int actorSelector);
+
+/* Starts a channel of the actor in slot actorIndex with channel value 5 and the selector actorSelector. */
+void actorTableStartChannelSelector(s16 actorIndex, s16 actorSelector) {
+    MovingActorSlot *actorSlot;
+    struct XenoActor *actor;
+
+    actorSlot = gMovingActorSlots.slots + actorIndex;
+    actor = actorSlot->model;
+    XenoActorSetChannelValueB(actor, 5.0f);
+    XenoActorEnableChannelB(actor);
+    XenoActorSetSelector(actor, actorSelector);
+}
+
+/* Resets the channel of the actor in slot actorIndex: mode 0, channel value 4, state speed 1. */
+void actorTableResetChannel(s16 actorIndex) {
+    MovingActorSlot *actorSlot;
+    struct XenoActor *actor;
+
+    actorSlot = &gMovingActorSlots.slots[actorIndex];
+    actor = actorSlot->model;
+    XenoActorCheckMode(actor, 0);
+    XenoActorSetChannelValue(actor, 4.0f);
+    actor->stateSpeed = 1.0f;
+}
+
+/* Resets all 277 transforms: hidden, at the origin, unrotated, unit scale, at rest, opaque, unit matrix. */
+void transformPoolInit(void)
+{
+    s32 i;
+    TransformSlot *transform;
+
+    for (i = 0; i < TRANSFORM_POOL_COUNT; i++) {
+        transform = &gTransformPool->slots[i];
+        transform->kind = -1;
+        transform->flags = 0;
+        transform->lifetime = -1;
+        transform->phase = 0;
+        transform->position.vector.x = transform->position.vector.y = transform->position.vector.z = 0.0f;
+        transform->position.vector.w = 1.0f;
+        transform->rotation.vector.x = transform->rotation.vector.y = transform->rotation.vector.z = 0.0f;
+        transform->rotation.vector.w = 1.0f;
+        transform->scale.vector.x = transform->scale.vector.y = transform->scale.vector.z = 1.0f;
+        transform->scale.vector.w = 1.0f;
+        transform->velocity.x = transform->velocity.y = transform->velocity.z = 0.0f;
+        transform->velocity.w = 1.0f;
+        transform->opacity = 1.0f;
+        xglMatrixStackUnit();
+        xglMatrixStackSave(transform->matrix);
+    }
+}
+
+/* Sets up transform slot transformIndex: its kind, an optional position, no rotation, a uniform scale, at rest, a random phase
+ * 0..59 and the unit matrix saved. */
+void transformSlotSetup(s16 transformIndex, s16 transformKind, const Vector4 *position, f32 scale)
+{
+    TransformSlot *transform = &gTransformPool->slots[transformIndex];
+
+    transform->kind = transformKind;
+    transform->flags = 0;
+    if (position != 0) {
+        transform->position.vector = *position;
+    }
+    transform->rotation.vector.x = transform->rotation.vector.y = transform->rotation.vector.z = 0.0f;
+    transform->rotation.vector.w = 1.0f;
+    transform->scale.vector.x = transform->scale.vector.y = transform->scale.vector.z = scale;
+    transform->scale.vector.w = 1.0f;
+    transform->velocity.x = transform->velocity.y = transform->velocity.z = 0.0f;
+    transform->velocity.w = 1.0f;
+    transform->phase = Get_Rnd(0, 59);
+    xglMatrixStackUnit();
+    xglMatrixStackSave(transform->matrix);
+}
+
+/* Spawns a falling, shrinking particle of kind in the first free slot from PARTICLE_FIRST_SLOT, with velocity x, y, z
+ * and a lifetime of 30 frames. Does nothing when the pool is full. */
+void transformParticleSpawn(s16 transformKind, Vector4 *position, f32 x, f32 y, f32 z, f32 scale)
+{
+    s32 i;
+    TransformSlot *transform;
+
+    for (i = PARTICLE_FIRST_SLOT; i < TRANSFORM_POOL_COUNT; i++) {
+        if ((&gTransformPool->slots[i])->kind == -1) {
+            break;
+        }
+    }
+    if (i == TRANSFORM_POOL_COUNT) {
+        return;
+    }
+    transform = &gTransformPool->slots[i];
+    transform->kind = transformKind;
+    transform->flags = TRANSFORM_FLAG_FALLING | TRANSFORM_FLAG_SHRINKING;
+    if (position != 0) {
+        transform->position.vector = *position;
+    }
+    transform->rotation.vector.x = transform->rotation.vector.y = transform->rotation.vector.z = 0.0f;
+    transform->rotation.vector.w = 1.0f;
+    transform->scale.vector.x = transform->scale.vector.y = transform->scale.vector.z = scale;
+    transform->scale.vector.w = 1.0f;
+    transform->velocity.x = x;
+    transform->velocity.y = y;
+    transform->velocity.z = z;
+    transform->velocity.w = 1.0f;
+    transform->lifetime = TRANSFORM_PARTICLE_LIFETIME;
+    xglMatrixStackUnit();
+    xglMatrixStackSave(transform->matrix);
+}
+
+typedef struct RecordSprite {
+    unsigned short x;
+    unsigned short y;
+    unsigned short u;
+    unsigned short v;
+    unsigned short width;
+    unsigned short height;
+    unsigned short clut;
+    unsigned short z;
+} RecordSprite;
+
+/* Converts a pixel X to GS 12.4 fixed point and adds the constant offset 0x7000. */
+static inline int gsPrimitiveX(int pixelX)
+{
+    pixelX <<= 4;
+    pixelX += 0x7000;
+    return pixelX;
+}
+
+/* Converts a pixel Y to GS 12.4 fixed point and adds the constant offset 0x7200. */
+static inline int gsPrimitiveY(int pixelY)
+{
+    pixelY <<= 4;
+    pixelY += 0x7200;
+    return pixelY;
+}
+
+/* Converts a texel coordinate to GS 12.4 fixed point. */
+static inline int gsTexel(int texel)
+{
+    texel <<= 4;
+    return texel;
+}
+
+/* Steps and draws the placed records: each one is a sprite of the font texture, queued as GS packets. */
+void placedRecordsDraw(void)
+{
+    s32 i;
+    PlacedRecord *placedRecord;
+    RecordSprite sprite;
+    u64 *packetCursor;
+    u64 *packetStart;
+    s32 spriteColor;
+    f32 spriteWidth;
+    f32 spriteHeight;
+
+    gsFadeBandDrawA();
+    gsFadeOverlayDrawB();
+    xglRenderClearFrame();
+    backgroundGridUpdate();
+    xglFontQueueTextureBind(gLoadedResources[1]);
+    for (i = 0; i < PLACED_RECORD_COUNT; i++) {
+        placedRecord = &gPlacedRecordTable[i];
+        if (placedRecord->kind == -1) {
+            continue;
+        }
+        placedRecord->currentX = floatApproach(placedRecord->currentX, placedRecord->targetX, placedRecord->speedX);
+        placedRecord->currentY = floatApproach(placedRecord->currentY, placedRecord->targetY, placedRecord->speedY);
+        placedRecord->pulseScale = floatApproach(placedRecord->pulseScale, placedRecord->targetPulseScale, placedRecord->pulseScaleSpeed);
+        placedRecord->color.vector.x = floatApproach(placedRecord->color.vector.x, placedRecord->targetColor.vector.x, placedRecord->colorSpeed.vector.x);
+        placedRecord->color.vector.y = floatApproach(placedRecord->color.vector.y, placedRecord->targetColor.vector.y, placedRecord->colorSpeed.vector.y);
+        placedRecord->color.vector.z = floatApproach(placedRecord->color.vector.z, placedRecord->targetColor.vector.z, placedRecord->colorSpeed.vector.z);
+        placedRecord->color.vector.w = floatApproach(placedRecord->color.vector.w, placedRecord->targetColor.vector.w, placedRecord->colorSpeed.vector.w);
+        if (placedRecord->lifetime >= 0) {
+            if (placedRecord->lifetime-- <= 0) {
+                placedRecord->fadeFrames = PLACED_RECORD_FADE_FRAMES;
+            }
+        }
+        if (placedRecord->fadeFrames == -1) {
+            placedRecord->alpha = floatApproach(placedRecord->alpha, placedRecord->targetAlpha, placedRecord->alphaSpeed);
+        } else {
+            placedRecord->alpha = floatApproach(placedRecord->alpha, 0.0f, 4.0f);
+        }
+        /* kept: (gRecordImages + kind), not gRecordImages[kind], decides the address computation. */
+        sprite.x = gsPrimitiveX(placedRecord->currentX - (gRecordImages + placedRecord->kind)->width * placedRecord->pulseScale * 0.5f) - 8;
+        sprite.y = gsPrimitiveY(placedRecord->currentY - (gRecordImages + placedRecord->kind)->height * placedRecord->pulseScale * 0.5f) - 8;
+        sprite.u = gsTexel((gRecordImages + placedRecord->kind)->u);
+        sprite.v = gsTexel((gRecordImages + placedRecord->kind)->v);
+        sprite.width = gsTexel((gRecordImages + placedRecord->kind)->width);
+        sprite.height = gsTexel((gRecordImages + placedRecord->kind)->height);
+        sprite.clut = (gRecordImages + placedRecord->kind)->clut;
+        sprite.z = placedRecord->depth;
+        spriteColor = (s32) placedRecord->color.vector.x + ((s32) placedRecord->color.vector.y << 8) + ((s32) placedRecord->color.vector.z << 16) + ((s32) placedRecord->color.vector.w << 24);
+        fontQueueDepthTest(0);
+        xglFontSetAlphaScale((u8) placedRecord->alpha);
+        fontQueueColorState(spriteColor);
+        xglFontSetColorIndex(-1);
+        xglFontSetColorScale(0x80);
+        spriteWidth = sprite.width * placedRecord->pulseScale;
+        spriteHeight = sprite.height * placedRecord->pulseScale;
+        nmlPacketGsInit();
+        packetStart = packetCursor = (u64 *) &xglDirectQueueBuffer[xglDirectQueueCount];
+        GS_PUT(packetCursor, GS_TEX2_1, GS_SET_TEX0(0, 0, GS_PSMT8, 0, 0, 0, 0, (gRenderStateBlock.texture_base << 5) + sprite.clut, 0, 0, 0, 1));
+        GS_PUT(packetCursor, GS_PRIM, GS_PRIM_TEXTURED_SPRITE);
+        GS_PUT(packetCursor, GS_CLAMP_1, GS_SET_CLAMP(2, 2, sprite.u >> 4, ((sprite.u + sprite.width) >> 4) - 1, sprite.v >> 4,
+                                     ((sprite.v + sprite.height) >> 4) - 1));
+        GS_PUT(packetCursor, GS_UV, GS_SET_UV(sprite.u, sprite.v));
+        GS_PUT(packetCursor, GS_XYZ2, GS_SET_XYZ(sprite.x, sprite.y, xglFontGetColorIndex()));
+        GS_PUT(packetCursor, GS_UV, GS_SET_UV(sprite.u + sprite.width, sprite.v + sprite.height));
+        GS_PUT(packetCursor, GS_XYZ2, GS_SET_XYZ(sprite.x + spriteWidth, sprite.y + spriteHeight, xglFontGetColorIndex()));
+        xglDirectQueueCount += ((u32) packetCursor - (u32) packetStart) >> 4;
+        xglDirectQueueSubmitRef();
+        if (placedRecord->fadeFrames != -1) {
+            if (placedRecord->fadeFrames-- <= 1) {
+                placedRecord->kind = -1;
+            }
+        }
+    }
+}
+

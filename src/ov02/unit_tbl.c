@@ -7,17 +7,14 @@
 #include "main/xgl_cd.h"
 #include "ov02/tu012.h"
 #include "ov02/tu060.h"
-#include "ov02/tu071.h"
-#include "ov02/tu050.h"
-#include "ov02/tu057.h"
+#include "ov02/robo.h"
+#include "ov02/battle_stat_flags.h"
+#include "ov02/battle_counters.h"
 #include "ov02/unit_tbl.h"
 
 struct XenoActor;
 
 struct BattleUnit;
-
-/* A unit has three child units (and three slot flags, one per child); the command table has 40 handlers. */
-#define UNIT_CHILD_COUNT 3
 
 struct FadeTask;
 
@@ -183,8 +180,8 @@ int unitLiveNumGet(int side)
     return acceptedCount;
 }
 
-/* Counts the non-null units of side whose flags word has bit 0x1 set. */
-int unitCountFlagged(int side)
+/* Counts the non-null units of side whose targetingFlags has BATTLE_UNIT_COMMAND_ACTIVE set. */
+int unitCountCommandActive(int side)
 {
     BattleUnit **sideUnitTable;
     BattleUnit **cursor;
@@ -209,8 +206,6 @@ int unitCountFlagged(int side)
     }
     return flaggedUnitCount;
 }
-
-typedef int s32;
 
 s32 unitPlNumGet(void) {
     return unitPlNum;

@@ -26,7 +26,7 @@ typedef struct BattleStats {
     int unk_24;                         /* +0x24 */
     int unk_28;                         /* +0x28 */
     unsigned char extraEntries[3];      /* +0x2C */
-    unsigned char entryNumbers[5];      /* +0x2F: entry numbers handed to ov02SlotEntryGet */
+    unsigned char entryNumbers[5];      /* +0x2F: entry numbers handed to battleSlotEntryGet */
     unsigned char fallbackValue;        /* +0x34 */
     unsigned char unk_35[0x38 - 0x35];
     int hp;                  /* +0x38: the HP; calcHp adds to it and clamps */
@@ -46,13 +46,13 @@ typedef struct BattleStats {
     float targetX;                      /* +0x78: first percent / 100 */
     float targetZ;                      /* +0x7C: second percent / 100 */
     short breakAmount;                  /* +0x80: calcBreak adds to it; the unit breaks at maxBreak, arriving clears it */
-    short skillPoints;                  /* +0x82: 0..999; ov02LevelFromPoints turns it into a level */
+    short skillPoints;                  /* +0x82: 0..999; levelFromExpPoints turns it into a level */
     short linkedUnit;                   /* +0x84: the unit index targetPickLinked looks up */
     short gaugePercent;                 /* +0x86: items raise it up to 100 */
     short currentPoints;                /* +0x88 */
     short modeNumber;                   /* +0x8A: the mode roboParamCurrentModeCost prices */
     short activeMode;                   /* +0x8C: 1..3, positive while a mode runs */
-    short unk_8E;                       /* +0x8E: func_00AA6F08 compares it with 3 */
+    short unk_8E;                       /* +0x8E: roboActorIsSettled compares it with 3 */
     signed char byBit[2][32];           /* +0x90 */
     /* +0xD0: the BattleUnit of the last hit and its CombatCommand, ints: calcHitDmg matches neither with pointers nor with a
      * union of both. */
@@ -64,5 +64,20 @@ typedef struct BattleStats {
     int lastDamage;                     /* +0xE0: the damage total of its last action */
     unsigned char unmodeled_E4[0xE8 - 0xE4];
 } BattleStats;
+
+/* BattleStats.activeMode is 1..3 while a mode runs (the mode table has three entries). */
+#define ROBO_MODE_COUNT 3
+
+/* Other limits: BattleStats.entryNumbers has 5 entries; the action levels are 1..BATTLE_LEVEL_MAX; expLevel stops at EXP_LEVEL_LIMIT (expAdd gains nothing from there); experience points are kept in 0..EXP_POINTS_MAX; action counts in 0..ACTION_COUNT_MAX; stats in 0..STAT_MAX and percentages in 0..PERCENT_MAX. */
+#define UNIT_RECORD_ENTRY_COUNT 5
+#define BATTLE_LEVEL_MAX 25
+#define EXP_LEVEL_LIMIT 99
+#define EXP_POINTS_MAX 99999
+#define ACTION_COUNT_MAX 999
+#define STAT_MAX 999
+#define PERCENT_MAX 99
+
+/* Constants first named in ov02/battle_action_pick.c. */
+#define BATTLE_ENTRY_NUMBER_COUNT 5
 
 #endif /* INCLUDE_MAIN_BATTLE_STATS_H */

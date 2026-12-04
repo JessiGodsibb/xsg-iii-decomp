@@ -11,16 +11,12 @@ void battleTaskRelease(void *task)
     battleSlotRelease(task);
 }
 
-/* Bits of a slot record's flags word: the claim bit of battleSlotClaim, and the update and draw sweeps skip a record with the matching bit. */
-#define BATTLE_SLOT_CLAIM 0x1
-#define BATTLE_SLOT_SKIP_UPDATE 0x2
-#define BATTLE_SLOT_SKIP_DRAW 0x4
-/* Entries in the two-entry callback table at 0x00abfeb0. */
-#define BATTLE_CALLBACK_SLOT_COUNT 2
+/* Bits of a slot record's flags word: 0x1 the claim bit of battleSlotClaim, 0x2 and 0x4 the update and draw sweep skip bits. */
+/* Entries in the two-entry callback table gMonsCallbackTable (static: its name stays, see the report). */
 
 #include "ov02/tu025.h"
 
-static CallbackSlot D_00ABFEB0[BATTLE_CALLBACK_SLOT_COUNT];
+static CallbackSlot gMonsCallbackTable[BATTLE_CALLBACK_SLOT_COUNT];
 
 /* Clears both entries of the callback table (battleSlotClear on each). */
 void monsSlotClearAll(void)
@@ -28,7 +24,7 @@ void monsSlotClearAll(void)
     int i;
 
     for (i = 0; i < BATTLE_CALLBACK_SLOT_COUNT; i++) {
-        battleSlotClear(&D_00ABFEB0[i]);
+        battleSlotClear(&gMonsCallbackTable[i]);
     }
 }
 
@@ -39,9 +35,9 @@ void monsSlotRunUpdate(void)
     int i;
 
     for (i = 0; i < BATTLE_CALLBACK_SLOT_COUNT; i++) {
-        updateHook = D_00ABFEB0[i].updateHook;
-        if (updateHook != 0 && !(D_00ABFEB0[i].claimAndSkipFlags & BATTLE_SLOT_SKIP_UPDATE)) {
-            updateHook(&D_00ABFEB0[i]);
+        updateHook = gMonsCallbackTable[i].updateHook;
+        if (updateHook != 0 && !(gMonsCallbackTable[i].claimAndSkipFlags & BATTLE_SLOT_SKIP_UPDATE)) {
+            updateHook(&gMonsCallbackTable[i]);
         }
     }
 }
@@ -53,9 +49,9 @@ void monsSlotRunDraw(void)
     int i;
 
     for (i = 0; i < BATTLE_CALLBACK_SLOT_COUNT; i++) {
-        drawHook = D_00ABFEB0[i].drawHook;
-        if (drawHook != 0 && !(D_00ABFEB0[i].claimAndSkipFlags & BATTLE_SLOT_SKIP_DRAW)) {
-            drawHook(&D_00ABFEB0[i]);
+        drawHook = gMonsCallbackTable[i].drawHook;
+        if (drawHook != 0 && !(gMonsCallbackTable[i].claimAndSkipFlags & BATTLE_SLOT_SKIP_DRAW)) {
+            drawHook(&gMonsCallbackTable[i]);
         }
     }
 }
@@ -66,8 +62,8 @@ CallbackSlot *monsSlotClaim(void)
     int i;
 
     for (i = 0; i < BATTLE_CALLBACK_SLOT_COUNT; i++) {
-        if (battleSlotClaim(&D_00ABFEB0[i].claimAndSkipFlags)) {
-            return &D_00ABFEB0[i];
+        if (battleSlotClaim(&gMonsCallbackTable[i].claimAndSkipFlags)) {
+            return &gMonsCallbackTable[i];
         }
     }
     return 0;

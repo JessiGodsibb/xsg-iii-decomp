@@ -3355,7 +3355,7 @@
      "basis": {
       "kind": "derived",
       "tool": "tools/tu/data_carve.py derive",
-      "object": "build/main/build/c/rg_heap_debug.o"
+      "object": "build/main/build/c/heap_test.o"
      }
     }
    ],
@@ -3397,7 +3397,7 @@
      "basis": {
       "kind": "derived",
       "tool": "tools/tu/data_carve.py derive",
-      "object": "build/main/build/c/rg_heap_debug.o"
+      "object": "build/main/build/c/heap_test.o"
      }
     }
    ],
@@ -3472,7 +3472,7 @@
      "basis": {
       "kind": "derived",
       "tool": "tools/tu/data_carve.py derive",
-      "object": "build/main/build/c/rg_heap_debug.o"
+      "object": "build/main/build/c/heap_test.o"
      }
     }
    ],
@@ -3499,7 +3499,7 @@
      "basis": {
       "kind": "derived",
       "tool": "tools/tu/data_carve.py derive",
-      "object": "build/main/build/c/rg_heap_debug.o"
+      "object": "build/main/build/c/heap_test.o"
      }
     }
    ]
@@ -6548,7 +6548,7 @@
      ],
      "generated_by": [],
      "c_owned_symbols": [
-      "D_003635C0"
+      "gSceneMode1File"
      ],
      "c_input_spans": [
       {
@@ -6562,7 +6562,7 @@
         495616
        ],
        "symbols": [
-        "D_003635C0"
+        "gSceneMode1File"
        ]
       }
      ],
@@ -6583,7 +6583,7 @@
      ],
      "generated_by": [],
      "c_owned_symbols": [
-      "D_003935C0"
+      "gSceneMode0File"
      ],
      "c_input_spans": [
       {
@@ -6597,7 +6597,7 @@
         692224
        ],
        "symbols": [
-        "D_003935C0"
+        "gSceneMode0File"
        ]
       }
      ],
@@ -15580,7 +15580,7 @@
      ],
      "generated_by": [],
      "c_owned_symbols": [
-      "D_00551304"
+      "gSoftResetPressed"
      ],
      "c_input_spans": [
       {
@@ -15594,7 +15594,7 @@
         4
        ],
        "symbols": [
-        "D_00551304"
+        "gSoftResetPressed"
        ]
       }
      ],
@@ -18710,7 +18710,7 @@
      "basis": {
       "kind": "derived",
       "tool": "tools/tu/data_carve.py derive",
-      "object": "build/main/build/c/sef.o"
+      "object": "build/main/build/c/seft.o"
      }
     },
     {
@@ -18746,7 +18746,7 @@
      "basis": {
       "kind": "derived",
       "tool": "tools/tu/data_carve.py derive",
-      "object": "build/main/build/c/sef.o"
+      "object": "build/main/build/c/seft.o"
      }
     },
     {
@@ -18782,7 +18782,7 @@
      "basis": {
       "kind": "derived",
       "tool": "tools/tu/data_carve.py derive",
-      "object": "build/main/build/c/sef.o"
+      "object": "build/main/build/c/seft.o"
      }
     },
     {
@@ -18818,7 +18818,7 @@
      "basis": {
       "kind": "derived",
       "tool": "tools/tu/data_carve.py derive",
-      "object": "build/main/build/c/sef.o"
+      "object": "build/main/build/c/seft.o"
      }
     },
     {
@@ -18854,7 +18854,7 @@
      "basis": {
       "kind": "derived",
       "tool": "tools/tu/data_carve.py derive",
-      "object": "build/main/build/c/sef.o"
+      "object": "build/main/build/c/seft.o"
      }
     },
     {
@@ -18890,7 +18890,7 @@
      "basis": {
       "kind": "derived",
       "tool": "tools/tu/data_carve.py derive",
-      "object": "build/main/build/c/sef.o"
+      "object": "build/main/build/c/seft.o"
      }
     },
     {
@@ -18926,7 +18926,7 @@
      "basis": {
       "kind": "derived",
       "tool": "tools/tu/data_carve.py derive",
-      "object": "build/main/build/c/sef.o"
+      "object": "build/main/build/c/seft.o"
      }
     },
     {
@@ -18962,7 +18962,7 @@
      "basis": {
       "kind": "derived",
       "tool": "tools/tu/data_carve.py derive",
-      "object": "build/main/build/c/sef.o"
+      "object": "build/main/build/c/seft.o"
      }
     },
     {
@@ -18998,7 +18998,7 @@
      "basis": {
       "kind": "derived",
       "tool": "tools/tu/data_carve.py derive",
-      "object": "build/main/build/c/sef.o"
+      "object": "build/main/build/c/seft.o"
      }
     },
     {
@@ -19034,7 +19034,7 @@
      "basis": {
       "kind": "derived",
       "tool": "tools/tu/data_carve.py derive",
-      "object": "build/main/build/c/sef.o"
+      "object": "build/main/build/c/seft.o"
      }
     },
     {
@@ -19070,7 +19070,7 @@
      "basis": {
       "kind": "derived",
       "tool": "tools/tu/data_carve.py derive",
-      "object": "build/main/build/c/sef.o"
+      "object": "build/main/build/c/seft.o"
      }
     }
    ],
@@ -19108,7 +19108,7 @@
      "basis": {
       "kind": "derived",
       "tool": "tools/tu/data_carve.py derive",
-      "object": "build/main/build/c/sef.o"
+      "object": "build/main/build/c/seft.o"
      }
     },
     {
@@ -19143,7 +19143,7 @@
      "basis": {
       "kind": "derived",
       "tool": "tools/tu/data_carve.py derive",
-      "object": "build/main/build/c/sef.o"
+      "object": "build/main/build/c/seft.o"
      }
     },
     {
@@ -19178,7 +19178,7 @@
      "basis": {
       "kind": "derived",
       "tool": "tools/tu/data_carve.py derive",
-      "object": "build/main/build/c/sef.o"
+      "object": "build/main/build/c/seft.o"
      }
     },
     {
@@ -19214,7 +19214,7 @@
      "basis": {
       "kind": "derived",
       "tool": "tools/tu/data_carve.py derive",
-      "object": "build/main/build/c/sef.o"
+      "object": "build/main/build/c/seft.o"
      }
     },
     {
@@ -19249,7 +19249,7 @@
      "basis": {
       "kind": "derived",
       "tool": "tools/tu/data_carve.py derive",
-      "object": "build/main/build/c/sef.o"
+      "object": "build/main/build/c/seft.o"
      }
     },
     {
@@ -19284,7 +19284,7 @@
      "basis": {
       "kind": "derived",
       "tool": "tools/tu/data_carve.py derive",
-      "object": "build/main/build/c/sef.o"
+      "object": "build/main/build/c/seft.o"
      }
     },
     {
@@ -19319,7 +19319,7 @@
      "basis": {
       "kind": "derived",
       "tool": "tools/tu/data_carve.py derive",
-      "object": "build/main/build/c/sef.o"
+      "object": "build/main/build/c/seft.o"
      }
     },
     {
@@ -19354,7 +19354,7 @@
      "basis": {
       "kind": "derived",
       "tool": "tools/tu/data_carve.py derive",
-      "object": "build/main/build/c/sef.o"
+      "object": "build/main/build/c/seft.o"
      }
     },
     {
@@ -19389,7 +19389,7 @@
      "basis": {
       "kind": "derived",
       "tool": "tools/tu/data_carve.py derive",
-      "object": "build/main/build/c/sef.o"
+      "object": "build/main/build/c/seft.o"
      }
     },
     {
@@ -19424,7 +19424,7 @@
      "basis": {
       "kind": "derived",
       "tool": "tools/tu/data_carve.py derive",
-      "object": "build/main/build/c/sef.o"
+      "object": "build/main/build/c/seft.o"
      }
     },
     {
@@ -19459,7 +19459,7 @@
      "basis": {
       "kind": "derived",
       "tool": "tools/tu/data_carve.py derive",
-      "object": "build/main/build/c/sef.o"
+      "object": "build/main/build/c/seft.o"
      }
     },
     {
@@ -19494,7 +19494,7 @@
      "basis": {
       "kind": "derived",
       "tool": "tools/tu/data_carve.py derive",
-      "object": "build/main/build/c/sef.o"
+      "object": "build/main/build/c/seft.o"
      }
     },
     {
@@ -19529,7 +19529,7 @@
      "basis": {
       "kind": "derived",
       "tool": "tools/tu/data_carve.py derive",
-      "object": "build/main/build/c/sef.o"
+      "object": "build/main/build/c/seft.o"
      }
     },
     {
@@ -19564,7 +19564,7 @@
      "basis": {
       "kind": "derived",
       "tool": "tools/tu/data_carve.py derive",
-      "object": "build/main/build/c/sef.o"
+      "object": "build/main/build/c/seft.o"
      }
     }
    ],
@@ -19632,7 +19632,7 @@
      "basis": {
       "kind": "derived",
       "tool": "tools/tu/data_carve.py derive",
-      "object": "build/main/build/c/sef.o"
+      "object": "build/main/build/c/seft.o"
      }
     }
    ],
@@ -19669,7 +19669,7 @@
      "basis": {
       "kind": "derived",
       "tool": "tools/tu/data_carve.py derive",
-      "object": "build/main/build/c/sef.o"
+      "object": "build/main/build/c/seft.o"
      }
     },
     {
@@ -19704,7 +19704,7 @@
      "basis": {
       "kind": "derived",
       "tool": "tools/tu/data_carve.py derive",
-      "object": "build/main/build/c/sef.o"
+      "object": "build/main/build/c/seft.o"
      }
     },
     {
@@ -19739,7 +19739,7 @@
      "basis": {
       "kind": "derived",
       "tool": "tools/tu/data_carve.py derive",
-      "object": "build/main/build/c/sef.o"
+      "object": "build/main/build/c/seft.o"
      }
     },
     {
@@ -19774,7 +19774,7 @@
      "basis": {
       "kind": "derived",
       "tool": "tools/tu/data_carve.py derive",
-      "object": "build/main/build/c/sef.o"
+      "object": "build/main/build/c/seft.o"
      }
     },
     {
@@ -19809,7 +19809,7 @@
      "basis": {
       "kind": "derived",
       "tool": "tools/tu/data_carve.py derive",
-      "object": "build/main/build/c/sef.o"
+      "object": "build/main/build/c/seft.o"
      }
     },
     {
@@ -19844,7 +19844,7 @@
      "basis": {
       "kind": "derived",
       "tool": "tools/tu/data_carve.py derive",
-      "object": "build/main/build/c/sef.o"
+      "object": "build/main/build/c/seft.o"
      }
     },
     {
@@ -19879,7 +19879,7 @@
      "basis": {
       "kind": "derived",
       "tool": "tools/tu/data_carve.py derive",
-      "object": "build/main/build/c/sef.o"
+      "object": "build/main/build/c/seft.o"
      }
     },
     {
@@ -19914,7 +19914,7 @@
      "basis": {
       "kind": "derived",
       "tool": "tools/tu/data_carve.py derive",
-      "object": "build/main/build/c/sef.o"
+      "object": "build/main/build/c/seft.o"
      }
     },
     {
@@ -19949,7 +19949,7 @@
      "basis": {
       "kind": "derived",
       "tool": "tools/tu/data_carve.py derive",
-      "object": "build/main/build/c/sef.o"
+      "object": "build/main/build/c/seft.o"
      }
     },
     {
@@ -19984,7 +19984,7 @@
      "basis": {
       "kind": "derived",
       "tool": "tools/tu/data_carve.py derive",
-      "object": "build/main/build/c/sef.o"
+      "object": "build/main/build/c/seft.o"
      }
     },
     {
@@ -20019,7 +20019,7 @@
      "basis": {
       "kind": "derived",
       "tool": "tools/tu/data_carve.py derive",
-      "object": "build/main/build/c/sef.o"
+      "object": "build/main/build/c/seft.o"
      }
     }
    ],
@@ -20057,7 +20057,7 @@
      "basis": {
       "kind": "derived",
       "tool": "tools/tu/data_carve.py derive",
-      "object": "build/main/build/c/sef.o"
+      "object": "build/main/build/c/seft.o"
      }
     }
    ],
@@ -20094,7 +20094,7 @@
      "basis": {
       "kind": "derived",
       "tool": "tools/tu/data_carve.py derive",
-      "object": "build/main/build/c/sef.o"
+      "object": "build/main/build/c/seft.o"
      }
     },
     {
@@ -20129,7 +20129,7 @@
      "basis": {
       "kind": "derived",
       "tool": "tools/tu/data_carve.py derive",
-      "object": "build/main/build/c/sef.o"
+      "object": "build/main/build/c/seft.o"
      }
     },
     {
@@ -20164,7 +20164,7 @@
      "basis": {
       "kind": "derived",
       "tool": "tools/tu/data_carve.py derive",
-      "object": "build/main/build/c/sef.o"
+      "object": "build/main/build/c/seft.o"
      }
     },
     {
@@ -20199,7 +20199,7 @@
      "basis": {
       "kind": "derived",
       "tool": "tools/tu/data_carve.py derive",
-      "object": "build/main/build/c/sef.o"
+      "object": "build/main/build/c/seft.o"
      }
     },
     {
@@ -20234,7 +20234,7 @@
      "basis": {
       "kind": "derived",
       "tool": "tools/tu/data_carve.py derive",
-      "object": "build/main/build/c/sef.o"
+      "object": "build/main/build/c/seft.o"
      }
     },
     {
@@ -20269,7 +20269,7 @@
      "basis": {
       "kind": "derived",
       "tool": "tools/tu/data_carve.py derive",
-      "object": "build/main/build/c/sef.o"
+      "object": "build/main/build/c/seft.o"
      }
     },
     {
@@ -20304,7 +20304,7 @@
      "basis": {
       "kind": "derived",
       "tool": "tools/tu/data_carve.py derive",
-      "object": "build/main/build/c/sef.o"
+      "object": "build/main/build/c/seft.o"
      }
     },
     {
@@ -20339,7 +20339,7 @@
      "basis": {
       "kind": "derived",
       "tool": "tools/tu/data_carve.py derive",
-      "object": "build/main/build/c/sef.o"
+      "object": "build/main/build/c/seft.o"
      }
     },
     {
@@ -20374,7 +20374,7 @@
      "basis": {
       "kind": "derived",
       "tool": "tools/tu/data_carve.py derive",
-      "object": "build/main/build/c/sef.o"
+      "object": "build/main/build/c/seft.o"
      }
     },
     {
@@ -20409,7 +20409,7 @@
      "basis": {
       "kind": "derived",
       "tool": "tools/tu/data_carve.py derive",
-      "object": "build/main/build/c/sef.o"
+      "object": "build/main/build/c/seft.o"
      }
     },
     {
@@ -20444,7 +20444,7 @@
      "basis": {
       "kind": "derived",
       "tool": "tools/tu/data_carve.py derive",
-      "object": "build/main/build/c/sef.o"
+      "object": "build/main/build/c/seft.o"
      }
     },
     {
@@ -20479,7 +20479,7 @@
      "basis": {
       "kind": "derived",
       "tool": "tools/tu/data_carve.py derive",
-      "object": "build/main/build/c/sef.o"
+      "object": "build/main/build/c/seft.o"
      }
     },
     {
@@ -20514,7 +20514,7 @@
      "basis": {
       "kind": "derived",
       "tool": "tools/tu/data_carve.py derive",
-      "object": "build/main/build/c/sef.o"
+      "object": "build/main/build/c/seft.o"
      }
     },
     {
@@ -20549,7 +20549,7 @@
      "basis": {
       "kind": "derived",
       "tool": "tools/tu/data_carve.py derive",
-      "object": "build/main/build/c/sef.o"
+      "object": "build/main/build/c/seft.o"
      }
     },
     {
@@ -20584,7 +20584,7 @@
      "basis": {
       "kind": "derived",
       "tool": "tools/tu/data_carve.py derive",
-      "object": "build/main/build/c/sef.o"
+      "object": "build/main/build/c/seft.o"
      }
     },
     {
@@ -20619,7 +20619,7 @@
      "basis": {
       "kind": "derived",
       "tool": "tools/tu/data_carve.py derive",
-      "object": "build/main/build/c/sef.o"
+      "object": "build/main/build/c/seft.o"
      }
     },
     {
@@ -20654,7 +20654,7 @@
      "basis": {
       "kind": "derived",
       "tool": "tools/tu/data_carve.py derive",
-      "object": "build/main/build/c/sef.o"
+      "object": "build/main/build/c/seft.o"
      }
     },
     {
@@ -20689,7 +20689,7 @@
      "basis": {
       "kind": "derived",
       "tool": "tools/tu/data_carve.py derive",
-      "object": "build/main/build/c/sef.o"
+      "object": "build/main/build/c/seft.o"
      }
     },
     {
@@ -20724,7 +20724,7 @@
      "basis": {
       "kind": "derived",
       "tool": "tools/tu/data_carve.py derive",
-      "object": "build/main/build/c/sef.o"
+      "object": "build/main/build/c/seft.o"
      }
     },
     {
@@ -20759,7 +20759,7 @@
      "basis": {
       "kind": "derived",
       "tool": "tools/tu/data_carve.py derive",
-      "object": "build/main/build/c/sef.o"
+      "object": "build/main/build/c/seft.o"
      }
     },
     {
@@ -20794,7 +20794,7 @@
      "basis": {
       "kind": "derived",
       "tool": "tools/tu/data_carve.py derive",
-      "object": "build/main/build/c/sef.o"
+      "object": "build/main/build/c/seft.o"
      }
     },
     {
@@ -20829,7 +20829,7 @@
      "basis": {
       "kind": "derived",
       "tool": "tools/tu/data_carve.py derive",
-      "object": "build/main/build/c/sef.o"
+      "object": "build/main/build/c/seft.o"
      }
     },
     {
@@ -20864,7 +20864,7 @@
      "basis": {
       "kind": "derived",
       "tool": "tools/tu/data_carve.py derive",
-      "object": "build/main/build/c/sef.o"
+      "object": "build/main/build/c/seft.o"
      }
     },
     {
@@ -20899,7 +20899,7 @@
      "basis": {
       "kind": "derived",
       "tool": "tools/tu/data_carve.py derive",
-      "object": "build/main/build/c/sef.o"
+      "object": "build/main/build/c/seft.o"
      }
     },
     {
@@ -20934,7 +20934,7 @@
      "basis": {
       "kind": "derived",
       "tool": "tools/tu/data_carve.py derive",
-      "object": "build/main/build/c/sef.o"
+      "object": "build/main/build/c/seft.o"
      }
     },
     {
@@ -20969,7 +20969,7 @@
      "basis": {
       "kind": "derived",
       "tool": "tools/tu/data_carve.py derive",
-      "object": "build/main/build/c/sef.o"
+      "object": "build/main/build/c/seft.o"
      }
     },
     {
@@ -21004,7 +21004,7 @@
      "basis": {
       "kind": "derived",
       "tool": "tools/tu/data_carve.py derive",
-      "object": "build/main/build/c/sef.o"
+      "object": "build/main/build/c/seft.o"
      }
     },
     {
@@ -21039,7 +21039,7 @@
      "basis": {
       "kind": "derived",
       "tool": "tools/tu/data_carve.py derive",
-      "object": "build/main/build/c/sef.o"
+      "object": "build/main/build/c/seft.o"
      }
     }
    ]
@@ -24728,7 +24728,7 @@
       "xcLoadPayloadSections"
      ],
      "c_owned_symbols": [
-      "D_003C75C0"
+      "gXcPayloadBuffer"
      ],
      "also_referenced_by_c": [],
      "basis": {
@@ -37501,7 +37501,7 @@
      "basis": {
       "kind": "derived",
       "tool": "tools/tu/data_carve.py derive",
-      "object": "build/main/build/c/XenoActorEvent.o"
+      "object": "/home/pc/xenosaga3-port/Xenosaga-III-decomp/build/main/build/c/XenoActorEvent.o"
      }
     }
    ],
@@ -37538,7 +37538,7 @@
      "basis": {
       "kind": "derived",
       "tool": "tools/tu/data_carve.py derive",
-      "object": "build/main/build/c/XenoActorEvent.o"
+      "object": "/home/pc/xenosaga3-port/Xenosaga-III-decomp/build/main/build/c/XenoActorEvent.o"
      }
     },
     {
@@ -37573,7 +37573,7 @@
      "basis": {
       "kind": "derived",
       "tool": "tools/tu/data_carve.py derive",
-      "object": "build/main/build/c/XenoActorEvent.o"
+      "object": "/home/pc/xenosaga3-port/Xenosaga-III-decomp/build/main/build/c/XenoActorEvent.o"
      }
     },
     {
@@ -37608,7 +37608,7 @@
      "basis": {
       "kind": "derived",
       "tool": "tools/tu/data_carve.py derive",
-      "object": "build/main/build/c/XenoActorEvent.o"
+      "object": "/home/pc/xenosaga3-port/Xenosaga-III-decomp/build/main/build/c/XenoActorEvent.o"
      }
     },
     {
@@ -37643,7 +37643,7 @@
      "basis": {
       "kind": "derived",
       "tool": "tools/tu/data_carve.py derive",
-      "object": "build/main/build/c/XenoActorEvent.o"
+      "object": "/home/pc/xenosaga3-port/Xenosaga-III-decomp/build/main/build/c/XenoActorEvent.o"
      }
     },
     {
@@ -37678,7 +37678,7 @@
      "basis": {
       "kind": "derived",
       "tool": "tools/tu/data_carve.py derive",
-      "object": "build/main/build/c/XenoActorEvent.o"
+      "object": "/home/pc/xenosaga3-port/Xenosaga-III-decomp/build/main/build/c/XenoActorEvent.o"
      }
     },
     {
@@ -37713,7 +37713,7 @@
      "basis": {
       "kind": "derived",
       "tool": "tools/tu/data_carve.py derive",
-      "object": "build/main/build/c/XenoActorEvent.o"
+      "object": "/home/pc/xenosaga3-port/Xenosaga-III-decomp/build/main/build/c/XenoActorEvent.o"
      }
     },
     {
@@ -37748,7 +37748,7 @@
      "basis": {
       "kind": "derived",
       "tool": "tools/tu/data_carve.py derive",
-      "object": "build/main/build/c/XenoActorEvent.o"
+      "object": "/home/pc/xenosaga3-port/Xenosaga-III-decomp/build/main/build/c/XenoActorEvent.o"
      }
     },
     {
@@ -37783,7 +37783,7 @@
      "basis": {
       "kind": "derived",
       "tool": "tools/tu/data_carve.py derive",
-      "object": "build/main/build/c/XenoActorEvent.o"
+      "object": "/home/pc/xenosaga3-port/Xenosaga-III-decomp/build/main/build/c/XenoActorEvent.o"
      }
     },
     {
@@ -37818,7 +37818,7 @@
      "basis": {
       "kind": "derived",
       "tool": "tools/tu/data_carve.py derive",
-      "object": "build/main/build/c/XenoActorEvent.o"
+      "object": "/home/pc/xenosaga3-port/Xenosaga-III-decomp/build/main/build/c/XenoActorEvent.o"
      }
     },
     {
@@ -37853,7 +37853,7 @@
      "basis": {
       "kind": "derived",
       "tool": "tools/tu/data_carve.py derive",
-      "object": "build/main/build/c/XenoActorEvent.o"
+      "object": "/home/pc/xenosaga3-port/Xenosaga-III-decomp/build/main/build/c/XenoActorEvent.o"
      }
     },
     {
@@ -37888,7 +37888,7 @@
      "basis": {
       "kind": "derived",
       "tool": "tools/tu/data_carve.py derive",
-      "object": "build/main/build/c/XenoActorEvent.o"
+      "object": "/home/pc/xenosaga3-port/Xenosaga-III-decomp/build/main/build/c/XenoActorEvent.o"
      }
     },
     {
@@ -37923,7 +37923,7 @@
      "basis": {
       "kind": "derived",
       "tool": "tools/tu/data_carve.py derive",
-      "object": "build/main/build/c/XenoActorEvent.o"
+      "object": "/home/pc/xenosaga3-port/Xenosaga-III-decomp/build/main/build/c/XenoActorEvent.o"
      }
     },
     {
@@ -37958,7 +37958,7 @@
      "basis": {
       "kind": "derived",
       "tool": "tools/tu/data_carve.py derive",
-      "object": "build/main/build/c/XenoActorEvent.o"
+      "object": "/home/pc/xenosaga3-port/Xenosaga-III-decomp/build/main/build/c/XenoActorEvent.o"
      }
     },
     {
@@ -37993,7 +37993,7 @@
      "basis": {
       "kind": "derived",
       "tool": "tools/tu/data_carve.py derive",
-      "object": "build/main/build/c/XenoActorEvent.o"
+      "object": "/home/pc/xenosaga3-port/Xenosaga-III-decomp/build/main/build/c/XenoActorEvent.o"
      }
     },
     {
@@ -38028,7 +38028,7 @@
      "basis": {
       "kind": "derived",
       "tool": "tools/tu/data_carve.py derive",
-      "object": "build/main/build/c/XenoActorEvent.o"
+      "object": "/home/pc/xenosaga3-port/Xenosaga-III-decomp/build/main/build/c/XenoActorEvent.o"
      }
     },
     {
@@ -38063,7 +38063,7 @@
      "basis": {
       "kind": "derived",
       "tool": "tools/tu/data_carve.py derive",
-      "object": "build/main/build/c/XenoActorEvent.o"
+      "object": "/home/pc/xenosaga3-port/Xenosaga-III-decomp/build/main/build/c/XenoActorEvent.o"
      }
     },
     {
@@ -38098,7 +38098,7 @@
      "basis": {
       "kind": "derived",
       "tool": "tools/tu/data_carve.py derive",
-      "object": "build/main/build/c/XenoActorEvent.o"
+      "object": "/home/pc/xenosaga3-port/Xenosaga-III-decomp/build/main/build/c/XenoActorEvent.o"
      }
     },
     {
@@ -38133,7 +38133,7 @@
      "basis": {
       "kind": "derived",
       "tool": "tools/tu/data_carve.py derive",
-      "object": "build/main/build/c/XenoActorEvent.o"
+      "object": "/home/pc/xenosaga3-port/Xenosaga-III-decomp/build/main/build/c/XenoActorEvent.o"
      }
     },
     {
@@ -38168,7 +38168,7 @@
      "basis": {
       "kind": "derived",
       "tool": "tools/tu/data_carve.py derive",
-      "object": "build/main/build/c/XenoActorEvent.o"
+      "object": "/home/pc/xenosaga3-port/Xenosaga-III-decomp/build/main/build/c/XenoActorEvent.o"
      }
     },
     {
@@ -38203,42 +38203,7 @@
      "basis": {
       "kind": "derived",
       "tool": "tools/tu/data_carve.py derive",
-      "object": "build/main/build/c/XenoActorEvent.o"
-     }
-    },
-    {
-     "range": [
-      "0x003eb480",
-      "0x003eb490"
-     ],
-     "generated": [
-      "0x003eb480",
-      "0x003eb490"
-     ],
-     "generated_by": [],
-     "c_owned_symbols": [
-      "gEsdFilePrefixes"
-     ],
-     "c_input_spans": [
-      {
-       "section": ".data",
-       "range": [
-        "0x003eb480",
-        "0x003eb490"
-       ],
-       "object_range": [
-        16816,
-        16832
-       ],
-       "symbols": [
-        "gEsdFilePrefixes"
-       ]
-      }
-     ],
-     "basis": {
-      "kind": "derived",
-      "tool": "tools/tu/data_carve.py derive",
-      "object": "build/main/build/c/XenoActorEvent.o"
+      "object": "/home/pc/xenosaga3-port/Xenosaga-III-decomp/build/main/build/c/XenoActorEvent.o"
      }
     }
    ],
@@ -38246,11 +38211,11 @@
     {
      "range": [
       "0x0054f6bc",
-      "0x0054f6e0"
+      "0x0054f6dc"
      ],
      "generated": [
       "0x0054f6bc",
-      "0x0054f6e0"
+      "0x0054f6dc"
      ],
      "generated_by": [],
      "c_owned_symbols": [
@@ -38261,29 +38226,28 @@
       "D_0054F6CC",
       "D_0054F6D0",
       "D_0054F6D4",
-      "D_0054F6D8",
-      "D_0054F6DC"
+      "D_0054F6D8"
      ],
      "c_input_spans": [
       {
        "section": ".lit4",
        "range": [
         "0x0054f6bc",
-        "0x0054f6e0"
+        "0x0054f6dc"
        ],
        "symbols": [],
        "anonymous_emission": true,
        "credit": "verified",
        "object_range": [
         0,
-        36
+        32
        ]
       }
      ],
      "basis": {
       "kind": "derived",
       "tool": "tools/tu/data_carve.py derive",
-      "object": "build/main/build/c/XenoActorEvent.o"
+      "object": "/home/pc/xenosaga3-port/Xenosaga-III-decomp/build/main/build/c/XenoActorEvent.o"
      }
     }
    ],
@@ -38320,7 +38284,7 @@
      "basis": {
       "kind": "derived",
       "tool": "tools/tu/data_carve.py derive",
-      "object": "build/main/build/c/XenoActorEvent.o"
+      "object": "/home/pc/xenosaga3-port/Xenosaga-III-decomp/build/main/build/c/XenoActorEvent.o"
      }
     },
     {
@@ -38355,7 +38319,7 @@
      "basis": {
       "kind": "derived",
       "tool": "tools/tu/data_carve.py derive",
-      "object": "build/main/build/c/XenoActorEvent.o"
+      "object": "/home/pc/xenosaga3-port/Xenosaga-III-decomp/build/main/build/c/XenoActorEvent.o"
      }
     },
     {
@@ -38390,7 +38354,7 @@
      "basis": {
       "kind": "derived",
       "tool": "tools/tu/data_carve.py derive",
-      "object": "build/main/build/c/XenoActorEvent.o"
+      "object": "/home/pc/xenosaga3-port/Xenosaga-III-decomp/build/main/build/c/XenoActorEvent.o"
      }
     },
     {
@@ -38425,7 +38389,7 @@
      "basis": {
       "kind": "derived",
       "tool": "tools/tu/data_carve.py derive",
-      "object": "build/main/build/c/XenoActorEvent.o"
+      "object": "/home/pc/xenosaga3-port/Xenosaga-III-decomp/build/main/build/c/XenoActorEvent.o"
      }
     },
     {
@@ -38460,7 +38424,7 @@
      "basis": {
       "kind": "derived",
       "tool": "tools/tu/data_carve.py derive",
-      "object": "build/main/build/c/XenoActorEvent.o"
+      "object": "/home/pc/xenosaga3-port/Xenosaga-III-decomp/build/main/build/c/XenoActorEvent.o"
      }
     },
     {
@@ -38495,7 +38459,7 @@
      "basis": {
       "kind": "derived",
       "tool": "tools/tu/data_carve.py derive",
-      "object": "build/main/build/c/XenoActorEvent.o"
+      "object": "/home/pc/xenosaga3-port/Xenosaga-III-decomp/build/main/build/c/XenoActorEvent.o"
      }
     },
     {
@@ -38530,7 +38494,7 @@
      "basis": {
       "kind": "derived",
       "tool": "tools/tu/data_carve.py derive",
-      "object": "build/main/build/c/XenoActorEvent.o"
+      "object": "/home/pc/xenosaga3-port/Xenosaga-III-decomp/build/main/build/c/XenoActorEvent.o"
      }
     },
     {
@@ -38565,7 +38529,7 @@
      "basis": {
       "kind": "derived",
       "tool": "tools/tu/data_carve.py derive",
-      "object": "build/main/build/c/XenoActorEvent.o"
+      "object": "/home/pc/xenosaga3-port/Xenosaga-III-decomp/build/main/build/c/XenoActorEvent.o"
      }
     },
     {
@@ -38600,7 +38564,7 @@
      "basis": {
       "kind": "derived",
       "tool": "tools/tu/data_carve.py derive",
-      "object": "build/main/build/c/XenoActorEvent.o"
+      "object": "/home/pc/xenosaga3-port/Xenosaga-III-decomp/build/main/build/c/XenoActorEvent.o"
      }
     },
     {
@@ -38635,7 +38599,7 @@
      "basis": {
       "kind": "derived",
       "tool": "tools/tu/data_carve.py derive",
-      "object": "build/main/build/c/XenoActorEvent.o"
+      "object": "/home/pc/xenosaga3-port/Xenosaga-III-decomp/build/main/build/c/XenoActorEvent.o"
      }
     },
     {
@@ -38670,9 +38634,124 @@
      "basis": {
       "kind": "derived",
       "tool": "tools/tu/data_carve.py derive",
-      "object": "build/main/build/c/XenoActorEvent.o"
+      "object": "/home/pc/xenosaga3-port/Xenosaga-III-decomp/build/main/build/c/XenoActorEvent.o"
      }
-    },
+    }
+   ],
+   ".sdata": [
+    {
+     "range": [
+      "0x00550cb8",
+      "0x00550cc0"
+     ],
+     "generated": [
+      "0x00550cb8",
+      "0x00550cc0"
+     ],
+     "generated_by": [],
+     "c_owned_symbols": [
+      "D_00550CB8"
+     ],
+     "c_input_spans": [
+      {
+       "section": ".rodata",
+       "range": [
+        "0x00550cb8",
+        "0x00550cc0"
+       ],
+       "object_range": [
+        192,
+        200
+       ],
+       "symbols": [
+        "D_00550CB8"
+       ]
+      }
+     ],
+     "basis": {
+      "kind": "derived",
+      "tool": "tools/tu/data_carve.py derive",
+      "object": "/home/pc/xenosaga3-port/Xenosaga-III-decomp/build/main/build/c/XenoActorEvent.o"
+     }
+    }
+   ]
+  },
+  "main/tu212": {
+   ".data": [
+    {
+     "range": [
+      "0x003eb480",
+      "0x003eb490"
+     ],
+     "generated": [
+      "0x003eb480",
+      "0x003eb490"
+     ],
+     "generated_by": [],
+     "c_owned_symbols": [
+      "gEsdFilePrefixes"
+     ],
+     "c_input_spans": [
+      {
+       "section": ".data",
+       "range": [
+        "0x003eb480",
+        "0x003eb490"
+       ],
+       "object_range": [
+        0,
+        16
+       ],
+       "symbols": [
+        "gEsdFilePrefixes"
+       ]
+      }
+     ],
+     "basis": {
+      "kind": "derived",
+      "tool": "tools/tu/data_carve.py derive",
+      "object": "/home/pc/xenosaga3-port/Xenosaga-III-decomp/build/main/build/c/XenoActorEvent_Effect.o"
+     }
+    }
+   ],
+   ".lit4": [
+    {
+     "range": [
+      "0x0054f6dc",
+      "0x0054f6e0"
+     ],
+     "generated": [
+      "0x0054f6dc",
+      "0x0054f6e0"
+     ],
+     "generated_by": [],
+     "c_owned_symbols": [
+      "D_0054F6DC"
+     ],
+     "c_input_spans": [
+      {
+       "section": ".lit4",
+       "range": [
+        "0x0054f6dc",
+        "0x0054f6e0"
+       ],
+       "symbols": [],
+       "anonymous_emission": true,
+       "credit": "verified",
+       "object_range": [
+        0,
+        4
+       ]
+      }
+     ],
+     "basis": {
+      "kind": "derived",
+      "tool": "tools/tu/data_carve.py derive",
+      "object": "/home/pc/xenosaga3-port/Xenosaga-III-decomp/build/main/build/c/XenoActorEvent_Effect.o"
+     }
+    }
+   ],
+   ".rodata": [
     {
      "range": [
       "0x00539460",
@@ -38694,8 +38773,8 @@
         "0x00539468"
        ],
        "object_range": [
-        192,
-        200
+        0,
+        8
        ],
        "symbols": [
         "gEffectNameZero"
@@ -38705,7 +38784,7 @@
      "basis": {
       "kind": "derived",
       "tool": "tools/tu/data_carve.py derive",
-      "object": "build/main/build/c/XenoActorEvent.o"
+      "object": "/home/pc/xenosaga3-port/Xenosaga-III-decomp/build/main/build/c/XenoActorEvent_Effect.o"
      }
     },
     {
@@ -38732,15 +38811,15 @@
        "anonymous_emission": true,
        "credit": "verified",
        "object_range": [
-        200,
-        208
+        8,
+        16
        ]
       }
      ],
      "basis": {
       "kind": "derived",
       "tool": "tools/tu/data_carve.py derive",
-      "object": "build/main/build/c/XenoActorEvent.o"
+      "object": "/home/pc/xenosaga3-port/Xenosaga-III-decomp/build/main/build/c/XenoActorEvent_Effect.o"
      }
     },
     {
@@ -38767,15 +38846,15 @@
        "anonymous_emission": true,
        "credit": "verified",
        "object_range": [
-        208,
-        232
+        16,
+        40
        ]
       }
      ],
      "basis": {
       "kind": "derived",
       "tool": "tools/tu/data_carve.py derive",
-      "object": "build/main/build/c/XenoActorEvent.o"
+      "object": "/home/pc/xenosaga3-port/Xenosaga-III-decomp/build/main/build/c/XenoActorEvent_Effect.o"
      }
     },
     {
@@ -38799,8 +38878,8 @@
         "0x005394b0"
        ],
        "object_range": [
-        232,
-        272
+        40,
+        80
        ],
        "symbols": [
         "D_00539488"
@@ -38810,7 +38889,7 @@
      "basis": {
       "kind": "derived",
       "tool": "tools/tu/data_carve.py derive",
-      "object": "build/main/build/c/XenoActorEvent.o"
+      "object": "/home/pc/xenosaga3-port/Xenosaga-III-decomp/build/main/build/c/XenoActorEvent_Effect.o"
      }
     },
     {
@@ -38837,15 +38916,15 @@
        "anonymous_emission": true,
        "credit": "verified",
        "object_range": [
-        272,
-        304
+        80,
+        112
        ]
       }
      ],
      "basis": {
       "kind": "derived",
       "tool": "tools/tu/data_carve.py derive",
-      "object": "build/main/build/c/XenoActorEvent.o"
+      "object": "/home/pc/xenosaga3-port/Xenosaga-III-decomp/build/main/build/c/XenoActorEvent_Effect.o"
      }
     },
     {
@@ -38872,15 +38951,15 @@
        "anonymous_emission": true,
        "credit": "verified",
        "object_range": [
-        304,
-        328
+        112,
+        136
        ]
       }
      ],
      "basis": {
       "kind": "derived",
       "tool": "tools/tu/data_carve.py derive",
-      "object": "build/main/build/c/XenoActorEvent.o"
+      "object": "/home/pc/xenosaga3-port/Xenosaga-III-decomp/build/main/build/c/XenoActorEvent_Effect.o"
      }
     },
     {
@@ -38907,15 +38986,15 @@
        "anonymous_emission": true,
        "credit": "verified",
        "object_range": [
-        328,
-        352
+        136,
+        160
        ]
       }
      ],
      "basis": {
       "kind": "derived",
       "tool": "tools/tu/data_carve.py derive",
-      "object": "build/main/build/c/XenoActorEvent.o"
+      "object": "/home/pc/xenosaga3-port/Xenosaga-III-decomp/build/main/build/c/XenoActorEvent_Effect.o"
      }
     },
     {
@@ -38942,15 +39021,15 @@
        "anonymous_emission": true,
        "credit": "verified",
        "object_range": [
-        352,
-        384
+        160,
+        192
        ]
       }
      ],
      "basis": {
       "kind": "derived",
       "tool": "tools/tu/data_carve.py derive",
-      "object": "build/main/build/c/XenoActorEvent.o"
+      "object": "/home/pc/xenosaga3-port/Xenosaga-III-decomp/build/main/build/c/XenoActorEvent_Effect.o"
      }
     },
     {
@@ -38977,15 +39056,15 @@
        "anonymous_emission": true,
        "credit": "verified",
        "object_range": [
-        384,
-        400
+        192,
+        208
        ]
       }
      ],
      "basis": {
       "kind": "derived",
       "tool": "tools/tu/data_carve.py derive",
-      "object": "build/main/build/c/XenoActorEvent.o"
+      "object": "/home/pc/xenosaga3-port/Xenosaga-III-decomp/build/main/build/c/XenoActorEvent_Effect.o"
      }
     },
     {
@@ -39012,15 +39091,15 @@
        "anonymous_emission": true,
        "credit": "verified",
        "object_range": [
-        400,
-        416
+        208,
+        224
        ]
       }
      ],
      "basis": {
       "kind": "derived",
       "tool": "tools/tu/data_carve.py derive",
-      "object": "build/main/build/c/XenoActorEvent.o"
+      "object": "/home/pc/xenosaga3-port/Xenosaga-III-decomp/build/main/build/c/XenoActorEvent_Effect.o"
      }
     },
     {
@@ -39047,1664 +39126,19 @@
        "anonymous_emission": true,
        "credit": "verified",
        "object_range": [
-        416,
-        448
+        224,
+        256
        ]
       }
      ],
      "basis": {
       "kind": "derived",
       "tool": "tools/tu/data_carve.py derive",
-      "object": "build/main/build/c/XenoActorEvent.o"
-     }
-    },
-    {
-     "range": [
-      "0x00539560",
-      "0x00539578"
-     ],
-     "generated": [
-      "0x00539560",
-      "0x00539578"
-     ],
-     "generated_by": [],
-     "c_owned_symbols": [
-      "D_00539560"
-     ],
-     "c_input_spans": [
-      {
-       "section": ".rodata",
-       "range": [
-        "0x00539560",
-        "0x00539578"
-       ],
-       "object_range": [
-        448,
-        472
-       ],
-       "symbols": [
-        "D_00539560"
-       ]
-      }
-     ],
-     "basis": {
-      "kind": "derived",
-      "tool": "tools/tu/data_carve.py derive",
-      "object": "build/main/build/c/XenoActorEvent.o"
-     }
-    },
-    {
-     "range": [
-      "0x00539578",
-      "0x00539590"
-     ],
-     "generated": [
-      "0x00539578",
-      "0x00539590"
-     ],
-     "generated_by": [],
-     "c_owned_symbols": [
-      "D_00539578"
-     ],
-     "c_input_spans": [
-      {
-       "section": ".rodata",
-       "range": [
-        "0x00539578",
-        "0x00539590"
-       ],
-       "object_range": [
-        472,
-        496
-       ],
-       "symbols": [
-        "D_00539578"
-       ]
-      }
-     ],
-     "basis": {
-      "kind": "derived",
-      "tool": "tools/tu/data_carve.py derive",
-      "object": "build/main/build/c/XenoActorEvent.o"
-     }
-    },
-    {
-     "range": [
-      "0x00539590",
-      "0x005395a8"
-     ],
-     "generated": [
-      "0x00539590",
-      "0x005395a8"
-     ],
-     "generated_by": [],
-     "c_owned_symbols": [
-      "D_00539590"
-     ],
-     "c_input_spans": [
-      {
-       "section": ".rodata",
-       "range": [
-        "0x00539590",
-        "0x005395a8"
-       ],
-       "object_range": [
-        496,
-        520
-       ],
-       "symbols": [
-        "D_00539590"
-       ]
-      }
-     ],
-     "basis": {
-      "kind": "derived",
-      "tool": "tools/tu/data_carve.py derive",
-      "object": "build/main/build/c/XenoActorEvent.o"
-     }
-    },
-    {
-     "range": [
-      "0x005395a8",
-      "0x005395c0"
-     ],
-     "generated": [
-      "0x005395a8",
-      "0x005395c0"
-     ],
-     "generated_by": [],
-     "c_owned_symbols": [
-      "D_005395A8"
-     ],
-     "c_input_spans": [
-      {
-       "section": ".rodata",
-       "range": [
-        "0x005395a8",
-        "0x005395c0"
-       ],
-       "object_range": [
-        520,
-        544
-       ],
-       "symbols": [
-        "D_005395A8"
-       ]
-      }
-     ],
-     "basis": {
-      "kind": "derived",
-      "tool": "tools/tu/data_carve.py derive",
-      "object": "build/main/build/c/XenoActorEvent.o"
-     }
-    },
-    {
-     "range": [
-      "0x005395c0",
-      "0x005395d8"
-     ],
-     "generated": [
-      "0x005395c0",
-      "0x005395d8"
-     ],
-     "generated_by": [],
-     "c_owned_symbols": [
-      "D_005395C0"
-     ],
-     "c_input_spans": [
-      {
-       "section": ".rodata",
-       "range": [
-        "0x005395c0",
-        "0x005395d8"
-       ],
-       "object_range": [
-        544,
-        568
-       ],
-       "symbols": [
-        "D_005395C0"
-       ]
-      }
-     ],
-     "basis": {
-      "kind": "derived",
-      "tool": "tools/tu/data_carve.py derive",
-      "object": "build/main/build/c/XenoActorEvent.o"
-     }
-    },
-    {
-     "range": [
-      "0x005395d8",
-      "0x005395f0"
-     ],
-     "generated": [
-      "0x005395d8",
-      "0x005395f0"
-     ],
-     "generated_by": [],
-     "c_owned_symbols": [
-      "D_005395D8"
-     ],
-     "c_input_spans": [
-      {
-       "section": ".rodata",
-       "range": [
-        "0x005395d8",
-        "0x005395f0"
-       ],
-       "object_range": [
-        568,
-        592
-       ],
-       "symbols": [
-        "D_005395D8"
-       ]
-      }
-     ],
-     "basis": {
-      "kind": "derived",
-      "tool": "tools/tu/data_carve.py derive",
-      "object": "build/main/build/c/XenoActorEvent.o"
-     }
-    },
-    {
-     "range": [
-      "0x005395f0",
-      "0x00539608"
-     ],
-     "generated": [
-      "0x005395f0",
-      "0x00539608"
-     ],
-     "generated_by": [],
-     "c_owned_symbols": [
-      "D_005395F0"
-     ],
-     "c_input_spans": [
-      {
-       "section": ".rodata",
-       "range": [
-        "0x005395f0",
-        "0x00539608"
-       ],
-       "object_range": [
-        592,
-        616
-       ],
-       "symbols": [
-        "D_005395F0"
-       ]
-      }
-     ],
-     "basis": {
-      "kind": "derived",
-      "tool": "tools/tu/data_carve.py derive",
-      "object": "build/main/build/c/XenoActorEvent.o"
-     }
-    },
-    {
-     "range": [
-      "0x00539608",
-      "0x00539620"
-     ],
-     "generated": [
-      "0x00539608",
-      "0x00539620"
-     ],
-     "generated_by": [],
-     "c_owned_symbols": [
-      "D_00539608"
-     ],
-     "c_input_spans": [
-      {
-       "section": ".rodata",
-       "range": [
-        "0x00539608",
-        "0x00539620"
-       ],
-       "object_range": [
-        616,
-        640
-       ],
-       "symbols": [
-        "D_00539608"
-       ]
-      }
-     ],
-     "basis": {
-      "kind": "derived",
-      "tool": "tools/tu/data_carve.py derive",
-      "object": "build/main/build/c/XenoActorEvent.o"
-     }
-    },
-    {
-     "range": [
-      "0x00539620",
-      "0x00539638"
-     ],
-     "generated": [
-      "0x00539620",
-      "0x00539638"
-     ],
-     "generated_by": [],
-     "c_owned_symbols": [
-      "D_00539620"
-     ],
-     "c_input_spans": [
-      {
-       "section": ".rodata",
-       "range": [
-        "0x00539620",
-        "0x00539638"
-       ],
-       "object_range": [
-        640,
-        664
-       ],
-       "symbols": [
-        "D_00539620"
-       ]
-      }
-     ],
-     "basis": {
-      "kind": "derived",
-      "tool": "tools/tu/data_carve.py derive",
-      "object": "build/main/build/c/XenoActorEvent.o"
-     }
-    },
-    {
-     "range": [
-      "0x00539638",
-      "0x00539650"
-     ],
-     "generated": [
-      "0x00539638",
-      "0x00539650"
-     ],
-     "generated_by": [],
-     "c_owned_symbols": [
-      "D_00539638"
-     ],
-     "c_input_spans": [
-      {
-       "section": ".rodata",
-       "range": [
-        "0x00539638",
-        "0x00539650"
-       ],
-       "object_range": [
-        664,
-        688
-       ],
-       "symbols": [
-        "D_00539638"
-       ]
-      }
-     ],
-     "basis": {
-      "kind": "derived",
-      "tool": "tools/tu/data_carve.py derive",
-      "object": "build/main/build/c/XenoActorEvent.o"
-     }
-    },
-    {
-     "range": [
-      "0x00539650",
-      "0x00539668"
-     ],
-     "generated": [
-      "0x00539650",
-      "0x00539668"
-     ],
-     "generated_by": [],
-     "c_owned_symbols": [
-      "D_00539650"
-     ],
-     "c_input_spans": [
-      {
-       "section": ".rodata",
-       "range": [
-        "0x00539650",
-        "0x00539668"
-       ],
-       "object_range": [
-        688,
-        712
-       ],
-       "symbols": [
-        "D_00539650"
-       ]
-      }
-     ],
-     "basis": {
-      "kind": "derived",
-      "tool": "tools/tu/data_carve.py derive",
-      "object": "build/main/build/c/XenoActorEvent.o"
-     }
-    },
-    {
-     "range": [
-      "0x00539668",
-      "0x00539680"
-     ],
-     "generated": [
-      "0x00539668",
-      "0x00539680"
-     ],
-     "generated_by": [],
-     "c_owned_symbols": [
-      "D_00539668"
-     ],
-     "c_input_spans": [
-      {
-       "section": ".rodata",
-       "range": [
-        "0x00539668",
-        "0x00539680"
-       ],
-       "object_range": [
-        712,
-        736
-       ],
-       "symbols": [
-        "D_00539668"
-       ]
-      }
-     ],
-     "basis": {
-      "kind": "derived",
-      "tool": "tools/tu/data_carve.py derive",
-      "object": "build/main/build/c/XenoActorEvent.o"
-     }
-    },
-    {
-     "range": [
-      "0x00539680",
-      "0x00539698"
-     ],
-     "generated": [
-      "0x00539680",
-      "0x00539698"
-     ],
-     "generated_by": [],
-     "c_owned_symbols": [
-      "D_00539680"
-     ],
-     "c_input_spans": [
-      {
-       "section": ".rodata",
-       "range": [
-        "0x00539680",
-        "0x00539698"
-       ],
-       "object_range": [
-        736,
-        760
-       ],
-       "symbols": [
-        "D_00539680"
-       ]
-      }
-     ],
-     "basis": {
-      "kind": "derived",
-      "tool": "tools/tu/data_carve.py derive",
-      "object": "build/main/build/c/XenoActorEvent.o"
-     }
-    },
-    {
-     "range": [
-      "0x00539698",
-      "0x005396b0"
-     ],
-     "generated": [
-      "0x00539698",
-      "0x005396b0"
-     ],
-     "generated_by": [],
-     "c_owned_symbols": [
-      "D_00539698"
-     ],
-     "c_input_spans": [
-      {
-       "section": ".rodata",
-       "range": [
-        "0x00539698",
-        "0x005396b0"
-       ],
-       "object_range": [
-        760,
-        784
-       ],
-       "symbols": [
-        "D_00539698"
-       ]
-      }
-     ],
-     "basis": {
-      "kind": "derived",
-      "tool": "tools/tu/data_carve.py derive",
-      "object": "build/main/build/c/XenoActorEvent.o"
-     }
-    },
-    {
-     "range": [
-      "0x005396b0",
-      "0x005396c8"
-     ],
-     "generated": [
-      "0x005396b0",
-      "0x005396c8"
-     ],
-     "generated_by": [],
-     "c_owned_symbols": [
-      "D_005396B0"
-     ],
-     "c_input_spans": [
-      {
-       "section": ".rodata",
-       "range": [
-        "0x005396b0",
-        "0x005396c8"
-       ],
-       "object_range": [
-        784,
-        808
-       ],
-       "symbols": [
-        "D_005396B0"
-       ]
-      }
-     ],
-     "basis": {
-      "kind": "derived",
-      "tool": "tools/tu/data_carve.py derive",
-      "object": "build/main/build/c/XenoActorEvent.o"
-     }
-    },
-    {
-     "range": [
-      "0x005396c8",
-      "0x005396e0"
-     ],
-     "generated": [
-      "0x005396c8",
-      "0x005396e0"
-     ],
-     "generated_by": [],
-     "c_owned_symbols": [
-      "D_005396C8"
-     ],
-     "c_input_spans": [
-      {
-       "section": ".rodata",
-       "range": [
-        "0x005396c8",
-        "0x005396e0"
-       ],
-       "object_range": [
-        808,
-        832
-       ],
-       "symbols": [
-        "D_005396C8"
-       ]
-      }
-     ],
-     "basis": {
-      "kind": "derived",
-      "tool": "tools/tu/data_carve.py derive",
-      "object": "build/main/build/c/XenoActorEvent.o"
-     }
-    },
-    {
-     "range": [
-      "0x005396e0",
-      "0x005396f8"
-     ],
-     "generated": [
-      "0x005396e0",
-      "0x005396f8"
-     ],
-     "generated_by": [],
-     "c_owned_symbols": [
-      "D_005396E0"
-     ],
-     "c_input_spans": [
-      {
-       "section": ".rodata",
-       "range": [
-        "0x005396e0",
-        "0x005396f8"
-       ],
-       "object_range": [
-        832,
-        856
-       ],
-       "symbols": [
-        "D_005396E0"
-       ]
-      }
-     ],
-     "basis": {
-      "kind": "derived",
-      "tool": "tools/tu/data_carve.py derive",
-      "object": "build/main/build/c/XenoActorEvent.o"
-     }
-    },
-    {
-     "range": [
-      "0x005396f8",
-      "0x00539710"
-     ],
-     "generated": [
-      "0x005396f8",
-      "0x00539710"
-     ],
-     "generated_by": [],
-     "c_owned_symbols": [
-      "D_005396F8"
-     ],
-     "c_input_spans": [
-      {
-       "section": ".rodata",
-       "range": [
-        "0x005396f8",
-        "0x00539710"
-       ],
-       "object_range": [
-        856,
-        880
-       ],
-       "symbols": [
-        "D_005396F8"
-       ]
-      }
-     ],
-     "basis": {
-      "kind": "derived",
-      "tool": "tools/tu/data_carve.py derive",
-      "object": "build/main/build/c/XenoActorEvent.o"
-     }
-    },
-    {
-     "range": [
-      "0x00539710",
-      "0x00539728"
-     ],
-     "generated": [
-      "0x00539710",
-      "0x00539728"
-     ],
-     "generated_by": [],
-     "c_owned_symbols": [
-      "D_00539710"
-     ],
-     "c_input_spans": [
-      {
-       "section": ".rodata",
-       "range": [
-        "0x00539710",
-        "0x00539728"
-       ],
-       "object_range": [
-        880,
-        904
-       ],
-       "symbols": [
-        "D_00539710"
-       ]
-      }
-     ],
-     "basis": {
-      "kind": "derived",
-      "tool": "tools/tu/data_carve.py derive",
-      "object": "build/main/build/c/XenoActorEvent.o"
-     }
-    },
-    {
-     "range": [
-      "0x00539728",
-      "0x00539740"
-     ],
-     "generated": [
-      "0x00539728",
-      "0x00539740"
-     ],
-     "generated_by": [],
-     "c_owned_symbols": [
-      "D_00539728"
-     ],
-     "c_input_spans": [
-      {
-       "section": ".rodata",
-       "range": [
-        "0x00539728",
-        "0x00539740"
-       ],
-       "object_range": [
-        904,
-        928
-       ],
-       "symbols": [
-        "D_00539728"
-       ]
-      }
-     ],
-     "basis": {
-      "kind": "derived",
-      "tool": "tools/tu/data_carve.py derive",
-      "object": "build/main/build/c/XenoActorEvent.o"
-     }
-    },
-    {
-     "range": [
-      "0x00539740",
-      "0x00539758"
-     ],
-     "generated": [
-      "0x00539740",
-      "0x00539758"
-     ],
-     "generated_by": [],
-     "c_owned_symbols": [
-      "D_00539740"
-     ],
-     "c_input_spans": [
-      {
-       "section": ".rodata",
-       "range": [
-        "0x00539740",
-        "0x00539758"
-       ],
-       "object_range": [
-        928,
-        952
-       ],
-       "symbols": [
-        "D_00539740"
-       ]
-      }
-     ],
-     "basis": {
-      "kind": "derived",
-      "tool": "tools/tu/data_carve.py derive",
-      "object": "build/main/build/c/XenoActorEvent.o"
-     }
-    },
-    {
-     "range": [
-      "0x00539758",
-      "0x00539770"
-     ],
-     "generated": [
-      "0x00539758",
-      "0x00539770"
-     ],
-     "generated_by": [],
-     "c_owned_symbols": [
-      "D_00539758"
-     ],
-     "c_input_spans": [
-      {
-       "section": ".rodata",
-       "range": [
-        "0x00539758",
-        "0x00539770"
-       ],
-       "object_range": [
-        952,
-        976
-       ],
-       "symbols": [
-        "D_00539758"
-       ]
-      }
-     ],
-     "basis": {
-      "kind": "derived",
-      "tool": "tools/tu/data_carve.py derive",
-      "object": "build/main/build/c/XenoActorEvent.o"
-     }
-    },
-    {
-     "range": [
-      "0x00539770",
-      "0x00539788"
-     ],
-     "generated": [
-      "0x00539770",
-      "0x00539788"
-     ],
-     "generated_by": [],
-     "c_owned_symbols": [
-      "D_00539770"
-     ],
-     "c_input_spans": [
-      {
-       "section": ".rodata",
-       "range": [
-        "0x00539770",
-        "0x00539788"
-       ],
-       "object_range": [
-        976,
-        1000
-       ],
-       "symbols": [
-        "D_00539770"
-       ]
-      }
-     ],
-     "basis": {
-      "kind": "derived",
-      "tool": "tools/tu/data_carve.py derive",
-      "object": "build/main/build/c/XenoActorEvent.o"
-     }
-    },
-    {
-     "range": [
-      "0x00539788",
-      "0x005397a0"
-     ],
-     "generated": [
-      "0x00539788",
-      "0x005397a0"
-     ],
-     "generated_by": [],
-     "c_owned_symbols": [
-      "D_00539788"
-     ],
-     "c_input_spans": [
-      {
-       "section": ".rodata",
-       "range": [
-        "0x00539788",
-        "0x005397a0"
-       ],
-       "object_range": [
-        1000,
-        1024
-       ],
-       "symbols": [
-        "D_00539788"
-       ]
-      }
-     ],
-     "basis": {
-      "kind": "derived",
-      "tool": "tools/tu/data_carve.py derive",
-      "object": "build/main/build/c/XenoActorEvent.o"
-     }
-    },
-    {
-     "range": [
-      "0x005397a0",
-      "0x005397b8"
-     ],
-     "generated": [
-      "0x005397a0",
-      "0x005397b8"
-     ],
-     "generated_by": [],
-     "c_owned_symbols": [
-      "D_005397A0"
-     ],
-     "c_input_spans": [
-      {
-       "section": ".rodata",
-       "range": [
-        "0x005397a0",
-        "0x005397b8"
-       ],
-       "object_range": [
-        1024,
-        1048
-       ],
-       "symbols": [
-        "D_005397A0"
-       ]
-      }
-     ],
-     "basis": {
-      "kind": "derived",
-      "tool": "tools/tu/data_carve.py derive",
-      "object": "build/main/build/c/XenoActorEvent.o"
-     }
-    },
-    {
-     "range": [
-      "0x005397b8",
-      "0x005397d0"
-     ],
-     "generated": [
-      "0x005397b8",
-      "0x005397d0"
-     ],
-     "generated_by": [],
-     "c_owned_symbols": [
-      "D_005397B8"
-     ],
-     "c_input_spans": [
-      {
-       "section": ".rodata",
-       "range": [
-        "0x005397b8",
-        "0x005397d0"
-       ],
-       "object_range": [
-        1048,
-        1072
-       ],
-       "symbols": [
-        "D_005397B8"
-       ]
-      }
-     ],
-     "basis": {
-      "kind": "derived",
-      "tool": "tools/tu/data_carve.py derive",
-      "object": "build/main/build/c/XenoActorEvent.o"
-     }
-    },
-    {
-     "range": [
-      "0x005397d0",
-      "0x005397e8"
-     ],
-     "generated": [
-      "0x005397d0",
-      "0x005397e8"
-     ],
-     "generated_by": [],
-     "c_owned_symbols": [
-      "D_005397D0"
-     ],
-     "c_input_spans": [
-      {
-       "section": ".rodata",
-       "range": [
-        "0x005397d0",
-        "0x005397e8"
-       ],
-       "object_range": [
-        1072,
-        1096
-       ],
-       "symbols": [
-        "D_005397D0"
-       ]
-      }
-     ],
-     "basis": {
-      "kind": "derived",
-      "tool": "tools/tu/data_carve.py derive",
-      "object": "build/main/build/c/XenoActorEvent.o"
-     }
-    },
-    {
-     "range": [
-      "0x005397e8",
-      "0x00539800"
-     ],
-     "generated": [
-      "0x005397e8",
-      "0x00539800"
-     ],
-     "generated_by": [],
-     "c_owned_symbols": [
-      "D_005397E8"
-     ],
-     "c_input_spans": [
-      {
-       "section": ".rodata",
-       "range": [
-        "0x005397e8",
-        "0x00539800"
-       ],
-       "object_range": [
-        1096,
-        1120
-       ],
-       "symbols": [
-        "D_005397E8"
-       ]
-      }
-     ],
-     "basis": {
-      "kind": "derived",
-      "tool": "tools/tu/data_carve.py derive",
-      "object": "build/main/build/c/XenoActorEvent.o"
-     }
-    },
-    {
-     "range": [
-      "0x00539800",
-      "0x00539818"
-     ],
-     "generated": [
-      "0x00539800",
-      "0x00539818"
-     ],
-     "generated_by": [],
-     "c_owned_symbols": [
-      "D_00539800"
-     ],
-     "c_input_spans": [
-      {
-       "section": ".rodata",
-       "range": [
-        "0x00539800",
-        "0x00539818"
-       ],
-       "object_range": [
-        1120,
-        1144
-       ],
-       "symbols": [
-        "D_00539800"
-       ]
-      }
-     ],
-     "basis": {
-      "kind": "derived",
-      "tool": "tools/tu/data_carve.py derive",
-      "object": "build/main/build/c/XenoActorEvent.o"
-     }
-    },
-    {
-     "range": [
-      "0x00539818",
-      "0x00539830"
-     ],
-     "generated": [
-      "0x00539818",
-      "0x00539830"
-     ],
-     "generated_by": [],
-     "c_owned_symbols": [
-      "D_00539818"
-     ],
-     "c_input_spans": [
-      {
-       "section": ".rodata",
-       "range": [
-        "0x00539818",
-        "0x00539830"
-       ],
-       "object_range": [
-        1144,
-        1168
-       ],
-       "symbols": [
-        "D_00539818"
-       ]
-      }
-     ],
-     "basis": {
-      "kind": "derived",
-      "tool": "tools/tu/data_carve.py derive",
-      "object": "build/main/build/c/XenoActorEvent.o"
-     }
-    },
-    {
-     "range": [
-      "0x00539830",
-      "0x00539848"
-     ],
-     "generated": [
-      "0x00539830",
-      "0x00539848"
-     ],
-     "generated_by": [],
-     "c_owned_symbols": [
-      "D_00539830"
-     ],
-     "c_input_spans": [
-      {
-       "section": ".rodata",
-       "range": [
-        "0x00539830",
-        "0x00539848"
-       ],
-       "object_range": [
-        1168,
-        1192
-       ],
-       "symbols": [
-        "D_00539830"
-       ]
-      }
-     ],
-     "basis": {
-      "kind": "derived",
-      "tool": "tools/tu/data_carve.py derive",
-      "object": "build/main/build/c/XenoActorEvent.o"
-     }
-    },
-    {
-     "range": [
-      "0x00539848",
-      "0x00539860"
-     ],
-     "generated": [
-      "0x00539848",
-      "0x00539860"
-     ],
-     "generated_by": [],
-     "c_owned_symbols": [
-      "D_00539848"
-     ],
-     "c_input_spans": [
-      {
-       "section": ".rodata",
-       "range": [
-        "0x00539848",
-        "0x00539860"
-       ],
-       "object_range": [
-        1192,
-        1216
-       ],
-       "symbols": [
-        "D_00539848"
-       ]
-      }
-     ],
-     "basis": {
-      "kind": "derived",
-      "tool": "tools/tu/data_carve.py derive",
-      "object": "build/main/build/c/XenoActorEvent.o"
-     }
-    },
-    {
-     "range": [
-      "0x00539860",
-      "0x00539878"
-     ],
-     "generated": [
-      "0x00539860",
-      "0x00539878"
-     ],
-     "generated_by": [],
-     "c_owned_symbols": [
-      "D_00539860"
-     ],
-     "c_input_spans": [
-      {
-       "section": ".rodata",
-       "range": [
-        "0x00539860",
-        "0x00539878"
-       ],
-       "object_range": [
-        1216,
-        1240
-       ],
-       "symbols": [
-        "D_00539860"
-       ]
-      }
-     ],
-     "basis": {
-      "kind": "derived",
-      "tool": "tools/tu/data_carve.py derive",
-      "object": "build/main/build/c/XenoActorEvent.o"
-     }
-    },
-    {
-     "range": [
-      "0x00539878",
-      "0x00539890"
-     ],
-     "generated": [
-      "0x00539878",
-      "0x00539890"
-     ],
-     "generated_by": [],
-     "c_owned_symbols": [
-      "D_00539878"
-     ],
-     "c_input_spans": [
-      {
-       "section": ".rodata",
-       "range": [
-        "0x00539878",
-        "0x00539890"
-       ],
-       "object_range": [
-        1240,
-        1264
-       ],
-       "symbols": [
-        "D_00539878"
-       ]
-      }
-     ],
-     "basis": {
-      "kind": "derived",
-      "tool": "tools/tu/data_carve.py derive",
-      "object": "build/main/build/c/XenoActorEvent.o"
-     }
-    },
-    {
-     "range": [
-      "0x00539890",
-      "0x005398a8"
-     ],
-     "generated": [
-      "0x00539890",
-      "0x005398a8"
-     ],
-     "generated_by": [],
-     "c_owned_symbols": [
-      "D_00539890"
-     ],
-     "c_input_spans": [
-      {
-       "section": ".rodata",
-       "range": [
-        "0x00539890",
-        "0x005398a8"
-       ],
-       "object_range": [
-        1264,
-        1288
-       ],
-       "symbols": [
-        "D_00539890"
-       ]
-      }
-     ],
-     "basis": {
-      "kind": "derived",
-      "tool": "tools/tu/data_carve.py derive",
-      "object": "build/main/build/c/XenoActorEvent.o"
-     }
-    },
-    {
-     "range": [
-      "0x005398a8",
-      "0x005398c0"
-     ],
-     "generated": [
-      "0x005398a8",
-      "0x005398c0"
-     ],
-     "generated_by": [],
-     "c_owned_symbols": [
-      "D_005398A8"
-     ],
-     "c_input_spans": [
-      {
-       "section": ".rodata",
-       "range": [
-        "0x005398a8",
-        "0x005398c0"
-       ],
-       "object_range": [
-        1288,
-        1312
-       ],
-       "symbols": [
-        "D_005398A8"
-       ]
-      }
-     ],
-     "basis": {
-      "kind": "derived",
-      "tool": "tools/tu/data_carve.py derive",
-      "object": "build/main/build/c/XenoActorEvent.o"
-     }
-    },
-    {
-     "range": [
-      "0x005398c0",
-      "0x005398d8"
-     ],
-     "generated": [
-      "0x005398c0",
-      "0x005398d8"
-     ],
-     "generated_by": [],
-     "c_owned_symbols": [
-      "D_005398C0"
-     ],
-     "c_input_spans": [
-      {
-       "section": ".rodata",
-       "range": [
-        "0x005398c0",
-        "0x005398d8"
-       ],
-       "object_range": [
-        1312,
-        1336
-       ],
-       "symbols": [
-        "D_005398C0"
-       ]
-      }
-     ],
-     "basis": {
-      "kind": "derived",
-      "tool": "tools/tu/data_carve.py derive",
-      "object": "build/main/build/c/XenoActorEvent.o"
-     }
-    },
-    {
-     "range": [
-      "0x005398d8",
-      "0x005398f0"
-     ],
-     "generated": [
-      "0x005398d8",
-      "0x005398f0"
-     ],
-     "generated_by": [],
-     "c_owned_symbols": [
-      "D_005398D8"
-     ],
-     "c_input_spans": [
-      {
-       "section": ".rodata",
-       "range": [
-        "0x005398d8",
-        "0x005398f0"
-       ],
-       "object_range": [
-        1336,
-        1360
-       ],
-       "symbols": [
-        "D_005398D8"
-       ]
-      }
-     ],
-     "basis": {
-      "kind": "derived",
-      "tool": "tools/tu/data_carve.py derive",
-      "object": "build/main/build/c/XenoActorEvent.o"
-     }
-    },
-    {
-     "range": [
-      "0x005398f0",
-      "0x00539908"
-     ],
-     "generated": [
-      "0x005398f0",
-      "0x00539908"
-     ],
-     "generated_by": [],
-     "c_owned_symbols": [
-      "D_005398F0"
-     ],
-     "c_input_spans": [
-      {
-       "section": ".rodata",
-       "range": [
-        "0x005398f0",
-        "0x00539908"
-       ],
-       "object_range": [
-        1360,
-        1384
-       ],
-       "symbols": [
-        "D_005398F0"
-       ]
-      }
-     ],
-     "basis": {
-      "kind": "derived",
-      "tool": "tools/tu/data_carve.py derive",
-      "object": "build/main/build/c/XenoActorEvent.o"
-     }
-    },
-    {
-     "range": [
-      "0x00539908",
-      "0x00539920"
-     ],
-     "generated": [
-      "0x00539908",
-      "0x00539920"
-     ],
-     "generated_by": [],
-     "c_owned_symbols": [
-      "D_00539908"
-     ],
-     "c_input_spans": [
-      {
-       "section": ".rodata",
-       "range": [
-        "0x00539908",
-        "0x00539920"
-       ],
-       "object_range": [
-        1384,
-        1408
-       ],
-       "symbols": [
-        "D_00539908"
-       ]
-      }
-     ],
-     "basis": {
-      "kind": "derived",
-      "tool": "tools/tu/data_carve.py derive",
-      "object": "build/main/build/c/XenoActorEvent.o"
-     }
-    },
-    {
-     "range": [
-      "0x00539920",
-      "0x00539938"
-     ],
-     "generated": [
-      "0x00539920",
-      "0x00539938"
-     ],
-     "generated_by": [],
-     "c_owned_symbols": [
-      "D_00539920"
-     ],
-     "c_input_spans": [
-      {
-       "section": ".rodata",
-       "range": [
-        "0x00539920",
-        "0x00539938"
-       ],
-       "object_range": [
-        1408,
-        1432
-       ],
-       "symbols": [
-        "D_00539920"
-       ]
-      }
-     ],
-     "basis": {
-      "kind": "derived",
-      "tool": "tools/tu/data_carve.py derive",
-      "object": "build/main/build/c/XenoActorEvent.o"
-     }
-    },
-    {
-     "range": [
-      "0x00539938",
-      "0x00539950"
-     ],
-     "generated": [
-      "0x00539938",
-      "0x00539950"
-     ],
-     "generated_by": [],
-     "c_owned_symbols": [
-      "D_00539938"
-     ],
-     "c_input_spans": [
-      {
-       "section": ".rodata",
-       "range": [
-        "0x00539938",
-        "0x00539950"
-       ],
-       "object_range": [
-        1432,
-        1456
-       ],
-       "symbols": [
-        "D_00539938"
-       ]
-      }
-     ],
-     "basis": {
-      "kind": "derived",
-      "tool": "tools/tu/data_carve.py derive",
-      "object": "build/main/build/c/XenoActorEvent.o"
-     }
-    },
-    {
-     "range": [
-      "0x00539950",
-      "0x00539968"
-     ],
-     "generated": [
-      "0x00539950",
-      "0x00539968"
-     ],
-     "generated_by": [],
-     "c_owned_symbols": [
-      "D_00539950"
-     ],
-     "c_input_spans": [
-      {
-       "section": ".rodata",
-       "range": [
-        "0x00539950",
-        "0x00539968"
-       ],
-       "object_range": [
-        1456,
-        1480
-       ],
-       "symbols": [
-        "D_00539950"
-       ]
-      }
-     ],
-     "basis": {
-      "kind": "derived",
-      "tool": "tools/tu/data_carve.py derive",
-      "object": "build/main/build/c/XenoActorEvent.o"
-     }
-    },
-    {
-     "range": [
-      "0x00539968",
-      "0x00539980"
-     ],
-     "generated": [
-      "0x00539968",
-      "0x00539980"
-     ],
-     "generated_by": [],
-     "c_owned_symbols": [
-      "D_00539968"
-     ],
-     "c_input_spans": [
-      {
-       "section": ".rodata",
-       "range": [
-        "0x00539968",
-        "0x00539980"
-       ],
-       "object_range": [
-        1480,
-        1504
-       ],
-       "symbols": [
-        "D_00539968"
-       ]
-      }
-     ],
-     "basis": {
-      "kind": "derived",
-      "tool": "tools/tu/data_carve.py derive",
-      "object": "build/main/build/c/XenoActorEvent.o"
-     }
-    },
-    {
-     "range": [
-      "0x00539980",
-      "0x00539998"
-     ],
-     "generated": [
-      "0x00539980",
-      "0x00539998"
-     ],
-     "generated_by": [],
-     "c_owned_symbols": [
-      "D_00539980"
-     ],
-     "c_input_spans": [
-      {
-       "section": ".rodata",
-       "range": [
-        "0x00539980",
-        "0x00539998"
-       ],
-       "object_range": [
-        1504,
-        1528
-       ],
-       "symbols": [
-        "D_00539980"
-       ]
-      }
-     ],
-     "basis": {
-      "kind": "derived",
-      "tool": "tools/tu/data_carve.py derive",
-      "object": "build/main/build/c/XenoActorEvent.o"
-     }
-    },
-    {
-     "range": [
-      "0x00539998",
-      "0x005399b0"
-     ],
-     "generated": [
-      "0x00539998",
-      "0x005399b0"
-     ],
-     "generated_by": [],
-     "c_owned_symbols": [
-      "D_00539998"
-     ],
-     "c_input_spans": [
-      {
-       "section": ".rodata",
-       "range": [
-        "0x00539998",
-        "0x005399b0"
-       ],
-       "object_range": [
-        1528,
-        1552
-       ],
-       "symbols": [
-        "D_00539998"
-       ]
-      }
-     ],
-     "basis": {
-      "kind": "derived",
-      "tool": "tools/tu/data_carve.py derive",
-      "object": "build/main/build/c/XenoActorEvent.o"
+      "object": "/home/pc/xenosaga3-port/Xenosaga-III-decomp/build/main/build/c/XenoActorEvent_Effect.o"
      }
     }
    ],
    ".sdata": [
-    {
-     "range": [
-      "0x00550cb8",
-      "0x00550cc0"
-     ],
-     "generated": [
-      "0x00550cb8",
-      "0x00550cc0"
-     ],
-     "generated_by": [],
-     "c_owned_symbols": [
-      "D_00550CB8"
-     ],
-     "c_input_spans": [
-      {
-       "section": ".rodata",
-       "range": [
-        "0x00550cb8",
-        "0x00550cc0"
-       ],
-       "object_range": [
-        1552,
-        1560
-       ],
-       "symbols": [
-        "D_00550CB8"
-       ]
-      }
-     ],
-     "basis": {
-      "kind": "derived",
-      "tool": "tools/tu/data_carve.py derive",
-      "object": "build/main/build/c/XenoActorEvent.o"
-     }
-    },
     {
      "range": [
       "0x00550cc0",
@@ -40726,8 +39160,8 @@
         "0x00550cc8"
        ],
        "object_range": [
-        1560,
-        1568
+        256,
+        264
        ],
        "symbols": [
         "D_00550CC0"
@@ -40737,7 +39171,7 @@
      "basis": {
       "kind": "derived",
       "tool": "tools/tu/data_carve.py derive",
-      "object": "build/main/build/c/XenoActorEvent.o"
+      "object": "/home/pc/xenosaga3-port/Xenosaga-III-decomp/build/main/build/c/XenoActorEvent_Effect.o"
      }
     },
     {
@@ -40761,8 +39195,8 @@
         "0x00550cd0"
        ],
        "object_range": [
-        1568,
-        1576
+        264,
+        272
        ],
        "symbols": [
         "D_00550CC8"
@@ -40772,7 +39206,7 @@
      "basis": {
       "kind": "derived",
       "tool": "tools/tu/data_carve.py derive",
-      "object": "build/main/build/c/XenoActorEvent.o"
+      "object": "/home/pc/xenosaga3-port/Xenosaga-III-decomp/build/main/build/c/XenoActorEvent_Effect.o"
      }
     },
     {
@@ -40796,8 +39230,8 @@
         "0x00550cd8"
        ],
        "object_range": [
-        1576,
-        1584
+        272,
+        280
        ],
        "symbols": [
         "D_00550CD0"
@@ -40807,7 +39241,7 @@
      "basis": {
       "kind": "derived",
       "tool": "tools/tu/data_carve.py derive",
-      "object": "build/main/build/c/XenoActorEvent.o"
+      "object": "/home/pc/xenosaga3-port/Xenosaga-III-decomp/build/main/build/c/XenoActorEvent_Effect.o"
      }
     },
     {
@@ -40831,8 +39265,8 @@
         "0x00550ce0"
        ],
        "object_range": [
-        1584,
-        1592
+        280,
+        288
        ],
        "symbols": [
         "D_00550CD8"
@@ -40842,7 +39276,7 @@
      "basis": {
       "kind": "derived",
       "tool": "tools/tu/data_carve.py derive",
-      "object": "build/main/build/c/XenoActorEvent.o"
+      "object": "/home/pc/xenosaga3-port/Xenosaga-III-decomp/build/main/build/c/XenoActorEvent_Effect.o"
      }
     }
    ]
@@ -40858,62 +39292,2177 @@
       "0x003eb490",
       "0x003eb640"
      ],
-     "generated_by": [
-      "itemSourceExtensionIndex",
-      "itemSourceResolveIndex"
-     ],
+     "generated_by": [],
      "c_owned_symbols": [
       "D_003EB490",
       "D_003EB508",
-      "itemSourceExtensions",
-      "D_003EB5F8"
+      "D_003EB5F8",
+      "itemSourceExtensions"
      ],
-     "also_referenced_by_c": [],
+     "c_input_spans": [
+      {
+       "section": ".data",
+       "range": [
+        "0x003eb490",
+        "0x003eb508"
+       ],
+       "object_range": [
+        0,
+        120
+       ],
+       "symbols": [
+        "D_003EB490"
+       ]
+      },
+      {
+       "section": ".data",
+       "range": [
+        "0x003eb508",
+        "0x003eb580"
+       ],
+       "object_range": [
+        120,
+        240
+       ],
+       "symbols": [
+        "D_003EB508"
+       ]
+      },
+      {
+       "section": ".data",
+       "range": [
+        "0x003eb580",
+        "0x003eb5f8"
+       ],
+       "object_range": [
+        240,
+        360
+       ],
+       "symbols": [
+        "itemSourceExtensions"
+       ]
+      },
+      {
+       "section": ".data",
+       "range": [
+        "0x003eb5f8",
+        "0x003eb640"
+       ],
+       "object_range": [
+        360,
+        432
+       ],
+       "symbols": [
+        "D_003EB5F8"
+       ]
+      }
+     ],
      "basis": {
       "kind": "derived",
       "tool": "tools/tu/data_carve.py derive",
-      "object": "build/main/build/c/XenoActorEvent_ReadItem.o"
+      "object": "/home/pc/xenosaga3-port/Xenosaga-III-decomp/build/main/build/c/XenoActorEvent_ReadItem.o"
      }
     }
    ],
    ".rodata": [
     {
      "range": [
-      "0x005399b0",
-      "0x00539b38"
+      "0x00539560",
+      "0x00539578"
      ],
      "generated": [
-      "0x005399b0",
-      "0x00539b32"
+      "0x00539560",
+      "0x00539578"
      ],
-     "generated_by": [
-      "xenoActorLoadItemResources",
-      "xenoActorLoadItemStream",
-      "itemSourceResolveIndex",
-      "xenoActorLoadItemFile",
-      "xenoActorLoadEventItemList"
-     ],
+     "generated_by": [],
      "c_owned_symbols": [
-      "D_005399B0",
-      "D_005399D0",
-      "D_005399F0",
-      "D_00539A10",
-      "D_00539A18",
-      "D_00539A28",
-      "D_00539A38",
-      "D_00539A58",
-      "D_00539A78",
-      "D_00539A98",
-      "D_00539AC0",
-      "D_00539AE0",
-      "itemWeaponPathPrefix",
-      "D_00539B10"
+      "D_00539560"
      ],
-     "also_referenced_by_c": [],
+     "c_input_spans": [
+      {
+       "section": ".rodata",
+       "range": [
+        "0x00539560",
+        "0x00539578"
+       ],
+       "object_range": [
+        0,
+        24
+       ],
+       "symbols": [
+        "D_00539560"
+       ]
+      }
+     ],
      "basis": {
       "kind": "derived",
       "tool": "tools/tu/data_carve.py derive",
-      "object": "build/main/build/c/XenoActorEvent_ReadItem.o"
+      "object": "/home/pc/xenosaga3-port/Xenosaga-III-decomp/build/main/build/c/XenoActorEvent_ReadItem.o"
+     }
+    },
+    {
+     "range": [
+      "0x00539578",
+      "0x00539590"
+     ],
+     "generated": [
+      "0x00539578",
+      "0x00539590"
+     ],
+     "generated_by": [],
+     "c_owned_symbols": [
+      "D_00539578"
+     ],
+     "c_input_spans": [
+      {
+       "section": ".rodata",
+       "range": [
+        "0x00539578",
+        "0x00539590"
+       ],
+       "object_range": [
+        24,
+        48
+       ],
+       "symbols": [
+        "D_00539578"
+       ]
+      }
+     ],
+     "basis": {
+      "kind": "derived",
+      "tool": "tools/tu/data_carve.py derive",
+      "object": "/home/pc/xenosaga3-port/Xenosaga-III-decomp/build/main/build/c/XenoActorEvent_ReadItem.o"
+     }
+    },
+    {
+     "range": [
+      "0x00539590",
+      "0x005395a8"
+     ],
+     "generated": [
+      "0x00539590",
+      "0x005395a8"
+     ],
+     "generated_by": [],
+     "c_owned_symbols": [
+      "D_00539590"
+     ],
+     "c_input_spans": [
+      {
+       "section": ".rodata",
+       "range": [
+        "0x00539590",
+        "0x005395a8"
+       ],
+       "object_range": [
+        48,
+        72
+       ],
+       "symbols": [
+        "D_00539590"
+       ]
+      }
+     ],
+     "basis": {
+      "kind": "derived",
+      "tool": "tools/tu/data_carve.py derive",
+      "object": "/home/pc/xenosaga3-port/Xenosaga-III-decomp/build/main/build/c/XenoActorEvent_ReadItem.o"
+     }
+    },
+    {
+     "range": [
+      "0x005395a8",
+      "0x005395c0"
+     ],
+     "generated": [
+      "0x005395a8",
+      "0x005395c0"
+     ],
+     "generated_by": [],
+     "c_owned_symbols": [
+      "D_005395A8"
+     ],
+     "c_input_spans": [
+      {
+       "section": ".rodata",
+       "range": [
+        "0x005395a8",
+        "0x005395c0"
+       ],
+       "object_range": [
+        72,
+        96
+       ],
+       "symbols": [
+        "D_005395A8"
+       ]
+      }
+     ],
+     "basis": {
+      "kind": "derived",
+      "tool": "tools/tu/data_carve.py derive",
+      "object": "/home/pc/xenosaga3-port/Xenosaga-III-decomp/build/main/build/c/XenoActorEvent_ReadItem.o"
+     }
+    },
+    {
+     "range": [
+      "0x005395c0",
+      "0x005395d8"
+     ],
+     "generated": [
+      "0x005395c0",
+      "0x005395d8"
+     ],
+     "generated_by": [],
+     "c_owned_symbols": [
+      "D_005395C0"
+     ],
+     "c_input_spans": [
+      {
+       "section": ".rodata",
+       "range": [
+        "0x005395c0",
+        "0x005395d8"
+       ],
+       "object_range": [
+        96,
+        120
+       ],
+       "symbols": [
+        "D_005395C0"
+       ]
+      }
+     ],
+     "basis": {
+      "kind": "derived",
+      "tool": "tools/tu/data_carve.py derive",
+      "object": "/home/pc/xenosaga3-port/Xenosaga-III-decomp/build/main/build/c/XenoActorEvent_ReadItem.o"
+     }
+    },
+    {
+     "range": [
+      "0x005395d8",
+      "0x005395f0"
+     ],
+     "generated": [
+      "0x005395d8",
+      "0x005395f0"
+     ],
+     "generated_by": [],
+     "c_owned_symbols": [
+      "D_005395D8"
+     ],
+     "c_input_spans": [
+      {
+       "section": ".rodata",
+       "range": [
+        "0x005395d8",
+        "0x005395f0"
+       ],
+       "object_range": [
+        120,
+        144
+       ],
+       "symbols": [
+        "D_005395D8"
+       ]
+      }
+     ],
+     "basis": {
+      "kind": "derived",
+      "tool": "tools/tu/data_carve.py derive",
+      "object": "/home/pc/xenosaga3-port/Xenosaga-III-decomp/build/main/build/c/XenoActorEvent_ReadItem.o"
+     }
+    },
+    {
+     "range": [
+      "0x005395f0",
+      "0x00539608"
+     ],
+     "generated": [
+      "0x005395f0",
+      "0x00539608"
+     ],
+     "generated_by": [],
+     "c_owned_symbols": [
+      "D_005395F0"
+     ],
+     "c_input_spans": [
+      {
+       "section": ".rodata",
+       "range": [
+        "0x005395f0",
+        "0x00539608"
+       ],
+       "object_range": [
+        144,
+        168
+       ],
+       "symbols": [
+        "D_005395F0"
+       ]
+      }
+     ],
+     "basis": {
+      "kind": "derived",
+      "tool": "tools/tu/data_carve.py derive",
+      "object": "/home/pc/xenosaga3-port/Xenosaga-III-decomp/build/main/build/c/XenoActorEvent_ReadItem.o"
+     }
+    },
+    {
+     "range": [
+      "0x00539608",
+      "0x00539620"
+     ],
+     "generated": [
+      "0x00539608",
+      "0x00539620"
+     ],
+     "generated_by": [],
+     "c_owned_symbols": [
+      "D_00539608"
+     ],
+     "c_input_spans": [
+      {
+       "section": ".rodata",
+       "range": [
+        "0x00539608",
+        "0x00539620"
+       ],
+       "object_range": [
+        168,
+        192
+       ],
+       "symbols": [
+        "D_00539608"
+       ]
+      }
+     ],
+     "basis": {
+      "kind": "derived",
+      "tool": "tools/tu/data_carve.py derive",
+      "object": "/home/pc/xenosaga3-port/Xenosaga-III-decomp/build/main/build/c/XenoActorEvent_ReadItem.o"
+     }
+    },
+    {
+     "range": [
+      "0x00539620",
+      "0x00539638"
+     ],
+     "generated": [
+      "0x00539620",
+      "0x00539638"
+     ],
+     "generated_by": [],
+     "c_owned_symbols": [
+      "D_00539620"
+     ],
+     "c_input_spans": [
+      {
+       "section": ".rodata",
+       "range": [
+        "0x00539620",
+        "0x00539638"
+       ],
+       "object_range": [
+        192,
+        216
+       ],
+       "symbols": [
+        "D_00539620"
+       ]
+      }
+     ],
+     "basis": {
+      "kind": "derived",
+      "tool": "tools/tu/data_carve.py derive",
+      "object": "/home/pc/xenosaga3-port/Xenosaga-III-decomp/build/main/build/c/XenoActorEvent_ReadItem.o"
+     }
+    },
+    {
+     "range": [
+      "0x00539638",
+      "0x00539650"
+     ],
+     "generated": [
+      "0x00539638",
+      "0x00539650"
+     ],
+     "generated_by": [],
+     "c_owned_symbols": [
+      "D_00539638"
+     ],
+     "c_input_spans": [
+      {
+       "section": ".rodata",
+       "range": [
+        "0x00539638",
+        "0x00539650"
+       ],
+       "object_range": [
+        216,
+        240
+       ],
+       "symbols": [
+        "D_00539638"
+       ]
+      }
+     ],
+     "basis": {
+      "kind": "derived",
+      "tool": "tools/tu/data_carve.py derive",
+      "object": "/home/pc/xenosaga3-port/Xenosaga-III-decomp/build/main/build/c/XenoActorEvent_ReadItem.o"
+     }
+    },
+    {
+     "range": [
+      "0x00539650",
+      "0x00539668"
+     ],
+     "generated": [
+      "0x00539650",
+      "0x00539668"
+     ],
+     "generated_by": [],
+     "c_owned_symbols": [
+      "D_00539650"
+     ],
+     "c_input_spans": [
+      {
+       "section": ".rodata",
+       "range": [
+        "0x00539650",
+        "0x00539668"
+       ],
+       "object_range": [
+        240,
+        264
+       ],
+       "symbols": [
+        "D_00539650"
+       ]
+      }
+     ],
+     "basis": {
+      "kind": "derived",
+      "tool": "tools/tu/data_carve.py derive",
+      "object": "/home/pc/xenosaga3-port/Xenosaga-III-decomp/build/main/build/c/XenoActorEvent_ReadItem.o"
+     }
+    },
+    {
+     "range": [
+      "0x00539668",
+      "0x00539680"
+     ],
+     "generated": [
+      "0x00539668",
+      "0x00539680"
+     ],
+     "generated_by": [],
+     "c_owned_symbols": [
+      "D_00539668"
+     ],
+     "c_input_spans": [
+      {
+       "section": ".rodata",
+       "range": [
+        "0x00539668",
+        "0x00539680"
+       ],
+       "object_range": [
+        264,
+        288
+       ],
+       "symbols": [
+        "D_00539668"
+       ]
+      }
+     ],
+     "basis": {
+      "kind": "derived",
+      "tool": "tools/tu/data_carve.py derive",
+      "object": "/home/pc/xenosaga3-port/Xenosaga-III-decomp/build/main/build/c/XenoActorEvent_ReadItem.o"
+     }
+    },
+    {
+     "range": [
+      "0x00539680",
+      "0x00539698"
+     ],
+     "generated": [
+      "0x00539680",
+      "0x00539698"
+     ],
+     "generated_by": [],
+     "c_owned_symbols": [
+      "D_00539680"
+     ],
+     "c_input_spans": [
+      {
+       "section": ".rodata",
+       "range": [
+        "0x00539680",
+        "0x00539698"
+       ],
+       "object_range": [
+        288,
+        312
+       ],
+       "symbols": [
+        "D_00539680"
+       ]
+      }
+     ],
+     "basis": {
+      "kind": "derived",
+      "tool": "tools/tu/data_carve.py derive",
+      "object": "/home/pc/xenosaga3-port/Xenosaga-III-decomp/build/main/build/c/XenoActorEvent_ReadItem.o"
+     }
+    },
+    {
+     "range": [
+      "0x00539698",
+      "0x005396b0"
+     ],
+     "generated": [
+      "0x00539698",
+      "0x005396b0"
+     ],
+     "generated_by": [],
+     "c_owned_symbols": [
+      "D_00539698"
+     ],
+     "c_input_spans": [
+      {
+       "section": ".rodata",
+       "range": [
+        "0x00539698",
+        "0x005396b0"
+       ],
+       "object_range": [
+        312,
+        336
+       ],
+       "symbols": [
+        "D_00539698"
+       ]
+      }
+     ],
+     "basis": {
+      "kind": "derived",
+      "tool": "tools/tu/data_carve.py derive",
+      "object": "/home/pc/xenosaga3-port/Xenosaga-III-decomp/build/main/build/c/XenoActorEvent_ReadItem.o"
+     }
+    },
+    {
+     "range": [
+      "0x005396b0",
+      "0x005396c8"
+     ],
+     "generated": [
+      "0x005396b0",
+      "0x005396c8"
+     ],
+     "generated_by": [],
+     "c_owned_symbols": [
+      "D_005396B0"
+     ],
+     "c_input_spans": [
+      {
+       "section": ".rodata",
+       "range": [
+        "0x005396b0",
+        "0x005396c8"
+       ],
+       "object_range": [
+        336,
+        360
+       ],
+       "symbols": [
+        "D_005396B0"
+       ]
+      }
+     ],
+     "basis": {
+      "kind": "derived",
+      "tool": "tools/tu/data_carve.py derive",
+      "object": "/home/pc/xenosaga3-port/Xenosaga-III-decomp/build/main/build/c/XenoActorEvent_ReadItem.o"
+     }
+    },
+    {
+     "range": [
+      "0x005396c8",
+      "0x005396e0"
+     ],
+     "generated": [
+      "0x005396c8",
+      "0x005396e0"
+     ],
+     "generated_by": [],
+     "c_owned_symbols": [
+      "D_005396C8"
+     ],
+     "c_input_spans": [
+      {
+       "section": ".rodata",
+       "range": [
+        "0x005396c8",
+        "0x005396e0"
+       ],
+       "object_range": [
+        360,
+        384
+       ],
+       "symbols": [
+        "D_005396C8"
+       ]
+      }
+     ],
+     "basis": {
+      "kind": "derived",
+      "tool": "tools/tu/data_carve.py derive",
+      "object": "/home/pc/xenosaga3-port/Xenosaga-III-decomp/build/main/build/c/XenoActorEvent_ReadItem.o"
+     }
+    },
+    {
+     "range": [
+      "0x005396e0",
+      "0x005396f8"
+     ],
+     "generated": [
+      "0x005396e0",
+      "0x005396f8"
+     ],
+     "generated_by": [],
+     "c_owned_symbols": [
+      "D_005396E0"
+     ],
+     "c_input_spans": [
+      {
+       "section": ".rodata",
+       "range": [
+        "0x005396e0",
+        "0x005396f8"
+       ],
+       "object_range": [
+        384,
+        408
+       ],
+       "symbols": [
+        "D_005396E0"
+       ]
+      }
+     ],
+     "basis": {
+      "kind": "derived",
+      "tool": "tools/tu/data_carve.py derive",
+      "object": "/home/pc/xenosaga3-port/Xenosaga-III-decomp/build/main/build/c/XenoActorEvent_ReadItem.o"
+     }
+    },
+    {
+     "range": [
+      "0x005396f8",
+      "0x00539710"
+     ],
+     "generated": [
+      "0x005396f8",
+      "0x00539710"
+     ],
+     "generated_by": [],
+     "c_owned_symbols": [
+      "D_005396F8"
+     ],
+     "c_input_spans": [
+      {
+       "section": ".rodata",
+       "range": [
+        "0x005396f8",
+        "0x00539710"
+       ],
+       "object_range": [
+        408,
+        432
+       ],
+       "symbols": [
+        "D_005396F8"
+       ]
+      }
+     ],
+     "basis": {
+      "kind": "derived",
+      "tool": "tools/tu/data_carve.py derive",
+      "object": "/home/pc/xenosaga3-port/Xenosaga-III-decomp/build/main/build/c/XenoActorEvent_ReadItem.o"
+     }
+    },
+    {
+     "range": [
+      "0x00539710",
+      "0x00539728"
+     ],
+     "generated": [
+      "0x00539710",
+      "0x00539728"
+     ],
+     "generated_by": [],
+     "c_owned_symbols": [
+      "D_00539710"
+     ],
+     "c_input_spans": [
+      {
+       "section": ".rodata",
+       "range": [
+        "0x00539710",
+        "0x00539728"
+       ],
+       "object_range": [
+        432,
+        456
+       ],
+       "symbols": [
+        "D_00539710"
+       ]
+      }
+     ],
+     "basis": {
+      "kind": "derived",
+      "tool": "tools/tu/data_carve.py derive",
+      "object": "/home/pc/xenosaga3-port/Xenosaga-III-decomp/build/main/build/c/XenoActorEvent_ReadItem.o"
+     }
+    },
+    {
+     "range": [
+      "0x00539728",
+      "0x00539740"
+     ],
+     "generated": [
+      "0x00539728",
+      "0x00539740"
+     ],
+     "generated_by": [],
+     "c_owned_symbols": [
+      "D_00539728"
+     ],
+     "c_input_spans": [
+      {
+       "section": ".rodata",
+       "range": [
+        "0x00539728",
+        "0x00539740"
+       ],
+       "object_range": [
+        456,
+        480
+       ],
+       "symbols": [
+        "D_00539728"
+       ]
+      }
+     ],
+     "basis": {
+      "kind": "derived",
+      "tool": "tools/tu/data_carve.py derive",
+      "object": "/home/pc/xenosaga3-port/Xenosaga-III-decomp/build/main/build/c/XenoActorEvent_ReadItem.o"
+     }
+    },
+    {
+     "range": [
+      "0x00539740",
+      "0x00539758"
+     ],
+     "generated": [
+      "0x00539740",
+      "0x00539758"
+     ],
+     "generated_by": [],
+     "c_owned_symbols": [
+      "D_00539740"
+     ],
+     "c_input_spans": [
+      {
+       "section": ".rodata",
+       "range": [
+        "0x00539740",
+        "0x00539758"
+       ],
+       "object_range": [
+        480,
+        504
+       ],
+       "symbols": [
+        "D_00539740"
+       ]
+      }
+     ],
+     "basis": {
+      "kind": "derived",
+      "tool": "tools/tu/data_carve.py derive",
+      "object": "/home/pc/xenosaga3-port/Xenosaga-III-decomp/build/main/build/c/XenoActorEvent_ReadItem.o"
+     }
+    },
+    {
+     "range": [
+      "0x00539758",
+      "0x00539770"
+     ],
+     "generated": [
+      "0x00539758",
+      "0x00539770"
+     ],
+     "generated_by": [],
+     "c_owned_symbols": [
+      "D_00539758"
+     ],
+     "c_input_spans": [
+      {
+       "section": ".rodata",
+       "range": [
+        "0x00539758",
+        "0x00539770"
+       ],
+       "object_range": [
+        504,
+        528
+       ],
+       "symbols": [
+        "D_00539758"
+       ]
+      }
+     ],
+     "basis": {
+      "kind": "derived",
+      "tool": "tools/tu/data_carve.py derive",
+      "object": "/home/pc/xenosaga3-port/Xenosaga-III-decomp/build/main/build/c/XenoActorEvent_ReadItem.o"
+     }
+    },
+    {
+     "range": [
+      "0x00539770",
+      "0x00539788"
+     ],
+     "generated": [
+      "0x00539770",
+      "0x00539788"
+     ],
+     "generated_by": [],
+     "c_owned_symbols": [
+      "D_00539770"
+     ],
+     "c_input_spans": [
+      {
+       "section": ".rodata",
+       "range": [
+        "0x00539770",
+        "0x00539788"
+       ],
+       "object_range": [
+        528,
+        552
+       ],
+       "symbols": [
+        "D_00539770"
+       ]
+      }
+     ],
+     "basis": {
+      "kind": "derived",
+      "tool": "tools/tu/data_carve.py derive",
+      "object": "/home/pc/xenosaga3-port/Xenosaga-III-decomp/build/main/build/c/XenoActorEvent_ReadItem.o"
+     }
+    },
+    {
+     "range": [
+      "0x00539788",
+      "0x005397a0"
+     ],
+     "generated": [
+      "0x00539788",
+      "0x005397a0"
+     ],
+     "generated_by": [],
+     "c_owned_symbols": [
+      "D_00539788"
+     ],
+     "c_input_spans": [
+      {
+       "section": ".rodata",
+       "range": [
+        "0x00539788",
+        "0x005397a0"
+       ],
+       "object_range": [
+        552,
+        576
+       ],
+       "symbols": [
+        "D_00539788"
+       ]
+      }
+     ],
+     "basis": {
+      "kind": "derived",
+      "tool": "tools/tu/data_carve.py derive",
+      "object": "/home/pc/xenosaga3-port/Xenosaga-III-decomp/build/main/build/c/XenoActorEvent_ReadItem.o"
+     }
+    },
+    {
+     "range": [
+      "0x005397a0",
+      "0x005397b8"
+     ],
+     "generated": [
+      "0x005397a0",
+      "0x005397b8"
+     ],
+     "generated_by": [],
+     "c_owned_symbols": [
+      "D_005397A0"
+     ],
+     "c_input_spans": [
+      {
+       "section": ".rodata",
+       "range": [
+        "0x005397a0",
+        "0x005397b8"
+       ],
+       "object_range": [
+        576,
+        600
+       ],
+       "symbols": [
+        "D_005397A0"
+       ]
+      }
+     ],
+     "basis": {
+      "kind": "derived",
+      "tool": "tools/tu/data_carve.py derive",
+      "object": "/home/pc/xenosaga3-port/Xenosaga-III-decomp/build/main/build/c/XenoActorEvent_ReadItem.o"
+     }
+    },
+    {
+     "range": [
+      "0x005397b8",
+      "0x005397d0"
+     ],
+     "generated": [
+      "0x005397b8",
+      "0x005397d0"
+     ],
+     "generated_by": [],
+     "c_owned_symbols": [
+      "D_005397B8"
+     ],
+     "c_input_spans": [
+      {
+       "section": ".rodata",
+       "range": [
+        "0x005397b8",
+        "0x005397d0"
+       ],
+       "object_range": [
+        600,
+        624
+       ],
+       "symbols": [
+        "D_005397B8"
+       ]
+      }
+     ],
+     "basis": {
+      "kind": "derived",
+      "tool": "tools/tu/data_carve.py derive",
+      "object": "/home/pc/xenosaga3-port/Xenosaga-III-decomp/build/main/build/c/XenoActorEvent_ReadItem.o"
+     }
+    },
+    {
+     "range": [
+      "0x005397d0",
+      "0x005397e8"
+     ],
+     "generated": [
+      "0x005397d0",
+      "0x005397e8"
+     ],
+     "generated_by": [],
+     "c_owned_symbols": [
+      "D_005397D0"
+     ],
+     "c_input_spans": [
+      {
+       "section": ".rodata",
+       "range": [
+        "0x005397d0",
+        "0x005397e8"
+       ],
+       "object_range": [
+        624,
+        648
+       ],
+       "symbols": [
+        "D_005397D0"
+       ]
+      }
+     ],
+     "basis": {
+      "kind": "derived",
+      "tool": "tools/tu/data_carve.py derive",
+      "object": "/home/pc/xenosaga3-port/Xenosaga-III-decomp/build/main/build/c/XenoActorEvent_ReadItem.o"
+     }
+    },
+    {
+     "range": [
+      "0x005397e8",
+      "0x00539800"
+     ],
+     "generated": [
+      "0x005397e8",
+      "0x00539800"
+     ],
+     "generated_by": [],
+     "c_owned_symbols": [
+      "D_005397E8"
+     ],
+     "c_input_spans": [
+      {
+       "section": ".rodata",
+       "range": [
+        "0x005397e8",
+        "0x00539800"
+       ],
+       "object_range": [
+        648,
+        672
+       ],
+       "symbols": [
+        "D_005397E8"
+       ]
+      }
+     ],
+     "basis": {
+      "kind": "derived",
+      "tool": "tools/tu/data_carve.py derive",
+      "object": "/home/pc/xenosaga3-port/Xenosaga-III-decomp/build/main/build/c/XenoActorEvent_ReadItem.o"
+     }
+    },
+    {
+     "range": [
+      "0x00539800",
+      "0x00539818"
+     ],
+     "generated": [
+      "0x00539800",
+      "0x00539818"
+     ],
+     "generated_by": [],
+     "c_owned_symbols": [
+      "D_00539800"
+     ],
+     "c_input_spans": [
+      {
+       "section": ".rodata",
+       "range": [
+        "0x00539800",
+        "0x00539818"
+       ],
+       "object_range": [
+        672,
+        696
+       ],
+       "symbols": [
+        "D_00539800"
+       ]
+      }
+     ],
+     "basis": {
+      "kind": "derived",
+      "tool": "tools/tu/data_carve.py derive",
+      "object": "/home/pc/xenosaga3-port/Xenosaga-III-decomp/build/main/build/c/XenoActorEvent_ReadItem.o"
+     }
+    },
+    {
+     "range": [
+      "0x00539818",
+      "0x00539830"
+     ],
+     "generated": [
+      "0x00539818",
+      "0x00539830"
+     ],
+     "generated_by": [],
+     "c_owned_symbols": [
+      "D_00539818"
+     ],
+     "c_input_spans": [
+      {
+       "section": ".rodata",
+       "range": [
+        "0x00539818",
+        "0x00539830"
+       ],
+       "object_range": [
+        696,
+        720
+       ],
+       "symbols": [
+        "D_00539818"
+       ]
+      }
+     ],
+     "basis": {
+      "kind": "derived",
+      "tool": "tools/tu/data_carve.py derive",
+      "object": "/home/pc/xenosaga3-port/Xenosaga-III-decomp/build/main/build/c/XenoActorEvent_ReadItem.o"
+     }
+    },
+    {
+     "range": [
+      "0x00539830",
+      "0x00539848"
+     ],
+     "generated": [
+      "0x00539830",
+      "0x00539848"
+     ],
+     "generated_by": [],
+     "c_owned_symbols": [
+      "D_00539830"
+     ],
+     "c_input_spans": [
+      {
+       "section": ".rodata",
+       "range": [
+        "0x00539830",
+        "0x00539848"
+       ],
+       "object_range": [
+        720,
+        744
+       ],
+       "symbols": [
+        "D_00539830"
+       ]
+      }
+     ],
+     "basis": {
+      "kind": "derived",
+      "tool": "tools/tu/data_carve.py derive",
+      "object": "/home/pc/xenosaga3-port/Xenosaga-III-decomp/build/main/build/c/XenoActorEvent_ReadItem.o"
+     }
+    },
+    {
+     "range": [
+      "0x00539848",
+      "0x00539860"
+     ],
+     "generated": [
+      "0x00539848",
+      "0x00539860"
+     ],
+     "generated_by": [],
+     "c_owned_symbols": [
+      "D_00539848"
+     ],
+     "c_input_spans": [
+      {
+       "section": ".rodata",
+       "range": [
+        "0x00539848",
+        "0x00539860"
+       ],
+       "object_range": [
+        744,
+        768
+       ],
+       "symbols": [
+        "D_00539848"
+       ]
+      }
+     ],
+     "basis": {
+      "kind": "derived",
+      "tool": "tools/tu/data_carve.py derive",
+      "object": "/home/pc/xenosaga3-port/Xenosaga-III-decomp/build/main/build/c/XenoActorEvent_ReadItem.o"
+     }
+    },
+    {
+     "range": [
+      "0x00539860",
+      "0x00539878"
+     ],
+     "generated": [
+      "0x00539860",
+      "0x00539878"
+     ],
+     "generated_by": [],
+     "c_owned_symbols": [
+      "D_00539860"
+     ],
+     "c_input_spans": [
+      {
+       "section": ".rodata",
+       "range": [
+        "0x00539860",
+        "0x00539878"
+       ],
+       "object_range": [
+        768,
+        792
+       ],
+       "symbols": [
+        "D_00539860"
+       ]
+      }
+     ],
+     "basis": {
+      "kind": "derived",
+      "tool": "tools/tu/data_carve.py derive",
+      "object": "/home/pc/xenosaga3-port/Xenosaga-III-decomp/build/main/build/c/XenoActorEvent_ReadItem.o"
+     }
+    },
+    {
+     "range": [
+      "0x00539878",
+      "0x00539890"
+     ],
+     "generated": [
+      "0x00539878",
+      "0x00539890"
+     ],
+     "generated_by": [],
+     "c_owned_symbols": [
+      "D_00539878"
+     ],
+     "c_input_spans": [
+      {
+       "section": ".rodata",
+       "range": [
+        "0x00539878",
+        "0x00539890"
+       ],
+       "object_range": [
+        792,
+        816
+       ],
+       "symbols": [
+        "D_00539878"
+       ]
+      }
+     ],
+     "basis": {
+      "kind": "derived",
+      "tool": "tools/tu/data_carve.py derive",
+      "object": "/home/pc/xenosaga3-port/Xenosaga-III-decomp/build/main/build/c/XenoActorEvent_ReadItem.o"
+     }
+    },
+    {
+     "range": [
+      "0x00539890",
+      "0x005398a8"
+     ],
+     "generated": [
+      "0x00539890",
+      "0x005398a8"
+     ],
+     "generated_by": [],
+     "c_owned_symbols": [
+      "D_00539890"
+     ],
+     "c_input_spans": [
+      {
+       "section": ".rodata",
+       "range": [
+        "0x00539890",
+        "0x005398a8"
+       ],
+       "object_range": [
+        816,
+        840
+       ],
+       "symbols": [
+        "D_00539890"
+       ]
+      }
+     ],
+     "basis": {
+      "kind": "derived",
+      "tool": "tools/tu/data_carve.py derive",
+      "object": "/home/pc/xenosaga3-port/Xenosaga-III-decomp/build/main/build/c/XenoActorEvent_ReadItem.o"
+     }
+    },
+    {
+     "range": [
+      "0x005398a8",
+      "0x005398c0"
+     ],
+     "generated": [
+      "0x005398a8",
+      "0x005398c0"
+     ],
+     "generated_by": [],
+     "c_owned_symbols": [
+      "D_005398A8"
+     ],
+     "c_input_spans": [
+      {
+       "section": ".rodata",
+       "range": [
+        "0x005398a8",
+        "0x005398c0"
+       ],
+       "object_range": [
+        840,
+        864
+       ],
+       "symbols": [
+        "D_005398A8"
+       ]
+      }
+     ],
+     "basis": {
+      "kind": "derived",
+      "tool": "tools/tu/data_carve.py derive",
+      "object": "/home/pc/xenosaga3-port/Xenosaga-III-decomp/build/main/build/c/XenoActorEvent_ReadItem.o"
+     }
+    },
+    {
+     "range": [
+      "0x005398c0",
+      "0x005398d8"
+     ],
+     "generated": [
+      "0x005398c0",
+      "0x005398d8"
+     ],
+     "generated_by": [],
+     "c_owned_symbols": [
+      "D_005398C0"
+     ],
+     "c_input_spans": [
+      {
+       "section": ".rodata",
+       "range": [
+        "0x005398c0",
+        "0x005398d8"
+       ],
+       "object_range": [
+        864,
+        888
+       ],
+       "symbols": [
+        "D_005398C0"
+       ]
+      }
+     ],
+     "basis": {
+      "kind": "derived",
+      "tool": "tools/tu/data_carve.py derive",
+      "object": "/home/pc/xenosaga3-port/Xenosaga-III-decomp/build/main/build/c/XenoActorEvent_ReadItem.o"
+     }
+    },
+    {
+     "range": [
+      "0x005398d8",
+      "0x005398f0"
+     ],
+     "generated": [
+      "0x005398d8",
+      "0x005398f0"
+     ],
+     "generated_by": [],
+     "c_owned_symbols": [
+      "D_005398D8"
+     ],
+     "c_input_spans": [
+      {
+       "section": ".rodata",
+       "range": [
+        "0x005398d8",
+        "0x005398f0"
+       ],
+       "object_range": [
+        888,
+        912
+       ],
+       "symbols": [
+        "D_005398D8"
+       ]
+      }
+     ],
+     "basis": {
+      "kind": "derived",
+      "tool": "tools/tu/data_carve.py derive",
+      "object": "/home/pc/xenosaga3-port/Xenosaga-III-decomp/build/main/build/c/XenoActorEvent_ReadItem.o"
+     }
+    },
+    {
+     "range": [
+      "0x005398f0",
+      "0x00539908"
+     ],
+     "generated": [
+      "0x005398f0",
+      "0x00539908"
+     ],
+     "generated_by": [],
+     "c_owned_symbols": [
+      "D_005398F0"
+     ],
+     "c_input_spans": [
+      {
+       "section": ".rodata",
+       "range": [
+        "0x005398f0",
+        "0x00539908"
+       ],
+       "object_range": [
+        912,
+        936
+       ],
+       "symbols": [
+        "D_005398F0"
+       ]
+      }
+     ],
+     "basis": {
+      "kind": "derived",
+      "tool": "tools/tu/data_carve.py derive",
+      "object": "/home/pc/xenosaga3-port/Xenosaga-III-decomp/build/main/build/c/XenoActorEvent_ReadItem.o"
+     }
+    },
+    {
+     "range": [
+      "0x00539908",
+      "0x00539920"
+     ],
+     "generated": [
+      "0x00539908",
+      "0x00539920"
+     ],
+     "generated_by": [],
+     "c_owned_symbols": [
+      "D_00539908"
+     ],
+     "c_input_spans": [
+      {
+       "section": ".rodata",
+       "range": [
+        "0x00539908",
+        "0x00539920"
+       ],
+       "object_range": [
+        936,
+        960
+       ],
+       "symbols": [
+        "D_00539908"
+       ]
+      }
+     ],
+     "basis": {
+      "kind": "derived",
+      "tool": "tools/tu/data_carve.py derive",
+      "object": "/home/pc/xenosaga3-port/Xenosaga-III-decomp/build/main/build/c/XenoActorEvent_ReadItem.o"
+     }
+    },
+    {
+     "range": [
+      "0x00539920",
+      "0x00539938"
+     ],
+     "generated": [
+      "0x00539920",
+      "0x00539938"
+     ],
+     "generated_by": [],
+     "c_owned_symbols": [
+      "D_00539920"
+     ],
+     "c_input_spans": [
+      {
+       "section": ".rodata",
+       "range": [
+        "0x00539920",
+        "0x00539938"
+       ],
+       "object_range": [
+        960,
+        984
+       ],
+       "symbols": [
+        "D_00539920"
+       ]
+      }
+     ],
+     "basis": {
+      "kind": "derived",
+      "tool": "tools/tu/data_carve.py derive",
+      "object": "/home/pc/xenosaga3-port/Xenosaga-III-decomp/build/main/build/c/XenoActorEvent_ReadItem.o"
+     }
+    },
+    {
+     "range": [
+      "0x00539938",
+      "0x00539950"
+     ],
+     "generated": [
+      "0x00539938",
+      "0x00539950"
+     ],
+     "generated_by": [],
+     "c_owned_symbols": [
+      "D_00539938"
+     ],
+     "c_input_spans": [
+      {
+       "section": ".rodata",
+       "range": [
+        "0x00539938",
+        "0x00539950"
+       ],
+       "object_range": [
+        984,
+        1008
+       ],
+       "symbols": [
+        "D_00539938"
+       ]
+      }
+     ],
+     "basis": {
+      "kind": "derived",
+      "tool": "tools/tu/data_carve.py derive",
+      "object": "/home/pc/xenosaga3-port/Xenosaga-III-decomp/build/main/build/c/XenoActorEvent_ReadItem.o"
+     }
+    },
+    {
+     "range": [
+      "0x00539950",
+      "0x00539968"
+     ],
+     "generated": [
+      "0x00539950",
+      "0x00539968"
+     ],
+     "generated_by": [],
+     "c_owned_symbols": [
+      "D_00539950"
+     ],
+     "c_input_spans": [
+      {
+       "section": ".rodata",
+       "range": [
+        "0x00539950",
+        "0x00539968"
+       ],
+       "object_range": [
+        1008,
+        1032
+       ],
+       "symbols": [
+        "D_00539950"
+       ]
+      }
+     ],
+     "basis": {
+      "kind": "derived",
+      "tool": "tools/tu/data_carve.py derive",
+      "object": "/home/pc/xenosaga3-port/Xenosaga-III-decomp/build/main/build/c/XenoActorEvent_ReadItem.o"
+     }
+    },
+    {
+     "range": [
+      "0x00539968",
+      "0x00539980"
+     ],
+     "generated": [
+      "0x00539968",
+      "0x00539980"
+     ],
+     "generated_by": [],
+     "c_owned_symbols": [
+      "D_00539968"
+     ],
+     "c_input_spans": [
+      {
+       "section": ".rodata",
+       "range": [
+        "0x00539968",
+        "0x00539980"
+       ],
+       "object_range": [
+        1032,
+        1056
+       ],
+       "symbols": [
+        "D_00539968"
+       ]
+      }
+     ],
+     "basis": {
+      "kind": "derived",
+      "tool": "tools/tu/data_carve.py derive",
+      "object": "/home/pc/xenosaga3-port/Xenosaga-III-decomp/build/main/build/c/XenoActorEvent_ReadItem.o"
+     }
+    },
+    {
+     "range": [
+      "0x00539980",
+      "0x00539998"
+     ],
+     "generated": [
+      "0x00539980",
+      "0x00539998"
+     ],
+     "generated_by": [],
+     "c_owned_symbols": [
+      "D_00539980"
+     ],
+     "c_input_spans": [
+      {
+       "section": ".rodata",
+       "range": [
+        "0x00539980",
+        "0x00539998"
+       ],
+       "object_range": [
+        1056,
+        1080
+       ],
+       "symbols": [
+        "D_00539980"
+       ]
+      }
+     ],
+     "basis": {
+      "kind": "derived",
+      "tool": "tools/tu/data_carve.py derive",
+      "object": "/home/pc/xenosaga3-port/Xenosaga-III-decomp/build/main/build/c/XenoActorEvent_ReadItem.o"
+     }
+    },
+    {
+     "range": [
+      "0x00539998",
+      "0x005399b0"
+     ],
+     "generated": [
+      "0x00539998",
+      "0x005399b0"
+     ],
+     "generated_by": [],
+     "c_owned_symbols": [
+      "D_00539998"
+     ],
+     "c_input_spans": [
+      {
+       "section": ".rodata",
+       "range": [
+        "0x00539998",
+        "0x005399b0"
+       ],
+       "object_range": [
+        1080,
+        1104
+       ],
+       "symbols": [
+        "D_00539998"
+       ]
+      }
+     ],
+     "basis": {
+      "kind": "derived",
+      "tool": "tools/tu/data_carve.py derive",
+      "object": "/home/pc/xenosaga3-port/Xenosaga-III-decomp/build/main/build/c/XenoActorEvent_ReadItem.o"
+     }
+    },
+    {
+     "range": [
+      "0x005399b0",
+      "0x005399d0"
+     ],
+     "generated": [
+      "0x005399b0",
+      "0x005399d0"
+     ],
+     "generated_by": [],
+     "c_owned_symbols": [
+      "D_005399B0"
+     ],
+     "c_input_spans": [
+      {
+       "section": ".rodata",
+       "range": [
+        "0x005399b0",
+        "0x005399d0"
+       ],
+       "symbols": [],
+       "anonymous_emission": true,
+       "credit": "verified",
+       "object_range": [
+        1104,
+        1136
+       ]
+      }
+     ],
+     "basis": {
+      "kind": "derived",
+      "tool": "tools/tu/data_carve.py derive",
+      "object": "/home/pc/xenosaga3-port/Xenosaga-III-decomp/build/main/build/c/XenoActorEvent_ReadItem.o"
+     }
+    },
+    {
+     "range": [
+      "0x005399d0",
+      "0x005399f0"
+     ],
+     "generated": [
+      "0x005399d0",
+      "0x005399f0"
+     ],
+     "generated_by": [],
+     "c_owned_symbols": [
+      "D_005399D0"
+     ],
+     "c_input_spans": [
+      {
+       "section": ".rodata",
+       "range": [
+        "0x005399d0",
+        "0x005399f0"
+       ],
+       "symbols": [],
+       "anonymous_emission": true,
+       "credit": "verified",
+       "object_range": [
+        1136,
+        1168
+       ]
+      }
+     ],
+     "basis": {
+      "kind": "derived",
+      "tool": "tools/tu/data_carve.py derive",
+      "object": "/home/pc/xenosaga3-port/Xenosaga-III-decomp/build/main/build/c/XenoActorEvent_ReadItem.o"
+     }
+    },
+    {
+     "range": [
+      "0x005399f0",
+      "0x00539a10"
+     ],
+     "generated": [
+      "0x005399f0",
+      "0x00539a10"
+     ],
+     "generated_by": [],
+     "c_owned_symbols": [
+      "D_005399F0"
+     ],
+     "c_input_spans": [
+      {
+       "section": ".rodata",
+       "range": [
+        "0x005399f0",
+        "0x00539a10"
+       ],
+       "symbols": [],
+       "anonymous_emission": true,
+       "credit": "verified",
+       "object_range": [
+        1168,
+        1200
+       ]
+      }
+     ],
+     "basis": {
+      "kind": "derived",
+      "tool": "tools/tu/data_carve.py derive",
+      "object": "/home/pc/xenosaga3-port/Xenosaga-III-decomp/build/main/build/c/XenoActorEvent_ReadItem.o"
+     }
+    },
+    {
+     "range": [
+      "0x00539a10",
+      "0x00539a18"
+     ],
+     "generated": [
+      "0x00539a10",
+      "0x00539a18"
+     ],
+     "generated_by": [],
+     "c_owned_symbols": [
+      "D_00539A10"
+     ],
+     "c_input_spans": [
+      {
+       "section": ".rodata",
+       "range": [
+        "0x00539a10",
+        "0x00539a18"
+       ],
+       "symbols": [],
+       "anonymous_emission": true,
+       "credit": "verified",
+       "object_range": [
+        1200,
+        1208
+       ]
+      }
+     ],
+     "basis": {
+      "kind": "derived",
+      "tool": "tools/tu/data_carve.py derive",
+      "object": "/home/pc/xenosaga3-port/Xenosaga-III-decomp/build/main/build/c/XenoActorEvent_ReadItem.o"
+     }
+    },
+    {
+     "range": [
+      "0x00539a18",
+      "0x00539a28"
+     ],
+     "generated": [
+      "0x00539a18",
+      "0x00539a28"
+     ],
+     "generated_by": [],
+     "c_owned_symbols": [
+      "D_00539A18"
+     ],
+     "c_input_spans": [
+      {
+       "section": ".rodata",
+       "range": [
+        "0x00539a18",
+        "0x00539a28"
+       ],
+       "symbols": [],
+       "anonymous_emission": true,
+       "credit": "verified",
+       "object_range": [
+        1208,
+        1224
+       ]
+      }
+     ],
+     "basis": {
+      "kind": "derived",
+      "tool": "tools/tu/data_carve.py derive",
+      "object": "/home/pc/xenosaga3-port/Xenosaga-III-decomp/build/main/build/c/XenoActorEvent_ReadItem.o"
+     }
+    },
+    {
+     "range": [
+      "0x00539a28",
+      "0x00539a38"
+     ],
+     "generated": [
+      "0x00539a28",
+      "0x00539a38"
+     ],
+     "generated_by": [],
+     "c_owned_symbols": [
+      "D_00539A28"
+     ],
+     "c_input_spans": [
+      {
+       "section": ".rodata",
+       "range": [
+        "0x00539a28",
+        "0x00539a38"
+       ],
+       "symbols": [],
+       "anonymous_emission": true,
+       "credit": "verified",
+       "object_range": [
+        1224,
+        1240
+       ]
+      }
+     ],
+     "basis": {
+      "kind": "derived",
+      "tool": "tools/tu/data_carve.py derive",
+      "object": "/home/pc/xenosaga3-port/Xenosaga-III-decomp/build/main/build/c/XenoActorEvent_ReadItem.o"
+     }
+    },
+    {
+     "range": [
+      "0x00539a38",
+      "0x00539a58"
+     ],
+     "generated": [
+      "0x00539a38",
+      "0x00539a58"
+     ],
+     "generated_by": [],
+     "c_owned_symbols": [
+      "D_00539A38"
+     ],
+     "c_input_spans": [
+      {
+       "section": ".rodata",
+       "range": [
+        "0x00539a38",
+        "0x00539a58"
+       ],
+       "symbols": [],
+       "anonymous_emission": true,
+       "credit": "verified",
+       "object_range": [
+        1240,
+        1272
+       ]
+      }
+     ],
+     "basis": {
+      "kind": "derived",
+      "tool": "tools/tu/data_carve.py derive",
+      "object": "/home/pc/xenosaga3-port/Xenosaga-III-decomp/build/main/build/c/XenoActorEvent_ReadItem.o"
+     }
+    },
+    {
+     "range": [
+      "0x00539a58",
+      "0x00539a78"
+     ],
+     "generated": [
+      "0x00539a58",
+      "0x00539a78"
+     ],
+     "generated_by": [],
+     "c_owned_symbols": [
+      "D_00539A58"
+     ],
+     "c_input_spans": [
+      {
+       "section": ".rodata",
+       "range": [
+        "0x00539a58",
+        "0x00539a78"
+       ],
+       "symbols": [],
+       "anonymous_emission": true,
+       "credit": "verified",
+       "object_range": [
+        1272,
+        1304
+       ]
+      }
+     ],
+     "basis": {
+      "kind": "derived",
+      "tool": "tools/tu/data_carve.py derive",
+      "object": "/home/pc/xenosaga3-port/Xenosaga-III-decomp/build/main/build/c/XenoActorEvent_ReadItem.o"
+     }
+    },
+    {
+     "range": [
+      "0x00539a78",
+      "0x00539a98"
+     ],
+     "generated": [
+      "0x00539a78",
+      "0x00539a98"
+     ],
+     "generated_by": [],
+     "c_owned_symbols": [
+      "D_00539A78"
+     ],
+     "c_input_spans": [
+      {
+       "section": ".rodata",
+       "range": [
+        "0x00539a78",
+        "0x00539a98"
+       ],
+       "symbols": [],
+       "anonymous_emission": true,
+       "credit": "verified",
+       "object_range": [
+        1304,
+        1336
+       ]
+      }
+     ],
+     "basis": {
+      "kind": "derived",
+      "tool": "tools/tu/data_carve.py derive",
+      "object": "/home/pc/xenosaga3-port/Xenosaga-III-decomp/build/main/build/c/XenoActorEvent_ReadItem.o"
+     }
+    },
+    {
+     "range": [
+      "0x00539a98",
+      "0x00539ac0"
+     ],
+     "generated": [
+      "0x00539a98",
+      "0x00539ac0"
+     ],
+     "generated_by": [],
+     "c_owned_symbols": [
+      "D_00539A98"
+     ],
+     "c_input_spans": [
+      {
+       "section": ".rodata",
+       "range": [
+        "0x00539a98",
+        "0x00539ac0"
+       ],
+       "symbols": [],
+       "anonymous_emission": true,
+       "credit": "verified",
+       "object_range": [
+        1336,
+        1376
+       ]
+      }
+     ],
+     "basis": {
+      "kind": "derived",
+      "tool": "tools/tu/data_carve.py derive",
+      "object": "/home/pc/xenosaga3-port/Xenosaga-III-decomp/build/main/build/c/XenoActorEvent_ReadItem.o"
+     }
+    },
+    {
+     "range": [
+      "0x00539ac0",
+      "0x00539ae0"
+     ],
+     "generated": [
+      "0x00539ac0",
+      "0x00539ae0"
+     ],
+     "generated_by": [],
+     "c_owned_symbols": [
+      "D_00539AC0"
+     ],
+     "c_input_spans": [
+      {
+       "section": ".rodata",
+       "range": [
+        "0x00539ac0",
+        "0x00539ae0"
+       ],
+       "symbols": [],
+       "anonymous_emission": true,
+       "credit": "verified",
+       "object_range": [
+        1376,
+        1408
+       ]
+      }
+     ],
+     "basis": {
+      "kind": "derived",
+      "tool": "tools/tu/data_carve.py derive",
+      "object": "/home/pc/xenosaga3-port/Xenosaga-III-decomp/build/main/build/c/XenoActorEvent_ReadItem.o"
+     }
+    },
+    {
+     "range": [
+      "0x00539ae0",
+      "0x00539b08"
+     ],
+     "generated": [
+      "0x00539ae0",
+      "0x00539b08"
+     ],
+     "generated_by": [],
+     "c_owned_symbols": [
+      "D_00539AE0"
+     ],
+     "c_input_spans": [
+      {
+       "section": ".rodata",
+       "range": [
+        "0x00539ae0",
+        "0x00539b08"
+       ],
+       "symbols": [],
+       "anonymous_emission": true,
+       "credit": "verified",
+       "object_range": [
+        1408,
+        1448
+       ]
+      }
+     ],
+     "basis": {
+      "kind": "derived",
+      "tool": "tools/tu/data_carve.py derive",
+      "object": "/home/pc/xenosaga3-port/Xenosaga-III-decomp/build/main/build/c/XenoActorEvent_ReadItem.o"
+     }
+    },
+    {
+     "range": [
+      "0x00539b08",
+      "0x00539b10"
+     ],
+     "generated": [
+      "0x00539b08",
+      "0x00539b10"
+     ],
+     "generated_by": [],
+     "c_owned_symbols": [
+      "itemWeaponPathPrefix"
+     ],
+     "c_input_spans": [
+      {
+       "section": ".rodata",
+       "range": [
+        "0x00539b08",
+        "0x00539b10"
+       ],
+       "object_range": [
+        1448,
+        1456
+       ],
+       "symbols": [
+        "itemWeaponPathPrefix"
+       ]
+      }
+     ],
+     "basis": {
+      "kind": "derived",
+      "tool": "tools/tu/data_carve.py derive",
+      "object": "/home/pc/xenosaga3-port/Xenosaga-III-decomp/build/main/build/c/XenoActorEvent_ReadItem.o"
+     }
+    },
+    {
+     "range": [
+      "0x00539b10",
+      "0x00539b32"
+     ],
+     "generated": [
+      "0x00539b10",
+      "0x00539b32"
+     ],
+     "generated_by": [],
+     "c_owned_symbols": [
+      "D_00539B10"
+     ],
+     "c_input_spans": [
+      {
+       "section": ".rodata",
+       "range": [
+        "0x00539b10",
+        "0x00539b32"
+       ],
+       "symbols": [],
+       "anonymous_emission": true,
+       "credit": "verified",
+       "object_range": [
+        1456,
+        1490
+       ]
+      }
+     ],
+     "basis": {
+      "kind": "derived",
+      "tool": "tools/tu/data_carve.py derive",
+      "object": "/home/pc/xenosaga3-port/Xenosaga-III-decomp/build/main/build/c/XenoActorEvent_ReadItem.o"
      }
     }
    ],
@@ -40927,17 +41476,30 @@
       "0x00550ce0",
       "0x00550ce4"
      ],
-     "generated_by": [
-      "xenoActorLoadItemFile"
-     ],
+     "generated_by": [],
      "c_owned_symbols": [
       "D_00550CE0"
      ],
-     "also_referenced_by_c": [],
+     "c_input_spans": [
+      {
+       "section": ".sdata",
+       "range": [
+        "0x00550ce0",
+        "0x00550ce4"
+       ],
+       "object_range": [
+        0,
+        4
+       ],
+       "symbols": [
+        "D_00550CE0"
+       ]
+      }
+     ],
      "basis": {
       "kind": "derived",
       "tool": "tools/tu/data_carve.py derive",
-      "object": "build/main/build/c/XenoActorEvent_ReadItem.o"
+      "object": "/home/pc/xenosaga3-port/Xenosaga-III-decomp/build/main/build/c/XenoActorEvent_ReadItem.o"
      }
     }
    ]
@@ -42755,7 +43317,7 @@
      "basis": {
       "kind": "derived",
       "tool": "tools/tu/data_carve.py derive",
-      "object": "build/main/build/c/test_222.o"
+      "object": "build/main/build/c/test.o"
      }
     }
    ],
@@ -42793,7 +43355,7 @@
      "basis": {
       "kind": "derived",
       "tool": "tools/tu/data_carve.py derive",
-      "object": "build/main/build/c/test_222.o"
+      "object": "build/main/build/c/test.o"
      }
     }
    ]
@@ -86055,12 +86617,12 @@
      "generated_by": [],
      "c_owned_symbols": [
       "gBattleKeySlots",
-      "gOv02ExpRecords",
+      "gExpRecords",
       "partyRecordTable",
       "enemyRecordTable",
       "D_004CC320",
-      "gOv02BattleCounters",
-      "ov02DataSectionTable"
+      "gBattleCounters",
+      "battleDataSectionTable"
      ],
      "also_referenced_by_c": [],
      "basis": {
@@ -86095,7 +86657,7 @@
     }
    ]
   },
-  "ov01/tu001": {
+  "ov01/tu003": {
    ".rodata": [
     {
      "range": [
@@ -86196,7 +86758,7 @@
       "0x00ab8654"
      ],
      "generated_by": [
-      "ov02EntryByteByKind"
+      "battleEntryByteByKind"
      ],
      "c_owned_symbols": [
       "jtbl_00AB8630"
@@ -86222,7 +86784,7 @@
       "0x00ab8684"
      ],
      "generated_by": [
-      "ov02RecordNameByKind"
+      "battleRecordNameByKind"
      ],
      "c_owned_symbols": [
       "jtbl_00AB8660"
@@ -86250,7 +86812,7 @@
       "0x00ab86e0"
      ],
      "generated_by": [
-      "unitApplyStatDeltas",
+      "battleUnitApplyStatDeltas",
       "entryWearsDefaultArmor"
      ],
      "c_owned_symbols": [
@@ -86278,7 +86840,7 @@
       "0x00ab86fc"
      ],
      "generated_by": [
-      "ov02EntryEquip"
+      "battleEntryEquip"
      ],
      "c_owned_symbols": [
       "jtbl_00AB86E0"
@@ -86304,7 +86866,7 @@
       "0x00ab872c"
      ],
      "generated_by": [
-      "ov02GrowthApply"
+      "growthApply"
      ],
      "c_owned_symbols": [
       "jtbl_00AB8700"
@@ -86437,7 +86999,7 @@
      ],
      "generated_by": [],
      "c_owned_symbols": [
-      "D_00ABFEB0"
+      "gMonsCallbackTable"
      ],
      "also_referenced_by_c": [],
      "c_input_spans": [
@@ -86452,7 +87014,7 @@
         192
        ],
        "symbols": [
-        "D_00ABFEB0"
+        "gMonsCallbackTable"
        ]
       }
      ],
@@ -86747,7 +87309,7 @@
     }
    ]
   },
-  "ov04/tu002": {
+  "ov04/tu000": {
    ".rodata": [
     {
      "range": [
@@ -86821,7 +87383,7 @@
       "gWalkChannelValueByLevel",
       "gMovingActorSlots",
       "gTransformPool",
-      "gEntryCellTable",
+      "gBoardTable",
       "gScreenModeControlStorage"
      ],
      "basis": {
@@ -87248,7 +87810,7 @@
       "0x00abe243"
      ],
      "generated_by": [
-      "textTemplatesInit"
+      "stageTextTemplatesInit"
      ],
      "c_owned_symbols": [
       "D_00ABE160",
@@ -87328,17 +87890,17 @@
       "D_00ABE2A0"
      ],
      "also_referenced_by_c": [
-      "D_00AA5AF0",
-      "gGridColor",
-      "gGridColorTarget",
-      "gGridHeights",
-      "gGridVelocities",
-      "gGridDelays",
-      "gGridCurrent",
+      "gBackgroundGridImpulseKernel",
+      "gBackgroundGridColor",
+      "gBackgroundGridColorTarget",
+      "gBackgroundGridHeights",
+      "gBackgroundGridVelocities",
+      "gBackgroundGridDelays",
+      "gBackgroundGridCurrent",
       "gPlacedRecordTable",
       "gScreenModeControlStorage",
-      "D_00ABE250",
-      "D_00ABE258"
+      "gComboBonusTemplate",
+      "gComboLifeBonus"
      ],
      "basis": {
       "kind": "derived",
@@ -87371,18 +87933,18 @@
       "gDirectionCellStepX",
       "gDirectionCellStepY",
       "gDirectionCellStepZ",
-      "ov04LastFoundIndex",
+      "gLastPasswordSize",
       "gPasswordWrongText",
       "gPasswordWrongCheck",
-      "gEntryCellTable",
+      "gBoardTable",
       "gPasswordData",
-      "ov04NotFoundFlagPtr",
+      "gPasswordTextBuffer",
       "gPasswordText",
       "gTextOffsets",
       "gTextData",
-      "D_00ABE350",
-      "D_00ABE360",
-      "D_00ABE370"
+      "gPasswordTextHeader",
+      "gTextTagColorGrey",
+      "gTextTagColorBlue"
      ],
      "basis": {
       "kind": "derived",
@@ -87467,8 +88029,8 @@
       "D_00AA944A",
       "gTextOffsets",
       "gTextData",
-      "D_00ABE3C8",
-      "D_00ABE3D0"
+      "gMusicNameM55",
+      "gMusicNameM09"
      ],
      "basis": {
       "kind": "derived",
@@ -87490,7 +88052,7 @@
       "0x00abe470"
      ],
      "generated_by": [
-      "ov04ScriptUpdate"
+      "boardScriptUpdate"
      ],
      "c_owned_symbols": [
       "jtbl_00ABE3E0",
@@ -87498,17 +88060,17 @@
       "jtbl_00ABE450"
      ],
      "also_referenced_by_c": [
-      "gOv04ScriptOperandCounts",
-      "gOv04Script",
-      "gOv04ScriptCursor",
-      "D_00AA9052",
-      "D_00AA9054",
-      "gOv04ScriptStepPhase",
-      "gOv04LatchedWord",
-      "D_00AA905A",
-      "D_00AA905C",
-      "D_00AA905E",
-      "D_00AA9060",
+      "gBoardScriptOperandCounts",
+      "gBoardScript",
+      "gBoardScriptCursor",
+      "gBoardScriptSectionStart",
+      "gBoardScriptSectionEnd",
+      "gBoardScriptWaitState",
+      "gBoardScriptWaitFrames",
+      "gBoardScriptButtonOperand",
+      "gBoardScriptButtonWaitMode",
+      "gBoardScriptWaitActorSlot",
+      "gBoardScriptWaitCell",
       "gMovingActorSlots",
       "gScreenModeControlStorage"
      ],
@@ -87520,7 +88082,7 @@
     }
    ]
   },
-  "ov04/tu019": {
+  "ov04/tu017": {
    ".rodata": [
     {
      "range": [
@@ -87532,7 +88094,7 @@
       "0x00abe478"
      ],
      "generated_by": [
-      "unduCheckAngle"
+      "Check_Angle"
      ],
      "c_owned_symbols": [
       "D_00ABE470"
@@ -87558,7 +88120,7 @@
       "0x00abf544"
      ],
      "generated_by": [
-      "ov04MainLoop"
+      "minigameMainLoop"
      ],
      "c_owned_symbols": [
       "D_00ABF508",
@@ -87569,7 +88131,7 @@
      "also_referenced_by_c": [],
      "basis": {
       "kind": "hand",
-      "note": "the mode names ov04MainLoop shows"
+      "note": "the mode names minigameMainLoop shows"
      }
     },
     {
@@ -87582,7 +88144,7 @@
       "0x00abf5e8"
      ],
      "generated_by": [
-      "ov04MainLoop"
+      "minigameMainLoop"
      ],
      "c_owned_symbols": [
       "jtbl_00ABF550"
@@ -87590,7 +88152,7 @@
      "also_referenced_by_c": [],
      "basis": {
       "kind": "hand",
-      "note": "the screen mode jump table of ov04MainLoop"
+      "note": "the screen mode jump table of minigameMainLoop"
      }
     },
     {
@@ -87658,7 +88220,7 @@
       "gMovingActorSlots",
       "gTransformPool",
       "gMasterCodeActive",
-      "gOv04FileNames",
+      "gSoundFilePaths",
       "gSpawnRateLevels",
       "gSpawnDelayMinimums",
       "gSpawnDelayMaximums",
@@ -87699,7 +88261,7 @@
       "jtbl_00ABF690"
      ],
      "also_referenced_by_c": [
-      "gOv04FileNames",
+      "gSoundFilePaths",
       "xglCdReadFileTable"
      ],
      "basis": {

@@ -108,9 +108,9 @@ typedef struct XglRenderStateBlock {
     unsigned char fade_level;           /* +0x87 */
 } XglRenderStateBlock;
 
-/* Half the frame size of the render state block (D_004C8390; each user declares the block itself). */
-#define RENDER_HALF_WIDTH (D_004C8390.frame_width / 2)
-#define RENDER_HALF_HEIGHT (D_004C8390.frame_height / 2)
+/* Half the frame size of the render state block (gRenderStateBlock; each user declares the block itself). */
+#define RENDER_HALF_WIDTH (gRenderStateBlock.frame_width / 2)
+#define RENDER_HALF_HEIGHT (gRenderStateBlock.frame_height / 2)
 
 /* GS PMODE register: display circuit enables and the alpha blend value. */
 typedef struct GsPmode {
@@ -228,5 +228,29 @@ typedef struct XglClearPacket {
 } XglClearPacket;
 
 extern XglClearPacket gEnvFlags;
+
+/* Constants of ov04/minigame_main.c. */
+#define FINAL_PACKET_CALLBACK_PLACED_RECORDS 10
+#define MESSAGE_FLAG_CENTRED 4 /* messageShow centres the message horizontally */
+#define MESSAGE_LOG_ROW_FRAMES 8 /* frames a log line takes to move to its row */
+#define MESSAGE_LOG_SCALE_FRAMES 30 /* frames a log line takes to scale */
+#define MESSAGE_LOG_TIMER_FRAMES 0x12C /* frames until the log moves off the screen */
+#define SPAWN_RATE_LEVEL_COUNT 32 /* gSpawnRateLevels */
+#define SPAWN_DELAY_TABLE_COUNT 12 /* gSpawnDelayMinimums and gSpawnDelayMaximums */
+#define CHARACTER_MODEL_BUFFER_SIZE 0x82000
+#define CHARACTER_MOTION_BUFFER_SIZE 0x10000
+#define CUE_ORDER_COUNT 4 /* the sound cues played while the stages load */
+#define SE_BANK_ID_BASE 0x100 /* sound effect bank ids are the bank number plus this */
+#define PLACED_RECORD_FADE_LAST 125 /* placed records 0..125 fade out */
+#define LOAD_SECTION_RESOURCES 0 /* gResourcePaths, then the characters, then the stages */
+#define LOAD_SECTION_CHARACTERS 1
+#define LOAD_SECTION_STAGES 2
+#define LOAD_SECTION_DONE 3
+#define MINIGAME_POOL_BASE 0xE00000
+#define MINIGAME_POOL_SIZE 0x01200000
+#define TEXT_ALIGNMENTS_OFFSET 0x400
+#define TEXT_DEFAULT_X_OFFSET 0x600
+#define TEXT_DEFAULT_Y_OFFSET 0x800
+#define TEXT_DATA_OFFSET 0xA00
 
 #endif

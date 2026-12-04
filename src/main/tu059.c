@@ -86,13 +86,13 @@ s32 func_001B86F0(s32 key) {
     if (func_001B6118(0, key) != 0) {
         return 1;
     }
-    if (func_001B6918(0, 0, key, -1) != 0) {
+    if (poolBlockFindByTag(0, 0, key, -1) != 0) {
         return 1;
     }
     xcBlockClear(&command);
     command.channel = 0;
     command.key = key;
-    commandHandle = func_001B7190(&command);
+    commandHandle = xcLoadToPool(&command);
     if (commandHandle == 0) {
         return 0;
     }
@@ -112,20 +112,20 @@ s32 func_001B8780(s32 key, s32 value) {
     if (func_001B6118(0, value) != 0) {
         return 1;
     }
-    handle = func_001B6918(0, 1, key, -1);
+    handle = poolBlockFindByTag(0, 1, key, -1);
     if (handle != 0) {
         if (poolBlockTagWordGet(handle, 0) == value) {
             return 1;
         }
-    } else if (func_001B6918(0, 0, value, -1) != 0) {
+    } else if (poolBlockFindByTag(0, 0, value, -1) != 0) {
         return 1;
     }
     xcBlockClear(&command);
     command.channel = 0;
     command.key = value;
-    handle = func_001B6918(0, 1, key, -1);
+    handle = poolBlockFindByTag(0, 1, key, -1);
     if (handle == 0) {
-        handle = func_001B7190(&command);
+        handle = xcLoadToPool(&command);
         if (handle != 0) {
             poolBlockTagWordSet(handle, 1, POOL_TAG_COMMAND_REPLACE);
         }
@@ -133,7 +133,7 @@ s32 func_001B8780(s32 key, s32 value) {
     } else {
         command.buffer = handle;
         command.flags = 1;
-        submitted = func_001B70F0(&command);
+        submitted = xcLoadFile(&command);
         if (submitted != 0) {
             poolBlockTagWordSet(handle, 0, value);
         }

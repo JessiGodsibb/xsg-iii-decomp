@@ -100,7 +100,7 @@ s32 xenoSpawnerAimAtTarget(void) {
     return 1;
 }
 
-XenoActor *func_0028D670(void);
+XenoActor *XenoActorAlloc(void);
 s32 func_001B93C0(s32 kind);
 s32 payloadSectionsLocate(XenoActor *actor, s32 effectHandle);
 void XenoActorRelease(s32 actor);
@@ -111,7 +111,7 @@ XenoActor *func_001C5070(void) {
     XenoActor *actor;
     s32 effectHandle;
 
-    actor = func_0028D670();
+    actor = XenoActorAlloc();
     effectHandle = func_001B93C0(0x16);
     if (payloadSectionsLocate(actor, effectHandle) == 0) {
         XenoActorRelease((s32) actor);

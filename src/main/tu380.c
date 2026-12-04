@@ -64,7 +64,7 @@ void func_002C7CE8(SeChannelBank *channelBank) {
 }
 
 static unsigned char gSeIopCommandBuffer[400];
-void func_001B5F28();
+void xglCdWaitQueueDrain();
 
 void seSendBufferInit(void) {
     XcLoadCommand commandBlock;
@@ -73,8 +73,8 @@ void seSendBufferInit(void) {
     xcBlockClear(&commandBlock);
     commandBlock.buffer = gSeIopCommandBuffer;
     commandBlock.key = 0x09000006;
-    func_001B70F0(&commandBlock);
-    func_001B5F28(0, 0, 0);
+    xcLoadFile(&commandBlock);
+    xglCdWaitQueueDrain(0, 0, 0);
 }
 
 s32 tableGetWord(s32 *indexedWords, s32 wordPosition);
@@ -104,8 +104,8 @@ void seSendWorkAreaInit(SeChannelBank *channelBank) {
         commandBlock.key = 0x09000008;
     }
     commandBlock.buffer = (void *) gSeIopTransferBuffer;
-    func_001B70F0(&commandBlock);
-    func_001B5F28(0, 0, 0);
+    xcLoadFile(&commandBlock);
+    xglCdWaitQueueDrain(0, 0, 0);
 }
 
 typedef struct SeScriptSlot {

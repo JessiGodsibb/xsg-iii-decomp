@@ -6,7 +6,7 @@
 
 typedef unsigned int u32;
 
-#include "ov02/tu083.h"
+#include "ov02/robo_map.h"
 
 struct BattleActor;
 struct BattleUnit;
@@ -35,6 +35,6 @@ void roboBattleRoundStart(void);
 void roboBattleReserveReplace(struct BattleActor *actor);
 
 s32 roboFlagGet(void);
-s32 roboModeGet(void);
+s32 roboSerialGet(void);
 
 #endif /* INCLUDE_OV02_ROBO_BATTLE_H */

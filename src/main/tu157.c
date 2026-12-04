@@ -160,7 +160,7 @@ s32 completionFlagsTest(s32 mask) {
 }
 
 void xcBlockClear(void *blockAddress);
-s32 func_001B70F0();
+s32 xcLoadFile();
 void completionRequestClearFlag(CompletionRequest *completedRequest);
 void completionFlagsSet(s32 mask);
 
@@ -174,7 +174,7 @@ s32 completionRequestStart(s32 address, s32 parameter, s32 doneFlag) {
     completionRequest.address = address;
     completionRequest.queueStatus = 0;
     completionRequest.doneFlag = doneFlag;
-    succeeded = func_001B70F0(&completionRequest.queueStatus);
+    succeeded = xcLoadFile(&completionRequest.queueStatus);
     if (succeeded != 0) {
         completionFlagsSet(doneFlag);
         succeeded = 1;

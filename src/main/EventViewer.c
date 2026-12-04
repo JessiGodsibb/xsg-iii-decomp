@@ -43,12 +43,12 @@ void assertFailed(const char *message, const char *file, int line);
 typedef int s32;
 
 s32 poolReleaseMatching(s32 fieldNumber, s32 expected, s32 mask);
-void func_001B6AB0();
+void poolBlockWalkReport();
 u32 func_001B6840();
-s32 func_001B6520(u32);
+s32 poolBlockAlloc(u32);
 
 /* Frees pool tags, last table entry first, until func_001B6840 reports at least
- * `limit` free; then returns func_001B6520 of that free amount (0 when limit is 0). */
+ * `limit` free; then returns poolBlockAlloc of that free amount (0 when limit is 0). */
 s32 func_002437A0(u32 limit) {
     s32 tagMasks[10];
     s32 expectedTags[10];
@@ -78,7 +78,7 @@ s32 func_002437A0(u32 limit) {
         }
         if (func_001B6840() >= D_00550CA8) {
         emitResult:
-            fitResult = func_001B6520(func_001B6840());
+            fitResult = poolBlockAlloc(func_001B6840());
         } else {
             tagSlot = tagCount;
             for (;;) {
@@ -86,7 +86,7 @@ s32 func_002437A0(u32 limit) {
                 tagOffset = tagSlot * 4;
                 poolReleaseMatching(1, *(s32 *) ((u8 *) expected + tagOffset),
                                     *(s32 *) ((u8 *) tagMasks + tagOffset));
-                func_001B6AB0();
+                poolBlockWalkReport();
                 if (func_001B6840() >= D_00550CA8) {
                     goto emitResult;
                 }
@@ -186,7 +186,7 @@ void eventViewerBoot(void) {
             heapUsed = heapBase - gEventViewerReadItem;
             XenoActorInitHeap(heapBase, EVENT_AREA_BYTES - heapUsed);
             xenoActorEventReadDispatch(gEventViewerReadItem + EVENT_AREA_BYTES);
-            func_001B6AB0();
+            poolBlockWalkReport();
         }
     }
     xenoActorEventReadNextChunk();
@@ -251,7 +251,7 @@ s32 func_00243C00(char *buffer, const char *path) {
 }
 
 extern PadRecord PadData[2];
-extern u8 D_004B377F[];
+extern u8 gBattleSceneRunning[];
 extern s32 D_00550CB0;
 extern char *gEventViewerTextBuffer;
 void xglSleep();
@@ -262,8 +262,8 @@ void studioCameraAt();
 void pxyEnableFlag8();
 void xglRenderIoBegin();
 s32 sprintf(char *dst, const char *fmt, ...);
-u32 func_0018F7E8();
-void func_001B64D8(s32, s32);
+u32 soundWorkBufferSize();
+void poolInit(s32, s32);
 void soundWorkSource();
 void xglCdSetDriveStatus();
 void eventViewerResetStart(s32 mode);
@@ -292,7 +292,7 @@ void eventViewerFileMenu(void) {
     xglSleep();
     lineCount = func_00243C00(listText, "evt\\.flist");
     if (lineCount >= 0) {
-        D_004B377F[0] = 1;
+        gBattleSceneRunning[0] = 1;
         if ((PadData[0].heldAndPressed & 0x08000100) != 0x08000100) {
             lastLine = lineCount - 1;
             do {
@@ -355,10 +355,10 @@ void eventViewerFileMenu(void) {
                         gEventViewerTextBuffer = (char *) 0xE00000;
                         D_00550CB0 = 0x01FB0000;
                         D_00550CA8 = 0x011B0000;
-                        func_001B64D8(0xE00000, 0x011B0000);
+                        poolInit(0xE00000, 0x011B0000);
                     }
-                    reservedSize = func_0018F7E8(8);
-                    soundWorkSource(1, func_001B6520(reservedSize), reservedSize);
+                    reservedSize = soundWorkBufferSize(8);
+                    soundWorkSource(1, poolBlockAlloc(reservedSize), reservedSize);
                     D_00550CA8 = D_00550CA8 - reservedSize;
                     if (PadData[0].pressed & 0x80) {
                         xglCdSetDriveStatus(0x32);
@@ -820,7 +820,7 @@ s32 func_00245040(void) {
     return 0;
 }
 
-extern XglRenderStateBlock D_004C8390;
+extern XglRenderStateBlock gRenderStateBlock;
 s32 FlushCache(s32);
 void xglDmaDirectNormal(u32, u32, u32);
 
@@ -845,9 +845,9 @@ void eventViewerSendBitbltChain(void) {
     texFlushQword = &SEF_SCRATCHPAD(GsDoubleword, 0x10);
     texFlushQword[1].bits = GS_TEXFLUSH;
     texFlushQword[0].bits = 0;
-    bitbltValue = (((s32) D_004C8390.work_buffer_base << 5) | 0x80000) |
-             ((u64) D_004C8390.display_buffer_base << 37) | (1ULL << 51) |
-             ((u64) (s16) D_004C8390.psm << 24) | ((u64) (s16) D_004C8390.psm << 56);
+    bitbltValue = (((s32) gRenderStateBlock.work_buffer_base << 5) | 0x80000) |
+             ((u64) gRenderStateBlock.display_buffer_base << 37) | (1ULL << 51) |
+             ((u64) (s16) gRenderStateBlock.psm << 24) | ((u64) (s16) gRenderStateBlock.psm << 56);
     bitbltQword = &SEF_SCRATCHPAD(GsDoubleword, 0x20);
     bitbltQword[0].bits = bitbltValue;
     bitbltQword[1].bits = GS_BITBLTBUF;
@@ -872,7 +872,7 @@ extern unsigned char D_004C83F0[];
 #define gStateFrameCallback (*(u8 **) D_004C83F0)
 
 void func_001E7268(void);
-void func_001B6798(s32);
+void poolBlockFree(s32);
 void xglRenderLockSet(void);
 void xglRenderHoldSet(void);
 void xglRenderHoldClear(void);
@@ -896,7 +896,7 @@ void eventViewerStop(void) {
     ((void (*)()) gifStateResetTimings)();
     gVsyncsPerFrame = 2;
     eventViewerSilenceSound();
-    func_001B6798(gEventViewerReadItem);
+    poolBlockFree(gEventViewerReadItem);
     gEventViewerReadItem = 0;
     gameClearRuntimeFlag();
     D_00550CA8 = 0x011B0000;
@@ -942,8 +942,8 @@ void eventViewerInit(void) {
 s32 strcmp(void *, void *);
 void exit(int status) __attribute__((noreturn));
 void sefFlagSetBit26(void);
-void func_002911C0(void);
-void func_002912B0(void);
+void XenoActorDoit(void);
+void XenoActorDisp(void);
 void sefFrameUpdate(void);
 
 const char eventViewerInitText[16] = "$init;";
@@ -955,7 +955,7 @@ void eventViewerRunEvent(void *eventName) {
     s32 syncFlag;
 
     camera = xglStudioGetCamera2(0);
-    func_001B6AB0();
+    poolBlockWalkReport();
     do {
         if ((xglCdGetDriveStatus() & 0x10) == 0 &&
             strcmp((void *) xenoActorEventGetBufferC(), eventName) != 0) {
@@ -980,8 +980,8 @@ void eventViewerRunEvent(void *eventName) {
                 /* kept: the call passes camera although eventViewerPauseToggle takes no argument. */
                 ((void (*)(void *camera)) eventViewerPauseToggle)(camera);
                 eventViewerPollReady();
-                func_002911C0();
-                func_002912B0();
+                XenoActorDoit();
+                XenoActorDisp();
                 if (D_00550C94 != syncFlag) {
                     sefFrameUpdate();
                 }
@@ -994,7 +994,7 @@ void eventViewerRunEvent(void *eventName) {
         eventViewerStop();
     } while (0);
     xglFontPrintDirect(eventViewerInitText);
-    func_001B6AB0();
+    poolBlockWalkReport();
 }
 
 s32 gEventViewerReadItem = 0;

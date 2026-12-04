@@ -6,7 +6,7 @@
 #include "main/tu160.h"
 #include "main/tu156.h"
 #include "main/tu177.h"
-#include "ov02/tu015.h"
+#include "ov02/battle_unit_slots.h"
 #include "main/tu060.h"
 
 typedef struct StateBudget {

@@ -1,0 +1,431 @@
+/*
+ * OV02 original TU 45: 0x00a914d0..0x00a92030 (13 functions)
+ */
+#include "common.h"
+#include "ov02/battle_data_records.h"
+#include "ov02/unit_tbl.h"
+#include "ov02/unit_cmd.h"
+#include "ov02/battle_scene.h"
+#include "ov02/battle_stat_flags.h"
+#include "ov02/battle_drop_action.h"
+#include "ov02/battle_action_state.h"
+#include "ov02/mons_session.h"
+#include "ov02/scene_layout_text.h"
+#include "ov02/exp_record.h"
+#include "ov02/battle_inventory.h"
+#include "ov02/battle_sef.h"
+#include "ov02/boost_gauge.h"
+#include "ov02/combat_session_place.h"
+#include "ov02/battle_sound_slots.h"
+#include "ov02/battle_advance.h"
+#include "ov02/calc_hit.h"
+#include "ov02/tu060.h"
+#include "ov02/robo.h"
+#include "ov02/battle_turn_order.h"
+#include "ov02/battle_drops.h"
+#include "ov02/battle_menu.h"
+#include "ov02/unit_target_submit.h"
+#include "ov02/data_vpad.h"
+#include "ov02/battle_text.h"
+#include "ov02/battle_counters.h"
+
+/* Step: nonzero when the target unit's command queue is done. */
+s32 battleTargetUnitStep(CommandQueue *queue, MonsStep *monsStep) {
+    return unitCommandQueueDone(monsStep->unit);
+}
+
+/* Starts an action block: spawns the session's SEF, resets the sound toggle and records the attacker's sound. */
+void battleActionBlockStart(CombatSession *session) {
+    Combatant *attacker;
+
+    attacker = &session->attackers[0];
+    combatSessionSpawnSef(session);
+    soundToggleReset();
+    unitSoundStartRecord(attacker->unit, attacker->command);
+}
+
+/* Pays a command request: EP for kinds 1 and 2, boost stock for kind 4, one inventory item for kind 3; then adds the command wait weight. */
+void unitPayCommandCost(BattleUnit *battleUnit, BattleCommand *costRequest)
+{
+    CombatCommand *command;
+    s32 commandValue;
+
+    if (costRequest->kind == 1 || costRequest->kind == 3 || costRequest->kind == 2 || costRequest->kind == 5 || costRequest->kind == 4) {
+        command = costRequest->command;
+        commandValue = costRequest->argument;
+        switch (command->kind) {
+        case 1:
+        case 2:
+            calcEp(battleUnit, -entryCostGet(battleUnit, command));
+            battleCountersAddAction(battleUnit, command, commandValue);
+            break;
+        case 4:
+            boostGaugeAddStockCurrent(battleUnit, -command->baseCost);
+            actionCountIncrement(battleUnit->stats->lookupKey, commandValue);
+            battleCountersAddAction(battleUnit, command, commandValue);
+            break;
+        case 3:
+            battleInventoryTakeOne(1, commandValue);
+            break;
+        }
+        battleUnit->stats->waitWeight += command->unk_0E & 0xF;
+    }
+}
+
+extern s32 gActionStepDone;
+
+void sceneStateTailReset(void);
+
+/* Action state machine: steps 0 to 5 run the action, apply the targets' stat updates and pick the chain, counter or end; returns 1 when the action is over.
+ * kept: the command id range 0x41..0x44 and the targetingFlags mask 0x300 have no proven names. */
+s32 actionStateStep(CommandQueue *queue)
+{
+    CombatSession *session;
+    Combatant *attacker;
+    s32 done;
+    s32 i;
+    u16 dropActionFlag;
+
+    session = battleRecordBlockGet();
+    attacker = &session->attackers[0];
+    switch (queue->commandSteps) {
+    case 0:
+        monsSessionSavePositions();
+        gActionStepDone = 0;
+        queue->commandSteps++;
+        /* fall through */
+    case 1:
+        actorBlockUpdate(session);
+        queue->commandSteps++;
+        /* fall through */
+    case 2:
+        if (session->phase == 0) {
+            queue->commandSteps++;
+        } else {
+            if (monsSessionTryEnd() == 0) {
+                break;
+            }
+            queue->commandSteps++;
+        }
+        /* fall through */
+    case 3:
+        for (i = 0; i < session->targetCount; i++) {
+            unitRestartAttackSefs(session->targets[i].unit);
+        }
+        unitShowCommandName(attacker->unit, attacker->commandId, attacker->command);
+        if (attacker->command->kind != 2 || (unsigned int) (attacker->commandId - 0x41) >= 4) {
+            battleActionBlockStart(session);
+        }
+        queue->commandSteps++;
+        /* fall through */
+    case 4:
+        dropActionFlag = attacker->command->moveFlags & 1;
+        if (dropActionFlag) {
+            if (gActionStepDone == 0) {
+                battleDropActionArm(attacker);
+                gActionStepDone++;
+                done = 0;
+            } else {
+                done = battleDropActionUpdate(attacker);
+            }
+        } else {
+            monsApplyHits(attacker);
+            done = monsActionReady(attacker);
+        }
+        if (done == 0) {
+            return 0;
+        }
+        for (i = 0; i < session->targetCount; i++) {
+            calcStatAtk(attacker, &session->targets[i]);
+            unitUpdateStatSefs(session->targets[i].unit);
+            session->targets[i].unit->targetingFlags &= ~0x300;
+        }
+        battleResetEventFlags();
+        sceneStateTailReset();
+        queue->commandSteps++;
+        /* fall through */
+    case 5:
+        if (session->unk_42C != 0) {
+            battleStateEnterStep3(session);
+            session->unk_42C = 0;
+            queue->commandSteps = 1;
+        } else if (combatSessionCanChain(session) != 0) {
+            combatSessionSetupChain(session);
+            queue->commandSteps = 1;
+        } else if (combatSessionCanCounter(session) != 0) {
+            battleStateEnterStep2(session);
+            queue->commandSteps = 1;
+        } else {
+            monsSessionEnd();
+            battleUnitsFaceFront();
+            battlePendingCommit();
+            for (i = 0; i < session->targetCount; i++) {
+                unitRestartAttackSefs(session->targets[i].unit);
+            }
+            return 1;
+        }
+        break;
+    }
+    return 0;
+}
+
+/* Sets up the chained attack: the attacker's command comes from the robo key table, then both queues receive their commands. */
+void combatSessionSetupChain(CombatSession *session) {
+    BattleUnitCommand commandArgs;
+    Combatant *attacker;
+    short *keyTable;
+    BattleUnit **targetUnitRef;
+
+    attacker = &session->attackers[0];
+    targetUnitRef = &session->targets[0].unit;
+    session->phase = 1;
+    attacker->commandKind = 1;
+    attacker->commandId = (attacker->command->unk_1E & 0xF) - 1;
+    keyTable = roboKeyTableGet(attacker->unit->stats->lookupKey) + attacker->commandId;
+    attacker->command = battleChunkedEntryGet(*keyTable);
+
+    commandArgs.command = 8;
+    unitCommandQueuePush(attacker->unit, &commandArgs);
+    monsSessionBegin();
+    commandArgs.command = 0x1A;
+    unitCommandQueuePush(attacker->unit, &commandArgs);
+
+    commandArgs.command = attacker->commandKind;
+    commandArgs.code = attacker->commandId;
+    commandArgs.state = (s32) attacker->command;
+    commandArgs.arg.wait = (*targetUnitRef)->stats->tblSlot;
+    unitCommandQueuePush(attacker->unit, &commandArgs);
+    monsSessionSetOutcomes();
+}
+
+/* Swaps attacker and target (facing and position), resets the target's queue and queues the counter attack. */
+void combatSessionSetupCounter(CombatSession *session)
+{
+    BattleUnitCommand commandArgs;
+    DoublewordVector4 position;
+    Combatant *attacker;
+    CombatTarget *targetEntry;
+    BattleUnit *swapUnit;
+    float facing;
+    s16 *keyTable;
+    s32 counterCommandId;
+
+    attacker = &session->attackers[0];
+    targetEntry = &session->targets[0];
+    session->total = 0;
+    session->hits = 0;
+    swapUnit = attacker->unit;
+    attacker->unit = targetEntry->unit;
+    targetEntry->unit = swapUnit;
+    facing = attacker->facing;
+    attacker->facing = targetEntry->facing;
+    targetEntry->facing = facing;
+    position.words[0] = attacker->position.words[0];
+    position.words[1] = attacker->position.words[1];
+    attacker->position.words[0] = targetEntry->position.words[0];
+    attacker->position.words[1] = targetEntry->position.words[1];
+    targetEntry->position.words[0] = position.words[0];
+    targetEntry->position.words[1] = position.words[1];
+    targetEntry->accumulated = 0;
+    targetEntry->stepCount = 0;
+    unitCommandQueueReset(targetEntry->unit);
+    commandArgs.command = 0x19;
+    commandArgs.code = 1;
+    unitCommandQueuePush(targetEntry->unit, &commandArgs);
+    commandArgs.command = 8;
+    unitCommandQueuePush(targetEntry->unit, &commandArgs);
+    monsDetachActor(targetEntry->unit);
+    attacker->commandKind = 1;
+    counterCommandId = session->phase;
+    if (counterCommandId != 2) {
+        counterCommandId = 1;
+    }
+    attacker->commandId = counterCommandId;
+    keyTable = roboKeyTableGet(attacker->unit->stats->lookupKey) + attacker->commandId;
+    attacker->command = battleChunkedEntryGet(*keyTable);
+    monsSessionBegin();
+    commandArgs.command = 0x1A;
+    unitCommandQueuePush(attacker->unit, &commandArgs);
+    commandArgs.command = attacker->commandKind;
+    commandArgs.code = attacker->commandId;
+    commandArgs.state = (s32) attacker->command;
+    commandArgs.arg.wait = targetEntry->unit->stats->tblSlot;
+    unitCommandQueuePush(attacker->unit, &commandArgs);
+    attacker->unit->targetingFlags &= ~0x300;
+    targetEntry->unit->motionActor->rsrc[6] = attacker->unit->motionActor->rsrc[4];
+    monsSessionSetOutcomes();
+}
+
+/* Sets the session phase to 2 and sets up the counter attack. */
+void battleStateEnterStep2(CombatSession *session) {
+    session->phase = 2;
+    combatSessionSetupCounter(session);
+}
+
+/* Sets the session phase to 3 and sets up the counter attack. */
+void battleStateEnterStep3(CombatSession *session) {
+    session->phase = 3;
+    combatSessionSetupCounter(session);
+}
+
+s32 battleSetPendingFlag(s32);
+/* Clears the pending flag and returns 1 once no unit is flagged 2. */
+s32 battleStatusQueueTryClose(void) {
+    if (unitCountCommandActive(2) == 0) {
+        battleSetPendingFlag(0);
+        return 1;
+    }
+    return 0;
+}
+
+/* Queues the dead command for every targetable unit with zero HP, clears its panel and removes it from the turn grid. */
+s32 battleExecDead(void) {
+    BattleUnitCommand deadArgs;
+    BattleUnit **units;
+    BattleUnit *deadUnit;
+    int tableUnitCount;
+    int i;
+
+    tableUnitCount = unitTblGet(2, &units);
+    for (i = 0; i < tableUnitCount; i++) {
+        if (units[i] == 0) {
+            continue;
+        }
+        if (units[i]->targetingFlags & BATTLE_UNIT_UNTARGETABLE) {
+            continue;
+        }
+        if (units[i]->stats->hp != 0) {
+            continue;
+        }
+        unitRollDrops(units[i]);
+        deadArgs.command = 0xE;
+        unitCommandQueuePush(units[i], &deadArgs);
+        deadUnit = units[i];
+        deadUnit->targetingFlags |= BATTLE_UNIT_UNTARGETABLE | BATTLE_UNIT_COMMAND_ACTIVE;
+        vpadUnitPanelClear(deadUnit);
+        battleTurnGridRemove(units[i]);
+    }
+    return 1;
+}
+
+void blockSubmitPlain(XenoActor *actor, s32 value, s32 style);
+
+void blockSubmitWithLevel(XenoActor *actor, s32 value, s32 style, s32 level);
+
+void func_002ACD50(s32 value);
+
+static inline s32 hitAbs(s32 amount)
+{
+    if (amount < 0) {
+        amount = -amount;
+    }
+    return amount;
+}
+
+/* Shows a value on the unit: nonnegative and negative values take separate branches with their own outcome and kind codes. */
+void unitShowTurnDamage(BattleUnit *unit, s32 shownValue, s32 displayMode)
+{
+    CombatTarget hitRecord;
+    s32 reactionKind;
+    s32 reactionLevel;
+
+    hitRecord.unit = unit;
+    hitRecord.accumulated = shownValue;
+    hitRecord.result = shownValue;
+    hitRecord.flags = 0;
+    if (shownValue >= 0) {
+        hitRecord.outcome = 0xB;
+        switch (displayMode) {
+        case 0:
+            reactionKind = 1;
+            break;
+        case 1:
+            reactionKind = 3;
+            break;
+        case 2:
+            reactionKind = 10;
+            break;
+        default:
+            return;
+        }
+        hitRecord.kindWord = (hitRecord.kindWord & 0xFF00) | reactionKind;
+        blockSubmitPlain(unit->motionActor, hitAbs(shownValue), 0);
+    } else {
+        hitRecord.outcome = 0x11;
+        reactionLevel = 1;
+        switch (displayMode) {
+        case 0:
+            reactionKind = 2;
+            break;
+        case 1:
+            reactionKind = 4;
+            reactionLevel = 2;
+            break;
+        case 2:
+            reactionKind = 9;
+            reactionLevel = 3;
+            break;
+        case 3:
+            hitRecord.outcome = 0x12;
+            reactionKind = 0x802;
+            break;
+        default:
+            return;
+        }
+        hitRecord.kindWord = (hitRecord.kindWord & 0xFF00) | reactionKind;
+        blockSubmitWithLevel(unit->motionActor, -shownValue, 0, reactionLevel);
+    }
+    func_002ACD50(1);
+    hitRecord.kindWord |= 0x400;
+    monsQueueReaction(0, &hitRecord);
+}
+
+/* End of turn: once the unit's queues are done, applies the end drains and, when calcStatGet(..., 0x1000) is 2 or more, queues the event. */
+s32 battleTurnEndUpdate(void) {
+    BattleUnit *battleUnit;
+    BattleUnitCommand command;
+    s32 endValue;
+
+    battleUnit = advanceBlockGet()->turnEndUnit;
+    if (battleUnit != 0 && (calcStatRowMask(battleUnit, 0) | calcStatRowMask(battleUnit, 1)) != 0) {
+        if (unitCommandQueueDone(battleUnit) == 0) {
+            return 0;
+        }
+        unitTurnEndDrains(battleUnit, battleRecordBlockGet()->targets);
+        endValue = calcStatGet(battleUnit, 0, 0x1000);
+        if (endValue >= 2) {
+            unitTargetApplyPrimary(battleUnit);
+            battleSetEventFlag(stringTableGet(endValue + 0x6A));
+            battleUnit->targetingFlags |= BATTLE_UNIT_COMMAND_ACTIVE;
+            command.command = 0x19;
+            command.code = 0x3C;
+            unitCommandQueuePush(battleUnit, &command);
+            command.command = 9;
+            unitCommandQueuePush(battleUnit, &command);
+        }
+    }
+    return 1;
+}
+
+/* Returns 0 while a unit with a pending stat delta still has queued commands; otherwise applies the stat deltas and returns 1. */
+int battleStatusQueueWait(void)
+{
+    BattleUnit **units;
+    BattleUnit *battleUnit;
+    int sideUnitCount;
+    int i;
+
+    sideUnitCount = unitTblGet(2, &units);
+    for (i = 0; i < sideUnitCount; i++) {
+        battleUnit = units[i];
+        if (battleUnit != 0) {
+            if (calcStatGet(battleUnit, 1, 1) != 0 || calcStatGet(battleUnit, 1, 2) != 0) {
+                if (unitCommandQueueDone(battleUnit) == 0) {
+                    return 0;
+                }
+            }
+        }
+    }
+    battleUnitsApplyStatDelta();
+    return 1;
+}

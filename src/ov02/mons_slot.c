@@ -1,7 +1,7 @@
 #include "common.h"
 #include "ov02/mons_slot_run.h"
 #include "ov02/unit_side_table.h"
-#include "ov02/tu036.h"
+#include "ov02/battle_actor_light.h"
 #include "ov02/scene_load.h"
 #include "ov02/mons_slot.h"
 #include "shared.h"
@@ -21,25 +21,14 @@ struct XenoActor *XenoActorAlloc(void);
 struct MonsActorRecord;
 
 /*
- * monsterClaimInit zeroes the actor's position through a float array, an alias-0 access that keeps the stores after the
- * slot's pointer store. Making XenoActor.position a union would give main's code alias set 0 too and change
- * uwamonoPlayerUpdate and Get_Off_Ladder, so this one site reaches the position through a view that starts like the
- * actor (struct XenoActor of main/xenoActor.h, +0x10).
- */
-typedef struct MonsActorPositionView {
-    unsigned char unmodeled_00[0x10];
-    Vector4Elements position; /* +0x10 */
-} MonsActorPositionView;
-
-/*
- * gMonsActiveSlot is the one-entry table of MonsActorRecord record pointers and gMonsActiveSlotCount its count (scaffold names, splat
- * D_ symbols): monsActiveInsert fills the entry and bumps the count, monsActiveRemove clears it and drops the count.
+ * gMonsActiveSlot is the one-entry table of MonsActorRecord pointers and gMonsActiveSlotCount its count:
+ * monsActiveInsert fills the entry and bumps the count, monsActiveRemove clears it and drops the count.
  */
 extern struct MonsActorRecord *gMonsActiveSlot;
 extern int gMonsActiveSlotCount;
 struct MonsActorRecord *monsterClaimInit(void *initArgument);
 void monsSlotEmptyUpdate(void);
-int monsActiveInsert(struct MonsActorRecord *record);
+int monsActiveInsert(struct MonsActorRecord *monster);
 
 extern s32 gMonsReadyCount;
 
@@ -52,11 +41,14 @@ void pxySetHeaderScanEnabled(s32 enabled);
 void pxyEnableFlag8(void);
 void sbRunThreads(void);
 void slotSetAllEnableBits(s32 enabled);
-void func_002911C0(void);
+void XenoActorDoit(void);
 void sefFrameUpdate(void);
 void battleUpdateStep(void);
-void func_002912B0(void);
+void XenoActorDisp(void);
 void sceneFrameUpdate(void);
+
+/* The battle scene loop: runs the per-frame updates until the soft reset is pressed or battleSceneIsDone says the
+ * scene is over. Each frame that is not a null update counts into gMonsReadyCount. */
 void battleSceneLoop(void)
 {
     gBattleSceneLoopState = 0;
@@ -66,12 +58,12 @@ void battleSceneLoop(void)
         monsColorApply();
         if (monsSlotNullUpdate() == 0) {
             sbRunThreads();
-            menuSceneUnloadAssets();
+            battleRunUpdateAll();
             slotSetAllEnableBits(0);
-            func_002911C0();
+            XenoActorDoit();
             sefFrameUpdate();
             battleUpdateStep();
-            func_002912B0();
+            XenoActorDisp();
             sceneFrameUpdate();
             if (battleSceneIsDone() != 0) {
                 break;
@@ -84,7 +76,9 @@ void battleSceneLoop(void)
 
 #include "main/pad_data.h"
 
-extern s32 D_00551304;
+/* 1 when START is pressed and every bit of PAD_SOFT_RESET_HELD is held (this also sets gSoftResetPressed and the
+ * sefFlagSetBit26 flag); 0 otherwise. */
+extern s32 gSoftResetPressed;
 s32 battleSoftResetPressed(void)
 {
     s32 mask;
@@ -93,13 +87,14 @@ s32 battleSoftResetPressed(void)
         mask = PAD_SOFT_RESET_HELD;
         if ((PadData[0].directionHeld & mask) == mask) {
             sefFlagSetBit26();
-            D_00551304 = 1;
+            gSoftResetPressed = 1;
             return 1;
         }
     }
     return 0;
 }
 
+/* Always returns 0, so battleSceneLoop runs its frame updates on every pass. */
 s32 monsSlotNullUpdate(void) {
     return 0;
 }
@@ -110,6 +105,7 @@ s32 monsReadyCountGet(void) {
 
 extern DoublewordVector4 gMonsColor;
 
+/* Resets the monster colour to white (1.0 in all four components) and empties the active record table. */
 void monsSlotsReset(void)
 {
     gMonsColor.vector.x = gMonsColor.vector.y = gMonsColor.vector.z = gMonsColor.vector.w = 1.0f;
@@ -117,6 +113,7 @@ void monsSlotsReset(void)
     gMonsActiveSlotCount = 0;
 }
 
+/* Stores the two doublewords of color as the monster colour. */
 void monsColorStore(DoublewordVector4 *color) {
     gMonsColor.words[0] = color->words[0];
     gMonsColor.words[1] = color->words[1];
@@ -124,6 +121,7 @@ void monsColorStore(DoublewordVector4 *color) {
 
 void pxySetColorScale(void *);
 
+/* Applies the monster colour as the colour scale of the draw path. */
 void monsColorApply(void) {
     pxySetColorScale(&gMonsColor);
 }
@@ -143,8 +141,10 @@ struct MonsActorRecord *monsterSpawn(void *initArgument) {
     return monster;
 }
 
-void monsSlotAllocActor(struct MonsActorRecord *slot);
+void monsSlotAllocActor(struct MonsActorRecord *monsterRecord);
 
+/* Claims a free monster record, stores initArgument and clears its callback and init words, then allocates its actor.
+ * Returns 0 when no record is free. */
 struct MonsActorRecord *monsterClaimInit(void *initArgument)
 {
     struct MonsActorRecord *monster;
@@ -161,12 +161,15 @@ struct MonsActorRecord *monsterClaimInit(void *initArgument)
     return monster;
 }
 
-struct XenoActor *func_0028D670(void);
-void monsSlotAllocActor(struct MonsActorRecord *slot)
-{
-    struct XenoActor *actor = func_0028D670();
+struct XenoActor *XenoActorAlloc(void);
 
-    slot->actor = actor;
+/* Allocates the actor of a monster record, starts it hidden, puts it at the origin and sets its rotation.y from
+ * unitTblGetCachedFloat. */
+void monsSlotAllocActor(struct MonsActorRecord *monsterRecord)
+{
+    struct XenoActor *actor = XenoActorAlloc();
+
+    monsterRecord->actor = actor;
     actor->drawFlags |= ACTOR_STATE_HIDDEN;
     actor->position.x = actor->position.y = actor->position.z = 0.0f;
     actor->rotation.y = unitTblGetCachedFloat();
@@ -175,6 +178,7 @@ void monsSlotAllocActor(struct MonsActorRecord *slot)
 void XenoActorRelease(struct XenoActor *actor);
 int monsActiveRemove(struct MonsActorRecord *slot);
 
+/* Releases the record's slot and its actor, then removes the record from the active table (returns that result). */
 int monsterRelease(struct MonsActorRecord *monster)
 {
     monsSlotReleaseRecord();
@@ -182,6 +186,7 @@ int monsterRelease(struct MonsActorRecord *monster)
     return monsActiveRemove(monster);
 }
 
+/* Clears ACTOR_STATE_HIDDEN in the actor's draw flags. */
 void monsSlotShowActor(struct MonsActorRecord *monster) {
     struct XenoActor *actor;
 
@@ -189,6 +194,7 @@ void monsSlotShowActor(struct MonsActorRecord *monster) {
     actor->drawFlags &= ~ACTOR_STATE_HIDDEN;
 }
 
+/* Sets ACTOR_STATE_HIDDEN in the actor's draw flags. */
 void monsSlotHideActor(struct MonsActorRecord *monster) {
     struct XenoActor *actor;
 
@@ -196,24 +202,28 @@ void monsSlotHideActor(struct MonsActorRecord *monster) {
     actor->drawFlags |= ACTOR_STATE_HIDDEN;
 }
 
+/* D_00AB7AD4: set and read only by monsValueSet and monsValueGet in this TU; its meaning is not yet known. */
 extern s32 D_00AB7AD4;
 
-void monsValueSet(s32 newValue) {
-    D_00AB7AD4 = newValue;
+void monsValueSet(s32 newMonsValue) {
+    D_00AB7AD4 = newMonsValue;
 }
 
 s32 monsValueGet(void) {
     return D_00AB7AD4;
 }
 
+/* Stores the address of gMonsActiveSlot in activeSlotsOut and returns 1. */
 int monsActiveSlotsGet(struct MonsActorRecord ***activeSlotsOut)
 {
     *activeSlotsOut = &gMonsActiveSlot;
     return 1;
 }
 
+/* Stores monster in the active table when its entry is free; returns 1 when it did, 0 when the entry is taken. */
 int monsActiveInsert(struct MonsActorRecord *monster)
 {
+    /* kept: the pointer locals decide the emitted order (the direct global form is NOTSTRICT). */
     struct MonsActorRecord **activeSlot = &gMonsActiveSlot;
     int *activeSlotCount = &gMonsActiveSlotCount;
 
@@ -225,6 +235,7 @@ int monsActiveInsert(struct MonsActorRecord *monster)
     return 0;
 }
 
+/* Empties the active table entry when it holds monster; returns 1 when it did, 0 otherwise. */
 int monsActiveRemove(struct MonsActorRecord *monster)
 {
     struct MonsActorRecord **activeSlot = &gMonsActiveSlot;

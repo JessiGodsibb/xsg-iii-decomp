@@ -4,7 +4,7 @@
 void xglFontFlush(void);
 void func_002D3548(XglPacket *packet);
 void func_002D36E0(XglPacket *packet);
-extern XglRenderStateBlock D_004C8390;
+extern XglRenderStateBlock gRenderStateBlock;
 
 typedef int s32;
 
@@ -15,14 +15,14 @@ void xglFontSelectFinalCallback(s32 mode) {
     xglFontFlush();
     if (mode != 0) {
         if (mode == 1) {
-            if (D_004C8390.finalPacketCallbacks[19] != func_002D36E0) {
-                D_004C8390.finalPacketCallbacks[19] = func_002D36E0;
+            if (gRenderStateBlock.finalPacketCallbacks[19] != func_002D36E0) {
+                gRenderStateBlock.finalPacketCallbacks[19] = func_002D36E0;
             }
             goto done;
         }
     }
-    if (D_004C8390.finalPacketCallbacks[19] != func_002D3548) {
-        D_004C8390.finalPacketCallbacks[19] = func_002D3548;
+    if (gRenderStateBlock.finalPacketCallbacks[19] != func_002D3548) {
+        gRenderStateBlock.finalPacketCallbacks[19] = func_002D3548;
     }
 done:
     xglFontFlush();

@@ -1268,7 +1268,7 @@ float pxyInterpolateKeys(int count, Vector4 *keyframes, float time, float weight
 #include "gs.h"
 
 
-extern XglRenderStateBlock D_004C8390;
+extern XglRenderStateBlock gRenderStateBlock;
 
 #define PXY_SHADOW_QUADWORDS 0x36
 
@@ -1483,8 +1483,8 @@ void pxySetupShadowProjector(PxyModelHeader *modelHeader)
         xglMatrixStackInverse();
         xglMatrixStackSave(inverse.rows);
         xglMatrixStackUnit();
-        offset.vector.x -= (D_004C8390.frame_width - size.vector.x) * 0.5f;
-        offset.vector.y -= (D_004C8390.frame_height - size.vector.y) * 0.5f;
+        offset.vector.x -= (gRenderStateBlock.frame_width - size.vector.x) * 0.5f;
+        offset.vector.y -= (gRenderStateBlock.frame_height - size.vector.y) * 0.5f;
         xglMatrixStackTrans(&offset.vector);
         xglMatrixStackScale(&scale.vector);
         xglMatrixStackMul(inverse.rows);
@@ -1501,7 +1501,7 @@ void pxySetupShadowProjector(PxyModelHeader *modelHeader)
         shadow->height = 0x40;
         shadow->repeatU = 0;
         shadow->repeatV = 0;
-        shadow->frameBase = D_004C8390.texture_base;
+        shadow->frameBase = gRenderStateBlock.texture_base;
         shadow->scale.vector.x = 64.0f / (zoom * 128.0f);
         shadow->scale.vector.y = 64.0f / (zoom * 128.0f);
         shadow->unk330 = 0;
@@ -2906,7 +2906,7 @@ void pxyDrawShadowCasterTexture(int caster, u32 frameBase)
         queueIndex = xglDirectQueueCount;
         gifWrite = (u64 *)&xglDirectQueueBuffer[queueIndex];
         gifStart = gifWrite;
-        GS_PUT(gifWrite, GS_ZBUF_1, GS_SET_ZBUF(D_004C8390.zbuf_base, 1, 1));
+        GS_PUT(gifWrite, GS_ZBUF_1, GS_SET_ZBUF(gRenderStateBlock.zbuf_base, 1, 1));
         GS_PUT(gifWrite, GS_FBA_1, 0);
         GS_PUT(gifWrite, GS_TEST_1, GS_SET_TEST(0, 0, 0, 0, 0, 0, 1, 2));
         GS_PUT(gifWrite, GS_CLAMP_1, shadow->clamp);
@@ -2953,9 +2953,9 @@ void pxyDrawShadowCasterTexture(int caster, u32 frameBase)
             queueIndex = xglDirectQueueCount;
             gifWrite = (u64 *)&xglDirectQueueBuffer[queueIndex];
             gifStart = gifWrite;
-            GS_PUT(gifWrite, GS_FRAME_1, GS_SET_FRAME(frameBase, D_004C8390.frame_width / 64, D_004C8390.psm,
+            GS_PUT(gifWrite, GS_FRAME_1, GS_SET_FRAME(frameBase, gRenderStateBlock.frame_width / 64, gRenderStateBlock.psm,
                                                drawWork->batch->packet->frameMask | 0xFF000000));
-            GS_PUT(gifWrite, GS_FRAME_2, GS_SET_FRAME(frameBase, D_004C8390.frame_width / 64, D_004C8390.psm,
+            GS_PUT(gifWrite, GS_FRAME_2, GS_SET_FRAME(frameBase, gRenderStateBlock.frame_width / 64, gRenderStateBlock.psm,
                                                drawWork->batch->packet->frameMask | 0xFF000000));
             xglDirectQueueCount = queueIndex + (((u32)gifWrite - (u32)gifStart) >> 4);
         }
@@ -3204,8 +3204,8 @@ void pxyDrawCircleShadows(int frameBase)
         queueIndex = xglDirectQueueCount;
         cursor = (u64 *) &xglDirectQueueBuffer[queueIndex];
         start = cursor;
-        GS_PUT(cursor, GS_FRAME_1, GS_SET_FRAME(frameBase, D_004C8390.frame_width / 64, D_004C8390.psm, 0));
-        GS_PUT(cursor, GS_FRAME_2, GS_SET_FRAME(frameBase, D_004C8390.frame_width / 64, D_004C8390.psm, 0xFF000000));
+        GS_PUT(cursor, GS_FRAME_1, GS_SET_FRAME(frameBase, gRenderStateBlock.frame_width / 64, gRenderStateBlock.psm, 0));
+        GS_PUT(cursor, GS_FRAME_2, GS_SET_FRAME(frameBase, gRenderStateBlock.frame_width / 64, gRenderStateBlock.psm, 0xFF000000));
         xglDirectQueueCount = queueIndex + (((u32) cursor - (u32) start) >> 4);
     }
     nmlPacketAddGsFlush();
@@ -3250,7 +3250,7 @@ void pxyDrawShadowPass(u32 frameBase)
     nmlPacketClrMatrixCache();
     for (i = 0; i < pxyState.shadowBatchCount; i++) {
         translucent = 0;
-        frameBuffer = D_004C8390.texture_base;
+        frameBuffer = gRenderStateBlock.texture_base;
         drawWork->batch = pxyState.shadowBatches[i];
         drawWork->lastPacket = drawWork->batch->packet;
         if (drawWork->batch->packet->renderStatus & 4) {
@@ -3278,9 +3278,9 @@ void pxyDrawShadowPass(u32 frameBase)
             queueIndex = xglDirectQueueCount;
             cursor = (u64 *) &xglDirectQueueBuffer[queueIndex];
             start = cursor;
-            GS_PUT(cursor, GS_ZBUF_1, GS_SET_ZBUF(D_004C8390.zbuf_base, 1, 1));
-            GS_PUT(cursor, GS_FRAME_1, GS_SET_FRAME(frameBuffer, D_004C8390.frame_width / 64, D_004C8390.psm, 0));
-            GS_PUT(cursor, GS_FRAME_2, GS_SET_FRAME(frameBuffer, D_004C8390.frame_width / 64, D_004C8390.psm, 0xFFFFFFFF));
+            GS_PUT(cursor, GS_ZBUF_1, GS_SET_ZBUF(gRenderStateBlock.zbuf_base, 1, 1));
+            GS_PUT(cursor, GS_FRAME_1, GS_SET_FRAME(frameBuffer, gRenderStateBlock.frame_width / 64, gRenderStateBlock.psm, 0));
+            GS_PUT(cursor, GS_FRAME_2, GS_SET_FRAME(frameBuffer, gRenderStateBlock.frame_width / 64, gRenderStateBlock.psm, 0xFFFFFFFF));
             xglDirectQueueCount = queueIndex + (((u32) cursor - (u32) start) >> 4);
         }
         nmlPacketAddGsFlush();
@@ -3294,7 +3294,7 @@ void pxyDrawShadowPass(u32 frameBase)
             cursor = (u64 *) &xglDirectQueueBuffer[queueIndex];
             start = cursor;
             GS_PUT(cursor, GS_CLAMP_1, GS_SET_CLAMP(0, 0, 0, 0, 0, 0)); /* repeat in u and v */
-            GS_PUT(cursor, GS_SCISSOR_1, GS_SET_SCISSOR(0, D_004C8390.frame_width - 1, 0, PXY_SHADOW_PAGE_HEIGHT - 1));
+            GS_PUT(cursor, GS_SCISSOR_1, GS_SET_SCISSOR(0, gRenderStateBlock.frame_width - 1, 0, PXY_SHADOW_PAGE_HEIGHT - 1));
             xglDirectQueueCount = queueIndex + (((u32) cursor - (u32) start) >> 4);
         }
         nmlPacketAddGsFlush();
@@ -3356,8 +3356,8 @@ void pxyDrawMode3Pass(u32 frameBase)
         queueIndex = QUEUE_COUNT;
         cursor = (u64 *) &QUEUE_BUFFER[queueIndex];
         start = cursor;
-        GS_PUT(cursor, GS_FRAME_1, GS_SET_FRAME(drawWork->frameBase, D_004C8390.frame_width / 64, D_004C8390.psm, 0));
-        GS_PUT(cursor, GS_FRAME_2, GS_SET_FRAME(drawWork->frameBase, D_004C8390.frame_width / 64, D_004C8390.psm, 0xFF000000));
+        GS_PUT(cursor, GS_FRAME_1, GS_SET_FRAME(drawWork->frameBase, gRenderStateBlock.frame_width / 64, gRenderStateBlock.psm, 0));
+        GS_PUT(cursor, GS_FRAME_2, GS_SET_FRAME(drawWork->frameBase, gRenderStateBlock.frame_width / 64, gRenderStateBlock.psm, 0xFF000000));
         xglDirectQueueCount = queueIndex + (((u32) cursor - (u32) start) >> 4);
     }
     nmlPacketAddGsFlush();
@@ -3390,8 +3390,8 @@ void pxyDrawMode3Pass(u32 frameBase)
                 queueIndex = xglDirectQueueCount;
                 cursor = (u64 *) &QUEUE_BUFFER[queueIndex];
                 start = cursor;
-                GS_PUT(cursor, GS_FRAME_1, GS_SET_FRAME(drawWork->frameBase, D_004C8390.frame_width / 64, D_004C8390.psm, 0x00FFFFFF));
-                GS_PUT(cursor, GS_FRAME_2, GS_SET_FRAME(drawWork->frameBase, D_004C8390.frame_width / 64, D_004C8390.psm, 0xFFFFFFFF));
+                GS_PUT(cursor, GS_FRAME_1, GS_SET_FRAME(drawWork->frameBase, gRenderStateBlock.frame_width / 64, gRenderStateBlock.psm, 0x00FFFFFF));
+                GS_PUT(cursor, GS_FRAME_2, GS_SET_FRAME(drawWork->frameBase, gRenderStateBlock.frame_width / 64, gRenderStateBlock.psm, 0xFFFFFFFF));
                 QUEUE_COUNT = queueIndex + (((u32) cursor - (u32) start) >> 4);
             }
             nmlPacketAddGsFlush();
@@ -3406,7 +3406,7 @@ void pxyDrawMode3Pass(u32 frameBase)
             queueIndex = xglDirectQueueCount;
             cursor = (u64 *) &QUEUE_BUFFER[queueIndex];
             start = cursor;
-            GS_PUT(cursor, GS_ZBUF_1, GS_SET_ZBUF(D_004C8390.zbuf_base, 1, 1));
+            GS_PUT(cursor, GS_ZBUF_1, GS_SET_ZBUF(gRenderStateBlock.zbuf_base, 1, 1));
             QUEUE_COUNT = queueIndex + (((u32) cursor - (u32) start) >> 4);
         }
         nmlPacketAddGsFlush();
@@ -3446,8 +3446,8 @@ void pxyDrawMode3Pass(u32 frameBase)
             cursor = (u64 *) &QUEUE_BUFFER[queueIndex];
             start = cursor;
             GS_PUT(cursor, GS_FBA_1, 0);
-            GS_PUT(cursor, GS_FRAME_1, GS_SET_FRAME(drawWork->frameBase, D_004C8390.frame_width / 64, D_004C8390.psm, 0));
-            GS_PUT(cursor, GS_FRAME_2, GS_SET_FRAME(drawWork->frameBase, D_004C8390.frame_width / 64, D_004C8390.psm, 0xFF000000));
+            GS_PUT(cursor, GS_FRAME_1, GS_SET_FRAME(drawWork->frameBase, gRenderStateBlock.frame_width / 64, gRenderStateBlock.psm, 0));
+            GS_PUT(cursor, GS_FRAME_2, GS_SET_FRAME(drawWork->frameBase, gRenderStateBlock.frame_width / 64, gRenderStateBlock.psm, 0xFF000000));
             QUEUE_COUNT = queueIndex + (((u32) cursor - (u32) start) >> 4);
         }
         nmlPacketAddGsFlush();
@@ -3485,21 +3485,21 @@ void pxyDrawScreenSampledParts(PxyBatch *batch, u32 frameBase)
         queueIndex = xglDirectQueueCount;
         cursor = (u64 *) &QUEUE_BUFFER[queueIndex];
         start = cursor;
-        GS_PUT(cursor, GS_FRAME_1, GS_SET_FRAME(D_004C8390.texture_base, D_004C8390.frame_width / 64, D_004C8390.psm, 0));
+        GS_PUT(cursor, GS_FRAME_1, GS_SET_FRAME(gRenderStateBlock.texture_base, gRenderStateBlock.frame_width / 64, gRenderStateBlock.psm, 0));
         GS_PUT(cursor, GS_TEXFLUSH, 0);
-        GS_PUT(cursor, GS_ZBUF_1, GS_SET_ZBUF(D_004C8390.zbuf_base, 1, 1));
+        GS_PUT(cursor, GS_ZBUF_1, GS_SET_ZBUF(gRenderStateBlock.zbuf_base, 1, 1));
         GS_PUT(cursor, GS_TEST_1, GS_SET_TEST(0, 0, 0, 0, 0, 0, 1, 1));
-        GS_PUT(cursor, GS_TEX0_1, GS_SET_TEX0(D_004C8390.display_buffer_base << 5, 8, 0, 9, 9, 1, 0, 0, 0, 0, 0, 1));
+        GS_PUT(cursor, GS_TEX0_1, GS_SET_TEX0(gRenderStateBlock.display_buffer_base << 5, 8, 0, 9, 9, 1, 0, 0, 0, 0, 0, 1));
         GS_PUT(cursor, GS_CLAMP_1, 0);
         GS_PUT(cursor, GS_TEX1_1, GS_SET_TEX1(0, 0, 1, 1, 0, 0, 0));
         GS_PUT(cursor, GS_RGBAQ, GS_SET_RGBAQ(0x80, 0x80, 0x80, 0x80, 0x3F800000));
         GS_PUT(cursor, GS_PRIM, GS_SET_PRIM(6, 0, 1, 0, 0, 0, 1, 0, 0));
         /* A 128 x 128 sprite at the GS origin (0x800), vertically centred on the frame, sampling the whole frame. */
         GS_PUT(cursor, GS_UV, 0);
-        GS_PUT(cursor, GS_XYZF2, GS_SET_XYZ(0x800 << 4, (0x880 - (s16) (D_004C8390.frame_height / 2)) << 4, 0));
-        GS_PUT(cursor, GS_UV, GS_SET_UV(D_004C8390.frame_width << 4, D_004C8390.frame_height << 4));
-        GS_PUT(cursor, GS_XYZF2, GS_SET_XYZ(0x880 << 4, (0x900 - (s16) (D_004C8390.frame_height / 2)) << 4, 0));
-        GS_PUT(cursor, GS_FRAME_1, GS_SET_FRAME(D_004C8390.display_buffer_base, D_004C8390.frame_width / 64, D_004C8390.psm, 0));
+        GS_PUT(cursor, GS_XYZF2, GS_SET_XYZ(0x800 << 4, (0x880 - (s16) (gRenderStateBlock.frame_height / 2)) << 4, 0));
+        GS_PUT(cursor, GS_UV, GS_SET_UV(gRenderStateBlock.frame_width << 4, gRenderStateBlock.frame_height << 4));
+        GS_PUT(cursor, GS_XYZF2, GS_SET_XYZ(0x880 << 4, (0x900 - (s16) (gRenderStateBlock.frame_height / 2)) << 4, 0));
+        GS_PUT(cursor, GS_FRAME_1, GS_SET_FRAME(gRenderStateBlock.display_buffer_base, gRenderStateBlock.frame_width / 64, gRenderStateBlock.psm, 0));
         GS_PUT(cursor, GS_TEST_1, GS_SET_TEST(0, 0, 0, 0, 0, 0, 1, 2));
         xglDirectQueueCount = queueIndex + (((u32) cursor - (u32) start) >> 4);
     }
@@ -3516,9 +3516,9 @@ void pxyDrawScreenSampledParts(PxyBatch *batch, u32 frameBase)
         queueIndex = xglDirectQueueCount;
         cursor = (u64 *) &xglDirectQueueBuffer[queueIndex];
         start = cursor;
-        GS_PUT(cursor, GS_FRAME_1, GS_SET_FRAME(drawWork->frameBase, D_004C8390.frame_width / 64, D_004C8390.psm,
+        GS_PUT(cursor, GS_FRAME_1, GS_SET_FRAME(drawWork->frameBase, gRenderStateBlock.frame_width / 64, gRenderStateBlock.psm,
                                            (u32) drawWork->batch->packet->frameMask));
-        GS_PUT(cursor, GS_FRAME_2, GS_SET_FRAME(drawWork->frameBase, D_004C8390.frame_width / 64, D_004C8390.psm,
+        GS_PUT(cursor, GS_FRAME_2, GS_SET_FRAME(drawWork->frameBase, gRenderStateBlock.frame_width / 64, gRenderStateBlock.psm,
                                            drawWork->batch->packet->frameMask | 0xFF000000));
         xglDirectQueueCount = queueIndex + (((u32) cursor - (u32) start) >> 4);
     }
@@ -3559,8 +3559,8 @@ void pxyDrawScreenSampledParts(PxyBatch *batch, u32 frameBase)
         queueIndex = xglDirectQueueCount;
         cursor = (u64 *) &xglDirectQueueBuffer[queueIndex];
         start = cursor;
-        GS_PUT(cursor, GS_FRAME_1, GS_SET_FRAME(drawWork->frameBase, D_004C8390.frame_width / 64, D_004C8390.psm, 0));
-        GS_PUT(cursor, GS_FRAME_2, GS_SET_FRAME(drawWork->frameBase, D_004C8390.frame_width / 64, D_004C8390.psm, 0xFF000000));
+        GS_PUT(cursor, GS_FRAME_1, GS_SET_FRAME(drawWork->frameBase, gRenderStateBlock.frame_width / 64, gRenderStateBlock.psm, 0));
+        GS_PUT(cursor, GS_FRAME_2, GS_SET_FRAME(drawWork->frameBase, gRenderStateBlock.frame_width / 64, gRenderStateBlock.psm, 0xFF000000));
         xglDirectQueueCount = queueIndex + (((u32) cursor - (u32) start) >> 4);
     }
     nmlPacketAddGsFlush();
@@ -3600,8 +3600,8 @@ void pxyDrawZwriteParts(PxyBatch *batch, u32 frameBase)
         queueIndex = xglDirectQueueCount;
         cursor = (u64 *) &xglDirectQueueBuffer[queueIndex];
         start = cursor;
-        GS_PUT(cursor, GS_FRAME_1, GS_SET_FRAME(drawWork->frameBase, D_004C8390.frame_width / 64, D_004C8390.psm, -1));
-        GS_PUT(cursor, GS_FRAME_2, GS_SET_FRAME(drawWork->frameBase, D_004C8390.frame_width / 64, D_004C8390.psm, -1));
+        GS_PUT(cursor, GS_FRAME_1, GS_SET_FRAME(drawWork->frameBase, gRenderStateBlock.frame_width / 64, gRenderStateBlock.psm, -1));
+        GS_PUT(cursor, GS_FRAME_2, GS_SET_FRAME(drawWork->frameBase, gRenderStateBlock.frame_width / 64, gRenderStateBlock.psm, -1));
         xglDirectQueueCount = queueIndex + (((u32) cursor - (u32) start) >> 4);
     }
     nmlPacketAddGsFlush();
@@ -3647,8 +3647,8 @@ void pxyDrawZwriteParts(PxyBatch *batch, u32 frameBase)
         queueIndex = xglDirectQueueCount;
         cursor = (u64 *) &xglDirectQueueBuffer[queueIndex];
         start = cursor;
-        GS_PUT(cursor, GS_FRAME_1, GS_SET_FRAME(drawWork->frameBase, D_004C8390.frame_width / 64, D_004C8390.psm, 0));
-        GS_PUT(cursor, GS_FRAME_2, GS_SET_FRAME(drawWork->frameBase, D_004C8390.frame_width / 64, D_004C8390.psm, 0xFF000000));
+        GS_PUT(cursor, GS_FRAME_1, GS_SET_FRAME(drawWork->frameBase, gRenderStateBlock.frame_width / 64, gRenderStateBlock.psm, 0));
+        GS_PUT(cursor, GS_FRAME_2, GS_SET_FRAME(drawWork->frameBase, gRenderStateBlock.frame_width / 64, gRenderStateBlock.psm, 0xFF000000));
         xglDirectQueueCount = queueIndex + (((u32) cursor - (u32) start) >> 4);
     }
     nmlPacketAddGsFlush();
@@ -3688,8 +3688,8 @@ void pxyDrawFrameMaskParts(PxyBatch *batch, u32 frameBase)
         queueIndex = xglDirectQueueCount;
         cursor = (u64 *) &xglDirectQueueBuffer[queueIndex];
         start = cursor;
-        GS_PUT(cursor, GS_FRAME_1, GS_SET_FRAME(drawWork->frameBase, D_004C8390.frame_width / 64, D_004C8390.psm, 0xFFFFFFFF));
-        GS_PUT(cursor, GS_FRAME_2, GS_SET_FRAME(drawWork->frameBase, D_004C8390.frame_width / 64, D_004C8390.psm, 0xFFFFFFFF));
+        GS_PUT(cursor, GS_FRAME_1, GS_SET_FRAME(drawWork->frameBase, gRenderStateBlock.frame_width / 64, gRenderStateBlock.psm, 0xFFFFFFFF));
+        GS_PUT(cursor, GS_FRAME_2, GS_SET_FRAME(drawWork->frameBase, gRenderStateBlock.frame_width / 64, gRenderStateBlock.psm, 0xFFFFFFFF));
         xglDirectQueueCount = queueIndex + (((u32) cursor - (u32) start) >> 4);
     }
     nmlPacketAddGsFlush();
@@ -3732,8 +3732,8 @@ void pxyDrawFrameMaskParts(PxyBatch *batch, u32 frameBase)
         queueIndex = xglDirectQueueCount;
         cursor = (u64 *) &xglDirectQueueBuffer[queueIndex];
         start = cursor;
-        GS_PUT(cursor, GS_FRAME_1, GS_SET_FRAME(drawWork->frameBase, D_004C8390.frame_width / 64, D_004C8390.psm, 0));
-        GS_PUT(cursor, GS_FRAME_2, GS_SET_FRAME(drawWork->frameBase, D_004C8390.frame_width / 64, D_004C8390.psm, 0xFF000000));
+        GS_PUT(cursor, GS_FRAME_1, GS_SET_FRAME(drawWork->frameBase, gRenderStateBlock.frame_width / 64, gRenderStateBlock.psm, 0));
+        GS_PUT(cursor, GS_FRAME_2, GS_SET_FRAME(drawWork->frameBase, gRenderStateBlock.frame_width / 64, gRenderStateBlock.psm, 0xFF000000));
         xglDirectQueueCount = queueIndex + (((u32) cursor - (u32) start) >> 4);
     }
     nmlPacketAddGsFlush();
@@ -3776,8 +3776,8 @@ void pxyDrawBatch(int mode, PxyBatch *batch, u32 frameBase, int frameMask)
         queueIndex = xglDirectQueueCount;
         cursor = (u64 *) &QUEUE_BUFFER[queueIndex];
         start = cursor;
-        GS_PUT(cursor, GS_FRAME_1, GS_SET_FRAME(drawWork->frameBase, D_004C8390.frame_width / 64, D_004C8390.psm, drawWork->frameMask | drawWork->batch->packet->frameMask));
-        GS_PUT(cursor, GS_FRAME_2, GS_SET_FRAME(drawWork->frameBase, D_004C8390.frame_width / 64, D_004C8390.psm, drawWork->frameMask | drawWork->batch->packet->frameMask | 0xFF000000));
+        GS_PUT(cursor, GS_FRAME_1, GS_SET_FRAME(drawWork->frameBase, gRenderStateBlock.frame_width / 64, gRenderStateBlock.psm, drawWork->frameMask | drawWork->batch->packet->frameMask));
+        GS_PUT(cursor, GS_FRAME_2, GS_SET_FRAME(drawWork->frameBase, gRenderStateBlock.frame_width / 64, gRenderStateBlock.psm, drawWork->frameMask | drawWork->batch->packet->frameMask | 0xFF000000));
         QUEUE_COUNT = queueIndex + (((u32) cursor - (u32) start) >> 4);
     }
     nmlPacketAddGsFlush();
@@ -3845,8 +3845,8 @@ void pxyDrawBatch(int mode, PxyBatch *batch, u32 frameBase, int frameMask)
                         queueIndex = xglDirectQueueCount;
                         cursor = (u64 *) &QUEUE_BUFFER[queueIndex];
                         start = cursor;
-                        GS_PUT(cursor, GS_FRAME_1, GS_SET_FRAME(drawWork->frameBase, D_004C8390.frame_width / 64, D_004C8390.psm, 0xFFFFFFFF));
-                        GS_PUT(cursor, GS_FRAME_2, GS_SET_FRAME(drawWork->frameBase, D_004C8390.frame_width / 64, D_004C8390.psm, 0xFFFFFFFF));
+                        GS_PUT(cursor, GS_FRAME_1, GS_SET_FRAME(drawWork->frameBase, gRenderStateBlock.frame_width / 64, gRenderStateBlock.psm, 0xFFFFFFFF));
+                        GS_PUT(cursor, GS_FRAME_2, GS_SET_FRAME(drawWork->frameBase, gRenderStateBlock.frame_width / 64, gRenderStateBlock.psm, 0xFFFFFFFF));
                         QUEUE_COUNT = queueIndex + (((u32) cursor - (u32) start) >> 4);
                     }
                     nmlPacketAddGsFlush();
@@ -3861,8 +3861,8 @@ void pxyDrawBatch(int mode, PxyBatch *batch, u32 frameBase, int frameMask)
                         queueIndex = xglDirectQueueCount;
                         cursor = (u64 *) &QUEUE_BUFFER[queueIndex];
                         start = cursor;
-                        GS_PUT(cursor, GS_FRAME_1, GS_SET_FRAME(drawWork->frameBase, D_004C8390.frame_width / 64, D_004C8390.psm, 0xFF000000));
-                        GS_PUT(cursor, GS_FRAME_2, GS_SET_FRAME(drawWork->frameBase, D_004C8390.frame_width / 64, D_004C8390.psm, 0xFFFFFFFF));
+                        GS_PUT(cursor, GS_FRAME_1, GS_SET_FRAME(drawWork->frameBase, gRenderStateBlock.frame_width / 64, gRenderStateBlock.psm, 0xFF000000));
+                        GS_PUT(cursor, GS_FRAME_2, GS_SET_FRAME(drawWork->frameBase, gRenderStateBlock.frame_width / 64, gRenderStateBlock.psm, 0xFFFFFFFF));
                         QUEUE_COUNT = queueIndex + (((u32) cursor - (u32) start) >> 4);
                     }
                     nmlPacketAddGsFlush();
@@ -3931,8 +3931,8 @@ void pxyDrawBatch(int mode, PxyBatch *batch, u32 frameBase, int frameMask)
                 queueIndex = xglDirectQueueCount;
                 cursor = (u64 *) &QUEUE_BUFFER[queueIndex];
                 start = cursor;
-                GS_PUT(cursor, GS_FRAME_1, GS_SET_FRAME(drawWork->frameBase, D_004C8390.frame_width / 64, D_004C8390.psm, (u32) drawWork->batch->packet->frameMask));
-                GS_PUT(cursor, GS_FRAME_2, GS_SET_FRAME(drawWork->frameBase, D_004C8390.frame_width / 64, D_004C8390.psm, drawWork->batch->packet->frameMask | 0xFF000000));
+                GS_PUT(cursor, GS_FRAME_1, GS_SET_FRAME(drawWork->frameBase, gRenderStateBlock.frame_width / 64, gRenderStateBlock.psm, (u32) drawWork->batch->packet->frameMask));
+                GS_PUT(cursor, GS_FRAME_2, GS_SET_FRAME(drawWork->frameBase, gRenderStateBlock.frame_width / 64, gRenderStateBlock.psm, drawWork->batch->packet->frameMask | 0xFF000000));
                 QUEUE_COUNT = queueIndex + (((u32) cursor - (u32) start) >> 4);
             }
             nmlPacketAddGsFlush();
@@ -4016,8 +4016,8 @@ void pxyDrawBatch(int mode, PxyBatch *batch, u32 frameBase, int frameMask)
         queueIndex = xglDirectQueueCount;
         cursor = (u64 *) &QUEUE_BUFFER[queueIndex];
         start = cursor;
-        GS_PUT(cursor, GS_FRAME_1, GS_SET_FRAME(drawWork->frameBase, D_004C8390.frame_width / 64, D_004C8390.psm, 0));
-        GS_PUT(cursor, GS_FRAME_2, GS_SET_FRAME(drawWork->frameBase, D_004C8390.frame_width / 64, D_004C8390.psm, 0xFF000000));
+        GS_PUT(cursor, GS_FRAME_1, GS_SET_FRAME(drawWork->frameBase, gRenderStateBlock.frame_width / 64, gRenderStateBlock.psm, 0));
+        GS_PUT(cursor, GS_FRAME_2, GS_SET_FRAME(drawWork->frameBase, gRenderStateBlock.frame_width / 64, gRenderStateBlock.psm, 0xFF000000));
         QUEUE_COUNT = queueIndex + (((u32) cursor - (u32) start) >> 4);
     }
     nmlPacketAddGsFlush();
@@ -4062,8 +4062,8 @@ void func_001A7690(int mode, PxyBatch *batch, u32 frameBase, int frameMask)
         queueIndex = xglDirectQueueCount;
         cursor = (u64 *) &QUEUE_BUFFER[queueIndex];
         start = cursor;
-        GS_PUT(cursor, GS_FRAME_1, GS_SET_FRAME(drawWork->frameBase, D_004C8390.frame_width / 64, D_004C8390.psm, drawWork->frameMask | drawWork->batch->packet->frameMask));
-        GS_PUT(cursor, GS_FRAME_2, GS_SET_FRAME(drawWork->frameBase, D_004C8390.frame_width / 64, D_004C8390.psm, drawWork->frameMask | drawWork->batch->packet->frameMask | 0xFF000000));
+        GS_PUT(cursor, GS_FRAME_1, GS_SET_FRAME(drawWork->frameBase, gRenderStateBlock.frame_width / 64, gRenderStateBlock.psm, drawWork->frameMask | drawWork->batch->packet->frameMask));
+        GS_PUT(cursor, GS_FRAME_2, GS_SET_FRAME(drawWork->frameBase, gRenderStateBlock.frame_width / 64, gRenderStateBlock.psm, drawWork->frameMask | drawWork->batch->packet->frameMask | 0xFF000000));
         QUEUE_COUNT = queueIndex + (((u32) cursor - (u32) start) >> 4);
     }
     nmlPacketAddGsFlush();
@@ -4127,8 +4127,8 @@ void func_001A7690(int mode, PxyBatch *batch, u32 frameBase, int frameMask)
                         queueIndex = xglDirectQueueCount;
                         cursor = (u64 *) &QUEUE_BUFFER[queueIndex];
                         start = cursor;
-                        GS_PUT(cursor, GS_FRAME_1, GS_SET_FRAME(drawWork->frameBase, D_004C8390.frame_width / 64, D_004C8390.psm, 0xFFFFFFFF));
-                        GS_PUT(cursor, GS_FRAME_2, GS_SET_FRAME(drawWork->frameBase, D_004C8390.frame_width / 64, D_004C8390.psm, 0xFFFFFFFF));
+                        GS_PUT(cursor, GS_FRAME_1, GS_SET_FRAME(drawWork->frameBase, gRenderStateBlock.frame_width / 64, gRenderStateBlock.psm, 0xFFFFFFFF));
+                        GS_PUT(cursor, GS_FRAME_2, GS_SET_FRAME(drawWork->frameBase, gRenderStateBlock.frame_width / 64, gRenderStateBlock.psm, 0xFFFFFFFF));
                         QUEUE_COUNT = queueIndex + (((u32) cursor - (u32) start) >> 4);
                     }
                     nmlPacketAddGsFlush();
@@ -4143,8 +4143,8 @@ void func_001A7690(int mode, PxyBatch *batch, u32 frameBase, int frameMask)
                         queueIndex = xglDirectQueueCount;
                         cursor = (u64 *) &QUEUE_BUFFER[queueIndex];
                         start = cursor;
-                        GS_PUT(cursor, GS_FRAME_1, GS_SET_FRAME(drawWork->frameBase, D_004C8390.frame_width / 64, D_004C8390.psm, 0xFF000000));
-                        GS_PUT(cursor, GS_FRAME_2, GS_SET_FRAME(drawWork->frameBase, D_004C8390.frame_width / 64, D_004C8390.psm, 0xFFFFFFFF));
+                        GS_PUT(cursor, GS_FRAME_1, GS_SET_FRAME(drawWork->frameBase, gRenderStateBlock.frame_width / 64, gRenderStateBlock.psm, 0xFF000000));
+                        GS_PUT(cursor, GS_FRAME_2, GS_SET_FRAME(drawWork->frameBase, gRenderStateBlock.frame_width / 64, gRenderStateBlock.psm, 0xFFFFFFFF));
                         QUEUE_COUNT = queueIndex + (((u32) cursor - (u32) start) >> 4);
                     }
                     nmlPacketAddGsFlush();
@@ -4216,8 +4216,8 @@ void func_001A7690(int mode, PxyBatch *batch, u32 frameBase, int frameMask)
                 queueIndex = xglDirectQueueCount;
                 cursor = (u64 *) &QUEUE_BUFFER[queueIndex];
                 start = cursor;
-                GS_PUT(cursor, GS_FRAME_1, GS_SET_FRAME(drawWork->frameBase, D_004C8390.frame_width / 64, D_004C8390.psm, (u32) drawWork->batch->packet->frameMask));
-                GS_PUT(cursor, GS_FRAME_2, GS_SET_FRAME(drawWork->frameBase, D_004C8390.frame_width / 64, D_004C8390.psm, drawWork->batch->packet->frameMask | 0xFF000000));
+                GS_PUT(cursor, GS_FRAME_1, GS_SET_FRAME(drawWork->frameBase, gRenderStateBlock.frame_width / 64, gRenderStateBlock.psm, (u32) drawWork->batch->packet->frameMask));
+                GS_PUT(cursor, GS_FRAME_2, GS_SET_FRAME(drawWork->frameBase, gRenderStateBlock.frame_width / 64, gRenderStateBlock.psm, drawWork->batch->packet->frameMask | 0xFF000000));
                 QUEUE_COUNT = queueIndex + (((u32) cursor - (u32) start) >> 4);
             }
             nmlPacketAddGsFlush();
@@ -4290,8 +4290,8 @@ void func_001A7690(int mode, PxyBatch *batch, u32 frameBase, int frameMask)
         queueIndex = xglDirectQueueCount;
         cursor = (u64 *) &QUEUE_BUFFER[queueIndex];
         start = cursor;
-        GS_PUT(cursor, GS_FRAME_1, GS_SET_FRAME(drawWork->frameBase, D_004C8390.frame_width / 64, D_004C8390.psm, 0));
-        GS_PUT(cursor, GS_FRAME_2, GS_SET_FRAME(drawWork->frameBase, D_004C8390.frame_width / 64, D_004C8390.psm, 0xFF000000));
+        GS_PUT(cursor, GS_FRAME_1, GS_SET_FRAME(drawWork->frameBase, gRenderStateBlock.frame_width / 64, gRenderStateBlock.psm, 0));
+        GS_PUT(cursor, GS_FRAME_2, GS_SET_FRAME(drawWork->frameBase, gRenderStateBlock.frame_width / 64, gRenderStateBlock.psm, 0xFF000000));
         QUEUE_COUNT = queueIndex + (((u32) cursor - (u32) start) >> 4);
     }
     nmlPacketAddGsFlush();
@@ -4299,8 +4299,8 @@ void func_001A7690(int mode, PxyBatch *batch, u32 frameBase, int frameMask)
 }
 
 
-#define SCREEN_HALF_W (D_004C8390.frame_width / 2)
-#define SCREEN_HALF_H (D_004C8390.frame_height / 2)
+#define SCREEN_HALF_W (gRenderStateBlock.frame_width / 2)
+#define SCREEN_HALF_H (gRenderStateBlock.frame_height / 2)
 
 void pxyDrawBatches(int drawMode, u32 frameBase)
 {
@@ -4401,7 +4401,7 @@ void pxyDrawBatches(int drawMode, u32 frameBase)
                 *queueCount = queueIndex + (((u32)queueWrite - (u32)queueStart) >> 4);
                 nmlPacketAddGsFlush();
             }
-            for (y = 0; y < D_004C8390.frame_height; y += SCREEN_HALF_H) {
+            for (y = 0; y < gRenderStateBlock.frame_height; y += SCREEN_HALF_H) {
                 int pass;
 
                 {
@@ -4413,9 +4413,9 @@ void pxyDrawBatches(int drawMode, u32 frameBase)
                     queueIndex = xglDirectQueueCount;
                     queueWrite = (u64 *)&(*queueBuffer)[queueIndex];
                     queueStart = queueWrite;
-                    GS_PUT(queueWrite, GS_FRAME_1, GS_SET_FRAME(D_004C8390.texture_base, D_004C8390.frame_width / 64, D_004C8390.psm, 0));
+                    GS_PUT(queueWrite, GS_FRAME_1, GS_SET_FRAME(gRenderStateBlock.texture_base, gRenderStateBlock.frame_width / 64, gRenderStateBlock.psm, 0));
                     GS_PUT(queueWrite, GS_TEXFLUSH, 0);
-                    GS_PUT(queueWrite, GS_ZBUF_1, GS_SET_ZBUF(D_004C8390.zbuf_base, 1, 1));
+                    GS_PUT(queueWrite, GS_ZBUF_1, GS_SET_ZBUF(gRenderStateBlock.zbuf_base, 1, 1));
                     GS_PUT(queueWrite, GS_CLAMP_1, 0);
                     GS_PUT(queueWrite, GS_RGBAQ, GS_SET_RGBAQ(0x80, 0x80, 0x80, 0, 0x3F800000));
                     GS_PUT(queueWrite, GS_TEST_1, GS_SET_TEST(0, 0, 0, 0, 0, 0, 1, 1));
@@ -4424,8 +4424,8 @@ void pxyDrawBatches(int drawMode, u32 frameBase)
                     GS_PUT(queueWrite, GS_PRIM, GS_SET_PRIM(6, 0, 1, 0, 0, 0, 1, 0, 0));
                     GS_PUT(queueWrite, GS_UV, GS_SET_UV(0, (y << 4)));
                     GS_PUT(queueWrite, GS_XYZF2, GS_SET_XYZ(((0x800 - SCREEN_HALF_W) << 4), ((0x800 - SCREEN_HALF_H) << 4), 0));
-                    GS_PUT(queueWrite, GS_UV, GS_SET_UV((D_004C8390.frame_width << 4), ((SCREEN_HALF_H + y) << 4)));
-                    GS_PUT(queueWrite, GS_XYZF2, GS_SET_XYZ(((D_004C8390.frame_width - SCREEN_HALF_W + 0x7FF) << 4), (0x7FF << 4), 0));
+                    GS_PUT(queueWrite, GS_UV, GS_SET_UV((gRenderStateBlock.frame_width << 4), ((SCREEN_HALF_H + y) << 4)));
+                    GS_PUT(queueWrite, GS_XYZF2, GS_SET_XYZ(((gRenderStateBlock.frame_width - SCREEN_HALF_W + 0x7FF) << 4), (0x7FF << 4), 0));
                     GS_PUT(queueWrite, GS_RGBAQ, GS_SET_RGBAQ(color.rgba[0], color.rgba[1], color.rgba[2], color.rgba[3], 0x3F800000));
                     GS_PUT(queueWrite, GS_TEST_1, GS_SET_TEST(1, 5, 0x80, 0, 0, 0, 1, 1));
                     GS_PUT(queueWrite, GS_TEX1_1, GS_SET_TEX1(0, 0, 1, 1, 0, 0, 0));
@@ -4454,8 +4454,8 @@ void pxyDrawBatches(int drawMode, u32 frameBase)
                         GS_PUT(queueWrite, GS_PRIM, GS_SET_PRIM(6, 0, 1, 0, 1, 0, 1, 0, 0));
                         GS_PUT(queueWrite, GS_UV, GS_SET_UV(9, (y << 4) + 9));
                         GS_PUT(queueWrite, GS_XYZF2, GS_SET_XYZ(((shift - SCREEN_HALF_W + 0x800) << 4), ((0x800 - SCREEN_HALF_H) << 4), 0));
-                        GS_PUT(queueWrite, GS_UV, GS_SET_UV(((D_004C8390.frame_width - shift) << 4) + 9, ((SCREEN_HALF_H + y) << 4) + 9));
-                        GS_PUT(queueWrite, GS_XYZF2, GS_SET_XYZ(((D_004C8390.frame_width - SCREEN_HALF_W + 0x800) << 4), 0x8000, 0));
+                        GS_PUT(queueWrite, GS_UV, GS_SET_UV(((gRenderStateBlock.frame_width - shift) << 4) + 9, ((SCREEN_HALF_H + y) << 4) + 9));
+                        GS_PUT(queueWrite, GS_XYZF2, GS_SET_XYZ(((gRenderStateBlock.frame_width - SCREEN_HALF_W + 0x800) << 4), 0x8000, 0));
                         *queueCount = queueIndex + (((u32)queueWrite - (u32)queueStart) >> 4);
                         nmlPacketAddGsFlushWide();
                     }
@@ -4471,8 +4471,8 @@ void pxyDrawBatches(int drawMode, u32 frameBase)
                         GS_PUT(queueWrite, GS_PRIM, GS_SET_PRIM(6, 0, 1, 0, 1, 0, 1, 0, 0));
                         GS_PUT(queueWrite, GS_UV, GS_SET_UV((shift << 4) + 9, (y << 4) + 9));
                         GS_PUT(queueWrite, GS_XYZF2, GS_SET_XYZ(((0x800 - SCREEN_HALF_W) << 4), ((0x800 - SCREEN_HALF_H) << 4), 0));
-                        GS_PUT(queueWrite, GS_UV, GS_SET_UV((D_004C8390.frame_width << 4) + 9, ((SCREEN_HALF_H + y) << 4) + 9));
-                        GS_PUT(queueWrite, GS_XYZF2, GS_SET_XYZ(((D_004C8390.frame_width - SCREEN_HALF_W - shift + 0x800) << 4), 0x8000, 0));
+                        GS_PUT(queueWrite, GS_UV, GS_SET_UV((gRenderStateBlock.frame_width << 4) + 9, ((SCREEN_HALF_H + y) << 4) + 9));
+                        GS_PUT(queueWrite, GS_XYZF2, GS_SET_XYZ(((gRenderStateBlock.frame_width - SCREEN_HALF_W - shift + 0x800) << 4), 0x8000, 0));
                         *queueCount = queueIndex + (((u32)queueWrite - (u32)queueStart) >> 4);
                         nmlPacketAddGsFlushWide();
                     }
@@ -4488,8 +4488,8 @@ void pxyDrawBatches(int drawMode, u32 frameBase)
                         GS_PUT(queueWrite, GS_PRIM, GS_SET_PRIM(6, 0, 1, 0, 1, 0, 1, 0, 0));
                         GS_PUT(queueWrite, GS_UV, GS_SET_UV(8, ((shift + y) << 4) + 9));
                         GS_PUT(queueWrite, GS_XYZF2, GS_SET_XYZ(((0x800 - SCREEN_HALF_W) << 4), ((0x800 - SCREEN_HALF_H) << 4), 0));
-                        GS_PUT(queueWrite, GS_UV, GS_SET_UV((D_004C8390.frame_width << 4) + 8, ((SCREEN_HALF_H + y) << 4) + 9));
-                        GS_PUT(queueWrite, GS_XYZF2, GS_SET_XYZ(((D_004C8390.frame_width - SCREEN_HALF_W + 0x800) << 4), ((0x800 - shift) << 4), 0));
+                        GS_PUT(queueWrite, GS_UV, GS_SET_UV((gRenderStateBlock.frame_width << 4) + 8, ((SCREEN_HALF_H + y) << 4) + 9));
+                        GS_PUT(queueWrite, GS_XYZF2, GS_SET_XYZ(((gRenderStateBlock.frame_width - SCREEN_HALF_W + 0x800) << 4), ((0x800 - shift) << 4), 0));
                         *queueCount = queueIndex + (((u32)queueWrite - (u32)queueStart) >> 4);
                         nmlPacketAddGsFlushWide();
                     }
@@ -4505,8 +4505,8 @@ void pxyDrawBatches(int drawMode, u32 frameBase)
                         GS_PUT(queueWrite, GS_PRIM, GS_SET_PRIM(6, 0, 1, 0, 1, 0, 1, 0, 0));
                         GS_PUT(queueWrite, GS_UV, GS_SET_UV(8, (y << 4) + 9));
                         GS_PUT(queueWrite, GS_XYZF2, GS_SET_XYZ(((0x800 - SCREEN_HALF_W) << 4), ((shift - SCREEN_HALF_H + 0x800) << 4), 0));
-                        GS_PUT(queueWrite, GS_UV, GS_SET_UV((D_004C8390.frame_width << 4) + 8, ((SCREEN_HALF_H + y - shift) << 4) + 9));
-                        GS_PUT(queueWrite, GS_XYZF2, GS_SET_XYZ(((D_004C8390.frame_width - SCREEN_HALF_W + 0x800) << 4), 0x8000, 0));
+                        GS_PUT(queueWrite, GS_UV, GS_SET_UV((gRenderStateBlock.frame_width << 4) + 8, ((SCREEN_HALF_H + y - shift) << 4) + 9));
+                        GS_PUT(queueWrite, GS_XYZF2, GS_SET_XYZ(((gRenderStateBlock.frame_width - SCREEN_HALF_W + 0x800) << 4), 0x8000, 0));
                         *queueCount = queueIndex + (((u32)queueWrite - (u32)queueStart) >> 4);
                         nmlPacketAddGsFlushWide();
                     }
@@ -4527,8 +4527,8 @@ void pxyDrawBatches(int drawMode, u32 frameBase)
                     GS_PUT(queueWrite, GS_PRIM, GS_SET_PRIM(6, 0, 1, 0, 0, 0, 1, 0, 0));
                     GS_PUT(queueWrite, GS_UV, GS_SET_UV(0, (y << 4)));
                     GS_PUT(queueWrite, GS_XYZF2, GS_SET_XYZ(((0x800 - SCREEN_HALF_W) << 4), ((0x800 - SCREEN_HALF_H) << 4), 0));
-                    GS_PUT(queueWrite, GS_UV, GS_SET_UV((D_004C8390.frame_width << 4), ((SCREEN_HALF_H + y) << 4)));
-                    GS_PUT(queueWrite, GS_XYZF2, GS_SET_XYZ(((D_004C8390.frame_width - SCREEN_HALF_W + 0x7FF) << 4), (0x7FF << 4), 0));
+                    GS_PUT(queueWrite, GS_UV, GS_SET_UV((gRenderStateBlock.frame_width << 4), ((SCREEN_HALF_H + y) << 4)));
+                    GS_PUT(queueWrite, GS_XYZF2, GS_SET_XYZ(((gRenderStateBlock.frame_width - SCREEN_HALF_W + 0x7FF) << 4), (0x7FF << 4), 0));
                     *queueCount = queueIndex + (((u32)queueWrite - (u32)queueStart) >> 4);
                     nmlPacketAddGsFlushWide();
                 }
@@ -4541,17 +4541,17 @@ void pxyDrawBatches(int drawMode, u32 frameBase)
                     queueIndex = xglDirectQueueCount;
                     queueWrite = (u64 *)&(*queueBuffer)[queueIndex];
                     queueStart = queueWrite;
-                    GS_PUT(queueWrite, GS_FRAME_1, GS_SET_FRAME(frameBase, D_004C8390.frame_width / 64, D_004C8390.psm, 0));
+                    GS_PUT(queueWrite, GS_FRAME_1, GS_SET_FRAME(frameBase, gRenderStateBlock.frame_width / 64, gRenderStateBlock.psm, 0));
                     GS_PUT(queueWrite, GS_TEXFLUSH, 0);
                     GS_PUT(queueWrite, GS_RGBAQ, GS_SET_RGBAQ(0x80, 0x80, 0x80, 0x80, 0x3F800000));
-                    GS_PUT(queueWrite, GS_TEX0_1, GS_SET_TEX0(D_004C8390.texture_base << 5, 8, 0, 9, 9, 1, 0, 0, 0, 0, 0, 1));
+                    GS_PUT(queueWrite, GS_TEX0_1, GS_SET_TEX0(gRenderStateBlock.texture_base << 5, 8, 0, 9, 9, 1, 0, 0, 0, 0, 0, 1));
                     GS_PUT(queueWrite, GS_TEST_1, GS_SET_TEST(1, 5, 0x80, 0, 1, 0, 1, 1));
                     GS_PUT(queueWrite, GS_TEX1_1, GS_SET_TEX1(0, 0, 1, 1, 0, 0, 0));
                     GS_PUT(queueWrite, GS_PRIM, GS_SET_PRIM(6, 0, 1, 0, 0, 0, 1, 0, 0));
                     GS_PUT(queueWrite, GS_UV, GS_SET_UV(0, 0));
                     GS_PUT(queueWrite, GS_XYZF2, GS_SET_XYZ(((0x800 - SCREEN_HALF_W) << 4), ((y - SCREEN_HALF_H + 0x800) << 4), 0));
-                    GS_PUT(queueWrite, GS_UV, GS_SET_UV((D_004C8390.frame_width << 4), (SCREEN_HALF_H << 4)));
-                    GS_PUT(queueWrite, GS_XYZF2, GS_SET_XYZ(((D_004C8390.frame_width - SCREEN_HALF_W + 0x7FF) << 4), ((y + 0x7FF) << 4), 0));
+                    GS_PUT(queueWrite, GS_UV, GS_SET_UV((gRenderStateBlock.frame_width << 4), (SCREEN_HALF_H << 4)));
+                    GS_PUT(queueWrite, GS_XYZF2, GS_SET_XYZ(((gRenderStateBlock.frame_width - SCREEN_HALF_W + 0x7FF) << 4), ((y + 0x7FF) << 4), 0));
                     GS_PUT(queueWrite, GS_TEST_1, GS_SET_TEST(0, 0, 0, 0, 0, 0, 1, 2));
                     *queueCount = queueIndex + (((u32)queueWrite - (u32)queueStart) >> 4);
                     nmlPacketAddGsFlushWide();
@@ -4579,8 +4579,8 @@ void pxyDrawBatches(int drawMode, u32 frameBase)
         queueIndex = xglDirectQueueCount;
         queueWrite = (u64 *)&(*queueBuffer)[queueIndex];
         queueStart = queueWrite;
-        GS_PUT(queueWrite, GS_FRAME_1, GS_SET_FRAME(frameBase, D_004C8390.frame_width / 64, D_004C8390.psm, 0));
-        GS_PUT(queueWrite, GS_FRAME_2, GS_SET_FRAME(frameBase, D_004C8390.frame_width / 64, D_004C8390.psm, 0xFF000000));
+        GS_PUT(queueWrite, GS_FRAME_1, GS_SET_FRAME(frameBase, gRenderStateBlock.frame_width / 64, gRenderStateBlock.psm, 0));
+        GS_PUT(queueWrite, GS_FRAME_2, GS_SET_FRAME(frameBase, gRenderStateBlock.frame_width / 64, gRenderStateBlock.psm, 0xFF000000));
         *queueCount = queueIndex + (((u32)queueWrite - (u32)queueStart) >> 4);
         nmlPacketAddGsFlush();
     }
@@ -4769,8 +4769,8 @@ void pxyDrawBatches(int drawMode, u32 frameBase)
         queueIndex = xglDirectQueueCount;
         queueWrite = (u64 *)&(*queueBuffer)[queueIndex];
         queueStart = queueWrite;
-        GS_PUT(queueWrite, GS_FRAME_1, GS_SET_FRAME(frameBase, D_004C8390.frame_width / 64, D_004C8390.psm, 0));
-        GS_PUT(queueWrite, GS_FRAME_2, GS_SET_FRAME(frameBase, D_004C8390.frame_width / 64, D_004C8390.psm, 0xFF000000));
+        GS_PUT(queueWrite, GS_FRAME_1, GS_SET_FRAME(frameBase, gRenderStateBlock.frame_width / 64, gRenderStateBlock.psm, 0));
+        GS_PUT(queueWrite, GS_FRAME_2, GS_SET_FRAME(frameBase, gRenderStateBlock.frame_width / 64, gRenderStateBlock.psm, 0xFF000000));
         *queueCount = queueIndex + (((u32)queueWrite - (u32)queueStart) >> 4);
         nmlPacketAddGsFlush();
     }
@@ -4816,8 +4816,8 @@ void pxyDrawSeparateBatches(int drawMode, u32 frameBase)
         queueIndex = xglDirectQueueCount;
         cursor = (u64 *) &xglDirectQueueBuffer[queueIndex];
         start = cursor;
-        GS_PUT(cursor, GS_FRAME_1, GS_SET_FRAME(frameBase, D_004C8390.frame_width / 64, D_004C8390.psm, 0));
-        GS_PUT(cursor, GS_FRAME_2, GS_SET_FRAME(frameBase, D_004C8390.frame_width / 64, D_004C8390.psm, 0xFF000000));
+        GS_PUT(cursor, GS_FRAME_1, GS_SET_FRAME(frameBase, gRenderStateBlock.frame_width / 64, gRenderStateBlock.psm, 0));
+        GS_PUT(cursor, GS_FRAME_2, GS_SET_FRAME(frameBase, gRenderStateBlock.frame_width / 64, gRenderStateBlock.psm, 0xFF000000));
         xglDirectQueueCount = queueIndex + (((u32) cursor - (u32) start) >> 4);
     }
     nmlPacketAddGsFlush();
@@ -4848,8 +4848,8 @@ void pxyDrawSeparateBatches(int drawMode, u32 frameBase)
         queueIndex = xglDirectQueueCount;
         cursor = (u64 *) &xglDirectQueueBuffer[queueIndex];
         start = cursor;
-        GS_PUT(cursor, GS_FRAME_1, GS_SET_FRAME(frameBase, D_004C8390.frame_width / 64, D_004C8390.psm, 0));
-        GS_PUT(cursor, GS_FRAME_2, GS_SET_FRAME(frameBase, D_004C8390.frame_width / 64, D_004C8390.psm, 0xFF000000));
+        GS_PUT(cursor, GS_FRAME_1, GS_SET_FRAME(frameBase, gRenderStateBlock.frame_width / 64, gRenderStateBlock.psm, 0));
+        GS_PUT(cursor, GS_FRAME_2, GS_SET_FRAME(frameBase, gRenderStateBlock.frame_width / 64, gRenderStateBlock.psm, 0xFF000000));
         xglDirectQueueCount = queueIndex + (((u32) cursor - (u32) start) >> 4);
     }
     nmlPacketAddGsFlush();
@@ -5007,12 +5007,12 @@ void func_001AA828(XglPacket *packet) {
         pairs[count].registerValue = 0;
         pairs[count++].registerAddress = GS_TEXFLUSH;
         pairs[count].registerValue =
-            GS_SET_BITBLTBUF(D_004C8390.flip_base << 5, FRAME_COPY_BUFFER_WIDTH, D_004C8390.psm,
-                             D_004C8390.display_buffer_base << 5, FRAME_COPY_BUFFER_WIDTH, D_004C8390.psm);
+            GS_SET_BITBLTBUF(gRenderStateBlock.flip_base << 5, FRAME_COPY_BUFFER_WIDTH, gRenderStateBlock.psm,
+                             gRenderStateBlock.display_buffer_base << 5, FRAME_COPY_BUFFER_WIDTH, gRenderStateBlock.psm);
         pairs[count++].registerAddress = GS_BITBLTBUF;
         pairs[count].registerValue = 0;
         pairs[count++].registerAddress = GS_TRXPOS;
-        pairs[count].registerValue = GS_SET_TRXREG(D_004C8390.frame_width, D_004C8390.frame_height);
+        pairs[count].registerValue = GS_SET_TRXREG(gRenderStateBlock.frame_width, gRenderStateBlock.frame_height);
         pairs[count++].registerAddress = GS_TRXREG;
         pairs[count].registerValue = GS_TRXDIR_LOCAL_TO_LOCAL;
         pairs[count++].registerAddress = GS_TRXDIR;
@@ -5042,8 +5042,8 @@ void nmlModelConstruct(void)
     pxyResetBatchTables();
     CONSTRUCT_CIRCLR_SHADOW();
     pxyState.frameCopyRequest = 0;
-    D_004C8390.finalPacketCallbacks[RENDER_CALLBACK_PXY_FRAME_COPY] = func_001AA828;
-    D_004C8390.finalPacketCallbacks[RENDER_CALLBACK_PXY_ENTRY_GROUP] = pxyPlayEntryGroupFive;
+    gRenderStateBlock.finalPacketCallbacks[RENDER_CALLBACK_PXY_FRAME_COPY] = func_001AA828;
+    gRenderStateBlock.finalPacketCallbacks[RENDER_CALLBACK_PXY_ENTRY_GROUP] = pxyPlayEntryGroupFive;
 }
 
 /* ---- data of this TU (scaffold items recovered in C) ---- */

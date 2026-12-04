@@ -47,7 +47,7 @@ void *xglCdReadRecordAllocate(struct CdFileRequest *fileRequest) {
     if (fileSize < 0) {
         return 0;
     }
-    fileBuffer = func_001B6520(fileSize);
+    fileBuffer = poolBlockAlloc(fileSize);
     if (fileBuffer == 0) {
         return 0;
     }
@@ -55,21 +55,21 @@ void *xglCdReadRecordAllocate(struct CdFileRequest *fileRequest) {
     if (xglCdReadRecordPrepare(fileRequest) != 0) {
         return fileBuffer;
     }
-    func_001B6798(fileBuffer);
+    poolBlockFree(fileBuffer);
     return 0;
 }
 
-/* Pumps the CD control loop while func_001B60B8(channel) reports queued requests; debugPrint selects the
+/* Pumps the CD control loop while xglCdReadQueuedCount(channel) reports queued requests; debugPrint selects the
    on-screen debug line and sleep, otherwise the CD control thread runs. callback, if set, is called first. */
 extern char D_00550290[];
 void xglCdControlThread(void);
-s32 func_001B60B8(s32 slot);
+s32 xglCdReadQueuedCount(s32 slot);
 
-void func_001B5F28(s32 channel, s32 debugPrint, void (*callback)(s32)) {
+void xglCdWaitQueueDrain(s32 channel, s32 debugPrint, void (*callback)(s32)) {
     s32 remaining;
 
     for (;;) {
-        remaining = func_001B60B8(channel);
+        remaining = xglCdReadQueuedCount(channel);
         if (remaining == 0) {
             break;
         }
@@ -127,7 +127,7 @@ s32 func_001B6018(s32 slot) {
 
 
 /* Sum of the queued-request counts: one channel for slot 0..2, all three channels for any other slot. */
-s32 func_001B60B8(s32 slot) {
+s32 xglCdReadQueuedCount(s32 slot) {
     s32 total;
     s32 i;
 
@@ -184,7 +184,7 @@ s32 xglCdReadQueueAdd(struct CdFileRequest *fileRequest) {
     s32 nextQueuedCount;
     s32 head;
 
-    if (func_001B60B8(fileRequest->channel) == 0x40) {
+    if (xglCdReadQueuedCount(fileRequest->channel) == 0x40) {
         return 0;
     }
     channel = fileRequest->channel;
@@ -196,7 +196,7 @@ s32 xglCdReadQueueAdd(struct CdFileRequest *fileRequest) {
     nextQueuedCount = *queuedCountPtr + 1;
     *head_ptr = next_head;
     *queuedCountPtr = nextQueuedCount;
-    if (func_001B60B8(3) < 2) {
+    if (xglCdReadQueuedCount(3) < 2) {
         xglCdReadQueueService();
     }
     return 1;
@@ -224,7 +224,7 @@ int xglCdReadChannelNext(int channel)
     int *head;
     struct CdFileRequest *fileRequest;
 
-    if (func_001B60B8(channel) == 0) {
+    if (xglCdReadQueuedCount(channel) == 0) {
         return 0;
     }
     head = &gXglCdReadQueueHead[channel];

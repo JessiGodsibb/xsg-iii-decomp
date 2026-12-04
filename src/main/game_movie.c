@@ -348,16 +348,16 @@ int caption_convert(char *text)
     return writeCursor - text;
 }
 
-/* The decoder context of func_00193028 / func_001930A8 (source data, then the decoded pixels). */
+/* The decoder context of pngContextInit / pngContextReadInfo (source data, then the decoded pixels). */
 typedef struct PngContext {
     u8 *source;
     void *pixels;
     u8 unk_08[0x58];
 } PngContext;
 
-void func_00193028(PngContext *context, void *workBuffer);
-void func_001930A8(PngContext *context);
-void func_001932A8(PngContext *context, void *pixels);
+void pngContextInit(PngContext *context, void *workBuffer);
+void pngContextReadInfo(PngContext *context);
+void pngContextReadImage(PngContext *context, void *pixels);
 
 /*
  * Parses one caption record line at `cursor`: three time arguments (frames,
@@ -478,11 +478,11 @@ char *func_001B28C0(char *cursor, int *frames, char *out)
                 if (out != 0) {
                     context.source = (u8 *)CAPTION_PNG_WORK_ADDRESS;
                     context.pixels = (u8 *)captionPlayMode.buf + index * CAPTION_IMAGE_BYTES;
-                    func_00193028(&context, (u8 *)CAPTION_PNG_WORK_ADDRESS);
+                    pngContextInit(&context, (u8 *)CAPTION_PNG_WORK_ADDRESS);
                     context.source += CAPTION_PNG_FILE_OFFSET;
                     xglCdReadFile(path, context.source, 0, CD_NOTIFY_CURRENT);
-                    func_001930A8(&context);
-                    func_001932A8(&context, context.pixels);
+                    pngContextReadInfo(&context);
+                    pngContextReadImage(&context, context.pixels);
                     times[0] = (int)context.pixels;
                 }
                 entry[1] = times[0];
@@ -555,7 +555,7 @@ int func_001B2E18(char *name, char *buf)
     do {
         p = func_001B28C0(p, &frames, 0);
     } while (p != 0);
-    captionPlayMode.buf = func_001B6520(captionPlayMode.count * CAPTION_IMAGE_BYTES);
+    captionPlayMode.buf = poolBlockAlloc(captionPlayMode.count * CAPTION_IMAGE_BYTES);
     p = buf;
     while (*p++ != 0) {
     }
@@ -929,7 +929,7 @@ void GameSynopsisDrawPanel(GameSynopsisPanel *panel, int x, int y, int alpha);
  * implicit int function), and declaring it earlier changes func_001B3548's code. */
 #include "main/control_entry.h"
 
-extern XglRenderStateBlock D_004C8390;
+extern XglRenderStateBlock gRenderStateBlock;
 
 void redraw_frame(void *framebuffer);
 
@@ -958,10 +958,10 @@ void movieCopyDisplayPage(void)
     u32 value;
 
     packet = xglPacketGetCurrent();
-    D_004ADB10[3].reg[0] = (u64)(0x24020000 | (D_004C8390.prev_dispfb_base << 5)) | ((u64)0xE400 << 20);
+    D_004ADB10[3].reg[0] = (u64)(0x24020000 | (gRenderStateBlock.prev_dispfb_base << 5)) | ((u64)0xE400 << 20);
     sceVif1PkCnt(packet, 0);
     sceVif1PkAddDataN(packet, D_004ADB10, 0x14);
-    value = D_004C8390.work_buffer_base | 0x80000;
+    value = gRenderStateBlock.work_buffer_base | 0x80000;
     D_004ADB60[3].reg[0] = value;
     D_004ADB60[7].tagWords[0] = 0x8FF8;
     D_004ADB60[7].tagWords[1] = 0x8DF7;
@@ -970,7 +970,7 @@ void movieCopyDisplayPage(void)
     D_004ADB60[7].tagWords[0] = 0x7FF8;
     D_004ADB60[7].tagWords[1] = 0x7FF7;
     sceVif1PkAddDataN(packet, D_004ADB60, 0x20);
-    value = D_004C8390.prev_dispfb_base | 0x80000;
+    value = gRenderStateBlock.prev_dispfb_base | 0x80000;
     D_004ADBE0[3].reg[0] = value;
     sceVif1PkAddDataN(packet, D_004ADBE0, 0x10);
 }
@@ -992,7 +992,7 @@ void DrawImage(u8 *framebuffer)
     /* BITBLTBUF: destination page buffer_select << 5, destination width 8
      * (512 pixels) in bits 48-53. */
     msb = 0x8000;
-    movieImageBitbltPacket.doublewords[4] = ((u64)D_004C8390.display_buffer_base << 37) | (msb << 36);
+    movieImageBitbltPacket.doublewords[4] = ((u64)gRenderStateBlock.display_buffer_base << 37) | (msb << 36);
 
     sceVif1PkCnt(packet, 0);
     sceVif1PkAddDataN(packet, movieImageBitbltPacket.doublewords, 0x18);
@@ -1052,7 +1052,7 @@ void DrawBack(int alpha)
     nonnegative_alpha = alpha < 0 ? 0 : alpha;
     gs_frame_address_bits = 0xc800;
     movieBackdropPacket.doublewords[6] =
-        (0x24120000 | (D_004C8390.work_buffer_base << 5)) |
+        (0x24120000 | (gRenderStateBlock.work_buffer_base << 5)) |
         (gs_frame_address_bits << 0x13);
     movieBackdropPacket.doublewords[8] = (nonnegative_alpha << 32) | 100;
     FlushCache(0);
@@ -1270,12 +1270,12 @@ void gameOverScreen(void)
     int counter;
     XglPacket *packet;
 
-    func_0018F1D0();
+    soundChannelsReset();
     soundSlotsReset();
     movieCopyDisplayPage();
     xglSleep();
     xglRenderClearDepth();
-    buffer = (u8 *)func_001B6520(SCREEN_BUFFER_SIZE);
+    buffer = (u8 *)poolBlockAlloc(SCREEN_BUFFER_SIZE);
     xglGetLanguageCode(D_004ADEAC);
     xglCdReadFile(&D_004ADEAC[-4], buffer + SCREEN_JPEG_OFFSET, 0, CD_NOTIFY_DUMMY);
     memset(&request, 0, sizeof(request));
@@ -1317,7 +1317,7 @@ void gameOverScreen(void)
     soundSlotsReset();
     xglSleep();
     xglSleep();
-    func_001B6798(buffer);
+    poolBlockFree(buffer);
 }
 
 extern unsigned char movieTextHeaderString[];
@@ -1359,12 +1359,12 @@ void movieIntermissionScreen(void)
         return;
     }
     GAME_LOOP_BLOCK->pendingMovie = 0;
-    func_0018F1D0();
+    soundChannelsReset();
     soundSlotSetVolume(0, 0, 8);
     soundSlotSetVolume(1, 0, 8);
     while (xglCdServiceIfPending() != 0) {
     }
-    buffer = (u8 *)func_001B6520(SCREEN_BUFFER_SIZE);
+    buffer = (u8 *)poolBlockAlloc(SCREEN_BUFFER_SIZE);
     movieDst = buffer + INTERMISSION_FILE_OFFSET;
     D_004ADF20[9] = pendingCount / 10 + '0';
     D_004ADF20[10] = pendingCount % 10 + '0';
@@ -1404,7 +1404,7 @@ void movieIntermissionScreen(void)
             xglSleep();
             DrawImage(buffer);
             if (saveScreenRun(4) != 0) {
-                func_001B6798(buffer);
+                poolBlockFree(buffer);
                 buffer = 0;
                 break;
             }
@@ -1439,7 +1439,7 @@ void movieIntermissionScreen(void)
     }
     xglSleep();
     if (buffer != 0) {
-        func_001B6798(buffer);
+        poolBlockFree(buffer);
     }
     if (quit == 0 && saveStateIndexGet() == 0xF0) {
         func_001B4B88(2);
@@ -1491,7 +1491,7 @@ s32 func_001B4B88(s32 mode)
     if (mode > 0x10) {
         work = (u8 *)DISC_CHANGE_FIXED_WORK_ADDRESS;
     } else {
-        work = func_001B6520(SCREEN_BUFFER_SIZE + workSize);
+        work = poolBlockAlloc(SCREEN_BUFFER_SIZE + workSize);
     }
     cursor = work;
     if (workSize > 0) {
@@ -1597,7 +1597,7 @@ s32 func_001B4B88(s32 mode)
         soundWorkSource(1, 0, 0);
     }
     if (mode < 0x10) {
-        func_001B6798(work);
+        poolBlockFree(work);
     }
     return result;
 }
@@ -1730,8 +1730,8 @@ int synopsisLoad(int baseAddress)
     context.pixels = (Rgba8 *)SYNOPSIS_PNG_PIXELS_ADDRESS;
     context.source = base;
     xglCdReadFile(D_00551124, base, 0, CD_NOTIFY_DUMMY);
-    func_00193028(&context, workBuffer);
-    func_001930A8(&context);
+    pngContextInit(&context, workBuffer);
+    pngContextReadInfo(&context);
     /* Blend the decoded overlay into the background (weights out of 0x80). */
     src = context.pixels;
     dst = (Rgba8 *)(synopsisCrossfadeState.imageAddress + SYNOPSIS_BLEND_OFFSET);
@@ -1908,7 +1908,7 @@ void synopsisViewer(void *arg)
     if (arg != 0) {
         table = (SynopsisTable *)arg;
     } else {
-        table = (SynopsisTable *)func_001B6520(SYNOPSIS_VIEWER_BUFFER_SIZE);
+        table = (SynopsisTable *)poolBlockAlloc(SYNOPSIS_VIEWER_BUFFER_SIZE);
         seVoiceStartDefault(4);
     }
     row = synopsisLoad((int)table);
@@ -1948,6 +1948,6 @@ void synopsisViewer(void *arg)
     xglSleep();
     synopsisCrossfadeState.imageAddress = 0;
     if (arg == 0) {
-        func_001B6798(table);
+        poolBlockFree(table);
     }
 }

@@ -100,7 +100,7 @@ segments:
       - [0x904C8, c, cur_matrix_asm]
       - [0x90D58, c, model_calc_clip]
       - [0x90F48, c, pxy_profile_049]
-      - [0x91200, c, rg_heap_debug]
+      - [0x91200, c, heap_test]
       - [0x92B98, c, tu051]
       - [0x932A8, c, game_movie]
       - [0x96B50, c, game_over_059]
@@ -162,7 +162,7 @@ segments:
       - [0xD62C0, c, tu128]
       - [0xD8900, c, tu129]
       - [0xDAAD0, c, tu130]
-      - [0xDAB78, c, sef]
+      - [0xDAB78, c, seft]
       - [0xE4B18, c, sef_132]
       - [0xE8B20, c, vu0_vector]
       - [0xE8CB0, c, vu0_matrix]
@@ -228,6 +228,7 @@ segments:
       - [0x12E1A8, c, TiWater]
       - [0x12F348, c, tu209]
       - [0x12F678, c, XenoActorEvent]
+      - [0x1317E8, c, XenoActorEvent_Effect]
       - [0x132278, c, XenoActorEvent_ReadItem]
       - [0x133358, c, tu215]
       - [0x1334A8, c, tu216]
@@ -236,7 +237,7 @@ segments:
       - [0x139760, c, glow]
       - [0x139A58, c, gif_state_model]
       - [0x139B30, c, tu221]
-      - [0x139E30, c, test_222]
+      - [0x139E30, c, test]
       - [0x139F68, c, xgl_vu1_regs]
       - [0x13A078, c, xgl_matrix_axes]
       - [0x13A2A0, c, nml_packet_add_225]
@@ -443,6 +444,7 @@ segments:
       - [0x2C81D0, data, tu193]
       - [0x2C8280, data, tu166]
       - [0x2C8300, data, XenoActorEvent]
+      - [0x2CC480, data, XenoActorEvent_Effect]
       - [0x2CC490, data, XenoActorEvent_ReadItem]
       - [0x2CC640, data, gifState]
       - [0x2CC7C0, data, tu221]
@@ -484,7 +486,7 @@ segments:
       - [0x2E9090, data, sdv]
       - [0x2E9180, data, tu129]
       - [0x2E91F0, data, tu128]
-      - [0x333D80, data, sef]
+      - [0x333D80, data, seft]
       - [0x356380, data, sef_132]
       - [0x356440, data, sv_get_image_item]
       - [0x38E6A0, data, srs]
@@ -515,7 +517,7 @@ segments:
       - [0x3A9414, data, tu051]
       - [0x3A9510, data, tu038]
       - [0x3A9A80, data, nml_model_set]
-      - [0x3A9B20, data, rg_heap_debug]
+      - [0x3A9B20, data, heap_test]
       - [0x3A9F20, data, TiDrawCollision]
       - [0x3AA820, data, TiDrawJoint]
       - [0x3AAA00, data, TiGlobalColl]
@@ -604,11 +606,12 @@ segments:
       - [0x41A020, rodata, EventViewer]
       - [0x41A380, rodata, tu209]
       - [0x41A3A8, rodata, XenoActorEvent]
-      - [0x41A9B0, rodata, XenoActorEvent_ReadItem]
+      - [0x41A460, rodata, XenoActorEvent_Effect]
+      - [0x41A560, rodata, XenoActorEvent_ReadItem]
       - [0x41AB38, rodata, tu215]
       - [0x41AB50, rodata, gifState]
       - [0x41ABA0, rodata, tu221]
-      - [0x41ADF8, rodata, test_222]
+      - [0x41ADF8, rodata, test]
       - [0x41AF48, rodata, BlendTest]
       - [0x41B0C0, rodata, CFLLightTest]
       - [0x41B2C0, rodata, CullingTest]
@@ -657,7 +660,7 @@ segments:
       - [0x41F920, rodata, sdv]
       - [0x41FA90, rodata, tu127]
       - [0x41FEC8, rodata, tu128]
-      - [0x41FEE0, rodata, sef]
+      - [0x41FEE0, rodata, seft]
       - [0x420230, rodata, sv_scene_flags]
       - [0x420258, rodata, sv_get_image_item]
       - [0x4204A0, rodata, draw_list]
@@ -689,7 +692,7 @@ segments:
       - [0x422DC8, rodata, pxy_profile_037]
       - [0x422DE0, rodata, nml_model_set]
       - [0x422EA0, rodata, pxy_packet_state]
-      - [0x423178, rodata, rg_heap_debug]
+      - [0x423178, rodata, heap_test]
       - [0x4236C0, rodata, TiCameraSolver]
       - [0x423770, rodata, TiDrawCollision]
       - [0x4237A0, rodata, TiDrawJoint]
@@ -764,6 +767,7 @@ segments:
       - [0x430680, lit4, tu168]
       - [0x430694, lit4, EventViewer]
       - [0x4306BC, lit4, XenoActorEvent]
+      - [0x4306DC, lit4, XenoActorEvent_Effect]
       - [0x4306E0, lit4, gifState]
       - [0x4306FC, lit4, xgl_vu1_regs]
       - [0x430708, lit4, CFLLightTest]
@@ -805,7 +809,7 @@ segments:
       - [0x430C54, lit4, sdv]
       - [0x430CC4, lit4, tu128]
       - [0x430CDC, lit4, tu129]
-      - [0x430CF0, lit4, sef]
+      - [0x430CF0, lit4, seft]
       - [0x430D70, lit4, sef_132]
       - [0x430D88, lit4, sv_get_image_item]
       - [0x430D8C, lit4, tu147]
@@ -904,6 +908,7 @@ segments:
       - [0x431C70, sdata, tu169]
       - [0x431C88, sdata, EventViewer]
       - [0x431CB8, sdata, XenoActorEvent]
+      - [0x431CC0, sdata, XenoActorEvent_Effect]
       - [0x431CE0, sdata, XenoActorEvent_ReadItem]
       - [0x431CE4, sdata, gifState]
       - [0x431D24, sdata, tu221]
@@ -937,7 +942,7 @@ segments:
       - [0x43201C, sdata, tu119]
       - [0x432024, sdata, sc_get]
       - [0x43203C, sdata, sdv]
-      - [0x432040, sdata, sef]
+      - [0x432040, sdata, seft]
       - [0x4320AC, sdata, sef_132]
       - [0x4320B8, sdata, sv_scene_flags]
       - [0x4320C0, sdata, sv_get_image_item]
@@ -961,7 +966,7 @@ segments:
       - [0x432230, sdata, tu038]
       - [0x432240, sdata, nml_model_set]
       - [0x432250, sdata, pxy_packet_state]
-      - [0x4322A8, sdata, rg_heap_debug]
+      - [0x4322A8, sdata, heap_test]
       - [0x4322B4, sdata, TiGlobalColl]
       - [0x4322B8, sdata, TiVu0]
       - [0x4322C0, sdata, TiXacAnimCurve]
@@ -999,7 +1004,7 @@ segments:
       - { type: sbss, vram: 0x00551458, name: tu175 }
       - { type: sbss, vram: 0x0055146C, name: EventViewer }
       - { type: sbss, vram: 0x00551470, name: gifState }
-      - { type: sbss, vram: 0x00551474, name: test_222 }
+      - { type: sbss, vram: 0x00551474, name: test }
       - { type: sbss, vram: 0x00551478, name: TiWater }
       - { type: sbss, vram: 0x0055147C, name: TiWatSim }
       - { type: sbss, vram: 0x00551484, name: tu298 }
@@ -1017,7 +1022,7 @@ segments:
       - { type: sbss, vram: 0x00551500, name: sb_vm }
       - { type: sbss, vram: 0x0055150C, name: filter }
       - { type: sbss, vram: 0x00551510, name: sc_get }
-      - { type: sbss, vram: 0x00551514, name: sef }
+      - { type: sbss, vram: 0x00551514, name: seft }
       - { type: sbss, vram: 0x00551518, name: sv_get_image_item }
       - { type: sbss, vram: 0x00551550, name: srs }
       - { type: sbss, vram: 0x00551554, name: game_movie }
@@ -1112,7 +1117,7 @@ segments:
       - { type: bss, vram: 0x0062F4D0, name: sc_get }
       - { type: bss, vram: 0x0062F830, name: sdv }
       - { type: bss, vram: 0x0065CBC0, name: sdv_packet }
-      - { type: bss, vram: 0x0065DB20, name: sef }
+      - { type: bss, vram: 0x0065DB20, name: seft }
       - { type: bss, vram: 0x0076C480, name: sef_132 }
       - { type: bss, vram: 0x0076D4D0, name: sv_get_image_item }
       - { type: bss, vram: 0x00771198, name: srs }
@@ -1134,7 +1139,7 @@ segments:
       - { type: bss, vram: 0x008C06B0, name: pxy_profile_037 }
       - { type: bss, vram: 0x008C28B0, name: nml_model_set }
       - { type: bss, vram: 0x008E2670, name: pxy_packet_state }
-      - { type: bss, vram: 0x008E26D0, name: rg_heap_debug }
+      - { type: bss, vram: 0x008E26D0, name: heap_test }
       - { type: bss, vram: 0x008E5790, name: TiDrawJoint }
       - { type: bss, vram: 0x008E5A90, name: TiWindBase }
       - { type: bss, vram: 0x008E5D10, name: tu347 }

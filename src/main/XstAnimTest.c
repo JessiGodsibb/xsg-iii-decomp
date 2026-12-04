@@ -33,10 +33,10 @@ const XstAnimTestPathTable gXstAnimTestActorPaths = {
     }
 };
 extern PadRecord PadData[2];
-XenoActor *func_0028D670(void);
+XenoActor *XenoActorAlloc(void);
 int XenoActorRebuildBuffers(XenoActor *actor);
-void func_002911C0(void);
-void func_002912B0(void);
+void XenoActorDoit(void);
+void XenoActorDisp(void);
 void XenoActorPoolInitDefault(void);
 void XenoActorReleaseAll(void);
 void XenoActorSetHoldFlag(void);
@@ -76,7 +76,7 @@ void XstAnimTestMain(void) {
     camera->cameraState = 2;
     xglCameraSetPadPort(camera, 0);
 
-    mapActor = func_0028D670();
+    mapActor = XenoActorAlloc();
     if (mapActor == 0) {
         assertFailed("pMap", "XstAnimTest.euc.c", 52);
     }
@@ -90,7 +90,7 @@ void XstAnimTestMain(void) {
     }
 
     for (i = 0; i < 2; i++) {
-        actors[i] = func_0028D670();
+        actors[i] = XenoActorAlloc();
         actorPaths = &actorPathTable.actor[i];
         actors[i]->rsrc[XAct_Rsrc_MDL] = testLoadFile(&loadCursor, actorPaths->mdl);
         actors[i]->rsrc[XAct_Rsrc_TEX] = testLoadFile(&loadCursor, actorPaths->tex);
@@ -132,7 +132,7 @@ void XstAnimTestMain(void) {
                 holdMode = 2;
             }
             if (holdMode != 1) {
-                func_002911C0();
+                XenoActorDoit();
             }
             if (holdMode == 1) {
                 XenoActorSetHoldFlag();
@@ -142,7 +142,7 @@ void XstAnimTestMain(void) {
             if (holdMode == 2) {
                 holdMode = 1;
             }
-            func_002912B0();
+            XenoActorDisp();
             xglSleep();
         } while ((PadData[0].heldAndPressed & (PAD_SELECT | (PAD_START << 16))) !=
                  (PAD_SELECT | (PAD_START << 16)));

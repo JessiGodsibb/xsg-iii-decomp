@@ -548,7 +548,7 @@ void debugSeTester(void)
         seVoiceStartDefault(D_003E63F8[D_00550B10] + D_00550B14);
     }
     if (buttons & PAD_CROSS) {
-        func_0018F1D0();
+        soundChannelsReset();
     }
     sprintf(textBuffer, gDebugCursorString);
     xglFontDebugPrintf(0x8, D_00550B0C * 8 + 0x18, textBuffer);

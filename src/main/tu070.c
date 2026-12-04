@@ -72,7 +72,7 @@ typedef struct SectionOwner {
     u8 *sectionD; /* 0x530 */
 } SectionOwner;
 
-void *func_001B6918(void *fromBlock, s32 fieldNumber, s32 wantedValue, s32 fieldMask);
+void *poolBlockFindByTag(void *fromBlock, s32 fieldNumber, s32 wantedValue, s32 fieldMask);
 s32 poolBlockTagWordGet(void *payloadAddr, s32 fieldNumber);
 /* Fills the four section pointers from the payload block offsets that are marked present. */
 s32 payloadSectionsLocate(SectionOwner *self, void *handle);
@@ -88,9 +88,9 @@ s32 payloadSectionsLoad(SectionOwner *self, s32 blockValue) {
     if (blockValue == 0) {
         return 1;
     }
-    handle = func_001B6918(0, 1, blockValue, -1);
+    handle = poolBlockFindByTag(0, 1, blockValue, -1);
     if (handle == 0) {
-        handle = func_001B6918(0, 0, blockValue, -1);
+        handle = poolBlockFindByTag(0, 0, blockValue, -1);
         if (handle == 0) {
             return 0;
         }
@@ -148,9 +148,9 @@ s32 func_001C0A48(SectionOwner *self, s32 blockValue, s32 flag) {
     if (blockValue == 0) {
         return 1;
     }
-    handle = func_001B6918(0, 1, blockValue, -1);
+    handle = poolBlockFindByTag(0, 1, blockValue, -1);
     if (handle == 0) {
-        handle = func_001B6918(0, 0, blockValue, -1);
+        handle = poolBlockFindByTag(0, 0, blockValue, -1);
         if (handle == 0) {
             return 0;
         }

@@ -121,8 +121,8 @@ s32 sefInitRecordPools(s32 recordPoolMemory)
 
 extern s32 D_00551050;
 extern s32 D_00551058;
-extern char D_003935C0[];
-extern char D_003635C0[];
+extern char gSceneMode0File[];
+extern char gSceneMode1File[];
 void sefResetEffectWorld(void);
 void eBattleWinInit(s32 value);
 void svSceneFlagsSet(s32 flags);
@@ -131,7 +131,7 @@ void svRegisterResourceFile(s32 value, s32 *buffer);
 
 /*
  * Scene setup by sceneMode: 0 clears scene flag 1 and takes the file at
- * D_003935C0, 1 sets it and takes the file at D_003635C0, 2 only sets it.
+ * gSceneMode0File, 1 sets it and takes the file at gSceneMode1File, 2 only sets it.
  * A file, when chosen, is passed to svRegisterResourceFile with its size.
  */
 void sefSetSceneMode(s32 sceneMode) {
@@ -158,10 +158,10 @@ void sefSetSceneMode(s32 sceneMode) {
     eBattleWinInit(0);
     if (sceneMode == 0) {
         svSceneFlagsClear(1);
-        filePath = D_003935C0;
+        filePath = gSceneMode0File;
     } else if (sceneMode == 1) {
         svSceneFlagsSet(1);
-        filePath = D_003635C0;
+        filePath = gSceneMode1File;
     } else if (sceneMode == 2) {
         svSceneFlagsSet(1);
     }

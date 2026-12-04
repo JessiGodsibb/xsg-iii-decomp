@@ -36,7 +36,7 @@ typedef struct SefFlagBlock {
 
 extern SefFlagBlock gGameLoopRuntimeStorage;
 
-/* Clears the status words of D_004C8390; takes no argument. */
+/* Clears the status words of gRenderStateBlock; takes no argument. */
 void sefResetDrawState(void);
 
 /* One spawn request (the argument of sefSpawnEffectFromRequest); the unk_ words keep their offsets. */

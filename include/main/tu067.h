@@ -17,7 +17,7 @@ typedef struct SceneData {
     int subSceneOffset;
 } SceneData;
 
-/* The stage model allocated by func_0028D670 (an actor record, cf. XenoActor in include/main/xenoActor.h). Kept as a
+/* The stage model allocated by XenoActorAlloc (an actor record, cf. XenoActor in include/main/xenoActor.h). Kept as a
  * local view: the published type changes the emitted order. */
 typedef struct StageModel {
     u8 unmodeled_00[0x20];

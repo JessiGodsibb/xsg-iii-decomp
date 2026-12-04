@@ -1,15 +1,19 @@
 {
  "provenance": "estimated",
  "text": {
-  "ov01/tu000": [
+  "ov01/boot_display": [
    "0x00a80000",
    "0x00a80008"
   ],
-  "ov01/tu001": [
+  "ov01/logo": [
    "0x00a80008",
+   "0x00a80d90"
+  ],
+  "ov01/title": [
+   "0x00a80d90",
    "0x00a820d0"
   ],
-  "ov01/tu002": [
+  "ov01/frame_end_hook": [
    "0x00a820d0",
    "0x00a820d8"
   ]

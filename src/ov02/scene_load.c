@@ -3,22 +3,22 @@
 #include "main/xgl_render.h"
 #include "ov02/unit_tbl.h"
 #include "ov02/unit_side_table.h"
-#include "ov02/tu065.h"
-#include "ov02/tu061.h"
-#include "ov02/tu057.h"
-#include "ov02/tu044.h"
-#include "ov02/tu043.h"
-#include "ov02/tu042.h"
-#include "ov02/tu040.h"
-#include "ov02/tu023.h"
-#include "ov02/tu019.h"
-#include "ov02/tu017.h"
-#include "ov02/tu016.h"
-#include "ov02/tu015.h"
-#include "ov02/tu008.h"
-#include "ov02/tu007.h"
-#include "ov02/tu005.h"
-#include "ov02/tu000.h"
+#include "ov02/kaogura.h"
+#include "ov02/unit_cmd.h"
+#include "ov02/battle_counters.h"
+#include "ov02/mons_session.h"
+#include "ov02/battle_model_load.h"
+#include "ov02/unit_target_submit.h"
+#include "ov02/formation_records.h"
+#include "ov02/scene_layout_text.h"
+#include "ov02/targeting_slot.h"
+#include "ov02/exp_record.h"
+#include "ov02/battle_drops.h"
+#include "ov02/battle_unit_slots.h"
+#include "ov02/target_queue.h"
+#include "ov02/battle_noop_callbacks.h"
+#include "ov02/battle_roster.h"
+#include "ov02/battle_advance.h"
 #include "ov02/scene_load.h"
 #include "ov02/sb_natives_unit_037.h"
 #include "ov02/obj_slot.h"
@@ -27,8 +27,8 @@
 #include "ov02/calc.h"
 #include "ov02/boost_gauge.h"
 #include "ov02/battle_slot.h"
-#include "ov02/tu041.h"
-#include "ov02/tu048.h"
+#include "ov02/combat_session_place.h"
+#include "ov02/battle_sound_slots.h"
 #include "main/battle_shared.h"
 #include "shared.h"
 #include "main/control_entry.h"
@@ -36,25 +36,22 @@
 #include "main/res_get_path.h"
 #include "main/tu105.h"
 #include "ov02/tu012.h"
-#include "ov02/tu030.h"
+#include "ov02/battle_turn_order.h"
 #include "ov02/tu060.h"
-#include "ov02/tu011.h"
-#include "ov02/tu053.h"
-#include "ov02/tu010.h"
-#include "ov02/tu024.h"
+#include "ov02/battle_sef.h"
+#include "ov02/battle_think.h"
+#include "ov02/battle_text.h"
+#include "ov02/unit_motion.h"
 
 struct XenoActor;
 void gifStateEnableEffect(void);
 void nmlModelEnableSubWindow0(void);
 int sefCheckLoad(void);
 
-#define SAVE_STACK_LEVEL_CELLS 5  /* cells per SaveStack level */
-#define SAVE_STACK_LEVELS 4       /* levels of a SaveStack (a push to this depth is refused) */
-
 struct SaveStack;
 
 struct DataFileRecord {
-    int loaded_index;
+    int loadedIndex;
     char *fileBuffer;
     int fileSize;
 };
@@ -90,7 +87,7 @@ struct DataMotionFile {
     unsigned char unmodeled_0C[0xC];
 };
 
-/* The voice files of a slot at +0x130: the prj record (loaded_index is the voice) and the vsf record. */
+/* The voice files of a slot at +0x130: the prj record (loadedIndex is the voice) and the vsf record. */
 struct BattleUnitFiles {
     struct DataFileHead head;
     int id;
@@ -98,7 +95,7 @@ struct BattleUnitFiles {
     /* Up to four models, one DataModelFiles from +0x10 (index 0 is the unit itself) and one motion file from +0xD0. */
     struct DataModelFiles models[4];
     struct DataMotionFile motions[4];
-    struct DataFileRecordPair voice_files;
+    struct DataFileRecordPair voiceFiles;
 };
 
 /* One map of a stream: the pxy and txy files (0x18 bytes). */
@@ -123,17 +120,13 @@ struct DataStreamEntry *dataStreamOpen(int count, int small_buffer);
 int unitEffectSlotAcquire(int key);
 struct BattleUnitFiles *dataUnitFileLoad(int id);
 void dataCdArenaOpen(void);
-/* The path of the battle sound file of an action code, in dataPathBuf; null when the code has none. */
 struct BattleUnit;
 int dataCdSync(void);
 int battleHeapProbeLargeAlloc(void);
 struct BattleUnitFiles;
 int unitBindActors(BattleUnit *unit, struct BattleUnitFiles *slot);
 
-/* A unit has three child units (and three slot flags, one per child); the command table has 40 handlers. */
-#define UNIT_CHILD_COUNT 3
-
-/* Command-table indices (unitCommandTable in X2 src/ov01/unit_cmd.c) that the unit move and mode handlers store as step status. */
+/* Unit command-table indices that the unit move and mode handlers store as step status. */
 enum {
     UNIT_CMD_MODE_DISPATCH = 0x0A,
     UNIT_CMD_JUMP_EFFECT = 0x0B,    /* unitCmdEva: issues UNIT_CMD_MOVE_CHA_JUMP and effect 0xB */
@@ -178,9 +171,9 @@ void objEnCurCreateAtOrigin(void);
 /* One 0x14-byte record of battlePartyTable (one per party slot; tgtSelectInit sets up three). The record doubles as the
  * party spawn record: scene_load spawns the unit charaId at position and turns it to direction, and the debug config and
  * the plPosInit/plDirInit natives edit the same words. */
-typedef struct TgtSlot TgtSlot;
+typedef struct BattleSpawnRecord BattleSpawnRecord;
 
-struct TgtSlot {
+struct BattleSpawnRecord {
     int charaId;                            /* +0x00: party member id of the slot (the PLAYERn row of the debug config) */
     int position;                           /* +0x04: spawn position index; tgtSelectInit numbers the slots 0 to 2 */
     int direction;                          /* +0x08: facing in degrees 0..360; starts at 180 */
@@ -189,7 +182,7 @@ struct TgtSlot {
 };
 
 int cfEventGet(void);
-TgtSlot *battlePartyListGet(void);
+BattleSpawnRecord *battlePartyListGet(void);
 void battleStartBonusApply(void);
 BattleUnit *selectPL(BattleUnit *keep);
 int battleLoadIsDone(void);
@@ -249,11 +242,11 @@ extern struct MonsActorRecord *monsSlotHandle;
 /* The unit being spawned and its data slot (dataUnitFileLoad), kept between the spawn, load and await steps. */
 extern struct BattleUnitFiles *battleCurSlot;
 extern BattleUnit *battleCurUnit;
-/* Party and enemy spawn cursors and their record lists (battlePartyListGet, monsTblGet; both lists hold TgtSlot spawn records). */
+/* Party and enemy spawn cursors and their record lists (battlePartyListGet, monsTblGet; both lists hold BattleSpawnRecord spawn records). */
 extern int battlePartyIndex;
 extern int battleEnemyIndex;
-extern TgtSlot *battleEnemyList;
-extern TgtSlot *battlePartyList;
+extern BattleSpawnRecord *battleEnemyList;
+extern BattleSpawnRecord *battlePartyList;
 /* Load thread stack (battleLoadBlockStart, battleLoadRequest), load-done flag and owner of the pending load. */
 extern unsigned char loadThreadStack[0x1000];
 extern int battleLoadDone;
@@ -314,6 +307,13 @@ void battleStepAwaitPartyLoad(struct SaveStack *saveStack);
 /* streamPlayByKey key of the line a party member says when the battle starts. */
 #define BATTLE_START_STREAM 6
 
+/* Party slots of the formation: tgtSelectInit sets up three party records. */
+#define BATTLE_PARTY_SLOT_COUNT 3
+/* battleStepAwaitReadyThreshold waits for the ready count to reach its starting count plus this step. */
+#define BATTLE_READY_COUNT_STEP 0x2D
+/* Frames battleStepStartFrameWait waits before it sends the scratchpad parameters. */
+#define BATTLE_START_WAIT_FRAMES 60
+
 void func_00A98330(void);
 
 void func_1D1300(void);
@@ -324,15 +324,16 @@ extern int gSavedBoostStock;
 
 extern int gSavedBoostProgress;
 
+/* Resets the battle: its tables, counters, sound and actor table, then clears the saved boost stock and progress. */
 void battleInit(void) {
     battleResetCallbacksAndTables();
     sceneScriptNoOp();
     soundSlotTableClear();
-    ov02DataSectionsLoad();
+    battleDataSectionsLoad();
     battleSceneDone = 0;
-    ov02ExpRecordsInit();
+    expRecordsInit();
     func_00A98330();
-    ov02BattleCountersClear();
+    battleCountersClear();
     sbClearVmTables();
     func_1D1300();
     bgmInitEntry();
@@ -341,6 +342,7 @@ void battleInit(void) {
     unitActorTableBuild();
 }
 
+/* Resets the scene script no-op and the sound slot table. */
 void sceneSetupPair(void) {
     sceneScriptNoOp();
     soundSlotTableClear();
@@ -354,6 +356,7 @@ void battleStepChainStart(void)
     battleSceneDone = 0;
 }
 
+/* Non-zero once the battle scene is done (battleStepRelease sets battleSceneDone). */
 s32 battleSceneIsDone(void) {
     return battleSceneDone;
 }
@@ -362,6 +365,7 @@ s32 sefSetSceneMode(s32);
 void gifStateResetTimings(void);
 void battleEnterModeZero(void);
 void sceneSystemsInit(void);
+/* Resets every battle subsystem, then starts the step chain (battleStepChainStart). */
 void battleSceneInit(void) {
     battleEnterModeZero();
     sceneSystemsInit();
@@ -370,7 +374,7 @@ void battleSceneInit(void) {
     battleResetCallbacksAndTables();
     monsReadyCountReset();
     battleVPadReset();
-    ov02RecordNoOp();
+    battleRecordNoOp();
     boostGaugeTableInit();
     battleEntryClearPools();
     monsSlotsReset();
@@ -379,12 +383,13 @@ void battleSceneInit(void) {
     sbScriptImageInit();
     advanceInit();
     monsCommandQueuesInit();
-    ov02RecordQueueClear();
+    battleRecordQueueClear();
     targetingSlotTablesReset();
     sceneStateReset();
     battleStepChainStart();
 }
 
+/* Runs the battle scene loop (battleSceneLoop). */
 void sceneStartSubsystem(void) {
     battleSceneLoop();
 }
@@ -393,20 +398,22 @@ s32 srsReleaseEffectRecordsByKey(s32, s32);
 void sceneHookClear(void);
 s32 sbThreadsRelease(void *);
 
+/* Tears the battle scene down: releases the effect records under key 0x1003200A (kept as a number: its meaning is not
+ * proven), the script threads, the units and the monster slots, then the task and slot tables, and the boost save. */
 void battleSceneTeardown(void) {
     BattleUnit **activeUnits;
-    struct MonsActorRecord **monster_slot_list;
+    struct MonsActorRecord **monsterSlotList;
     BattleUnit *activeUnit;
-    struct MonsActorRecord *monster_slot;
+    struct MonsActorRecord *monsterSlot;
     s32 activeCount;
     s32 activeIndex;
-    void *thread_table;
+    void *threadTable;
 
     activeIndex = 0;
     srsReleaseEffectRecordsByKey(0x1003200A, 1);
     sefSetFogOverride(0, 0);
-    thread_table = sbScriptImageGet();
-    sbThreadsRelease(thread_table);
+    threadTable = sbScriptImageGet();
+    sbThreadsRelease(threadTable);
     activeCount = unitTblGet(2, &activeUnits);
     if (activeCount > 0) {
         do {
@@ -418,13 +425,13 @@ void battleSceneTeardown(void) {
         } while (activeIndex < activeCount);
     }
     activeIndex = 0;
-    activeCount = monsActiveSlotsGet(&monster_slot_list);
+    activeCount = monsActiveSlotsGet(&monsterSlotList);
     if (activeCount > 0) {
         do {
-            monster_slot = monster_slot_list[activeIndex];
+            monsterSlot = monsterSlotList[activeIndex];
             activeIndex += 1;
-            if (monster_slot != 0) {
-                monsterRelease(monster_slot);
+            if (monsterSlot != 0) {
+                monsterRelease(monsterSlot);
             }
         } while (activeIndex < activeCount);
     }
@@ -436,27 +443,29 @@ void battleSceneTeardown(void) {
     xglSleep();
 }
 
+/* Busy wait for as many iterations as the scene state has items (itemCount); a timing loop, kept as written. */
 void sceneStateSpinWait(void) {
-    s32 spin_count;
+    s32 spinCount;
 
-    spin_count = sceneStateGet()->itemCount;
-    if (spin_count > 0) {
+    spinCount = sceneStateGet()->itemCount;
+    if (spinCount > 0) {
         do {
-            spin_count -= 1;
-        } while (spin_count != 0);
+            spinCount -= 1;
+        } while (spinCount != 0);
     }
 }
 
-s32 func_001B60B8(s32);
+s32 xglCdReadQueuedCount(s32);
 
+/* Pops once the CD queue of kind 3 (xglCdReadQueuedCount) is empty. */
 void battleStepAwaitSoundIdle(struct SaveStack *saveStack) {
-    if (func_001B60B8(3) == 0) {
+    if (xglCdReadQueuedCount(3) == 0) {
         battleStackPop(saveStack);
     }
 }
 
-void battleStepAwaitLoads(struct SaveStack *saveStack)
-{
+/* Pops once the sound slots are idle (soundSlotCurrentIdle). */
+void battleStepAwaitLoads(struct SaveStack *saveStack) {
     if (soundSlotCurrentIdle()) {
         battleStackPop(saveStack);
     }
@@ -464,41 +473,43 @@ void battleStepAwaitLoads(struct SaveStack *saveStack)
 
 void battleStepWaitFrames(struct SaveStack *saveStack);
 
+/* Counts down the frames kept in cell 0 of the step stack, one per call, and pops once none are left. */
 void battleStepWaitFrames(struct SaveStack *saveStack) {
-    s32 frames_left;
+    s32 framesLeft;
 
-    frames_left = battleStackGetSlot(saveStack, 0);
-    if (frames_left <= 0) {
+    framesLeft = battleStackGetSlot(saveStack, 0);
+    if (framesLeft <= 0) {
         battleStackPop(saveStack);
         return;
     }
-    battleStackSetSlot(saveStack, 0, frames_left - 1);
+    battleStackSetSlot(saveStack, 0, framesLeft - 1);
 }
 
 void func_00A9DD70(void);
 int sbImageLinkImports(void *key);
 void battleStepBuildFormation(struct SaveStack *saveStack);
 
-void battleStepSceneScript(struct SaveStack *saveStack)
-{
-    void *script_key;
+/* Resets the sound slots, installs func_00A9DD70 as the script handler and starts the battle script image. The
+ * step never leaves when the script imports do not link. */
+void battleStepSceneScript(struct SaveStack *saveStack) {
+    void *scriptKey;
 
     soundSlotSystemReset();
     soundSlotsInit();
     gSceneScriptHandlerBlock->scriptHandler = func_00A9DD70;
-    script_key = sbScriptImageGet();
-    if (sbImageLinkImports(script_key) == 0) {
+    scriptKey = sbScriptImageGet();
+    if (sbImageLinkImports(scriptKey) == 0) {
         for (;;) {
         }
     }
-    sbStartImage(script_key);
+    sbStartImage(scriptKey);
     battleStackSetSuccessorStep(saveStack, battleStepBuildFormation);
 }
 
 void battleStepPlaceUnits(struct SaveStack *saveStack);
 
-void battleStepBuildFormation(struct SaveStack *saveStack)
-{
+/* Waits until the monster model binds, then builds the formation and goes to battleStepPlaceUnits. */
+void battleStepBuildFormation(struct SaveStack *saveStack) {
     if (monsterModelBind(monsterSpawn((void *) monsValueGet())) == 0) {
         return;
     }
@@ -508,45 +519,47 @@ void battleStepBuildFormation(struct SaveStack *saveStack)
 
 void battleStepShowUnits(struct SaveStack *saveStack);
 
+/* Spawns the party members (the first BATTLE_PARTY_SLOT_COUNT party records) and the enemies (up to BATTLE_ENEMY_MAX
+ * enemy records) that have a character id, places them, then refreshes the boost gauge maxima. */
 void battleStepPlaceUnits(struct SaveStack *saveStack) {
-    s32 party_chara_id;
-    s32 enemy_chara_id;
-    BattleUnit *party_unit;
-    BattleUnit *enemy_unit;
-    s32 party_index;
-    s32 enemy_index;
-    FormationRecord *party_record;
-    FormationRecord *enemy_record;
+    s32 partyCharaId;
+    s32 enemyCharaId;
+    BattleUnit *partyUnit;
+    BattleUnit *enemyUnit;
+    s32 partyIndex;
+    s32 enemyIndex;
+    FormationRecord *partyRecord;
+    FormationRecord *enemyRecord;
 
-    party_record = partyRecordTableGet();
-    for (party_index = 0; party_index < 3; party_index++) {
-        party_chara_id = party_record->entryId;
-        if (party_chara_id != 0) {
-            party_unit = unitPlayerCreate(party_chara_id);
-            unitSetTargetPercent(party_unit, party_record->x, party_record->z);
-            unitSetPositionPercent(party_unit, party_record->x, party_record->z);
-            unitSetFacing(party_unit, party_record->facing);
-            if (unitModelBind(party_unit, party_chara_id) != 0) {
-                unitRefreshPhase(party_unit);
-                unitSetDrawFlagTree(party_unit);
+    partyRecord = partyRecordTableGet();
+    for (partyIndex = 0; partyIndex < BATTLE_PARTY_SLOT_COUNT; partyIndex++) {
+        partyCharaId = partyRecord->entryId;
+        if (partyCharaId != 0) {
+            partyUnit = unitPlayerCreate(partyCharaId);
+            unitSetTargetPercent(partyUnit, partyRecord->x, partyRecord->z);
+            unitSetPositionPercent(partyUnit, partyRecord->x, partyRecord->z);
+            unitSetFacing(partyUnit, partyRecord->facing);
+            if (unitModelBind(partyUnit, partyCharaId) != 0) {
+                unitRefreshPhase(partyUnit);
+                unitSetDrawFlagTree(partyUnit);
             }
         }
-        party_record += 1;
+        partyRecord += 1;
     }
-    enemy_record = enemyRecordTableGet();
-    for (enemy_index = 0; enemy_index < 5; enemy_index++) {
-        enemy_chara_id = enemy_record->entryId;
-        if (enemy_chara_id != 0) {
-            enemy_unit = unitEnemyCreate(enemy_chara_id);
-            unitSetTargetPercent(enemy_unit, enemy_record->x, enemy_record->z);
-            unitSetPositionPercent(enemy_unit, enemy_record->x, enemy_record->z);
-            unitSetFacing(enemy_unit, enemy_record->facing);
-            if (unitModelBind(enemy_unit, enemy_chara_id) != 0) {
-                unitRefreshPhase(enemy_unit);
-                unitSetDrawFlagTree(enemy_unit);
+    enemyRecord = enemyRecordTableGet();
+    for (enemyIndex = 0; enemyIndex < BATTLE_ENEMY_MAX; enemyIndex++) {
+        enemyCharaId = enemyRecord->entryId;
+        if (enemyCharaId != 0) {
+            enemyUnit = unitEnemyCreate(enemyCharaId);
+            unitSetTargetPercent(enemyUnit, enemyRecord->x, enemyRecord->z);
+            unitSetPositionPercent(enemyUnit, enemyRecord->x, enemyRecord->z);
+            unitSetFacing(enemyUnit, enemyRecord->facing);
+            if (unitModelBind(enemyUnit, enemyCharaId) != 0) {
+                unitRefreshPhase(enemyUnit);
+                unitSetDrawFlagTree(enemyUnit);
             }
         }
-        enemy_record += 1;
+        enemyRecord += 1;
     }
     sbThreadPostValue(3, 0);
     boostGaugeUpdateMax(0);
@@ -560,11 +573,12 @@ void battleStepAwaitSounds(struct SaveStack *saveStack);
 
 extern s32 gBattleReadyCountBase;
 
-void battleStepShowUnits(struct SaveStack *saveStack)
-{
-    struct MonsActorRecord **slots;
+/* Shows the monster actors and the units, plays the start-mode event message (the string id is 0x3A for start mode
+ * bit 4, 0x3B for bit 1, 0x3C for bit 2; the ids are kept as numbers), then goes to battleStepAwaitSounds. */
+void battleStepShowUnits(struct SaveStack *saveStack) {
+    struct MonsActorRecord **monsterSlots;
     BattleUnit **activeUnits;
-    s32 count;
+    s32 activeUnitTotal;
     s32 i;
     s32 eventFlag;
 
@@ -580,15 +594,15 @@ void battleStepShowUnits(struct SaveStack *saveStack)
         eventFlag = (battleStartModeGet() & 2) ? 0x3C : 0;
     }
     if (eventFlag != 0) {
-        ov02SetEventFlag(stringTableGet(eventFlag));
+        battleSetEventFlag(stringTableGet(eventFlag));
     }
 
     i = 0;
-    monsActiveSlotsGet(&slots);
-    monsSlotShowActor(slots[0]);
-    count = unitTblGet(2, &activeUnits);
-    if (count > 0) {
-        for (; i < count; i++) {
+    monsActiveSlotsGet(&monsterSlots);
+    monsSlotShowActor(monsterSlots[0]);
+    activeUnitTotal = unitTblGet(2, &activeUnits);
+    if (activeUnitTotal > 0) {
+        for (; i < activeUnitTotal; i++) {
             if (activeUnits[i] != 0) {
                 battleUnitRefreshActionCode(activeUnits[i]);
                 unitClearDrawFlagTree(activeUnits[i]);
@@ -602,6 +616,8 @@ void battleStepShowUnits(struct SaveStack *saveStack)
 
 void battleStepAwaitReadyThreshold(struct SaveStack *saveStack);
 
+/* Starts the next sound slot each call. Plays a random unit sound unless the start mode has bit 2 or threadFlags bit
+ * 4 is set; with no sound left it pushes battleStepAwaitLoads. */
 void battleStepAwaitSounds(struct SaveStack *saveStack) {
     if (soundSlotLoadNext() != 0) {
         soundSlotStartIfFlag();
@@ -618,12 +634,13 @@ void battleStepAwaitSounds(struct SaveStack *saveStack) {
 
 s32 stateIsReady(void);
 void battleStepFirstTurn(struct SaveStack *saveStack);
+/* Goes to battleStepFirstTurn once the monster ready count has risen by BATTLE_READY_COUNT_STEP. */
 void battleStepAwaitReadyThreshold(struct SaveStack *saveStack) {
     s32 readyCountBase;
 
     if (stateIsReady() != 0) {
         readyCountBase = gBattleReadyCountBase;
-        if (monsReadyCountGet() >= (readyCountBase + 0x2D)) {
+        if (monsReadyCountGet() >= (readyCountBase + BATTLE_READY_COUNT_STEP)) {
             battleStackSetSuccessorStep(saveStack, battleStepFirstTurn);
         }
     }
@@ -633,24 +650,25 @@ void setValueAndFlush(s32 value);
 
 void battleStepAwaitContextUpdate(struct SaveStack *saveStack);
 
-void battleStepFirstTurn(struct SaveStack *saveStack)
-{
-    s32 value;
+/* Resets the event flags, awards the start boost, and sets up the turn order and the pad before the context update. */
+void battleStepFirstTurn(struct SaveStack *saveStack) {
+    s32 boostAward;
 
-    ov02ResetEventFlagsNow();
-    value = battleStartBoostAward();
-    if (value > 0) {
-        setValueAndFlush(value);
+    battleResetEventFlagsNow();
+    boostAward = battleStartBoostAward();
+    if (boostAward > 0) {
+        setValueAndFlush(boostAward);
     }
     battleTurnOrderInit();
     dataVPadReset();
     gSbThreadBlock.resumeAction = 0;
-    ov02PendingCommit();
+    battlePendingCommit();
     battleStackSetSuccessorStep(saveStack, battleStepAwaitContextUpdate);
 }
 
 void battleStepAwaitUnitsIdle(struct SaveStack *saveStack);
 
+/* Goes to battleStepAwaitUnitsIdle once advanceUpdate reports the context is updated. */
 void battleStepAwaitContextUpdate(struct SaveStack *saveStack) {
     if (advanceUpdate() != 0) {
         battleStackSetSuccessorStep(saveStack, battleStepAwaitUnitsIdle);
@@ -661,9 +679,10 @@ void battleStepStartFrameWait(struct SaveStack *saveStack);
 
 void battleStepCheckUnitsReady(struct SaveStack *saveStack);
 
-void battleStepAwaitUnitsIdle(struct SaveStack *saveStack)
-{
-    if (unitCountFlagged(2) != 0)
+/* Waits for the flagged units and the primary sound slot to be idle, then goes to battleStepStartFrameWait when
+ * threadFlags bit 4 is set, else to battleStepCheckUnitsReady. */
+void battleStepAwaitUnitsIdle(struct SaveStack *saveStack) {
+    if (unitCountCommandActive(2) != 0)
         return;
     if (soundSlotPrimaryActive() != 0)
         return;
@@ -677,17 +696,18 @@ void battleStepAwaitUnitsIdle(struct SaveStack *saveStack)
 
 void battleStepLoadScratchpadParams(struct SaveStack *saveStack);
 
-void battleStepStartFrameWait(struct SaveStack *saveStack)
-{
+/* Waits BATTLE_START_WAIT_FRAMES frames, then goes to battleStepLoadScratchpadParams. */
+void battleStepStartFrameWait(struct SaveStack *saveStack) {
     battleStackSetSuccessorStep(saveStack, battleStepLoadScratchpadParams);
     battleStackPush(saveStack, battleStepWaitFrames);
-    battleStackSetSlot(saveStack, 0, 60);
+    battleStackSetSlot(saveStack, 0, BATTLE_START_WAIT_FRAMES);
 }
 
 extern s32 gSceneScratchpadParams;
 s32 scratchpadSendCmd23Mode1(s32 *);
 void battleStepAwaitPendingCount(struct SaveStack *saveStack);
 
+/* Sends the scene scratchpad parameters (command 23, mode 1), then goes to battleStepAwaitPendingCount. */
 void battleStepLoadScratchpadParams(struct SaveStack *saveStack) {
     scratchpadSendCmd23Mode1(&gSceneScratchpadParams);
     battleStackSetSuccessorStep(saveStack, battleStepAwaitPendingCount);
@@ -696,14 +716,17 @@ void battleStepLoadScratchpadParams(struct SaveStack *saveStack) {
 s32 slotRecord2CountDiff(void);
 void battleStepRelease(struct SaveStack *saveStack);
 
+/* Goes to battleStepRelease once the slot record count difference is below 3. */
 void battleStepAwaitPendingCount(struct SaveStack *saveStack) {
     if (slotRecord2CountDiff() < 3) {
         battleStackSetSuccessorStep(saveStack, battleStepRelease);
     }
 }
 
+/* Goes to battleStepRelease when no unit is flagged (side 2), or when the advance status is 1 and circle or cross is
+ * pressed. */
 void battleStepCheckUnitsReady(struct SaveStack *saveStack) {
-    if ((unitCountFlagged(2) == 0) || ((advanceStatusGet() == 1) && ((dataVPadReadButtons(1) == PAD_CIRCLE) || (dataVPadReadButtons(1) == PAD_CROSS)))) {
+    if ((unitCountCommandActive(2) == 0) || ((advanceStatusGet() == 1) && ((dataVPadReadButtons(1) == PAD_CIRCLE) || (dataVPadReadButtons(1) == PAD_CROSS)))) {
         battleStackSetSuccessorStep(saveStack, battleStepRelease);
     }
 }
@@ -712,13 +735,16 @@ void scratchpadSendCmd23Mode0(s32 *params);
 
 extern s32 gBattleEndScratchpadCommand[];
 
-extern XglRenderStateBlock D_004C8390;
+extern XglRenderStateBlock gRenderStateBlock;
 
+/* Ends the battle scene: releases the callback slot, marks battleSceneDone, keeps the advance status as the resume
+ * action, clears the battle final packet callback and stops the sound. Runs the end scratchpad command when threadFlags
+ * bit 4 is set. */
 void battleStepRelease(struct SaveStack *saveStack) {
     battleCallbackSlotRelease(saveStack);
     battleSceneDone = 1;
     gSbThreadBlock.resumeAction = advanceStatusGet();
-    D_004C8390.finalPacketCallbacks[RENDER_FINAL_CALLBACK_BATTLE] = 0;
+    gRenderStateBlock.finalPacketCallbacks[RENDER_FINAL_CALLBACK_BATTLE] = 0;
     soundSlotsShutdown();
     soundSlotStopEvent();
     if (gSbThreadBlock.threadFlags & 4) {

@@ -31,7 +31,7 @@ extern PoolBlockTag *gPoolActiveTagHead;
 extern s32 D_0055029C;
 
 /* Initialises the pool: the whole region becomes one free block (blockUnits excludes its own header). */
-void func_001B64D8(PoolBlockTag *poolBase, unsigned int poolBytes) {
+void poolInit(PoolBlockTag *poolBase, unsigned int poolBytes) {
     PoolBlockTag *blockTag;
 
     gPoolActiveTagHead = poolBase;
@@ -46,9 +46,9 @@ void func_001B64D8(PoolBlockTag *poolBase, unsigned int poolBytes) {
 /*
  * Allocates size bytes from the pool: best-fit search of the block list (an exact fit ends it), the chosen block
  * becomes live and the unused tail is split off as a new free block. Returns the payload, or 0 when nothing fits.
- * An unknown block magic aborts the search after func_001B6AB0 reports the list.
+ * An unknown block magic aborts the search after poolBlockWalkReport reports the list.
  */
-void *func_001B6520(s32 size) {
+void *poolBlockAlloc(s32 size) {
     PoolBlockTag *next;
     unsigned int total;
     PoolBlockTag *blockTag;
@@ -71,7 +71,7 @@ void *func_001B6520(s32 size) {
                 }
             }
         } else if (blockTag->magic != POOL_BLOCK_MAGIC_LIVE) {
-            func_001B6AB0();
+            poolBlockWalkReport();
             break;
         }
         blockTag = blockTag->nextTag;
@@ -114,11 +114,11 @@ void *func_001B6628(void *payloadAddr, s32 size) {
 
     blockTag = (PoolBlockTag *)payloadAddr - 1;
     if (size == 0) {
-        func_001B6798(payloadAddr);
+        poolBlockFree(payloadAddr);
         return 0;
     }
     if (payloadAddr == 0) {
-        return func_001B6520(size);
+        return poolBlockAlloc(size);
     }
     unitsNeeded = ((unsigned int)size + 0x3F) >> POOL_BLOCK_UNIT_SHIFT;
     if (blockTag->blockUnits == unitsNeeded) {
@@ -126,12 +126,12 @@ void *func_001B6628(void *payloadAddr, s32 size) {
         return payloadAddr;
     }
     if (blockTag->blockUnits < unitsNeeded) {
-        result = func_001B6520(size);
+        result = poolBlockAlloc(size);
         if (result == 0) {
             return 0;
         }
         bcopy(payloadAddr, result, blockTag->blockUnits << POOL_BLOCK_UNIT_SHIFT);
-        func_001B6798(payloadAddr);
+        poolBlockFree(payloadAddr);
     } else {
         /* blockTag is reused for the split-off tail block (matches the original register use). */
         header = blockTag;
@@ -160,7 +160,7 @@ void *func_001B6628(void *payloadAddr, s32 size) {
     return result;
 }
 
-void func_001B6798(void *payload) {
+void poolBlockFree(void *payload) {
     PoolBlockTag *tag = payload;
     PoolBlockTag *other;
     if (tag == 0) return;
@@ -248,7 +248,7 @@ s32 poolBlockTagWordSet(void *payloadAddr, s32 fieldNumber, s32 storedWord) {
     return 0;
 }
 
-void *func_001B6918(void *previousPayload, s32 fieldNumber, s32 expected, s32 mask) {
+void *poolBlockFindByTag(void *previousPayload, s32 fieldNumber, s32 expected, s32 mask) {
     PoolBlockTag *blockTag;
 
     blockTag = gPoolActiveTagHead;
@@ -277,7 +277,7 @@ s32 poolReleaseMatching(s32 fieldNumber, s32 expected, s32 mask) {
         do {
             if ((blockTag->magic == POOL_BLOCK_MAGIC_LIVE) && ((blockTag->tagWords[fieldNumber] & mask) == expected)) {
                 releasedCount += 1;
-                func_001B6798(&blockTag->tagWords[12]);
+                poolBlockFree(&blockTag->tagWords[12]);
                 blockTag = gPoolActiveTagHead;
             } else {
                 blockTag = blockTag->nextTag;
@@ -297,7 +297,7 @@ s32 poolReleaseNonMatching(s32 fieldNumber, s32 expected, s32 mask) {
         do {
             if ((blockTag->magic == POOL_BLOCK_MAGIC_LIVE) && ((blockTag->tagWords[fieldNumber] & mask) != expected)) {
                 releasedCount += 1;
-                func_001B6798(&blockTag->tagWords[12]);
+                poolBlockFree(&blockTag->tagWords[12]);
                 blockTag = gPoolActiveTagHead;
             } else {
                 blockTag = blockTag->nextTag;
@@ -308,7 +308,7 @@ s32 poolReleaseNonMatching(s32 fieldNumber, s32 expected, s32 mask) {
 }
 
 /*
- * Inline form of poolBlockTagWordGet: the tag word fieldNumber of a live block, -1 otherwise. func_001B6AB0 reads
+ * Inline form of poolBlockTagWordGet: the tag word fieldNumber of a live block, -1 otherwise. poolBlockWalkReport reads
  * tag words through it; the extra RTL it leaves for the loop optimizer (later folded away) is what keeps
  * 0xCF800000 from being hoisted into a saved register, as in the original.
  */
@@ -329,7 +329,7 @@ static inline s32 tagWordGet(void *payloadAddr, s32 fieldNumber) {
  * Case order and the per-case continue statements are kept as written: they fix the original case-tree layout
  * and loop-invariant hoisting.
  */
-void func_001B6AB0(void) {
+void poolBlockWalkReport(void) {
     PoolBlockTag *blockTag;
     unsigned int key;
     signed char *name;

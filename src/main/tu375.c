@@ -169,7 +169,7 @@ s32 sceneLinkDraw(void) {
 }
 
 static unsigned char sceneLinkTable[1024];
-void func_001B5F28();
+void xglCdWaitQueueDrain();
 void xcBlockClear(void *block);
 
 /* Submits the scene link load command for sceneLinkTable. */
@@ -179,8 +179,8 @@ void sceneLinkSubmitPacket(void) {
     xcBlockClear(&packet);
     packet.key = 0x09000005;
     packet.buffer = sceneLinkTable;
-    func_001B70F0(&packet);
-    func_001B5F28(0, 0, 0);
+    xcLoadFile(&packet);
+    xglCdWaitQueueDrain(0, 0, 0);
 }
 
 s32 tableGetWord();

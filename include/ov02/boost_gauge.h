@@ -3,7 +3,7 @@
 #define INCLUDE_OV02_BOOST_GAUGE_H
 
 #include "shared.h"
-#include "ov02/tu071.h"
+#include "ov02/robo.h"
 #include "ov02/tu060.h"
 
 struct BoostGauge {

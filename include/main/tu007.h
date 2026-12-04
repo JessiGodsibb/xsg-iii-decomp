@@ -109,7 +109,7 @@ struct PadRecord {
 #define PAD_SOFT_RESET (PAD_SOFT_RESET_HELD | (PAD_START << 16))
 
 /* The 0x80-byte port record without PadRecord's unions, for a private copy of a record. Copying a PadRecord
- * (8-aligned) in ov02DebugCameraUpdate was compiled and gives only the aligned ld/sd loop (62 words differ); the
+ * (8-aligned) in debugCameraUpdate was compiled and gives only the aligned ld/sd loop (62 words differ); the
  * original tests the source alignment, and its pad accesses are not alias set 0, which the unions of PadRecord above
  * would give them. */
 typedef struct PadRecordUnaligned {
@@ -127,5 +127,9 @@ typedef struct PadRecordUnaligned {
 
 /* The PadData record of the port. */
 PadRecord *padGetPortData(u32 port);
+
+/* Constants of ov04/minigame_main.c. */
+#define PAD_AXIS_COUNT 4 /* axisDeadZone of each pad */
+#define PAD_AXIS_DEAD_ZONE 24
 
 #endif

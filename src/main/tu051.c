@@ -116,10 +116,10 @@ typedef union DefaultDispEnv {
 #define DISPLAY_CLEAR_DY_MASK ((s32) 0xFF800FFF)
 /* DX units per X offset step (Y moves one unit per step). */
 #define DISPLAY_DX_STEP 5
-/* DY added to the default environment while D_004C8390.progressiveMode is set. */
+/* DY added to the default environment while gRenderStateBlock.progressiveMode is set. */
 #define DISPLAY_START_DY_OFFSET 0x10
 
-extern XglRenderStateBlock D_004C8390;
+extern XglRenderStateBlock gRenderStateBlock;
 
 extern PadRecord PadData[2];
 
@@ -140,7 +140,7 @@ void monitorSetupRun(HeapOverviewRecord *overview)
     s32 dy;
 
     sceGsSetDefDispEnv(&defaultEnv.env, GS_PSMCT16, SCREEN_WIDTH, SCREEN_HEIGHT, 0, 0);
-    if (D_004C8390.progressiveMode != 0) {
+    if (gRenderStateBlock.progressiveMode != 0) {
         defaultEnv.env.firstDisplay.packed = (defaultEnv.env.firstDisplay.packed & DISPLAY_CLEAR_DY_MASK)
             | ((((s32) (defaultEnv.env.firstDisplay.packed >> DISPLAY_DY_SHIFT) & DISPLAY_DY_MASK) + DISPLAY_START_DY_OFFSET)
                 & DISPLAY_DY_MASK) << DISPLAY_DY_SHIFT;

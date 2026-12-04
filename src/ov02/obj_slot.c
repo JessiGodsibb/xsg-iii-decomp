@@ -3,12 +3,9 @@
 #include "ov02/battle_slot.h"
 #include "ov02/obj_slot.h"
 
-#define SAVE_STACK_LEVEL_CELLS 5  /* cells per SaveStack level */
-#define SAVE_STACK_LEVELS 4       /* levels of a SaveStack (a push to this depth is refused) */
-
 struct SaveStack;
 
-#include "ov02/tu030.h"
+#include "ov02/battle_turn_order.h"
 
 /* battleStackNew: takes a save stack from battleCallbackSlotClaim (battle_slot.h) and resets its depth and top. */
 struct SaveStack *battleStackNew(void) {

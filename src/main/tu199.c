@@ -11,7 +11,7 @@ void gifStateReset(void);
 void gifStateAddReg(int gifAddress, u64 gifData);
 void gifStateFlush(void);
 extern int D_00550D48;
-extern u16 D_004C8390[];
+extern u16 gRenderStateBlock[];
 
 /* Writes one GIF state block (A+D registers) and counts D_00550D48 down by 3 when it is
  * positive. */
@@ -27,8 +27,8 @@ void func_00245470(XglPacket *packet) {
         gifStateAddReg(71, 0x30000);
         gifStateAddReg(66, ((u64) D_00550D48 << 32) | 100);
         gifStateAddReg(20, 96);
-        gifStateAddReg(76, (u64) D_004C8390[11] | 0xff00000000080000ULL);
-        gifStateAddReg(6, 0x24020000ULL | ((u64) (D_004C8390[12] << 5)) | ((u64) 0xc800 << 19));
+        gifStateAddReg(76, (u64) gRenderStateBlock[11] | 0xff00000000080000ULL);
+        gifStateAddReg(6, 0x24020000ULL | ((u64) (gRenderStateBlock[12] << 5)) | ((u64) 0xc800 << 19));
         gifStateAddReg(1, (u64) D_00550D48 | ((u64) D_00550D48 << 8) | ((u64) D_00550D48 << 16) |
                               ((u64) D_00550D48 << 24) | 0x3f80000000000000ULL);
         gifStateAddReg(0, 342);

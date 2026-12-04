@@ -1157,7 +1157,7 @@ void soundSlotSetVolume(s32 soundSlotNumber, s32 level, s32 rampStep);
 void soundSlotSetPause(s32 soundSlotNumber, s32 level);
 s32 soundSlotStatus(s32 soundSlotNumber);
 void soundSlotStartNumbered(s32 soundSlotNumber, void *moviePath);
-void func_001B5F28(s32, s32, s32);
+void xglCdWaitQueueDrain(s32, s32, s32);
 void movieOverlayEntrySetEnabled(void *block, s32 mode);
 s32 *movieCounterValueGet(s32 counterId);
 void movieOriginGet();
@@ -1237,7 +1237,7 @@ s32 movieChannelStart(s32 channel, s32 counterId, s32 moviePath, s32 textSource,
                 otherLayer->layerWord44 |= 0x800;
                 movieOverlayEntrySetType(otherLayerEntry, 1);
             } else {
-                func_001B5F28(2, 0, 0);
+                xglCdWaitQueueDrain(2, 0, 0);
             }
         }
         gMovieSound.soundState = 0;
@@ -1349,7 +1349,7 @@ typedef struct MovieText24 {
 
 s32 func_0030C108(s32 value);
 s32 func_0030E4FC();
-s32 func_0030EF48();
+s32 stringFindLastChar();
 s32 strlen();
 
 /* Debug text selector over the ';'-separated list written into D_0055B270 (format D_00531050, from text): the pad moves between entries (up and down) and changes the digit under the cursor (left and right). It draws the list as the text step at effectSlotTable + 0x14B0 and returns -1 while it runs; when the step is done it returns func_0030C108 of the chosen entry start. */
@@ -1363,14 +1363,14 @@ s32 movieDebugTextSelect(char *text) {
 
     if (!(effectSlotTable[0x1560] & 8)) {
         sprintf(D_0055B270, D_00531050, text, text);
-        D_005513F4 = func_0030EF48(D_0055B270, ';') + 1;
+        D_005513F4 = stringFindLastChar(D_0055B270, ';') + 1;
         D_005513F8 = func_0030E4FC(D_0055B270, 0) - 1;
     }
     if ((*(s32 *) (effectSlotTable + 0x14B0) & 6) == 0) {
         if (PadData[0].pressed & 0x2000) {
             D_005513F8 += 1;
             if (*(char *) D_005513F8 == 0) {
-                D_005513F8 = func_0030EF48(D_0055B270, ';') + 1;
+                D_005513F8 = stringFindLastChar(D_0055B270, ';') + 1;
             }
         }
         if (PadData[0].pressed & 0x8000) {
@@ -1771,10 +1771,10 @@ extern s32 movieCounterValues[];
 s32 movieCounterRowFind(s32 counterId);
 s32 movieCounterFindMostUsed(void);
 s32 xcBlockClear();
-s32 func_001B70F0();
+s32 xcLoadFile();
 void movieCounterSetValue(MovieCounterAssignment *counterAssignment);
 
-/* Returns the value word of counterId in movieCounterValues. When the counter has no row, it takes the row of counter 0, or the most used row, and registers the counter with func_001B70F0. */
+/* Returns the value word of counterId in movieCounterValues. When the counter has no row, it takes the row of counter 0, or the most used row, and registers the counter with xcLoadFile. */
 s32 *movieCounterValueGet(s32 counterId) {
     s32 callArgs[8];
     s32 row;
@@ -1792,7 +1792,7 @@ s32 *movieCounterValueGet(s32 counterId) {
     callArgs[1] = counterId;
     callArgs[2] = 0x00980000 + ((row * 3 * 17) << 11);
     callArgs[3] = (s32) movieCounterSetValue;
-    func_001B70F0(callArgs);
+    xcLoadFile(callArgs);
     movieCounterSlots[row].active = counterId;
     movieCounterSlots[row].counterValue = 0;
     movieCounterSlots[row].useCount = 1;

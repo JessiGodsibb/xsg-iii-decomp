@@ -13,7 +13,7 @@
 /* The index in BoardImage.cells of cell (group, row, column). */
 #define BOARD_CELL_INDEX(group, row, column) ((row) * BOARD_COLUMNS + (group) * (BOARD_ROWS * BOARD_COLUMNS) + (column))
 
-/* The board being played or edited, at gEntryCellTable (0x17D0 bytes). Cell (group, row, column) is
+/* The board being played or edited, at gBoardTable (0x17D0 bytes). Cell (group, row, column) is
    cells[row * 0x13 + group * 0x98 + column]. */
 typedef struct BoardImage {
     s16 cells[BOARD_CELL_COUNT];
@@ -34,13 +34,13 @@ typedef struct BoardImage {
     char hint[0x90];               /* 0x1740 */
 } BoardImage;
 
-extern BoardImage *gEntryCellTable;
+extern BoardImage *gBoardTable;
 
-/* A cell of the current board. Some functions only match through this function: gEntryCellTable->cells[cellIndex]
+/* A cell of the current board. Some functions only match through this function: gBoardTable->cells[cellIndex]
    gives another order of the address instructions. */
 static inline s16 *entryCellAt(s32 cellIndex)
 {
-    return &gEntryCellTable->cells[cellIndex];
+    return &gBoardTable->cells[cellIndex];
 }
 
 extern BoardImage *gSpareBoard; /* not sure: a spare board buffer (stage file loads, board swaps) */
@@ -245,5 +245,45 @@ typedef struct MovingActorTable {
 } MovingActorTable;
 
 extern MovingActorTable gMovingActorSlots;
+
+/* Moving actor slots, board cell kinds and the goal cells. */
+#define MOVING_ACTOR_SLOT_COUNT 4 /* gMovingActorSlots: the four moving actors */
+#define CELL_KIND_SLOPE_DIRECTION_0 2 /* slope cells 2..5: cellKind - 2 is the direction the slope faces */
+#define CELL_KIND_SLOPE_DIRECTION_1 3
+#define CELL_KIND_SLOPE_DIRECTION_2 4
+#define CELL_KIND_SLOPE_DIRECTION_3 5
+#define CELL_KIND_GIMMICK_FIRST 6 /* cells 6..13: gimmick cells, 6..9 the lift pad buttons circle, cross, triangle, square */
+#define CELL_KIND_GIMMICK_LAST 13
+#define CELL_KIND_FLOOR_FIRST 14 /* cells 14..23: walkable floor */
+#define CELL_KIND_FLOOR_LAST 23
+#define CELL_KIND_GOAL 23 /* the goal cell of the moving actors */
+#define CELL_KIND_GOAL_FIRST_CHARACTER 19 /* 19 + character id: the goal cell of that character */
+
+/* Constants of ov04/actor_reset.c. */
+#define MOVING_ACTOR_COUNT 4
+
+/* Constants of ov04/board_play.c. */
+#define SPAWN_POINT_COUNT 4
+
+/* Constants of ov04/board_setup.c. */
+#define BOARD_COUNT 102
+#define CELL_KIND_RAIL 24
+#define BOARD_INTERIOR_LAST_GROUP 17
+#define BOARD_INTERIOR_LAST_ROW 7
+#define BOARD_INTERIOR_LAST_COLUMN 17
+#define PLACED_RANDOM_BLOCK_COUNT 16
+
+/* Constants of ov04/options.c. */
+#define LIFT_TRAVEL_NONE -1 /* liftTravel of a lift that does not exist */
+
+/* Constants of ov04/password.c. */
+#define BOARD_CELL_START_FIRST 14 /* 14..18: the start cells, each kind is its value minus 14 */
+#define BOARD_CELL_START_END 19 /* the first cell kind after the start cells */
+#define BOARD_CELL_LIFT_FIRST 6 /* 6..9: a lift cell, 6 plus its LIFT kind (0..3) */
+#define BOARD_CELL_LIFT_END_FIRST 10 /* 10..13: the far end of a lift, 10 plus its kind */
+#define BOARD_CELL_LIFT_RAIL 0x18 /* the cells between a lift and its far end */
+
+/* Lift lanes: the four lift buttons. */
+#define LIFT_LANE_COUNT 4
 
 #endif

@@ -514,11 +514,19 @@
     },
     {
      "c_split": false,
-     "end": "0x003EB490",
+     "end": "0x003EB480",
      "ordinal": 211,
      "piece": "XenoActorEvent",
      "start": "0x003E7300",
      "tu": "XenoActorEvent"
+    },
+    {
+     "c_split": false,
+     "end": "0x003EB490",
+     "ordinal": 212,
+     "piece": "XenoActorEvent_Effect",
+     "start": "0x003EB480",
+     "tu": "XenoActorEvent_Effect"
     },
     {
      "c_split": false,
@@ -852,9 +860,9 @@
      "c_split": false,
      "end": "0x00475380",
      "ordinal": 131,
-     "piece": "sef",
+     "piece": "seft",
      "start": "0x00452D80",
-     "tu": "sef"
+     "tu": "seft"
     },
     {
      "c_split": false,
@@ -1100,9 +1108,9 @@
      "c_split": false,
      "end": "0x004C8F20",
      "ordinal": 50,
-     "piece": "rg_heap_debug",
+     "piece": "heap_test",
      "start": "0x004C8B20",
-     "tu": "rg_heap_debug"
+     "tu": "heap_test"
     },
     {
      "c_split": false,
@@ -1753,7 +1761,7 @@
     },
     {
      "c_split": false,
-     "end": "0x005399B0",
+     "end": "0x00539460",
      "ordinal": 211,
      "piece": "XenoActorEvent",
      "start": "0x005393A8",
@@ -1761,10 +1769,18 @@
     },
     {
      "c_split": false,
+     "end": "0x00539560",
+     "ordinal": 212,
+     "piece": "XenoActorEvent_Effect",
+     "start": "0x00539460",
+     "tu": "XenoActorEvent_Effect"
+    },
+    {
+     "c_split": false,
      "end": "0x00539B38",
      "ordinal": 214,
      "piece": "XenoActorEvent_ReadItem",
-     "start": "0x005399B0",
+     "start": "0x00539560",
      "tu": "XenoActorEvent_ReadItem"
     },
     {
@@ -1795,9 +1811,9 @@
      "c_split": false,
      "end": "0x00539F48",
      "ordinal": 222,
-     "piece": "test_222",
+     "piece": "test",
      "start": "0x00539DF8",
-     "tu": "test_222"
+     "tu": "test"
     },
     {
      "c_split": false,
@@ -2187,9 +2203,9 @@
      "c_split": false,
      "end": "0x0053F230",
      "ordinal": 131,
-     "piece": "sef",
+     "piece": "seft",
      "start": "0x0053EEE0",
-     "tu": "sef"
+     "tu": "seft"
     },
     {
      "c_split": false,
@@ -2443,9 +2459,9 @@
      "c_split": false,
      "end": "0x005426C0",
      "ordinal": 50,
-     "piece": "rg_heap_debug",
+     "piece": "heap_test",
      "start": "0x00542178",
-     "tu": "rg_heap_debug"
+     "tu": "heap_test"
     },
     {
      "c_split": false,
@@ -3032,11 +3048,19 @@
     },
     {
      "c_split": false,
-     "end": "0x0054F6E0",
+     "end": "0x0054F6DC",
      "ordinal": 211,
      "piece": "XenoActorEvent",
      "start": "0x0054F6BC",
      "tu": "XenoActorEvent"
+    },
+    {
+     "c_split": false,
+     "end": "0x0054F6E0",
+     "ordinal": 212,
+     "piece": "XenoActorEvent_Effect",
+     "start": "0x0054F6DC",
+     "tu": "XenoActorEvent_Effect"
     },
     {
      "c_split": false,
@@ -3370,9 +3394,9 @@
      "c_split": false,
      "end": "0x0054FD70",
      "ordinal": 131,
-     "piece": "sef",
+     "piece": "seft",
      "start": "0x0054FCF0",
-     "tu": "sef"
+     "tu": "seft"
     },
     {
      "c_split": false,
@@ -4151,11 +4175,19 @@
     },
     {
      "c_split": false,
-     "end": "0x00550CE0",
+     "end": "0x00550CC0",
      "ordinal": 211,
      "piece": "XenoActorEvent",
      "start": "0x00550CB8",
      "tu": "XenoActorEvent"
+    },
+    {
+     "c_split": false,
+     "end": "0x00550CE0",
+     "ordinal": 212,
+     "piece": "XenoActorEvent_Effect",
+     "start": "0x00550CC0",
+     "tu": "XenoActorEvent_Effect"
     },
     {
      "c_split": false,
@@ -4425,9 +4457,9 @@
      "c_split": false,
      "end": "0x005510AC",
      "ordinal": 131,
-     "piece": "sef",
+     "piece": "seft",
      "start": "0x00551040",
-     "tu": "sef"
+     "tu": "seft"
     },
     {
      "c_split": false,
@@ -4617,9 +4649,9 @@
      "c_split": false,
      "end": "0x005512B4",
      "ordinal": 50,
-     "piece": "rg_heap_debug",
+     "piece": "heap_test",
      "start": "0x005512A8",
-     "tu": "rg_heap_debug"
+     "tu": "heap_test"
     },
     {
      "c_split": false,
@@ -4920,9 +4952,9 @@
      "c_split": false,
      "end": "0x00551478",
      "ordinal": 222,
-     "piece": "test_222",
+     "piece": "test",
      "start": "0x00551474",
-     "tu": "test_222"
+     "tu": "test"
     },
     {
      "c_split": false,
@@ -5064,9 +5096,9 @@
      "c_split": false,
      "end": "0x00551518",
      "ordinal": 131,
-     "piece": "sef",
+     "piece": "seft",
      "start": "0x00551514",
-     "tu": "sef"
+     "tu": "seft"
     },
     {
      "c_split": false,
@@ -5823,9 +5855,9 @@
      "c_split": false,
      "end": "0x0076C480",
      "ordinal": 131,
-     "piece": "sef",
+     "piece": "seft",
      "start": "0x0065DB20",
-     "tu": "sef"
+     "tu": "seft"
     },
     {
      "c_split": false,
@@ -5999,9 +6031,9 @@
      "c_split": false,
      "end": "0x008E5790",
      "ordinal": 50,
-     "piece": "rg_heap_debug",
+     "piece": "heap_test",
      "start": "0x008E26D0",
-     "tu": "rg_heap_debug"
+     "tu": "heap_test"
     },
     {
      "c_split": false,
@@ -6142,7 +6174,7 @@
   "cur_matrix_asm",
   "model_calc_clip",
   "pxy_profile_049",
-  "rg_heap_debug",
+  "heap_test",
   "tu051",
   "game_movie",
   "game_over_059",
@@ -6204,7 +6236,7 @@
   "tu128",
   "tu129",
   "tu130",
-  "sef",
+  "seft",
   "sef_132",
   "vu0_vector",
   "vu0_matrix",
@@ -6270,6 +6302,7 @@
   "TiWater",
   "tu209",
   "XenoActorEvent",
+  "XenoActorEvent_Effect",
   "XenoActorEvent_ReadItem",
   "tu215",
   "tu216",
@@ -6278,7 +6311,7 @@
   "glow",
   "gif_state_model",
   "tu221",
-  "test_222",
+  "test",
   "xgl_vu1_regs",
   "xgl_matrix_axes",
   "nml_packet_add_225",
@@ -40818,9 +40851,9 @@
     },
     {
      "binding": "GLOBAL",
-     "name": "func_0018E940",
+     "name": "seBankInstall",
      "size": 560,
-     "splat_name": "func_0018E940",
+     "splat_name": "seBankInstall",
      "va": "0x0018e940",
      "name_basis": "address",
      "provenance": "estimated"
@@ -40836,9 +40869,9 @@
     },
     {
      "binding": "GLOBAL",
-     "name": "func_0018EBE8",
+     "name": "seBankBusy",
      "size": 60,
-     "splat_name": "func_0018EBE8",
+     "splat_name": "seBankBusy",
      "va": "0x0018ebe8",
      "name_basis": "address",
      "provenance": "estimated"
@@ -40935,9 +40968,9 @@
     },
     {
      "binding": "GLOBAL",
-     "name": "func_0018F098",
+     "name": "soundIdVoicesReset",
      "size": 128,
-     "splat_name": "func_0018F098",
+     "splat_name": "soundIdVoicesReset",
      "va": "0x0018f098",
      "name_basis": "address",
      "provenance": "estimated"
@@ -40962,9 +40995,9 @@
     },
     {
      "binding": "GLOBAL",
-     "name": "func_0018F1D0",
+     "name": "soundChannelsReset",
      "size": 88,
-     "splat_name": "func_0018F1D0",
+     "splat_name": "soundChannelsReset",
      "va": "0x0018f1d0",
      "name_basis": "address",
      "provenance": "estimated"
@@ -41088,9 +41121,9 @@
     },
     {
      "binding": "GLOBAL",
-     "name": "func_0018F7E8",
+     "name": "soundWorkBufferSize",
      "size": 56,
-     "splat_name": "func_0018F7E8",
+     "splat_name": "soundWorkBufferSize",
      "va": "0x0018f7e8",
      "name_basis": "address",
      "provenance": "estimated"
@@ -41160,9 +41193,9 @@
     },
     {
      "binding": "GLOBAL",
-     "name": "func_0018FAC8",
+     "name": "soundSongSelect",
      "size": 380,
-     "splat_name": "func_0018FAC8",
+     "splat_name": "soundSongSelect",
      "va": "0x0018fac8",
      "name_basis": "address",
      "provenance": "estimated"
@@ -41906,27 +41939,27 @@
     },
     {
      "binding": "GLOBAL",
-     "name": "func_00193028",
+     "name": "pngContextInit",
      "size": 128,
-     "splat_name": "func_00193028",
+     "splat_name": "pngContextInit",
      "va": "0x00193028",
      "name_basis": "address",
      "provenance": "estimated"
     },
     {
      "binding": "GLOBAL",
-     "name": "func_001930A8",
+     "name": "pngContextReadInfo",
      "size": 508,
-     "splat_name": "func_001930A8",
+     "splat_name": "pngContextReadInfo",
      "va": "0x001930a8",
      "name_basis": "address",
      "provenance": "estimated"
     },
     {
      "binding": "GLOBAL",
-     "name": "func_001932A8",
+     "name": "pngContextReadImage",
      "size": 444,
-     "splat_name": "func_001932A8",
+     "splat_name": "pngContextReadImage",
      "va": "0x001932a8",
      "name_basis": "address",
      "provenance": "estimated"
@@ -49282,9 +49315,9 @@
    "id": "main/tu050",
    "unit": "main",
    "ordinal": 50,
-   "name": "rg_heap_debug",
-   "path": "src/main/rg_heap_debug.c",
-   "scaffold_path": "scaffold/src/main/rg_heap_debug.c",
+   "name": "heap_test",
+   "path": "src/main/heap_test.c",
+   "scaffold_path": "scaffold/src/main/heap_test.c",
    "kind": "gcc",
    "mode": "c",
    "category": "game",
@@ -49622,7 +49655,7 @@
       {
        "c_split": false,
        "end": "0x004C8F20",
-       "name": "rg_heap_debug",
+       "name": "heap_test",
        "start": "0x004C8B20"
       }
      ],
@@ -49646,7 +49679,7 @@
       {
        "c_split": false,
        "end": "0x005426C0",
-       "name": "rg_heap_debug",
+       "name": "heap_test",
        "start": "0x00542178"
       }
      ],
@@ -49670,7 +49703,7 @@
       {
        "c_split": false,
        "end": "0x005512B4",
-       "name": "rg_heap_debug",
+       "name": "heap_test",
        "start": "0x005512A8"
       }
      ],
@@ -49694,7 +49727,7 @@
       {
        "c_split": false,
        "end": "0x008E5790",
-       "name": "rg_heap_debug",
+       "name": "heap_test",
        "start": "0x008E26D0"
       }
      ],
@@ -49720,7 +49753,7 @@
     "note": "X3 express port of X2 C (user 2026-11-20: express, sin revisi\u00f3n; los 1306 pares)",
     "source": {
      "kind": "file",
-     "path": "src/main/rg_heap_debug.c",
+     "path": "src/main/heap_test.c",
      "include_dirs": [
       "include"
      ]
@@ -50826,9 +50859,9 @@
     },
     {
      "binding": "GLOBAL",
-     "name": "func_001B5F28",
+     "name": "xglCdWaitQueueDrain",
      "size": 164,
-     "splat_name": "func_001B5F28",
+     "splat_name": "xglCdWaitQueueDrain",
      "va": "0x001b5f28",
      "name_basis": "address",
      "provenance": "estimated"
@@ -50862,9 +50895,9 @@
     },
     {
      "binding": "GLOBAL",
-     "name": "func_001B60B8",
+     "name": "xglCdReadQueuedCount",
      "size": 92,
-     "splat_name": "func_001B60B8",
+     "splat_name": "xglCdReadQueuedCount",
      "va": "0x001b60b8",
      "name_basis": "address",
      "provenance": "estimated"
@@ -51054,18 +51087,18 @@
    "functions": [
     {
      "binding": "GLOBAL",
-     "name": "func_001B64D8",
+     "name": "poolInit",
      "size": 68,
-     "splat_name": "func_001B64D8",
+     "splat_name": "poolInit",
      "va": "0x001b64d8",
      "name_basis": "address",
      "provenance": "estimated"
     },
     {
      "binding": "GLOBAL",
-     "name": "func_001B6520",
+     "name": "poolBlockAlloc",
      "size": 260,
-     "splat_name": "func_001B6520",
+     "splat_name": "poolBlockAlloc",
      "va": "0x001b6520",
      "name_basis": "address",
      "provenance": "estimated"
@@ -51081,9 +51114,9 @@
     },
     {
      "binding": "GLOBAL",
-     "name": "func_001B6798",
+     "name": "poolBlockFree",
      "size": 168,
-     "splat_name": "func_001B6798",
+     "splat_name": "poolBlockFree",
      "va": "0x001b6798",
      "name_basis": "address",
      "provenance": "estimated"
@@ -51126,9 +51159,9 @@
     },
     {
      "binding": "GLOBAL",
-     "name": "func_001B6918",
+     "name": "poolBlockFindByTag",
      "size": 96,
-     "splat_name": "func_001B6918",
+     "splat_name": "poolBlockFindByTag",
      "va": "0x001b6918",
      "name_basis": "address",
      "provenance": "estimated"
@@ -51153,9 +51186,9 @@
     },
     {
      "binding": "GLOBAL",
-     "name": "func_001B6AB0",
+     "name": "poolBlockWalkReport",
      "size": 296,
-     "splat_name": "func_001B6AB0",
+     "splat_name": "poolBlockWalkReport",
      "va": "0x001b6ab0",
      "name_basis": "address",
      "provenance": "estimated"
@@ -51278,9 +51311,9 @@
    "functions": [
     {
      "binding": "GLOBAL",
-     "name": "func_001B6BD8",
+     "name": "xcLoadTablesReset",
      "size": 80,
-     "splat_name": "func_001B6BD8",
+     "splat_name": "xcLoadTablesReset",
      "va": "0x001b6bd8",
      "name_basis": "address",
      "provenance": "estimated"
@@ -51359,18 +51392,18 @@
     },
     {
      "binding": "GLOBAL",
-     "name": "func_001B70F0",
+     "name": "xcLoadFile",
      "size": 160,
-     "splat_name": "func_001B70F0",
+     "splat_name": "xcLoadFile",
      "va": "0x001b70f0",
      "name_basis": "address",
      "provenance": "estimated"
     },
     {
      "binding": "GLOBAL",
-     "name": "func_001B7190",
+     "name": "xcLoadToPool",
      "size": 220,
-     "splat_name": "func_001B7190",
+     "splat_name": "xcLoadToPool",
      "va": "0x001b7190",
      "name_basis": "address",
      "provenance": "estimated"
@@ -53179,9 +53212,9 @@
    "functions": [
     {
      "binding": "GLOBAL",
-     "name": "func_001BAFB8",
+     "name": "Game",
      "size": 252,
-     "splat_name": "func_001BAFB8",
+     "splat_name": "Game",
      "va": "0x001bafb8",
      "name_basis": "address",
      "provenance": "estimated"
@@ -68243,9 +68276,9 @@
    "id": "main/tu131",
    "unit": "main",
    "ordinal": 131,
-   "name": "sef",
-   "path": "src/main/sef.c",
-   "scaffold_path": "scaffold/src/main/sef.c",
+   "name": "seft",
+   "path": "src/main/seft.c",
+   "scaffold_path": "scaffold/src/main/seft.c",
    "kind": "gcc",
    "mode": "c",
    "category": "game",
@@ -69372,7 +69405,7 @@
       {
        "c_split": false,
        "end": "0x00475380",
-       "name": "sef",
+       "name": "seft",
        "start": "0x00452D80"
       }
      ],
@@ -69396,7 +69429,7 @@
       {
        "c_split": false,
        "end": "0x0053F230",
-       "name": "sef",
+       "name": "seft",
        "start": "0x0053EEE0"
       }
      ],
@@ -69421,7 +69454,7 @@
       {
        "c_split": false,
        "end": "0x0054FD70",
-       "name": "sef",
+       "name": "seft",
        "start": "0x0054FCF0"
       }
      ],
@@ -69446,7 +69479,7 @@
       {
        "c_split": false,
        "end": "0x005510AC",
-       "name": "sef",
+       "name": "seft",
        "start": "0x00551040"
       }
      ],
@@ -69470,7 +69503,7 @@
       {
        "c_split": false,
        "end": "0x00551518",
-       "name": "sef",
+       "name": "seft",
        "start": "0x00551514"
       }
      ],
@@ -69491,7 +69524,7 @@
       {
        "c_split": false,
        "end": "0x0076C480",
-       "name": "sef",
+       "name": "seft",
        "start": "0x0065DB20"
       }
      ],
@@ -69517,7 +69550,7 @@
     "note": "X3 express port of X2 C (user 2026-11-20: express, sin revisi\u00f3n; los 1306 pares)",
     "source": {
      "kind": "file",
-     "path": "src/main/sef.c",
+     "path": "src/main/seft.c",
      "include_dirs": [
       "include"
      ]
@@ -87352,7 +87385,8 @@
     "lit4_step: .lit4 0x54f824 -> 0x54f6bc",
     "exact-gap precision of this kind on X1: 0.855",
     "TU merge 2026-11-20: XenoActorEvent_211, XenoActorEvent_212",
-    "TU merge 2026-11-20: XenoActorEvent, XenoActorEvent_Effect"
+    "TU merge 2026-11-20: XenoActorEvent, XenoActorEvent_Effect",
+    "TU cut 2026-12-04 (user order): the assert __FILE__ strings name two files, XenoActorEvent.euc.c and XenoActorEvent_Effect.euc.c; the Effect functions (LoadEffectFile, LoadEffectCd, RegisterEffect, SpawnEffects) use the second. Both halves compile identical; SpawnEffects needs xenoActorEffectGroupUpdate in its own file (nothrow), and gXenoActorEffectRecords is defined among XenoActorEvent data"
    ],
    "boundary_confidence": "high",
    "provisional": true,
@@ -87389,7 +87423,7 @@
    "accepted": {
     "all_functions_accepted": false,
     "functions": 0,
-    "of": 65,
+    "of": 57,
     "migration_hints": [],
     "records": []
    },
@@ -87906,7 +87940,228 @@
      "va": "0x002507d0",
      "name_basis": "address",
      "provenance": "estimated"
+    }
+   ],
+   "owners": {
+    ".text": "c",
+    ".data": "asm",
+    ".rodata": "asm",
+    ".lit4": "asm",
+    ".bss": "asm",
+    ".sdata": "asm"
+   },
+   "sections": {
+    ".data": {
+     "anchored": [
+      "0x003e8b90",
+      "0x003eb254",
+      "0x003eb255",
+      "0x003eb45d"
+     ],
+     "bounds": [
+      "0x003e7291",
+      "0x003e8bd4"
+     ],
+     "end": "0x003EB480",
+     "evidence_source": "cut",
+     "rule": "TU cut 2026-12-04",
+     "pieces": [
+      {
+       "c_split": false,
+       "end": "0x003EB480",
+       "name": "XenoActorEvent",
+       "start": "0x003E7300"
+      }
+     ],
+     "size": 16768,
+     "splat_type": "data",
+     "start": "0x003E7300"
     },
+    ".rodata": {
+     "anchored": [
+      "0x005393a8",
+      "0x005393e1",
+      "0x00539410",
+      "0x00539429",
+      "0x00539440"
+     ],
+     "bounds": [
+      "0x00539381",
+      "0x00539410"
+     ],
+     "end": "0x00539460",
+     "evidence_source": "cut",
+     "rule": "TU cut 2026-12-04",
+     "pieces": [
+      {
+       "c_split": false,
+       "end": "0x00539460",
+       "name": "XenoActorEvent",
+       "start": "0x005393A8"
+      }
+     ],
+     "size": 184,
+     "splat_type": "rodata",
+     "start": "0x005393A8"
+    },
+    ".lit4": {
+     "anchored": [
+      "0x0054f6bc",
+      "0x0054f6c1",
+      "0x0054f6c4",
+      "0x0054f6d9",
+      "0x0054f6dc"
+     ],
+     "bounds": [
+      "0x0054f6b9",
+      "0x0054f6c4"
+     ],
+     "end": "0x0054F6DC",
+     "evidence_source": "cut",
+     "rule": "TU cut 2026-12-04",
+     "pieces": [
+      {
+       "c_split": false,
+       "end": "0x0054F6DC",
+       "name": "XenoActorEvent",
+       "start": "0x0054F6BC"
+      }
+     ],
+     "size": 32,
+     "splat_type": "lit4",
+     "start": "0x0054F6BC"
+    },
+    ".bss": {
+     "anchored": [
+      "0x005a6c58",
+      "0x005a6c59"
+     ],
+     "bounds": [
+      "0x005a6c1d",
+      "0x005a6c60"
+     ],
+     "end": "0x005A6C60",
+     "evidence_source": "merge",
+     "rule": "TU merge 2026-11-20",
+     "pieces": [
+      {
+       "c_split": false,
+       "end": "0x005A6C60",
+       "name": "XenoActorEvent",
+       "start": "0x005A6C58"
+      }
+     ],
+     "size": 8,
+     "splat_type": "bss",
+     "start": "0x005A6C58"
+    },
+    ".sdata": {
+     "anchored": [
+      "0x00550cb8",
+      "0x00550cb9"
+     ],
+     "bounds": [
+      "0x00550cb1",
+      "0x00550cd8"
+     ],
+     "end": "0x00550CC0",
+     "evidence_source": "cut",
+     "rule": "TU cut 2026-12-04",
+     "pieces": [
+      {
+       "c_split": false,
+       "end": "0x00550CC0",
+       "name": "XenoActorEvent",
+       "start": "0x00550CB8"
+      }
+     ],
+     "size": 8,
+     "splat_type": "sdata",
+     "start": "0x00550CB8"
+    }
+   },
+   "text": {
+    "start": "0x0024e678",
+    "end": "0x002507e8",
+    "code_end": "0x002507e4",
+    "size": 8560,
+    "splat": "c",
+    "splat_range": [
+     "0x0024e678",
+     "0x002507e8"
+    ],
+    "note": "TU cut 2026-12-04 (user order): the assert __FILE__ strings name two files, XenoActorEvent.euc.c and XenoActorEvent_Effect.euc.c; the Effect functions (LoadEffectFile, LoadEffectCd, RegisterEffect, SpawnEffects) use the second. Both halves compile identical; SpawnEffects needs xenoActorEffectGroupUpdate in its own file (nothrow), and gXenoActorEffectRecords is defined among XenoActorEvent data"
+   },
+   "import": {
+    "mode": "c",
+    "note": "X3 bulk express integration (user 2026-11-21)",
+    "source": {
+     "include_dirs": [
+      "include"
+     ],
+     "kind": "file",
+     "path": "src/main/XenoActorEvent.c"
+    }
+   }
+  },
+  {
+   "id": "main/tu212",
+   "unit": "main",
+   "ordinal": 212,
+   "name": "XenoActorEvent_Effect",
+   "path": "src/main/XenoActorEvent_Effect.c",
+   "scaffold_path": "scaffold/src/main/XenoActorEvent_Effect.c",
+   "kind": "gcc",
+   "mode": "c",
+   "category": "game",
+   "map_class": "game",
+   "domain": null,
+   "in_scope": true,
+   "boundary_kind": "inferred",
+   "boundary_evidence": [
+    "TU cut 2026-12-04 (user order): the assert __FILE__ strings name two files, XenoActorEvent.euc.c and XenoActorEvent_Effect.euc.c; the Effect functions (LoadEffectFile, LoadEffectCd, RegisterEffect, SpawnEffects) use the second. Both halves compile identical; SpawnEffects needs xenoActorEffectGroupUpdate in its own file (nothrow), and gXenoActorEffectRecords is defined among XenoActorEvent data",
+    "cut window 0x2507D0..0x250828 by bytes; 0x2507E8 chosen: data and callers"
+   ],
+   "boundary_confidence": "medium",
+   "provisional": true,
+   "name_basis": "assert __FILE__ string XenoActorEvent_Effect.euc.c used by this TU",
+   "name_confidence": "high",
+   "contract": {
+    "assembler": "LA29-vsqrt-swap-g (corrected ee-as with the per-object flag -g)",
+    "assembler_path": "tool:ee-as-la29-vsqrt-swap",
+    "assembler_sha256": "448143a3f1f7ecd4fffb79ea3e641afa36863895366873f93462028535f95494",
+    "cc1_sha256": "39753b8d82b797e34286cde19dd7ee0fc101b1f7e2ec930205eca81547abc237",
+    "cc_dir": "tool:ee-gcc2.96-realconv-lp7",
+    "compiler_profile": "ee-gcc2_96-realconv-lp7",
+    "flags": [
+     "-O2",
+     "-G4"
+    ],
+    "language": "c",
+    "source_class": "c",
+    "assembler_options": [
+     "-g"
+    ]
+   },
+   "contract_evidence": {
+    "compiler": "2.96",
+    "compiler_confidence": "medium",
+    "assembler_class": "LA29",
+    "assembler_confidence": "medium",
+    "g_flag": "-G4",
+    "g_basis": "TU merge 2026-11-20 of 2 TUs; was -G8, -G4 by reports/x3-g4-threshold.md (user order 2026-11-24)",
+    "g_confidence": "high",
+    "optimization": "-O2",
+    "source": "reports/x3-compiler-calibration.md"
+   },
+   "accepted": {
+    "all_functions_accepted": false,
+    "functions": 0,
+    "of": 8,
+    "migration_hints": [],
+    "records": []
+   },
+   "functions": [
     {
      "binding": "GLOBAL",
      "name": "xenoActorSlotBlockAdd",
@@ -87985,70 +88240,55 @@
     ".data": "asm",
     ".rodata": "asm",
     ".lit4": "asm",
-    ".bss": "asm",
     ".sdata": "asm"
    },
    "sections": {
     ".data": {
-     "anchored": [
-      "0x003e8b90",
-      "0x003eb254",
-      "0x003eb255",
-      "0x003eb45d"
-     ],
+     "anchored": [],
      "bounds": [
       "0x003e7291",
       "0x003e8bd4"
      ],
      "end": "0x003EB490",
-     "evidence_source": "cut_audit",
-     "rule": "reference cut 2026-11-25 (cut_audit.py: function-local items referenced by tu166)",
+     "evidence_source": "cut",
+     "rule": "TU cut 2026-12-04",
      "pieces": [
       {
        "c_split": false,
        "end": "0x003EB490",
-       "name": "XenoActorEvent",
-       "start": "0x003E7300"
+       "name": "XenoActorEvent_Effect",
+       "start": "0x003EB480"
       }
      ],
-     "size": 16784,
+     "size": 16,
      "splat_type": "data",
-     "start": "0x003E7300"
+     "start": "0x003EB480"
     },
     ".rodata": {
      "anchored": [
-      "0x005393a8",
-      "0x005393e1",
-      "0x00539410",
-      "0x00539429",
-      "0x00539440",
       "0x00539541"
      ],
      "bounds": [
       "0x00539381",
       "0x00539410"
      ],
-     "end": "0x005399B0",
-     "evidence_source": "merge",
-     "rule": "TU merge 2026-11-20",
+     "end": "0x00539560",
+     "evidence_source": "cut_audit",
+     "rule": "reference cut 2026-11-20 (cut_audit.py: function-local items referenced by XenoActorEvent_Effect)",
      "pieces": [
       {
        "c_split": false,
-       "end": "0x005399B0",
-       "name": "XenoActorEvent",
-       "start": "0x005393A8"
+       "end": "0x00539560",
+       "name": "XenoActorEvent_Effect",
+       "start": "0x00539460"
       }
      ],
-     "size": 1544,
+     "size": 256,
      "splat_type": "rodata",
-     "start": "0x005393A8"
+     "start": "0x00539460"
     },
     ".lit4": {
      "anchored": [
-      "0x0054f6bc",
-      "0x0054f6c1",
-      "0x0054f6c4",
-      "0x0054f6d9",
       "0x0054f6dc",
       "0x0054f6dd"
      ],
@@ -88057,48 +88297,22 @@
       "0x0054f6c4"
      ],
      "end": "0x0054F6E0",
-     "evidence_source": "merge",
-     "rule": "TU merge 2026-11-20",
+     "evidence_source": "cut",
+     "rule": "TU cut 2026-12-04",
      "pieces": [
       {
        "c_split": false,
        "end": "0x0054F6E0",
-       "name": "XenoActorEvent",
-       "start": "0x0054F6BC"
+       "name": "XenoActorEvent_Effect",
+       "start": "0x0054F6DC"
       }
      ],
-     "size": 36,
+     "size": 4,
      "splat_type": "lit4",
-     "start": "0x0054F6BC"
-    },
-    ".bss": {
-     "anchored": [
-      "0x005a6c58",
-      "0x005a6c59"
-     ],
-     "bounds": [
-      "0x005a6c1d",
-      "0x005a6c60"
-     ],
-     "end": "0x005A6C60",
-     "evidence_source": "merge",
-     "rule": "TU merge 2026-11-20",
-     "pieces": [
-      {
-       "c_split": false,
-       "end": "0x005A6C60",
-       "name": "XenoActorEvent",
-       "start": "0x005A6C58"
-      }
-     ],
-     "size": 8,
-     "splat_type": "bss",
-     "start": "0x005A6C58"
+     "start": "0x0054F6DC"
     },
     ".sdata": {
      "anchored": [
-      "0x00550cb8",
-      "0x00550cb9",
       "0x00550cd8",
       "0x00550cd9"
      ],
@@ -88107,32 +88321,32 @@
       "0x00550cd8"
      ],
      "end": "0x00550CE0",
-     "evidence_source": "merge",
-     "rule": "TU merge 2026-11-20",
+     "evidence_source": "cut",
+     "rule": "TU cut 2026-12-04",
      "pieces": [
       {
        "c_split": false,
        "end": "0x00550CE0",
-       "name": "XenoActorEvent",
-       "start": "0x00550CB8"
+       "name": "XenoActorEvent_Effect",
+       "start": "0x00550CC0"
       }
      ],
-     "size": 40,
+     "size": 32,
      "splat_type": "sdata",
-     "start": "0x00550CB8"
+     "start": "0x00550CC0"
     }
    },
    "text": {
-    "start": "0x0024e678",
+    "start": "0x002507e8",
     "end": "0x00251278",
     "code_end": "0x00251274",
-    "size": 11264,
+    "size": 2704,
     "splat": "c",
     "splat_range": [
-     "0x0024e678",
+     "0x002507e8",
      "0x00251278"
     ],
-    "note": "TU merge 2026-11-20 (user order: cuts removed, one object)"
+    "note": "TU cut 2026-12-04 (user order): the assert __FILE__ strings name two files, XenoActorEvent.euc.c and XenoActorEvent_Effect.euc.c; the Effect functions (LoadEffectFile, LoadEffectCd, RegisterEffect, SpawnEffects) use the second. Both halves compile identical; SpawnEffects needs xenoActorEffectGroupUpdate in its own file (nothrow), and gXenoActorEffectRecords is defined among XenoActorEvent data"
    },
    "import": {
     "mode": "c",
@@ -88142,7 +88356,7 @@
       "include"
      ],
      "kind": "file",
-     "path": "src/main/XenoActorEvent.c"
+     "path": "src/main/XenoActorEvent_Effect.c"
     }
    }
   },
@@ -88327,19 +88541,19 @@
       "0x00539b38"
      ],
      "end": "0x00539B38",
-     "evidence_source": "map",
-     "rule": "anchored start",
+     "evidence_source": "cut_audit",
+     "rule": "reference cut 2026-11-20 (cut_audit.py: function-local items referenced by XenoActorEvent_Effect)",
      "pieces": [
       {
        "c_split": false,
        "end": "0x00539B38",
        "name": "XenoActorEvent_ReadItem",
-       "start": "0x005399B0"
+       "start": "0x00539560"
       }
      ],
-     "size": 392,
+     "size": 1496,
      "splat_type": "rodata",
-     "start": "0x005399B0"
+     "start": "0x00539560"
     },
     ".sdata": {
      "anchored": [
@@ -89846,9 +90060,9 @@
    "id": "main/tu222",
    "unit": "main",
    "ordinal": 222,
-   "name": "test_222",
-   "path": "src/main/test_222.c",
-   "scaffold_path": "scaffold/src/main/test_222.c",
+   "name": "test",
+   "path": "src/main/test.c",
+   "scaffold_path": "scaffold/src/main/test.c",
    "kind": "gcc",
    "mode": "c",
    "category": "game",
@@ -89962,7 +90176,7 @@
       {
        "c_split": false,
        "end": "0x00539F48",
-       "name": "test_222",
+       "name": "test",
        "start": "0x00539DF8"
       }
      ],
@@ -89986,7 +90200,7 @@
       {
        "c_split": false,
        "end": "0x00551478",
-       "name": "test_222",
+       "name": "test",
        "start": "0x00551474"
       }
      ],
@@ -90012,7 +90226,7 @@
     "note": "X3 express port of X2 C (user 2026-11-20: express, sin revisi\u00f3n; los 1306 pares)",
     "source": {
      "kind": "file",
-     "path": "src/main/test_222.c",
+     "path": "src/main/test.c",
      "include_dirs": [
       "include"
      ]
@@ -111148,9 +111362,9 @@
     },
     {
      "binding": "GLOBAL",
-     "name": "func_0028D670",
+     "name": "XenoActorAlloc",
      "size": 236,
-     "splat_name": "func_0028D670",
+     "splat_name": "XenoActorAlloc",
      "va": "0x0028d670",
      "name_basis": "address",
      "provenance": "estimated"
@@ -111634,18 +111848,18 @@
     },
     {
      "binding": "GLOBAL",
-     "name": "func_002911C0",
+     "name": "XenoActorDoit",
      "size": 240,
-     "splat_name": "func_002911C0",
+     "splat_name": "XenoActorDoit",
      "va": "0x002911c0",
      "name_basis": "address",
      "provenance": "estimated"
     },
     {
      "binding": "GLOBAL",
-     "name": "func_002912B0",
+     "name": "XenoActorDisp",
      "size": 312,
-     "splat_name": "func_002912B0",
+     "splat_name": "XenoActorDisp",
      "va": "0x002912b0",
      "name_basis": "address",
      "provenance": "estimated"
@@ -141163,9 +141377,9 @@
     },
     {
      "binding": "GLOBAL",
-     "name": "func_00303DF0",
+     "name": "floorf",
      "size": 240,
-     "splat_name": "func_00303DF0",
+     "splat_name": "floorf",
      "va": "0x00303df0",
      "name_basis": "address",
      "provenance": "estimated"
@@ -142315,9 +142529,9 @@
     },
     {
      "binding": "GLOBAL",
-     "name": "func_0030EF48",
+     "name": "stringFindLastChar",
      "size": 80,
-     "splat_name": "func_0030EF48",
+     "splat_name": "stringFindLastChar",
      "va": "0x0030ef48",
      "name_basis": "address",
      "provenance": "estimated"

@@ -7,8 +7,8 @@
 #include "shared.h"
 #include "main/tu141.h"
 #include "main/xenoActor.h"
-#include "ov02/tu006.h"
-#include "ov02/tu062.h"
+#include "ov02/command_queue.h"
+#include "ov02/unit_cmd_vanish.h"
 
 /* BattleUnit.targetingFlags bits: a command of the unit is running; the unit's actors are hidden
  * (unitSetDrawFlagTree); the target pickers of tu055 skip the unit. */
@@ -36,7 +36,7 @@ struct BattleUnit {
     unsigned char unmodeled_28[0x30 - 0x28];
     unsigned char commandQueueStorage[0x20]; /* +0x30 */
     unsigned char unmodeled_50[0x2B0 - 0x50];
-    struct BattleStats *stats;          /* +0x2B0 (ov02/tu071.h) */
+    struct BattleStats *stats;          /* +0x2B0 (ov02/robo.h) */
     struct XenoActor *motionActor;      /* +0x2B4: zero when the unit has no motion actor */
     struct XenoActor *children[UNIT_CHILD_ACTOR_COUNT]; /* +0x2B8 */
     unsigned char unmodeled_2C8[0x2D0 - 0x2C8];

@@ -8,7 +8,7 @@
 #include "main/nml_model_set.h"
 
 /* The render state block at 0x004C8390 (X3 scaffold label). */
-extern XglRenderStateBlock D_004C8390;
+extern XglRenderStateBlock gRenderStateBlock;
 
 typedef signed char s8;
 
@@ -47,7 +47,7 @@ void stateExchangeOverrideSet(void) {
 }
 
 s32 xglRenderMovieIsActive(void) {
-    return D_004C8390.movieMode != 0;
+    return gRenderStateBlock.movieMode != 0;
 }
 
 INCLUDE_ASM("asm/main/nonmatchings/xgl_render", func_00199BE0);
@@ -442,19 +442,19 @@ void xglRenderSyncWait(void)
     int pathBusy;
 
     if ((unsigned int) gVsyncsPerFrame < gVsyncsSinceFlip) {
-        D_004C8390.frame_delta = 1;
+        gRenderStateBlock.frame_delta = 1;
     } else {
-        D_004C8390.frame_delta = 0;
+        gRenderStateBlock.frame_delta = 0;
     }
 
     pathIdleSeen = 0;
     pathBusy = 0;
-    D_004C8390.syncBacklogFull = 0;
+    gRenderStateBlock.syncBacklogFull = 0;
     for (pollCount = 0; pollCount < 0x80; pollCount++) {
         pathBusy = sceGsSyncPath(1, 0);
         if (pathBusy == 0) {
             if (gVsyncsSinceFlip >= 3 && pathIdleSeen == 0) {
-                D_004C8390.syncBacklogFull = 1;
+                gRenderStateBlock.syncBacklogFull = 1;
             }
             pathIdleSeen = 1;
             if (gVsyncsSinceFlip == gVsyncsPerFrame || (unsigned int) gVsyncsPerFrame < gVsyncsSinceFlip) {
@@ -478,9 +478,9 @@ void xglRenderSyncWait(void)
         packet[1] = GIF_REG_AD;
         packet[2] = 0;
         packet[3] = 0x3F;
-        packet[4] = ((D_004C8390.dispfb_base << 5) | 0x80000)
-            | ((u64) (D_004C8390.prev_dispfb_base << 5) << 32) | (0x8000ULL << 36)
-            | ((u64) D_004C8390.psm << 24) | ((u64) D_004C8390.psm << 56);
+        packet[4] = ((gRenderStateBlock.dispfb_base << 5) | 0x80000)
+            | ((u64) (gRenderStateBlock.prev_dispfb_base << 5) << 32) | (0x8000ULL << 36)
+            | ((u64) gRenderStateBlock.psm << 24) | ((u64) gRenderStateBlock.psm << 56);
         packet[5] = 0x50;
         packet[6] = 0;
         packet[7] = 0x51;
@@ -514,10 +514,10 @@ void func_002F3808(GsDrawEnv *env);
 
 void xglRenderDrawEnvMove(void)
 {
-    gXglRenderDrawPacket.env.firstFrame.fbp = D_004C8390.prev_dispfb_base;
-    gXglRenderDrawPacket.env.secondFrame.fbp = D_004C8390.prev_dispfb_base;
-    gXglRenderDrawPacket.env.firstZbuf.zbp = D_004C8390.zbuf_base;
-    gXglRenderDrawPacket.env.secondZbuf.zbp = D_004C8390.zbuf_base;
+    gXglRenderDrawPacket.env.firstFrame.fbp = gRenderStateBlock.prev_dispfb_base;
+    gXglRenderDrawPacket.env.secondFrame.fbp = gRenderStateBlock.prev_dispfb_base;
+    gXglRenderDrawPacket.env.firstZbuf.zbp = gRenderStateBlock.zbuf_base;
+    gXglRenderDrawPacket.env.secondZbuf.zbp = gRenderStateBlock.zbuf_base;
     func_002E7348(&gXglRenderDrawPacket, &gXglRenderDrawPacket + 1);
     func_002F3808(&gXglRenderDrawPacket.env);
 }
@@ -537,8 +537,8 @@ void xglRenderDrawEnvMove(void)
  * enables only the first circuit, and copies its DISPFB/DISPLAY into the second circuit and the base display. */
 void xglRenderDispEnvInit(void)
 {
-    if (D_004C8390.movieMode) {
-        if (D_004C8390.palMode == 0) {
+    if (gRenderStateBlock.movieMode) {
+        if (gRenderStateBlock.palMode == 0) {
             sceGsSetDefDispEnv(&xglRenderDispEnvBlock, RENDER_MOVIE_DISPLAY_PSM, RENDER_MOVIE_DISPLAY_WIDTH,
                                RENDER_MOVIE_DISPLAY_HEIGHT_NTSC, 0, 0);
         } else {
@@ -546,12 +546,12 @@ void xglRenderDispEnvInit(void)
                                RENDER_MOVIE_DISPLAY_HEIGHT_PAL, 0, 0);
         }
     } else {
-        sceGsSetDefDispEnv(&xglRenderDispEnvBlock, D_004C8390.psm, D_004C8390.frame_width, D_004C8390.frame_height,
+        sceGsSetDefDispEnv(&xglRenderDispEnvBlock, gRenderStateBlock.psm, gRenderStateBlock.frame_width, gRenderStateBlock.frame_height,
                            0, 0);
     }
     xglRenderDispEnvBlock.pmodeWord &= ~RENDER_PMODE_SECOND_CIRCUIT;
     xglRenderDispEnvBlock.pmodeWord &= ~RENDER_PMODE_ALPHA_FROM_PMODE;
-    if (D_004C8390.progressiveMode) {
+    if (gRenderStateBlock.progressiveMode) {
         xglRenderDispEnvBlock.firstDisplay.displayFields.dy += RENDER_PROGRESSIVE_DISPLAY_DY;
     }
     xglRenderDispEnvBlock.baseDisplay.packed = xglRenderDispEnvBlock.firstDisplay.packed;
@@ -663,9 +663,9 @@ void xglRenderScanLineInit(void)
   *((volatile s32 *) 0x10003C20) = 0;
   ScanLineInterpolate = 1;
   sceGsSyncV(0);
-  if (D_004C8390.palMode == 0)
+  if (gRenderStateBlock.palMode == 0)
   {
-    if (!(D_004C8390.progressiveMode != 0))
+    if (!(gRenderStateBlock.progressiveMode != 0))
     {
       func_002F3118(0, 1, 2, 0);
     }
@@ -688,7 +688,7 @@ void xglRenderDispEnvFlagSet();
 s32 xglIntcEnable();
 
 void xglRenderStart(s32 renderStartMode) {
-    D_004C8390.progressiveMode = renderStartMode;
+    gRenderStateBlock.progressiveMode = renderStartMode;
     xglRenderScanLineInit();
     xglIntcEnable(5);
     xglRenderDispEnvInit();
@@ -715,23 +715,23 @@ void xglStudioMainCameraInit(void);
  * frame in movie mode (movieMode), else the first. Then the environments and the studio cameras. */
 void xglRenderSetReso(int resolution)
 {
-    D_004C8390.depth_psm = RENDER_DEPTH_PSM;
-    D_004C8390.psm = RENDER_FRAME_PSM;
-    D_004C8390.frame_width = RENDER_FRAME_WIDTH;
-    D_004C8390.frame_height = RENDER_FRAME_HEIGHT;
-    D_004C8390.zbuf_base = 0;
-    D_004C8390.dispfb_base = RENDER_FRAME_PAGES;
-    D_004C8390.prev_dispfb_base = RENDER_FRAME_PAGES * 2;
-    D_004C8390.work_buffer_base = RENDER_PAGE_WORK;
-    D_004C8390.aux_page = RENDER_PAGE_AUX;
-    D_004C8390.texture_base = RENDER_PAGE_TEXTURE;
-    D_004C8390.aux_page2 = RENDER_PAGE_AUX2;
-    if (D_004C8390.movieMode != 0) {
-        D_004C8390.display_buffer_base = RENDER_FRAME_PAGES * 2;
+    gRenderStateBlock.depth_psm = RENDER_DEPTH_PSM;
+    gRenderStateBlock.psm = RENDER_FRAME_PSM;
+    gRenderStateBlock.frame_width = RENDER_FRAME_WIDTH;
+    gRenderStateBlock.frame_height = RENDER_FRAME_HEIGHT;
+    gRenderStateBlock.zbuf_base = 0;
+    gRenderStateBlock.dispfb_base = RENDER_FRAME_PAGES;
+    gRenderStateBlock.prev_dispfb_base = RENDER_FRAME_PAGES * 2;
+    gRenderStateBlock.work_buffer_base = RENDER_PAGE_WORK;
+    gRenderStateBlock.aux_page = RENDER_PAGE_AUX;
+    gRenderStateBlock.texture_base = RENDER_PAGE_TEXTURE;
+    gRenderStateBlock.aux_page2 = RENDER_PAGE_AUX2;
+    if (gRenderStateBlock.movieMode != 0) {
+        gRenderStateBlock.display_buffer_base = RENDER_FRAME_PAGES * 2;
     } else {
-        D_004C8390.display_buffer_base = RENDER_FRAME_PAGES;
+        gRenderStateBlock.display_buffer_base = RENDER_FRAME_PAGES;
     }
-    D_004C8390.flip_base = D_004C8390.prev_dispfb_base;
+    gRenderStateBlock.flip_base = gRenderStateBlock.prev_dispfb_base;
     func_00199FE8();
     xglRenderDispEnvInit();
     xglRenderClearEnvInit();
@@ -742,7 +742,7 @@ void xglRenderSetReso(int resolution)
 s32 xglRenderFadeAlpha(void)
 {
   s32 scaled;
-  scaled = (D_004C8390.fade_level * D_004C8390.fade_gain) >> 7;
+  scaled = (gRenderStateBlock.fade_level * gRenderStateBlock.fade_gain) >> 7;
   return (scaled >= 0x100) ? (0xFF) : (scaled);
 }
 
@@ -763,7 +763,7 @@ void xglRenderSwapBase(void)
     int quadwords;
     unsigned short previousDisplayBase;
 
-    if (D_004C8390.movieMode != 0) {
+    if (gRenderStateBlock.movieMode != 0) {
         if (xglRenderMovieActive != 0) {
             packet = xglPacketGetCurrent();
             quadwords = func_0019A7C0((void *) SCRATCHPAD_BASE);
@@ -781,14 +781,14 @@ void xglRenderSwapBase(void)
             }
         }
     } else {
-        D_004C8390.prev_dispfb_base = D_004C8390.dispfb_base;
-        previousDisplayBase = D_004C8390.display_buffer_base;
-        D_004C8390.dispfb_base = D_004C8390.flip_base;
-        D_004C8390.display_buffer_base = D_004C8390.flip_base;
-        D_004C8390.flip_base = previousDisplayBase;
+        gRenderStateBlock.prev_dispfb_base = gRenderStateBlock.dispfb_base;
+        previousDisplayBase = gRenderStateBlock.display_buffer_base;
+        gRenderStateBlock.dispfb_base = gRenderStateBlock.flip_base;
+        gRenderStateBlock.display_buffer_base = gRenderStateBlock.flip_base;
+        gRenderStateBlock.flip_base = previousDisplayBase;
     }
-    D_004C8390.render_status = 0;
-    D_004C8390.frame_count += D_004C8390.frame_delta;
+    gRenderStateBlock.render_status = 0;
+    gRenderStateBlock.frame_count += gRenderStateBlock.frame_delta;
 }
 
 void xglRenderDispEnvFlagClear(void) {
@@ -822,7 +822,7 @@ void xglRenderHoldSet(void) {
 void func_0019AC80(s32 active)
 {
     /* GCC merges the two byte tests into one lhu of +0x80 */
-    if (D_004C8390.palMode != 0 || D_004C8390.progressiveMode != 0) {
+    if (gRenderStateBlock.palMode != 0 || gRenderStateBlock.progressiveMode != 0) {
         active = 1;
     }
     xglRenderMovieActive = active;
@@ -843,24 +843,24 @@ void xglRenderInit(void)
 {
     int i;
 
-    D_004C8390.fade_gain = RENDER_FADE_NEUTRAL;
-    D_004C8390.fade_level = RENDER_FADE_NEUTRAL;
-    D_004C8390.palMode = 0;
-    D_004C8390.progressiveMode = 0;
-    D_004C8390.movieFullColor = 0;
+    gRenderStateBlock.fade_gain = RENDER_FADE_NEUTRAL;
+    gRenderStateBlock.fade_level = RENDER_FADE_NEUTRAL;
+    gRenderStateBlock.palMode = 0;
+    gRenderStateBlock.progressiveMode = 0;
+    gRenderStateBlock.movieFullColor = 0;
     xglRenderScanLineInit();
     xglRenderSetReso(0);
     xglRenderMoveCount = 0;
     LoopCount = 0;
     gVsyncsPerFrame = RENDER_DEFAULT_VSYNCS_PER_FRAME;
-    D_004C8390.render_status = 0;
-    D_004C8390.frame_count = 0;
-    D_004C8390.frame_delta = 0;
-    D_004C8390.path_busy_flag = 0;
-    D_004C8390.vsync_tick_count = 0;
-    D_004C8390.skipped_frame_count = 0;
+    gRenderStateBlock.render_status = 0;
+    gRenderStateBlock.frame_count = 0;
+    gRenderStateBlock.frame_delta = 0;
+    gRenderStateBlock.path_busy_flag = 0;
+    gRenderStateBlock.vsync_tick_count = 0;
+    gRenderStateBlock.skipped_frame_count = 0;
     for (i = 0; i < RENDER_FINAL_CALLBACK_COUNT; i++) {
-        D_004C8390.finalPacketCallbacks[i] = 0;
+        gRenderStateBlock.finalPacketCallbacks[i] = 0;
     }
     xglRenderGlobalFadeReset();
     nmlModelConstruct();
@@ -879,7 +879,7 @@ void xglRenderFinalPacket(void)
 
     packet = xglPacketGetCurrent();
     for (i = 0; i < RENDER_FINAL_CALLBACK_COUNT; i++) {
-        function = D_004C8390.finalPacketCallbacks[i];
+        function = gRenderStateBlock.finalPacketCallbacks[i];
         if (function != 0) {
             function(packet);
         }
@@ -890,7 +890,7 @@ extern s32 xglRenderGlobalFadeValue;
 
 void xglRenderGlobalFadeReset(void) {
     xglRenderGlobalFadeValue = 0;
-    D_004C8390.globalFadeCallback = 0;
+    gRenderStateBlock.globalFadeCallback = 0;
 }
 
 s32 xglRenderGlobalFadeValueGet(void) {
@@ -953,7 +953,7 @@ void func_0019B3C0(void)
     sceVif1PkOpenDirectHLCode(packet, 0);
     sceVif1PkAddDirectDataN(packet, xglRenderMovieTex0Packet, 4);
     scratch = (u64 *)SCRATCHPAD_BASE;
-    scratch[0] = 0x24020000 | (D_004C8390.display_buffer_base << 5) | ((u64)0xc800 << 19);
+    scratch[0] = 0x24020000 | (gRenderStateBlock.display_buffer_base << 5) | ((u64)0xc800 << 19);
     scratch[1] = GS_TEX0_1;
     sceVif1PkAddDirectDataN(packet, (void *)SCRATCHPAD_BASE, 1);
     sceVif1PkAddDirectDataN(packet, xglRenderMovieTex0Packet[6], 7);
@@ -970,7 +970,7 @@ void xglRenderGlobalFadeSend(void) {
     s32 alpha;
     XglPacket *packet;
 
-    if (D_004C8390.movieMode == 0) {
+    if (gRenderStateBlock.movieMode == 0) {
         alpha = xglRenderFadeAlpha();
         xglRenderFadeGifWord[0] = alpha;
         packet = xglPacketGetCurrent();
@@ -984,7 +984,7 @@ INCLUDE_ASM("asm/main/nonmatchings/xgl_render", xglRenderMove);
 s32 moviePlayerInit();
 
 void xglRenderMovieBegin(void) {
-    D_004C8390.movieMode = 1;
+    gRenderStateBlock.movieMode = 1;
     xglRenderMovieActive = 1;
     xglRenderInit();
     moviePlayerInit();

@@ -1,7 +1,7 @@
 {
  "provenance": "estimated",
  "text": {
-  "ov02/tu000": [
+  "ov02/battle_advance": [
    "0x00a80000",
    "0x00a81558"
   ],
@@ -9,39 +9,39 @@
    "0x00a81558",
    "0x00a81920"
   ],
-  "ov02/tu003": [
+  "ov02/calc_hit": [
    "0x00a81920",
    "0x00a837c0"
   ],
-  "ov02/tu004": [
+  "ov02/command_usable": [
    "0x00a837c0",
    "0x00a839a8"
   ],
-  "ov02/tu005": [
+  "ov02/battle_roster": [
    "0x00a839a8",
    "0x00a83b80"
   ],
-  "ov02/tu006": [
+  "ov02/command_queue": [
    "0x00a83b80",
    "0x00a83ce0"
   ],
-  "ov02/tu007": [
+  "ov02/battle_noop_callbacks": [
    "0x00a83ce0",
    "0x00a83d10"
   ],
-  "ov02/tu008": [
+  "ov02/target_queue": [
    "0x00a83d10",
    "0x00a84170"
   ],
-  "ov02/tu009": [
+  "ov02/battle_data_records": [
    "0x00a84170",
    "0x00a84998"
   ],
-  "ov02/tu010": [
+  "ov02/battle_text": [
    "0x00a84998",
    "0x00a852d8"
   ],
-  "ov02/tu011": [
+  "ov02/battle_sef": [
    "0x00a852d8",
    "0x00a859a0"
   ],
@@ -49,23 +49,23 @@
    "0x00a859a0",
    "0x00a86508"
   ],
-  "ov02/tu013": [
+  "ov02/battle_inventory": [
    "0x00a86508",
    "0x00a86638"
   ],
-  "ov02/tu014": [
+  "ov02/battle_unit_equip": [
    "0x00a86638",
    "0x00a86bf8"
   ],
-  "ov02/tu015": [
+  "ov02/battle_unit_slots": [
    "0x00a86bf8",
    "0x00a871b0"
   ],
-  "ov02/tu016": [
+  "ov02/battle_drops": [
    "0x00a871b0",
    "0x00a874a0"
   ],
-  "ov02/tu017": [
+  "ov02/exp_record": [
    "0x00a874a0",
    "0x00a88a08"
   ],
@@ -73,7 +73,7 @@
    "0x00a88a08",
    "0x00a88e28"
   ],
-  "ov02/tu019": [
+  "ov02/targeting_slot": [
    "0x00a88e28",
    "0x00a89128"
   ],
@@ -81,19 +81,19 @@
    "0x00a89128",
    "0x00a89f50"
   ],
-  "ov02/tu021": [
+  "ov02/battle_unit_panel": [
    "0x00a89f50",
    "0x00a8a110"
   ],
-  "ov02/tu022": [
+  "ov02/battle_menu": [
    "0x00a8a110",
    "0x00a8abb0"
   ],
-  "ov02/tu023": [
+  "ov02/scene_layout_text": [
    "0x00a8abb0",
    "0x00a8ac10"
   ],
-  "ov02/tu024": [
+  "ov02/unit_motion": [
    "0x00a8ac10",
    "0x00a8b2d0"
   ],
@@ -117,11 +117,11 @@
    "0x00a8b9e8",
    "0x00a8baa0"
   ],
-  "ov02/tu030": [
+  "ov02/battle_turn_order": [
    "0x00a8baa0",
    "0x00a8c5e8"
   ],
-  "ov02/tu031": [
+  "ov02/sb_natives_unit": [
    "0x00a8c5e8",
    "0x00a8cfb0"
   ],
@@ -129,11 +129,11 @@
    "0x00a8cfb0",
    "0x00a8d018"
   ],
-  "ov02/tu033": [
+  "ov02/sb_natives_flag_se": [
    "0x00a8d018",
    "0x00a8d0f8"
   ],
-  "ov02/tu034": [
+  "ov02/sb_natives_se_voice": [
    "0x00a8d0f8",
    "0x00a8d218"
   ],
@@ -141,7 +141,7 @@
    "0x00a8d218",
    "0x00a8d710"
   ],
-  "ov02/tu036": [
+  "ov02/battle_actor_light": [
    "0x00a8d710",
    "0x00a8d900"
   ],
@@ -149,7 +149,7 @@
    "0x00a8d900",
    "0x00a8ddb8"
   ],
-  "ov02/tu038": [
+  "ov02/battle_srs_effect": [
    "0x00a8ddb8",
    "0x00a8dee8"
   ],
@@ -157,79 +157,79 @@
    "0x00a8dee8",
    "0x00a8e120"
   ],
-  "ov02/tu040": [
+  "ov02/formation_records": [
    "0x00a8e120",
    "0x00a8e830"
   ],
-  "ov02/tu041": [
+  "ov02/combat_session_place": [
    "0x00a8e830",
    "0x00a8ed30"
   ],
-  "ov02/tu042": [
+  "ov02/unit_target_submit": [
    "0x00a8ed30",
    "0x00a8ee98"
   ],
-  "ov02/tu043": [
+  "ov02/battle_model_load": [
    "0x00a8ee98",
    "0x00a8fb00"
   ],
-  "ov02/tu044": [
+  "ov02/mons_session": [
    "0x00a8fb00",
    "0x00a914d0"
   ],
-  "ov02/tu045": [
+  "ov02/battle_action_state": [
    "0x00a914d0",
    "0x00a92030"
   ],
-  "ov02/tu046": [
+  "ov02/battle_unit_steps": [
    "0x00a92030",
    "0x00a92900"
   ],
-  "ov02/tu047": [
+  "ov02/item_pool_bonus": [
    "0x00a92900",
    "0x00a92c88"
   ],
-  "ov02/tu048": [
+  "ov02/battle_sound_slots": [
    "0x00a92c88",
    "0x00a936b8"
   ],
-  "ov02/tu049": [
+  "ov02/battle_drop_action": [
    "0x00a936b8",
    "0x00a93ea0"
   ],
-  "ov02/tu050": [
+  "ov02/battle_stat_flags": [
    "0x00a93ea0",
    "0x00a947e8"
   ],
-  "ov02/tu051": [
+  "ov02/battle_scene": [
    "0x00a947e8",
    "0x00a94c68"
   ],
-  "ov02/tu052": [
+  "ov02/battle_target": [
    "0x00a94c68",
    "0x00a95088"
   ],
-  "ov02/tu053": [
+  "ov02/battle_think": [
    "0x00a95088",
    "0x00a958d0"
   ],
-  "ov02/tu054": [
+  "ov02/battle_action_pick": [
    "0x00a958d0",
    "0x00a964f0"
   ],
-  "ov02/tu055": [
+  "ov02/battle_target_pick": [
    "0x00a964f0",
    "0x00a96d38"
   ],
-  "ov02/tu056": [
+  "ov02/battle_boost_roll": [
    "0x00a96d38",
    "0x00a96e70"
   ],
-  "ov02/tu057": [
+  "ov02/battle_counters": [
    "0x00a96e70",
    "0x00a975d8"
   ],
-  "ov02/tu058": [
+  "ov02/battle_counters_dump": [
    "0x00a975d8",
    "0x00a982e8"
   ],
@@ -241,35 +241,35 @@
    "0x00a98ec8",
    "0x00a99230"
   ],
-  "ov02/tu061": [
+  "ov02/unit_cmd": [
    "0x00a99230",
    "0x00a9a978"
   ],
-  "ov02/tu062": [
+  "ov02/unit_cmd_vanish": [
    "0x00a9a978",
    "0x00a9acf0"
   ],
-  "ov02/tu063": [
+  "ov02/kmisc": [
    "0x00a9acf0",
    "0x00a9ba10"
   ],
-  "ov02/tu064": [
+  "ov02/ksprite": [
    "0x00a9ba10",
    "0x00a9d888"
   ],
-  "ov02/tu065": [
+  "ov02/kaogura": [
    "0x00a9d888",
    "0x00a9e668"
   ],
-  "ov02/tu066": [
+  "ov02/float_blend": [
    "0x00a9e668",
    "0x00a9e738"
   ],
-  "ov02/tu067": [
+  "ov02/movescript": [
    "0x00a9e738",
    "0x00a9ff28"
   ],
-  "ov02/tu068": [
+  "ov02/battle_state": [
    "0x00a9ff28",
    "0x00aa00f8"
   ],
@@ -281,7 +281,7 @@
    "0x00aa1908",
    "0x00aa2268"
   ],
-  "ov02/tu071": [
+  "ov02/robo": [
    "0x00aa2268",
    "0x00aa4a50"
   ],
@@ -289,11 +289,11 @@
    "0x00aa4a50",
    "0x00aa52f8"
   ],
-  "ov02/tu074": [
+  "ov02/robo_motion": [
    "0x00aa52f8",
    "0x00aa6348"
   ],
-  "ov02/tu075": [
+  "ov02/battle_actor_stats": [
    "0x00aa6348",
    "0x00aa6518"
   ],
@@ -305,55 +305,55 @@
    "0x00aa7160",
    "0x00aa7890"
   ],
-  "ov02/tu078": [
+  "ov02/robo_attackseq_state": [
    "0x00aa7890",
    "0x00aab628"
   ],
-  "ov02/tu079": [
+  "ov02/armed_trigger": [
    "0x00aab628",
    "0x00aabbc8"
   ],
-  "ov02/tu080": [
+  "ov02/debug_camera": [
    "0x00aabbc8",
    "0x00aabe08"
   ],
-  "ov02/tu081": [
+  "ov02/robo_cmd": [
    "0x00aabe08",
    "0x00aaca68"
   ],
-  "ov02/tu082": [
+  "ov02/robo_history": [
    "0x00aaca68",
    "0x00aace98"
   ],
-  "ov02/tu083": [
+  "ov02/robo_map": [
    "0x00aace98",
    "0x00aad1c8"
   ],
-  "ov02/tu084": [
+  "ov02/monster_facing": [
    "0x00aad1c8",
    "0x00aad248"
   ],
-  "ov02/tu085": [
+  "ov02/robo_menu": [
    "0x00aad248",
    "0x00ab06c8"
   ],
-  "ov02/tu086": [
+  "ov02/battle_slot_ready": [
    "0x00ab06c8",
    "0x00ab0868"
   ],
-  "ov02/tu087": [
+  "ov02/robo_pos": [
    "0x00ab0868",
    "0x00ab12b8"
   ],
-  "ov02/tu088": [
+  "ov02/pool_thunks": [
    "0x00ab12b8",
    "0x00ab1310"
   ],
-  "ov02/tu089": [
+  "ov02/robo_res": [
    "0x00ab1310",
    "0x00ab1918"
   ],
-  "ov02/tu090": [
+  "ov02/sound_effect": [
    "0x00ab1918",
    "0x00ab1a40"
   ],
@@ -361,23 +361,23 @@
    "0x00ab1a40",
    "0x00ab2f40"
   ],
-  "ov02/tu093": [
+  "ov02/robo_unit_natives": [
    "0x00ab2f40",
    "0x00ab3200"
   ],
-  "ov02/tu094": [
+  "ov02/robo_think": [
    "0x00ab3200",
    "0x00ab4ab8"
   ],
-  "ov02/tu095": [
+  "ov02/robo_state": [
    "0x00ab4ab8",
    "0x00ab6298"
   ],
-  "ov02/tu096": [
+  "ov02/robo_kaogura": [
    "0x00ab6298",
    "0x00ab6770"
   ],
-  "ov02/tu097": [
+  "ov02/test": [
    "0x00ab6770",
    "0x00ab78e8"
   ]

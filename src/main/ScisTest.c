@@ -24,10 +24,10 @@ typedef struct BlendTestPathTable {
 
 extern const BlendTestPathTable scisTestActorPathTable;
 extern PadRecord PadData[2];
-XenoActor *func_0028D670(void);
+XenoActor *XenoActorAlloc(void);
 int XenoActorRebuildBuffers(XenoActor *actor);
-void func_002911C0(void);
-void func_002912B0(void);
+void XenoActorDoit(void);
+void XenoActorDisp(void);
 void XenoActorPoolInitDefault(void);
 void XenoActorReleaseAll(void);
 void XenoActorSetHoldFlag(void);
@@ -86,7 +86,7 @@ void scisTestRun(void) {
     camera->cameraState = 2;
     xglCameraSetPadPort(camera, 0);
 
-    mapActor = func_0028D670();
+    mapActor = XenoActorAlloc();
     if (mapActor == 0) {
         assertFailed("pMap", "ScisTest.euc.c", 150);
     }
@@ -100,7 +100,7 @@ void scisTestRun(void) {
     }
 
     for (i = 0; i < 2; i++) {
-        actors[i] = func_0028D670();
+        actors[i] = XenoActorAlloc();
         actors[i]->rsrc[XAct_Rsrc_MDL] = testLoadFile(&loadCursor, actorPathTable.file[i][PATH_MDL]);
         actors[i]->rsrc[XAct_Rsrc_TEX] = testLoadFile(&loadCursor, actorPathTable.file[i][PATH_TEX]);
         actors[i]->rsrc[XAct_Rsrc_XHR] = testLoadFile(&loadCursor, actorPathTable.file[i][PATH_XHR]);
@@ -146,7 +146,7 @@ void scisTestRun(void) {
                 holdMode = 2;
             }
             if (holdMode != 1) {
-                func_002911C0();
+                XenoActorDoit();
             }
             if (holdMode == 1) {
                 XenoActorSetHoldFlag();
@@ -156,7 +156,7 @@ void scisTestRun(void) {
             if (holdMode == 2) {
                 holdMode = 1;
             }
-            func_002912B0();
+            XenoActorDisp();
             xglSleep();
         } while ((PadData[0].heldAndPressed & (0x0100 | (0x0800 << 16))) != (0x0100 | (0x0800 << 16)));
     }

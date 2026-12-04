@@ -1,0 +1,37 @@
+#ifndef INCLUDE_OV04_CD_READ_H
+#define INCLUDE_OV04_CD_READ_H
+
+#include "shared.h"
+#include "main/tu054.h"
+#include "main/xc_decode.h"
+
+/* One of the four slots of xglCdReadFileTable (cdReadSlotStart / cdReadSlotsUpdate). */
+typedef struct CdFileReadSlot {
+    s16 state;
+    u8 unmodeled_02[2];
+    void *result;
+    XcLoadCommand load;            /* 0x08 */
+    struct CdFileRequest fileReadRecord;
+} CdFileReadSlot;
+
+extern CdFileReadSlot xglCdReadFileTable[];
+
+void cdReadSlotsUpdate(void);
+void cdReadSlotStart(s16 slotNumber, int fileNumber, void *buffer);
+
+/* The main CD functions OV04 calls. */
+int xglCdReadQueuedCount(int mode);
+
+/* The file names of the OV04 files, by file number. */
+extern const char *gSoundFilePaths[];
+void xglCdReadFileTableClear(void);
+
+/* The state of a finished CD read (src/ov04/cd_read.c). */
+
+/* States of a CD read slot (cdReadSlotsUpdate). */
+#define CD_READ_STATE_FREE 0
+#define CD_READ_STATE_REQUESTED 1
+#define CD_READ_STATE_IN_PROGRESS 2
+#define CD_READ_STATE_DONE 3
+
+#endif

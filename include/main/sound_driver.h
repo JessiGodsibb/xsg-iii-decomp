@@ -5,9 +5,9 @@
 
 void seVoiceStartDefault(unsigned int voice);
 /* Resets the voice volume of every channel `id` occupies. */
-void func_0018F098(int id);
+void soundIdVoicesReset(int id);
 /* Sends driver command 0xA0000100 and clears the channel states. */
-void func_0018F1D0(void);
+void soundChannelsReset(void);
 /* Starts the sound id at volume and pan (-1 keeps a value); returns the voice handle. */
 int func_0018EDD8(int id, int volume, int pan);
 /* Per cue slot four bytes, the volume at gSoundCueVolumeTable[slot * 4] and the pan right after it. */

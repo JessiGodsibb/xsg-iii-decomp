@@ -48,7 +48,7 @@ extern XglDirectQueueEntry *xglDirectQueueBuffer;
 typedef struct QueueCountView { int n; } QueueCountView;
 
 extern int xglDirectQueueCount;
-extern XglRenderStateBlock D_004C8390;
+extern XglRenderStateBlock gRenderStateBlock;
 
 static inline u64 gsXYZ(int x, int y, int z)
 {
@@ -80,7 +80,7 @@ void sdvShadowQueueDraw(ShadowRecord *shadow)
     int green;
     int blue;
 
-    state = &D_004C8390;
+    state = &gRenderStateBlock;
     nmlPacketGsInit();
     queue = (XglGsPacket *)&xglDirectQueueBuffer[((QueueCountView *)&xglDirectQueueCount)->n];
     start = queue;
@@ -123,7 +123,7 @@ void sdvShadowQueueDraw(ShadowRecord *shadow)
         corner[3].x = mirrorX0 + (float)originX;
         corner[3].y = mirrorY0 + (float)originY;
         if (shadow->texture0 != 0) {
-            GS_QUEUE_PUT(queue, GS_FRAME_1, (u64)D_004C8390.display_buffer_base | 0x00FFFFFF00080000ULL);
+            GS_QUEUE_PUT(queue, GS_FRAME_1, (u64)gRenderStateBlock.display_buffer_base | 0x00FFFFFF00080000ULL);
             GS_QUEUE_PUT(queue, GS_TEX0_1, shadow->texture0);
             GS_QUEUE_PUT(queue, GS_TEX1_1, 0x60);
             GS_QUEUE_PUT(queue, GS_ALPHA_1, (0x80ULL << 32) | 0xA8);
@@ -148,7 +148,7 @@ void sdvShadowQueueDraw(ShadowRecord *shadow)
             GS_QUEUE_PUT(queue, GS_ALPHA_1, (0x80ULL << 32) | (shadow->texture0 != 0 ? 0x54 : 0x44));
             break;
         }
-        GS_QUEUE_PUT(queue, GS_FRAME_1, (u64)D_004C8390.display_buffer_base | 0xFF00000000080000ULL);
+        GS_QUEUE_PUT(queue, GS_FRAME_1, (u64)gRenderStateBlock.display_buffer_base | 0xFF00000000080000ULL);
         GS_QUEUE_PUT(queue, GS_TEX0_1, shadow->texture1);
         GS_QUEUE_PUT(queue, GS_TEX1_1, 0x60);
         rgbaq = (u64)shadow->colourR | ((u64)shadow->colourG << 8) | ((u64)shadow->colourB << 16) | ((u64)shadow->fade << 24) | (0xFE00ULL << 46);
@@ -173,7 +173,7 @@ void sdvShadowQueueDraw(ShadowRecord *shadow)
         minY = (int)(centreY - shadow->halfExtent);
         maxY = (int)(centreY + shadow->halfExtent);
         if (shadow->texture0 != 0) {
-            GS_QUEUE_PUT(queue, GS_FRAME_1, (u64)D_004C8390.display_buffer_base | 0x00FFFFFF00080000ULL);
+            GS_QUEUE_PUT(queue, GS_FRAME_1, (u64)gRenderStateBlock.display_buffer_base | 0x00FFFFFF00080000ULL);
             GS_QUEUE_PUT(queue, GS_TEX0_1, shadow->texture0);
             GS_QUEUE_PUT(queue, GS_TEX1_1, 0x60);
             GS_QUEUE_PUT(queue, GS_ALPHA_1, (0x80ULL << 32) | 0xA8);
@@ -194,7 +194,7 @@ void sdvShadowQueueDraw(ShadowRecord *shadow)
             GS_QUEUE_PUT(queue, GS_ALPHA_1, (0x80ULL << 32) | (shadow->texture0 != 0 ? 0x54 : 0x44));
             break;
         }
-        GS_QUEUE_PUT(queue, GS_FRAME_1, (u64)D_004C8390.display_buffer_base | 0xFF00000000080000ULL);
+        GS_QUEUE_PUT(queue, GS_FRAME_1, (u64)gRenderStateBlock.display_buffer_base | 0xFF00000000080000ULL);
         GS_QUEUE_PUT(queue, GS_TEX0_1, shadow->texture1);
         GS_QUEUE_PUT(queue, GS_TEX1_1, 0x60);
         rgbaq = (u64)shadow->colourR | ((u64)shadow->colourG << 8) | ((u64)shadow->colourB << 16) | ((u64)shadow->fade << 24) | (0xFE00ULL << 46);
@@ -534,7 +534,7 @@ void sdvShadowBlockDraw(SlotBlock *block, int mode)
             }
         }
 
-        state = &D_004C8390;
+        state = &gRenderStateBlock;
         nmlPacketGsInit();
         start = queue = (XglGsPacket *)&xglDirectQueueBuffer[xglDirectQueueCount];
         frame = *(u16 *)((u8 *)state + 0x0E);

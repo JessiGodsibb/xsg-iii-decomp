@@ -161,7 +161,7 @@ extern DirectQueueBuffer xglDirectQueueBuffer;
 void _CurMatrixSet(Matrix4 matrix);
 void _CurSetViewScaleTrans(Vector4 *scale, Vector4 *offset);
 void xcLoadCounterReset(void);
-extern u16 D_004C8390[];
+extern u16 gRenderStateBlock[];
 
 /* Appends one quad to the direct queue: clips four corners, then writes the PRIM tag and RGBAQ, ST and XYZ2
    words of each corner and advances the queue count. */
@@ -284,9 +284,9 @@ void shardFieldDrawPatch(Vector4 *patchCorners, s32 colorIndex, f32 scale) {
     packet = xglDirectQueueBuffer.queueBase + queueCount * 2;
     packetStart = packet;
     GS_PUT(packet, GS_TEST_1, 0x30000);
-    GS_PUT(packet, GS_ZBUF_1, GS_SET_ZBUF(D_004C8390[4], 1, 1));
+    GS_PUT(packet, GS_ZBUF_1, GS_SET_ZBUF(gRenderStateBlock[4], 1, 1));
     GS_PUT(packet, GS_CLAMP_1, GS_SET_CLAMP(3, 3, 0x1FF, 0, 0x7F, 0));
-    GS_PUT(packet, GS_TEX0_1, GS_SET_TEX0(D_004C8390[7] << 5, 8, 2, 9, 9, 1, 0, 0, 0, 0, 0, 0));
+    GS_PUT(packet, GS_TEX0_1, GS_SET_TEX0(gRenderStateBlock[7] << 5, 8, 2, 9, 9, 1, 0, 0, 0, 0, 0, 0));
     GS_PUT(packet, GS_TEX1_1, 0x60);
     GS_PUT(packet, GS_ALPHA_1, 0x48);
     xglDirectQueueCount = queueCount + (((u32) packet - (u32) packetStart) >> 4);

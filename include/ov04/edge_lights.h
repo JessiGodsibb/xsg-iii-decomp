@@ -1,0 +1,12 @@
+#ifndef INCLUDE_OV04_EDGE_LIGHTS_H
+#define INCLUDE_OV04_EDGE_LIGHTS_H
+
+#include "ov04/board.h"
+
+/* Functions of ov04/edge_lights.c that other OV04 files call. */
+void lightSetApproachTarget(void);
+void lightSetTargetColor(s16 index, f32 x, f32 y, f32 z);
+void segmentTableLoadPoints(s16 edgeTripleIndex);
+void lightSetTargetDirection(s16 index, f32 x, f32 y, f32 z);
+
+#endif

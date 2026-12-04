@@ -1,0 +1,264 @@
+/*
+ * OV02 original TU 15: 0x00a86bf8..0x00a871b0 (10 functions)
+ */
+#include "common.h"
+#include "ov02/battle_data_records.h"
+#include "main/tu176.h"
+#include "ov02/unit_tbl.h"
+#include "ov02/calc_hit.h"
+#include "ov02/tu060.h"
+#include "ov02/robo.h"
+#include "ov02/exp_record.h"
+#include "ov02/boost_gauge.h"
+#include "ov02/battle_unit_slots.h"
+#include "ov02/calc.h"
+#include "ov02/battle_unit_equip.h"
+
+/* Equipment kinds of battleEntryEquip: the BattleStats field each one sets. */
+#define EQUIP_KIND_WEAPON 2
+#define EQUIP_KIND_ARMOR 3
+#define EQUIP_KIND_ACCESSORY 4
+#define EQUIP_KIND_FRAME 5
+#define EQUIP_KIND_GENERATOR 6
+#define EQUIP_KIND_CPU 7
+#define EQUIP_KIND_DISK 8
+
+/* Array sizes of BattleStats.accessories[3] and BattleStats.disks[10]. */
+#define BATTLE_ACCESSORY_COUNT 3
+#define BATTLE_DISK_COUNT 10
+
+/* unitMotionResultGet and unitMotionFlagBitsGet only look at the first eight unit indexes. */
+#define UNIT_MOTION_INDEX_LIMIT 8
+
+/* Unit ids 1..UNIT_POOL_SIZE index the unit pool (unitGetValueById). */
+#define UNIT_POOL_SIZE 0xC2
+
+extern XenoActor *gUnitActorTable[];
+
+/* Copies the motion actor of every battle unit of unitTblGet(2) into gUnitActorTable (0 for an empty slot),
+ * then ends the table with 0. Returns the table. */
+XenoActor **unitActorTableBuild(void) {
+    BattleUnit **units;
+    XenoActor **actorTableCursor;
+    s32 battleUnitTotal;
+    XenoActor *unitActor;
+    s32 writtenCount;
+    s32 remaining;
+    BattleUnit **unitCursor;
+    BattleUnit *battleUnit;
+
+    battleUnitTotal = unitTblGet(2, &units);
+    writtenCount = 0;
+    if (battleUnitTotal > 0) {
+        unitCursor = units;
+        remaining = battleUnitTotal;
+        actorTableCursor = gUnitActorTable;
+        do {
+            battleUnit = *unitCursor;
+            unitCursor += 1;
+            if (battleUnit != 0) {
+                unitActor = battleUnit->motionActor;
+                writtenCount += 1;
+                *actorTableCursor = unitActor;
+                actorTableCursor += 1;
+            } else {
+                *actorTableCursor = 0;
+                actorTableCursor += 1;
+                writtenCount += 1;
+            }
+            remaining -= 1;
+        } while (remaining != 0);
+    }
+    gUnitActorTable[writtenCount] = 0;
+    return gUnitActorTable;
+}
+
+/* Refreshes the party unit count of the battle (unitPlNumGet). */
+void unitPlNumUpdate(void) {
+    unitPlNumGet();
+}
+
+/* Refreshes the enemy unit count of the battle (unitEnNumGet). */
+void unitEnNumUpdate(void) {
+    unitEnNumGet();
+}
+
+/* Result unitMotionResultGet fills for one unit. */
+typedef struct UnitMotionResult {
+    float ratio;                 /* +0x0: the unit's percent over 100 */
+    float vectorY;               /* +0x4: y of the unit's scaled vector */
+    XenoActor **motionActorSlot; /* +0x8: &BattleUnit.motionActor, 0 when the unit cannot be used */
+} UnitMotionResult;
+
+extern s32 XenoActorMulVector(s32 actor, s32 value, void *out, s32 count);
+
+/* Fills the result of one unit: its percent ratio and the y of its motion vector. motionActorSlot is 0 when the unit
+ * has no usable motion actor or its motionFlags carry bit 0x400. */
+void unitMotionResultGet(UnitMotionResult *motionResult, s32 unitSlotNo) {
+    Vector4 vector;
+    BattleUnit **units;
+    BattleUnit *motionUnit;
+
+    unitTblGet(2, &units);
+    motionUnit = units[unitSlotNo];
+    if (unitSlotNo >= UNIT_MOTION_INDEX_LIMIT || motionUnit == 0 || motionUnit->motionActor == 0 || motionUnit->motionActor->rsrc[11] == 0 || (motionUnit->stats->motionFlags & 0x400)) {
+        motionResult->motionActorSlot = 0;
+        return;
+    }
+    XenoActorMulVector((s32) motionUnit->motionActor, 0, &vector, 1);
+    motionResult->ratio = motionUnit->stats->percent / 100.0f;
+    motionResult->motionActorSlot = &motionUnit->motionActor;
+    motionResult->vectorY = vector.y;
+}
+
+/* The motionFlags bits 0x300 of a unit among the first eight indexes, 0 otherwise. */
+s32 unitMotionFlagBitsGet(s32 unitSlotNo) {
+    BattleUnit **units;
+    BattleUnit *motionUnit;
+
+    unitTblGet(2, &units);
+    if (unitSlotNo < UNIT_MOTION_INDEX_LIMIT) {
+        motionUnit = units[unitSlotNo];
+        if (motionUnit != 0)
+            return motionUnit->stats->motionFlags & 0x300;
+    }
+    return 0;
+}
+
+/* The BattleStats of a unit id, 0 for an id outside 1..UNIT_POOL_SIZE. */
+BattleStats *unitGetValueById(s32 unitId) {
+    u32 unitPoolId;
+
+    unitPoolId = unitId - 1;
+    if (!(unitPoolId < UNIT_POOL_SIZE)) {
+        return 0;
+    }
+    return unitSideGet(unitId)->stats;
+}
+
+/* Puts one equipment item into the battle entry: equipKind is the BattleStats field (EQUIP_KIND_*) and equipSlot
+ * the accessory or disk index where the field takes one. */
+void battleEntryEquip(s32 entryKey, s32 equipKind, s32 equipId, s32 equipSlot) {
+    BattleStats *battleEntryStats;
+
+    battleEntryStats = battleEntrySlot(entryKey);
+    switch (equipKind) {
+    case EQUIP_KIND_WEAPON:
+        /* The result, which the function does not return, is tested: a plain call becomes a tail call here. */
+        if (((s32 (*)(s32, s32, s32)) battleEntryWeaponEquip)(entryKey, equipId, equipSlot) != 0) {
+            break;
+        }
+        break;
+    case EQUIP_KIND_ARMOR:
+        battleEntryStats->armor = equipId;
+        break;
+    case EQUIP_KIND_ACCESSORY:
+        if (equipSlot < BATTLE_ACCESSORY_COUNT) {
+            battleEntryStats->accessories[equipSlot] = equipId;
+        }
+        break;
+    case EQUIP_KIND_FRAME:
+        battleEntryStats->frame = equipId;
+        break;
+    case EQUIP_KIND_GENERATOR:
+        battleEntryStats->generator = equipId;
+        break;
+    case EQUIP_KIND_CPU:
+        battleEntryStats->cpu = equipId;
+        break;
+    case EQUIP_KIND_DISK:
+        if (equipSlot < BATTLE_DISK_COUNT) {
+            battleEntryStats->disks[equipSlot] = equipId;
+        }
+        break;
+    }
+}
+
+/* Cost in EP of a slot entry for the unit, as entryCostGet computes it. */
+s32 unitEntryCostCheck(s32 unitId, s32 entryId) {
+    BattleUnit *sideUnit;
+
+    sideUnit = unitSideGet(unitId);
+    return entryCostGet(sideUnit, battleSlotEntryGet(entryId));
+}
+
+extern s32 gSlotTargetIds[];
+
+/* Uses a slot entry of the unit on its target, or on every party roster entry when the entry targets the party. */
+void unitUseSlotOnTargets(s32 unitId, s32 targetId, s32 slotId) {
+    Combatant attacker;
+    CombatTarget combatTarget;
+    BattleUnit *actingUnit;
+    s32 rosterTargetTotal;
+    s32 i;
+
+    actingUnit = unitSideGet(unitId);
+    calcEp(actingUnit, -entryCostGet(actingUnit, battleSlotEntryGet(slotId)));
+    calcPara2OrgSub(actingUnit);
+    attacker.unit = actingUnit;
+    attacker.commandKind = 3;
+    attacker.command = battleSlotEntryGet(slotId);
+    attacker.commandId = slotId;
+    if (attacker.command->flags & ITEM_TARGETS_PARTY) {
+        rosterTargetTotal = battleCurrentRosterEntryCountGet();
+        for (i = 0; i < rosterTargetTotal; i++) {
+            gSlotTargetIds[i] = battleCurrentRosterEntryIdGet(i);
+        }
+    } else {
+        rosterTargetTotal = 1;
+        gSlotTargetIds[0] = targetId;
+    }
+    for (i = 0; i < rosterTargetTotal; i++) {
+        combatTarget.unit = unitSideTouch(gSlotTargetIds[i]);
+        battleUnitSetValueByKind(&attacker, &combatTarget);
+        combatTarget.result = calcDmg(&attacker, &combatTarget);
+        calcHpDmg(&attacker, &combatTarget);
+        calcPara2OrgSub(combatTarget.unit);
+    }
+}
+
+extern s32 gBattleSlotTargetIds[BATTLE_UNIT_COUNT];
+
+/* Applies a battle slot to its target unit, or to every unit of a range when the slot targets the party. The range
+ * is 13..16 when readyFlags bit 0x10 is set, else 1..10 (kept as numbers: their meaning is not proven). */
+void unitUseBattleSlot(s32 unused, s32 targetId, s32 slotNumber) {
+    CombatCommand *battleSlot;
+    s32 *targetIdCursor;
+    s32 rosterTargetTotal;
+    s32 lastTargetId;
+    s32 firstTargetId;
+    s32 i;
+
+    rosterTargetTotal = 0;
+    battleSlot = battleSlotGet(slotNumber);
+    if (battleSlot->flags & ITEM_TARGETS_PARTY) {
+        battleSlot = battleSlotGet(slotNumber);
+        if (battleSlot->readyFlags & 0x10) {
+            firstTargetId = 0xD;
+            lastTargetId = 0x10;
+        } else {
+            firstTargetId = 1;
+            lastTargetId = 0xA;
+        }
+        for (i = firstTargetId; i <= lastTargetId; i++) {
+            gBattleSlotTargetIds[rosterTargetTotal] = i;
+            rosterTargetTotal++;
+        }
+    } else {
+        rosterTargetTotal = 1;
+        gBattleSlotTargetIds[0] = targetId;
+    }
+    if (rosterTargetTotal > 0) {
+        i = rosterTargetTotal;
+        targetIdCursor = gBattleSlotTargetIds;
+        do {
+            BattleUnit *targetBattleUnit;
+
+            i--;
+            targetBattleUnit = unitSideGet(*targetIdCursor);
+            targetIdCursor++;
+            battleSlotApply(0, targetBattleUnit, slotNumber);
+            calcPara2OrgSub(targetBattleUnit);
+        } while (i != 0);
+    }
+}

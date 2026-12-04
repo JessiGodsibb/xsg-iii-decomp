@@ -100,10 +100,10 @@ void motionViewerFreeBuffers(MotionViewerView *viewer) {
 }
 
 char *func_0030EF98(char *fileName, const char *extension);
-MotionViewerView *func_0028D670(void);
+MotionViewerView *XenoActorAlloc(void);
 void XenoActorRelease(void *actor);
 
-/* Opens the .pxy model and .txy texture of fileName into *viewerSlot (a new view from func_0028D670).
+/* Opens the .pxy model and .txy texture of fileName into *viewerSlot (a new view from XenoActorAlloc).
  * A missing extension or a failed load shows a message; a failed load also releases the slot. */
 void motionViewerOpenPxyTxy(MotionViewerView **viewerSlot, char *fileName) {
     char *extension;
@@ -118,7 +118,7 @@ void motionViewerOpenPxyTxy(MotionViewerView **viewerSlot, char *fileName) {
         XenoActorRelease(*viewerSlot);
         *viewerSlot = 0;
     }
-    *viewerSlot = func_0028D670();
+    *viewerSlot = XenoActorAlloc();
     extension[1] = 'p';
     extension[2] = 'x';
     extension[3] = 'y';
@@ -161,7 +161,7 @@ void motionViewerOpenSet(MotionViewerView **viewerSlot, char *fileName, char *ba
         XenoActorRelease(*viewerSlot);
         *viewerSlot = 0;
     }
-    *viewerSlot = func_0028D670();
+    *viewerSlot = XenoActorAlloc();
     extension[1] = 'p';
     extension[2] = 'x';
     extension[3] = 'y';

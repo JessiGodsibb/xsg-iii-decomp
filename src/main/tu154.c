@@ -6,7 +6,7 @@ typedef short s16;
 extern s32 gCdPrimaryCommandSent;
 extern s32 gCdSecondaryCommandSent;
 void xcBlockClear(void *block);
-void func_001B7190();
+void xcLoadToPool();
 void xglCdWaitControl();
 extern unsigned char srsBattleWinReadComplete[];
 
@@ -29,7 +29,7 @@ void xglCdSetupControlRecords(void) {
         primaryRecord.commandStatus = 0;
         primaryRecord.unk08 = 0;
         primaryRecord.commandMode = 0;
-        func_001B7190(&primaryRecord.commandStatus);
+        xcLoadToPool(&primaryRecord.commandStatus);
     }
     if (gCdSecondaryCommandSent == 0) {
         xcBlockClear(&secondaryRecord.commandStatus);
@@ -38,7 +38,7 @@ void xglCdSetupControlRecords(void) {
         secondaryRecord.commandMode = 1;
         secondaryRecord.commandStatus = 0;
         secondaryRecord.unk08 = 0;
-        func_001B7190(&secondaryRecord.commandStatus);
+        xcLoadToPool(&secondaryRecord.commandStatus);
     }
     xglCdWaitControl();
 }

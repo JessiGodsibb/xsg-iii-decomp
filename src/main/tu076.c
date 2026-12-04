@@ -327,7 +327,7 @@ typedef struct BitIndexedObject {
 /* Release callback of spawnDisplayRecordBind objects: sets the display bit of the object in the state block bit table. */
 void spawnDisplayRecordRelease(BitIndexedObject *obj);
 s32 actorExtentShapeFromName(SpawnDecodeOut *, unsigned char *);
-SpawnModel *func_0028D670();
+SpawnModel *XenoActorAlloc();
 void RgDispModelSetLocal(void *);
 void MMathCalcAngleMatrixZ(void *, void *);
 void MMathRotateMatrixY(void *, void *, f32);
@@ -402,7 +402,7 @@ int spawnDisplayRecordBind(SpawnSlotRequest *bindRequest) {
         boundState->unk_50 = decoded.unk_20;
         boundState->unk_54 = decoded.unk_24;
         boundState->unk_58 = decoded.unk_28;
-        model = func_0028D670();
+        model = XenoActorAlloc();
         spawnActor->actor = model;
         if (model == 0) {
             RgDispModelSetLocal(spawnActor);

@@ -2,7 +2,7 @@
 #ifndef INCLUDE_MAIN_SEF_132_H
 #define INCLUDE_MAIN_SEF_132_H
 
-/* Shared by src/main/sef.c and src/main/sef_132.c (one object until the cut at 0x203B18, 2026-11-24). */
+/* Shared by src/main/seft.c and src/main/sef_132.c (one object until the cut at 0x203B18, 2026-11-24). */
 
 #include "shared.h"
 

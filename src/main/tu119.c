@@ -724,7 +724,7 @@ typedef struct ShatterShard {
     ShatterVector angle;    /* the rotation about x, y and z */
 } ShatterShard;
 
-/* The frame-buffer pages and the frame hook of the render state (D_004C8390) this effect reads. */
+/* The frame-buffer pages and the frame hook of the render state (gRenderStateBlock) this effect reads. */
 typedef struct ShatterRenderState {
     unsigned char unk_00[8];
     u16 depthPage;      /* +0x08: ZBUF base */
@@ -738,7 +738,7 @@ typedef struct ShatterRenderState {
     void (*frameHook)(void); /* +0x60 */
 } ShatterRenderState;
 
-extern ShatterRenderState D_004C8390;
+extern ShatterRenderState gRenderStateBlock;
 extern ShatterShard gShatterShards[SHATTER_ROWS][SHATTER_COLUMNS];
 /* The shards still visible in the last frame of state 2. */
 extern int gShatterActiveShardCount;
@@ -868,13 +868,13 @@ void sceneShatterTransitionUpdate(void)
         xglPacketAppendEntry(0x8000, 0x10000000, GIF_AD, 0);
         xglPacketAppendQuad(GS_FBA_1, 0);
         xglPacketAppendQuad(GS_TEST_1, GS_SET_TEST(0, 0, 0, 0, 0, 0, 1, 1));
-        xglPacketAppendQuad(GS_ZBUF_1, GS_SET_ZBUF(D_004C8390.depthPage, 0x31, 1));
+        xglPacketAppendQuad(GS_ZBUF_1, GS_SET_ZBUF(gRenderStateBlock.depthPage, 0x31, 1));
         xglPacketAppendQuad(GS_CLAMP_1, 0);
         xglPacketAppendQuad(GS_TEX1_1, GS_SET_TEX1(0, 0, 1, 1, 0, 0, 0));
         xglPacketAppendQuad(GS_ALPHA_1, GS_SET_ALPHA(0, 2, 2, 2, 0x80));
         xglPacketAppendQuad(GS_RGBAQ, GS_SET_RGBAQ(0x80, 0x80, 0x80, 0, 0x3F800000));
-        xglPacketAppendQuad(GS_TEX0_1, GS_SET_TEX0(D_004C8390.screenPage << 5, 8, 0, 9, 9, 0, 0, 0, 0, 0, 0, 0));
-        xglPacketAppendQuad(GS_FRAME_1, GS_SET_FRAME(D_004C8390.copyPage, 4, 0, 0xFF000000));
+        xglPacketAppendQuad(GS_TEX0_1, GS_SET_TEX0(gRenderStateBlock.screenPage << 5, 8, 0, 9, 9, 0, 0, 0, 0, 0, 0, 0));
+        xglPacketAppendQuad(GS_FRAME_1, GS_SET_FRAME(gRenderStateBlock.copyPage, 4, 0, 0xFF000000));
         xglPacketAppendQuad(GS_PRIM, GS_SET_PRIM(6, 0, 1, 0, 1, 0, 1, 0, 0));
         xglPacketAppendQuad(GS_UV, 0);
         xglPacketAppendQuad(GS_XYZF2, GS_SET_XYZ(0x6FF8, 0x71F7, 0));
@@ -924,7 +924,7 @@ void sceneShatterTransitionUpdate(void)
         }
         gSceneLoadState = 3;
     case 3:
-        D_004C8390.frameHook = 0;
+        gRenderStateBlock.frameHook = 0;
         return;
     }
 
@@ -960,15 +960,15 @@ void sceneShatterTransitionUpdate(void)
     xglPacketAppendQuad(GS_FBA_1, 0);
     xglPacketAppendQuad(GS_TEST_1, GS_SET_TEST(0, 0, 0, 0, 0, 0, 1, 1));
     xglPacketAppendQuad(GS_CLAMP_1, 0);
-    xglPacketAppendQuad(GS_ZBUF_1, GS_SET_ZBUF(D_004C8390.depthPage, 0x31, 1));
+    xglPacketAppendQuad(GS_ZBUF_1, GS_SET_ZBUF(gRenderStateBlock.depthPage, 0x31, 1));
     xglPacketAppendQuad(GS_RGBAQ, GS_SET_RGBAQ(0, 0, 0, 0x80, 0x3F800000));
     xglPacketAppendQuad(GS_ALPHA_1, GS_SET_ALPHA(0, 2, 2, 2, 0x80));
-    xglPacketAppendQuad(GS_FRAME_1, GS_SET_FRAME(D_004C8390.outlinePage, 8, 0, 0xFF000000));
+    xglPacketAppendQuad(GS_FRAME_1, GS_SET_FRAME(gRenderStateBlock.outlinePage, 8, 0, 0xFF000000));
     xglPacketAppendQuad(GS_PRIM, GS_SET_PRIM(6, 0, 0, 0, 1, 0, 0, 0, 0));
     xglPacketAppendQuad(GS_XYZF2, GS_SET_XYZ(0x6FF8, 0x71F7, 0));
     xglPacketAppendQuad(GS_XYZF2, GS_SET_XYZ(0x8FF8, 0x8DF7, 0));
     xglPacketAppendQuad(GS_ALPHA_1, GS_SET_ALPHA(0, 1, 0, 1, 0x80));
-    xglPacketAppendQuad(GS_TEX0_1, GS_SET_TEX0(D_004C8390.copyPage << 5, 4, 0, 8, 8, 0, 0, 0, 0, 0, 0, 0));
+    xglPacketAppendQuad(GS_TEX0_1, GS_SET_TEX0(gRenderStateBlock.copyPage << 5, 4, 0, 8, 8, 0, 0, 0, 0, 0, 0, 0));
     xglPacketAppendQuad(GS_TEX1_1, GS_SET_TEX1(0, 0, 1, 1, 0, 0, 0));
     xglPacketFinishTag();
     xglPacketSendDirect(0, 0);
@@ -976,7 +976,7 @@ void sceneShatterTransitionUpdate(void)
     for (row = 0; row < SHATTER_ROWS; row++) {
         xglPacketBufferInit(0x70000000);
         xglPacketAppendEntry(0x8000, 0x10000000, GIF_AD, 0);
-        xglPacketAppendQuad(GS_FRAME_1, GS_SET_FRAME(D_004C8390.screenPage, 8, 0, 0xFF000000));
+        xglPacketAppendQuad(GS_FRAME_1, GS_SET_FRAME(gRenderStateBlock.screenPage, 8, 0, 0xFF000000));
         for (column = 0; column < SHATTER_COLUMNS; column++) {
             float halfWidth = gridScaleX * 18.0f * 0.5f;
             float halfHeight = gridScaleY * 48.0f * 0.5f;
@@ -1151,7 +1151,7 @@ void sceneShatterTransitionUpdate(void)
                     int green = (int) (brightness * 127.0f) + 0x80;
                     int blue = (int) (brightness * -95.0f) + 0xFF;
                     xglPacketAppendQuad(GS_RGBAQ, GS_SET_RGBAQ(red, green, blue, alpha, 0x3F800000));
-                    xglPacketAppendQuad(GS_FRAME_1, GS_SET_FRAME(D_004C8390.outlinePage, 8, 0, 0xFF000000));
+                    xglPacketAppendQuad(GS_FRAME_1, GS_SET_FRAME(gRenderStateBlock.outlinePage, 8, 0, 0xFF000000));
                     xglPacketAppendQuad(GS_PRIM, GS_SET_PRIM(2, 1, 0, 0, 1, 0, 0, 0, 0));
                     xglPacketAppendQuad(GS_XYZF2, SHATTER_XYZ(screen[column][1]));
                     xglPacketAppendQuad(GS_XYZF2, SHATTER_XYZ(screen[column][2]));
@@ -1170,30 +1170,30 @@ void sceneShatterTransitionUpdate(void)
     if (gSceneLoadState != 2) {
         return;
     }
-    drawRectOnPageColour(D_004C8390.glowSourcePage, 0, 0, 0, 0x100, 0xE0);
-    drawAreaSetExtended(D_004C8390.outlinePage, 8, 0, D_004C8390.glowPage, 4, 0, 0x80, 3, 0, 0, 0x200, 0x1C0, 0, 0,
+    drawRectOnPageColour(gRenderStateBlock.glowSourcePage, 0, 0, 0, 0x100, 0xE0);
+    drawAreaSetExtended(gRenderStateBlock.outlinePage, 8, 0, gRenderStateBlock.glowPage, 4, 0, 0x80, 3, 0, 0, 0x200, 0x1C0, 0, 0,
                         0x100, 0xE0);
     drawEnvSendRecordPacket();
     glowStep = 4.0f;
     for (row = 0; row < 5; row++) {
         int alpha = glowStep * (5 - row);
-        drawAreaSetExtended(D_004C8390.glowPage, 4, 0, D_004C8390.glowSourcePage, 4, 0, alpha, 1, 1, 1, 0x100, 0xE0,
+        drawAreaSetExtended(gRenderStateBlock.glowPage, 4, 0, gRenderStateBlock.glowSourcePage, 4, 0, alpha, 1, 1, 1, 0x100, 0xE0,
                             row + 1, row + 1, row + 0x100, row + 0xE0);
         drawEnvSendRecordPacket();
-        drawAreaSetExtended(D_004C8390.glowPage, 4, 0, D_004C8390.glowSourcePage, 4, 0, alpha, 1, 0, 1, 0xFF, 0xE0,
+        drawAreaSetExtended(gRenderStateBlock.glowPage, 4, 0, gRenderStateBlock.glowSourcePage, 4, 0, alpha, 1, 0, 1, 0xFF, 0xE0,
                             -row, row + 1, 0xFF - row, row + 0xE0);
         drawEnvSendRecordPacket();
-        drawAreaSetExtended(D_004C8390.glowPage, 4, 0, D_004C8390.glowSourcePage, 4, 0, alpha, 1, 1, 0, 0x100, 0xDF,
+        drawAreaSetExtended(gRenderStateBlock.glowPage, 4, 0, gRenderStateBlock.glowSourcePage, 4, 0, alpha, 1, 1, 0, 0x100, 0xDF,
                             row + 1, -row, row + 0x100, 0xDF - row);
         drawEnvSendRecordPacket();
-        drawAreaSetExtended(D_004C8390.glowPage, 4, 0, D_004C8390.glowSourcePage, 4, 0, alpha, 1, 0, 0, 0xFF, 0xDF,
+        drawAreaSetExtended(gRenderStateBlock.glowPage, 4, 0, gRenderStateBlock.glowSourcePage, 4, 0, alpha, 1, 0, 0, 0xFF, 0xDF,
                             -row, -row, 0xFF - row, 0xDF - row);
         drawEnvSendRecordPacket();
     }
-    drawAreaSetExtended(D_004C8390.glowSourcePage, 4, 0, D_004C8390.screenPage, 8, 0, 0x80, 1, 1, 1, 0xFF, 0xDF, 1, 1,
+    drawAreaSetExtended(gRenderStateBlock.glowSourcePage, 4, 0, gRenderStateBlock.screenPage, 8, 0, 0x80, 1, 1, 1, 0xFF, 0xDF, 1, 1,
                         0x1FF, 0x1BF);
     drawEnvSendRecordPacket();
-    drawAreaSetExtended(D_004C8390.glowSourcePage, 4, 0, D_004C8390.screenPage, 8, 0, 0x80, 1, 0, 0, 0xFF, 0xDF, -1, -1,
+    drawAreaSetExtended(gRenderStateBlock.glowSourcePage, 4, 0, gRenderStateBlock.screenPage, 8, 0, 0x80, 1, 0, 0, 0xFF, 0xDF, -1, -1,
                         0x1FF, 0x1BF);
     drawEnvSendRecordPacket();
     drawAreaSetWindow(0x80, 1, 0, 0, 0x200, 0x1C0, 0, 0, 0x200, 0x1C0);

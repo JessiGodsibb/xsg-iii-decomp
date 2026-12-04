@@ -386,11 +386,11 @@ void distanceModelFrameDriver(void) {
     eventKeyApplyToRecord(modelBlock->lookupKey);
 }
 
-void func_001BAFB8();
+void Game();
 
-/* Forwards to func_001BAFB8 (the caller of this refresh is not yet identified). */
+/* Forwards to Game (the caller of this refresh is not yet identified). */
 void globalCounterRefresh(void) {
-    func_001BAFB8();
+    Game();
 }
 
 s32 gDispModelEventCount = 0;

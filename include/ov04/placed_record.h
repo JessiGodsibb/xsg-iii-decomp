@@ -43,4 +43,9 @@ typedef struct RecordImage {
 extern PlacedRecord *gPlacedRecordTable;
 extern RecordImage gRecordImages[];
 
+/* Constants of ov04/transform_pool.c. */
+#define PLACED_RECORD_COUNT 126
+#define PLACED_RECORD_FADE_FRAMES 8
+#define TRANSFORM_PARTICLE_LIFETIME 30
+
 #endif

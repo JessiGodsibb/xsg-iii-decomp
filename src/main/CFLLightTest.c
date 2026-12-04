@@ -167,7 +167,7 @@ void cflLightTestFreeBuffers(CflLightTestView *viewer) {
 
 char *func_0030EF98(char *fileName, const char *extension);
 
-CflLightTestView *func_0028D670(void);
+CflLightTestView *XenoActorAlloc(void);
 
 void XenoActorRelease(CflLightTestView *viewer);
 
@@ -187,7 +187,7 @@ void cflLightTestViewLoadPxyTxy(CflLightTestView **viewerSlot, char *fileName) {
         XenoActorRelease(*viewerSlot);
         *viewerSlot = 0;
     }
-    *viewerSlot = func_0028D670();
+    *viewerSlot = XenoActorAlloc();
     extension[1] = 'p';
     extension[2] = 'x';
     extension[3] = 'y';
@@ -229,7 +229,7 @@ void cflLightTestViewLoadAll(CflLightTestView **viewerSlot, char *fileName, char
         XenoActorRelease(*viewerSlot);
         *viewerSlot = 0;
     }
-    *viewerSlot = func_0028D670();
+    *viewerSlot = XenoActorAlloc();
     (*viewerSlot)->unmodeled_090 |= 0x08000000;
     extension[1] = 'p';
     extension[2] = 'x';
@@ -685,9 +685,9 @@ void func_0028F8B8(MovieSlotPlayback *actor, u8 *flags);
 
 void cflLightTestDrawMessage(void);
 
-void func_002911C0(void);
+void XenoActorDoit(void);
 
-void func_002912B0(void);
+void XenoActorDisp(void);
 
 void xglRenderClearFrame(void);
 
@@ -790,8 +790,8 @@ void movieTestMainLoop(void) {
             func_0028F8B8(gMovieFixedSlot, gMovieObjectFlags);
         }
         cflLightTestDrawMessage();
-        func_002911C0();
-        func_002912B0();
+        XenoActorDoit();
+        XenoActorDisp();
         ((void (*)(void)) xglSleep)();
     }
     sdvStoreValue(0);

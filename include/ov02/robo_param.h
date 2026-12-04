@@ -4,8 +4,8 @@
 
 /* The record lookups of ov02/robo_param. */
 
-#include "ov02/tu009.h"
-#include "ov02/tu071.h"
+#include "ov02/battle_data_records.h"
+#include "ov02/robo.h"
 
 /* The actor's normal tech list: seven tech numbers ("pNorm"). */
 short *roboParamTouchKey(BattleActor *actor);

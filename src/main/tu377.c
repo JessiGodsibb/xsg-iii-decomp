@@ -39,7 +39,7 @@ s32 planeGroupSlideToLabelY(PlaneGroup *planeGroup) {
 void *memset(void *dest, int value, unsigned int count);
 extern void xglCdFileRequestClear(s32 *request);
 extern s32 xglCdReadRecordPrepare(s32 *request);
-extern void func_001B5F28(s32 a, s32 b, s32 c);
+extern void xglCdWaitQueueDrain(s32 a, s32 b, s32 c);
 extern s32 memPoolAlloc(s32 size);
 extern void memPoolFree(s32 block);
 extern void xglJpegDecode(s32 *request);
@@ -66,7 +66,7 @@ s32 xglJpegLoadRecord(s32 decodeDestination, s32 cdRecordId) {
     jpegRequestWords[11] = 0;
     jpegRequestWords[8] = 0;
     cdPrepareResult = xglCdReadRecordPrepare(&jpegRequestWords[8]);
-    func_001B5F28(0, 0, 0);
+    xglCdWaitQueueDrain(0, 0, 0);
     if (cdPrepareResult == 0) {
         memPoolFree(jpegBuffer);
         return 0;

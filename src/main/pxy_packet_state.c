@@ -12,7 +12,7 @@
 #include "vu0_macro.h"
 #include "main/xgl_render.h"
 
-extern XglRenderStateBlock D_004C8390;
+extern XglRenderStateBlock gRenderStateBlock;
 
 void xglPacketModeReset(void);
 void xglPacketInitVuState(void);
@@ -365,8 +365,8 @@ void func_001AAE70(s32 mode, PxyDrawPacket *packet) {
             sceVif1PkOpenUpkCode(vif, 0x39D, VIF_UNPACK_V4_32, 1, 1);
             sceVif1PkAddUpkData128(vif, *(Quadword *) &viewConstants);
             sceVif1PkCloseUpkCode(vif);
-            viewConstants.x = 4096.0f / (D_004C8390.frame_width + 4.0f);
-            viewConstants.y = (4096.0f / (D_004C8390.frame_height + 4.0f)) / 1.4351852f;
+            viewConstants.x = 4096.0f / (gRenderStateBlock.frame_width + 4.0f);
+            viewConstants.y = (4096.0f / (gRenderStateBlock.frame_height + 4.0f)) / 1.4351852f;
             viewConstants.z = 1.001f;
             sceVif1PkOpenUpkCode(vif, 0x3E7, VIF_UNPACK_V4_32, 1, 1);
             sceVif1PkAddUpkData128(vif, *(Quadword *) &viewConstants);
@@ -419,39 +419,39 @@ void func_001AAE70(s32 mode, PxyDrawPacket *packet) {
                     gsWords[1].reg[0] = TEST_ZONLY(1);
                     gsWords[2].reg[0] = TEST_ZONLY(1);
                     gsWords[3].reg[0] = TEST_ZONLY(1);
-                    gsWords[4].reg[0] = GS_SET_ZBUF(D_004C8390.zbuf_base, 1, 1);
-                    gsWords[5].reg[0] = GS_SET_ZBUF(D_004C8390.zbuf_base, 1, 1);
+                    gsWords[4].reg[0] = GS_SET_ZBUF(gRenderStateBlock.zbuf_base, 1, 1);
+                    gsWords[5].reg[0] = GS_SET_ZBUF(gRenderStateBlock.zbuf_base, 1, 1);
                 } else if (packet->renderStatus & PXY_STATUS_SHADOW_MAP) {
                     gsWords[0].reg[0] = TEST_ZONLY(ztst);
                     gsWords[1].reg[0] = TEST_ZONLY(ztst);
                     gsWords[2].reg[0] = TEST_ZONLY(ztst);
                     gsWords[3].reg[0] = TEST_ZONLY(ztst);
-                    gsWords[4].reg[0] = GS_SET_ZBUF(D_004C8390.zbuf_base, 1, 1);
-                    gsWords[5].reg[0] = GS_SET_ZBUF(D_004C8390.zbuf_base, 1, 1);
+                    gsWords[4].reg[0] = GS_SET_ZBUF(gRenderStateBlock.zbuf_base, 1, 1);
+                    gsWords[5].reg[0] = GS_SET_ZBUF(gRenderStateBlock.zbuf_base, 1, 1);
                 } else {
                     if (mode & 8) {
                         gsWords[1].reg[0] = GS_SET_TEST(1, 5, pxyPendingIndex, 0, 0, 0, 1, ztst);
                         gsWords[3].reg[0] = GS_SET_TEST(1, 5, pxyPendingIndex, 0, date, 1, 1, 1);
-                        gsWords[5].reg[0] = GS_SET_ZBUF(D_004C8390.zbuf_base, 1, 0);
+                        gsWords[5].reg[0] = GS_SET_ZBUF(gRenderStateBlock.zbuf_base, 1, 0);
                     } else if (mode & 4) {
                         gsWords[1].reg[0] = TEST_ZONLY(ztst);
                         gsWords[3].reg[0] = TEST_ZDEST(date, 1);
-                        gsWords[5].reg[0] = GS_SET_ZBUF(D_004C8390.zbuf_base, 1, 1);
+                        gsWords[5].reg[0] = GS_SET_ZBUF(gRenderStateBlock.zbuf_base, 1, 1);
                     } else if (pxyCacheValue == 1) {
                         gsWords[1].reg[0] = GS_SET_TEST(1, 2, pxyPendingIndex, 0, 0, 0, 1, ztst);
                         gsWords[3].reg[0] = GS_SET_TEST(1, 2, pxyPendingIndex, 0, date, 1, 1, 1);
-                        gsWords[5].reg[0] = GS_SET_ZBUF(D_004C8390.zbuf_base, 1, 1);
+                        gsWords[5].reg[0] = GS_SET_ZBUF(gRenderStateBlock.zbuf_base, 1, 1);
                     } else {
                         gsWords[1].reg[0] = GS_SET_TEST(1, 5, pxyPendingIndex, 0, 0, 0, 1, ztst);
                         gsWords[3].reg[0] = GS_SET_TEST(1, 5, pxyPendingIndex, 0, date, 1, 1, 1);
-                        gsWords[5].reg[0] = GS_SET_ZBUF(D_004C8390.zbuf_base, 1, 0);
+                        gsWords[5].reg[0] = GS_SET_ZBUF(gRenderStateBlock.zbuf_base, 1, 0);
                     }
                     gsWords[0].reg[0] = TEST_ZONLY(ztst);
                     gsWords[2].reg[0] = TEST_ZDEST(date, ztst);
                     if (pxyCacheValue == 1 && !(D_00551270 & 8)) {
-                        gsWords[4].reg[0] = GS_SET_ZBUF(D_004C8390.zbuf_base, 1, 1);
+                        gsWords[4].reg[0] = GS_SET_ZBUF(gRenderStateBlock.zbuf_base, 1, 1);
                     } else {
-                        gsWords[4].reg[0] = GS_SET_ZBUF(D_004C8390.zbuf_base, 1, 0);
+                        gsWords[4].reg[0] = GS_SET_ZBUF(gRenderStateBlock.zbuf_base, 1, 0);
                     }
                 }
                 gsWords[0].reg[1] = GS_TEST_1;
@@ -1101,7 +1101,7 @@ void xglPacketInitVuState(void)
         count = xglDirectQueueCount;
         p = (u64 *) &xglDirectQueueBuffer[count];
         start = p;
-        GS_PUT(p, GS_ZBUF_2, GS_SET_ZBUF(D_004C8390.zbuf_base, GS_PSMCT24, 1));
+        GS_PUT(p, GS_ZBUF_2, GS_SET_ZBUF(gRenderStateBlock.zbuf_base, GS_PSMCT24, 1));
         /* Byte distance divided by the entry size: keeps the runtime subtract/shift of the original. */
         *queueCount = count + (u32) ((u8 *) p - (u8 *) start) / sizeof(XglDirectQueueEntry);
         nmlPacketAddGsFlush();
@@ -1333,7 +1333,7 @@ void func_001ACFD8(void) {
     if ((*packetSlot)->textureTable != 0
         && (pxyTextureTableCache != (*packetSlot)->textureTable
             || pxyTextureChannelCache != (*channelSlot)->layer)) {
-        nmlPacketTextureTrans((*packetSlot)->textureTable, (*channelSlot)->layer, D_004C8390.texture_base << 5);
+        nmlPacketTextureTrans((*packetSlot)->textureTable, (*channelSlot)->layer, gRenderStateBlock.texture_base << 5);
         pxyPacketCount++;
         nmlPacketGsInit();
         p = (u64 *) &xglDirectQueueBuffer[xglDirectQueueCount];
@@ -1426,14 +1426,14 @@ void func_001AD360(void) {
     count = xglDirectQueueCount;
     p = (u64 *) &xglDirectQueueBuffer[count];
     start = p;
-    GS_PUT(p, GS_ZBUF_1, GS_SET_ZBUF(D_004C8390.zbuf_base, GS_PSMCT24, 0));
-    GS_PUT(p, GS_ZBUF_2, GS_SET_ZBUF(D_004C8390.zbuf_base, GS_PSMCT24, 0));
+    GS_PUT(p, GS_ZBUF_1, GS_SET_ZBUF(gRenderStateBlock.zbuf_base, GS_PSMCT24, 0));
+    GS_PUT(p, GS_ZBUF_2, GS_SET_ZBUF(gRenderStateBlock.zbuf_base, GS_PSMCT24, 0));
     GS_PUT(p, GS_FBA_1, 0);
     GS_PUT(p, GS_FBA_2, 0);
     GS_PUT(p, GS_TEST_1, GS_SET_TEST(0, 0, 0, 0, 0, 0, 1, 2));
     GS_PUT(p, GS_TEST_2, GS_SET_TEST(0, 0, 0, 0, 0, 0, 1, 2));
-    GS_PUT(p, GS_FRAME_1, GS_SET_FRAME(D_004C8390.display_buffer_base, D_004C8390.frame_width / 64, D_004C8390.psm, 0));
-    GS_PUT(p, GS_FRAME_2, GS_SET_FRAME(D_004C8390.display_buffer_base, D_004C8390.frame_width / 64, D_004C8390.psm, 0));
+    GS_PUT(p, GS_FRAME_1, GS_SET_FRAME(gRenderStateBlock.display_buffer_base, gRenderStateBlock.frame_width / 64, gRenderStateBlock.psm, 0));
+    GS_PUT(p, GS_FRAME_2, GS_SET_FRAME(gRenderStateBlock.display_buffer_base, gRenderStateBlock.frame_width / 64, gRenderStateBlock.psm, 0));
     GS_PUT(p, GS_ALPHA_1, GS_SET_ALPHA(0, 2, 2, 1, 0x80));
     /* Byte distance divided by the entry size: keeps the runtime subtract/shift of the original. */
     xglDirectQueueCount = count + (u32)((u8 *) p - (u8 *) start) / sizeof(XglDirectQueueEntry);
@@ -1479,7 +1479,7 @@ void func_001AD5A0(void) {
     nmlPacketGsInit();
     count = xglDirectQueueCount;
     entry = xglDirectQueueBuffer + count;
-    scissor = GS_SET_SCISSOR(0, D_004C8390.frame_width - 1, 0, D_004C8390.frame_height - 1);
+    scissor = GS_SET_SCISSOR(0, gRenderStateBlock.frame_width - 1, 0, gRenderStateBlock.frame_height - 1);
     entry->registerAddress = GS_SCISSOR_1;
     entry->registerValue = scissor;
     start = entry;
@@ -1629,14 +1629,14 @@ void func_001AD998(u32 frameBase, u32 flags) {
     p = (u64 *) &(*queueBuffer)[count];
     start = p;
     GS_PUT(p, GS_FBA_1, 0);
-    GS_PUT(p, GS_ZBUF_1, GS_SET_ZBUF(D_004C8390.zbuf_base, GS_PSMCT24, zMask));
+    GS_PUT(p, GS_ZBUF_1, GS_SET_ZBUF(gRenderStateBlock.zbuf_base, GS_PSMCT24, zMask));
     GS_PUT(p, GS_TEST_1, GS_SET_TEST(0, 0, 0, 0, 0, 0, 1, 1));
-    GS_PUT(p, GS_FRAME_1, GS_SET_FRAME(frameBase, (s16) (D_004C8390.frame_width / 64), D_004C8390.psm, frameMask));
+    GS_PUT(p, GS_FRAME_1, GS_SET_FRAME(frameBase, (s16) (gRenderStateBlock.frame_width / 64), gRenderStateBlock.psm, frameMask));
     GS_PUT(p, GS_RGBAQ, GS_SET_RGBAQ(colour[0], colour[1], colour[2], colour[3], GS_Q_ONE));
     GS_PUT(p, GS_PRIM, GS_PRIM_SPRITE);
-    GS_PUT(p, GS_XYZF2, GS_SET_XYZ((GS_ORIGIN - D_004C8390.frame_width) << 4, (GS_ORIGIN - D_004C8390.frame_height) << 4, 1));
-    GS_PUT(p, GS_XYZF2, GS_SET_XYZ((GS_ORIGIN + D_004C8390.frame_width) << 4, (GS_ORIGIN + D_004C8390.frame_height) << 4, 1));
-    GS_PUT(p, GS_FRAME_1, GS_SET_FRAME(frameBase, (s16) (D_004C8390.frame_width / 64), D_004C8390.psm, 0));
+    GS_PUT(p, GS_XYZF2, GS_SET_XYZ((GS_ORIGIN - gRenderStateBlock.frame_width) << 4, (GS_ORIGIN - gRenderStateBlock.frame_height) << 4, 1));
+    GS_PUT(p, GS_XYZF2, GS_SET_XYZ((GS_ORIGIN + gRenderStateBlock.frame_width) << 4, (GS_ORIGIN + gRenderStateBlock.frame_height) << 4, 1));
+    GS_PUT(p, GS_FRAME_1, GS_SET_FRAME(frameBase, (s16) (gRenderStateBlock.frame_width / 64), gRenderStateBlock.psm, 0));
     *queueCount = count + (u32)((u8 *) p - (u8 *) start) / sizeof(XglDirectQueueEntry);
     nmlPacketAddGsFlushWide();
 }
@@ -1661,9 +1661,9 @@ void func_001ADBD8(u32 texBase, Vector4 *srcRect, u32 frameBase, Vector4 *dstRec
     count = xglDirectQueueCount;
     p = (u64 *) &xglDirectQueueBuffer[count];
     start = p;
-    GS_PUT(p, GS_FRAME_1, GS_SET_FRAME(frameBase, (s16) (D_004C8390.frame_width / 64), D_004C8390.psm, 0));
+    GS_PUT(p, GS_FRAME_1, GS_SET_FRAME(frameBase, (s16) (gRenderStateBlock.frame_width / 64), gRenderStateBlock.psm, 0));
     GS_PUT(p, GS_TEXFLUSH, 0);
-    GS_PUT(p, GS_ZBUF_1, GS_SET_ZBUF(D_004C8390.zbuf_base, GS_PSMCT24, 1));
+    GS_PUT(p, GS_ZBUF_1, GS_SET_ZBUF(gRenderStateBlock.zbuf_base, GS_PSMCT24, 1));
     GS_PUT(p, GS_CLAMP_1, 0);
     GS_PUT(p, GS_TEST_1, GS_SET_TEST(0, 0, 0, 0, 0, 0, 1, 1));
     GS_PUT(p, GS_RGBAQ, GS_SET_RGBAQ(0x80, 0x80, 0x80, 0x80, GS_Q_ONE));
@@ -1690,7 +1690,7 @@ void func_001ADE78(u32 texBase, u32 frameBase) {
     count = xglDirectQueueCount;
     p = (u64 *) &xglDirectQueueBuffer[count];
     start = p;
-    GS_PUT(p, GS_FRAME_1, GS_SET_FRAME(frameBase, (s16) (D_004C8390.frame_width / 64), D_004C8390.psm, 0));
+    GS_PUT(p, GS_FRAME_1, GS_SET_FRAME(frameBase, (s16) (gRenderStateBlock.frame_width / 64), gRenderStateBlock.psm, 0));
     GS_PUT(p, GS_TEXFLUSH, 0);
     GS_PUT(p, GS_CLAMP_1, 0);
     GS_PUT(p, GS_TEST_1, GS_SET_TEST(0, 0, 0, 0, 0, 0, 1, 1));
@@ -1701,7 +1701,7 @@ void func_001ADE78(u32 texBase, u32 frameBase) {
     GS_PUT(p, GS_PRIM, GS_SET_PRIM(6, 0, 1, 0, 1, 0, 1, 0, 0));
     GS_PUT(p, GS_UV, 0);
     GS_PUT(p, GS_XYZF2, XY(GS_ORIGIN - RENDER_HALF_WIDTH, GS_ORIGIN - RENDER_HALF_HEIGHT));
-    GS_PUT(p, GS_UV, GS_SET_UV(D_004C8390.frame_width << 4, D_004C8390.frame_height << 4));
+    GS_PUT(p, GS_UV, GS_SET_UV(gRenderStateBlock.frame_width << 4, gRenderStateBlock.frame_height << 4));
     GS_PUT(p, GS_XYZF2, XY(GS_ORIGIN + RENDER_HALF_WIDTH, GS_ORIGIN + RENDER_HALF_HEIGHT));
     /* Byte distance divided by the entry size: keeps the runtime subtract/shift of the original. */
     xglDirectQueueCount = count + (u32)((u8 *) p - (u8 *) start) / sizeof(XglDirectQueueEntry);
@@ -1741,7 +1741,7 @@ void func_001AE090(u32 frameBase, PxyDrawPacket *packet) {
     GS_PUT(p, GS_PRIM, GS_PRIM_SPRITE);
     GS_PUT(p, GS_XYZF2, XY(GS_ORIGIN - RENDER_HALF_WIDTH, GS_ORIGIN - RENDER_HALF_HEIGHT));
     GS_PUT(p, GS_XYZF2, XY(GS_ORIGIN, GS_ORIGIN + STRIP_LAST_ROW - RENDER_HALF_HEIGHT));
-    GS_PUT(p, GS_FRAME_1, GS_SET_FRAME(frameBase, (s16) (D_004C8390.frame_width / 64), D_004C8390.psm, 0));
+    GS_PUT(p, GS_FRAME_1, GS_SET_FRAME(frameBase, (s16) (gRenderStateBlock.frame_width / 64), gRenderStateBlock.psm, 0));
     GS_PUT(p, GS_TEX0_1, GS_SET_TEX0(frameBase << 5, 8, 0, 9, 9, 1, 0, 0, 0, 0, 0, 1));
     GS_PUT(p, GS_TEX1_1, GS_SET_TEX1(0, 0, 1, 1, 0, 0, 0));
     GS_PUT(p, GS_TEST_1, GS_SET_TEST(1, 0, 0, 1, 0, 0, 1, 1));
@@ -1816,9 +1816,9 @@ void func_001AE680(void) {
     p = (u64 *) &xglDirectQueueBuffer[count];
     start = p;
     GS_PUT(p, GS_BITBLTBUF,
-           GS_SET_BITBLTBUF(D_004C8390.zbuf_base << 5, 8, GS_PSMZ24, D_004C8390.work_buffer_base << 5, 8, GS_PSMZ24));
+           GS_SET_BITBLTBUF(gRenderStateBlock.zbuf_base << 5, 8, GS_PSMZ24, gRenderStateBlock.work_buffer_base << 5, 8, GS_PSMZ24));
     GS_PUT(p, GS_TRXPOS, 0);
-    GS_PUT(p, GS_TRXREG, GS_SET_TRXREG(D_004C8390.frame_width, D_004C8390.frame_height));
+    GS_PUT(p, GS_TRXREG, GS_SET_TRXREG(gRenderStateBlock.frame_width, gRenderStateBlock.frame_height));
     GS_PUT(p, GS_TRXDIR, GS_TRXDIR_LOCAL_TO_LOCAL);
     /* Byte distance divided by the entry size: keeps the runtime subtract/shift of the original. */
     xglDirectQueueCount = count + (u32)((u8 *) p - (u8 *) start) / sizeof(XglDirectQueueEntry);
@@ -1836,9 +1836,9 @@ void func_001AE748(void) {
     p = (u64 *) &xglDirectQueueBuffer[count];
     start = p;
     GS_PUT(p, GS_BITBLTBUF,
-           GS_SET_BITBLTBUF(D_004C8390.work_buffer_base << 5, 8, GS_PSMZ24, D_004C8390.zbuf_base << 5, 8, GS_PSMZ24));
+           GS_SET_BITBLTBUF(gRenderStateBlock.work_buffer_base << 5, 8, GS_PSMZ24, gRenderStateBlock.zbuf_base << 5, 8, GS_PSMZ24));
     GS_PUT(p, GS_TRXPOS, 0);
-    GS_PUT(p, GS_TRXREG, GS_SET_TRXREG(D_004C8390.frame_width, D_004C8390.frame_height));
+    GS_PUT(p, GS_TRXREG, GS_SET_TRXREG(gRenderStateBlock.frame_width, gRenderStateBlock.frame_height));
     GS_PUT(p, GS_TRXDIR, GS_TRXDIR_LOCAL_TO_LOCAL);
     /* Byte distance divided by the entry size: keeps the runtime subtract/shift of the original. */
     xglDirectQueueCount = count + (u32)((u8 *) p - (u8 *) start) / sizeof(XglDirectQueueEntry);
@@ -2209,8 +2209,8 @@ void func_001AEFD0(PxyDrawPacket *packet)
     start = p;
     GS_PUT(p, GS_TEXFLUSH, 0);
     GS_PUT(p, GS_TEX0_1,
-           GS_SET_TEX0(D_004C8390.texture_base << 5, 1, GS_PSMT8, 6, 6, 1, 0,
-                       (D_004C8390.texture_base << 5) + 128, 0, 0, 0, 1));
+           GS_SET_TEX0(gRenderStateBlock.texture_base << 5, 1, GS_PSMT8, 6, 6, 1, 0,
+                       (gRenderStateBlock.texture_base << 5) + 128, 0, 0, 0, 1));
     GS_PUT(p, GS_TEX1_1, GS_SET_TEX1(0, 0, 1, 1, 0, 0, 0));
     GS_PUT(p, GS_TEST_1, GS_SET_TEST(1, 0, 0, 1, 0, 0, 1, 3));
     GS_PUT(p, GS_CLAMP_1, 0);

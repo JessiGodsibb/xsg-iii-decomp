@@ -248,7 +248,7 @@ extern GifAdQuad Tail_10[3];
 extern GifAdQuad gDropShadowSetupQuads[5];
 extern GifAdQuad gDropShadowRestoreQuads[3];
 /* The render state; the shadow packets read its display buffer base. */
-extern XglRenderStateBlock D_004C8390;
+extern XglRenderStateBlock gRenderStateBlock;
 
 /* Steps *decrementedValue down by decrementAmount and clamps the result into [lowerBound, upperBound];
  * the equal-to-bound cases pick the opposite bound as the original selects them. */
@@ -1055,7 +1055,7 @@ void DrawDropShadow(ActShadowActor *actor)
         gDropShadowSetupQuads[2].registerValue = alpha_descriptor;
     }
     {
-        int render_state_bits = 0x24020000 | (D_004C8390.display_buffer_base << 5);
+        int render_state_bits = 0x24020000 | (gRenderStateBlock.display_buffer_base << 5);
         gDropShadowSetupQuads[3].registerValue = ((u64)0xC800 << 19) | render_state_bits;
     }
     nmlModelDirectSend(8, gDropShadowSetupQuads, 5);
@@ -1091,7 +1091,7 @@ void DrawDropShadow(ActShadowActor *actor)
         shadowWork->flatten.rows[3][3] = 0.0f;
     }
     {
-        u64 shadow_register = (u64)D_004C8390.display_buffer_base | 0x80000;
+        u64 shadow_register = (u64)gRenderStateBlock.display_buffer_base | 0x80000;
         gDropShadowRestoreQuads[2].registerValue = shadow_register;
     }
     nmlModelDirectSend(8, gDropShadowRestoreQuads, 3);
@@ -1117,7 +1117,7 @@ void DrawDropCircle(ActShadowActor *actor)
         gDropCircleSetupQuads[2].registerValue = alpha_descriptor;
     }
     {
-        u64 render_state_bits = 0x24020000 | (D_004C8390.display_buffer_base << 5);
+        u64 render_state_bits = 0x24020000 | (gRenderStateBlock.display_buffer_base << 5);
         gDropCircleSetupQuads[3].registerValue = render_state_bits | ((u64)0xC800 << 19);
     }
     nmlModelDirectSend(8, gDropCircleSetupQuads, 5);
@@ -1213,7 +1213,7 @@ void DrawDropCircle(ActShadowActor *actor)
     shadowScratch->packet.gif_tag.loopAndEndFlags = 0x8001;
     shadowScratch->alpha = (int)(actor->shadow_alpha * SHADOW_ALPHA_SCALE);
     shadowScratch->packet.test_environment_register = GS_TEST_1;
-    shadowScratch->packet.render_state_register = SHADOW_RENDER_STATE_FLAG | D_004C8390.display_buffer_base;
+    shadowScratch->packet.render_state_register = SHADOW_RENDER_STATE_FLAG | gRenderStateBlock.display_buffer_base;
     shadowScratch->packet.shadow_context_register = GS_FRAME_1;
     indices = gDropCircleQuadIndices;
     shadowScratch->packet.dma_tag.quadwordCountAndId = 0;
@@ -1224,7 +1224,7 @@ void DrawDropCircle(ActShadowActor *actor)
         nmlModelDirectSend(9, gDropCirclePassSwitchQuads, 3);
         DrawDropShadowSubFront(shadowScratch, SHADOW_CIRCLE_QUAD_COUNT);
         DrawDropShadowSubBack(shadowScratch, SHADOW_CIRCLE_QUAD_COUNT, 128);
-        gDropCircleRestoreQuads[2].registerValue = (u64)D_004C8390.display_buffer_base | SHADOW_RENDER_STATE_FLAG;
+        gDropCircleRestoreQuads[2].registerValue = (u64)gRenderStateBlock.display_buffer_base | SHADOW_RENDER_STATE_FLAG;
         nmlModelDirectSend(8, gDropCircleRestoreQuads, 3);
     }
 }

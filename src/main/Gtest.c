@@ -917,10 +917,10 @@ s32 GtestLoadActorFiles(XenoActor *actor, const GtestPaths *paths, s32 bufferCur
 
 extern unsigned char D_004C83F0[];
 extern GifStatusBlock gifStatus;
-XenoActor *func_0028D670(void);
+XenoActor *XenoActorAlloc(void);
 void mapCollisionInit(s32 loaded);
-void func_002911C0(void);
-void func_002912B0(void);
+void XenoActorDoit(void);
+void XenoActorDisp(void);
 void pxyEnableFlag8(void);
 void pxySetHeaderScanEnabled(int enabled);
 void XenoActorSetHoldFlag(void);
@@ -966,7 +966,7 @@ void GtestMainMapAndPad(void) {
     {
         XenoActor *mapObject;
         s32 collisionLoaded;
-        mapObject = func_0028D670();
+        mapObject = XenoActorAlloc();
         if (mapObject == 0) {
             assertFailed((s8 *) D_0053A6B8, (s8 *) D_0053A5B8, 952);
         }
@@ -994,7 +994,7 @@ void GtestMainMapAndPad(void) {
     func_002A70E8((MapCollisionObject *) mapSetup);
     *(s16 *) (mapSetup + 10) = 2;
     GtestActorBlockInitFirst(transformRecordPtr);
-    actor = func_0028D670();
+    actor = XenoActorAlloc();
     transformRecord.actor = actor;
     /* kept: pathTable is the GtestNameTable copy of a const global (data cannot change type); a GtestPaths literal initializer was tested NOTSTRICT */
     fileCursor = GtestLoadActorFiles(actor, (GtestPaths *) &pathTable, fileCursor);
@@ -1045,8 +1045,8 @@ void GtestMainMapAndPad(void) {
         }
         studioCameraAt(&camera, 0);
         GtestStudioUpdate(&transformRecord, camera);
-        func_002911C0();
-        func_002912B0();
+        XenoActorDoit();
+        XenoActorDisp();
         xglSleep();
     }
     *(s32 *) D_004C83F0 = 0;
@@ -1082,7 +1082,7 @@ int XenoActorAttachChildToJoint(XenoActor *parent, XenoActor *child, int joint);
 
 #define GTEST_ACTOR(handle) ((XenoActor *) (handle))
 
-extern void (*D_004C8390[])(void);
+extern void (*gRenderStateBlock[])(void);
 
 /* Gtest scene: loads the Amuro actor and the map, then four ms06 actors with one child each, attached to joints;
  * the same pad loop as GtestMainMapAndPad runs afterwards. */
@@ -1127,7 +1127,7 @@ void GtestMultiActorMain(void) {
     camera->cameraState = 1;
     xglCameraSetPadPort(camera, 1);
 
-    mapActor = func_0028D670();
+    mapActor = XenoActorAlloc();
     if (mapActor == 0) {
         assertFailed(D_0053A6B8, D_0053A5B8, 1164);
     }
@@ -1152,7 +1152,7 @@ void GtestMultiActorMain(void) {
     mapSetup.mode = 2;
 
     GtestActorBlockInitSecond(&sceneInfo);
-    sceneInfo.actor = func_0028D670();
+    sceneInfo.actor = XenoActorAlloc();
     loadCursor = GtestLoadActorFiles(sceneInfo.actor, &amuroPaths, loadCursor);
     sceneActor = sceneInfo.actor;
     ((union { float v; } *) &sceneActor->scale.x)->v = 1.0f;
@@ -1167,7 +1167,7 @@ void GtestMultiActorMain(void) {
          parentHandle = (XenoActor **) ((char *) parentHandle + sizeof(GtestActorRecord)), positionCursor++, recordCursor++, i++) {
         actorPath = &ms06Paths[i];
         quadVertexSlotReset(&actorRecords[i]);
-        actorRecords[i].actor = func_0028D670();
+        actorRecords[i].actor = XenoActorAlloc();
         actorRecords[i].actor->scale.x = 1.8f;
         actorRecords[i].actor->scale.y = 1.8f;
         actorRecords[i].actor->scale.z = 1.8f;
@@ -1179,7 +1179,7 @@ void GtestMultiActorMain(void) {
         childPath = mgPaths;
         j = 0;
         for (k = 0; k < 1; k++, j++) {
-            child = func_0028D670();
+            child = XenoActorAlloc();
             cursorIn = loadCursor;
             actorRecords[i].children[j] = (s32) child;
             cursorResult = GtestLoadActorFiles(child, childPath++, cursorIn);
@@ -1232,11 +1232,11 @@ void GtestMultiActorMain(void) {
         }
         studioCameraAt(&camera, 0);
         GtestStudioUpdate(&sceneInfo, camera);
-        func_002911C0();
-        func_002912B0();
+        XenoActorDoit();
+        XenoActorDisp();
         xglSleep();
     }
-    D_004C8390[24] = 0;
+    gRenderStateBlock[24] = 0;
     XenoActorReleaseAll();
     xglRenderClearFrame();
 }

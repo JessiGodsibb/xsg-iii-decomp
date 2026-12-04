@@ -27,7 +27,7 @@ typedef struct FontDrawObject {
     s32 flags50;
 } FontDrawObject;
 
-/* The video mode page words the font code reads; one object, D_004C8390. */
+/* The video mode page words the font code reads; one object, gRenderStateBlock. */
 typedef struct VideoModePages {
     u16 unmodeled_00[4];
     u16 zBufferPage;
@@ -37,7 +37,7 @@ typedef struct VideoModePages {
     u16 unmodeled_12;
 } VideoModePages;
 
-extern VideoModePages D_004C8390;
+extern VideoModePages gRenderStateBlock;
 extern int xglDirectQueueCount;
 extern DirectQueueQuad *xglDirectQueueBuffer;
 void fontQueueFrameBuffer(s32 value, s32 zero);
@@ -69,12 +69,12 @@ s32 fontObjectCellsDraw(s32 drawObjectHandle, s32 drawPass) {
     s32 gifOriginX;
 
     slotMode = drawPass != 0 ? 2 : 0;
-    fontQueueFrameBuffer(D_004C8390.texturePage, 0);
+    fontQueueFrameBuffer(gRenderStateBlock.texturePage, 0);
     fontQueueSpriteReset();
     xglFontSetAlphaScale(128);
     fontQueueColorState(0x80808080);
     nmlPacketGsInit();
-    gifOriginX = D_004C8390.unmodeled_12 << 5;
+    gifOriginX = gRenderStateBlock.unmodeled_12 << 5;
     queueIndex = xglDirectQueueCount;
     gifWrite = (unsigned long long *) &xglDirectQueueBuffer[queueIndex];
     gifStart = gifWrite;
@@ -455,9 +455,9 @@ void xglFontGridCellsDraw(FontDrawRecordView *record, int pass) {
     nmlPacketGsInit();
     packetsFrom = packet = &((FontGifRecord *) xglDirectQueueBuffer)[xglDirectQueueCount];
     GIF_PUTView(packet, 0x30000, 0x47);
-    GIF_PUTView(packet, (u64) D_004C8390.zBufferPage | 0x101000000, 0x4E);
+    GIF_PUTView(packet, (u64) gRenderStateBlock.zBufferPage | 0x101000000, 0x4E);
     GIF_PUTView(packet,
-                   (u64) (0x24020000 | D_004C8390.texturePage << 5) |
+                   (u64) (0x24020000 | gRenderStateBlock.texturePage << 5) |
                        (u64) 0xC800 << 19,
                    6);
     GIF_PUTView(packet, 0x60, 0x14);

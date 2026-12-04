@@ -5,16 +5,16 @@
 /* Declarations owned by main/tu055 (the pool block tags). A pool block's tag header sits 0x40 bytes before its
  * payload; these take and return the payload address. */
 
-void func_001B6AB0(void);
-void *func_001B6520(int size);
-void func_001B6798(void *payload);
+void poolBlockWalkReport(void);
+void *poolBlockAlloc(int size);
+void poolBlockFree(void *payload);
 int poolBlockTagWordGet(void *payloadAddr, int fieldNumber);
 int poolBlockTagWordSet(void *payloadAddr, int fieldNumber, int storedWord);
 /* Walks the active pool blocks after previousPayload (0 = from the head) and returns the payload of the next live block
  * whose tag word fieldNumber, ANDed with mask, equals expected; 0 when there is none. */
-void *func_001B6918(void *previousPayload, int fieldNumber, int expected, int mask);
+void *poolBlockFindByTag(void *previousPayload, int fieldNumber, int expected, int mask);
 
-/* Command tag words kept in tag word 1 of a pool block, and the kinds func_001B6AB0 skips. */
+/* Command tag words kept in tag word 1 of a pool block, and the kinds poolBlockWalkReport skips. */
 #define POOL_TAG_COMMAND_SUBMIT 0xCF100000
 #define POOL_TAG_COMMAND_REPLACE 0xCF101000
 #define POOL_TAG_EFFECT_PARAM 0xCF102000

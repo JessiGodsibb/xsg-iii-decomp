@@ -224,14 +224,14 @@ SoundCueRecord *soundCueCommand(int cueOperation, int operationArg) {
             if (voiceHandle == operationArg || cueRecord->recordId == operationArg) {
                 cueRecord->kind = SOUND_CUE_FREE;
                 if (voiceHandle != 0) {
-                    func_0018F098(voiceHandle);
+                    soundIdVoicesReset(voiceHandle);
                 }
                 return 0;
             }
             i++;
             cueRecord++;
         } while (i < 64);
-        func_0018F098(operationArg);
+        soundIdVoicesReset(operationArg);
         return 0;
     }
     if (cueOperation == SOUND_CUE_OP_LISTENER) {
@@ -291,7 +291,7 @@ void soundCueAmbientFadeOut(void) {
             fadeRecord->u.fade.fadeTick = 0;
             fadeRecord->u.fade.endVolume = 0;
         } else {
-            func_0018F098(gSoundCue.cues.ambientHandle);
+            soundIdVoicesReset(gSoundCue.cues.ambientHandle);
         }
         gSoundCue.cues.ambientHandle = 0;
         gSoundCue.cues.ambientSoundNumber = 0;
@@ -345,7 +345,7 @@ void soundCueVoiceSync(SoundCueRecord *cueRecord, int voicePreStarted, int volum
     if (!voicePreStarted) {
         if (!volume) {
             if (cueRecord->voiceHandle) {
-                func_0018F098(cueRecord->voiceHandle);
+                soundIdVoicesReset(cueRecord->voiceHandle);
                 cueRecord->voiceHandle = 0;
             }
         } else {
@@ -427,7 +427,7 @@ void soundCueUpdate() {
                 cueRecord->kind = SOUND_CUE_FREE;
                 fadeValue = cueRecord->u.fade.endVolume;
                 if (cueKind == SOUND_CUE_VOLUME_FADE && cueRecord->u.fade.stopWhenDone) {
-                    func_0018F098(cueRecord->voiceHandle);
+                    soundIdVoicesReset(cueRecord->voiceHandle);
                     break;
                 }
             } else {
@@ -622,7 +622,7 @@ void soundCueUpdate() {
 
 
 /* Snapshots the voices the cue list depends on into savedVoices (and the start argument of each
- * sound slot), then calls func_0018F1D0. soundCueSnapshotRestore starts them again. */
+ * sound slot), then calls soundChannelsReset. soundCueSnapshotRestore starts them again. */
 void soundCueSnapshotSave(void) {
     int i;
     int savedCount = 0;
@@ -651,7 +651,7 @@ void soundCueSnapshotSave(void) {
             break;
         }
     }
-    func_0018F1D0();
+    soundChannelsReset();
 }
 
 void xglSleep(void);
@@ -664,7 +664,7 @@ void soundCueSnapshotRestore(void) {
     gSoundCue.cues.cueUpdateEnabled = 1;
     gSoundCue.cues.probedAreaId = gSoundCue.cues.activeAreaId = -1;
     gSoundCue.cues.ambientSoundNumber = 0;
-    func_0018F1D0();
+    soundChannelsReset();
     xglSleep();
     for (i = 0; i < 32; i++) {
         if (gSoundCue.cues.savedVoices.voices[i].soundNumber != 0) {
@@ -718,7 +718,7 @@ void soundCueSeCommand(s32 cueGroup, s32 cueMode, s32 soundId, Vector4 *pos) {
         }
         if (cueMode == -3) {
             for (cueMode = 64; cueMode < 90; cueMode++) {
-                func_0018F098(cueMode);
+                soundIdVoicesReset(cueMode);
             }
             return;
         }
@@ -748,10 +748,10 @@ void soundCueSeCommand(s32 cueGroup, s32 cueMode, s32 soundId, Vector4 *pos) {
         gSeVoiceStartParity = cueMode & 1;
     } else {
         if (cueMode == -3) {
-            func_0018F098(cueGroup * 4 + 181);
-            func_0018F098(cueGroup * 4 + 182);
-            func_0018F098(cueGroup * 4 + 183);
-            func_0018F098(cueGroup * 4 + 184);
+            soundIdVoicesReset(cueGroup * 4 + 181);
+            soundIdVoicesReset(cueGroup * 4 + 182);
+            soundIdVoicesReset(cueGroup * 4 + 183);
+            soundIdVoicesReset(cueGroup * 4 + 184);
             return;
         }
         if (0 > cueMode) {
@@ -800,7 +800,7 @@ typedef struct SoundBankTagEntry {
 } SoundBankTagEntry;
 
 extern SoundBankTagEntry gSoundBankNameTable[];
-void func_0018E940();
+void seBankInstall();
 
 /* Sets two driver parameters (7 and 14) and copies the group tags of the bank named bankName
  * into voiceGroupTags. */
@@ -809,10 +809,10 @@ void soundBankTagsSet(int driverParamFirst, int driverParamSecond, signed char *
     int j;
 
     if (driverParamFirst) {
-        func_0018E940(7, driverParamFirst);
+        seBankInstall(7, driverParamFirst);
     }
     if (driverParamSecond) {
-        func_0018E940(14, driverParamSecond);
+        seBankInstall(14, driverParamSecond);
     }
     i = 0;
     if (!gSoundBankNameTable[i].bankName) {
@@ -887,7 +887,7 @@ void soundCueReset() {
             break;
         case SOUND_CUE_POINT_SOURCE:
         case SOUND_CUE_LINE_SOURCE:
-            func_0018F098(cueRecord->voiceHandle);
+            soundIdVoicesReset(cueRecord->voiceHandle);
             break;
         case SOUND_CUE_VOLUME_FADE:
         case SOUND_CUE_PAN_FADE:

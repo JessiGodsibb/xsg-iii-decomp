@@ -24,6 +24,54 @@ typedef struct XenoActorItem {
     s32 payloadSize;
 } XenoActorItem;
 
+/* Model file paths of the playable characters (mdl/chr/pc/C3<name>), referenced by the item-source tables at the end of the file. */
+const char D_00539560[24] = "mdl/chr/pc/C3kosmos05";
+const char D_00539578[24] = "mdl/chr/pc/C3kosmos01";
+const char D_00539590[24] = "mdl/chr/pc/C3allenH02";
+const char D_005395A8[24] = "mdl/chr/pc/C3allenH00";
+const char D_005395C0[24] = "mdl/chr/pc/C3allen02";
+const char D_005395D8[24] = "mdl/chr/pc/C3allen01";
+const char D_005395F0[24] = "mdl/chr/pc/C3allen00";
+const char D_00539608[24] = "mdl/chr/pc/C3ziggyH00";
+const char D_00539620[24] = "mdl/chr/pc/C3ziggy00";
+const char D_00539638[24] = "mdl/chr/pc/C3shionH05";
+const char D_00539650[24] = "mdl/chr/pc/C3shionH03";
+const char D_00539668[24] = "mdl/chr/pc/C3shionH00";
+const char D_00539680[24] = "mdl/chr/pc/C3shion05";
+const char D_00539698[24] = "mdl/chr/pc/C3shion03";
+const char D_005396B0[24] = "mdl/chr/pc/C3shion00";
+const char D_005396C8[24] = "mdl/chr/pc/C3momoH00";
+const char D_005396E0[24] = "mdl/chr/pc/C3momo00";
+const char D_005396F8[24] = "mdl/chr/pc/C3kosmosH05";
+const char D_00539710[24] = "mdl/chr/pc/C3kosmosH04";
+const char D_00539728[24] = "mdl/chr/pc/C3kosmosH01";
+const char D_00539740[24] = "mdl/chr/pc/C3kosmosH00";
+const char D_00539758[24] = "mdl/chr/pc/C3kosmos04";
+const char D_00539770[24] = "mdl/chr/pc/C3kosmos00";
+const char D_00539788[24] = "mdl/chr/pc/C3jrH00";
+const char D_005397A0[24] = "mdl/chr/pc/C3jr00";
+const char D_005397B8[24] = "mdl/chr/pc/C3jinH00";
+const char D_005397D0[24] = "mdl/chr/pc/C3jin00";
+const char D_005397E8[24] = "mdl/chr/pc/C3chaosH00";
+const char D_00539800[24] = "mdl/chr/pc/C3chaos00";
+const char D_00539818[24] = "mdl/chr/pc/C3kosmos18";
+const char D_00539830[24] = "mdl/chr/pc/C3allenH03";
+const char D_00539848[24] = "mdl/chr/pc/C3allen03";
+const char D_00539860[24] = "mdl/chr/pc/C3ziggyH01";
+const char D_00539878[24] = "mdl/chr/pc/C3ziggy01";
+const char D_00539890[24] = "mdl/chr/pc/C3shionH06";
+const char D_005398A8[24] = "mdl/chr/pc/C3shion06";
+const char D_005398C0[24] = "mdl/chr/pc/C3momoH01";
+const char D_005398D8[24] = "mdl/chr/pc/C3momo01";
+const char D_005398F0[24] = "mdl/chr/pc/C3kosmosH07";
+const char D_00539908[24] = "mdl/chr/pc/C3kosmos07";
+const char D_00539920[24] = "mdl/chr/pc/C3jrH02";
+const char D_00539938[24] = "mdl/chr/pc/C3jr02";
+const char D_00539950[24] = "mdl/chr/pc/C3jinH02";
+const char D_00539968[24] = "mdl/chr/pc/C3jin02";
+const char D_00539980[24] = "mdl/chr/pc/C3chaosH01";
+const char D_00539998[24] = "mdl/chr/pc/C3chaos01";
+
 /*
  * Returns the item that follows itemsToSkip items of an item list: the first item sits at
  * firstItemOffset, every item is 0x118 bytes plus its own payloadSize.
@@ -352,57 +400,11 @@ void itemSourceLzssUnpack(ItemSourceUnpack *unpack, u8 *inputBytes, s32 inputLef
     }
 }
 
-extern const char D_00539560[];
-extern const char D_00539578[];
-extern const char D_00539590[];
-extern const char D_005395A8[];
-extern const char D_005395C0[];
-extern const char D_005395D8[];
-extern const char D_005395F0[];
-extern const char D_00539608[];
-extern const char D_00539620[];
-extern const char D_00539638[];
-extern const char D_00539650[];
-extern const char D_00539668[];
-extern const char D_00539680[];
-extern const char D_00539698[];
-extern const char D_005396B0[];
-extern const char D_005396C8[];
-extern const char D_005396E0[];
-extern const char D_005396F8[];
-extern const char D_00539710[];
-extern const char D_00539728[];
-extern const char D_00539740[];
-extern const char D_00539758[];
-extern const char D_00539770[];
-extern const char D_00539788[];
-extern const char D_005397A0[];
-extern const char D_005397B8[];
-extern const char D_005397D0[];
-extern const char D_005397E8[];
-extern const char D_00539800[];
-extern const char D_00539818[];
-extern const char D_00539830[];
-extern const char D_00539848[];
-extern const char D_00539860[];
-extern const char D_00539878[];
-extern const char D_00539890[];
-extern const char D_005398A8[];
-extern const char D_005398C0[];
-extern const char D_005398D8[];
-extern const char D_005398F0[];
-extern const char D_00539908[];
-extern const char D_00539920[];
-extern const char D_00539938[];
-extern const char D_00539950[];
-extern const char D_00539968[];
-extern const char D_00539980[];
-extern const char D_00539998[];
 extern u8 gXenoActorBufferB[];
 s32 xglCdGetCachedFileSize(void);
-void func_001B6AB0(void);
+void poolBlockWalkReport(void);
 u8 *func_002437A0(s32 size);
-void func_001B6798(u8 *streamBase);
+void poolBlockFree(u8 *streamBase);
 s32 xglCdServiceIfPending(void);
 void xglSleep(void);
 s32 xglCdReadFilePart(u8 *fileName, u8 *buffer, s32 mode, s32 flags, u32 offset, u32 size);
@@ -434,7 +436,7 @@ u8 *xenoActorLoadItemStream(void) {
 
     chunkSize = 0x400000;
     fileSize = xglCdGetCachedFileSize();
-    func_001B6AB0();
+    poolBlockWalkReport();
     streamBase = func_002437A0(ITEM_STREAM_POOL_SIZE);
     if (streamBase == 0) {
         assertFailed("pTop", "XenoActorEvent_ReadItem.euc.c", 445);
@@ -453,7 +455,7 @@ u8 *xenoActorLoadItemStream(void) {
     readOffset = chunkSize;
     gXglCdBlockStream.payloadBytes = payloadSize;
     if (ITEM_STREAM_POOL_SIZE < regionEnd) {
-        func_001B6798(streamBase);
+        poolBlockFree(streamBase);
         streamBase = func_002437A0(regionEnd);
     }
     gXglCdBlockStream.streamCursor = streamBase + 0x80000;
@@ -472,7 +474,7 @@ u8 *xenoActorLoadItemStream(void) {
         readOffset += 0x100000;
         itemSourceLzssUnpack(&lzState, ITEM_SCRATCH_BUFFER, chunkSize);
     }
-    func_001B6AB0();
+    poolBlockWalkReport();
     return streamBase;
 }
 

@@ -16,7 +16,7 @@
 #include "main/control_entry.h"
 
 
-/* Register/tag words written through func_001B9198 and looked up through func_001B6918 (the 0xCF.. command space). */
+/* Register/tag words written through func_001B9198 and looked up through poolBlockFindByTag (the 0xCF.. command space). */
 #define HW_STATUS_TAG 0xCF801000          /* hardware-status word */
 #define HW_STATUS_READY_VALUE 0x020B0001  /* value func_001B9198 writes to ask whether the hardware is ready */
 #define ROSTER_SLOT_ENTRY0_TAG 0xCF010100  /* | slot: the slot's first record word */
@@ -384,7 +384,7 @@ s32 func_001B8FA0(void)
         }
         address = slotBase | ROSTER_SLOT_SELECT_A_TAG;
         if (slotRecord->slotSelectA == 0) {
-            payload = func_001B6918(0, 1, address, -1);
+            payload = poolBlockFindByTag(0, 1, address, -1);
             if (payload != 0) {
                 poolBlockTagWordSet(payload, 0, 0);
             }
@@ -396,7 +396,7 @@ s32 func_001B8FA0(void)
         }
         address = slotBase | ROSTER_SLOT_SELECT_B_TAG;
         if (slotRecord->slotSelectB == 0) {
-            payload = func_001B6918(0, 1, address, -1);
+            payload = poolBlockFindByTag(0, 1, address, -1);
             if (payload != 0) {
                 poolBlockTagWordSet(payload, 0, 0);
             }
@@ -432,7 +432,7 @@ s32 func_001B9198(s32 address, s32 value) {
     if (value == 0) {
         return 1;
     }
-    payload = func_001B6918(0, 1, address, -1);
+    payload = poolBlockFindByTag(0, 1, address, -1);
     if (payload == 0) {
         return 1;
     }
@@ -444,12 +444,12 @@ s32 func_001B9198(s32 address, s32 value) {
     command.buffer = payload;
     command.flags = mode;
     command.channel = 0;
-    return func_001B70F0(&command);
+    return xcLoadFile(&command);
 }
 
 s32 xcLocatePayload(XcDataSection **payload, void *handle);
 s32 srsReleaseEffectRecordsByResource(s32 address, s32 enable);
-void func_001B5F28(s32 channel, s32 debugPrint, void (*callback)(s32));
+void xglCdWaitQueueDrain(s32 channel, s32 debugPrint, void (*callback)(s32));
 void func_001C4A80(void *object);
 
 #define SCALE_OBJECT_FLAG_ENLARGED  0x100       /* flag word bit: models drawn at 5x */
@@ -489,7 +489,7 @@ void func_001B9228(void)
         changed = 1;
     }
     if (changed) {
-        payload = func_001B6918(0, 1, POOL_TAG_ROSTER_CURSOR_PAYLOAD, -1);
+        payload = poolBlockFindByTag(0, 1, POOL_TAG_ROSTER_CURSOR_PAYLOAD, -1);
         if (payload != 0) {
             xcLocatePayload(&header, payload);
             if (header->headerWord0C != 0) {
@@ -498,7 +498,7 @@ void func_001B9228(void)
         }
     }
     func_001B8FA0();
-    func_001B5F28(0, 0, 0);
+    xglCdWaitQueueDrain(0, 0, 0);
     storage = GAME_LOOP_BLOCK;
     object = storage->scaleObject;
     if (object != 0) {
@@ -518,7 +518,7 @@ void func_001B9228(void)
     }
     func_001B9850();
     vmStreamPoll(0);
-    func_001B6AB0();
+    poolBlockWalkReport();
 }
 
 /* Returns the save-table block base plus one payload word (0 when the index is 0), or 0 when the index or block is unavailable. */
@@ -529,7 +529,7 @@ s32 func_001B93C0(s32 index) {
     if ((u32)index >= 0x19) {
         return 0;
     }
-    base = func_001B6918(0, 1, HW_STATUS_TAG, -1);
+    base = poolBlockFindByTag(0, 1, HW_STATUS_TAG, -1);
     if (base == 0) {
         return 0;
     }
@@ -572,7 +572,7 @@ s32 func_001B9438(s32 forceDefault) {
             command.channel = 2;
             command.key = id;
             command.buffer = gFontBuffer;
-            return func_001B70F0(&command);
+            return xcLoadFile(&command);
         }
     }
     return 0;
@@ -691,7 +691,7 @@ s32 func_001B97F0(void) {
 /* Stream loader (the 0x001B9850 onwards): state kept in gGameLoopRuntimeStorage (struct in main/tu065.h). */
 extern s32 vmStreamHandles[];
 
-s32 func_0018EBE8(s32 mode);
+s32 seBankBusy(s32 mode);
 s32 ioRpcFetchBlock(s32 source, s32 target, s32 size);
 s32 func_001B9BF0(void);
 
@@ -699,7 +699,7 @@ s32 func_001B9BF0(void);
 #define STREAM_FIRST_DEST 0x990000
 #define SOUND_BANK_STREAM 0x110
 /* sound_driver.c declares the bank address as a pointer; this file passes it as s32. */
-void func_0018E940(s32 soundId, s32 bankAddress);
+void seBankInstall(s32 soundId, s32 bankAddress);
 s32 vmHandleTableGet(u32 streamNumber);
 
 #define STREAM_PATH_TYPE 0x5010000
@@ -737,7 +737,7 @@ s32 func_001B9850(void) {
         if (xglCdReadRecordPrepare(&request) != 0) {
             strcpy(runtime->firstStreamName, streamName);
             runtime->firstStreamSize = xglCdGetFileSizeForward((char *) STREAM_PATH_BUFFER);
-            func_001B5F28(CD_CHANNEL_STREAM, 1, 0);
+            xglCdWaitQueueDrain(CD_CHANNEL_STREAM, 1, 0);
             ioRpcPostRecord(runtime->firstStreamAddress, (s32) request.fileBuffer, runtime->firstStreamSize);
         }
     } else {
@@ -756,7 +756,7 @@ s32 func_001B9850(void) {
                 if (xglCdReadRecordPrepare(&request) != 0) {
                     strcpy(companion->secondStreamName, (char *) STREAM_MPEG_NAME);
                     companion->streamSize = xglCdGetFileSizeForward((char *) STREAM_PATH_BUFFER);
-                    func_001B5F28(CD_CHANNEL_STREAM, 1, 0);
+                    xglCdWaitQueueDrain(CD_CHANNEL_STREAM, 1, 0);
                     ioRpcPostRecord(companion->streamAddress, (s32) request.fileBuffer, companion->streamSize);
                 }
             }
@@ -783,7 +783,7 @@ s32 vmStreamPoll(s32 resetRequested)
   {
     ioRpcFetchBlock(vmStream->streamAddress, STREAM_SECOND_DEST, vmStream->streamSize);
     soundBankTagsSet(STREAM_SECOND_DEST, 0, (signed char *) vmStream->firstStreamName);
-    while (func_0018EBE8(7) > 0)
+    while (seBankBusy(7) > 0)
     {
       xglSleep();
     }
@@ -793,7 +793,7 @@ s32 vmStreamPoll(s32 resetRequested)
   {
     func_001B9BF0();
   }
-  fetchRequestId = func_001B6918(0, 1, POOL_TAG_ROSTER_CURSOR_PAYLOAD, -1);
+  fetchRequestId = poolBlockFindByTag(0, 1, POOL_TAG_ROSTER_CURSOR_PAYLOAD, -1);
   if (fetchRequestId != 0)
   {
     poolBlockTagWordGet(fetchRequestId, 0);
@@ -801,7 +801,7 @@ s32 vmStreamPoll(s32 resetRequested)
     {
       soundBankTagsSet(0, (s32) ((s8 *) fetchedPayload + fetchedPayload->contentOffset),
                        (signed char *) GAME_LOOP_BLOCK->firstStreamName);
-      while (func_0018EBE8(0xE) > 0)
+      while (seBankBusy(0xE) > 0)
       {
         xglSleep();
       }
@@ -821,7 +821,7 @@ s32 func_001B9B88(s32 forceReload) {
         return 1;
     }
     ioRpcFetchBlock(GAME_LOOP_BLOCK->firstStreamAddress, STREAM_FIRST_DEST, GAME_LOOP_BLOCK->firstStreamSize);
-    func_0018E940(SOUND_BANK_STREAM, STREAM_FIRST_DEST);
+    seBankInstall(SOUND_BANK_STREAM, STREAM_FIRST_DEST);
     return 1;
 }
 
@@ -840,8 +840,8 @@ s32 func_001B9BF0(void) {
     if (*streamName != 0) {
         func_001B6FF8(pathBuffer, STREAM_PATH_TYPE, streamName);
         if (xglCdReadRecordPrepare(&request) != 0) {
-            func_001B5F28(2, 1, 0);
-            func_0018E940(SOUND_BANK_STREAM, (s32) request.fileBuffer);
+            xglCdWaitQueueDrain(2, 1, 0);
+            seBankInstall(SOUND_BANK_STREAM, (s32) request.fileBuffer);
             return 1;
         }
     }

@@ -54,7 +54,7 @@ void xcClearPayloadSections(void) {
     gXcSecondSection = 0;
 }
 
-extern unsigned char D_003C75C0[];
+extern unsigned char gXcPayloadBuffer[];
 
 typedef struct XcPayloadSections {
     /* 0x00 */ s32 firstSectionOffset;
@@ -71,7 +71,7 @@ s32 xcLoadPayloadSections(void) {
     void *firstSection;
     void *secondSection;
 
-    xcLocatePayload(&sections, D_003C75C0);
+    xcLocatePayload(&sections, gXcPayloadBuffer);
     secondSection = 0;
     firstSection = 0;
     if (sections->hasFirstSection != 0) {
@@ -89,4 +89,4 @@ s32 xcLoadPayloadSections(void) {
 
 void *gXcFirstSection = 0;
 void *gXcSecondSection = 0;
-unsigned char D_003C75C0[40960] = { 0 };
+unsigned char gXcPayloadBuffer[40960] = { 0 };

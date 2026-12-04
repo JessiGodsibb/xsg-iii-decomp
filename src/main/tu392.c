@@ -1414,7 +1414,7 @@ s32 func_002D6270(void) {
 
 
 static unsigned char gSoundTableData[10240];
-void func_001B5F28();
+void xglCdWaitQueueDrain();
 void xcBlockClear(void *block);
 
 void stateSendTablePacket(void) {
@@ -1423,8 +1423,8 @@ void stateSendTablePacket(void) {
     xcBlockClear(&packet);
     packet.key = 0x09000009;
     packet.buffer = gSoundTableData;
-    func_001B70F0(&packet);
-    func_001B5F28(0, 0, 0);
+    xcLoadFile(&packet);
+    xglCdWaitQueueDrain(0, 0, 0);
 }
 
 s32 tableGetWord();
@@ -1593,7 +1593,7 @@ void func_002D67C0(void) {
     command.buffer = (void *) gSoundDriver[0].smallPoolBuffer;
     command.completionCallback = func_002D6740;
     command.callbackParam = &gSoundDriver[0].loadState;
-    func_001B70F0(&command);
+    xcLoadFile(&command);
 }
 
 /* Starts the large pool sound load (key 0x09010006); the load state goes to 3. */
@@ -1606,7 +1606,7 @@ void func_002D6828(void) {
     command.buffer = (void *) gSoundDriver[0].largePoolBuffer;
     command.completionCallback = func_002D6740;
     command.callbackParam = &gSoundDriver[0].loadState;
-    func_001B70F0(&command);
+    xcLoadFile(&command);
 }
 
 s32 seSoundObjectInit();

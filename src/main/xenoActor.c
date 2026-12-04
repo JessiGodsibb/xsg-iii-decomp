@@ -240,7 +240,7 @@ void XenoActorInit(XenoActor *actor) {
 }
 
 /* Claims the first pool record whose attr bit 0 is clear: resets it, marks it live, puts it in the first free active-table slot and returns it; null when the pool is full. */
-XenoActor *func_0028D670(void) {
+XenoActor *XenoActorAlloc(void) {
     unsigned int i;
     int slot;
     XenoActor *pool;
@@ -2269,7 +2269,7 @@ void XenoActorReleaseAll(void) {
 
 /* Per-frame update of the active records: func_0028F8C8 for every live record without drawFlags 0x400, then, unless the hold
  * flag is set, func_0028FBA0 for every live root record (no parent) without drawFlags 0x400. */
-void func_002911C0(void) {
+void XenoActorDoit(void) {
     XenoActor *actor;
     int i;
 
@@ -2303,7 +2303,7 @@ void func_0028D2C8(XenoActor *actor);
 
 /* Draws the root records of the active table (func_00290590), then their shadows when one has shadow mode 6 or 7
  * (ACT_DrawShadowBegin and ACT_DrawShadowEnd around func_0028D2C8). Clears D_00551138 at the end. */
-void func_002912B0(void) {
+void XenoActorDisp(void) {
     int i;
     int drawShadows;
     XenoActor *actor;

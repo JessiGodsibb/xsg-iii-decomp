@@ -1,7 +1,8 @@
 #include "common.h"
 #include "shared.h"
-#include "ov02/tu030.h"
+#include "ov02/battle_turn_order.h"
 
+/* VM natives: switch the battle virtual pad mode on (1) or off (0); they always return 1. */
 int VPadEnable(void);
 int VPadDisable(void);
 

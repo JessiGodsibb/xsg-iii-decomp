@@ -2,15 +2,15 @@
  * OV02 original TU 59: 0x00a982e8..0x00a98ec8 (16 functions)
  */
 #include "common.h"
-#include "ov02/tu017.h"
-#include "ov02/tu009.h"
+#include "ov02/exp_record.h"
+#include "ov02/battle_data_records.h"
 #include "ov02/calc.h"
 #include "main/battle_shared.h"
-#include "ov02/tu071.h"
-#include "ov02/tu014.h"
-#include "ov02/tu046.h"
+#include "ov02/robo.h"
+#include "ov02/battle_unit_equip.h"
+#include "ov02/battle_unit_steps.h"
 
-void func_00A988E0(BattleStats *entry, int keyA, int keyB);
+void battleEntryApplyKeyFixup(BattleStats *entry, int keyA, int keyB);
 void *memset(void *destination, int value, unsigned int count);
 
 /* Keys below BATTLE_UNIT_COUNT live in pool A (10 entries); the others in pool B (5 entries). */
@@ -22,7 +22,7 @@ void battleEntryNoop(void) {
 }
 
 BattleStats * battleEntrySlot(int key) {
-    if (!(key < BATTLE_UNIT_COUNT)) {
+    if (key >= BATTLE_UNIT_COUNT) {
         return 0;
     }
     return gBattleKeySlots + (key - 1);
@@ -38,15 +38,15 @@ INCLUDE_ASM("asm/nonmatchings/ov02/calc", func_00A98330);
 #define BATTLE_BASE_FLAG_MODE_ONE 0x20
 
 /* Rebuilds a pool entry from the base record of the key. */
-void battleEntryLoadBase(BattleStats *entry, s32 key) {
-    memset(entry, 0, sizeof(BattleStats));
+void battleEntryLoadBase(BattleStats *poolRow, s32 key) {
+    memset(poolRow, 0, sizeof(BattleStats));
     /* The builtin: plain memcpy is emitted as a call here (35 words differ). */
-    __builtin_memcpy(entry, batUnitRecordGet(key), BATTLE_BASE_RECORD_BYTES);
-    entry->lookupKey = key;
-    entry->hp = entry->maxHp;
-    entry->ep = entry->maxEp;
-    if (entry->motionFlags & BATTLE_BASE_FLAG_MODE_ONE) {
-        entry->modeNumber = 1;
+    __builtin_memcpy(poolRow, batUnitRecordGet(key), BATTLE_BASE_RECORD_BYTES);
+    poolRow->lookupKey = key;
+    poolRow->hp = poolRow->maxHp;
+    poolRow->ep = poolRow->maxEp;
+    if (poolRow->motionFlags & BATTLE_BASE_FLAG_MODE_ONE) {
+        poolRow->modeNumber = 1;
     }
 }
 
@@ -61,7 +61,7 @@ void unitSideInitEntry(BattleUnit *owner, s32 key) {
     } else {
         battleEntryLoadBase(ownerEntry, key);
     }
-    unitApplyEquipment(owner);
+    battleUnitApplyEquipment(owner);
     unitApplyEquippedItems(owner);
 }
 
@@ -86,7 +86,8 @@ BattleStats *battleEntryFindByKey(int key)
     return 0;
 }
 
-/* Attaches key to the first free entry of the pool it selects; keys below 18 first reuse the entry that already holds them. */
+/* Attaches key to the first free entry of the pool it selects; keys below BATTLE_UNIT_COUNT first reuse the entry that
+ * already holds them. */
 BattleStats *battleEntryAcquire(void *unused, int key)
 {
     BattleStats *acquiredEntry;
@@ -136,21 +137,21 @@ void battleEntryCopy(BattleStats *keySlot, BattleStats *ownerPoolEntry)
     *ownerPoolEntry = *keySlot;
     switch (ownerPoolEntry->lookupKey) {
     case 13:
-        func_00A988E0(ownerPoolEntry, 7, 6);
+        battleEntryApplyKeyFixup(ownerPoolEntry, 7, 6);
         return;
     case 14:
-        func_00A988E0(ownerPoolEntry, 3, 4);
+        battleEntryApplyKeyFixup(ownerPoolEntry, 3, 4);
         return;
     case 15:
-        func_00A988E0(ownerPoolEntry, 5, 1);
+        battleEntryApplyKeyFixup(ownerPoolEntry, 5, 1);
         return;
     case 16:
-        func_00A988E0(ownerPoolEntry, 2, 0);
+        battleEntryApplyKeyFixup(ownerPoolEntry, 2, 0);
         break;
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/ov02/calc", func_00A988E0);
+INCLUDE_ASM("asm/nonmatchings/ov02/calc", battleEntryApplyKeyFixup);
 
 /* Attaches the pool entry of every key from 1 to 17 to a local owner and copies it. */
 void calcPara2Org(void)
@@ -192,34 +193,34 @@ void calcPara2OrgSub(BattleUnit *owner)
 extern BattleUnit gUnitSideRecords[];
 extern BattleStats gUnitSideEntries[];
 
-/* Builds unit record `recordSlot` for the key, caps a key slot's amounts by the new entry's caps, and returns the record. */
-BattleUnit *unitSideSetup(s32 unitId, s32 recordSlot) {
-    BattleStats *ownerEntry = &gUnitSideEntries[recordSlot];
+/* Builds unit record `sideIndex` for the key, caps a key slot's amounts by the new entry's caps, and returns the record. */
+BattleUnit *unitSideSetup(s32 unitId, s32 sideIndex) {
+    BattleStats *ownerEntry = &gUnitSideEntries[sideIndex];
 
-    gUnitSideRecords[recordSlot].stats = ownerEntry;
+    gUnitSideRecords[sideIndex].stats = ownerEntry;
     if (unitId < BATTLE_UNIT_COUNT) {
         battleEntryCopy(battleEntrySlot(unitId), ownerEntry);
-        unitApplyEquipment(&gUnitSideRecords[recordSlot]);
-        unitApplyEquippedItems(&gUnitSideRecords[recordSlot]);
+        battleUnitApplyEquipment(&gUnitSideRecords[sideIndex]);
+        unitApplyEquippedItems(&gUnitSideRecords[sideIndex]);
         {
-            /* The locals: reading through gUnitSideRecords[recordSlot].stats without the owner local differs (41 words);
-             * with owner but no caps local, 12 words differ. */
-            BattleUnit *owner = &gUnitSideRecords[recordSlot];
+            /* The locals: reading through gUnitSideRecords[sideIndex].stats without the owner local differs (41 words);
+             * with owner but no capEntry local, 12 words differ. */
+            BattleUnit *owner = &gUnitSideRecords[sideIndex];
             BattleStats *keySlot = battleEntrySlot(unitId);
-            BattleStats *caps = owner->stats;
+            BattleStats *capEntry = owner->stats;
 
-            if (caps->maxHp < keySlot->hp) {
-                keySlot->hp = caps->maxHp;
+            if (capEntry->maxHp < keySlot->hp) {
+                keySlot->hp = capEntry->maxHp;
             }
-            if (caps->maxEp < keySlot->ep) {
-                keySlot->ep = caps->maxEp;
+            if (capEntry->maxEp < keySlot->ep) {
+                keySlot->ep = capEntry->maxEp;
             }
         }
     } else {
         battleEntryLoadBase(ownerEntry, unitId);
-        unitApplyEquippedItems(&gUnitSideRecords[recordSlot]);
+        unitApplyEquippedItems(&gUnitSideRecords[sideIndex]);
     }
-    return &gUnitSideRecords[recordSlot];
+    return &gUnitSideRecords[sideIndex];
 }
 
 BattleUnit *unitSideGet(s32 unitId) {

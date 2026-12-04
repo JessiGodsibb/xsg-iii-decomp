@@ -1,0 +1,148 @@
+/*
+ * Battle TU 89: 0x00ab1310..0x00ab1918 (15 functions). Disp model binding, the battle result and the string lookups.
+ */
+#include "common.h"
+#include "ov02/battle_text.h"
+#include "ov02/robo_res.h"
+#include "main/assert_fail.h"
+#include "main/runtime.h"
+
+typedef signed char s8;
+typedef int s32;
+extern const char gDispModelPoolFailMessage[];
+extern const char gDispModelSourceFile[];
+/* Binding record of a disp model: xcBlockClear zeroes it (0x18 bytes); the fields used here are 0x00..0x10. */
+typedef struct DispModelBinding {
+    s32 bindStatus;                                     /* 0x00 */
+    s8 *name;                                       /* 0x04 */
+    s32 dispModelHandle;                                     /* 0x08 */
+    s32 unk_0C;                                     /* 0x0C */
+    s32 unk_10;                                     /* 0x10 */
+} DispModelBinding;
+s32 poolBlockTagWordSet();
+void xcBlockClear(void *block);
+s32 xcLoadToPool();
+
+/* Creates the disp model of the name from the pool when no model of that name exists yet. */
+void RgDispModelCreateIfMissing(s8 *name) {
+    DispModelBinding binding;
+    s32 dispModelHandle;
+
+    if (RgDispModelFindByName(name) == 0) {
+        xcBlockClear(&binding);
+        binding.bindStatus = 0;
+        binding.name = name;
+        binding.dispModelHandle = 0;
+        binding.unk_0C = 0;
+        binding.unk_10 = 0;
+        dispModelHandle = xcLoadToPool(&binding.bindStatus);
+        if (poolBlockTagWordSet(dispModelHandle, 0, name) == 0) {
+            assertFailed(gDispModelPoolFailMessage, gDispModelSourceFile, 0x46);
+        }
+    }
+}
+
+extern const char gDispModelNotFoundMessage[];
+s32 xcLoadFile();
+/* Binds the named record to the disp model handle and loads its file; asserts on a zero handle or a failed pool tag. */
+void RgDispModelBindRecord(s8 *name, s32 dispModelHandle) {
+    DispModelBinding binding;
+
+    if (dispModelHandle == 0) {
+        assertFailed(gDispModelNotFoundMessage, gDispModelSourceFile, 0x4F);
+    }
+    xcBlockClear(&binding);
+    binding.bindStatus = 0;
+    binding.name = name;
+    binding.dispModelHandle = dispModelHandle;
+    binding.unk_0C = 0;
+    binding.unk_10 = 0;
+    xcLoadFile(&binding.bindStatus);
+    if (poolBlockTagWordSet(dispModelHandle, 0, name) == 0) {
+        assertFailed(gDispModelPoolFailMessage, gDispModelSourceFile, 0x5A);
+    }
+}
+
+s32 poolBlockFindByTag(s32 unit, s32 channel, const char *command, s32 timeout);
+void RgDispModelBindRecord();
+
+/* Finds the pool entry of modelName and binds it to name. */
+void RgDispModelBindNamed(s8 *name, s8 *modelName) {
+    s32 dispModelHandle;
+    dispModelHandle = poolBlockFindByTag(0, 1, modelName, -1);
+    RgDispModelBindRecord(name, dispModelHandle);
+}
+
+INCLUDE_ASM("asm/nonmatchings/ov02/robo_res", func_00AB1470);
+
+INCLUDE_ASM("asm/nonmatchings/ov02/robo_res", func_00AB1570);
+
+/* Returns the pool handle of the disp model with that name, or 0. */
+int RgDispModelFindByName(const char *name) {
+    return poolBlockFindByTag(0, 0, name, -1);
+}
+
+void RgDispModelSetLocal(int dispModel);
+extern const char gDispModelSourceFile[];
+extern const char gDispModelNotFoundMessage[];
+
+/* Looks the disp model up by name and passes its handle to RgDispModelSetLocal; asserts when it is missing. */
+void RgDispModelSetLocalByName(const char *name) {
+    int dispModel;
+
+    dispModel = RgDispModelFindByName(name);
+    if (dispModel == 0) {
+        assertFailed(gDispModelNotFoundMessage, gDispModelSourceFile, 178);
+    }
+    RgDispModelSetLocal(dispModel);
+}
+
+s32 xglCdReadQueuedCount(s32);
+
+/* Nonzero while the CD read queue has entries (argument 3 of xglCdReadQueuedCount). */
+s32 RgDispModelIsBusy(void) {
+    return xglCdReadQueuedCount(3) != 0;
+}
+
+s32 RgDispModelIsBusy();
+void xglSleep();
+
+/* Sleeps until the CD read queue is empty. */
+void RgDispModelWaitIdle(void) {
+    while (RgDispModelIsBusy() != 0) {
+        xglSleep();
+    }
+}
+
+/* The name of the battle unit entryNumber (batUnitNameGet). */
+char *battleKeyNameGet(s32 entryNumber) {
+    return batUnitNameGet(entryNumber);
+}
+
+extern char gStringTableNullEntry;
+
+/* The string table entry, or the empty entry for a negative index. */
+char *stringTableEntryGet(s32 stringIndex) {
+    if (stringIndex < 0) {
+        return &gStringTableNullEntry;
+    }
+    return stringTableGet(stringIndex);
+}
+
+extern s32 gBattleResultBuffer;
+
+/* Clears the battle result buffer (0x50 bytes). */
+void battleResultReset(void) {
+    memset(&gBattleResultBuffer, 0, 0x50);
+}
+
+s32 srsStartResourceLoad();
+
+/* Starts the resource load of the battle result data. */
+void battleResultActivate(void *resultRecord) {
+    srsStartResourceLoad(resultRecord, 1);
+}
+
+INCLUDE_ASM("asm/nonmatchings/ov02/robo_res", func_00AB17B0);
+
+INCLUDE_ASM("asm/nonmatchings/ov02/robo_res", func_00AB1880);

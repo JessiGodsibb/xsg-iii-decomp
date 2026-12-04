@@ -8,7 +8,7 @@
 void monsSlotReleaseRecord(void);
 void battleClearTaskAndSlotTables(void);
 void battleResetCallbacksAndTables(void);
-void menuSceneUnloadAssets(void);
+void battleRunUpdateAll(void);
 void unitSideRelease(struct BattleUnit *battleUnit);
 BattleUnit *unitSideClaim(void);
 

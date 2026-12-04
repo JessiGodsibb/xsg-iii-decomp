@@ -4667,19 +4667,19 @@ void mrPackModeBDraw(void) {
 /* ---- head of former main/tu367.c ---- */
 extern const s32 gEquipPosToJointTable[20];
 
-typedef struct Ov02Entry {
+typedef struct BattleEntry {
     u8 unmodeled_00[0x1A];
     unsigned short kind;
     u8 unmodeled_1C[0x38 - 0x1C];
-} Ov02Entry;
+} BattleEntry;
 
-Ov02Entry *func_00A841D0(s32 index);
+BattleEntry *func_00A841D0(s32 index);
 
 /* ---- former main/tu367.c ---- */
 /* For equipPosition 18..194 returns 15, 16 or 17 by the low two bits of the record func_00A841D0 gives;
    otherwise returns gEquipPosToJointTable[equipPosition]. */
 s32 equipPosToJointId(s32 equipPosition) {
-    Ov02Entry *characterInfo;
+    BattleEntry *characterInfo;
 
     if ((equipPosition - 18) < 177U) {
         characterInfo = func_00A841D0(equipPosition);

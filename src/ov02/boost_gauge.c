@@ -1,37 +1,51 @@
 /*
- * OV02 original TU 1: 0x00a81558..0x00a81920 (12 functions)
+ * Battle boost gauges (side 0 and side 1), HP and EP clamping, and the quarter-HP check.
+ * Original TU 1: 0x00a81558..0x00a81920 (12 functions)
  */
 #include "common.h"
 #include "main/battle_shared.h"
 #include "ov02/tu060.h"
-#include "ov02/tu047.h"
-#include "ov02/tu003.h"
+#include "ov02/item_pool_bonus.h"
+#include "ov02/calc_hit.h"
 #include "ov02/boost_gauge.h"
-#include "ov02/tu071.h"
+#include "ov02/robo.h"
 #include "ov02/unit_tbl.h"
+
+/* Boost gauge limits: the stock a gauge starts with, the stock count at which it is clamped, and the progress per stock. */
+#define BOOST_STOCK_BASE 3
+#define BOOST_STOCK_LIMIT 10
+#define BOOST_PROGRESS_PER_STOCK 100
+/* Divisor of the max HP that counts as "at a quarter of HP". */
+#define QUARTER_HP_DIVISOR 4
+/* Gauges kept in gBoostGaugeTable, one per side. */
+#define BOOST_GAUGE_COUNT 2
 
 extern s32 gSavedBoostStock;
 extern s32 gSavedBoostProgress;
 void *memset(void *destination, int value, unsigned int count);
+
+/* Clears both gauges, restores the saved stock and progress of gauge 0 and clears the battle record block. */
 void boostGaugeTableInit(void)
 {
     memset(gBoostGaugeTable, 0, sizeof(gBoostGaugeTable));
-    gBoostGaugeTable[0].maxStock = 3;
-    gBoostGaugeTable[1].maxStock = 3;
+    gBoostGaugeTable[0].maxStock = BOOST_STOCK_BASE;
+    gBoostGaugeTable[1].maxStock = BOOST_STOCK_BASE;
     gBoostGaugeTable[0].stock = gSavedBoostStock;
     gBoostGaugeTable[0].progress = gSavedBoostProgress;
     battleRecordBlockClear();
 }
 
+/* Saves the stock and progress of gauge 0 for the next table init. */
 void boostGaugeSave(void)
 {
     gSavedBoostStock = gBoostGaugeTable[0].stock;
     gSavedBoostProgress = gBoostGaugeTable[0].progress;
 }
 
-struct BoostGauge *boostGaugeGet(BattleUnit *unit)
+/* Units whose lookup key is below BATTLE_UNIT_COUNT use gauge 0, the others gauge 1. */
+struct BoostGauge *boostGaugeGet(BattleUnit *battleUnit)
 {
-    if (unit->stats->lookupKey < BATTLE_UNIT_COUNT) {
+    if (battleUnit->stats->lookupKey < BATTLE_UNIT_COUNT) {
         return &gBoostGaugeTable[0];
     }
     return &gBoostGaugeTable[1];
@@ -43,25 +57,30 @@ struct BoostGauge *boostGaugeAt(s32 gaugeIndex) {
     return &gBoostGaugeTable[gaugeIndex];
 }
 
+/*
+ * Recomputes the max stock of a side: the base plus the pool bonus of each of its units,
+ * clamped to [0, BOOST_STOCK_LIMIT - 1]. A stock at or above the new max is set to the max.
+ */
 void boostGaugeUpdateMax(s32 side)
 {
-    BattleUnit **units;
-    s32 amount;
-    s32 count;
+    BattleUnit **sideUnits;
+    s32 stockBonus;
+    s32 sideUnitCount;
     s32 i;
 
-    if ((u32) side >= 2) {
+    if ((u32) side >= BOOST_GAUGE_COUNT) {
         return;
     }
-    gBoostGaugeTable[side].maxStock = 3;
-    count = unitTblGet(side, &units);
-    for (i = 0; i < count; i++) {
-        if (units[i] != 0 && unitPoolBonusGet(units[i], 0xF, 1, &amount) != 0) {
-            gBoostGaugeTable[side].maxStock += amount;
+    gBoostGaugeTable[side].maxStock = BOOST_STOCK_BASE;
+    sideUnitCount = unitTblGet(side, &sideUnits);
+    for (i = 0; i < sideUnitCount; i++) {
+        /* kept: pool bonus id 0xF, its role is not proven */
+        if (sideUnits[i] != 0 && unitPoolBonusGet(sideUnits[i], 0xF, 1, &stockBonus) != 0) {
+            gBoostGaugeTable[side].maxStock += stockBonus;
             if (gBoostGaugeTable[side].maxStock < 0) {
                 gBoostGaugeTable[side].maxStock = 0;
-            } else if (gBoostGaugeTable[side].maxStock >= 10) {
-                gBoostGaugeTable[side].maxStock = 9;
+            } else if (gBoostGaugeTable[side].maxStock >= BOOST_STOCK_LIMIT) {
+                gBoostGaugeTable[side].maxStock = BOOST_STOCK_LIMIT - 1;
             }
         }
     }
@@ -71,39 +90,47 @@ void boostGaugeUpdateMax(s32 side)
     }
 }
 
-void boostGaugeAddStockCurrent(BattleUnit *unit, s32 amount) {
+void boostGaugeAddStockCurrent(BattleUnit *battleUnit, s32 amount) {
     struct BoostGauge *gauge;
-    gauge = boostGaugeGet(unit);
+    gauge = boostGaugeGet(battleUnit);
     boostGaugeAddStock(gauge, amount);
 }
 
+/*
+ * Adds stock, clamped to [0, maxStock]. The progress is cleared unless the gauge is still
+ * below its max after a gain, or still below 100 after a loss.
+ */
 void boostGaugeAddStock(struct BoostGauge *gauge, int amount)
 {
-    int value = gauge->stock + amount;
-    int below;
+    int newStock = gauge->stock + amount;
+    int progressKept;
 
-    if (value < 0) {
-        value = 0;
-    } else if (gauge->maxStock < value) {
-        value = gauge->maxStock;
+    if (newStock < 0) {
+        newStock = 0;
+    } else if (gauge->maxStock < newStock) {
+        newStock = gauge->maxStock;
     }
-    gauge->stock = value;
+    gauge->stock = newStock;
     if (amount > 0) {
-        below = gauge->stock < gauge->maxStock;
+        progressKept = gauge->stock < gauge->maxStock;
     } else {
-        below = gauge->progress < 100;
+        progressKept = gauge->progress < BOOST_PROGRESS_PER_STOCK;
     }
-    if (!below) {
+    if (!progressKept) {
         gauge->progress = 0;
     }
 }
 
-void boostGaugeAddProgressCurrent(BattleUnit *unit, s32 amount) {
+void boostGaugeAddProgressCurrent(BattleUnit *battleUnit, s32 amount) {
     struct BoostGauge *gauge;
-    gauge = boostGaugeGet(unit);
+    gauge = boostGaugeGet(battleUnit);
     boostGaugeAddProgress(gauge, amount);
 }
 
+/*
+ * Adds progress. Each full BOOST_PROGRESS_PER_STOCK gives one stock. The progress stays 0
+ * while the gauge is at its max stock.
+ */
 void boostGaugeAddProgress(struct BoostGauge *gauge, int amount)
 {
     int nextProgress;
@@ -111,9 +138,9 @@ void boostGaugeAddProgress(struct BoostGauge *gauge, int amount)
     nextProgress = gauge->progress + amount;
     if (nextProgress < 0) {
         nextProgress = 0;
-    } else if (nextProgress >= 100) {
+    } else if (nextProgress >= BOOST_PROGRESS_PER_STOCK) {
         boostGaugeAddStock(gauge, 1);
-        nextProgress -= 100;
+        nextProgress -= BOOST_PROGRESS_PER_STOCK;
     }
     if (gauge->stock >= gauge->maxStock) {
         nextProgress = 0;
@@ -121,35 +148,38 @@ void boostGaugeAddProgress(struct BoostGauge *gauge, int amount)
     gauge->progress = nextProgress;
 }
 
-s32 calcHp(BattleUnit *unit, s32 amount)
+/* Adds to the HP of a battleUnit, clamped to [0, maxHp]. Returns nonzero when HP is left. */
+s32 calcHp(BattleUnit *battleUnit, s32 amount)
 {
-    s32 value = unit->stats->hp + amount;
+    s32 newHp = battleUnit->stats->hp + amount;
 
-    if (value < 0) {
-        value = 0;
-    } else if (unit->stats->maxHp < value) {
-        value = unit->stats->maxHp;
+    if (newHp < 0) {
+        newHp = 0;
+    } else if (battleUnit->stats->maxHp < newHp) {
+        newHp = battleUnit->stats->maxHp;
     }
-    unit->stats->hp = value;
-    return value != 0;
+    battleUnit->stats->hp = newHp;
+    return newHp != 0;
 }
 
-void calcEp(BattleUnit *unit, s32 amount)
+/* Adds to the EP of a battleUnit, clamped to [0, maxEp]. */
+void calcEp(BattleUnit *battleUnit, s32 amount)
 {
-    s32 value = unit->stats->ep + amount;
+    s32 newEp = battleUnit->stats->ep + amount;
 
-    if (value < 0) {
-        value = 0;
-    } else if (unit->stats->maxEp < value) {
-        value = unit->stats->maxEp;
+    if (newEp < 0) {
+        newEp = 0;
+    } else if (battleUnit->stats->maxEp < newEp) {
+        newEp = battleUnit->stats->maxEp;
     }
-    unit->stats->ep = value;
+    battleUnit->stats->ep = newEp;
 }
 
-s32 unitIsAtQuarter(BattleUnit *unit)
+/* Returns 1 when a targetable battleUnit with HP left has at most a quarter of its max HP. */
+s32 unitIsAtQuarter(BattleUnit *battleUnit)
 {
-    if (!(unit->targetingFlags & BATTLE_UNIT_UNTARGETABLE) && unit->stats->hp != 0
-        && unit->stats->maxHp / 4 >= unit->stats->hp) {
+    if (!(battleUnit->targetingFlags & BATTLE_UNIT_UNTARGETABLE) && battleUnit->stats->hp != 0
+        && battleUnit->stats->maxHp / QUARTER_HP_DIVISOR >= battleUnit->stats->hp) {
         return 1;
     }
     return 0;

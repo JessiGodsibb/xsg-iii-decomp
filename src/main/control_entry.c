@@ -86,7 +86,7 @@ void InitializeSystem(void) {
 extern int mainParamArgc;
 extern char **mainParamArgv;
 void func_00309B48(void);
-void bootPreInitHook(void);
+void BootDisplay(void);
 void xglCdOpenDevice(void);
 void xglRenderMovieBegin(void);
 void xglStudioInit(void);
@@ -108,7 +108,7 @@ int gameBootAndScreenLoop(int argc, char **argv) {
     func_00309B48();
     mainParamArgc = argc;
     mainParamArgv = argv;
-    bootPreInitHook();
+    BootDisplay();
     InitializeSystem();
     xglCdOpenDevice();
     xglRenderMovieBegin();

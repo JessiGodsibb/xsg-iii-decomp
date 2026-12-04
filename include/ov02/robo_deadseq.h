@@ -4,7 +4,7 @@
 
 /* The death sequence of ov02/robo_deadseq. */
 
-#include "ov02/tu071.h"
+#include "ov02/robo.h"
 
 void roboDeadseqSetFirstMotion(BattleActor *robo);
 

@@ -184,7 +184,7 @@ void stateBlockCommit(void)
 extern s32 D_0055D214[];
 void xcBlockClear(void *clearedBlock);
 void func_001BE7C0(CdFileRequest *request);
-s32 func_001B6918(s32 a, s32 b, s32 c, s32 d);
+s32 poolBlockFindByTag(s32 a, s32 b, s32 c, s32 d);
 
 /* Requests the load of record `key` into `slot` (key 0 clears the slot); 1 when the slot already holds it or the load is queued. */
 s32 func_001BE6A8(s32 key, s32 slot, s32 aux) {
@@ -198,7 +198,7 @@ s32 func_001BE6A8(s32 key, s32 slot, s32 aux) {
     if (gGameStateBlock.slotIds[slot] == key) {
         return 1;
     }
-    poolBlock = func_001B6918(0, 1, 0xCF010000 + slot, -1);
+    poolBlock = poolBlockFindByTag(0, 1, 0xCF010000 + slot, -1);
     if (poolBlock == 0) {
         return 0;
     }
@@ -209,7 +209,7 @@ s32 func_001BE6A8(s32 key, s32 slot, s32 aux) {
     loadRequest.completionCallback = (void (*)(void *)) func_001BE7C0;
     loadRequest.callbackParam = slot;
     loadRequest.flags = 1;
-    if (func_001B70F0(&loadRequest) == 0) {
+    if (xcLoadFile(&loadRequest) == 0) {
         gGameStateBlock.slotIds[slot] = 0;
         return 0;
     }
@@ -271,7 +271,7 @@ void stateBlockReset(void) {
     mapCollisionInit(gameStateBlock->collisionData);
 }
 
-s32 func_001B6520(s32 a);
+s32 poolBlockAlloc(s32 a);
 s32 func_001B6890(s32 a);
 s32 func_001B7330(s32 *a);
 
@@ -283,16 +283,16 @@ s32 func_001BE8E0(void) {
     s32 isLoaded;
 
     slotZeroEntry = D_0055D214[0];
-    poolBlocks[0] = func_001B6918(0, 1, 0xCF010000, -1);
+    poolBlocks[0] = poolBlockFindByTag(0, 1, 0xCF010000, -1);
     if (poolBlocks[0] == 0) {
         return 0;
     }
     if (slotZeroEntry == 0) {
         return 0;
     }
-    poolBlocks[2] = func_001B6918(0, 1, 0xCF080000, -1);
+    poolBlocks[2] = poolBlockFindByTag(0, 1, 0xCF080000, -1);
     if (poolBlocks[2] == 0) {
-        archiveBlock = func_001B6520(((s32 *) poolBlocks[0])[1]);
+        archiveBlock = poolBlockAlloc(((s32 *) poolBlocks[0])[1]);
         poolBlocks[2] = archiveBlock;
         if (archiveBlock == 0) {
             return 0;
@@ -320,7 +320,7 @@ void xglLightPrepare();
 void pxyModelRenderStateLoadLight();
 void func_0019C538();
 void func_0028F2C8(f32);
-StageModel *func_0028D670();
+StageModel *XenoActorAlloc();
 void XenoActorRebuildBuffers();
 void func_0028F8B8();
 void func_0028F8C0();
@@ -337,7 +337,7 @@ int stageSetup() {
     MapRecordGroup *markerBlock;
     StageModel *model;
     GameStateBlock *state = &gGameStateBlock;
-    archive = (ArchiveHeader *) func_001B6918(0, 1, 0xCF080000, -1);
+    archive = (ArchiveHeader *) poolBlockFindByTag(0, 1, 0xCF080000, -1);
     if (!archive) {
         return 0;
     }
@@ -380,7 +380,7 @@ int stageSetup() {
         state->subSceneRecordCount = state->subSceneData->recordCount;
         state->subSceneRecords = (u8 *) state->subSceneData + state->subSceneData->recordTableOffset;
     }
-    model = func_0028D670();
+    model = XenoActorAlloc();
     state->stageModel = model;
     if (!model) {
         return 0;
@@ -655,24 +655,24 @@ s32 wordTableSet(u32 wordIndex, s32 wordValue) {
     return 1;
 }
 
-void func_001B64D8(s32 begin, s32 end);
+void poolInit(s32 begin, s32 end);
 
 void memoryRangeInitDefault(void) {
-    func_001B64D8(0xE00000, 0x01200000);
+    poolInit(0xE00000, 0x01200000);
 }
 
 s32 func_001BF1B8(s32 obj, s32 value);
 
-/* Allocates a pool block at bank `value` (func_001B6918), or else a block of `obj` (func_001B6520), tagged with `value`. */
+/* Allocates a pool block at bank `value` (poolBlockFindByTag), or else a block of `obj` (poolBlockAlloc), tagged with `value`. */
 s32 func_001BF1B8(s32 obj, s32 poolTag) {
     s32 block;
     s32 status;
 
-    status = func_001B6918(0, 1, poolTag, -1);
+    status = poolBlockFindByTag(0, 1, poolTag, -1);
     if (status != 0) {
         return status;
     }
-    block = func_001B6520(obj);
+    block = poolBlockAlloc(obj);
     if (block == 0) {
         return 0;
     }

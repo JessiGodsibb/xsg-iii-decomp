@@ -326,16 +326,16 @@ s32 xglCdResetBlockStream(void) {
     return xenoActorLightStateInit();
 }
 
-s32 func_0028D670();
+s32 XenoActorAlloc();
 
-/* Gets a new entry id from func_0028D670 and appends it to registeredIds. */
+/* Gets a new entry id from XenoActorAlloc and appends it to registeredIds. */
 s32 xglCdRegisterEntry(void) {
     s32 entryId;
     s32 newRegisteredIdCount;
     s32 *idSlot;
     XglCdBlockStream *blockStream;
 
-    entryId = func_0028D670();
+    entryId = XenoActorAlloc();
     blockStream = &gXglCdBlockStream;
     newRegisteredIdCount = blockStream->registeredIdCount + 1;
     idSlot = &blockStream->registeredIds[blockStream->registeredIdCount];

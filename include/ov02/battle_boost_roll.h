@@ -1,0 +1,12 @@
+/* header_harvest: hand-maintained (the functions of ov02/battle_boost_roll). */
+#ifndef INCLUDE_OV02_BATTLE_BOOST_ROLL_H
+#define INCLUDE_OV02_BATTLE_BOOST_ROLL_H
+
+#include "ov02/tu060.h"
+#include "shared.h"
+
+void unitRollBoostByEntry(BattleUnit *unit);
+void battleUnitBoostHookEmpty(BattleUnit *unit);
+void unitRollBoost(BattleUnit *owner, s32 percent);
+
+#endif /* INCLUDE_OV02_BATTLE_BOOST_ROLL_H */

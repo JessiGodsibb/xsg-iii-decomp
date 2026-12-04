@@ -12,7 +12,7 @@
    "sha256": "22a13c815d146edee0ce0d8f10a36026f342421c9151baf0bf938509d9f9c18d",
    "functions": [
     [
-     "bootPreInitHook",
+     "BootDisplay",
      11010048,
      8,
      1
@@ -132,7 +132,7 @@
      1
     ],
     [
-     "deviceCheckStepEmpty",
+     "frameEndHook",
      11018448,
      8,
      1
@@ -612,7 +612,7 @@
      1
     ],
     [
-     "battleEntriesCopyStats",
+     "battleEntriesResetToMax",
      11024224,
      92,
      1
@@ -708,37 +708,37 @@
      1
     ],
     [
-     "ov02CallbackNoOp",
+     "battleCallbackNoOp",
      11025640,
      8,
      1
     ],
     [
-     "ov02AlwaysTrue",
+     "battleAlwaysTrue",
      11025648,
      8,
      1
     ],
     [
-     "ov02AlwaysReady",
+     "battleAlwaysReady",
      11025656,
      8,
      1
     ],
     [
-     "ov02AlwaysEnabled",
+     "battleAlwaysEnabled",
      11025664,
      8,
      1
     ],
     [
-     "ov02ResetNoOp",
+     "battleResetNoOp",
      11025672,
      8,
      1
     ],
     [
-     "ov02RecordQueueClear",
+     "battleRecordQueueClear",
      11025680,
      64,
      1
@@ -768,37 +768,37 @@
      1
     ],
     [
-     "ov02RecordQueueCursorValue",
+     "recordQueueCursorValue",
      11026664,
      60,
      1
     ],
     [
-     "ov02RecordPeekNext",
+     "battleRecordPeekNext",
      11026728,
      60,
      1
     ],
     [
-     "ov02RecordNoOp",
+     "battleRecordNoOp",
      11026792,
      8,
      1
     ],
     [
-     "ov02DataSectionGet",
+     "battleDataSectionGet",
      11026800,
      32,
      1
     ],
     [
-     "ov02NameOrHelpGet",
+     "battleNameOrHelpGet",
      11026832,
      32,
      1
     ],
     [
-     "ov02NameOrHelpGetB",
+     "battleNameOrHelpGetB",
      11026864,
      32,
      1
@@ -810,7 +810,7 @@
      1
     ],
     [
-     "ov02Record14Get",
+     "battleRecord14Get",
      11027000,
      76,
      1
@@ -822,133 +822,133 @@
      1
     ],
     [
-     "ov02ChunkedEntryGet",
+     "battleChunkedEntryGet",
      11027152,
      84,
      1
     ],
     [
-     "ov02ItemEntryGet",
+     "battleItemEntryGet",
      11027240,
      72,
      1
     ],
     [
-     "ov02SlotEntryGet",
+     "battleSlotEntryGet",
      11027312,
      64,
      1
     ],
     [
-     "ov02ActionEntryGet",
+     "battleActionEntryGet",
      11027376,
      72,
      1
     ],
     [
-     "ov02BattleSlotGet",
+     "battleSlotGet",
      11027448,
      72,
      1
     ],
     [
-     "ov02PairEntryGet",
+     "battlePairEntryGet",
      11027520,
      72,
      1
     ],
     [
-     "ov02PoolEntryGet",
+     "battlePoolEntryGet",
      11027592,
      72,
      1
     ],
     [
-     "ov02TargetEntryGet",
+     "battleTargetEntryGet",
      11027664,
      72,
      1
     ],
     [
-     "ov02TemplateEntryGet",
+     "battleTemplateEntryGet",
      11027736,
      72,
      1
     ],
     [
-     "ov02ProfileEntryGet",
+     "battleProfileEntryGet",
      11027808,
      72,
      1
     ],
     [
-     "ov02DefEntryGet",
+     "battleDefEntryGet",
      11027880,
      72,
      1
     ],
     [
-     "ov02SequenceEntryGet",
+     "battleSequenceEntryGet",
      11027952,
      72,
      1
     ],
     [
-     "ov02EffectEntryGet",
+     "battleEffectEntryGet",
      11028024,
      72,
      1
     ],
     [
-     "ov02MotionEntryGet",
+     "battleMotionEntryGet",
      11028096,
      72,
      1
     ],
     [
-     "ov02WordEntryGet",
+     "battleWordEntryGet",
      11028168,
      64,
      1
     ],
     [
-     "ov02FormEntryGet",
+     "battleFormEntryGet",
      11028232,
      80,
      1
     ],
     [
-     "ov02DropRecordGet",
+     "battleDropRecordGet",
      11028312,
      76,
      1
     ],
     [
-     "ov02GroupEntryGet",
+     "battleGroupEntryGet",
      11028392,
      72,
      1
     ],
     [
-     "ov02ShortEntryGet",
+     "battleShortEntryGet",
      11028464,
      68,
      1
     ],
     [
-     "ov02BlockEntryGet",
+     "battleBlockEntryGet",
      11028536,
      72,
      1
     ],
     [
-     "ov02SmallBlockEntryGet",
+     "battleSmallBlockEntryGet",
      11028608,
      72,
      1
     ],
     [
-     "ov02EntryByteByKind",
+     "battleEntryByteByKind",
      11028680,
      208,
      1
@@ -960,79 +960,79 @@
      1
     ],
     [
-     "ov02ChunkedEntryTextGet",
+     "battleChunkedEntryTextGet",
      11029008,
      124,
      1
     ],
     [
-     "ov02ItemEntryTextGet",
+     "battleItemEntryTextGet",
      11029136,
      116,
      1
     ],
     [
-     "ov02SlotEntryTextGet",
+     "battleSlotEntryTextGet",
      11029256,
      108,
      1
     ],
     [
-     "ov02ActionEntryTextGet",
+     "battleActionEntryTextGet",
      11029368,
      116,
      1
     ],
     [
-     "ov02BattleSlotTextGet",
+     "battleSlotTextGet",
      11029488,
      116,
      1
     ],
     [
-     "ov02PoolEntryTextGet",
+     "battlePoolEntryTextGet",
      11029608,
      116,
      1
     ],
     [
-     "ov02TargetEntryTextGet",
+     "battleTargetEntryTextGet",
      11029728,
      116,
      1
     ],
     [
-     "ov02TemplateEntryTextGet",
+     "battleTemplateEntryTextGet",
      11029848,
      116,
      1
     ],
     [
-     "ov02ProfileEntryTextGet",
+     "battleProfileEntryTextGet",
      11029968,
      116,
      1
     ],
     [
-     "ov02DefEntryTextGet",
+     "battleDefEntryTextGet",
      11030088,
      116,
      1
     ],
     [
-     "ov02SequenceEntryTextGet",
+     "battleSequenceEntryTextGet",
      11030208,
      116,
      1
     ],
     [
-     "ov02EffectEntryTextGet",
+     "battleEffectEntryTextGet",
      11030328,
      116,
      1
     ],
     [
-     "ov02MotionEntryTextGet",
+     "battleMotionEntryTextGet",
      11030448,
      116,
      1
@@ -1044,25 +1044,25 @@
      1
     ],
     [
-     "ov02PairEntryTextGet",
+     "battlePairEntryTextGet",
      11030640,
      128,
      1
     ],
     [
-     "ov02SmallEntryTextGet",
+     "battleSmallEntryTextGet",
      11030768,
      108,
      1
     ],
     [
-     "ov02CommandNameByKind",
+     "battleCommandNameByKind",
      11030880,
      164,
      1
     ],
     [
-     "ov02RecordNameByKind",
+     "battleRecordNameByKind",
      11031048,
      208,
      1
@@ -1290,43 +1290,43 @@
      1
     ],
     [
-     "ov02GetU16Entry",
+     "battleGetU16Entry",
      11035912,
      36,
      1
     ],
     [
-     "ov02ItemCountGet",
+     "battleItemCountGet",
      11035952,
      60,
      1
     ],
     [
-     "ov02InventoryTakeOne",
+     "battleInventoryTakeOne",
      11036016,
      92,
      1
     ],
     [
-     "ov02InventoryAddOne",
+     "battleInventoryAddOne",
      11036112,
      100,
      1
     ],
     [
-     "entryWeaponEquip",
+     "battleEntryWeaponEquip",
      11036216,
      136,
      1
     ],
     [
-     "unitApplyEquipment",
+     "battleUnitApplyEquipment",
      11036352,
      216,
      1
     ],
     [
-     "unitApplyStatDeltas",
+     "battleUnitApplyStatDeltas",
      11036568,
      636,
      1
@@ -1386,7 +1386,7 @@
      1
     ],
     [
-     "ov02EntryEquip",
+     "battleEntryEquip",
      11038248,
      228,
      1
@@ -1428,127 +1428,127 @@
      1
     ],
     [
-     "ov02ExpRecordsInit",
+     "expRecordsInit",
      11039904,
      172,
      1
     ],
     [
-     "ov02GetExpRecord",
+     "expRecordGet",
      11040080,
      60,
      1
     ],
     [
-     "ov02SlotFlagSet",
+     "slotFlagSet",
      11040144,
      116,
      1
     ],
     [
-     "ov02SlotFlagIsSet",
+     "slotFlagIsSet",
      11040264,
      188,
      1
     ],
     [
-     "ov02ExpRecordFlagSet",
+     "expRecordFlagSet",
      11040456,
      116,
      1
     ],
     [
-     "ov02ExpRecordFlagIsSet",
+     "expRecordFlagIsSet",
      11040576,
      100,
      1
     ],
     [
-     "ov02ExpRecordFlagClear",
+     "expRecordFlagClear",
      11040680,
      120,
      1
     ],
     [
-     "ov02ItemFlagSet",
+     "battleItemFlagSet",
      11040800,
      188,
      1
     ],
     [
-     "ov02ItemFlagIsSet",
+     "battleItemFlagIsSet",
      11040992,
      172,
      1
     ],
     [
-     "ov02ActionKeyAdd",
+     "actionKeyAdd",
      11041168,
      248,
      1
     ],
     [
-     "ov02ActionKeyIsHeld",
+     "battleActionKeyIsHeld",
      11041416,
      224,
      1
     ],
     [
-     "ov02ActionCountGet",
+     "actionCountGet",
      11041640,
      172,
      1
     ],
     [
-     "ov02ActionCountIncrement",
+     "actionCountIncrement",
      11041816,
      288,
      1
     ],
     [
-     "ov02LevelFromPoints",
+     "levelFromExpPoints",
      11042104,
      60,
      1
     ],
     [
-     "ov02GetClampedLevel",
+     "battleGetClampedLevel",
      11042168,
      72,
      1
     ],
     [
-     "ov02SlotLevelGet",
+     "slotLevelGet",
      11042240,
      72,
      1
     ],
     [
-     "ov02ExpAdd",
+     "expAdd",
      11042312,
      220,
      1
     ],
     [
-     "ov02GrowthApply",
+     "growthApply",
      11042536,
      864,
      1
     ],
     [
-     "ov02GroupEntryApply",
+     "groupEntryApply",
      11043400,
      276,
      1
     ],
     [
-     "ov02AddRecordPoints",
+     "recordPointsAdd",
      11043680,
      88,
      1
     ],
     [
-     "ov02GetRecordClass",
+     "battleGetRecordClass",
      11043768,
      92,
      1
@@ -1716,13 +1716,13 @@
      1
     ],
     [
-     "slotEntryClearIfFlag",
+     "targetingSlotClearWhenEnabled",
      11046968,
      120,
      1
     ],
     [
-     "slotEntryClearUnlessFlag",
+     "targetingSlotClearWhenDisabled",
      11047088,
      120,
      1
@@ -2034,19 +2034,19 @@
      1
     ],
     [
-     "ov02ResetEventFlags",
+     "battleResetEventFlags",
      11054000,
      20,
      1
     ],
     [
-     "ov02SetEventFlag",
+     "battleSetEventFlag",
      11054024,
      44,
      1
     ],
     [
-     "ov02ResetEventFlagsNow",
+     "battleResetEventFlagsNow",
      11054072,
      20,
      1
@@ -2274,7 +2274,7 @@
      1
     ],
     [
-     "menuSceneUnloadAssets",
+     "battleRunUpdateAll",
      11057552,
      44,
      1
@@ -2946,7 +2946,7 @@
      1
     ],
     [
-     "ov02PendingCommit",
+     "battlePendingCommit",
      11070352,
      20,
      1
@@ -3120,7 +3120,7 @@
      1
     ],
     [
-     "ov02DataSectionsLoad",
+     "battleDataSectionsLoad",
      11074208,
      96,
      1
@@ -3708,7 +3708,7 @@
      1
     ],
     [
-     "battleUnitSetActorFlag2000",
+     "battleUnitSetResetFlagAndDispatch",
      11091536,
      76,
      1
@@ -3894,7 +3894,7 @@
      1
     ],
     [
-     "boostGaugeGetSlot",
+     "boostGaugeGetField",
      11097560,
      68,
      1
@@ -4062,7 +4062,7 @@
      1
     ],
     [
-     "ov02EmptyHook",
+     "battleUnitBoostHookEmpty",
      11103736,
      8,
      1
@@ -4074,13 +4074,13 @@
      1
     ],
     [
-     "ov02BattleCountersClear",
+     "battleCountersClear",
      11103856,
      36,
      1
     ],
     [
-     "ov02BattleCountersGet",
+     "battleCountersGet",
      11103896,
      12,
      1
@@ -4134,43 +4134,43 @@
      1
     ],
     [
-     "ov02FindEntryOrDefaultA",
+     "battleTemplateTextOrEmpty",
      11105832,
      40,
      1
     ],
     [
-     "ov02FindEntryOrDefaultB",
+     "battleProfileTextOrEmpty",
      11105872,
      40,
      1
     ],
     [
-     "ov02FindEntryOrDefaultC",
+     "battleTargetTextOrEmpty",
      11105912,
      40,
      1
     ],
     [
-     "ov02FindEntryOrDefaultD",
+     "battleDefTextOrEmpty",
      11105952,
      40,
      1
     ],
     [
-     "ov02FindEntryOrDefaultE",
+     "battleSequenceTextOrEmpty",
      11105992,
      40,
      1
     ],
     [
-     "ov02FindEntryOrDefaultF",
+     "battleEffectTextOrEmpty",
      11106032,
      40,
      1
     ],
     [
-     "ov02FindEntryOrDefaultG",
+     "battleMotionTextOrEmpty",
      11106072,
      40,
      1
@@ -4272,7 +4272,7 @@
      1
     ],
     [
-     "func_00A988E0",
+     "battleEntryApplyKeyFixup",
      11110624,
      968,
      1
@@ -4338,7 +4338,7 @@
      1
     ],
     [
-     "unitCountFlagged",
+     "unitCountCommandActive",
      11112800,
      92,
      1
@@ -4374,7 +4374,7 @@
      1
     ],
     [
-     "func_00A992D0",
+     "unitCreate",
      11113168,
      192,
      1
@@ -4530,7 +4530,7 @@
      1
     ],
     [
-     "func_00A99C40",
+     "unitCmdDeadMotionWait",
      11115584,
      92,
      1
@@ -4566,7 +4566,7 @@
      1
     ],
     [
-     "func_00A99ED8",
+     "unitCmdSlotMotionStep",
      11116248,
      424,
      1
@@ -4986,7 +4986,7 @@
      1
     ],
     [
-     "soundSlotGetTag",
+     "soundSlotGetInUse",
      11134048,
      32,
      1
@@ -5004,7 +5004,7 @@
      1
     ],
     [
-     "soundSlotSetTagB",
+     "soundSlotSetCaptionName",
      11134240,
      32,
      1
@@ -5208,19 +5208,19 @@
      1
     ],
     [
-     "ov02SendCommandAndWait",
+     "battleSendCommandAndWait",
      11140904,
      96,
      1
     ],
     [
-     "ov02BattleStateReset",
+     "roboBattleStateReset",
      11141000,
      256,
      1
     ],
     [
-     "ov02BattleShutdown",
+     "battleShutdown",
      11141256,
      112,
      1
@@ -5406,7 +5406,7 @@
      1
     ],
     [
-     "roboModeGet",
+     "roboSerialGet",
      11146656,
      12,
      1
@@ -5550,7 +5550,7 @@
      1
     ],
     [
-     "roboOrderGetFlag",
+     "roboOrderGetCursor",
      11148752,
      12,
      1
@@ -5628,7 +5628,7 @@
      1
     ],
     [
-     "func_00AA2D88",
+     "battleActorResetToStart",
      11152776,
      108,
      1
@@ -5652,7 +5652,7 @@
      1
     ],
     [
-     "func_00AA3380",
+     "battleActorRetireDeadSeq",
      11154304,
      80,
      1
@@ -5664,7 +5664,7 @@
      1
     ],
     [
-     "battleActorPlayMovie",
+     "battleActorLabel",
      11154840,
      80,
      1
@@ -5946,7 +5946,7 @@
      1
     ],
     [
-     "func_00AA5228",
+     "roboDeadseqAnyMotionFlagged",
      11162152,
      180,
      1
@@ -6024,7 +6024,7 @@
      1
     ],
     [
-     "func_00AA6348",
+     "battleActorAdvanceMoveScript",
      11166536,
      84,
      1
@@ -6180,7 +6180,7 @@
      1
     ],
     [
-     "func_00AA6F08",
+     "roboActorIsSettled",
      11169544,
      56,
      1
@@ -6336,7 +6336,7 @@
      1
     ],
     [
-     "func_00AA8180",
+     "roboAttackSeqBeginTargetScript",
      11174272,
      84,
      1
@@ -6348,19 +6348,19 @@
      1
     ],
     [
-     "func_00AA8210",
+     "roboAttackSeqStartSwappedFlagsOne",
      11174416,
      308,
      1
     ],
     [
-     "func_00AA8348",
+     "roboAttackSeqBeginAttackStart",
      11174728,
      72,
      1
     ],
     [
-     "func_00AA8390",
+     "roboAttackSeqStartSwappedFlagsTwo",
      11174800,
      308,
      1
@@ -6474,7 +6474,7 @@
      1
     ],
     [
-     "func_00AAAAA0",
+     "roboCommandSubmit",
      11184800,
      1188,
      1
@@ -6522,19 +6522,19 @@
      1
     ],
     [
-     "ov02ArmedTriggerReset",
+     "armedTriggerReset",
      11187912,
      208,
      1
     ],
     [
-     "func_00AAB798",
+     "armedTriggerRequestPoll",
      11188120,
      64,
      1
     ],
     [
-     "ov02FlagPoll",
+     "battleFlagPoll",
      11188184,
      68,
      1
@@ -6558,13 +6558,13 @@
      1
     ],
     [
-     "ov02CameraYawOpposite",
+     "cameraYawOpposite",
      11189240,
      48,
      1
     ],
     [
-     "ov02DebugCameraUpdate",
+     "debugCameraUpdate",
      11189288,
      476,
      1
@@ -6696,7 +6696,7 @@
      1
     ],
     [
-     "func_00AAC6C0",
+     "queueIsSlotEightCommand",
      11192000,
      36,
      1
@@ -8388,7 +8388,7 @@
      1
     ],
     [
-     "actorTableStepFade",
+     "actorTableStepFadingOut",
      11016976,
      160,
      1
@@ -8460,7 +8460,7 @@
      1
     ],
     [
-     "actorTableExpireLongest",
+     "actorTableHurryLongestSpawn",
      11026872,
      124,
      1
@@ -8682,7 +8682,7 @@
      1
     ],
     [
-     "resetTransformPool",
+     "transformPoolReset",
      11044432,
      96,
      1
@@ -9030,7 +9030,7 @@
      1
     ],
     [
-     "ov04EnterModeD",
+     "stageReadyOpen",
      11090904,
      176,
      1
@@ -9090,7 +9090,7 @@
      1
     ],
     [
-     "ov04EnterMode24",
+     "helpPagesOpen",
      11099792,
      164,
      1
@@ -9102,7 +9102,7 @@
      1
     ],
     [
-     "ov04EnterMode23",
+     "editorHelpOpen",
      11100760,
      168,
      1
@@ -9114,31 +9114,31 @@
      1
     ],
     [
-     "ov04EnterMode20",
+     "boardPasswordOpen",
      11101736,
      520,
      1
     ],
     [
-     "ov04Mode20Update",
+     "boardPasswordUpdate",
      11102256,
      76,
      1
     ],
     [
-     "ov04EnterMode21",
+     "editorNoticeOpen",
      11102336,
      172,
      1
     ],
     [
-     "ov04Mode21Update",
+     "editorNoticeUpdate",
      11102512,
      76,
      1
     ],
     [
-     "ov04SlotsClearUpper",
+     "buttonHistoryClear",
      11102592,
      52,
      1
@@ -9156,7 +9156,7 @@
      1
     ],
     [
-     "ov04SlotsClearLower",
+     "savedMenuCursorsClear",
      11103048,
      52,
      1
@@ -9174,7 +9174,7 @@
      1
     ],
     [
-     "textTemplatesInit",
+     "stageTextTemplatesInit",
      11105504,
      1420,
      1
@@ -9300,7 +9300,7 @@
      1
     ],
     [
-     "hudChangeDisplayCount",
+     "hudChangeRemainingCount",
      11112624,
      504,
      1
@@ -9360,19 +9360,19 @@
      1
     ],
     [
-     "globalVec3Reset",
+     "backgroundColorReset",
      11117016,
      60,
      1
     ],
     [
-     "setGlobalVec3",
+     "backgroundColorTargetSet",
      11117080,
      24,
      1
     ],
     [
-     "globalVec3SetPreset",
+     "backgroundColorPresetSet",
      11117104,
      112,
      1
@@ -9390,7 +9390,7 @@
      1
     ],
     [
-     "ov04InitEntryDefaults",
+     "edgeBuffersReset",
      11117640,
      504,
      1
@@ -9420,31 +9420,31 @@
      1
     ],
     [
-     "ov04SetValueNotifyA",
+     "scratchpadSetValueEnd",
      11118808,
      44,
      1
     ],
     [
-     "ov04SetValueNotifyB",
+     "scratchpadSetValueStart",
      11118856,
      44,
      1
     ],
     [
-     "colorScale",
+     "colorScaleChannels",
      11118904,
      136,
      1
     ],
     [
-     "ov04FontGet",
+     "fontResourceGet",
      11119040,
      12,
      1
     ],
     [
-     "ov04ProcessEntry",
+     "boardPasswordTextBuild",
      11119056,
      128,
      1
@@ -9552,43 +9552,43 @@
      1
     ],
     [
-     "indexBitTest",
+     "optionCharacterBitTest",
      11128648,
      64,
      1
     ],
     [
-     "indexBitSet",
+     "optionCharacterBitSet",
      11128712,
      68,
      1
     ],
     [
-     "indexBitTestSecond",
+     "optionStageBitTest",
      11128784,
      64,
      1
     ],
     [
-     "indexBitRangeAllSet",
+     "optionStageBitRangeAllSet",
      11128848,
      124,
      1
     ],
     [
-     "indexBitSetSecond",
+     "optionStageBitSet",
      11128976,
      72,
      1
     ],
     [
-     "indexBitClearSecond",
+     "optionStageBitClear",
      11129048,
      76,
      1
     ],
     [
-     "indexBitRangeSetSecond",
+     "optionStageBitRangeSet",
      11129128,
      116,
      1
@@ -9606,7 +9606,7 @@
      1
     ],
     [
-     "resetHalfwordTables",
+     "voiceStartCountsReset",
      11130528,
      116,
      1
@@ -9696,7 +9696,7 @@
      1
     ],
     [
-     "textFind",
+     "textFindString",
      11133296,
      180,
      1
@@ -9708,133 +9708,133 @@
      1
     ],
     [
-     "ov04ScriptUpdate",
+     "boardScriptUpdate",
      11133800,
      1260,
      1
     ],
     [
-     "ov04ScriptFindSection",
+     "boardScriptFindSection",
      11135064,
      488,
      1
     ],
     [
-     "ov04ScriptSetCamera",
+     "boardScriptSetCamera",
      11135552,
      316,
      1
     ],
     [
-     "ov04ScriptSetStateBit20",
+     "boardScriptSetModeBit20",
      11135872,
      104,
      1
     ],
     [
-     "ov04ScriptSetStateBit01",
+     "boardScriptSetPaused",
      11135976,
      100,
      1
     ],
     [
-     "ov04StepLatchEntry",
+     "boardScriptWaitFrames",
      11136080,
      64,
      1
     ],
     [
-     "ov04StepLatchPair",
+     "boardScriptWaitButton",
      11136144,
      84,
      1
     ],
     [
-     "ov04StepLatchIdAndOperands",
+     "boardScriptWaitActorAtCell",
      11136232,
      112,
      1
     ],
     [
-     "ov04ScriptEnableTableEntry",
+     "boardScriptSpawnCharacter",
      11136344,
      76,
      1
     ],
     [
-     "ov04StepExpireActor",
+     "boardScriptExpireLongestActor",
      11136424,
      48,
      1
     ],
     [
-     "ov04ScriptSetHeldButtons",
+     "boardScriptSetDemoButtonsAndFlag",
      11136472,
      316,
      1
     ],
     [
-     "ov04ScriptSetDemoButtons",
+     "boardScriptSetDemoButtons",
      11136792,
      284,
      1
     ],
     [
-     "ov04ScriptSetDemoInput",
+     "boardScriptSetDemoInput",
      11137080,
      144,
      1
     ],
     [
-     "ov04ScriptApplyNextEntry",
+     "boardScriptCallEntry",
      11137224,
      76,
      1
     ],
     [
-     "ov04ScriptShowMessage",
+     "boardScriptShowMessage",
      11137304,
      192,
      1
     ],
     [
-     "ov04ScriptShowActorMessage",
+     "boardScriptShowActorMessage",
      11137496,
      324,
      1
     ],
     [
-     "ov04ScriptShowLiftMessage",
+     "boardScriptShowLiftMessage",
      11137824,
      220,
      1
     ],
     [
-     "ov04ScriptShowCellMessage",
+     "boardScriptShowCellMessage",
      11138048,
      260,
      1
     ],
     [
-     "ov04ScriptShowScreenMessage",
+     "boardScriptShowScreenMessage",
      11138312,
      256,
      1
     ],
     [
-     "ov04ScriptCloseMessages",
+     "boardScriptCloseMessage",
      11138568,
      144,
      1
     ],
     [
-     "ov04ScriptNoop",
+     "boardScriptNoop",
      11138712,
      8,
      1
     ],
     [
-     "ov04ScriptClearStateBit08",
+     "boardScriptStop",
      11138720,
      60,
      1
@@ -9960,7 +9960,7 @@
      1
     ],
     [
-     "unduCheckAngle",
+     "Check_Angle",
      11141720,
      284,
      1
@@ -9972,7 +9972,7 @@
      1
     ],
     [
-     "uwamonoPoseAnglesGet",
+     "poseMatrixEulerAngles",
      11142048,
      320,
      1
@@ -10032,13 +10032,13 @@
      1
     ],
     [
-     "ov04CdReadQueueInit",
+     "minigameStart",
      11144192,
      48,
      1
     ],
     [
-     "ov04MainLoop",
+     "minigameMainLoop",
      11144240,
      2944,
      1
@@ -10116,13 +10116,13 @@
      1
     ],
     [
-     "ov04CallEntryRoutine",
+     "messageLogAddEntry",
      11156480,
      56,
      1
     ],
     [
-     "screenDefaultsSet",
+     "messageLogDefaultsSet",
      11156536,
      44,
      1
@@ -31338,7 +31338,7 @@
      2
     ],
     [
-     "func_0018E940",
+     "seBankInstall",
      1632576,
      560,
      2
@@ -31350,7 +31350,7 @@
      2
     ],
     [
-     "func_0018EBE8",
+     "seBankBusy",
      1633256,
      60,
      2
@@ -31416,7 +31416,7 @@
      2
     ],
     [
-     "func_0018F098",
+     "soundIdVoicesReset",
      1634456,
      128,
      2
@@ -31434,7 +31434,7 @@
      2
     ],
     [
-     "func_0018F1D0",
+     "soundChannelsReset",
      1634768,
      88,
      2
@@ -31518,7 +31518,7 @@
      2
     ],
     [
-     "func_0018F7E8",
+     "soundWorkBufferSize",
      1636328,
      56,
      2
@@ -31566,7 +31566,7 @@
      2
     ],
     [
-     "func_0018FAC8",
+     "soundSongSelect",
      1637064,
      380,
      2
@@ -31866,19 +31866,19 @@
      2
     ],
     [
-     "func_00193028",
+     "pngContextInit",
      1650728,
      128,
      2
     ],
     [
-     "func_001930A8",
+     "pngContextReadInfo",
      1650856,
      508,
      2
     ],
     [
-     "func_001932A8",
+     "pngContextReadImage",
      1651368,
      444,
      2
@@ -35394,7 +35394,7 @@
      2
     ],
     [
-     "func_001B5F28",
+     "xglCdWaitQueueDrain",
      1793832,
      164,
      2
@@ -35418,7 +35418,7 @@
      2
     ],
     [
-     "func_001B60B8",
+     "xglCdReadQueuedCount",
      1794232,
      92,
      2
@@ -35454,13 +35454,13 @@
      2
     ],
     [
-     "func_001B64D8",
+     "poolInit",
      1795288,
      68,
      2
     ],
     [
-     "func_001B6520",
+     "poolBlockAlloc",
      1795360,
      260,
      2
@@ -35472,7 +35472,7 @@
      2
     ],
     [
-     "func_001B6798",
+     "poolBlockFree",
      1795992,
      168,
      2
@@ -35502,7 +35502,7 @@
      2
     ],
     [
-     "func_001B6918",
+     "poolBlockFindByTag",
      1796376,
      96,
      2
@@ -35520,13 +35520,13 @@
      2
     ],
     [
-     "func_001B6AB0",
+     "poolBlockWalkReport",
      1796784,
      296,
      2
     ],
     [
-     "func_001B6BD8",
+     "xcLoadTablesReset",
      1797080,
      80,
      2
@@ -35580,13 +35580,13 @@
      2
     ],
     [
-     "func_001B70F0",
+     "xcLoadFile",
      1798384,
      160,
      2
     ],
     [
-     "func_001B7190",
+     "xcLoadToPool",
      1798544,
      220,
      2
@@ -36096,7 +36096,7 @@
      2
     ],
     [
-     "func_001BAFB8",
+     "Game",
      1814456,
      252,
      2
@@ -55860,7 +55860,7 @@
      2
     ],
     [
-     "func_0028D670",
+     "XenoActorAlloc",
      2676336,
      236,
      2
@@ -56184,13 +56184,13 @@
      2
     ],
     [
-     "func_002911C0",
+     "XenoActorDoit",
      2691520,
      240,
      2
     ],
     [
-     "func_002912B0",
+     "XenoActorDisp",
      2691760,
      312,
      2
@@ -68418,7 +68418,7 @@
      2
     ],
     [
-     "func_00303DF0",
+     "floorf",
      3161584,
      240,
      2
@@ -69186,7 +69186,7 @@
      2
     ],
     [
-     "func_0030EF48",
+     "stringFindLastChar",
      3206984,
      80,
      2
@@ -69654,7 +69654,7 @@
      2
     ],
     [
-     "bootPreInitHook",
+     "BootDisplay",
      11010048,
      8,
      1
@@ -69774,7 +69774,7 @@
      1
     ],
     [
-     "deviceCheckStepEmpty",
+     "frameEndHook",
      11018448,
      8,
      1

@@ -220,7 +220,7 @@ typedef struct XglDrawBuffers {
     void (*setFixedValue)(s32 fixedValue); /* +0x64: slotSetFixedValue */
 } XglDrawBuffers;
 
-extern XglDrawBuffers D_004C8390;
+extern XglDrawBuffers gRenderStateBlock;
 void func_001D5398();
 
 /* Draw area: work page = display page, frame page = work page, 8x8 blocks, no edge or inset flags. */
@@ -228,8 +228,8 @@ void func_001D5398(void) {
     DrawEnvRecord *drawRecord;
 
     drawRecord = drawEnvGetRecord();
-    drawRecord->workBase = D_004C8390.displayBase;
-    drawRecord->frameBase = D_004C8390.workBase;
+    drawRecord->workBase = gRenderStateBlock.displayBase;
+    drawRecord->frameBase = gRenderStateBlock.workBase;
     drawRecord->blockWidth = 8;
     drawRecord->blockHeight = 8;
     drawRecord->unk44 = 0;
@@ -244,8 +244,8 @@ void func_001D53E0(void) {
     DrawEnvRecord *drawRecord;
 
     drawRecord = drawEnvGetRecord();
-    drawRecord->workBase = D_004C8390.displayBase;
-    drawRecord->frameBase = D_004C8390.unk10;
+    drawRecord->workBase = gRenderStateBlock.displayBase;
+    drawRecord->frameBase = gRenderStateBlock.unk10;
     drawRecord->blockWidth = 8;
     drawRecord->blockHeight = 4;
     drawRecord->unk44 = 0;
@@ -265,15 +265,15 @@ void drawEnvSetFieldArea(void) {
     if (xglRenderMovieIsActive()) {
         drawRecord->blockWidth = 10;
         drawRecord->unk44 = 2;
-        drawRecord->workBase = D_004C8390.moviePage;
+        drawRecord->workBase = gRenderStateBlock.moviePage;
     } else {
         drawRecord->blockWidth = 8;
         drawRecord->unk44 = 0;
-        drawRecord->workBase = D_004C8390.largeBase;
+        drawRecord->workBase = gRenderStateBlock.largeBase;
     }
     drawRecord->blockHeight = 8;
     drawRecord->unk48 = 0;
-    drawRecord->frameBase = D_004C8390.workBase;
+    drawRecord->frameBase = gRenderStateBlock.workBase;
     drawEnvSendRecordPacket();
 }
 
@@ -284,8 +284,8 @@ void func_001D54C8(void) {
     DrawEnvRecord *drawRecord;
 
     drawRecord = drawEnvGetRecord();
-    drawRecord->workBase = D_004C8390.workBase;
-    drawRecord->frameBase = D_004C8390.frameBase;
+    drawRecord->workBase = gRenderStateBlock.workBase;
+    drawRecord->frameBase = gRenderStateBlock.frameBase;
     drawRecord->blockWidth = 8;
     drawRecord->blockHeight = 4;
     drawRecord->unk44 = 0;
@@ -301,8 +301,8 @@ void func_001D5528(void) {
     DrawEnvRecord *drawRecord;
 
     drawRecord = drawEnvGetRecord();
-    drawRecord->workBase = D_004C8390.workBase;
-    drawRecord->frameBase = D_004C8390.unk14;
+    drawRecord->workBase = gRenderStateBlock.workBase;
+    drawRecord->frameBase = gRenderStateBlock.unk14;
     drawRecord->blockWidth = 8;
     drawRecord->blockHeight = 4;
     drawRecord->unk44 = 0;
@@ -316,8 +316,8 @@ void func_001D5588(void) {
     DrawEnvRecord *drawRecord;
 
     drawRecord = drawEnvGetRecord();
-    drawRecord->workBase = D_004C8390.workBase;
-    drawRecord->frameBase = D_004C8390.unk10;
+    drawRecord->workBase = gRenderStateBlock.workBase;
+    drawRecord->frameBase = gRenderStateBlock.unk10;
     drawRecord->blockWidth = 8;
     drawRecord->blockHeight = 4;
     drawRecord->unk44 = 0;
@@ -331,8 +331,8 @@ void func_001D55E8(void) {
     DrawEnvRecord *drawRecord;
 
     drawRecord = drawEnvGetRecord();
-    drawRecord->workBase = D_004C8390.workBase;
-    drawRecord->frameBase = D_004C8390.displayBase;
+    drawRecord->workBase = gRenderStateBlock.workBase;
+    drawRecord->frameBase = gRenderStateBlock.displayBase;
     drawRecord->blockWidth = 8;
     drawRecord->blockHeight = 8;
     drawRecord->unk44 = 0;
@@ -345,8 +345,8 @@ void func_001D5630(void) {
     DrawEnvRecord *drawRecord;
 
     drawRecord = drawEnvGetRecord();
-    drawRecord->workBase = D_004C8390.unk14;
-    drawRecord->frameBase = D_004C8390.frameBase;
+    drawRecord->workBase = gRenderStateBlock.unk14;
+    drawRecord->frameBase = gRenderStateBlock.frameBase;
     drawRecord->blockWidth = 4;
     drawRecord->blockHeight = 4;
     drawRecord->unk44 = 0;
@@ -359,8 +359,8 @@ void func_001D5678(void) {
     DrawEnvRecord *drawRecord;
 
     drawRecord = drawEnvGetRecord();
-    drawRecord->workBase = D_004C8390.unk14;
-    drawRecord->frameBase = D_004C8390.displayBase;
+    drawRecord->workBase = gRenderStateBlock.unk14;
+    drawRecord->frameBase = gRenderStateBlock.displayBase;
     drawRecord->blockWidth = 4;
     drawRecord->blockHeight = 8;
     drawRecord->unk44 = 0;
@@ -376,8 +376,8 @@ void func_001D56D8(void) {
     DrawEnvRecord *drawRecord;
 
     drawRecord = drawEnvGetRecord();
-    drawRecord->workBase = D_004C8390.unk10;
-    drawRecord->frameBase = D_004C8390.displayBase;
+    drawRecord->workBase = gRenderStateBlock.unk10;
+    drawRecord->frameBase = gRenderStateBlock.displayBase;
     drawRecord->blockWidth = 4;
     drawRecord->blockHeight = 8;
     drawRecord->unk44 = 0;
@@ -393,8 +393,8 @@ void func_001D5738(void) {
     DrawEnvRecord *drawRecord;
 
     drawRecord = drawEnvGetRecord();
-    drawRecord->workBase = D_004C8390.unk10;
-    drawRecord->frameBase = D_004C8390.workBase;
+    drawRecord->workBase = gRenderStateBlock.unk10;
+    drawRecord->frameBase = gRenderStateBlock.workBase;
     drawRecord->blockWidth = 4;
     drawRecord->blockHeight = 8;
     drawRecord->unk44 = 0;
@@ -408,8 +408,8 @@ void func_001D5798(void) {
     DrawEnvRecord *drawRecord;
 
     drawRecord = drawEnvGetRecord();
-    drawRecord->workBase = D_004C8390.unk10;
-    drawRecord->frameBase = D_004C8390.frameBase;
+    drawRecord->workBase = gRenderStateBlock.unk10;
+    drawRecord->frameBase = gRenderStateBlock.frameBase;
     drawRecord->blockWidth = 4;
     drawRecord->blockHeight = 4;
     drawRecord->unk44 = 0;
@@ -422,8 +422,8 @@ void func_001D57E0(void) {
     DrawEnvRecord *drawRecord;
 
     drawRecord = drawEnvGetRecord();
-    drawRecord->workBase = D_004C8390.frameBase;
-    drawRecord->frameBase = D_004C8390.workBase;
+    drawRecord->workBase = gRenderStateBlock.frameBase;
+    drawRecord->frameBase = gRenderStateBlock.workBase;
     drawRecord->blockWidth = 4;
     drawRecord->blockHeight = 8;
     drawRecord->unk44 = 0;
@@ -437,8 +437,8 @@ void func_001D5840(void) {
     DrawEnvRecord *drawRecord;
 
     drawRecord = drawEnvGetRecord();
-    drawRecord->workBase = D_004C8390.frameBase;
-    drawRecord->frameBase = D_004C8390.displayBase;
+    drawRecord->workBase = gRenderStateBlock.frameBase;
+    drawRecord->frameBase = gRenderStateBlock.displayBase;
     drawRecord->blockWidth = 4;
     drawRecord->blockHeight = 8;
     drawRecord->unk44 = 0;
@@ -496,14 +496,14 @@ void drawRectOnPage(s32 pageId, s32 alpha, s32 startX, s32 startY, s32 endX, s32
     s32 width;
 
     width = 0x200;
-    if (pageId == D_004C8390.frameBase || pageId == D_004C8390.unk14 || pageId == D_004C8390.unk10) {
+    if (pageId == gRenderStateBlock.frameBase || pageId == gRenderStateBlock.unk14 || pageId == gRenderStateBlock.unk10) {
         width = 0x100;
     }
     xglPacketBufferInit(0x70000000);
     xglPacketAppendEntry(0x8000, 0x10000000, 14, 0);
     xglPacketAppendQuad(GS_FBA_1, 0);
     xglPacketAppendQuad(GS_TEST_1, 0x30000);
-    xglPacketAppendQuad(GS_ZBUF_1, D_004C8390.depthBase | (0x9880LL << 17));
+    xglPacketAppendQuad(GS_ZBUF_1, gRenderStateBlock.depthBase | (0x9880LL << 17));
     xglPacketAppendQuad(GS_FRAME_1, pageId | ((s64) width << 10) | 0x00FFFFFF00000000ULL);
     xglPacketAppendQuad(GS_RGBAQ, ((s64) alpha << 24) | 0x3F80000000000000ULL);
     xglPacketAppendQuad(GS_PRIM, 6);
@@ -529,14 +529,14 @@ void func_001D5CD0(s32 pageId, s32 startX, s32 startY, s32 endX, s32 endY) {
     s32 width;
 
     width = 0x200;
-    if (pageId == D_004C8390.frameBase || pageId == D_004C8390.unk14 || pageId == D_004C8390.unk10) {
+    if (pageId == gRenderStateBlock.frameBase || pageId == gRenderStateBlock.unk14 || pageId == gRenderStateBlock.unk10) {
         width = 0x100;
     }
     xglPacketBufferInit(0x70000000);
     xglPacketAppendEntry(0x8000, 0x10000000, 14, 0);
     xglPacketAppendQuad(GS_FBA_1, 0);
     xglPacketAppendQuad(GS_TEST_1, 0x30000);
-    xglPacketAppendQuad(GS_ZBUF_1, D_004C8390.depthBase | (0x9880ULL << 17));
+    xglPacketAppendQuad(GS_ZBUF_1, gRenderStateBlock.depthBase | (0x9880ULL << 17));
     xglPacketAppendQuad(GS_FRAME_1, pageId | ((s64) width << 10) | 0x00FFFFFF00000000ULL);
     xglPacketAppendQuad(GS_RGBAQ, 0xFE00ULL << 46);
     xglPacketAppendQuad(GS_PRIM, 6);
@@ -552,14 +552,14 @@ void func_001D5E60(s32 pageId, s32 startX, s32 startY, s32 endX, s32 endY) {
     s32 width;
 
     width = 0x200;
-    if (pageId == D_004C8390.frameBase || pageId == D_004C8390.unk14 || pageId == D_004C8390.unk10) {
+    if (pageId == gRenderStateBlock.frameBase || pageId == gRenderStateBlock.unk14 || pageId == gRenderStateBlock.unk10) {
         width = 0x100;
     }
     xglPacketBufferInit(0x70000000);
     xglPacketAppendEntry(0x8000, 0x10000000, 14, 0);
     xglPacketAppendQuad(GS_FBA_1, 1);
     xglPacketAppendQuad(GS_TEST_1, 0x30000);
-    xglPacketAppendQuad(GS_ZBUF_1, D_004C8390.depthBase | (0x9880ULL << 17));
+    xglPacketAppendQuad(GS_ZBUF_1, gRenderStateBlock.depthBase | (0x9880ULL << 17));
     xglPacketAppendQuad(GS_FRAME_1, pageId | ((s64) width << 10) | 0x00FFFFFF00000000ULL);
     xglPacketAppendQuad(GS_RGBAQ, 0xFE00ULL << 46);
     xglPacketAppendQuad(GS_PRIM, 6);
@@ -577,7 +577,7 @@ void drawRectOnPageDepth(s32 pageId, s32 depth, s32 startX, s32 startY, s32 endX
     s64 depthBits;
 
     width = 0x200;
-    if (pageId == D_004C8390.frameBase || pageId == D_004C8390.unk14 || pageId == D_004C8390.unk10) {
+    if (pageId == gRenderStateBlock.frameBase || pageId == gRenderStateBlock.unk14 || pageId == gRenderStateBlock.unk10) {
         width = 0x100;
     }
     depthBits = (s64) depth << 32;
@@ -585,7 +585,7 @@ void drawRectOnPageDepth(s32 pageId, s32 depth, s32 startX, s32 startY, s32 endX
     xglPacketAppendEntry(0x8000, 0x10000000, 14, 0);
     xglPacketAppendQuad(GS_FBA_1, 1);
     xglPacketAppendQuad(GS_TEST_1, 0x70000);
-    xglPacketAppendQuad(GS_ZBUF_1, D_004C8390.depthBase | (0x9880LL << 17));
+    xglPacketAppendQuad(GS_ZBUF_1, gRenderStateBlock.depthBase | (0x9880LL << 17));
     xglPacketAppendQuad(GS_FRAME_1, pageId | ((s64) width << 10) | 0x00FFFFFF00000000ULL);
     xglPacketAppendQuad(GS_RGBAQ, 0x3F80000000000000ULL);
     xglPacketAppendQuad(GS_PRIM, 6);
@@ -618,14 +618,14 @@ void drawRectOnPageColour(s32 pageId, u32 color, s32 startX, s32 startY, s32 end
     green = (color >> 8) & 0xFF;
     blue = color & 0xFF;
     width = 0x200;
-    if (pageId == D_004C8390.frameBase || pageId == D_004C8390.unk14 || pageId == D_004C8390.unk10) {
+    if (pageId == gRenderStateBlock.frameBase || pageId == gRenderStateBlock.unk14 || pageId == gRenderStateBlock.unk10) {
         width = 0x100;
     }
     xglPacketBufferInit(0x70000000);
     xglPacketAppendEntry(0x8000, 0x10000000, 14, 0);
     xglPacketAppendQuad(GS_FBA_1, 0);
     xglPacketAppendQuad(GS_TEST_1, 0x30000);
-    xglPacketAppendQuad(GS_ZBUF_1, D_004C8390.depthBase | (0x9880LL << 17));
+    xglPacketAppendQuad(GS_ZBUF_1, gRenderStateBlock.depthBase | (0x9880LL << 17));
     xglPacketAppendQuad(GS_FRAME_1, pageId | ((s64) width << 10) | 0xFF00000000000000ULL);
     xglPacketAppendQuad(GS_RGBAQ, ((s64) blue << 16) | ((s64) green << 8) | red | 0x3F80000000000000ULL);
     xglPacketAppendQuad(GS_PRIM, 6);
@@ -1048,13 +1048,13 @@ void filterBlurDraw(WindowCopy *copy) {
     xglPacketAppendEntry(0x8000, 0x10000000, 14, 0);
     xglPacketAppendQuad(GS_TEXFLUSH, 0);
     xglPacketAppendQuad(GS_FBA_1, 0);
-    xglPacketAppendQuad(GS_ZBUF_1, (s64) D_004C8390.depthBase | ((s64) GS_PSMZ24 << 24) | ((s64) 1 << 32));
+    xglPacketAppendQuad(GS_ZBUF_1, (s64) gRenderStateBlock.depthBase | ((s64) GS_PSMZ24 << 24) | ((s64) 1 << 32));
     xglPacketAppendQuad(GS_TEST_1, 0x30000);
     xglPacketAppendQuad(GS_CLAMP_1, 0);
     if (copy->large) {
-        xglPacketAppendQuad(GS_FRAME_1, (s64) D_004C8390.workBase | ((s64) 8 << 16) | ((s64) 0xFF000000U << 32));
+        xglPacketAppendQuad(GS_FRAME_1, (s64) gRenderStateBlock.workBase | ((s64) 8 << 16) | ((s64) 0xFF000000U << 32));
     } else {
-        xglPacketAppendQuad(GS_FRAME_1, (s64) D_004C8390.displayBase | ((s64) 8 << 16) | ((s64) 0xFF000000U << 32));
+        xglPacketAppendQuad(GS_FRAME_1, (s64) gRenderStateBlock.displayBase | ((s64) 8 << 16) | ((s64) 0xFF000000U << 32));
     }
     switch (blendMode) {
     case 1:
@@ -1072,18 +1072,18 @@ void filterBlurDraw(WindowCopy *copy) {
     }
     if (xglRenderMovieIsActive()) {
         if (fromDisplay) {
-            xglPacketAppendQuad(GS_TEX0_1, (s64) (D_004C8390.moviePage * 32) | ((s64) 10 << 14) | ((s64) 2 << 20) |
+            xglPacketAppendQuad(GS_TEX0_1, (s64) (gRenderStateBlock.moviePage * 32) | ((s64) 10 << 14) | ((s64) 2 << 20) |
                                        ((s64) 10 << 26) | ((s64) 9 << 30) | ((s64) 1 << 34));
         } else {
-            xglPacketAppendQuad(GS_TEX0_1, (s64) (D_004C8390.workBase * 32) | ((s64) 8 << 14) | ((s64) 0 << 20) |
+            xglPacketAppendQuad(GS_TEX0_1, (s64) (gRenderStateBlock.workBase * 32) | ((s64) 8 << 14) | ((s64) 0 << 20) |
                                        ((s64) 9 << 26) | ((s64) 9 << 30) | ((s64) 1 << 34));
         }
     } else {
         if (fromDisplay) {
-            xglPacketAppendQuad(GS_TEX0_1, (s64) (D_004C8390.largeBase * 32) | ((s64) 8 << 14) | ((s64) 0 << 20) |
+            xglPacketAppendQuad(GS_TEX0_1, (s64) (gRenderStateBlock.largeBase * 32) | ((s64) 8 << 14) | ((s64) 0 << 20) |
                                        ((s64) 9 << 26) | ((s64) 9 << 30) | ((s64) 1 << 34));
         } else {
-            xglPacketAppendQuad(GS_TEX0_1, (s64) (D_004C8390.workBase * 32) | ((s64) 8 << 14) | ((s64) 0 << 20) |
+            xglPacketAppendQuad(GS_TEX0_1, (s64) (gRenderStateBlock.workBase * 32) | ((s64) 8 << 14) | ((s64) 0 << 20) |
                                        ((s64) 9 << 26) | ((s64) 9 << 30) | ((s64) 1 << 34));
         }
     }
@@ -1096,17 +1096,17 @@ void filterBlurDraw(WindowCopy *copy) {
     xglPacketAppendQuad(GS_UV, (s64) textureRight | ((s64) textureBottom << 16));
     xglPacketAppendQuad(GS_XYZF2, (s64) right | ((s64) bottom << 16));
     if (copy->large) {
-        xglPacketAppendQuad(GS_TEX0_1, (s64) (D_004C8390.workBase * 32) | ((s64) 8 << 14) | ((s64) 0 << 20) |
+        xglPacketAppendQuad(GS_TEX0_1, (s64) (gRenderStateBlock.workBase * 32) | ((s64) 8 << 14) | ((s64) 0 << 20) |
                                    ((s64) 9 << 26) | ((s64) 9 << 30) | ((s64) 1 << 34));
         xglPacketAppendQuad(GS_ALPHA_1, 0x54);
-        xglPacketAppendQuad(GS_FRAME_1, (s64) D_004C8390.displayBase | ((s64) 8 << 16) | ((s64) 0xFF000000U << 32));
+        xglPacketAppendQuad(GS_FRAME_1, (s64) gRenderStateBlock.displayBase | ((s64) 8 << 16) | ((s64) 0xFF000000U << 32));
         xglPacketAppendQuad(GS_PRIM, 0x156);
         xglPacketAppendQuad(GS_UV, 0);
         xglPacketAppendQuad(GS_XYZF2, 0x71F76FF8);
         xglPacketAppendQuad(GS_UV, 0x1C002000);
         xglPacketAppendQuad(GS_XYZF2, (s64) 0x8FF8 | ((s64) 0x8DF7 << 16));
     }
-    xglPacketAppendQuad(GS_FRAME_1, (s64) D_004C8390.displayBase | ((s64) 8 << 16) | ((s64) 0xFF000000U << 32));
+    xglPacketAppendQuad(GS_FRAME_1, (s64) gRenderStateBlock.displayBase | ((s64) 8 << 16) | ((s64) 0xFF000000U << 32));
     xglPacketFinishTag();
     xglPacketSendDirect(0, 0);
 }
@@ -1260,8 +1260,8 @@ void filterNegaposiDraw(ScreenQuad *quad) {
     xglPacketBufferInit(0x70000000);
     xglPacketAppendEntry(0x8000, 0x10000000, 14, 0);
     xglPacketAppendQuad(76, ((quad->flags >> 2) & 1)
-                                ? ((s64) D_004C8390.workBase | 0xFF00000000080000ULL)
-                                : ((s64) D_004C8390.displayBase | 0xFF00000000080000ULL));
+                                ? ((s64) gRenderStateBlock.workBase | 0xFF00000000080000ULL)
+                                : ((s64) gRenderStateBlock.displayBase | 0xFF00000000080000ULL));
     xglPacketAppendQuad(66, 0x80000000A4ULL);
     setColor(red, green, blue);
     xglPacketAppendQuad(0, 70);
@@ -1350,13 +1350,13 @@ static inline void xglFilterDrawSprite(ScreenFilter *filter, s32 top, s32 bottom
     xglPacketBufferInit(XGL_SCRATCHPAD);
     xglPacketAppendEntry(GIF_TAG_EOP, 0x10000000, GIF_AD, 0);
     xglPacketAppendQuad(GS_SCISSOR_1, GS_SET_SCISSOR(scissorLeft, scissorRight - 1, scissorTop, scissorBottom - 1));
-    xglPacketAppendQuad(GS_TEX0_1, GS_SET_TEX0(D_004C8390.frameBase * 32, 8, 0, 9, 9, 1, 0, 0, 0, 0, 0, 0));
+    xglPacketAppendQuad(GS_TEX0_1, GS_SET_TEX0(gRenderStateBlock.frameBase * 32, 8, 0, 9, 9, 1, 0, 0, 0, 0, 0, 0));
     if (filter->additiveBlend) {
         xglPacketAppendQuad(GS_ALPHA_1, GS_SET_ALPHA(0, 1, 1, 1, 0));
     } else {
         xglPacketAppendQuad(GS_ALPHA_1, GS_SET_ALPHA(0, 2, 2, 2, 0x80));
     }
-    xglPacketAppendQuad(GS_FRAME_1, GS_SET_FRAME(D_004C8390.displayBase, 8, 0, 0xFF000000));
+    xglPacketAppendQuad(GS_FRAME_1, GS_SET_FRAME(gRenderStateBlock.displayBase, 8, 0, 0xFF000000));
     xglPacketAppendQuad(GS_PRIM, 0x156);
     xglPacketAppendQuad(GS_UV, 0);
     xglPacketAppendQuad(GS_XYZF2, GS_SET_XYZ(0x6FF8, top, 0));
@@ -1411,7 +1411,7 @@ void filterMonotoneDraw(ScreenFilter *filter, XglPacket *vifPacket) {
     sceVif1PkOpenUpkCode(vifPacket, 0x60, 0x6C, 1, 1);
     xglPacketBufferInit(XGL_SCRATCHPAD);
     xglPacketAppendEntry(4, 0x10000000, GIF_AD, 0);
-    xglPacketAppendQuad(GS_BITBLTBUF, GS_SET_BITBLTBUF(0, 0, 0, D_004C8390.frameBase * 32, 4, 0));
+    xglPacketAppendQuad(GS_BITBLTBUF, GS_SET_BITBLTBUF(0, 0, 0, gRenderStateBlock.frameBase * 32, 4, 0));
     xglPacketAppendQuad(GS_TRXPOS, 0);
     xglPacketAppendQuad(GS_TRXREG, GS_SET_TRXREG(16, 16));
     xglPacketAppendQuad(GS_TRXDIR, 0);
@@ -1441,8 +1441,8 @@ void filterMonotoneDraw(ScreenFilter *filter, XglPacket *vifPacket) {
     }
     xglPacketAppendEntry(GIF_TAG_EOP | 2, 0x10000000, GIF_AD, 0);
     xglPacketAppendQuad(GS_TEXFLUSH, 0);
-    xglPacketAppendQuad(GS_TEX0_1, GS_SET_TEX0(D_004C8390.displayBase * 32, 8, 0x1B, 9, 9, 1, 1,
-                                               D_004C8390.frameBase * 32, 0, 0, 0, 1));
+    xglPacketAppendQuad(GS_TEX0_1, GS_SET_TEX0(gRenderStateBlock.displayBase * 32, 8, 0x1B, 9, 9, 1, 1,
+                                               gRenderStateBlock.frameBase * 32, 0, 0, 0, 1));
     sceVif1PkAddUpkData128N(vifPacket, XGL_SCRATCHPAD, xglPacketGetEntryCount());
     sceVif1PkCloseUpkCode(vifPacket);
     sceVif1PkAddCode(vifPacket, XGL_VIF_MSCAL(D_00000000));
@@ -1454,12 +1454,12 @@ void filterMonotoneDraw(ScreenFilter *filter, XglPacket *vifPacket) {
     xglPacketAppendEntry(GIF_TAG_EOP | 0x12, 0x10000000, GIF_AD, 0);
     xglPacketAppendQuad(GS_SCISSOR_1, GS_SET_SCISSOR(0, 511, 0, 895));
     xglPacketAppendQuad(GS_FBA_1, 0);
-    xglPacketAppendQuad(GS_ZBUF_1, GS_SET_ZBUF(D_004C8390.depthBase, GS_PSMZ24, 1));
+    xglPacketAppendQuad(GS_ZBUF_1, GS_SET_ZBUF(gRenderStateBlock.depthBase, GS_PSMZ24, 1));
     xglPacketAppendQuad(GS_TEST_1, GS_SET_TEST(1, 0, 0, 1, 0, 0, 1, 1));
     xglPacketAppendQuad(GS_CLAMP_1, 0);
-    xglPacketAppendQuad(GS_FRAME_1, GS_SET_FRAME(D_004C8390.frameBase, 8, 0, 0));
+    xglPacketAppendQuad(GS_FRAME_1, GS_SET_FRAME(gRenderStateBlock.frameBase, 8, 0, 0));
     xglPacketAppendQuad(GS_ALPHA_1, GS_SET_ALPHA(0, 2, 2, 2, 0x80));
-    xglPacketAppendQuad(GS_TEX0_1, GS_SET_TEX0(D_004C8390.workBase * 32, 8, 0, 9, 10, 1, 1, 0, 0, 0, 0, 0));
+    xglPacketAppendQuad(GS_TEX0_1, GS_SET_TEX0(gRenderStateBlock.workBase * 32, 8, 0, 9, 10, 1, 1, 0, 0, 0, 0, 0));
     xglPacketAppendQuad(GS_TEX1_1, 0);
     xglPacketAppendQuad(GS_TEXA, GS_SET_RGBAQ(0, 0, 0, 0, 0x80));
     xglPacketAppendQuad(GS_RGBAQ, GS_SET_RGBAQ(0x80, 0x80, 0x80, 0x80, XGL_FLOAT_ONE_BITS));
@@ -1468,8 +1468,8 @@ void filterMonotoneDraw(ScreenFilter *filter, XglPacket *vifPacket) {
     xglPacketAppendQuad(GS_XYZF2, 0x71F76FF8);
     xglPacketAppendQuad(GS_UV, 0);
     xglPacketAppendQuad(GS_XYZF2, 0x71F76FF8);
-    xglPacketAppendQuad(GS_FRAME_1, GS_SET_FRAME(D_004C8390.frameBase, 8, 2, 0));
-    xglPacketAppendQuad(GS_TEX0_1, GS_SET_TEX0(D_004C8390.workBase * 32, 8, 2, 9, 10, 1, 1, 0, 0, 0, 0, 0));
+    xglPacketAppendQuad(GS_FRAME_1, GS_SET_FRAME(gRenderStateBlock.frameBase, 8, 2, 0));
+    xglPacketAppendQuad(GS_TEX0_1, GS_SET_TEX0(gRenderStateBlock.workBase * 32, 8, 2, 9, 10, 1, 1, 0, 0, 0, 0, 0));
     xglPacketAppendEntry(GIF_TAG_EOP | 1, 0x408B4000, 0x5353, 0);
     xglPacketAppendFloatQuad(0.0f, 0.0f, 0.0f, 0.0f);
     xglPacketAppendFloatQuad(28664.0f, 29175.0f, 0.0f, 0.0f);
@@ -1482,8 +1482,8 @@ void filterMonotoneDraw(ScreenFilter *filter, XglPacket *vifPacket) {
     sceVif1PkOpenUpkCode(vifPacket, 0xE0, 0x6C, 1, 1);
     xglPacketBufferInit(XGL_SCRATCHPAD);
     xglPacketAppendEntry(GIF_TAG_EOP | 9, 0x10000000, GIF_AD, 0);
-    xglPacketAppendQuad(GS_FRAME_1, GS_SET_FRAME(D_004C8390.frameBase, 8, 0, 0xFF00FFFF));
-    xglPacketAppendQuad(GS_TEX0_1, GS_SET_TEX0(D_004C8390.workBase * 32, 8, 0, 9, 9, 1, 0, 0, 0, 0, 0, 0));
+    xglPacketAppendQuad(GS_FRAME_1, GS_SET_FRAME(gRenderStateBlock.frameBase, 8, 0, 0xFF00FFFF));
+    xglPacketAppendQuad(GS_TEX0_1, GS_SET_TEX0(gRenderStateBlock.workBase * 32, 8, 0, 9, 9, 1, 0, 0, 0, 0, 0, 0));
     xglPacketAppendQuad(GS_ALPHA_1, GS_SET_ALPHA(1, 2, 2, 0, 0x26));
     xglPacketAppendQuad(GS_RGBAQ, GS_SET_RGBAQ(0x80, 0x80, 0x0F, 0x80, XGL_FLOAT_ONE_BITS));
     xglPacketAppendQuad(GS_PRIM, 0x156);
@@ -1498,9 +1498,9 @@ void filterMonotoneDraw(ScreenFilter *filter, XglPacket *vifPacket) {
     xglPacketBufferInit(XGL_SCRATCHPAD);
     xglPacketAppendEntry(GIF_TAG_EOP | 0xA, 0x10000000, GIF_AD, 0);
     xglPacketAppendQuad(GS_TEXFLUSH, 0);
-    xglPacketAppendQuad(GS_FRAME_1, GS_SET_FRAME(D_004C8390.frameBase, 8, 0, 0xFF00FFFF));
+    xglPacketAppendQuad(GS_FRAME_1, GS_SET_FRAME(gRenderStateBlock.frameBase, 8, 0, 0xFF00FFFF));
     xglPacketAppendQuad(GS_TEX0_1,
-                        GS_SET_TEX0(D_004C8390.frameBase * 32, 8, 0x1B, 9, 9, 1, 1, 0, 0, 0, 0, 0));
+                        GS_SET_TEX0(gRenderStateBlock.frameBase * 32, 8, 0x1B, 9, 9, 1, 1, 0, 0, 0, 0, 0));
     xglPacketAppendQuad(GS_ALPHA_1, GS_SET_ALPHA(0, 2, 2, 1, 0x4B));
     xglPacketAppendQuad(GS_RGBAQ, GS_SET_RGBAQ(0x80, 0x80, 0x80, 0x80, XGL_FLOAT_ONE_BITS));
     xglPacketAppendQuad(GS_PRIM, 0x156);
@@ -1515,9 +1515,9 @@ void filterMonotoneDraw(ScreenFilter *filter, XglPacket *vifPacket) {
     sceVif1PkOpenUpkCode(vifPacket, 0x100, 0x6C, 1, 1);
     xglPacketBufferInit(XGL_SCRATCHPAD);
     xglPacketAppendEntry(GIF_TAG_EOP | 3, 0x10000000, GIF_AD, 0);
-    xglPacketAppendQuad(GS_FRAME_1, GS_SET_FRAME(D_004C8390.frameBase, 8, 0, 0xFF000000));
+    xglPacketAppendQuad(GS_FRAME_1, GS_SET_FRAME(gRenderStateBlock.frameBase, 8, 0, 0xFF000000));
     xglPacketAppendQuad(GS_TEX0_1,
-                        GS_SET_TEX0(D_004C8390.frameBase * 32, 16, 0x13, 10, 10, 1, 0, 0, 0, 0, 0, 0));
+                        GS_SET_TEX0(gRenderStateBlock.frameBase * 32, 16, 0x13, 10, 10, 1, 0, 0, 0, 0, 0, 0));
     xglPacketAppendQuad(GS_RGBAQ, GS_SET_RGBAQ(red, green, blue, 0x80, XGL_FLOAT_ONE_BITS));
     xglPacketAppendEntry(GIF_TAG_EOP | 1, 0x10000000, GIF_AD, 0);
     xglPacketAppendQuad(GS_CLAMP_1, 0);
@@ -1552,7 +1552,7 @@ void filterMonotoneDraw(ScreenFilter *filter, XglPacket *vifPacket) {
     sceVif1PkCloseUpkCode(vifPacket);
     sceVif1PkAddCode(vifPacket, XGL_VIF_MSCAL(D_40));
     sceVif1PkAddCode(vifPacket, XGL_VIF_FLUSHA);
-    xglFilterQueueCopy(D_004C8390.workBase, D_004C8390.frameBase, blendFix, blendMode, 8, 8, 0, 0, 0xE0, 0,
+    xglFilterQueueCopy(gRenderStateBlock.workBase, gRenderStateBlock.frameBase, blendFix, blendMode, 8, 8, 0, 0, 0xE0, 0,
                        0, 0x200, 0xE0);
     xglFilterDrawSprite(filter, 0x71F7, 0x7FF7);
 
@@ -1571,7 +1571,7 @@ void filterMonotoneDraw(ScreenFilter *filter, XglPacket *vifPacket) {
     sceVif1PkCloseUpkCode(vifPacket);
     sceVif1PkAddCode(vifPacket, XGL_VIF_MSCAL(D_40));
     sceVif1PkAddCode(vifPacket, XGL_VIF_FLUSHA);
-    xglFilterQueueCopy(D_004C8390.workBase, D_004C8390.frameBase, blendFix, blendMode, 8, 8, 0, 0xE0,
+    xglFilterQueueCopy(gRenderStateBlock.workBase, gRenderStateBlock.frameBase, blendFix, blendMode, 8, 8, 0, 0xE0,
                        0x1C0, 0, 0, 0x200, 0xE0);
     xglFilterDrawSprite(filter, 0x7FF7, 0x8DF7);
 }
@@ -1672,14 +1672,14 @@ again:
             drawEnvSetHalfDraw();
             break;
         case 2:
-            setWindowPages(D_004C8390.displayBase, D_004C8390.unk10, 8, 8, 0, 2, 128, 3, 0, 0, 0x200, 0x1C0,
+            setWindowPages(gRenderStateBlock.displayBase, gRenderStateBlock.unk10, 8, 8, 0, 2, 128, 3, 0, 0, 0x200, 0x1C0,
                            0, 0, 0x200, 0xE0);
             drawEnvGetRecord()->flags.all |= (u64) 1 << 32;
             drawEnvGetRecord()->flags.all |= (u64) 1 << 33;
             drawEnvSendRecordPacket();
             break;
         case 3:
-            setWindowPages(D_004C8390.displayBase, D_004C8390.unk10, 8, 4, 0, 2, 128, 3, 0, 0, 0x200, 0x1C0,
+            setWindowPages(gRenderStateBlock.displayBase, gRenderStateBlock.unk10, 8, 4, 0, 2, 128, 3, 0, 0, 0x200, 0x1C0,
                            0, 0, 0x100, 0x1C0);
             drawEnvGetRecord()->flags.all |= (u64) 1 << 34;
             drawEnvGetRecord()->flags.all |= (u64) 1 << 35;
@@ -1711,14 +1711,14 @@ again:
             func_001D56D8();
             break;
         case 2:
-            setWindowPages(D_004C8390.unk10, D_004C8390.displayBase, 8, 8, 2, 0, alpha, 0, 0, 0, 0x200, 0xE0, 0,
+            setWindowPages(gRenderStateBlock.unk10, gRenderStateBlock.displayBase, 8, 8, 2, 0, alpha, 0, 0, 0, 0x200, 0xE0, 0,
                            0, 0x200, 0x1C0);
             drawEnvGetRecord()->flags.all |= (u64) 1 << 40;
             drawEnvGetRecord()->flags.all |= (u64) 1 << 41;
             drawEnvSendRecordPacket();
             break;
         case 3:
-            setWindowPages(D_004C8390.unk10, D_004C8390.displayBase, 4, 8, 2, 0, alpha, 0, 0, 0, 0x100, 0x1C0, 0,
+            setWindowPages(gRenderStateBlock.unk10, gRenderStateBlock.displayBase, 4, 8, 2, 0, alpha, 0, 0, 0, 0x100, 0x1C0, 0,
                            0, 0x200, 0x1C0);
             drawEnvGetRecord()->flags.all |= (u64) 1 << 42;
             drawEnvGetRecord()->flags.all |= (u64) 1 << 43;
@@ -1852,8 +1852,8 @@ void filterSwell2Draw(WaveFilter *filter, s32 packet) {
         xglPacketAppendQuad(GS_ALPHA_1, ((s64) blendAmount << 32) | 0x64);
         break;
     }
-    xglPacketAppendQuad(GS_TEX0_1, (D_004C8390.workBase << 5) | 0x24020000 | ((s64) 0xC800 << 19));
-    xglPacketAppendQuad(GS_FRAME_1, GS_SET_FRAME(D_004C8390.displayBase, 8, 0, 0xFF000000));
+    xglPacketAppendQuad(GS_TEX0_1, (gRenderStateBlock.workBase << 5) | 0x24020000 | ((s64) 0xC800 << 19));
+    xglPacketAppendQuad(GS_FRAME_1, GS_SET_FRAME(gRenderStateBlock.displayBase, 8, 0, 0xFF000000));
     xglPacketFinishTag();
     xglPacketSendDirect(0, 0);
 
@@ -2079,9 +2079,9 @@ void filterWavyBlurDraw(ScreenWarpParams *params, s32 packet) {
     xglPacketBufferInit(XGL_SCRATCHPAD);
     xglPacketAppendEntry(GIF_TAG_EOP, 0x10000000, GIF_AD, 0);
     xglPacketAppendQuad(GS_SCISSOR_1, GS_SET_SCISSOR(windowLeft, windowRight - 1, windowTop, windowBottom - 1));
-    xglPacketAppendQuad(GS_FRAME_1, GS_SET_FRAME(D_004C8390.displayBase, 8, 0, 0xFF000000));
+    xglPacketAppendQuad(GS_FRAME_1, GS_SET_FRAME(gRenderStateBlock.displayBase, 8, 0, 0xFF000000));
     xglPacketAppendQuad(GS_CLAMP_1, 0);
-    xglPacketAppendQuad(GS_ZBUF_1, GS_SET_ZBUF(D_004C8390.depthBase, GS_PSMZ24, 1));
+    xglPacketAppendQuad(GS_ZBUF_1, GS_SET_ZBUF(gRenderStateBlock.depthBase, GS_PSMZ24, 1));
     switch (mode) {
     case 1:
         xglPacketAppendQuad(GS_ALPHA_1, GS_SET_ALPHA(0, 2, 2, 1, enabled));
@@ -2093,7 +2093,7 @@ void filterWavyBlurDraw(ScreenWarpParams *params, s32 packet) {
         xglPacketAppendQuad(GS_ALPHA_1, GS_SET_ALPHA(0, 1, 2, 1, enabled));
         break;
     }
-    xglPacketAppendQuad(GS_TEX0_1, GS_SET_TEX0(D_004C8390.workBase * 32, 8, 0, 9, 9, 1, 0, 0, 0, 0, 0, 0));
+    xglPacketAppendQuad(GS_TEX0_1, GS_SET_TEX0(gRenderStateBlock.workBase * 32, 8, 0, 9, 9, 1, 0, 0, 0, 0, 0, 0));
     xglPacketAppendQuad(GS_TEX1_1, 0x60);
     xglPacketAppendQuad(GS_TEST_1, 0x50000);
     xglPacketAppendQuad(GS_RGBAQ, GS_SET_RGBAQ(0x80, 0x80, 0x80, 0x80, XGL_FLOAT_ONE_BITS));
@@ -2337,9 +2337,9 @@ void filterWavyBlur2Draw(RadialBlur *blur) {
     xglPacketBufferInit(XGL_SCRATCHPAD);
     xglPacketAppendEntry(GIF_TAG_EOP, 0x10000000, GIF_AD, 0);
     xglPacketAppendQuad(GS_SCISSOR_1, GS_SET_SCISSOR(windowLeft, windowRight - 1, windowTop, windowBottom - 1));
-    xglPacketAppendQuad(GS_FRAME_1, GS_SET_FRAME(D_004C8390.displayBase, 8, 0, 0xFF000000));
+    xglPacketAppendQuad(GS_FRAME_1, GS_SET_FRAME(gRenderStateBlock.displayBase, 8, 0, 0xFF000000));
     xglPacketAppendQuad(GS_CLAMP_1, GS_SET_CLAMP(2, 2, 0x101, 0x1FF, 0x101, 0x1FF));
-    xglPacketAppendQuad(GS_ZBUF_1, GS_SET_ZBUF(D_004C8390.depthBase, GS_PSMZ24, 1));
+    xglPacketAppendQuad(GS_ZBUF_1, GS_SET_ZBUF(gRenderStateBlock.depthBase, GS_PSMZ24, 1));
     switch (blendMode) {
     case 3:
         xglPacketAppendQuad(GS_ALPHA_1, GS_SET_ALPHA(0, 1, 2, 1, (s64) alpha));
@@ -2355,7 +2355,7 @@ void filterWavyBlur2Draw(RadialBlur *blur) {
         break;
     }
     xglPacketAppendQuad(GS_TEX0_1,
-                        GS_SET_TEX0(D_004C8390.workBase * 32 - 0x800, 8, 0, 8, 8, 0, 0, 0, 0, 0, 0, 0));
+                        GS_SET_TEX0(gRenderStateBlock.workBase * 32 - 0x800, 8, 0, 8, 8, 0, 0, 0, 0, 0, 0, 0));
     xglPacketAppendQuad(GS_TEX1_1, 0x60);
     xglPacketAppendQuad(GS_TEST_1, 0x50000);
     xglPacketFinishTag();
@@ -2552,9 +2552,9 @@ void filterDirBlurDraw(ScreenQuadRecord *quad, s32 packet) {
     offsetXY[0] = offsetX;
     offsetXY[1] = -offsetY;
     xglPacketBeginGif();
-    xglPacketAppendQuad(GS_FRAME_1, GS_SET_FRAME(D_004C8390.displayBase, 8, 0, 0xFF000000));
+    xglPacketAppendQuad(GS_FRAME_1, GS_SET_FRAME(gRenderStateBlock.displayBase, 8, 0, 0xFF000000));
     xglPacketAppendQuad(GS_CLAMP_1, 1);
-    xglPacketAppendQuad(GS_ZBUF_1, GS_SET_ZBUF(D_004C8390.depthBase, GS_PSMZ24, 1));
+    xglPacketAppendQuad(GS_ZBUF_1, GS_SET_ZBUF(gRenderStateBlock.depthBase, GS_PSMZ24, 1));
     switch (mode) {
     case 1:
         xglPacketAppendQuad(GS_ALPHA_1, GS_SET_ALPHA(0, 2, 2, 1, alpha));
@@ -2566,7 +2566,7 @@ void filterDirBlurDraw(ScreenQuadRecord *quad, s32 packet) {
         xglPacketAppendQuad(GS_ALPHA_1, GS_SET_ALPHA(0, 1, 2, 1, alpha));
         break;
     }
-    xglPacketAppendQuad(GS_TEX0_1, (D_004C8390.workBase * 32) | 0x24020000 | ((s64) 0xC800 << 19));
+    xglPacketAppendQuad(GS_TEX0_1, (gRenderStateBlock.workBase * 32) | 0x24020000 | ((s64) 0xC800 << 19));
     xglPacketAppendQuad(GS_TEX1_1, 0x60);
     xglPacketAppendQuad(GS_TEST_1, 0x50000);
     xglPacketFinishAndSend();
@@ -2793,7 +2793,7 @@ void filterTorusDraw(TwistRingFilter *filter, s32 vifPacket) {
 
         xglPacketBufferInit(XGL_SCRATCHPAD);
         xglPacketAppendEntry(GIF_TAG_EOP, 0x10000000, GIF_AD, 0);
-        xglPacketAppendQuad(GS_FRAME_1, GS_SET_FRAME(D_004C8390.displayBase, 8, 0, 0xFF000000));
+        xglPacketAppendQuad(GS_FRAME_1, GS_SET_FRAME(gRenderStateBlock.displayBase, 8, 0, 0xFF000000));
         switch (blendMode) {
         case 1:
             xglPacketAppendQuad(GS_ALPHA_1, GS_SET_ALPHA(0, 2, 0, 1, 0));
@@ -2809,9 +2809,9 @@ void filterTorusDraw(TwistRingFilter *filter, s32 vifPacket) {
         xglPacketAppendQuad(GS_TEX1_1, GS_SET_TEX1(0, 0, 1, 1, 0, 0, 0));
         vertex = (TwistRingVertex *) XGL_SCRATCHPAD;
         xglPacketAppendQuad(GS_TEX0_1,
-                            GS_SET_TEX0(D_004C8390.workBase * 32, 8, 0, 9, 9, 0, 0, 0, 0, 0, 0, 0));
+                            GS_SET_TEX0(gRenderStateBlock.workBase * 32, 8, 0, 9, 9, 0, 0, 0, 0, 0, 0, 0));
         xglPacketAppendQuad(GS_TEST_1, GS_SET_TEST(0, 0, 0, 0, 0, 0, 1, 2));
-        xglPacketAppendQuad(GS_ZBUF_1, GS_SET_ZBUF(D_004C8390.depthBase, GS_PSMZ24, 1));
+        xglPacketAppendQuad(GS_ZBUF_1, GS_SET_ZBUF(gRenderStateBlock.depthBase, GS_PSMZ24, 1));
         xglPacketAppendQuad(GS_SCISSOR_1, GS_SET_SCISSOR(0, 511, 0, 447));
         xglPacketFinishTag();
         xglPacketSendDirect(0, 0);
@@ -3091,7 +3091,7 @@ void xglObjectRippleDraw(XglObject *object, s32 vifPacket) {
         xglPacketBufferInit(XGL_SCRATCHPAD);
         xglPacketAppendEntry(GIF_TAG_EOP, 0x10000000, GIF_AD, 0);
         xglPacketAppendQuad(GS_SCISSOR_1, GS_SET_SCISSOR(left, right - 1, top, bottom - 1));
-        xglPacketAppendQuad(GS_FRAME_1, GS_SET_FRAME(D_004C8390.displayBase, 8, 0, 0xFF000000));
+        xglPacketAppendQuad(GS_FRAME_1, GS_SET_FRAME(gRenderStateBlock.displayBase, 8, 0, 0xFF000000));
         xglPacketAppendQuad(GS_CLAMP_1, 0);
         switch (blendMode) {
         case 1:
@@ -3108,7 +3108,7 @@ void xglObjectRippleDraw(XglObject *object, s32 vifPacket) {
         xglPacketAppendQuad(GS_TEX1_1, GS_SET_TEX1(0, 0, 1, 1, 0, 0, 0));
         cursor = (RingRecord *) XGL_SCRATCHPAD;
         xglPacketAppendQuad(GS_TEX0_1,
-                            GS_SET_TEX0(D_004C8390.workBase * 32, 8, 0, 9, 9, 0, 0, 0, 0, 0, 0, 0));
+                            GS_SET_TEX0(gRenderStateBlock.workBase * 32, 8, 0, 9, 9, 0, 0, 0, 0, 0, 0, 0));
         xglPacketAppendQuad(GS_TEST_1, GS_SET_TEST(0, 0, 0, 0, 0, 0, 1, 2));
         xglPacketFinishTag();
         xglPacketSendDirect(0, 0);
@@ -3366,7 +3366,7 @@ void filterDistortDraw(ScrollWaveFilter *filter, s32 packet) {
     }
     xglPacketBufferInit(XGL_SCRATCHPAD);
     xglPacketAppendEntry(GIF_TAG_EOP, 0x10000000, GIF_AD, 0);
-    xglPacketAppendQuad(GS_FRAME_1, GS_SET_FRAME(D_004C8390.displayBase, 8, 0, 0xFF000000));
+    xglPacketAppendQuad(GS_FRAME_1, GS_SET_FRAME(gRenderStateBlock.displayBase, 8, 0, 0xFF000000));
     switch (blendMode) {
     case 1:
         xglPacketAppendQuad(GS_ALPHA_1, GS_SET_ALPHA(0, 2, 2, 1, alpha));
@@ -3379,9 +3379,9 @@ void filterDistortDraw(ScrollWaveFilter *filter, s32 packet) {
         break;
     }
     xglPacketAppendQuad(GS_TEX1_1, 0x60);
-    xglPacketAppendQuad(GS_TEX0_1, GS_SET_TEX0(D_004C8390.workBase * 32, 8, 0, 9, 9, 0, 0, 0, 0, 0, 0, 0));
+    xglPacketAppendQuad(GS_TEX0_1, GS_SET_TEX0(gRenderStateBlock.workBase * 32, 8, 0, 9, 9, 0, 0, 0, 0, 0, 0, 0));
     xglPacketAppendQuad(GS_TEST_1, 0x50000);
-    xglPacketAppendQuad(GS_ZBUF_1, GS_SET_ZBUF(D_004C8390.depthBase, GS_PSMZ24, 1));
+    xglPacketAppendQuad(GS_ZBUF_1, GS_SET_ZBUF(gRenderStateBlock.depthBase, GS_PSMZ24, 1));
     xglPacketFinishTag();
     xglPacketSendDirect(0, 0);
     for (x = 0; x < 513; x += 8) {
@@ -3534,7 +3534,7 @@ void filterSwellDraw(GlobalScrollWaveFilter *filter, s32 packet) {
 
     xglPacketBufferInit(XGL_SCRATCHPAD);
     xglPacketAppendEntry(GIF_TAG_EOP, 0x10000000, GIF_AD, 0);
-    xglPacketAppendQuad(GS_FRAME_1, GS_SET_FRAME(D_004C8390.displayBase, 8, 0, 0xFF000000));
+    xglPacketAppendQuad(GS_FRAME_1, GS_SET_FRAME(gRenderStateBlock.displayBase, 8, 0, 0xFF000000));
     switch (blendMode) {
     case 1:
         xglPacketAppendQuad(GS_ALPHA_1, GS_SET_ALPHA(0, 2, 2, 1, alpha));
@@ -3547,9 +3547,9 @@ void filterSwellDraw(GlobalScrollWaveFilter *filter, s32 packet) {
         break;
     }
     xglPacketAppendQuad(GS_TEX1_1, 0x60);
-    xglPacketAppendQuad(GS_TEX0_1, GS_SET_TEX0(D_004C8390.workBase * 32, 8, 0, 9, 9, 0, 0, 0, 0, 0, 0, 0));
+    xglPacketAppendQuad(GS_TEX0_1, GS_SET_TEX0(gRenderStateBlock.workBase * 32, 8, 0, 9, 9, 0, 0, 0, 0, 0, 0, 0));
     xglPacketAppendQuad(GS_TEST_1, 0x50000);
-    xglPacketAppendQuad(GS_ZBUF_1, GS_SET_ZBUF(D_004C8390.depthBase, GS_PSMZ24, 1));
+    xglPacketAppendQuad(GS_ZBUF_1, GS_SET_ZBUF(gRenderStateBlock.depthBase, GS_PSMZ24, 1));
     xglPacketFinishTag();
     xglPacketSendDirect(0, 0);
 
@@ -3646,8 +3646,8 @@ void filterDofDraw(FrameDrawParams *frameParams) {
     xglPacketSendFixedHeader();
     drawEnvSetLarge();
     if (enabled != 0) {
-        func_001D5CD0(D_004C8390.workBase, 0, 0, 0x200, 0x1C0);
-        drawRectOnPageDepth(D_004C8390.workBase, frameBase, 0, 0, 0x200, 0x1C0);
+        func_001D5CD0(gRenderStateBlock.workBase, 0, 0, 0x200, 0x1C0);
+        drawRectOnPageDepth(gRenderStateBlock.workBase, frameBase, 0, 0, 0x200, 0x1C0);
         for (i = 0; i < count; i++) {
             enabledShrinkRecord = drawEnvGetRecord();
             drawRecordFill(enabledShrinkRecord, 0x80, 3, 0x200, 0x1C0, 0x100, 0xE0);
@@ -3812,14 +3812,14 @@ void filterNoiseDraw(NoiseFilter *filter, s32 packet) {
     noisePacketBegin();
     xglPacketAppendQuad(GS_SCISSOR_1, NOISE_SCISSOR(0, 511, 0, 447));
     noisePacketEnd();
-    drawRectOnPageColour(D_004C8390.frameBase, 0, 0, 0, 0x100,
+    drawRectOnPageColour(gRenderStateBlock.frameBase, 0, 0, 0, 0x100,
                                                                          0x100);
-    func_001D5CD0(D_004C8390.frameBase, 0, 0, 0x100, 0x100);
+    func_001D5CD0(gRenderStateBlock.frameBase, 0, 0, 0x100, 0x100);
     noisePacketBegin();
     xglPacketAppendQuad(GS_FBA_1, 0);
-    xglPacketAppendQuad(GS_ZBUF_1, (s64) D_004C8390.depthBase | ((s64) GS_PSMZ24 << 24) | ((s64) 1 << 32));
+    xglPacketAppendQuad(GS_ZBUF_1, (s64) gRenderStateBlock.depthBase | ((s64) GS_PSMZ24 << 24) | ((s64) 1 << 32));
     xglPacketAppendQuad(GS_TEST_1, GS_TEST_ZTE_ALWAYS);
-    xglPacketAppendQuad(GS_FRAME_1, (s64) D_004C8390.frameBase | ((s64) 4 << 16));
+    xglPacketAppendQuad(GS_FRAME_1, (s64) gRenderStateBlock.frameBase | ((s64) 4 << 16));
     xglPacketAppendQuad(GS_CLAMP_1, 0);
     noisePacketEnd();
 
@@ -3871,9 +3871,9 @@ void filterNoiseDraw(NoiseFilter *filter, s32 packet) {
     xglPacketAppendQuad(GS_SCISSOR_1,
                         NOISE_SCISSOR(windowLeft, windowRight - 1, windowTop, windowBottom - 1));
     xglPacketAppendQuad(GS_TEST_1, GS_TEST_ZTE_ALWAYS);
-    xglPacketAppendQuad(GS_FRAME_1, (s64) D_004C8390.workBase | ((s64) 8 << 16));
+    xglPacketAppendQuad(GS_FRAME_1, (s64) gRenderStateBlock.workBase | ((s64) 8 << 16));
     xglPacketAppendQuad(GS_ALPHA_1, 0xA8 | ((s64) 0x80 << 32));
-    xglPacketAppendQuad(GS_TEX0_1, (s64) (D_004C8390.frameBase * 32) | ((s64) 4 << 14) | ((s64) 8 << 26) |
+    xglPacketAppendQuad(GS_TEX0_1, (s64) (gRenderStateBlock.frameBase * 32) | ((s64) 4 << 14) | ((s64) 8 << 26) |
                                        ((s64) 8 << 30) | ((s64) 1 << 34));
     xglPacketAppendQuad(GS_TEX1_1, 0x60);
     xglPacketAppendQuad(GS_RGBAQ, 0x3F80000080808080LL);
@@ -3924,8 +3924,8 @@ void filterNoiseDraw(NoiseFilter *filter, s32 packet) {
         if (bottom > 448) {
             bottom = 448;
         }
-        func_001D5E60(D_004C8390.displayBase, 0, 0, 512, 448);
-        func_001D5CD0(D_004C8390.displayBase, left, top, right, bottom);
+        func_001D5E60(gRenderStateBlock.displayBase, 0, 0, 512, 448);
+        func_001D5CD0(gRenderStateBlock.displayBase, left, top, right, bottom);
         gDrawArea.unk58 = 0x5400D;
         gDrawArea.flags.pageOffset = drawFlags;
         noiseQueueCopy(blendAmount, blendMode, 0, 0, 512, 448, 0, 0, 512, 448);
@@ -3938,12 +3938,12 @@ void filterNoiseDraw(NoiseFilter *filter, s32 packet) {
         f32 sine;
         f32 cosine;
 
-        func_001D5E60(D_004C8390.displayBase, 0, 0, 512, 448);
+        func_001D5E60(gRenderStateBlock.displayBase, 0, 0, 512, 448);
         noisePacketBegin();
         xglPacketAppendQuad(GS_FBA_1, 0);
         xglPacketAppendQuad(GS_TEST_1, GS_TEST_ZTE_ALWAYS);
         xglPacketAppendQuad(GS_FRAME_1,
-                            (s64) D_004C8390.displayBase | ((s64) 8 << 16) | ((s64) 0xFFFFFF << 32));
+                            (s64) gRenderStateBlock.displayBase | ((s64) 8 << 16) | ((s64) 0xFFFFFF << 32));
         switch (blendMode) {
         case 1:
             xglPacketAppendQuad(GS_ALPHA_1, ((s64) blendAmount << 32) | 0x68);
@@ -4076,9 +4076,9 @@ void filterNoise2Draw(LineJitterFilter *filter, s32 vifPacket) {
 
         xglPacketBufferInit(XGL_SCRATCHPAD);
         xglPacketAppendEntry(GIF_TAG_EOP, 0x10000000, GIF_AD, 0);
-        xglPacketAppendQuad(GS_FRAME_1, GS_SET_FRAME(D_004C8390.displayBase, 8, 0, 0xFF000000));
+        xglPacketAppendQuad(GS_FRAME_1, GS_SET_FRAME(gRenderStateBlock.displayBase, 8, 0, 0xFF000000));
         xglPacketAppendQuad(GS_CLAMP_1, 0);
-        xglPacketAppendQuad(GS_ZBUF_1, GS_SET_ZBUF(D_004C8390.depthBase, 0x31, 1));
+        xglPacketAppendQuad(GS_ZBUF_1, GS_SET_ZBUF(gRenderStateBlock.depthBase, 0x31, 1));
         xglPacketAppendQuad(GS_TEST_1, GS_SET_TEST(0, 0, 0, 0, 0, 0, 1, 2));
         switch (blendMode) {
         case 1:
@@ -4095,7 +4095,7 @@ void filterNoise2Draw(LineJitterFilter *filter, s32 vifPacket) {
         xglPacketAppendQuad(GS_TEX1_1, GS_SET_TEX1(0, 0, 1, 1, 0, 0, 0));
         vertex = (LineJitterVertex *) XGL_SCRATCHPAD;
         xglPacketAppendQuad(GS_TEX0_1,
-                            GS_SET_TEX0(D_004C8390.workBase * 32, 8, 0, 9, 9, 0, 0, 0, 0, 0, 0, 0));
+                            GS_SET_TEX0(gRenderStateBlock.workBase * 32, 8, 0, 9, 9, 0, 0, 0, 0, 0, 0, 0));
         xglPacketFinishTag();
         xglPacketSendDirect(0, 0);
 
@@ -4305,7 +4305,7 @@ void filterSpeculerDraw(DisplayCopyRequest *request) {
             drawEnvSetLarge();
         }
     }
-    drawRectOnPageColour(D_004C8390.frameBase, invertedColour, 0, 0, 0x100, 0xE0);
+    drawRectOnPageColour(gRenderStateBlock.frameBase, invertedColour, 0, 0, 0x100, 0xE0);
     SetBlitRecord(0x80, 2, 0, 0, 0x100, 0xE0, 0, 0, 0x200, 0x1C0);
     func_001D57E0();
     SetBlitRecord(0x80, 3, 0, 0, 0x200, 0x1C0, 0, 0, 0x100, 0xE0);
@@ -4315,15 +4315,15 @@ void filterSpeculerDraw(DisplayCopyRequest *request) {
     }
     if (copyPages) {
         if (request->composite) {
-            page = D_004C8390.workBase;
+            page = gRenderStateBlock.workBase;
         } else {
-            page = D_004C8390.displayBase;
+            page = gRenderStateBlock.displayBase;
         }
         func_001D5CD0(page, 0, 0, 0x200, 0x1C0);
         if (request->composite) {
-            page = D_004C8390.workBase;
+            page = gRenderStateBlock.workBase;
         } else {
-            page = D_004C8390.displayBase;
+            page = gRenderStateBlock.displayBase;
         }
         drawRectOnPageDepth(page, pageRow, 0, 0, 0x200, 0x1C0);
         drawEnvSetCameraScissor();
@@ -4355,9 +4355,9 @@ void filterSpeculerDraw(DisplayCopyRequest *request) {
         xglPacketBeginGif();
         xglPacketAppendQuad(0x3F, 0);
         xglPacketAppendQuad(0x47, 0x30000);
-        xglPacketAppendQuad(6, (D_004C8390.workBase * 32) | 0x24020000 | ((s64) 0xC800 << 19));
+        xglPacketAppendQuad(6, (gRenderStateBlock.workBase * 32) | 0x24020000 | ((s64) 0xC800 << 19));
         xglPacketAppendQuad(0x42, 0x54);
-        xglPacketAppendQuad(0x4C, D_004C8390.displayBase | 0xFF00000000080000ULL);
+        xglPacketAppendQuad(0x4C, gRenderStateBlock.displayBase | 0xFF00000000080000ULL);
         xglPacketAppendQuad(0, 0x156);
         xglPacketAppendQuad(3, 0);
         xglPacketAppendQuad(4, 0x71F76FF8);
@@ -4579,7 +4579,7 @@ void filterShimmerDraw(ParticleEmitter *emitter) {
             drawEnvSetLarge();
             xglPacketBufferInit(XGL_SCRATCHPAD);
             xglPacketAppendEntry(0x8000, 0x10000000, 0xE, 0);
-            xglPacketAppendQuad(0x4C, D_004C8390.displayBase | ((((u64) 0xFF000000 << 0x10) | 8) << 0x10));
+            xglPacketAppendQuad(0x4C, gRenderStateBlock.displayBase | ((((u64) 0xFF000000 << 0x10) | 8) << 0x10));
             switch (shape) {
             case 1:
                 xglPacketAppendQuad(0x42, 0x48);
@@ -4592,9 +4592,9 @@ void filterShimmerDraw(ParticleEmitter *emitter) {
                 break;
             }
             xglPacketAppendQuad(0x14, 0x60);
-            xglPacketAppendQuad(6, 0x24020000 | (D_004C8390.workBase << 5) | ((u64) 0x9000 << 0x12));
+            xglPacketAppendQuad(6, 0x24020000 | (gRenderStateBlock.workBase << 5) | ((u64) 0x9000 << 0x12));
             xglPacketAppendQuad(0x47, 0x50000);
-            xglPacketAppendQuad(0x4E, D_004C8390.depthBase | ((u64) 0x9880 << 0x11));
+            xglPacketAppendQuad(0x4E, gRenderStateBlock.depthBase | ((u64) 0x9880 << 0x11));
             xglPacketFinishTag();
             xglPacketSendDirect(0, 0);
         }
@@ -4721,8 +4721,8 @@ void filterShimmerDraw(ParticleEmitter *emitter) {
 
             xglPacketBufferInit(XGL_SCRATCHPAD);
             xglPacketAppendEntry(2, 0x10000000, 0xE, 0);
-            xglPacketAppendQuad(0x4C, D_004C8390.workBase | ((((u64) 0xFF000000 << 0x10) | 8) << 0x10));
-            xglPacketAppendQuad(6, 0x24020000 | (D_004C8390.displayBase << 5) | ((u64) 0x9000 << 0x12));
+            xglPacketAppendQuad(0x4C, gRenderStateBlock.workBase | ((((u64) 0xFF000000 << 0x10) | 8) << 0x10));
+            xglPacketAppendQuad(6, 0x24020000 | (gRenderStateBlock.displayBase << 5) | ((u64) 0x9000 << 0x12));
             xglPacketAppendEntry(0x8000, 0x308EC000, 1329, 0);
             xglPacketAppendWordQuad(colourR, colourG, colourB, (u32) ((f32) colourA * spin));
 
@@ -4747,8 +4747,8 @@ void filterShimmerDraw(ParticleEmitter *emitter) {
             SCRATCHPAD_WORD(12) |= 0xA;
             xglPacketSendDirect(0, 0);
             SCRATCHPAD_WORD(13) = 0x30AEC000;
-            SCRATCHPAD_DOUBLEWORDS[2] = D_004C8390.displayBase | ((((u64) 0xFF000000 << 0x10) | 8) << 0x10);
-            SCRATCHPAD_DOUBLEWORDS[4] = 0x24020000 | (D_004C8390.workBase << 5) | ((u64) 0x9000 << 0x12);
+            SCRATCHPAD_DOUBLEWORDS[2] = gRenderStateBlock.displayBase | ((((u64) 0xFF000000 << 0x10) | 8) << 0x10);
+            SCRATCHPAD_DOUBLEWORDS[4] = 0x24020000 | (gRenderStateBlock.workBase << 5) | ((u64) 0x9000 << 0x12);
             xglPacketSendDirect(0, 0);
         }
     }
@@ -4965,13 +4965,13 @@ void xglMistEmitterDraw(MistEmitter *emitter) {
         drawEnvSetLarge();
         xglPacketBufferInit(XGL_SCRATCHPAD);
         xglPacketAppendEntry(0x8000, 0x10000000, 14, 0);
-        xglPacketAppendQuad(GS_FRAME_1, GS_SET_FRAME(D_004C8390.displayBase, 8, 0, 0xFF000000));
+        xglPacketAppendQuad(GS_FRAME_1, GS_SET_FRAME(gRenderStateBlock.displayBase, 8, 0, 0xFF000000));
         xglPacketAppendQuad(GS_ALPHA_1, GS_SET_ALPHA(0, 1, 0, 1, 0));
         xglPacketAppendQuad(GS_TEX1_1, GS_SET_TEX1(0, 0, 1, 1, 0, 0, 0));
         xglPacketAppendQuad(GS_TEX0_1,
-                            GS_SET_TEX0(D_004C8390.workBase * 32, 8, 0, 9, 9, 0, 0, 0, 0, 0, 0, 0));
+                            GS_SET_TEX0(gRenderStateBlock.workBase * 32, 8, 0, 9, 9, 0, 0, 0, 0, 0, 0, 0));
         xglPacketAppendQuad(GS_TEST_1, GS_SET_TEST(0, 0, 0, 0, 0, 0, 1, 2));
-        xglPacketAppendQuad(GS_ZBUF_1, GS_SET_ZBUF(D_004C8390.depthBase, 0x31, 1));
+        xglPacketAppendQuad(GS_ZBUF_1, GS_SET_ZBUF(gRenderStateBlock.depthBase, 0x31, 1));
         xglPacketFinishTag();
         xglPacketSendDirect(0, 0);
     }
@@ -5109,9 +5109,9 @@ void xglMistEmitterDraw(MistEmitter *emitter) {
 
         xglPacketBufferInit(XGL_SCRATCHPAD);
         xglPacketAppendEntry(2, 0x10000000, 14, 0);
-        xglPacketAppendQuad(GS_FRAME_1, GS_SET_FRAME(D_004C8390.workBase, 8, 0, 0xFF000000));
+        xglPacketAppendQuad(GS_FRAME_1, GS_SET_FRAME(gRenderStateBlock.workBase, 8, 0, 0xFF000000));
         xglPacketAppendQuad(GS_TEX0_1,
-                            GS_SET_TEX0(D_004C8390.displayBase * 32, 8, 0, 9, 9, 0, 0, 0, 0, 0, 0, 0));
+                            GS_SET_TEX0(gRenderStateBlock.displayBase * 32, 8, 0, 9, 9, 0, 0, 0, 0, 0, 0, 0));
         xglPacketAppendEntry(0x8000, 0x308EC000, 0x531, 0);
         xglPacketAppendWordQuad(0x80, 0x80, 0x80, (u32) ((f32) alpha * fade));
         xglPacketAppendWordQuad(MistClampTexel((x << 4) + texelOffsetX, clipLeft, clipRight),
@@ -5135,8 +5135,8 @@ void xglMistEmitterDraw(MistEmitter *emitter) {
         SCRATCHPAD_WORD(12) |= 0xA;
         xglPacketSendDirect(0, 0);
         SCRATCHPAD_WORD(13) = 0x30AEC000;
-        SCRATCHPAD_DOUBLEWORDS[2] = GS_SET_FRAME(D_004C8390.displayBase, 8, 0, 0xFF000000);
-        SCRATCHPAD_DOUBLEWORDS[4] = GS_SET_TEX0(D_004C8390.workBase * 32, 8, 0, 9, 9, 0, 0, 0, 0, 0, 0, 0);
+        SCRATCHPAD_DOUBLEWORDS[2] = GS_SET_FRAME(gRenderStateBlock.displayBase, 8, 0, 0xFF000000);
+        SCRATCHPAD_DOUBLEWORDS[4] = GS_SET_TEX0(gRenderStateBlock.workBase * 32, 8, 0, 9, 9, 0, 0, 0, 0, 0, 0, 0);
         xglPacketSendDirect(0, 0);
     }
     if (stopped && drawCount == 0) {
@@ -5239,7 +5239,7 @@ void filterRefractDraw(RingFadeParams *params, s32 packet) {
 
         xglPacketBufferInit(XGL_SCRATCHPAD);
         xglPacketAppendEntry(GIF_TAG_EOP, 0x10000000, GIF_AD, 0);
-        xglPacketAppendQuad(GS_FRAME_1, GS_SET_FRAME(D_004C8390.displayBase, 8, 0, 0xFF000000));
+        xglPacketAppendQuad(GS_FRAME_1, GS_SET_FRAME(gRenderStateBlock.displayBase, 8, 0, 0xFF000000));
         switch (blendMode) {
         case 1:
             xglPacketAppendQuad(GS_ALPHA_1, GS_SET_ALPHA(0, 2, 2, 1, fadeHigh));
@@ -5256,9 +5256,9 @@ void filterRefractDraw(RingFadeParams *params, s32 packet) {
         vertex = (s32 *) XGL_SCRATCHPAD;
         angleStep = 0.17453289f;
         xglPacketAppendQuad(GS_TEX0_1,
-                            GS_SET_TEX0(D_004C8390.workBase << 5, 8, 0, 9, 9, 0, 0, 0, 0, 0, 0, 0));
+                            GS_SET_TEX0(gRenderStateBlock.workBase << 5, 8, 0, 9, 9, 0, 0, 0, 0, 0, 0, 0));
         xglPacketAppendQuad(GS_TEST_1, GS_SET_TEST(0, 0, 0, 0, 0, 0, 1, 2));
-        xglPacketAppendQuad(GS_ZBUF_1, GS_SET_ZBUF(D_004C8390.depthBase, GS_PSMZ24, 1));
+        xglPacketAppendQuad(GS_ZBUF_1, GS_SET_ZBUF(gRenderStateBlock.depthBase, GS_PSMZ24, 1));
         xglPacketAppendQuad(GS_SCISSOR_1, GS_SET_SCISSOR(0, 0x1FF, 0, 0x1BF));
         xglPacketFinishTag();
         xglPacketSendDirect(0, 0);
@@ -5389,12 +5389,12 @@ void func_001E0E10(FilterRing *ring) {
         return;
     }
     drawEnvSetLarge();
-    drawRectOnPage(D_004C8390.workBase, 192, 0, 0, 512, 448);
+    drawRectOnPage(gRenderStateBlock.workBase, 192, 0, 0, 512, 448);
     xglPacketBufferInit(XGL_SCRATCHPAD);
     xglPacketAppendEntry(GIF_TAG_EOP, 0x10000000, GIF_AD, 0);
     xglPacketAppendQuad(GS_FBA_1, 0);
     xglPacketAppendQuad(GS_TEST_1, GS_TEST_ZTE_ALWAYS);
-    xglPacketAppendQuad(GS_FRAME_1, GS_SET_FRAME(D_004C8390.workBase, 8, 0, 0xFFFFFF));
+    xglPacketAppendQuad(GS_FRAME_1, GS_SET_FRAME(gRenderStateBlock.workBase, 8, 0, 0xFFFFFF));
     xglPacketAppendQuad(GS_ALPHA_1, GS_SET_ALPHA(0, 2, 2, 2, 128));
     xglPacketAppendQuad(GS_PRIM, GS_SET_PRIM(5, 1, 0, 0, 1, 0, 0, 0, 0));
     xglPacketAppendQuad(GS_RGBAQ, GS_SET_RGBAQ(0, 0, 0, 0, 0x3F800000));
@@ -5565,10 +5565,10 @@ static inline void xglFilterEnd(void)
                                                                                                             \
         for (half = 0, top = 0; half < 2; half++) {                                                         \
             for (x = 0, bottom = top + 0xE0; x < 0x200; x += 0x40) {                                        \
-                xglFilterQueueColumnCopy(sourcePage, D_004C8390.frameBase, x, top, x + 0x40, bottom);       \
+                xglFilterQueueColumnCopy(sourcePage, gRenderStateBlock.frameBase, x, top, x + 0x40, bottom);       \
             }                                                                                               \
-            XGL_FILTER_THRESHOLD(D_004C8390.frameBase, 0x71F7, 0x7FF7);                                     \
-            XGL_FILTER_ADD_SCALED(D_004C8390.workBase, D_004C8390.frameBase, contrast, top * 16 + 0x71F7,   \
+            XGL_FILTER_THRESHOLD(gRenderStateBlock.frameBase, 0x71F7, 0x7FF7);                                     \
+            XGL_FILTER_ADD_SCALED(gRenderStateBlock.workBase, gRenderStateBlock.frameBase, contrast, top * 16 + 0x71F7,   \
                                   0xE00, bottom * 16 + 0x71F7);                                             \
             top = bottom;                                                                                   \
         }                                                                                                   \
@@ -5577,8 +5577,8 @@ static inline void xglFilterEnd(void)
 #define XGL_FILTER_CONTRAST_DIRECT(contrast)                                                                \
     {                                                                                                       \
         drawEnvSetLarge();                                                                                  \
-        XGL_FILTER_THRESHOLD(D_004C8390.workBase, 0x71F7, 0x8DF7);                                          \
-        XGL_FILTER_ADD_SCALED(D_004C8390.displayBase, D_004C8390.workBase, contrast, 0x71F7, 0x1C00, 0x8DF7); \
+        XGL_FILTER_THRESHOLD(gRenderStateBlock.workBase, 0x71F7, 0x8DF7);                                          \
+        XGL_FILTER_ADD_SCALED(gRenderStateBlock.displayBase, gRenderStateBlock.workBase, contrast, 0x71F7, 0x1C00, 0x8DF7); \
     }
 
 /* Screen filter 29, CORRECT in the game's filter name list.
@@ -5616,7 +5616,7 @@ void filterCorrectDraw(ColorFilter *filter)
     xglPacketAppendQuad(GS_TEXFLUSH, 0);
     xglPacketAppendQuad(GS_COLCLAMP, 1);
     xglPacketAppendQuad(GS_FBA_1, 0);
-    xglPacketAppendQuad(GS_ZBUF_1, GS_SET_ZBUF(D_004C8390.depthBase, GS_PSMZ24, 1));
+    xglPacketAppendQuad(GS_ZBUF_1, GS_SET_ZBUF(gRenderStateBlock.depthBase, GS_PSMZ24, 1));
     xglPacketAppendQuad(GS_TEST_1, GS_SET_TEST(0, 0, 0, 0, 0, 0, 1, 1));
     xglPacketAppendQuad(GS_TEX1_1, 1);
     xglPacketAppendQuad(GS_CLAMP_1, 0);
@@ -5624,7 +5624,7 @@ void filterCorrectDraw(ColorFilter *filter)
     xglFilterEnd();
 
     if (brightness != 0) {
-        page = filter->composite ? D_004C8390.workBase : D_004C8390.displayBase;
+        page = filter->composite ? gRenderStateBlock.workBase : gRenderStateBlock.displayBase;
         xglFilterBegin();
         xglPacketAppendQuad(GS_FRAME_1, GS_SET_FRAME(page, 8, 0, 0xFF000000));
         xglPacketAppendQuad(GS_ALPHA_1, GS_SET_ALPHA(0, 2, 2, 2, brightness + 0x80));
@@ -5636,24 +5636,24 @@ void filterCorrectDraw(ColorFilter *filter)
 
     if (contrast != 0) {
         if (filter->composite) {
-            XGL_FILTER_CONTRAST_HALVES(D_004C8390.displayBase, contrast);
+            XGL_FILTER_CONTRAST_HALVES(gRenderStateBlock.displayBase, contrast);
         } else {
             XGL_FILTER_CONTRAST_DIRECT(contrast);
         }
         if (filter->composite) {
-            XGL_FILTER_INVERT(D_004C8390.workBase);
-            XGL_FILTER_CONTRAST_HALVES(D_004C8390.workBase, contrast);
-            XGL_FILTER_INVERT(D_004C8390.workBase);
+            XGL_FILTER_INVERT(gRenderStateBlock.workBase);
+            XGL_FILTER_CONTRAST_HALVES(gRenderStateBlock.workBase, contrast);
+            XGL_FILTER_INVERT(gRenderStateBlock.workBase);
         } else {
-            XGL_FILTER_INVERT(D_004C8390.displayBase);
+            XGL_FILTER_INVERT(gRenderStateBlock.displayBase);
             XGL_FILTER_CONTRAST_DIRECT(contrast);
-            XGL_FILTER_INVERT(D_004C8390.displayBase);
+            XGL_FILTER_INVERT(gRenderStateBlock.displayBase);
         }
     }
 
     if (tintAlpha != 0 ? (red != 0x80 || green != 0x80 || blue != 0x80)
                        : (hue != 0 || saturation != 0 || maxChannel != 0x80)) {
-        page = filter->composite ? D_004C8390.workBase : D_004C8390.displayBase;
+        page = filter->composite ? gRenderStateBlock.workBase : gRenderStateBlock.displayBase;
         if (tintAlpha == 0) {
             colorHsvToRgb(hue, saturation, maxChannel, &red, &green, &blue);
         }
@@ -5670,8 +5670,8 @@ void filterCorrectDraw(ColorFilter *filter)
 
     if (filter->composite) {
         xglFilterBegin();
-        xglPacketAppendQuad(GS_TEX0_1, GS_SET_TEX0(D_004C8390.workBase * 32, 8, 0, 9, 9, 1, 0, 0, 0, 0, 0, 0));
-        xglPacketAppendQuad(GS_FRAME_1, GS_SET_FRAME(D_004C8390.displayBase, 8, 0, 0xFF000000));
+        xglPacketAppendQuad(GS_TEX0_1, GS_SET_TEX0(gRenderStateBlock.workBase * 32, 8, 0, 9, 9, 1, 0, 0, 0, 0, 0, 0));
+        xglPacketAppendQuad(GS_FRAME_1, GS_SET_FRAME(gRenderStateBlock.displayBase, 8, 0, 0xFF000000));
         xglPacketAppendQuad(GS_ALPHA_1, GS_SET_ALPHA(0, 1, 1, 1, 0));
         xglPacketAppendQuad(GS_PRIM, 0x156);
         XGL_FILTER_TEXTURE_STRIPS(0x71F7, 0x1C00, 0x8DF7);
@@ -5684,11 +5684,11 @@ void gifStateReset(void);
 void gifStateAddReg(int gifAddress, u64 gifData);
 XglCamera *xglStudioSelectGetActiveCamera(int studio_index);
 
-/* The pages of D_004C8390 the blur passes use (xgl_render's depth, work, frame and display bases). */
-#define BLUR_DEPTH_PAGE D_004C8390.depthBase
-#define BLUR_WORK_PAGE D_004C8390.workBase
-#define BLUR_FRAME_PAGE D_004C8390.frameBase
-#define BLUR_DISPLAY_PAGE D_004C8390.displayBase
+/* The pages of gRenderStateBlock the blur passes use (xgl_render's depth, work, frame and display bases). */
+#define BLUR_DEPTH_PAGE gRenderStateBlock.depthBase
+#define BLUR_WORK_PAGE gRenderStateBlock.workBase
+#define BLUR_FRAME_PAGE gRenderStateBlock.frameBase
+#define BLUR_DISPLAY_PAGE gRenderStateBlock.displayBase
 /* The 512x448 frame buffer in pixels, centred on the 2048 GS origin. */
 #define BLUR_HEIGHT 448
 /* The shrunk copy: a quarter of the frame in each direction, never smaller than the minimum. */
@@ -6213,7 +6213,7 @@ void filterColorDraw(BlurTintParams *tint, XglPacket *packet) {
     sceVif1PkCnt(packet, 0);
     sceVif1PkOpenDirectHLCode(packet, 0);
     gifStateReset();
-    drawBuffers = &D_004C8390;
+    drawBuffers = &gRenderStateBlock;
     scissorLow = func_003098D0(camera->screen.window.vector.x);
     scissorLow |= func_003098D0(camera->screen.window.vector.w) << 48;
     scissorHigh = func_003098D0(camera->screen.window.vector.y) << 32;
@@ -6269,7 +6269,7 @@ void filterColorDraw(BlurTintParams *tint, XglPacket *packet) {
     sceVif1PkCloseDirectHLCode(packet);
 }
 
-#define DRAW_BUFFERS (&D_004C8390)
+#define DRAW_BUFFERS (&gRenderStateBlock)
 
 /* A wipe transition: step counts the steps taken towards phaseLimit. */
 typedef struct TrackNode {
@@ -6563,9 +6563,9 @@ void filterGradationDraw(ScreenWipe *wipe) {
     xglPacketAppendQuad(GS_FBA_1, 0);
     xglPacketAppendQuad(GS_TEST_1, GS_TEST_ZTE_ALWAYS);
     xglPacketAppendQuad(
-        GS_ZBUF_1, GS_SET_ZBUF(D_004C8390.depthBase, GS_PSMZ24, 1));
+        GS_ZBUF_1, GS_SET_ZBUF(gRenderStateBlock.depthBase, GS_PSMZ24, 1));
     xglPacketAppendQuad(
-        GS_FRAME_1, GS_SET_FRAME(D_004C8390.displayBase, 8, 0, 0xFF000000));
+        GS_FRAME_1, GS_SET_FRAME(gRenderStateBlock.displayBase, 8, 0, 0xFF000000));
     xglPacketAppendQuad(
         GS_ALPHA_1, GS_SET_ALPHA(0, 1, 0, 1, 0));
     wipePacketSend();
@@ -6802,9 +6802,9 @@ void filterPlaneDraw(FadeColor *color, int packet) {
     xglPacketAppendQuad(GS_FBA_1, 0);
     xglPacketAppendQuad(GS_TEST_1, GS_TEST_ZTE_ALWAYS);
     xglPacketAppendQuad(
-        GS_ZBUF_1, GS_SET_ZBUF(D_004C8390.depthBase, GS_PSMZ24, 1));
+        GS_ZBUF_1, GS_SET_ZBUF(gRenderStateBlock.depthBase, GS_PSMZ24, 1));
     xglPacketAppendQuad(
-        GS_FRAME_1, GS_SET_FRAME(D_004C8390.displayBase, 8, 0, 0xFF000000));
+        GS_FRAME_1, GS_SET_FRAME(gRenderStateBlock.displayBase, 8, 0, 0xFF000000));
     xglPacketAppendQuad(
         GS_ALPHA_1, GS_SET_ALPHA(0, 1, 2, 1, alpha));
     xglPacketAppendQuad(
@@ -6969,8 +6969,8 @@ void filterDof2Draw(ScreenEffectArgs *effect) {
     xglPacketSendFixedHeader();
     drawEnvSetLarge();
     if (wholeFrame) {
-        func_001D5CD0(D_004C8390.displayBase, 0, 0, WAVE_CELL, SCREEN_HEIGHT);
-        drawRectOnPageDepth(D_004C8390.displayBase, pageOffset, 0, 0, WAVE_CELL,
+        func_001D5CD0(gRenderStateBlock.displayBase, 0, 0, WAVE_CELL, SCREEN_HEIGHT);
+        drawRectOnPageDepth(gRenderStateBlock.displayBase, pageOffset, 0, 0, WAVE_CELL,
                       SCREEN_HEIGHT);
     }
     drawEnvShrink();
@@ -7183,8 +7183,8 @@ void filterCutInDraw(DissolveEffect *effect) {
         *fadeFrames = DISSOLVE_FADE_FRAMES;
         *capturing = 1;
         effect->phase = DISSOLVE_CAPTURE;
-        drawEnvCopyPage(D_004C8390.displayBase, 8, 0,
-                        D_004C8390.unk10, 8, 2, 3, 0, 0, WAVE_CELL,
+        drawEnvCopyPage(gRenderStateBlock.displayBase, 8, 0,
+                        gRenderStateBlock.unk10, 8, 2, 3, 0, 0, WAVE_CELL,
                         SCREEN_HEIGHT, 0, 0, WAVE_CELL, HALF_HEIGHT, 0x80);
         drawEnvSetFlag(32);
         drawEnvSetFlag(33);
@@ -7207,7 +7207,7 @@ void filterCutInDraw(DissolveEffect *effect) {
     if (xglFilterShouldSkip()) {
         return;
     }
-    func_001D5E60(D_004C8390.displayBase, 0, 0, WAVE_CELL, SCREEN_HEIGHT);
+    func_001D5E60(gRenderStateBlock.displayBase, 0, 0, WAVE_CELL, SCREEN_HEIGHT);
     if (*capturing) {
         edge = (s32) *previousRowPos * DISSOLVE_ROW_STEP + 16;
     } else {
@@ -7223,14 +7223,14 @@ void filterCutInDraw(DissolveEffect *effect) {
         xglPacketAppendQuad(0x4A, 0);
         xglPacketAppendQuad(8, 0);
         xglPacketAppendQuad(
-            0x4E, GS_SET_ZBUF(D_004C8390.depthBase, 0x31, 1));
+            0x4E, GS_SET_ZBUF(gRenderStateBlock.depthBase, 0x31, 1));
         xglPacketAppendQuad(0x47, 0x30000);
         xglPacketAppendQuad(
             6,
-            GS_SET_TEX0(D_004C8390.unk10 * 32, 8, 2, 9, 9, 0, 0, 0, 0, 0, 0, 0));
+            GS_SET_TEX0(gRenderStateBlock.unk10 * 32, 8, 2, 9, 9, 0, 0, 0, 0, 0, 0, 0));
         xglPacketAppendQuad(0x14, 0x60);
         xglPacketAppendQuad(
-            0x4C, GS_SET_FRAME(D_004C8390.displayBase, 8, 0, 0xFFFFFF));
+            0x4C, GS_SET_FRAME(gRenderStateBlock.displayBase, 8, 0, 0xFFFFFF));
         xglPacketAppendQuad(
             0x42, GS_SET_ALPHA(0, 2, 0, 2, 0x80));
         xglPacketAppendQuad(0, 0x14C);
@@ -7263,8 +7263,8 @@ void filterCutInDraw(DissolveEffect *effect) {
         dissolvePacketSend();
     }
     shade = 128 - (DISSOLVE_FADE_FRAMES - *fadeFrames) * 10;
-    drawEnvCopyPageTinted(D_004C8390.unk10, 8, 2,
-                          D_004C8390.displayBase, 8, 0, 4, 0, 0, WAVE_CELL,
+    drawEnvCopyPageTinted(gRenderStateBlock.unk10, 8, 2,
+                          gRenderStateBlock.displayBase, 8, 0, 4, 0, 0, WAVE_CELL,
                           HALF_HEIGHT, 0, 0, WAVE_CELL, SCREEN_HEIGHT, shade, shade, shade, 0);
     drawEnvSetFlag(40);
     drawEnvSetFlag(41);
@@ -7518,20 +7518,20 @@ void filterTest6Draw(void) {
     xglPacketAppendEntry(0x8000, 0x10000000, GIF_AD, 0);
     xglPacketAppendQuad(GS_FBA_1, 0);
     xglPacketAppendQuad(GS_TEST_1, GS_SET_TEST(0, 0, 0, 0, 0, 0, 1, 1));
-    xglPacketAppendQuad(GS_ZBUF_1, GS_SET_ZBUF(D_004C8390.depthBase, 0x31, 1));
+    xglPacketAppendQuad(GS_ZBUF_1, GS_SET_ZBUF(gRenderStateBlock.depthBase, 0x31, 1));
     xglPacketAppendQuad(GS_CLAMP_1, 0);
     xglPacketAppendQuad(GS_TEX1_1, GS_SET_TEX1(0, 0, 1, 1, 0, 0, 0));
     xglPacketAppendQuad(GS_ALPHA_1, GS_SET_ALPHA(0, 2, 2, 2, 0x80));
     xglPacketAppendQuad(GS_RGBAQ, GS_SET_RGBAQ(0x80, 0x80, 0x80, 0, 0x3F800000));
-    xglPacketAppendQuad(GS_TEX0_1, GS_SET_TEX0(D_004C8390.displayBase << 5, 8, 0, 9, 9, 0, 0, 0, 0, 0, 0, 0));
-    xglPacketAppendQuad(GS_FRAME_1, GS_SET_FRAME(D_004C8390.unk10, 4, 0, 0xFF000000));
+    xglPacketAppendQuad(GS_TEX0_1, GS_SET_TEX0(gRenderStateBlock.displayBase << 5, 8, 0, 9, 9, 0, 0, 0, 0, 0, 0, 0));
+    xglPacketAppendQuad(GS_FRAME_1, GS_SET_FRAME(gRenderStateBlock.unk10, 4, 0, 0xFF000000));
     xglPacketAppendQuad(GS_PRIM, GS_SET_PRIM(6, 0, 1, 0, 1, 0, 1, 0, 0));
     xglPacketAppendQuad(GS_UV, 0);
     xglPacketAppendQuad(GS_XYZF2, GS_SET_XYZ(0x6FF8, 0x71F7, 0));
     xglPacketAppendQuad(GS_UV, GS_SET_UV(0x2000, 0x1C00));
     xglPacketAppendQuad(GS_XYZF2, GS_SET_XYZ(0x7FF8, 0x81F7, 0));
-    xglPacketAppendQuad(GS_TEX0_1, GS_SET_TEX0(D_004C8390.unk10 << 5, 4, 0, 8, 8, 0, 0, 0, 0, 0, 0, 0));
-    xglPacketAppendQuad(GS_FRAME_1, GS_SET_FRAME(D_004C8390.displayBase, 8, 0, 0xFF000000));
+    xglPacketAppendQuad(GS_TEX0_1, GS_SET_TEX0(gRenderStateBlock.unk10 << 5, 4, 0, 8, 8, 0, 0, 0, 0, 0, 0, 0));
+    xglPacketAppendQuad(GS_FRAME_1, GS_SET_FRAME(gRenderStateBlock.displayBase, 8, 0, 0xFF000000));
     xglPacketAppendQuad(GS_PRIM, GS_SET_PRIM(6, 0, 1, 0, 1, 0, 1, 0, 0));
     xglPacketAppendQuad(GS_UV, GS_SET_UV(0x1000, 0x1000));
     xglPacketAppendQuad(GS_XYZF2, GS_SET_XYZ(0x7FF8, 0x7FF7, 0));
@@ -7556,7 +7556,7 @@ static SlotControlBlock *D_0061BF38[32];
 static SlotControlBlock *D_0061BFB8[8];
 static SlotControlBlock D_0061BA98[8];
 
-/* Clears the slot tables and the draw-area record, then installs the two callbacks of D_004C8390. */
+/* Clears the slot tables and the draw-area record, then installs the two callbacks of gRenderStateBlock. */
 void func_001E7268(void) {
     D_00550FFC = 0;
     memset(D_0061B018, 0, SLOT_SIZE * 32);
@@ -7568,9 +7568,9 @@ void func_001E7268(void) {
     memset(&gDrawArea, 0, sizeof(gDrawArea));
     gDrawArea.unk58 = 0x30000;
     gDrawArea.unk60 = 0;
-    gDrawArea.unk50 = ((unsigned long long) 0x9880 << 17) | D_004C8390.depthBase;
-    D_004C8390.sendFrame = slotSendFrame;
-    D_004C8390.setFixedValue = slotSetFixedValue;
+    gDrawArea.unk50 = ((unsigned long long) 0x9880 << 17) | gRenderStateBlock.depthBase;
+    gRenderStateBlock.sendFrame = slotSendFrame;
+    gRenderStateBlock.setFixedValue = slotSetFixedValue;
 }
 
 typedef void (*SlotHandler)(SlotControlBlock *slotControl, s32 fixedValue);

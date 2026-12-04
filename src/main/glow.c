@@ -14,10 +14,10 @@ void xglSleep(void);
 void XenoActorReleaseAll(void);
 void studioCameraAt(struct XglCamera **camera, int index);
 void pxyEnableFlag8(void);
-void func_002911C0(void);
-void func_002912B0(void);
+void XenoActorDoit(void);
+void XenoActorDisp(void);
 void XenoActorPoolInitDefault(void);
-struct XenoActor *func_0028D670(void);
+struct XenoActor *XenoActorAlloc(void);
 int testLoadFile(int *loadAddr, const char *path);
 
 void glowUpdateFromPad(struct XenoActor *actor)
@@ -48,7 +48,7 @@ void glowRunScene(void)
 
     loadAddr = 0x00e00000;
     XenoActorPoolInitDefault();
-    pLandscape = func_0028D670();
+    pLandscape = XenoActorAlloc();
     if (pLandscape == 0) {
         assertFailed("pLandscape", "glow.euc.c", 167);
     }
@@ -61,7 +61,7 @@ void glowRunScene(void)
         assertFailed("pLandscape->rsrc[XAct_Rsrc_TEX]", "glow.euc.c", 171);
     }
 
-    pChaos = func_0028D670();
+    pChaos = XenoActorAlloc();
     if (pChaos == 0) {
         assertFailed("pChaos", "glow.euc.c", 174);
     }
@@ -80,8 +80,8 @@ void glowRunScene(void)
         glowUpdateFromPad(pChaos);
         studioCameraAt(&camera, 0);
         pxyEnableFlag8();
-        func_002911C0();
-        func_002912B0();
+        XenoActorDoit();
+        XenoActorDisp();
         xglSleep();
     }
     XenoActorReleaseAll();

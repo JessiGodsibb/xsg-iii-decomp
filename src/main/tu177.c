@@ -4,10 +4,10 @@
 #include "main/battle_shared.h"
 #include "main/tu060.h"
 #include "main/tu176.h"
-#include "ov02/tu009.h"
-#include "ov02/tu010.h"
-#include "ov02/tu015.h"
-#include "ov02/tu017.h"
+#include "ov02/battle_data_records.h"
+#include "ov02/battle_text.h"
+#include "ov02/battle_unit_slots.h"
+#include "ov02/exp_record.h"
 
 /* One row of an upper skill-board page (pages 2 and 3): four node entries {type << 8 | value} and the cost of
    learning each. */
@@ -158,7 +158,7 @@ s32 equipItemIsWorn(s32 character, s32 slotKind, s32 itemId) {
 }
 
 /* Puts itemId (0 = none) into equipment slot `slot` of character and returns the item it replaces; clear empties the
-   slot instead of storing itemId. ov02EntryEquip is told of every change: for slot kind 1 the old item and its paired
+   slot instead of storing itemId. battleEntryEquip is told of every change: for slot kind 1 the old item and its paired
    item are taken off first, and a paired item of the new one goes into the other slot of the 5/6 pair. */
 s32 equipSlotItemSet(s32 character, s32 slot, s32 itemId, s32 clear) {
     s32 kind;
@@ -172,14 +172,14 @@ s32 equipSlotItemSet(s32 character, s32 slot, s32 itemId, s32 clear) {
     if (kind == 1) {
         if (oldItemId != 0) {
             desc = equipDescriptorGet(oldItemId);
-            ov02EntryEquip(character, 2, 0, desc->flags & 1);
+            battleEntryEquip(character, 2, 0, desc->flags & 1);
             if (desc->pairedItemId != 0 && desc->pairedItemId != oldItemId) {
-                ov02EntryEquip(character, 2, 0, equipDescriptorGet(desc->pairedItemId)->flags & 1);
+                battleEntryEquip(character, 2, 0, equipDescriptorGet(desc->pairedItemId)->flags & 1);
             }
         }
         if (itemId != 0) {
             desc = equipDescriptorGet(itemId);
-            ov02EntryEquip(character, kind + 1, itemId, desc->flags & 1);
+            battleEntryEquip(character, kind + 1, itemId, desc->flags & 1);
             if (desc->pairedItemId != 0) {
                 if (slot == 5) {
                     if (desc->pairedItemId != itemId) {
@@ -188,15 +188,15 @@ s32 equipSlotItemSet(s32 character, s32 slot, s32 itemId, s32 clear) {
                         equipSlotItemSet(character, 6, 0, 1);
                     }
                 } else if (desc->pairedItemId != itemId) {
-                    ov02EntryEquip(character, kind + 1, desc->pairedItemId,
+                    battleEntryEquip(character, kind + 1, desc->pairedItemId,
                                   equipDescriptorGet(desc->pairedItemId)->flags & 1);
                 }
             }
         }
     } else if (kind == 3) {
-        ov02EntryEquip(character, 4, itemId, slot - 2);
+        battleEntryEquip(character, 4, itemId, slot - 2);
     } else {
-        ov02EntryEquip(character, kind + 1, itemId, 0);
+        battleEntryEquip(character, kind + 1, itemId, 0);
     }
     if (clear) {
         *slotItem = 0;
@@ -260,35 +260,35 @@ s8 equipPairSlotOpen(s32 character) {
 }
 
 /* Item data record of itemId in category, from the overlay table of that category (category 0 by default): the
-   ov02/tu009 entry getter of the category returns the ItemData member of that category. */
+   ov02/battle_data_records entry getter of the category returns the ItemData member of that category. */
 ItemData *itemDataGet(s32 category, s32 itemId) {
     void *item;
 
     switch (category) {
     default:
     case 0:
-        item = ov02BattleSlotGet(itemId);
+        item = battleSlotGet(itemId);
         break;
     case 1:
-        item = ov02TemplateEntryGet(itemId);
+        item = battleTemplateEntryGet(itemId);
         break;
     case 2:
-        item = ov02ProfileEntryGet(itemId);
+        item = battleProfileEntryGet(itemId);
         break;
     case 3:
-        item = ov02TargetEntryGet(itemId);
+        item = battleTargetEntryGet(itemId);
         break;
     case 4:
-        item = ov02DefEntryGet(itemId);
+        item = battleDefEntryGet(itemId);
         break;
     case 5:
-        item = ov02SequenceEntryGet(itemId);
+        item = battleSequenceEntryGet(itemId);
         break;
     case 6:
-        item = ov02EffectEntryGet(itemId);
+        item = battleEffectEntryGet(itemId);
         break;
     case 7:
-        item = ov02MotionEntryGet(itemId);
+        item = battleMotionEntryGet(itemId);
         break;
     }
     return item;
@@ -314,31 +314,31 @@ char *itemTextGet(s32 category, s32 itemId, s32 textKind) {
     switch (category) {
     default:
     case 0:
-        text = ov02BattleSlotTextGet(itemId, textKind);
+        text = battleSlotTextGet(itemId, textKind);
         break;
     case 1:
-        text = ov02TemplateEntryTextGet(itemId, textKind);
+        text = battleTemplateEntryTextGet(itemId, textKind);
         break;
     case 2:
-        text = ov02ProfileEntryTextGet(itemId, textKind);
+        text = battleProfileEntryTextGet(itemId, textKind);
         break;
     case 3:
-        text = ov02TargetEntryTextGet(itemId, textKind);
+        text = battleTargetEntryTextGet(itemId, textKind);
         break;
     case 4:
-        text = ov02DefEntryTextGet(itemId, textKind);
+        text = battleDefEntryTextGet(itemId, textKind);
         break;
     case 5:
-        text = ov02SequenceEntryTextGet(itemId, textKind);
+        text = battleSequenceEntryTextGet(itemId, textKind);
         break;
     case 6:
-        text = ov02EffectEntryTextGet(itemId, textKind);
+        text = battleEffectEntryTextGet(itemId, textKind);
         break;
     case 7:
-        text = ov02MotionEntryTextGet(itemId, textKind);
+        text = battleMotionEntryTextGet(itemId, textKind);
         break;
     case 8:
-        text = ov02SmallEntryTextGet(itemId, textKind);
+        text = battleSmallEntryTextGet(itemId, textKind);
         break;
     }
     return text;
@@ -413,7 +413,7 @@ s32 itemCharacterUse(s32 character, s32 itemId) {
     ItemData *item = itemDataGet(0, itemId);
     s32 canUse = 0;
     BattleStats *status;
-    Ov02ExpRecord *expRecord;
+    ExpRecord *expRecord;
     s32 classFlags;
     u16 raisedStats;
     s32 newCount;
@@ -423,7 +423,7 @@ s32 itemCharacterUse(s32 character, s32 itemId) {
     }
 
     status = unitGetValueById(character);
-    expRecord = &gOv02ExpRecords[character - 1];
+    expRecord = &gExpRecords[character - 1];
     classFlags = item->consumable.classFlags;
 
     if ((classFlags & ITEM_RESTORES_HP) && status->hp != status->maxHp) {
@@ -489,7 +489,7 @@ s32 itemCharacterUse(s32 character, s32 itemId) {
 /* The zero-terminated list of values 1..7 characterSlotValuesCollect tests. */
 const u8 gCharacterSlotValues[] = { 1, 2, 3, 4, 5, 6, 7, 0 };
 
-/* Copies every value of gCharacterSlotValues that ov02SlotFlagIsSet accepts for character into values[];
+/* Copies every value of gCharacterSlotValues that slotFlagIsSet accepts for character into values[];
    returns the count. */
 s32 characterSlotValuesCollect(s32 character, u8 *values) {
     s32 i;
@@ -497,7 +497,7 @@ s32 characterSlotValuesCollect(s32 character, u8 *values) {
 
     count = 0;
     for (i = 0; gCharacterSlotValues[i] != 0; i++) {
-        if (ov02SlotFlagIsSet(character, gCharacterSlotValues[i]) != 0) {
+        if (slotFlagIsSet(character, gCharacterSlotValues[i]) != 0) {
             values[count] = gCharacterSlotValues[i];
             count++;
         }
@@ -505,7 +505,7 @@ s32 characterSlotValuesCollect(s32 character, u8 *values) {
     return count;
 }
 
-/* Out-of-battle use of a healing entry of the EP-cost slot table (ov02SlotEntryGet): whole-party entries
+/* Out-of-battle use of a healing entry of the EP-cost slot table (battleSlotEntryGet): whole-party entries
    (ITEM_TARGETS_PARTY) are usable when any roster-0 member is below max HP, the others when character is; then
    applies it (unitUseSlotOnTargets). casterId is only forwarded to unitUseSlotOnTargets. */
 s32 etherHealUse(s32 casterId, s32 character, s32 slotId) {
@@ -515,7 +515,7 @@ s32 etherHealUse(s32 casterId, s32 character, s32 slotId) {
     BattleStats *stats;
 
     needsHeal = 0;
-    if (ov02SlotEntryGet(slotId)->flags & ITEM_TARGETS_PARTY) {
+    if (battleSlotEntryGet(slotId)->flags & ITEM_TARGETS_PARTY) {
         count = battleRosterEntryIdCountGet(0);
         for (i = 0; i < count; i++) {
             rosterId = battleRosterEntryIdGet(i, 0);
@@ -1176,7 +1176,7 @@ void skillBoardNodeLearn(s32 character, s32 page, s32 row, s32 column)
 {
   s32 nodeValue;
   s32 nodeType;
-  Ov02ExpRecord *expRecord;
+  ExpRecord *expRecord;
   s32 expPoints;
   s32 recordStrideOffset;
 
@@ -1187,26 +1187,26 @@ void skillBoardNodeLearn(s32 character, s32 page, s32 row, s32 column)
   switch (nodeType)
   {
     case 2:
-      ov02ItemFlagSet(character, nodeValue);
+      battleItemFlagSet(character, nodeValue);
       break;
     case 1:
-      ov02SlotFlagSet(character, nodeValue);
+      slotFlagSet(character, nodeValue);
       break;
     case 0:
-      if (ov02ExpRecordFlagIsSet(character, nodeValue) || (nodeValue >= 0x5E && nodeValue <= 0x66))
+      if (expRecordFlagIsSet(character, nodeValue) || (nodeValue >= 0x5E && nodeValue <= 0x66))
       {
         skillBoardItemNodeApply(character, nodeValue);
       }
       else
       {
-        ov02ExpRecordFlagSet(character, nodeValue);
+        expRecordFlagSet(character, nodeValue);
       }
       break;
     case 3:
-      ov02ActionKeyAdd(character, nodeValue);
+      actionKeyAdd(character, nodeValue);
       break;
   }
-  expRecord = ov02GetExpRecord(character);
+  expRecord = expRecordGet(character);
   expPoints = expRecord->expPoints - skillBoardNodeCostGet(character, page, row, column);
   if (expPoints < 0)
   {
@@ -1247,7 +1247,7 @@ s32 unitSkillsClear(s32 character) {
         itemId = *slotItem;
         if (itemId != 0) {
             inventoryCountAdd(7, itemId, 1);
-            ov02EntryEquip(character, 8, 0, slot);
+            battleEntryEquip(character, 8, 0, slot);
         }
     }
     return hadAny;
@@ -1324,7 +1324,7 @@ s32 unitSkillInstall(s32 character, s32 itemId) {
     }
     for (slot = 0; slot < 0xA; slot++) {
         if (*equipSlotGet(character, slot + 0xA) == 0) {
-            ov02EntryEquip(character, 8, itemId, slot);
+            battleEntryEquip(character, 8, itemId, slot);
             gBattleRosterTable.characters[character].skillCount++;
             gBattleRosterTable.characters[character].skillCost += skill->equipment.cost;
             return 1;
@@ -1352,7 +1352,7 @@ s32 unitSkillInstallUnchecked(s32 character, s32 itemId) {
     }
     for (slot = 0; slot < 0xA; slot++) {
         if (*equipSlotGet(character, slot + 0xA) == 0) {
-            ov02EntryEquip(character, 8, itemId, slot);
+            battleEntryEquip(character, 8, itemId, slot);
             gBattleRosterTable.characters[character].skillCount++;
             gBattleRosterTable.characters[character].skillCost += item->equipment.cost;
             return 1;
@@ -1379,7 +1379,7 @@ void unitSkillRemove(s32 character, s32 itemId) {
     }
     for (slot = 0; slot < 0xA; slot++) {
         if (*equipSlotGet(character, slot + 0xA) == itemId) {
-            ov02EntryEquip(character, 8, 0, slot);
+            battleEntryEquip(character, 8, 0, slot);
             gBattleRosterTable.characters[character].skillCount--;
             gBattleRosterTable.characters[character].skillCost -= skill->equipment.cost;
             return;

@@ -49,7 +49,7 @@ void xglCameraResetState(XglCamera *camera)
 extern Vector4 gCameraDefaultClipRange;
 extern Vector4 gCameraDefaultPortEffect;
 /* The render state; the camera screen takes its frame size. */
-extern XglRenderStateBlock D_004C8390;
+extern XglRenderStateBlock gRenderStateBlock;
 
 /* Fills the XglCameraScreen block at camera+0x10 with the default screen and the frame size. */
 void xglCameraScreenInit(XglCamera *camera)
@@ -60,14 +60,14 @@ void xglCameraScreenInit(XglCamera *camera)
     screen->depthMin = 0;
     QuadwordCopy(&screen->clipRange.vector, &gCameraDefaultClipRange);
     QuadwordCopy(&screen->portEffect, &gCameraDefaultPortEffect);
-    screen->resolution.vector.x = D_004C8390.frame_width;
-    screen->resolution.vector.y = D_004C8390.frame_height;
-    screen->resolution.vector.z = D_004C8390.frame_width;
-    screen->resolution.vector.w = D_004C8390.frame_height;
+    screen->resolution.vector.x = gRenderStateBlock.frame_width;
+    screen->resolution.vector.y = gRenderStateBlock.frame_height;
+    screen->resolution.vector.z = gRenderStateBlock.frame_width;
+    screen->resolution.vector.w = gRenderStateBlock.frame_height;
     screen->window.vector.x = 0.0f;
     screen->window.vector.y = 0.0f;
-    screen->window.vector.z = D_004C8390.frame_width;
-    screen->window.vector.w = D_004C8390.frame_height;
+    screen->window.vector.z = gRenderStateBlock.frame_width;
+    screen->window.vector.w = gRenderStateBlock.frame_height;
 }
 
 extern Vector4 gCameraDefaultRotation;
@@ -740,17 +740,17 @@ void xglCameraSetWindow(XglCamera *camera, int left, int top, int right, int bot
     if (bottom < 0) {
         bottom = 0;
     }
-    if (left >= D_004C8390.frame_width) {
-        left = D_004C8390.frame_width;
+    if (left >= gRenderStateBlock.frame_width) {
+        left = gRenderStateBlock.frame_width;
     }
-    if (right >= D_004C8390.frame_width) {
-        right = D_004C8390.frame_width;
+    if (right >= gRenderStateBlock.frame_width) {
+        right = gRenderStateBlock.frame_width;
     }
-    if (top >= D_004C8390.frame_height) {
-        top = D_004C8390.frame_height;
+    if (top >= gRenderStateBlock.frame_height) {
+        top = gRenderStateBlock.frame_height;
     }
-    if (bottom >= D_004C8390.frame_height) {
-        bottom = D_004C8390.frame_height;
+    if (bottom >= gRenderStateBlock.frame_height) {
+        bottom = gRenderStateBlock.frame_height;
     }
     screen->window.vector.x = left;
     screen->window.vector.y = top;

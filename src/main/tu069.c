@@ -19,7 +19,7 @@ typedef struct ActorOwner {
     s32 selector;     /* 0x30 */
 } ActorOwner;
 
-/* Block returned by func_0028D670 and initialised here. */
+/* Block returned by XenoActorAlloc and initialised here. */
 typedef struct ActorBlock {
     u8 unmodeled_00[4];
     f32 zeroedFloat04; /* 0x04 */
@@ -35,7 +35,7 @@ void actorChildNoop(void);
 void actorChildBindMode(ActorOwner *self, s32 handleId);
 void RgDispModelSetLocal(ActorOwner *owner);
 ActorOwner *RgDispModelAlloc(s32 value);
-ActorBlock *func_0028D670(void);
+ActorBlock *XenoActorAlloc(void);
 s32 slotBindingClaim(ActorBlock *actorBlock);
 void slotSetValueSelector(s32 value, s32 mode);
 void func_0027AB00(s32 value);
@@ -60,7 +60,7 @@ s32 actorChildSlotCreate(s32 *slotRequest) {
     owner->childAllocSize = actorBlockSize;
     owner->callback = actorChildNoop;
     owner->unmodeled_28 = spawnKind;
-    actorBlock = func_0028D670();
+    actorBlock = XenoActorAlloc();
     owner->child = actorBlock;
     if (actorBlock == 0) {
         RgDispModelSetLocal(owner);

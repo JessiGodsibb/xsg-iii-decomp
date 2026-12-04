@@ -23,7 +23,7 @@ typedef struct OptionState {
     int flags;                     /* 0x7F4: initialization, unlock, option and cheat bits */
     signed char liftPad[4];        /* 0x7F8: saved controller port of each lift lane */
     unsigned char unmodeled_7FC[4];
-    BoardImage savedStages[10];    /* 0x800: the boards saved with the options (gEntryCellTable boards 82..91) */
+    BoardImage savedStages[10];    /* 0x800: the boards saved with the options (gBoardTable boards 82..91) */
 } OptionState;
 
 extern OptionState gOptionWords;
@@ -32,5 +32,32 @@ typedef OptionState SavedOptionState __attribute__((aligned(4)));
 extern SavedOptionState gOptionSaveImage;
 extern s8 gCheatCodesEnabled;
 extern s8 gMasterCodeActive;
+
+/* Constants of ov04/best_records.c. */
+#define BEST_RECORD_STAGES 100
+#define BEST_RECORD_ROWS 5
+#define BEST_RECORD_EMPTY -1
+
+/* Constants of ov04/menus.c. */
+#define OPTION_FLAG_SETTING_SET 0x200
+#define OPTION_FLAG_SETTING_SECOND 0x400
+
+/* Constants of ov04/minigame_main.c. */
+#define SELECTED_CHARACTER_COUNT 4 /* gOptionWords.characterIndex */
+
+/* Constants of ov04/options.c. */
+#define OPTION_BITS_PER_WORD 32 /* bitmapWords holds 32 bits per word */
+#define OPTION_STAGE_WORDS 4 /* bitmapWords[1..4] hold the stage bits */
+#define OPTION_STAGE_LAST_BIT 99 /* the stage bits are 0 to 99 */
+#define OPTION_SAVED_BOARD_FIRST 82 /* gBoardTable boards 82..91 are the saved stages */
+#define OPTION_SAVED_BOARD_COUNT 10
+#define OPTION_FLAG_INITIALIZED 0x1 /* the defaults are set */
+#define OPTION_UNLOCK_GROUP_1 0x2 /* characters 0..5 */
+#define OPTION_UNLOCK_GROUP_2 0x4 /* characters 6, 8..11, and unlockedStages 2 */
+#define OPTION_UNLOCK_GROUP_3 0x8 /* characters 12..14, and unlockedStages 3 */
+#define OPTION_UNLOCK_GROUP_4 0x10 /* characters 7, 15, 16, and unlockedStages 4 */
+#define OPTION_UNLOCK_GROUP_5 0x20 /* characters 17..20, and unlockedStages 5 */
+#define OPTION_UNLOCK_GROUPS 0x3E /* the five groups above */
+#define OPTION_UNLOCK_ALL 0x80 /* every group and unlockedStages 10 */
 
 #endif

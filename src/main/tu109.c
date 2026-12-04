@@ -68,7 +68,7 @@ enum SpawnerFlags {
     SPAWNER_FLAGS_WIDTH = 0x7fffffff /* filler: only widens the enum */
 };
 
-/* Model object of a spawner slot (layout of the XenoActor made by func_0028D670). */
+/* Model object of a spawner slot (layout of the XenoActor made by XenoActorAlloc). */
 typedef struct {
     s32 unk_00;
     s32 shape;                       /* +0x04: 0 = cylinder (x radius, y height), 1 = box */
@@ -267,7 +267,7 @@ static inline void matrixTranslationCopy(Vector4 *destination, SlotMatrix *sourc
 }
 
 SpawnerSlot *RgDispModelAlloc();
-SpawnedModel *func_0028D670();
+SpawnedModel *XenoActorAlloc();
 f32 MMathCalcLengthXZ(Vector4*);
 s32 RgDispModelSetLocal(void *);
 void MMathCalcAngleMatrixZ();
@@ -342,7 +342,7 @@ int slotEntryDoorCreate(TableSlotRequest *request) {
         entry->voiceA = 0x62;
         entry->voiceB = 0x63;
     }
-    model = func_0028D670();
+    model = XenoActorAlloc();
     slot->model = model;
     if (model == 0) {
         RgDispModelSetLocal(slot);
@@ -777,7 +777,7 @@ s32 func_001C27C0(TableSlotRequest *request) {
     table->matrix = entry;
     matrix = &slot->state.table.localMatrix;
     QuadwordCopyMatrixT0(matrix, entry);
-    model = func_0028D670();
+    model = XenoActorAlloc();
     slot->model = model;
     if (model == 0) {
         RgDispModelSetLocal(slot);
@@ -814,7 +814,7 @@ typedef struct {
 SourceRecord *nativeMethodEntryFind(s32 index);
 s32 func_001B5D70(s32 variant);
 s32 *func_001B5C68(s32 variant);
-s32 func_001B6918(s32 a0, s32 a1, s32 a2, s32 a3);
+s32 poolBlockFindByTag(s32 a0, s32 a1, s32 a2, s32 a3);
 s32 poolBlockTagWordGet(s32 block, s32 flags);
 s32 requestNameMappedPathGet(s32 value);
 s32 func_001D0258(s32 value);
@@ -905,15 +905,15 @@ int kindFourSlotCreate(KindFourSlotRequest *request) {
         channel->playingHandle = -1;
         resourceWords = func_001B5C68(channel->variantId);
         if (resourceWords == 0) {
-            channel->resourceA = poolBlockTagWordGet(func_001B6918(0, 1, 0xCF010100, -1), 0);
-            channel->resourceB = poolBlockTagWordGet(func_001B6918(0, 1, 0xCF010300, -1), 0);
-            channel->resourceC = poolBlockTagWordGet(func_001B6918(0, 1, 0xCF020000, -1), 0);
+            channel->resourceA = poolBlockTagWordGet(poolBlockFindByTag(0, 1, 0xCF010100, -1), 0);
+            channel->resourceB = poolBlockTagWordGet(poolBlockFindByTag(0, 1, 0xCF010300, -1), 0);
+            channel->resourceC = poolBlockTagWordGet(poolBlockFindByTag(0, 1, 0xCF020000, -1), 0);
         } else {
             channel->resourceA = *resourceWords;
             channel->resourceB = requestNameMappedPathGet(*resourceWords);
             channel->resourceC = func_001D0258(channel->resourceA);
         }
-        model = func_0028D670();
+        model = XenoActorAlloc();
         slot->model = model;
         if (model == 0) {
             RgDispModelSetLocal(slot);

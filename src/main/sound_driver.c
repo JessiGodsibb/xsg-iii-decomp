@@ -148,7 +148,7 @@ extern unsigned char soundBankGroups[];
 /* Registers the bank file at bankAddress in slot id & 0xFF (or only stops the slot when there is none). A single bank
  * goes to that slot; a bank list fills consecutive slots, one per nonempty entry. Without a current song, a slot of a
  * bank group first stops every slot of its group (once per group). */
-void func_0018E940(int id, void *bankAddress)
+void seBankInstall(int id, void *bankAddress)
 {
     unsigned int *header;
     unsigned int *offset;
@@ -222,18 +222,18 @@ void seBankLoadNumbered(s32 id, const char *number) {
     }
 }
 
-INCLUDE_ASM("asm/main/nonmatchings/sound_driver", func_0018EBE8);
+INCLUDE_ASM("asm/main/nonmatchings/sound_driver", seBankBusy);
 
 void seVoiceStart(unsigned int voice, unsigned int volume, unsigned int pan);
 extern const char gSeMasterBankPath[];
 int xglCdReadFile(const char *name, void *buffer, int mode, void *notify);
-void func_0018E940(int id, void *bankAddress);
+void seBankInstall(int id, void *bankAddress);
 void func_00180DD8(unsigned int a0, int a1);
 
 void seLoadMasterBank(void)
 {
     xglCdReadFile(gSeMasterBankPath, (void *)0x01F00000, 0, 0);
-    func_0018E940(0, (void *)0x01F00000);
+    seBankInstall(0, (void *)0x01F00000);
     func_00180DD8(0xA4000000, 0x600);
 }
 
@@ -274,7 +274,7 @@ void seVoiceStartDefault(unsigned int voice)
 
 void soundDriverCheckStatus(s32 driverStatus) {
     if (driverStatus < 0) {
-        func_0018F1D0();
+        soundChannelsReset();
     }
 }
 
@@ -410,7 +410,7 @@ s32 seVoiceStartDriver(s32 voice) {
 }
 
 /* Resets the voice volume of every channel `id` occupies. */
-void func_0018F098(int id)
+void soundIdVoicesReset(int id)
 {
     int channel;
 
@@ -441,7 +441,7 @@ void soundDriverSetOutputMode(s32 outputSelect) {
 }
 
 /* Sends driver command 0xA0000100 and clears the channel states. */
-void func_0018F1D0(void)
+void soundChannelsReset(void)
 {
     int channel;
 
@@ -727,7 +727,7 @@ void soundSlotClearLoopFlag(int soundSlotNumber)
 
 /* A buffer size for count entries (at least 2): count * 0xD511 + 0xDD11 rounded down to
  * a 0x800 multiple, plus 0x8200. */
-unsigned int func_0018F7E8(unsigned int count)
+unsigned int soundWorkBufferSize(unsigned int count)
 {
     if (count < 2) {
         count = 2;
@@ -896,7 +896,7 @@ void func_0017D348(SoundSongPairTable *table);
 /* Switches to song `song`: stops the channels, passes the song's pair list on as a table and, for the
  * songs with a swapped bank (1, 2 and 4), saves the live bank of the old song and restores the
  * saved bank for the new one. */
-void func_0018FAC8(int song)
+void soundSongSelect(int song)
 {
     SoundSongPairTable table;
     SoundSongPair *pair;
@@ -1029,7 +1029,7 @@ void func_0018FD58(void)
     func_0017CE40(&setup);
     func_0017D020();
     func_00180978(0, 0xA0320000, 0x7D);
-    func_0018FAC8(0);
+    soundSongSelect(0);
     soundSetFullVolume();
     gSoundRecordBlock.channelAssign[0] = 0;
     /* Channels below SOUND_RANGE_IDS have a voice the setup switches on. */

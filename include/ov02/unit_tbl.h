@@ -7,12 +7,15 @@
 
 void unitInit(void);
 int unitLiveNumGet(int side);
-int unitCountFlagged(int side);
+int unitCountCommandActive(int side);
 s32 unitPlNumGet(void);
 s32 unitEnNumGet(void);
 int unitTblRemove(BattleUnit *battleUnit);
 int unitTblSet(int side, BattleUnit *battleUnit);
 BattleUnit *unitTblEntryGet(int combinedUnitIndex);
 int unitTblGet(int side, BattleUnit ***sideUnitTable);
+
+/* Child actors of a battle unit. */
+#define UNIT_CHILD_COUNT 3
 
 #endif /* INCLUDE_OV02_UNIT_TBL_H */

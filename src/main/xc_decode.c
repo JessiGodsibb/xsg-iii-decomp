@@ -60,7 +60,7 @@ extern const char D_00530808[];
 extern const char D_005505C8[];
 
 /* Copies the table at D_003DC5C0 into D_003DCB58 and D_003DCFC8, skipping entry 0. */
-void func_001B6BD8(void) {
+void xcLoadTablesReset(void) {
     u32 i;
 
     for (i = 1; i < XC_TABLE_END; i++) {
@@ -244,7 +244,7 @@ void xcRunCompletionCallback(CdFileRequest *request);
 
 /* Queues a read of the file named by command->key into command->buffer. Returns 0 when the key has no name, else the
  * result of xglCdReadRecordPrepare. */
-int func_001B70F0(XcLoadCommand *command) {
+int xcLoadFile(XcLoadCommand *command) {
     char name[0x80];
     CdFileRequest request;
 
@@ -265,9 +265,9 @@ int func_001B70F0(XcLoadCommand *command) {
     return xglCdReadRecordPrepare(&request);
 }
 
-/* Like func_001B70F0, but into a pool block allocated for the file. Returns the block, or 0 when the name, size,
+/* Like xcLoadFile, but into a pool block allocated for the file. Returns the block, or 0 when the name, size,
  * allocation or queueing fails. */
-void *func_001B7190(XcLoadCommand *command) {
+void *xcLoadToPool(XcLoadCommand *command) {
     char name[0x80];
     CdFileRequest request;
     void *fileBuffer;
@@ -280,7 +280,7 @@ void *func_001B7190(XcLoadCommand *command) {
     if (fileSize < 0) {
         return 0;
     }
-    fileBuffer = func_001B6520(fileSize);
+    fileBuffer = poolBlockAlloc(fileSize);
     if (fileBuffer == 0) {
         return 0;
     }
@@ -295,7 +295,7 @@ void *func_001B7190(XcLoadCommand *command) {
     request.ownerBuffer = (s32)fileBuffer;
     request.completionCallback = command->completionCallback;
     if (xglCdReadRecordPrepare(&request) == 0) {
-        func_001B6798(fileBuffer);
+        poolBlockFree(fileBuffer);
         return 0;
     }
     return fileBuffer;

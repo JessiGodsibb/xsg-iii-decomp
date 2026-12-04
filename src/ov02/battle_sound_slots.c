@@ -1,0 +1,440 @@
+/*
+ * OV02 original TU 48: 0x00a92c88..0x00a936b8 (28 functions)
+ */
+#include "common.h"
+#include "main/sound_driver.h"
+#include "main/battle_shared.h"
+#include "main/xc_decode.h"
+#include "main/tu176.h"
+#include "ov02/battle_unit_equip.h"
+#include "ov02/mons_slot.h"
+#include "ov02/battle_sound_slots.h"
+#include "ov02/calc_hit.h"
+#include "ov02/tu060.h"
+#include "ov02/boost_gauge.h"
+#include "ov02/unit_tbl.h"
+
+/* Sound driver slots: the primary voice slot, the current sound slot and the event slot. */
+#define SOUND_SLOT_COUNT 8
+#define SOUND_SLOT_PRIMARY 1
+#define SOUND_SLOT_CURRENT 6
+#define SOUND_SLOT_EVENT 7
+
+/* Values of gSoundLoadState, the sound slot load state. */
+#define SOUND_LOAD_START 0
+#define SOUND_LOAD_WAIT 1
+#define SOUND_LOAD_READY 2
+
+/* The sound ids of a slot. */
+typedef struct SoundSlotEntry {
+    s32 id;                             /* +0x00: the driver slot */
+    s32 firstVoice;                     /* +0x04: the id of its voice 1 */
+} SoundSlotEntry;
+
+/* One 8-byte slot record of the driver state: the id and the handle of the running slot. */
+typedef struct SoundBankSlot {
+    s32 id;                             /* +0x00 */
+    void *bank;                         /* +0x04: the loaded bank, null when the slot is free */
+} SoundBankSlot;
+
+/* Sound driver state block (0x40 bytes), cleared by soundSlotSystemInit. */
+typedef struct SoundDriverState {
+    SoundBankSlot slots[SOUND_SLOT_COUNT];           /* +0x00 */
+} SoundDriverState;
+
+extern s32 gSoundSlotHandles[SOUND_SLOT_COUNT];
+extern SoundDriverState gSoundDriverState;
+extern s32 gCurrentSoundSlot;
+extern s32 gSoundLoadState;
+extern SoundSlotEntry gSoundHandleSlots[];
+extern s32 gCurrentSoundId;
+extern s32 gSoundAlternateToggle;
+int func_0018EC68(s32 soundId);
+
+/* Clears every sound slot handle. */
+void soundSlotTableClear(void) {
+    extern void *memset(void *destination, int value, unsigned int count);
+    memset(&gSoundSlotHandles, 0, sizeof(gSoundSlotHandles));
+}
+
+void soundSongSelect(int value);
+/* Resets the sound slots: handles 3 to 7 are cleared, handles 0 to 2 are kept while the roster entry still matches, then the driver is initialised and song 1 is selected. */
+void soundSlotSystemReset(void)
+{
+    s32 i;
+
+    for (i = 3; i < SOUND_SLOT_COUNT; i++) {
+        gSoundSlotHandles[i] = 0;
+    }
+    for (i = 0; i < 3; i++) {
+        if (gSoundSlotHandles[i] != battleRosterEntryIdGet(i, battleCurrentRosterIndexGet())) {
+            gSoundSlotHandles[i] = 0;
+        }
+    }
+    soundSlotSystemInit();
+    soundSongSelect(1);
+}
+
+/* Returns the slot already holding unitKey, or claims a free slot of its group (keys below BATTLE_UNIT_COUNT use slots 0 to 2, the others 3 to 5); -1 when none is free. */
+s32 soundSlotClaim(s32 unitKey, void *bank) {
+    s32 firstSlot;
+    s32 lastSlot;
+    s32 i;
+
+    if (unitKey < BATTLE_UNIT_COUNT) {
+        firstSlot = 0;
+        lastSlot = 2;
+    } else {
+        firstSlot = 3;
+        lastSlot = 5;
+    }
+    for (i = firstSlot; i <= lastSlot; i++) {
+        if (gSoundSlotHandles[i] == unitKey) {
+            return i;
+        }
+    }
+    for (i = firstSlot; i <= lastSlot; i++) {
+        if (gSoundSlotHandles[i] == 0) {
+            gSoundSlotHandles[i] = unitKey;
+            gSoundDriverState.slots[i].id = gSoundHandleSlots[i].id;
+            gSoundDriverState.slots[i].bank = bank;
+            return i;
+        }
+    }
+    return -1;
+}
+
+/* Clears the handle of a valid sound slot. */
+void soundSlotHandleClear(s32 soundSlot) {
+    if ((soundSlot != -1) && (soundSlot < SOUND_SLOT_COUNT)) {
+        gSoundSlotHandles[soundSlot] = 0;
+    }
+}
+
+void soundSlotSetDriverParam(s32 index, s32 value);
+void soundDriverSetEnable(s32 unusedArg, s32 flag);
+
+/* Clears the driver state and stops the primary, current and driver voices. */
+void soundSlotSystemInit(void) {
+    extern void *memset(void *destination, int value, unsigned int count);
+    memset(&gSoundDriverState, 0, sizeof(gSoundDriverState));
+    gCurrentSoundSlot = 0;
+    gSoundLoadState = 0;
+    soundSlotStop(1);
+    soundSlotVoiceStop(SOUND_SLOT_CURRENT, 1);
+    soundDriverSetEnable(0, 0);
+    soundSlotSetDriverParam(1, 1);
+}
+
+void seBankInstall(int id, void *bankAddress);
+
+/* Installs the next slot with a loaded bank; returns 1 when none is left. */
+s32 soundSlotLoadNext(void) {
+    s32 found;
+    void *bank;
+
+    found = 0;
+    if (gCurrentSoundSlot < SOUND_SLOT_COUNT) {
+        do {
+            bank = gSoundDriverState.slots[gCurrentSoundSlot].bank;
+            if (bank != 0) {
+                seBankInstall(gSoundDriverState.slots[gCurrentSoundSlot].id, bank);
+                gCurrentSoundSlot++;
+                found = 1;
+                break;
+            }
+            gCurrentSoundSlot++;
+        } while (gCurrentSoundSlot < SOUND_SLOT_COUNT);
+    }
+    if (found == 0) {
+        soundSlotSetDriverParam(1, 0);
+        soundDriverSetEnable(0, 1);
+        return 1;
+    }
+    return 0;
+}
+
+s32 seBankBusy();
+
+/* Nonzero when the bank of the last loaded slot has finished playing. */
+s32 soundSlotCurrentIdle(void) {
+    return seBankBusy(gSoundDriverState.slots[gCurrentSoundSlot - 1].id) == 0;
+}
+
+/* Steps the load state machine (SOUND_LOAD_*); returns nonzero once every bank is ready. */
+s32 soundSlotLoadUpdate(void) {
+    s32 ready = 0;
+
+    switch (gSoundLoadState) {
+    case SOUND_LOAD_START:
+        if (soundSlotLoadNext() != 0) {
+            gSoundLoadState = SOUND_LOAD_READY;
+        } else {
+            gSoundLoadState = SOUND_LOAD_WAIT;
+        }
+        break;
+    case SOUND_LOAD_WAIT:
+        if (soundSlotCurrentIdle() != 0) {
+            gSoundLoadState = SOUND_LOAD_START;
+        }
+        break;
+    case SOUND_LOAD_READY:
+        ready = 1;
+        break;
+    }
+
+    return ready;
+}
+
+/* Claims a sound slot for the unit and stores it in its stats when one is free. */
+void unitSoundSlotAssign(BattleUnit *battleUnit, void *bank) {
+    s32 soundSlot;
+
+    soundSlot = soundSlotClaim(battleUnit->stats->lookupKey, bank);
+    if (soundSlot != -1) {
+        battleUnit->stats->soundSlot = soundSlot;
+    }
+}
+
+/* Stops the unit's sound and clears its slot. */
+void unitSoundSlotRelease(BattleUnit *battleUnit) {
+    s32 soundSlot;
+
+    soundSlot = battleUnit->stats->soundSlot;
+    func_0018EC68(gSoundHandleSlots[soundSlot].id);
+    soundSlotHandleClear(soundSlot);
+}
+
+/* Stores the current sound id and bank in the current slot. */
+void soundSlotStateSet(void *currentBank) {
+    SoundDriverState *driverState = &gSoundDriverState;
+
+    driverState->slots[SOUND_SLOT_CURRENT].id = gCurrentSoundId;
+    driverState->slots[SOUND_SLOT_CURRENT].bank = currentBank;
+}
+
+/* Stops the current voice and the current sound id. */
+void soundSlotReleaseCurrent(void) {
+    soundSlotVoiceStop(SOUND_SLOT_CURRENT, 1);
+    func_0018EC68(gCurrentSoundId);
+}
+
+/* Stores a bank in the event slot and marks that slot as loaded. */
+void soundSlotLoadEvent(void *bank) {
+    gSoundDriverState.slots[SOUND_SLOT_EVENT].id = gSoundHandleSlots[SOUND_SLOT_EVENT].id;
+    gSoundDriverState.slots[SOUND_SLOT_EVENT].bank = bank;
+    gSoundSlotHandles[SOUND_SLOT_EVENT] = 1;
+}
+
+/* Stops and clears the event slot when it is loaded.
+ * kept: the local pointer to the event handle fixes the emitted order; a direct index does not match. */
+void soundSlotStopEvent(void) {
+    s32 *handleTable;
+    s32 *eventHandle;
+
+    handleTable = gSoundSlotHandles;
+    eventHandle = handleTable + SOUND_SLOT_EVENT;
+    if (*eventHandle != 0) {
+        soundSlotVoiceStop(SOUND_SLOT_EVENT, 1);
+        func_0018EC68(gSoundHandleSlots[SOUND_SLOT_EVENT].id);
+        *eventHandle = 0;
+    }
+}
+
+/* Starts a voice with the default SE settings. */
+void seVoiceStartDefaultCall(u32 voice) {
+    seVoiceStartDefault(voice);
+}
+
+s32 seVoiceStartDriver(s32 handle);
+
+/* Starts voice idOffset of a valid sound slot. */
+void soundSlotVoiceStart(s32 soundSlot, s32 idOffset) {
+    if (soundSlot != -1) {
+        if (soundSlot < SOUND_SLOT_COUNT) {
+            seVoiceStartDriver(gSoundHandleSlots[soundSlot].firstVoice + idOffset - 1);
+        }
+    }
+}
+
+/* Stops voice idOffset of a valid sound slot. */
+void soundSlotVoiceStop(s32 soundSlot, s32 idOffset) {
+    if (soundSlot != -1) {
+        if (soundSlot < SOUND_SLOT_COUNT) {
+            soundIdVoicesReset(gSoundHandleSlots[soundSlot].firstVoice + idOffset - 1);
+        }
+    }
+}
+
+/* Starts voice number of the unit's sound slot for numbers 1 to 17. */
+void unitSoundSlotStart(BattleUnit *battleUnit, s32 number) {
+    u32 numberIndex;
+
+    numberIndex = number - 1;
+    if (numberIndex < 0x11U) {
+        soundSlotVoiceStart(battleUnit->stats->soundSlot, number);
+    }
+}
+
+/* Records the sound of a command: command kinds below 2 use the unit's slot, the others the current voice. */
+void unitSoundStartRecord(BattleUnit *battleUnit, CombatCommand *command) {
+    s32 commandKind;
+
+    commandKind = (u8) command->kind;
+    if (commandKind < 2U) {
+        unitSoundSlotStart(battleUnit, command->soundCode);
+        return;
+    }
+    soundSlotVoiceStart(SOUND_SLOT_CURRENT, 1);
+}
+
+/* Starts voice 1 of the event slot when that slot is loaded. */
+void soundSlotStartIfFlag(void) {
+    if (gSoundSlotHandles[SOUND_SLOT_EVENT] != 0) {
+        soundSlotVoiceStart(SOUND_SLOT_EVENT, 1);
+    }
+}
+
+/* Plays a numbered file on the primary slot. */
+void soundSlotStartPrimary(const char *fileNumber) {
+    soundSlotStartNumbered(SOUND_SLOT_PRIMARY, fileNumber);
+}
+
+s32 soundSlotStatus(s32 slot);
+
+/* Nonzero while the primary slot status is 1 to 4. */
+s32 soundSlotPrimaryActive(void) {
+    u32 primarySlotStatus;
+
+    primarySlotStatus = soundSlotStatus(SOUND_SLOT_PRIMARY) - 1;
+    return primarySlotStatus < 4U;
+}
+
+extern char *gSoundNamePrefix;
+extern char *gSoundNameKeyTable[];
+extern char *gSoundNameKindTable[];
+extern char D_00AB8C48[];
+extern char D_00AB8C50[];
+extern char gSoundNameSuffixCommon[];
+extern char gSoundNameSuffixHighRoll[];
+extern char gSoundNameBuffer[];
+char *strcpy(char *dst, const char *src);
+char *func_0030E3D0(char *dst, const char *src);
+/* Builds the sound name of a unit and sound kind into gSoundNameBuffer; null for an out-of-range key or kind.
+ * kept: the table sizes 10 and 14 and the roll thresholds 51 and 81 have no proven names. */
+char *unitSoundNameGet(BattleUnit *battleUnit, int soundKind)
+{
+    char *suffix;
+    short lookupKey;
+    int roll;
+    u32 keyIndex;
+    u32 kindIndex;
+
+    lookupKey = battleUnit->stats->lookupKey;
+    keyIndex = lookupKey - 1;
+    if (keyIndex >= 10) {
+        return 0;
+    }
+    kindIndex = soundKind - 1;
+    if (kindIndex >= 14) {
+        return 0;
+    }
+    strcpy(gSoundNameBuffer, gSoundNamePrefix);
+    func_0030E3D0(gSoundNameBuffer, gSoundNameKeyTable[lookupKey]);
+    if (lookupKey == 5) {
+        if (saveProgressIsLate() != 0) {
+            suffix = D_00AB8C48;
+        } else {
+            suffix = D_00AB8C50;
+        }
+        func_0030E3D0(gSoundNameBuffer, suffix);
+    }
+    func_0030E3D0(gSoundNameBuffer, gSoundNameSuffixCommon);
+    func_0030E3D0(gSoundNameBuffer, gSoundNameKindTable[soundKind]);
+    if (soundKind == 1) {
+        roll = rnd(100);
+        if (roll >= 81) {
+            suffix = gSoundNameSuffixHighRoll;
+        } else if (roll >= 51) {
+            suffix = D_00AB8C48;
+        } else {
+            suffix = D_00AB8C50;
+        }
+        func_0030E3D0(gSoundNameBuffer, suffix);
+    } else if (soundKind == 2) {
+        if (unitIsAtQuarter(battleUnit) != 0) {
+            suffix = D_00AB8C48;
+        } else {
+            suffix = D_00AB8C50;
+        }
+        func_0030E3D0(gSoundNameBuffer, suffix);
+    }
+    return gSoundNameBuffer;
+}
+
+/* Plays the sound name of the unit when one is built. */
+void unitSoundPlay(BattleUnit *battleUnit, s32 soundKind) {
+    char *text;
+
+    text = unitSoundNameGet(battleUnit, soundKind);
+    if (text != 0) {
+        soundSlotStartPrimary(text);
+    }
+}
+
+/* Plays a sound of a random targetable unit of side 0. */
+void unitSoundPlayRandom(s32 soundKind)
+{
+    s32 sideUnitCount;
+    s32 *sideUnitCountPtr;
+    BattleUnit **sideUnits;
+    BattleUnit *pickedUnit;
+
+    sideUnitCount = unitTblGet(0, &sideUnits);
+    /* kept: the pointer to sideUnitCount fixes the emitted order; the plain index does not match. */
+    do
+    {
+        do
+        {
+            pickedUnit = sideUnits[rnd((*(sideUnitCountPtr = &sideUnitCount)) - 1)];
+        }
+        while (pickedUnit == 0);
+    }
+    while (pickedUnit->targetingFlags & BATTLE_UNIT_UNTARGETABLE);
+    unitSoundPlay(pickedUnit, soundKind);
+}
+
+/* Resets the alternate sound toggle. */
+void soundToggleReset(void) {
+    gSoundAlternateToggle = 0;
+}
+
+/* Starts the voice picked by the alternate toggle, flips the toggle and returns the new value. */
+s32 soundSlotAlternateStart(void) {
+    s32 nextToggle;
+
+    soundSlotVoiceStart(SOUND_SLOT_CURRENT, gSoundAlternateToggle + 2);
+    nextToggle = (gSoundAlternateToggle + 1) & 1;
+    gSoundAlternateToggle = nextToggle;
+    return nextToggle;
+}
+
+extern char gUnitSoundName[];
+
+/* Plays a named unit sound (sound number in values[3]); the late-progress variant applies to lookup key 5, and the id base is 0x5200000. */
+void unitSoundPlayNamed(BattleUnit *battleUnit, CombatCommand *command) {
+    s32 soundNumber;
+    s32 soundId;
+
+    soundNumber = command->values[3];
+    if (soundNumber != 0) {
+        soundId = soundNumber;
+        if (battleUnit->stats->lookupKey == 5) {
+            soundId = (saveProgressIsLate() != 0) ? (soundId + 3) : soundId;
+        }
+        soundId += 0x5200000;
+        strcpy(gUnitSoundName, gSoundNamePrefix);
+        func_0030E3D0(gUnitSoundName, func_001B6DA0(soundId));
+        soundSlotStartPrimary(gUnitSoundName);
+    }
+}

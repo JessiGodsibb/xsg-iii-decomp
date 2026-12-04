@@ -90,10 +90,10 @@ INCLUDE_ASM("asm/main/nonmatchings/tu398", func_002DFF10);
 
 void decodeCloseStream(void);
 void decodeFreeBuffers(void);
-void func_001B6AB0();
+void poolBlockWalkReport();
 
 void decodeShutdown(void) {
-    extern void func_001B6798();
+    extern void poolBlockFree();
     extern void decodeCloseStream();
     extern void decodeFreeBuffers();
     s32 newVmFlags;
@@ -102,37 +102,37 @@ void decodeShutdown(void) {
     gGameLoopFlags = newVmFlags;
     decodeCloseStream();
     decodeFreeBuffers();
-    func_001B6798(gVmHandle);
-    func_001B6AB0();
+    poolBlockFree(gVmHandle);
+    poolBlockWalkReport();
 }
 
 extern DecodeState gDecodeStateBlock[];
 extern unsigned char gDecodeObjectBlock[];
-void func_001B5F28();
+void xglCdWaitQueueDrain();
 void xcBlockClear(void *block);
 
 void decodeOpenStream(void)
 {
-    extern s32 func_001B6520();
+    extern s32 poolBlockAlloc();
     XcLoadCommand commandBuffer;
     s32 newStreamHandle;
 
-    newStreamHandle = func_001B6520(0xC800);
+    newStreamHandle = poolBlockAlloc(0xC800);
     gDecodeState.streamHandle = newStreamHandle;
     xcBlockClear(&commandBuffer);
     commandBuffer.buffer = (void *) gDecodeState.streamHandle;
     commandBuffer.key = 0x0900000B;
-    func_001B70F0(&commandBuffer);
-    func_001B5F28(0, 0, 0);
+    xcLoadFile(&commandBuffer);
+    xglCdWaitQueueDrain(0, 0, 0);
 }
 
 void decodeCloseStream(void)
 {
-    extern s32 func_001B6798();
+    extern s32 poolBlockFree();
 
     if (gDecodeState.streamHandle != 0)
     {
-        func_001B6798(gDecodeState.streamHandle);
+        poolBlockFree(gDecodeState.streamHandle);
     }
     gDecodeState.streamHandle = 0;
 }
@@ -168,7 +168,7 @@ void decodeNoop(void) {
 
 s32 sefResetEffectSystem();
 s32 sefSetSceneMode(s32);
-s32 func_0028D670();
+s32 XenoActorAlloc();
 void decodeCounterSetFlagA(DecodeCounter *counter, s32 value);
 void decodeCounterSetFlagB(DecodeCounter *counter, s32 value);
 s32 func_002E0190(s32 *slotRowWords, s32 row, s32 value);
@@ -180,7 +180,7 @@ void decodeStateInit(void)
     extern s32 func_002E1778();
     s32 slotRowWords[0xC];
 
-    gDecodeState.decodeResult = func_0028D670();
+    gDecodeState.decodeResult = XenoActorAlloc();
     gDecodeState.ready = 1;
     gDecodeState.decodeMode = 0;
     func_002E16F8();
@@ -201,7 +201,7 @@ void decodeTryStart(void);
 s32 pxyEnableFlag8();
 s32 pxyEnableFlag800000();
 s32 sefFrameUpdate();
-s32 func_002912B0();
+s32 XenoActorDisp();
 s32 decodeCounterGetCount(DecodeCounter *counter);
 s32 decodeCounterGetStart(DecodeCounter *counter);
 s32 func_002CF1A0(u8 *base);
@@ -209,7 +209,7 @@ s32 func_002E0B68();
 
 void decodeStateRefresh(void)
 {
-    extern s32 func_002911C0();
+    extern s32 XenoActorDoit();
     extern s32 func_002E18A8();
     s32 value;
 
@@ -224,8 +224,8 @@ void decodeStateRefresh(void)
         sefFrameUpdate();
         pxyEnableFlag800000();
         pxyEnableFlag8();
-        func_002911C0();
-        func_002912B0();
+        XenoActorDoit();
+        XenoActorDisp();
     }
     else
     {
@@ -238,7 +238,7 @@ void decodeStateRefresh(void)
 
 void decodeFlushOnFlagC(void) {
     if (gDecodeFlagC != 0) {
-        func_002912B0();
+        XenoActorDisp();
     }
 }
 
@@ -255,21 +255,21 @@ void decodeUpdate(void) {
 INCLUDE_ASM("asm/main/nonmatchings/tu398", func_002E0D40);
 
 void decodeAllocBuffers(void) {
-    extern s32 func_001B6520(s32);
+    extern s32 poolBlockAlloc(s32);
 
-    gDecodeState.buffer1754 = func_001B6520(0x190000);
-    gDecodeState.buffer1758 = func_001B6520(0x214000);
-    gDecodeState.buffer1760 = func_001B6520(0x7800);
+    gDecodeState.buffer1754 = poolBlockAlloc(0x190000);
+    gDecodeState.buffer1758 = poolBlockAlloc(0x214000);
+    gDecodeState.buffer1760 = poolBlockAlloc(0x7800);
 }
 
 s32 XenoActorReleaseAll();
 
 void decodeFreeBuffers(void) {
-    extern s32 func_001B6798(s32);
+    extern s32 poolBlockFree(s32);
 
-    func_001B6798(gDecodeState.buffer1760);
-    func_001B6798(gDecodeState.buffer1758);
-    func_001B6798(gDecodeState.buffer1754);
+    poolBlockFree(gDecodeState.buffer1760);
+    poolBlockFree(gDecodeState.buffer1758);
+    poolBlockFree(gDecodeState.buffer1754);
     XenoActorReleaseAll();
 }
 
@@ -302,13 +302,13 @@ void decodeSetModeFromSecondaryFlag(DecodeSource *decodeSource) {
     owner->decodeMode = 4;
 }
 
-s32 func_001B60B8(s32 channel);
+s32 xglCdReadQueuedCount(s32 channel);
 
 void decodeCheckChannelDone(DecodeSource *decodeSource) {
     DecodeState *owner;
 
     owner = decodeSource->owner;
-    if (func_001B60B8(0) == 1) {
+    if (xglCdReadQueuedCount(0) == 1) {
         owner->decodeMode = 4;
     }
 }
@@ -336,11 +336,11 @@ extern s8 gVsyncsPerFrame;
 void func_002E1300();
 
 void decodeStart(void) {
-    extern void func_002911C0();
+    extern void XenoActorDoit();
     extern void func_002E1778();
     extern void func_002E18A8();
     func_002E1300();
-    func_002911C0();
+    XenoActorDoit();
     gVsyncsPerFrame = 2;
     func_002E1778();
     func_002E18A8();

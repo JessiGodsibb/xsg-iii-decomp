@@ -7,7 +7,7 @@
    unitGetValueById returns. */
 
 #include "shared.h"
-#include "ov02/tu009.h"
+#include "ov02/battle_data_records.h"
 #include "main/tu185.h"
 
 /* The EquipRecord of an item as main reads it: only 2-aligned, so price (+0x08) reads compile to lwl/lwr. */
@@ -26,7 +26,7 @@ typedef union ItemData {
 /* The two-byte equipment descriptor of an item id (gEquipDescriptors, 0xAE entries; equipDescriptorGet). */
 typedef struct EquipDescriptor {
     /* +0x00: 0 = an item for equipment slot 6, 1 = for slot 5 (itemEquipSlotGet, the tu187 equip list); bit 0 is
-       the flag ov02EntryEquip is passed when the item is put on or taken off; equipCandidatesCollect tests bit 1 */
+       the flag battleEntryEquip is passed when the item is put on or taken off; equipCandidatesCollect tests bit 1 */
     u8 flags;
     u8 pairedItemId;            /* +0x01: the item equipped with it in the other slot of the 5/6 pair, 0 = none */
 } EquipDescriptor;

@@ -56,7 +56,7 @@ void pxyEnableFlag8(void);
 void movieStepIfActive(void);
 void cameraActorFalloffUpdate(void);
 float pxyProfileEndMs(const char *name);
-void func_002912B0(void);
+void XenoActorDisp(void);
 XglCamera *xglStudioGetActiveCamera(void);
 void VibrationEngine(void);
 Vector4 *MMathCalcDirVector(Vector4 *outVector, const Vector4 *fromPoint, const Vector4 *toPoint);
@@ -69,14 +69,14 @@ void sbRunThreads(void);
 void mapFlagStepAll(void);
 void func_0027A8C0(void);
 void RgDispModelReleaseAll(void);
-void func_002911C0(void);
+void XenoActorDoit(void);
 void cameraUpdateFrame(void);
 void distanceModelFrameDriver(void);
 void func_001BF970(void);
 void sefFrameUpdate(void);
 float pxyProfileGetMsUnchecked(const char *name);
 
-void func_001BAFB8(void) {
+void Game(void) {
     GameLoopBlock *runtime;
 
     xglSleep();
@@ -168,7 +168,7 @@ void func_001BB0B8(void) {
     RgDispModelReleaseAll();
     timings->objMs = pxyProfileEndMs(D_0055098C);
     pxyProfileBegin(D_00550974);
-    func_002911C0();
+    XenoActorDoit();
     timings->actorMs = pxyProfileEndMs(D_00550974);
     pxyProfileBegin(D_00550970);
     cameraUpdateFrame();
@@ -204,7 +204,7 @@ void func_001BB348(void) {
     cameraActorFalloffUpdate();
     runtime->talkMs = pxyProfileEndMs(D_00550980);
     pxyProfileBegin(D_00550978);
-    func_002912B0();
+    XenoActorDisp();
     runtime->actorDispMs = pxyProfileEndMs(D_00550978);
 }
 

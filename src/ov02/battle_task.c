@@ -3,9 +3,6 @@
 #include "ov02/battle_slot.h"
 #include "ov02/battle_task.h"
 
-#define BATTLE_SLOT_SKIP_UPDATE 0x2
-#define BATTLE_SLOT_SKIP_DRAW 0x4
-
 /* Entries in the 32-record task table battleTaskTable. */
 #define BATTLE_TASK_COUNT 32
 
