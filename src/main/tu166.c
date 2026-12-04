@@ -1,6 +1,7 @@
 #include "common.h"
 #include "shared.h"
 #include "main/tu166.h"
+#include "main/tu177.h"
 
 extern f32 D_003E7280[];
 extern f32 D_003E7290[];
@@ -52,38 +53,37 @@ typedef struct CameraActor {
     CameraVector previousPosition;
     CameraVector rotation;
     CameraVector previousRotation;
-    s32 kind;
+    s32 character;
+    s32 page;
     s32 row;
-    s32 slot;
     s32 unk_4C;
     s32 unk_50;
     s32 steppedValues[2];
 } CameraActor;
 
-s32 func_00223B08(s32 kind, s32 row, s32 slot);
 StudioCamera *xglStudioGetCamera2(int camera_index);
 
-/* Attaches the camera actor to a row and slot: resets its stepped values, stores kind, row and slot (row and slot go
- * to 0 when func_00223B08 rejects them), then sets studio camera 1 to the slot target and copies the camera pose into
- * the actor. */
-void cameraActorAttach(CameraActor *actor, s32 kind, s32 row, s32 slot) {
+/* Attaches the camera actor to a page and row: resets its stepped values, stores character, page and row (page and row
+ * go to 0 when skillBoardRowVisible rejects them), then sets studio camera 1 to the slot target and copies the camera
+ * pose into the actor. */
+void cameraActorAttach(CameraActor *actor, s32 character, s32 page, s32 row) {
     Vector4 target;
     StudioCamera *camera;
 
     setSteppedValue((s32) &actor->steppedValues[0], 0, 0);
     setSteppedValue((s32) &actor->steppedValues[1], 0x1000, 0x1000);
-    actor->kind = kind;
+    actor->character = character;
+    actor->page = page;
     actor->row = row;
-    actor->slot = slot;
     actor->unk_4C = 0;
     actor->unk_50 = 1;
-    if (func_00223B08(kind, row, slot) == 0) {
+    if (skillBoardRowVisible(character, page, row) == 0) {
+        actor->page = 0;
         actor->row = 0;
-        actor->slot = 0;
     }
     camera = xglStudioGetCamera2(1);
     camera->mode = 4;
-    cameraSlotPosition(&target, row, slot);
+    cameraSlotPosition(&target, page, row);
     camera->position.vector.x = target.x;
     camera->position.vector.y = target.y - 1.0f;
     camera->position.vector.z = 16.0f;

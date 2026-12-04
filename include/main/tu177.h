@@ -52,6 +52,8 @@ s32 equipCandidatesCollect(s32 character, u8 *itemIds, s32 slot);
 void equipMenuTableFill(PagedTable *table, s32 character, u8 *itemIds, s32 slot);
 s32 equipItemWearerCount(s32 slotKind, s32 itemId);
 s32 equipItemWornByParty(s32 slotKind, s32 itemId);
+s32 skillBoardRowAvailable(s32 character, s32 page, s32 row);
+s32 skillBoardRowVisible(s32 character, s32 page, s32 row);
 EquipDescriptor *equipDescriptorGet(s32 itemId);
 s32 unitSkillsClear(s32 character);
 s32 unitSkillHas(s32 character, s32 itemId);

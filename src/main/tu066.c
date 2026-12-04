@@ -608,7 +608,6 @@ s32 func_001B5D70();
 void hwStatusReady();
 void func_001B9438();
 void func_001B8FA0();
-void memset();
 s32 sefSetSceneMode();
 
 /* Initializes the scene subsystems (camera, culling map, actor pool, map flags) and clears the runtime handles. */

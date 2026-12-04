@@ -1,11 +1,18 @@
 /*
- * OV02 original TU 77: 0x00aa7010..0x00aa7890 (11 functions)
+ * OV02 original TU 77: 0x00aa7160..0x00aa7890 (10 functions)
  */
 #include "common.h"
-#include "ov02/tu071.h"
+#include "main/assert_fail.h"
 #include "ov02/robo_attackseq.h"
-
-INCLUDE_ASM("asm/nonmatchings/ov02/robo_attackseq", func_00AA7010);
+#include "ov02/robo_battle.h"
+#include "ov02/robo_param.h"
+#include "ov02/tu003.h"
+#include "ov02/tu071.h"
+#include "ov02/tu081.h"
+#include "ov02/tu067.h"
+#include "ov02/tu074.h"
+#include "ov02/tu051.h"
+#include "main/runtime.h"
 
 typedef int s32;
 
@@ -15,8 +22,6 @@ RoboAttackSeq *roboAttackSeqGetState(void) {
     return &gRoboAttackSeq;
 }
 
-void *memset(void *destination, s32 value, s32 size);
-
 void roboAttackSeqClear(void) {
     RoboAttackSeq *attackSeq;
     attackSeq = roboAttackSeqGetState();
@@ -25,12 +30,7 @@ void roboAttackSeqClear(void) {
 
 extern char gRoboAttackSeqFileName[];
 extern char gRoboAttackSeqCallbackMessage[];
-void assertFailed(const char *message, const char *file, int line);
-#include "ov02/robo_battle.h"
-s32 roboCurrentIsPlayer(BattleActor *);
-s32 battleActorHasUnitHandle(BattleActor *);
-void func_00AA6148(s32);
-void func_00AA6348(s32);
+void func_00AA6348(BattleActor *);
 s32 func_00AA6F08(BattleActor *);
 void robotEntryUpdateStep(s32);
 
@@ -40,15 +40,15 @@ void roboAttackSeqUpdate(void) {
     s32 secondRobotIndex;
     s32 flag;
     RoboAttackSeq *attackSeq;
-    s32 robotUnit;
-    s32 secondRobotUnit;
+    BattleActor *robotUnit;
+    BattleActor *secondRobotUnit;
 
     flag = 0;
     attackSeq = roboAttackSeqGetState();
     robotIndex = 0;
     do {
         robotUnit = roboBattleUnitGet(robotIndex, gRoboAttackSeqFileName, 0x27);
-        func_00AA6148(robotUnit);
+        battleActorUpdateMoveScript(robotUnit);
         robotIndex += 1;
     } while (robotIndex < ROBO_BATTLE_UNIT_COUNT);
     if (attackSeq->attackPhase == 1) {
@@ -91,9 +91,48 @@ void roboAttackSeqResetKeyRanges(void)
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/ov02/robo_attackseq", func_00AA7348);
+/* BattleActor.actorFlags: the positions keep their height. */
+#define ROBO_ACTOR_FLAG_NO_HEIGHT_CLAMP 0x8
 
-s32 queueIsExhausted(BattleActor *);
+void roboAttackSeqRestoreStats(void);
+void scSampleEnableClear(void);
+
+/* Clamps the heights of the attack actor and of every record actor, makes each current height its home height, applies
+ * the main record entry to every record actor, resets the actors and clears the record block. */
+void roboAttackSeqEnd(void) {
+    RoboAttackSeq *attackSeq;
+    CombatSession *recordBlock;
+    Combatant *mainEntry;
+    BattleActor *actor;
+    s32 i;
+
+    attackSeq = roboAttackSeqGetState();
+    recordBlock = battleRecordBlockGet();
+    mainEntry = recordBlock->attackers;
+    attackSeq->attackPhase = 0;
+    moveScriptClampHeight(&attackSeq->attackActor->position);
+    /* Stored through the DoublewordVector4 union (alias set 0, as the original's store): the plain
+     * `attackSeq->attackActor->homePosition.y = attackSeq->attackActor->position.y;` does not reload attackActor for
+     * the reset call (2 words differ). */
+    ((DoublewordVector4 *) &attackSeq->attackActor->homePosition)->vector.y = attackSeq->attackActor->position.y;
+    battleActorStateReset(attackSeq->attackActor, 0);
+    roboAttackSeqRestoreStats();
+    for (i = 0; i < recordBlock->targetCount; i++) {
+        actor = roboBattleActorFindByUnit(recordBlock->targets[i].unit);
+        if (battleActorHasUnitHandle(actor) != 0) {
+            if ((actor->actorFlags & ROBO_ACTOR_FLAG_NO_HEIGHT_CLAMP) == 0) {
+                moveScriptClampHeight(&actor->position);
+                moveScriptClampHeight(&actor->targetPosition);
+            }
+            actor->homePosition.y = actor->position.y;
+            calcStatAtk(mainEntry, &recordBlock->targets[i]);
+            battleActorStateReset(actor, 0);
+        }
+    }
+    scSampleEnableClear();
+    battleRecordBlockClear();
+}
+
 s32 roboBattleFlowSetState(s32 kind, const char *file, s32 line);
 
 void roboAttackSeqSetState(BattleActor *targetActor, s32 flag) {

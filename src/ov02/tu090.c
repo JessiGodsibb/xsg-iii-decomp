@@ -5,6 +5,7 @@
 #include "shared.h"
 #include "ov02/tu090.h"
 #include "ov02/tu048.h"
+#include "main/sound_driver.h"
 
 /* Sound object record; the bound unit pointer sits at 0xA0. */
 typedef struct SeEmitter {
@@ -51,10 +52,8 @@ s32 seReleaseIfReady(void) {
     return isReady;
 }
 
-void seVoiceStartDefault();
-
-void seStartDefaultVoice(void) {
-    seVoiceStartDefault();
+void seStartDefaultVoice(s32 voice) {
+    seVoiceStartDefault(voice);
 }
 
 void seNoOpCallback(void) {

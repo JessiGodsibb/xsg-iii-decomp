@@ -11,8 +11,65 @@
 #include "ov02/mons_slot_run.h"
 #include "ov02/tu044.h"
 #include "ov02/tu024.h"
+#include "ov02/tu030.h"
+#include "ov02/tu011.h"
+#include "ov02/tu048.h"
+#include "ov02/tu050.h"
+#include "ov02/tu061.h"
+#include "ov02/tu065.h"
 
-INCLUDE_ASM("asm/nonmatchings/ov02/tu062", func_00A9A978);
+/* Unprototyped: the original call passes no argument (a0 is stale), while data_vpad.h declares the function with the
+ * unit. */
+void vpadUnitPanelClear();
+
+/* Frames the command waits before it finishes. */
+#define UNIT_CMD_END_WAIT_FRAMES 0x5B
+/* Bits the command sets on its unit's actor and on the unit; their meaning is not known yet. */
+#define ACTOR_DRAW_FLAG_800 0x800
+#define ACTOR_RESET_FLAG_1 0x1
+#define BATTLE_UNIT_FLAG_4000 0x4000
+
+/* First step: sets up the shadow fields of the unit's actor and plays voice 0x31. After UNIT_CMD_END_WAIT_FRAMES it
+ * finishes the command and leaves the unit hidden and untargetable. */
+s32 unitCmdVanish(BattleUnit *battleUnit)
+{
+    XenoActor *actor;
+
+    switch (battleUnit->commandQueue.commandSteps) {
+    case 0:
+        actor = battleUnit->motionActor;
+        /* In field order (sweepPhase through shadowValue3) these stores differ by 2 words. */
+        actor->drawFlags |= ACTOR_DRAW_FLAG_800;
+        actor->resetFlags |= ACTOR_RESET_FLAG_1;
+        actor->shadowValue = 0.5f;
+        actor->shadowCount = 3;
+        actor->sweepSpeed = 1.0f;
+        actor->shadowValue3 = 1.0f;
+        actor->sweepPhase = 0.0f;
+        actor->moveState = 2;
+        unitSetChildFlags(battleUnit);
+        unitSendAttackSefs(battleUnit);
+        battleUnit->motionActor->shadowKind = 0;
+        seVoiceStartDefaultCall(0x31);
+        battleUnit->commandQueue.commandSteps += 1;
+        break;
+    case 1:
+        if (battleUnit->commandQueue.commandWaitFrames < UNIT_CMD_END_WAIT_FRAMES) {
+            break;
+        }
+        vpadUnitPanelClear();
+        battleTurnGridRemove(battleUnit);
+        calcStatReset(battleUnit, 0, -1);
+        calcStatReset(battleUnit, 1, -1);
+        battleUnit->stats->breakAmount = 0;
+        unitSetDrawFlagTree(battleUnit);
+        battleUnit->targetingFlags =
+            (battleUnit->targetingFlags | BATTLE_UNIT_UNTARGETABLE | BATTLE_UNIT_FLAG_4000)
+            & ~BATTLE_UNIT_COMMAND_ACTIVE;
+        return 1;
+    }
+    return 0;
+}
 
 typedef signed char s8;
 typedef int s32;
@@ -27,11 +84,9 @@ s32 counterReachesLimit(BattleUnit *battleUnit, BattleUnitCommand *command)
   return 1;
 }
 
-
 s32 unitTryStartPending(void) {
     return monsSessionTryEnd() != 0;
 }
-
 
 /* Starts the command once (unitSetMotionPhase with 7, sets targetingFlags bit 0x2000), then refreshes the phase and reports
  * done once the count has reached UNIT_CMD_START_WAIT_FRAMES. */
@@ -51,8 +106,6 @@ s32 unitCmdStartCode7(BattleUnit *battleUnit) {
     }
     return 0;
 }
-
-s32 soundSlotsAllFree();
 
 void unitPollBusyState(void) {
     soundSlotsAllFree();

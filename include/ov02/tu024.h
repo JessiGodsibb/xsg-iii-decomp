@@ -4,6 +4,7 @@
 
 #include "shared.h"
 #include "ov02/tu060.h"
+#include "ov02/tu003.h"
 #include "main/xenoActor.h"
 s32 unitActorKeyNext(BattleUnit *battleUnit);
 void unitClearSlotCounters(BattleUnit *battleUnit);
@@ -14,5 +15,6 @@ int unitSetupPhaseActor(BattleUnit *battleUnit, int selector);
 void unitStartDeadMotion(BattleUnit *battleUnit);
 s32 unitIsActorDone(BattleUnit *battleUnit);
 void unitRefreshPhase(BattleUnit *battleUnit);
+void unitSetModeMotion(BattleUnit *battleUnit, CombatCommand *command, s32 mode, s32 flag);
 
 #endif /* INCLUDE_OV02_TU024_H */

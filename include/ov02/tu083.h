@@ -4,6 +4,7 @@
 
 /* The robo battle record of ov02/tu083, also written by ov02/tu084. */
 
+#include "main/xenoActor.h"
 #include "ov02/tu018.h"
 
 typedef struct RoboBattleState {
@@ -12,7 +13,7 @@ typedef struct RoboBattleState {
     unsigned char unk_08[0x8];
     Vector4 position;                   /* +0x10: copied to the monster actor's position */
     Vector4 rotation;                   /* +0x20: x and y are copied to the actor's rotation */
-    unsigned char unk_30[0x180];
+    XenoLight light;                    /* +0x30 */
     int battleMode;                     /* +0x1B0 */
     /* +0x1B4: non-zero while facingOffset is applied. The union is a codegen device: with a plain int, monsRecordApplyTransform
        (ov02/tu083) differs by 14 words (21 words instead of 22: the read moves ahead of the store to rotation.y). */

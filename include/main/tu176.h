@@ -34,13 +34,15 @@ typedef struct BattleRosterPair {
 } BattleRosterPair;
 
 /* 0x24-byte per-character record of gBattleRosterTable, from +0x28, indexed by character id (ids 0xD.. are the
-   E.S. units of roster 1). recordSlotFieldBitTest addresses the skill-board bits as
+   E.S. units of roster 1). skillBoardRowBitTest addresses the skill-board bits as
    [recordNumber * 0x24 + (slotNumber >> 1) * 8 + fieldDisplacement], the high nibble for odd slots; an E.S. unit has
    no skill board and keeps its unit-skill count and cost in the first two bytes instead. equipSlotGet returns the
    address of newGameDefaults[0] for equipment slots 0 and 5 and of newGameDefaults[1] for slot 6. */
 typedef struct BattleCharacterRecord {
     union {
-        u8 recordSlotBits[0x20];  /* +0x00: skill-board bits, 8 rows per pair of slots */
+        /* +0x00: learned skill-board nodes, byte [(page >> 1) * 8 + row], bit column of the low nibble for even pages
+           and of the high nibble for odd pages */
+        u8 recordSlotBits[0x20];
         struct {
             u8 skillCount;        /* +0x00: E.S. unit: installed unit skills (equipment slots 10..19), below 10 */
             u8 skillCost;         /* +0x01: E.S. unit: summed EquipRecord.cost of those skills */
@@ -51,15 +53,17 @@ typedef struct BattleCharacterRecord {
 
 /* gBattleRosterTable, 0x2B0 bytes (newGameStateReset clears it with one memset). The game also addresses parts of it
    through their own symbols: gBattleRosterCursors (+0x01), gBattleRosterEntryIds (+0x02), D_003E6BA0 (+0x20, the base
-   the unit-skill functions add character * 0x24 + 8 to), gBattleCurrentRosterIndex (+0x26), gRecordSlotBitTable
-   (+0x28, characters[0]), D_003E6BC8 (+0x48, characters[0].newGameDefaults). */
+   the unit-skill functions add character * 0x24 + 8 to), gBattleCurrentRosterIndex (+0x26), D_003E6BA7 (+0x27,
+   unlockFlags), gRecordSlotBitTable (+0x28, characters[0]), D_003E6BC8 (+0x48, characters[0].newGameDefaults). */
 typedef struct BattleRosterTable {
     BattleRosterPair rosterPair;                              /* +0x00 */
     s32 entryMask;                                            /* +0x20: bitmask read by testFlagBit */
     s8 firstGuestEntryId;                                     /* +0x24: battleRosterHeaderPairSet (ptSetGuest) */
     s8 secondGuestEntryId;                                    /* +0x25 */
     u8 currentRosterIndex;                                    /* +0x26 */
-    u8 unlockFlags;                                           /* +0x27: bit 0 written by vmSetRosterTableFlag */
+    /* +0x27: bit 0 written by vmSetRosterTableFlag; bits 0x04, 0x08 and 0x10 open rows 1-2, 3-4 and 5-6 of the
+       skill-board pages 2 and 3 */
+    u8 unlockFlags;
     BattleCharacterRecord characters[(0x2B0 - 0x28) / 0x24];  /* +0x28: 18 records */
 } BattleRosterTable;
 

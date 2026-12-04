@@ -14,6 +14,7 @@ s32 ov02SlotFlagSet(s32 recordNumber, s32 flagNumber);
 s32 ov02SlotFlagIsSet(s32 recordNumber, s32 flagNumber);
 s32 ov02ExpRecordFlagIsSet(s32 recordNumber, s32 flagNumber);
 s32 ov02ItemFlagIsSet(s32 recordNumber, s32 slotNumber);
+s32 ov02ItemFlagSet(s32 recordNumber, s32 itemId);
 s32 ov02ActionKeyAdd(s32 recordNumber, s32 ownerSlot);
 s32 ov02ActionKeyIsHeld(s32 recordNumber, s32 ownerSlot);
 void ov02ActionCountIncrement(s32 recordNumber, s32 key);

@@ -5,15 +5,26 @@
 #include "ov02/tu071.h"
 #include "ov02/robo_battle_table.h"
 #include "ov02/robo_battle.h"
+#include "main/assert_fail.h"
+#include "ov02/robo_order.h"
+#include "main/runtime.h"
 
 typedef int s32;
 typedef signed char s8;
 typedef unsigned char u8;
 
+/* Whether an order entry still takes part in the order. */
+typedef enum RoboOrderEntryState {
+    ROBO_ORDER_ENTRY_INACTIVE,
+    ROBO_ORDER_ENTRY_ACTIVE
+} RoboOrderEntryState;
+
 /* One entry of the robo order table: a key and an active flag. */
 typedef struct RoboOrderEntry {
     s32 key;                        /* 0x00 */
-    s32 active;                     /* 0x04: cleared by roboOrderClearKey */
+    /* An enum, not s32: with s32 the insert in roboOrderInsertBefore orders its two stores differently (8 words; the
+     * enum's own alias set lets the key store go first). */
+    RoboOrderEntryState active;     /* 0x04: cleared by roboOrderClearKey */
 } RoboOrderEntry;
 
 /* The robo order table at gRoboOrderTable, 0x78 bytes. */
@@ -22,7 +33,7 @@ typedef struct RoboOrderTable {
     s32 orderEntryCount;                 /* 0x68 */
     u8 unk_6C[4];
     s32 orderCursor;                     /* 0x70: -1 after reset */
-    u8 unk_74[4];
+    s32 currentKey;                      /* 0x74: key of the entry the order last stopped on */
 } RoboOrderTable;
 
 extern RoboOrderTable gRoboOrderTable;
@@ -38,9 +49,8 @@ void roboOrderSetCurrentUnit(s32 unitId) {
 INCLUDE_ASM("asm/nonmatchings/ov02/robo_order", func_00AA1928);
 
 extern const char gRoboOrderCallerFile[];
-s32 battleActorHasUnitHandle(BattleActor *actor);
 void roboOrderReset(void);
-s32 func_00AA1DE0(s32 mode);
+s32 roboOrderAdvance(s32 mode);
 
 /* Marks units for a half turn (mode 1: the enemy slots, mode 2: the player slots), resets the order and advances it. */
 s32 roboOrderStart(s32 mode) {
@@ -64,10 +74,8 @@ s32 roboOrderStart(s32 mode) {
         }
     }
     roboOrderReset();
-    return func_00AA1DE0(mode);
+    return roboOrderAdvance(mode);
 }
-
-void *memset(void *, s32, s32);
 
 void roboOrderReset(void) {
     memset(&gRoboOrderTable, 0, 0x78);
@@ -102,7 +110,7 @@ s32 roboOrderClearKey(s32 key) {
         do {
             lastKey = orderEntry->key;
             if (lastKey == key) {
-                orderEntry->active = 0;
+                orderEntry->active = ROBO_ORDER_ENTRY_INACTIVE;
             }
             remaining -= 1;
             orderEntry += 1;
@@ -111,13 +119,11 @@ s32 roboOrderClearKey(s32 key) {
     return lastKey;
 }
 
-
 void roboOrderAdvanceDefault(void) {
-    func_00AA1DE0(0);
+    roboOrderAdvance(0);
 }
 
 extern const char gRoboOrderListFullAssert[];
-void assertFailed(const char *message, const char *file, int line);
 
 void roboOrderAppend(s32 slot) {
     s32 index;
@@ -130,10 +136,50 @@ void roboOrderAppend(s32 slot) {
     /* The count is held in index: orderEntries[orderEntryCount++] differs by 10 words. */
     index = gRoboOrderTable.orderEntryCount;
     gRoboOrderTable.orderEntryCount = index + 1;
-    gRoboOrderTable.orderEntries[index].active = 1;
+    gRoboOrderTable.orderEntries[index].active = ROBO_ORDER_ENTRY_ACTIVE;
 }
 
-INCLUDE_ASM("asm/nonmatchings/ov02/robo_order", func_00AA1C00);
+extern const char gRoboOrderKeyMissingMessage[];               /* EUC-JP "replacement source not found" */
+extern const char gRoboOrderPosRangeAssert[];               /* "0 <= pOrder->nPos" */
+
+/* Inserts an active entry for newKey in front of the entry keyed key, keeps the cursor on the same entry and
+ * refreshes the current key; logs an error when key is not in the order. */
+void roboOrderInsertBefore(s32 key, s32 newKey) {
+    RoboOrderTable *order = &gRoboOrderTable;
+    s32 index;
+    s32 i;
+
+    index = -1;
+    for (i = 0; i < order->orderEntryCount + 1; i++) {
+        if (order->orderEntries[i].key == key) {
+            index = i;
+            break;
+        }
+    }
+    if (index == -1) {
+        func_001936F0(gRoboOrderCallerFile, 0x9C, gRoboOrderKeyMissingMessage);
+        return;
+    }
+    {
+        /* Copies counted from the last entry: the plain downward loop from orderEntryCount to index differs by 15
+         * words. */
+        s32 last = order->orderEntryCount - 1;
+
+        for (i = 0; i < order->orderEntryCount - index; i++) {
+            order->orderEntries[last - i + 1] = order->orderEntries[last - i];
+        }
+    }
+    order->orderEntries[index].key = newKey;
+    order->orderEntries[index].active = ROBO_ORDER_ENTRY_ACTIVE;
+    order->orderEntryCount++;
+    if (index < order->orderCursor) {
+        order->orderCursor++;
+    }
+    if (order->orderCursor < 0) {
+        assertFailed(gRoboOrderPosRangeAssert, gRoboOrderCallerFile, 0xAF);
+    }
+    order->currentKey = order->orderEntries[order->orderCursor].key;
+}
 
 s32 roboOrderEntryKey(s32 orderEntryIndex) {
     return gRoboOrderTable.orderEntries[orderEntryIndex].key;
@@ -156,9 +202,38 @@ s32 roboOrderGetFlag(void) {
     return gRoboOrderTable.orderCursor;
 }
 
-INCLUDE_ASM("asm/nonmatchings/ov02/robo_order", func_00AA1DE0);
+void func_00AA1FA0(s32 mode);
 
-s32 func_00AA1300(BattleActor *);
+/* Advances the order to the next unit that has a handle and a nonzero stats amount and stores its key as the current
+ * key. Past the last entry it calls func_00AA1FA0(mode) and returns 1, otherwise 0. */
+s32 roboOrderAdvance(s32 mode) {
+    /* Table held in a local: direct gRoboOrderTable access gives 81 words, not 74. */
+    RoboOrderTable *order = &gRoboOrderTable;
+    BattleActor *actor;
+    s32 pastEnd;
+
+    pastEnd = 0;
+    /* The bound is tested inside the loop: as the for condition (with the end test after the
+     * loop) it is copied to the loop entry: 83 words instead of 74. */
+    for (order->orderCursor++;; order->orderCursor++) {
+        if (order->orderCursor >= order->orderEntryCount) {
+            func_00AA1FA0(mode);
+            pastEnd = 1;
+            break;
+        }
+        actor = roboBattleUnitGet(order->orderEntries[order->orderCursor].key, gRoboOrderCallerFile, 0xE3);
+        if (battleActorHasUnitHandle(actor) != 0 && ROBO_ACTOR_STATS(actor)->hp != 0) {
+            roboBattleUnitGet(order->orderEntries[order->orderCursor].key, gRoboOrderCallerFile, 0xE8);
+            if (order->orderCursor < 0) {
+                assertFailed(gRoboOrderPosRangeAssert, gRoboOrderCallerFile, 0xED);
+            }
+            order->currentKey = order->orderEntries[order->orderCursor].key;
+            break;
+        }
+    }
+    return pastEnd;
+}
+
 s32 roboParamRollScore(BattleActor *);
 
 s32 roboOrderCompare(s32 *firstUnitId, s32 *secondUnitId) {
@@ -172,8 +247,8 @@ s32 roboOrderCompare(s32 *firstUnitId, s32 *secondUnitId) {
     firstRank = roboParamRollScore(firstActor);
     secondRank = roboParamRollScore(secondActor);
     if (firstRank == secondRank) {
-        firstRank = func_00AA1300(firstActor);
-        secondRank = func_00AA1300(secondActor);
+        firstRank = roboBattleUnitSlot(firstActor);
+        secondRank = roboBattleUnitSlot(secondActor);
     }
     return firstRank - secondRank;
 }

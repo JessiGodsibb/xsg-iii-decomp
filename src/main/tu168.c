@@ -5,6 +5,7 @@
 #include "gs.h"
 #include "main/xgl_2.h"
 #include "main/xgl_camera.h"
+#include "main/tu177.h"
 typedef struct FontCellCursor {
     unsigned short x;
     unsigned short y;
@@ -321,18 +322,18 @@ typedef struct FontDrawRecord {
     Vector4 anchor;           /* +0x10 */
     Vector4 previousRotation; /* +0x20 */
     Vector4 offset;           /* +0x30 */
-    int slotFlags;
+    int character;
     int unmodeled_44;
     int unmodeled_48;
     int fixedAnchor; /* +0x4C: nonzero takes the fixed anchor (14, -16, 31) */
 } FontDrawRecord;
 
 void cameraSlotPosition(float *destination, int first, int second);
-int func_002239B0(int a, int b, int c);
 int colorModulateByte(int value, u8 alpha);
 int xglFontScaleAlpha(int value);
 
-/* Draws one line segment (or its mirrored pair) between two cell rows of a grid, with the row's alpha. */
+/* Draws one line segment (or its mirrored pair) between two cell rows of a grid, with the row's alpha.
+   from and to are { page, row } pairs of record->character. */
 void xglFontGridSegmentDraw(FontDrawRecord *record, int *from, int *to, int alpha) {
     Vector4 corners[2];
     Vector4 mirror[2];
@@ -350,7 +351,7 @@ void xglFontGridSegmentDraw(FontDrawRecord *record, int *from, int *to, int alph
     secondCorner = &corners[1];
     cameraSlotPosition(&secondCorner->x, from[1], to[1]);
     isLastRow = (to[1] == 7);
-    highlight = func_002239B0(record->slotFlags, from[1], to[1]);
+    highlight = skillBoardRowAvailable(record->character, from[1], to[1]);
     if (!isLastRow) {
         if (to[0] == 0) {
             stepDirMask = 1;
@@ -388,7 +389,7 @@ typedef struct FontDrawRecordView {
     Vector4 anchor;           /* +0x10 */
     Vector4 previousRotation; /* +0x20 */
     Vector4 offset;           /* +0x30 */
-    int slotFlags;
+    int character;
     int unmodeled_44;
     int unmodeled_48;
     int fixedAnchor; /* +0x4C: nonzero takes the fixed anchor (14, -16, 31) */
@@ -399,21 +400,20 @@ typedef struct FontDrawRecordView {
 void _CurMatrixSet(void *matrix);
 void _CurSetViewScaleTrans(void *scale, void *trans);
 s32 xglFontGetAlphaScale();
-int recordSlotFlagTest(int value, int mode);
-int func_00223B08(int a, int b, int c);
+int skillBoardLastRowNodeTest(int character, int page);
 
 #define GIF_PUTView(record, registerValue, registerAddress) \
     (record)->value = (registerValue);                  \
     (record)->address = (registerAddress);              \
     (record)++
 
-static inline int gridCellAlpha(FontDrawRecordView *record, int slot, int row, int closedAlpha) {
+static inline int gridCellAlpha(FontDrawRecordView *record, int page, int row, int closedAlpha) {
     int alpha = 0x80;
 
     if (row == 7) {
-        if (recordSlotFlagTest(record->slotFlags, slot)) {
+        if (skillBoardLastRowNodeTest(record->character, page)) {
             alpha = record->unmodeled_58;
-            if (slot == record->unmodeled_44) {
+            if (page == record->unmodeled_44) {
                 if (alpha < 0x400) {
                     alpha = closedAlpha;
                 } else if (alpha < 0xC00) {
@@ -476,7 +476,7 @@ void xglFontGridCellsDraw(FontDrawRecordView *record, int pass) {
         xglFontGridSegmentDraw(record, from, to, 0x80);
         for (slotPairRound = 0; slotPairRound < 2; slotPairRound++, slot++) {
             from[0] = from[1] = slot;
-            for (row = 2, rowCount = slotKindFromMode(record->slotFlags, slot); row < rowCount;
+            for (row = 2, rowCount = slotKindFromMode(record->character, slot); row < rowCount;
                  row++) {
                 to[0] = row - 1;
                 to[1] = row;
@@ -504,7 +504,7 @@ void xglFontGridCellsDraw(FontDrawRecordView *record, int pass) {
     }
     cellIndex = 0;
     for (slotPairRound = 0; slotPairRound < 2; slotPairRound++, slot++) {
-        for (row = 0, rowCount = slotKindFromMode(record->slotFlags, slot); row < rowCount;
+        for (row = 0, rowCount = slotKindFromMode(record->character, slot); row < rowCount;
              row++, cellIndex++) {
             int isOuterSlot = slot < 2;
 
@@ -516,7 +516,7 @@ void xglFontGridCellsDraw(FontDrawRecordView *record, int pass) {
             }
             cameraSlotPosition(&position.x, slot, row);
             alpha = gridCellAlpha(record, slot, row, 0x14);
-            if (func_00223B08(record->slotFlags, slot, row)) {
+            if (skillBoardRowVisible(record->character, slot, row)) {
                 xglFontGlyphQuadDraw(&position.x, (cellIndex & 3) * 128, (cellIndex >> 2) * 80, alpha);
             }
         }

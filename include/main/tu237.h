@@ -15,4 +15,6 @@ void battleSetPhase(s32 nextBattlePhase);
 
 void battleSetActorSlots(s8 firstActorSlot, s8 secondActorSlot);
 
+void battleClearEntryFlags(void);
+
 #endif /* INCLUDE_MAIN_TU237_H */

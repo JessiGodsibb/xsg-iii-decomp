@@ -6,7 +6,10 @@
 #include "vu0_macro.h"
 #include "shared.h"
 #include "main/xgl_camera.h"
+#include "main/xgl_matrix_stack.h"
 #include "ov02/tu067.h"
+#include "main/assert_fail.h"
+#include "main/runtime.h"
 
 typedef signed char s8;
 typedef int s32;
@@ -15,11 +18,8 @@ typedef unsigned char u8;
 typedef unsigned short u16;
 
 s32 sbBaseBlockIdGet(void);
-void *memset(void *dest, s32 value, s32 size);
-s32 moveScriptIsEnable(MoveScriptPlayer *pPl);
 extern const char gMoveScriptSourceFile[];
 extern const char gMoveScriptEnableAssert[];
-void assertFailed(const char *message, const char *file, int line);
 
 /* Clears the player, then loads the four vectors from +0xB0 on from gDefaultSpringOffset. */
 void moveScriptPlayerReset(MoveScriptPlayer *pPl) {
@@ -48,7 +48,6 @@ void moveScriptParamInit(MoveScriptParam *pParam, s32 category, s32 selectFlags,
 
 INCLUDE_ASM("asm/nonmatchings/ov02/tu067", moveScriptStart);
 
-s32 moveScriptIsAttackEnded(MoveScriptPlayer *pPl);
 extern const char gMoveScriptPlayerAssert[];
 
 /* True when the script is enabled, its attack has not ended yet and its attack end frame has been reached. */
@@ -76,8 +75,6 @@ void moveScriptEndAttack(MoveScriptPlayer *pPl) {
     pPl->motion = MVS_MOTION_ATTACKEND;
 }
 
-void xglVectorMulMat(Vector4 *destination, Matrix4 matrix, const Vector4 *vector);
-
 void moveScriptUpdateVectors(MoveScriptPlayer *pPl, const Vector4 *position, const Vector4 *rotation,
                              const Vector4 *targetPosition) {
     QuadwordCopy(&pPl->vectors[3], &pPl->vectors[0]);
@@ -92,7 +89,35 @@ INCLUDE_ASM("asm/nonmatchings/ov02/tu067", func_00A9EF60);
 
 INCLUDE_ASM("asm/nonmatchings/ov02/tu067", func_00A9F190);
 
-INCLUDE_ASM("asm/nonmatchings/ov02/tu067", func_00A9F3D8);
+extern const char gMoveScriptPmvsAssert[]; /* the assert text of moveScriptMotionAtFrameGet */
+
+/* The motion of the last motion key reached at the current frame (STAND before the first one). The keys are
+ * (frame, motion) byte pairs. When mirrorSign is negative, the LEFT and UP motions are exchanged. */
+s32 moveScriptMotionAtFrameGet(MoveScriptPlayer *pPl) {
+    const u8 *pKeys;
+    s32 motion = MVS_MOTION_STAND;
+    s32 i;
+
+    if (pPl->pMVS == 0) {
+        assertFailed(gMoveScriptPmvsAssert, gMoveScriptSourceFile, 0x1C0);
+    }
+    pKeys = pPl->motionKeys + pPl->pMVS->motionKeyIndex * 2;
+    /* The motion is taken in the increment: with it at the end of the body (the plain form) the loop test is not
+     * duplicated before the loop and 39 words differ. */
+    for (i = 0; i < pPl->pMVS->motionKeyCount; motion = pKeys[i * 2 + 1], i++) {
+        if (pPl->currentFrame < (f32) pKeys[i * 2]) {
+            break;
+        }
+    }
+    if (pPl->mirrorSign < 0.0f) {
+        if (motion == MVS_MOTION_UP) {
+            motion = MVS_MOTION_LEFT;
+        } else if (motion == MVS_MOTION_LEFT) {
+            motion = MVS_MOTION_UP;
+        }
+    }
+    return motion;
+}
 
 INCLUDE_ASM("asm/nonmatchings/ov02/tu067", func_00A9F4F0);
 

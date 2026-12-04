@@ -188,14 +188,44 @@ void calcPara2OrgSub(BattleUnit *owner)
     keySlotEntry->currentPoints = ownerPoolEntry->currentPoints;
 }
 
-INCLUDE_ASM("asm/nonmatchings/ov02/calc", func_00A98D58);
+/* The two unit records and the pool entry each one owns. */
+extern BattleUnit gUnitSideRecords[];
+extern BattleStats gUnitSideEntries[];
 
-BattleUnit *func_00A98D58(s32 unitId, s32 touch);
+/* Builds unit record `recordSlot` for the key, caps a key slot's amounts by the new entry's caps, and returns the record. */
+BattleUnit *unitSideSetup(s32 unitId, s32 recordSlot) {
+    BattleStats *ownerEntry = &gUnitSideEntries[recordSlot];
+
+    gUnitSideRecords[recordSlot].stats = ownerEntry;
+    if (unitId < BATTLE_UNIT_COUNT) {
+        battleEntryCopy(battleEntrySlot(unitId), ownerEntry);
+        unitApplyEquipment(&gUnitSideRecords[recordSlot]);
+        unitApplyEquippedItems(&gUnitSideRecords[recordSlot]);
+        {
+            /* The locals: reading through gUnitSideRecords[recordSlot].stats without the owner local differs (41 words);
+             * with owner but no caps local, 12 words differ. */
+            BattleUnit *owner = &gUnitSideRecords[recordSlot];
+            BattleStats *keySlot = battleEntrySlot(unitId);
+            BattleStats *caps = owner->stats;
+
+            if (caps->maxHp < keySlot->hp) {
+                keySlot->hp = caps->maxHp;
+            }
+            if (caps->maxEp < keySlot->ep) {
+                keySlot->ep = caps->maxEp;
+            }
+        }
+    } else {
+        battleEntryLoadBase(ownerEntry, unitId);
+        unitApplyEquippedItems(&gUnitSideRecords[recordSlot]);
+    }
+    return &gUnitSideRecords[recordSlot];
+}
 
 BattleUnit *unitSideGet(s32 unitId) {
-    return func_00A98D58(unitId, 0);
+    return unitSideSetup(unitId, 0);
 }
 
 BattleUnit *unitSideTouch(s32 unitId) {
-    return func_00A98D58(unitId, 1);
+    return unitSideSetup(unitId, 1);
 }

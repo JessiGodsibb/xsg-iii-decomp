@@ -8,6 +8,8 @@
 #include "main/control_entry.h"
 #include "main/tu278.h"
 #include "main/xgl_2.h"
+#include "main/xeno_actor_motion.h"
+#include "main/xgl_matrix_stack.h"
 #include "main/xgl_render.h"
 
 struct XenoActor;
@@ -25,13 +27,8 @@ void gsFlagBlockASet(int enabled);
 void gsFlagBlockBSet(int enabled);
 
 void pxySetColorScale(Vector4 *color);
-void xglMatrixStackUnit(void);
-void xglMatrixStackTrans(const Vector4 *vector);
 void xglMatrixStackRotZ(float angle);
-void xglMatrixStackRotY(float angle);
-void xglMatrixStackRotX(float angle);
 void xglMatrixStackScale(const Vector4 *vector);
-void xglMatrixStackSave(float matrix[4][4]);
 void nmlModelSetStoredFlag(XglLightSet *storedFlag);
 void nmlModelSetStencil(int stencil);
 void nmlModelSetTransparency(float transparency);
@@ -44,9 +41,6 @@ int pxySubmitModel(PxyModelHeader *modelHeader);
 void stepStateSetSecondaryScale(TextStep *textStep, f32 secondaryScale);
 
 struct XenoActor *func_0028D670(void);
-int XenoActorRebuildBuffers(struct XenoActor *actor);
-void XenoActorSetChannelValue(struct XenoActor *actor, float channelValue);
-void XenoActorSetMode(struct XenoActor *actor, int motionSlot);
 void XenoActorPushMatrix(struct XenoActor *actor);
 
 int xglCdGetFileSize(const char *path);
@@ -73,7 +67,6 @@ void xglFontSetColorScale(int scale);
 int xglFontGetColorIndex(void);
 void xglDirectQueueSubmitRef(void);
 void xglDirectQueueDefer(int sendFlag, int key);
-XglCamera *xglStudioSelectGetActiveCamera(int studio_index);
 void movieSetFlagByte(const char *name, const char *file, int value);
 void blendStateResetMode(TextStep *step, s32 mode);
 s32 xglCdReadQueueClear(void);

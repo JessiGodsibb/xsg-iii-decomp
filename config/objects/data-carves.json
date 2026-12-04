@@ -26101,29 +26101,38 @@
     {
      "range": [
       "0x00537e00",
-      "0x00537e80"
+      "0x005387a0"
      ],
      "generated": [
       "0x00537e00",
-      "0x00537e80"
+      "0x0053879d"
      ],
      "generated_by": [
+      "characterSlotValuesCollect",
       "equipSlotGet",
+      "func_00223D58",
       "itemDataGet",
       "itemTextGet",
-      "characterSlotValuesCollect",
+      "skillBoardNodeCostGet",
       "skillBoardNodeTypeGet",
-      "skillBoardNodeValueGet"
+      "skillBoardNodeValueGet",
+      "skillBoardRowAvailable",
+      "skillBoardRowVisible"
      ],
      "c_owned_symbols": [
       "jtbl_00537E00",
       "jtbl_00537E30",
       "jtbl_00537E50",
-      "gCharacterSlotValues"
+      "gCharacterSlotValues",
+      "jtbl_00537E80",
+      "jtbl_00537EA0",
+      "gSkillBoardNodes",
+      "gSkillBoardUpperNodes",
+      "D_00538778",
+      "D_00538788",
+      "D_00538798"
      ],
-     "also_referenced_by_c": [
-      "gSkillBoardUpperNodes"
-     ],
+     "also_referenced_by_c": [],
      "basis": {
       "kind": "derived",
       "tool": "tools/tu/data_carve.py derive",

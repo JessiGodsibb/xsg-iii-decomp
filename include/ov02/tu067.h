@@ -49,6 +49,11 @@ typedef struct MoveScriptParam {
     float distance;                     /* 0x14 */
 } MoveScriptParam;
 
+/* MoveScriptParam.selectFlags: bit 0 is set for an odd current unit; these two follow RoboAttackSeq.moveSelectBit1 and
+ * RoboAttackSeq.moveSelectBit3; the bits are named by number because their effect on the script choice is unknown. */
+#define MVS_SELECT_BIT_1 0x2
+#define MVS_SELECT_BIT_3 0x8
+
 /* One move script player (pPl), 0x130 bytes. */
 typedef struct MoveScriptPlayer {
     Vector4 position;                   /* 0x00: copy of *pParam->pPos */
@@ -57,7 +62,9 @@ typedef struct MoveScriptPlayer {
     unsigned char unmodeled_30[0x70 - 0x30]; /* 0x30: the matrix of position and lookRotation.y */
     Matrix4 inverseMatrix;              /* 0x70 */
     Vector4 vectors[4];                 /* 0xB0: copies of gDefaultSpringOffset until moveScriptUpdateVectors */
-    unsigned char unmodeled_F0[0x114 - 0xF0];
+    float mirrorSign;                   /* 0xF0: when negative, moveScriptMotionAtFrameGet exchanges motions 4 and 5 (mirrored move) */
+    unsigned char unmodeled_F4[0x110 - 0xF4];
+    const unsigned char *motionKeys;    /* 0x110: MoveScript.motionKeyCount (frame, motion) byte pairs */
     const MoveScript *pMVS;             /* 0x114 */
     unsigned char unmodeled_118[8];
     float currentFrame;                 /* 0x120 */
@@ -66,10 +73,21 @@ typedef struct MoveScriptPlayer {
     int enabled;                        /* 0x12C: moveScriptIsEnable (the assert's MVSIsEnable) */
 } MoveScriptPlayer;
 
+int moveScriptClampHeight(Vector4 *position);
+int moveScriptCategoryGet(unsigned int bit);
 void moveScriptParamInit(MoveScriptParam *pParam, int category, int selectFlags, const Vector4 *pPos,
                          const Vector4 *pTargetPos, float distance);
 void moveScriptPlayerReset(MoveScriptPlayer *pPl);
 int moveScriptStart(MoveScriptPlayer *pPl, const MoveScriptParam *pParam);
 void moveScriptAdvance(MoveScriptPlayer *pPl, float frames);
+int moveScriptIsEnable(MoveScriptPlayer *pPl);
+int moveScriptIsFinished(MoveScriptPlayer *pPl);
+int moveScriptIsAttackEnded(MoveScriptPlayer *pPl);
+void moveScriptUpdateVectors(MoveScriptPlayer *pPl, const Vector4 *position, const Vector4 *rotation,
+                             const Vector4 *targetPosition);
+int moveScriptDiffHeightGet(float difference);
+int func_00A9EF60(MoveScriptPlayer *pPl, Vector4 *out);
+int func_00A9F190(MoveScriptPlayer *pPl, Vector4 *out);
+int func_00A9F4F0(MoveScriptPlayer *pPl, int *motionIndex);
 
 #endif /* INCLUDE_OV02_TU067_H */
