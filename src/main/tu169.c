@@ -16,10 +16,6 @@
 
 INCLUDE_ASM("asm/main/nonmatchings/tu169", func_00219C30);
 
-typedef int s32;
-typedef short s16;
-typedef unsigned short u16;
-typedef unsigned int u32;
 void fontQueueSprite(u16 startX, u16 startY, u16 endX, u16 endY);
 void fontQueueLine(u16 startX, u16 startY, u16 endX, u16 endY);
 void fontQueueRectTwoColors(FontRect *rect, u32 firstColour, u32 secondColour, u32 colourNibbles);
@@ -38,7 +34,7 @@ void xglFontPrintIndexed(s32 x, s32 y, const char *text);
 void xglFontPrintTitledText(s32 x, s32 y, char *text, s32 labelValue);
 void xglFontDrawFramedRect(FontRect *rect, s32 overlayLevel, s32 overlayColour);
 void xglFontQueueHighlightPanel(u16 x, u16 y, s32 highlighted, u8 alpha);
-void glyphDrawPairSlot(TiFramePos *drawTarget, s32 pairNumber);
+void glyphDrawPairSlot(ScreenPoint *drawTarget, s32 pairNumber);
 char *func_00A84C68(s32 entryNumber, s32 field);
 
 /* The text helpBarTextFlush draws; null when there is none. */
@@ -66,7 +62,6 @@ void lookupEntryByKind(s32 context, s32 tag, s32 lookupTableId, s32 lookupEntryK
     func_0021EA68(context, tag, foundText, 0xE0);
 }
 
-void xglFontDrawDefault(FontRect *rect, s32 level);
 
 void iconCaptionDraw(s32 x, s32 y, s32 captionId) {
     FontRect rect;
@@ -447,10 +442,10 @@ void rectDrawCaptionPairBox(s32 x, s32 y, s32 firstPair, s32 secondPair) {
         rect.left = CELL_GS_X(x + 0x66);
     }
     /* The pair slot position is the rect's first two halfwords: left and top. */
-    glyphDrawPairSlot((TiFramePos *) &rect, firstPair);
+    glyphDrawPairSlot((ScreenPoint *) &rect, firstPair);
     if (secondPair != 0) {
         rect.left = CELL_GS_X(x + 0x7F);
-        glyphDrawPairSlot((TiFramePos *) &rect, secondPair);
+        glyphDrawPairSlot((ScreenPoint *) &rect, secondPair);
     }
 }
 
@@ -527,7 +522,7 @@ INCLUDE_ASM("asm/main/nonmatchings/tu169", func_0021D620);
 /* Draws a stat value at (x, y) coloured by its comparison with a reference: above it in 0x80713F37 with arrow
    sprite 0, below it in 0x8016164A with arrow sprite 2, equal in grey with no arrow. */
 void statValueDraw(u16 x, u16 y, s32 value, s32 reference) {
-    TiFramePos arrowPosition;
+    ScreenPoint arrowPosition;
     if (reference < value) {
         fontQueueColorState(0x80713F37);
         arrowPosition.x = x + 0x20;

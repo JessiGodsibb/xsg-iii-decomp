@@ -87,9 +87,9 @@ void fontQueueSprite(u16 startX, u16 startY, u16 endX, u16 endY);
 void fontQueueLine(u16 startX, u16 startY, u16 endX, u16 endY);
 /* Draws one font cell at origin: a textured glyph sprite when glyphIndex >= 0, otherwise a plain
  * colour-state sprite; then the outline lines of the cell. */
-void fontDrawCell(TiFramePos *origin, s32 glyphIndex, s32 rowBase, s32 height);
+void fontDrawCell(ScreenPoint *origin, s32 glyphIndex, s32 rowBase, s32 height);
 
-void fontDrawCell(TiFramePos *origin, s32 glyphIndex, s32 rowBase, s32 height) {
+void fontDrawCell(ScreenPoint *origin, s32 glyphIndex, s32 rowBase, s32 height) {
     s32 savedMask = xglFontGetStateMask();
     s32 atlasU;
     s32 atlasV;
@@ -133,13 +133,13 @@ void fontDrawCell(TiFramePos *origin, s32 glyphIndex, s32 rowBase, s32 height) {
     fontQueueColorState(savedMask);
 }
 
-void glyphDrawByCode(TiFramePos *drawTarget, s32 glyphCode) {
+void glyphDrawByCode(ScreenPoint *drawTarget, s32 glyphCode) {
     s32 glyphIndex;
     glyphIndex = glyphIndexGet(glyphCode);
     fontDrawCell(drawTarget, glyphIndex, 0, 0x40);
 }
 
-void glyphDrawWithAttr(TiFramePos *drawTarget, s32 glyphCode) {
+void glyphDrawWithAttr(ScreenPoint *drawTarget, s32 glyphCode) {
     s32 glyphIndex;
     s32 glyphAttr;
 
@@ -148,7 +148,7 @@ void glyphDrawWithAttr(TiFramePos *drawTarget, s32 glyphCode) {
     fontDrawCell(drawTarget, glyphIndex, glyphAttr, 0x30);
 }
 
-void glyphDrawWithAltAttr(TiFramePos *drawTarget, s32 glyphCode) {
+void glyphDrawWithAltAttr(ScreenPoint *drawTarget, s32 glyphCode) {
     s32 glyphIndex;
     s32 attr;
 
@@ -157,7 +157,7 @@ void glyphDrawWithAltAttr(TiFramePos *drawTarget, s32 glyphCode) {
     fontDrawCell(drawTarget, glyphIndex, attr, 0x2B);
 }
 
-void glyphDrawPairSlot(TiFramePos *drawTarget, s32 pairNumber) {
+void glyphDrawPairSlot(ScreenPoint *drawTarget, s32 pairNumber) {
     s32 zeroBasedPair;
 
     zeroBasedPair = pairNumber - 1;

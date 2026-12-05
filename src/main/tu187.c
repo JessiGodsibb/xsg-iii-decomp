@@ -834,25 +834,23 @@ s32 startSeVoiceAndWait(s32 mode) {
     return voiceResult;
 }
 
-void fontQueueColorState(s32);
 void fontQueueLine(u16 startX, u16 startY, u16 endX, u16 endY);
-void xglFontDrawBoxBlend(u16 *rect, s32 inset, s32 colour, s32 blendMode);
 
 /* Draws the blended info box at (x, y) with two horizontal rules inside it. */
 void seVoiceInfoBoxDraw(s32 x, s32 y) {
-    u16 rect[4];
+    FontRect rect;
 
-    rect[0] = ((x + 0x6FF) << 4) + 8;
-    rect[1] = ((y + 0x71F) << 4) + 8;
-    rect[2] = ((x + 0x7BE) << 4) + 8;
-    rect[3] = ((y + 0x75E) << 4) + 8;
+    rect.left = ((x + 0x6FF) << 4) + 8;
+    rect.top = ((y + 0x71F) << 4) + 8;
+    rect.right = ((x + 0x7BE) << 4) + 8;
+    rect.bottom = ((y + 0x75E) << 4) + 8;
     fontQueueColorState(0x73221E1D);
-    xglFontDrawBoxBlend(rect, 2, 0x73312A29, 1);
-    rect[1] += 352;
+    xglFontDrawBoxBlend(&rect, 2, 0x73312A29, 1);
+    rect.top += 352;
     fontQueueColorState(0x73423732);
-    fontQueueLine(rect[0] + 32, rect[1], rect[2] - 32, rect[1]);
-    rect[1] += 288;
-    fontQueueLine(rect[0] + 32, rect[1], rect[2] - 32, rect[1]);
+    fontQueueLine(rect.left + 32, rect.top, rect.right - 32, rect.top);
+    rect.top += 288;
+    fontQueueLine(rect.left + 32, rect.top, rect.right - 32, rect.top);
 }
 
 typedef struct SeVoiceRecord {
@@ -904,7 +902,7 @@ void seVoiceRecordTableDraw(s32 voiceSlot, s32 kindSlot, s32 index) {
     s32 i;
     s32 recordRow;
     s32 k;
-    u16 rect[4];
+    FontRect rect;
     BattleStats *voiceSlotState;
 
     bailOut = 0;
@@ -1059,31 +1057,31 @@ void seVoiceRecordTableDraw(s32 voiceSlot, s32 kindSlot, s32 index) {
         ((SeVoiceRecordsView *) gSeVoiceState)->records[0].textId = 0;
         ((SeVoiceRecordsView *) gSeVoiceState)->recordCount = 1;
     }
-    rect[0] = (s16) 0x80F8;
-    rect[1] = 0x7898;
-    rect[2] = (s16) 0x8EF8;
-    rect[3] = ((((SeVoiceRecordsView *) gSeVoiceState)->recordCount * 17 + 0x79A) << 4) + 8;
+    rect.left = (s16) 0x80F8;
+    rect.top = 0x7898;
+    rect.right = (s16) 0x8EF8;
+    rect.bottom = ((((SeVoiceRecordsView *) gSeVoiceState)->recordCount * 17 + 0x79A) << 4) + 8;
     fontQueueColorState(0x73221E1D);
-    xglFontDrawBoxBlend(rect, 2, 0x73312A29, 1);
-    rect[1] += 0x70;
+    xglFontDrawBoxBlend(&rect, 2, 0x73312A29, 1);
+    rect.top += 0x70;
     for (recordRow = 0; recordRow < ((SeVoiceRecordsView *) gSeVoiceState)->recordCount + 1; recordRow++) {
         fontQueueColorState(0x73423732);
-        fontQueueLine((rect[0] + 0x20) & 0xFFFF, rect[1],
-                                                                   (rect[2] + 0xFFE0) & 0xFFFF, rect[1]);
-        rect[1] += 0x110;
+        fontQueueLine((rect.left + 0x20) & 0xFFFF, rect.top,
+                                                                   (rect.right + 0xFFE0) & 0xFFFF, rect.top);
+        rect.top += 0x110;
     }
 
-    rect[1] = 0x7938;
+    rect.top = 0x7938;
     for (recordRow = 0; recordRow < ((SeVoiceRecordsView *) gSeVoiceState)->recordCount; recordRow++) {
         if (((SeVoiceRecordsView *) gSeVoiceState)->records[recordRow].textId != 0) {
             fontQueueColorState(0x80545934);
-            xglFontDrawStringScaled((rect[0] + 0x70) & 0xFFFF, rect[1],
+            xglFontDrawStringScaled((rect.left + 0x70) & 0xFFFF, rect.top,
                           ((SeVoiceRecordsView *) gSeVoiceState)->records[recordRow].textId, 0xD);
-            rect[2] = rect[0] + 0x7E0;
-            rect[3] = rect[1];
-            fontDrawRotatedSpriteU160(&rect[2], 1, 0x110, 0xD0);
+            rect.right = rect.left + 0x7E0;
+            rect.bottom = rect.top;
+            fontDrawRotatedSpriteU160(&rect.right, 1, 0x110, 0xD0);
             fontQueueColorState(0x80626262);
-            xglFontDrawDigits((rect[0] + 0x710) & 0xFFFF, (rect[1] + 0xFFE0) & 0xFFFF,
+            xglFontDrawDigits((rect.left + 0x710) & 0xFFFF, (rect.top + 0xFFE0) & 0xFFFF,
                               ((SeVoiceRecordsView *) gSeVoiceState)->records[recordRow].savedValue, 0x10);
             if (((SeVoiceRecordsView *) gSeVoiceState)->records[recordRow].liveVoiceValue >
                 ((SeVoiceRecordsView *) gSeVoiceState)->records[recordRow].savedValue) {
@@ -1092,16 +1090,15 @@ void seVoiceRecordTableDraw(s32 voiceSlot, s32 kindSlot, s32 index) {
                        ((SeVoiceRecordsView *) gSeVoiceState)->records[recordRow].savedValue) {
                 fontQueueColorState(0x8016164A);
             }
-            xglFontDrawDigits((rect[0] + 0xCF0) & 0xFFFF, (rect[1] + 0xFFE0) & 0xFFFF,
+            xglFontDrawDigits((rect.left + 0xCF0) & 0xFFFF, (rect.top + 0xFFE0) & 0xFFFF,
                               ((SeVoiceRecordsView *) gSeVoiceState)->records[recordRow].liveVoiceValue, 0x10);
         }
-        rect[1] += 0x110;
+        rect.top += 0x110;
     }
 }
 
 void xglFontFlush(void);
 void xglFontSetDigitStep(s32 step);
-void xglFontSetAlphaScale(unsigned char scale);
 void fontQueueSpriteReset(void);
 void shardFieldUpdate(SeVoiceRecordsView *state);
 void xglFontFreeBuffer(void);
@@ -1221,14 +1218,14 @@ void xglFontPrintIndexed(s32 x, s32 y, const char *text);
 void func_0021FCE0(TiFrameSheet *sheet);
 void sheetFrameSetCellAlpha(TiFrameSheet *sheet, s32 index, u64 alpha);
 void fontDrawSprite16(s32 x, s32 y);
-void fontDrawRotatedSpriteU232(TiFramePos *rect, s32 a, s32 b, s32 c);
+void fontDrawRotatedSpriteU232(ScreenPoint *rect, s32 a, s32 b, s32 c);
 
 /* Draws the voice list, the selected voice values and the row/step panel; when voiceFlags bit 2 is set it
  * also draws the glyph strip and the record table through seVoiceRecordTableDraw. */
 void seVoicePanelDraw(s32 alpha) {
-    TiFramePos pos;
-    TiFramePos glyphPos;
-    TiFramePos rectPos;
+    ScreenPoint pos;
+    ScreenPoint glyphPos;
+    ScreenPoint rectPos;
     s32 i;
     s32 randomBase;
     u32 colour;
@@ -1258,7 +1255,7 @@ void seVoicePanelDraw(s32 alpha) {
     }
     ((SeVoiceFrameView *) gSeVoiceState)->frame.entryCount =
         ((SeVoiceFrameView *) gSeVoiceState)->voiceTable.filledEntryCount;
-    ((SeVoiceFrameView *) gSeVoiceState)->frame.frameBase =
+    ((SeVoiceFrameView *) gSeVoiceState)->frame.scrollEntry =
         ((SeVoiceFrameView *) gSeVoiceState)->voiceTable.pending;
     fontQueueColorState(0x80808080);
     xglFontSetAlphaScale(alpha & 0xFF);

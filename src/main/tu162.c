@@ -359,11 +359,6 @@ void fontQueuePoints(u16 *points, int pointCount) {
     queueCommit(record, queueWriteStart);
 }
 
-typedef struct ScreenPoint {
-    u16 x;
-    u16 y;
-} ScreenPoint;
-
 /* Queues a 0x4A header, then for each point from the last to the first: the colour of the next 4-bit index of nibbles
  * (looked up in colourTable and converted by fontColorModulateRgba), an RGBAQ record and the XYZ2 vertex of the point. Then
  * submits and restores the font state mask. */

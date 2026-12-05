@@ -4,10 +4,6 @@
 
 #include "shared.h"
 
-typedef signed char s8;
-
-typedef int s32;
-
 /* Screen rectangle in GS coordinates: left/top corner and right/bottom corner. */
 typedef struct FontRect {
     u16 left;
@@ -15,6 +11,12 @@ typedef struct FontRect {
     u16 right;
     u16 bottom;
 } FontRect;
+
+/* Screen position in GS coordinates. */
+typedef struct ScreenPoint {
+    u16 x;
+    u16 y;
+} ScreenPoint;
 
 /* GS coordinate of a screen cell: 16 sub-pixel units per cell, origin offset 0x6FF8 / 0x71F8. The snapped variants
    clear the low 3 bits (the 8-unit grid xglFontDrawStringScaled and xglFontDrawDigits position text on). */
@@ -27,6 +29,9 @@ typedef struct FontRect {
 /* Draws the tinted box of rect, then either its inner rect (blendMode set) or a sprite fill of the same rect.
    inset packs the x inset (high bits) and the y inset (low nibble). */
 void xglFontDrawBoxBlend(FontRect *rect, int inset, u32 colour, u32 blendMode);
+
+/* Draws rect as a framed rectangle at overlay level `level` with the default overlay colour. */
+void xglFontDrawDefault(FontRect *rect, s32 level);
 
 /* Same queue as fontQueueSpriteReset with another TEST record (ZTST 1, ALPHA 2 blend), an RGBAQ of 0 and one sprite. */
 void fontQueueSpriteBlack(void);

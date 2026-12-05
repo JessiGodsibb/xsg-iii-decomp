@@ -2,9 +2,6 @@
 #include "main/tu173.h"
 #include "main/tu162.h"
 
-typedef signed char s8;
-typedef int s32;
-
 typedef struct TiFrameBox {
     s16 left;
     s16 top;
@@ -12,11 +9,11 @@ typedef struct TiFrameBox {
     s16 bottom;
 } TiFrameBox;
 
-s32 sheetFramePosition(TiFramePos *position, TiFrameSheet *sheet, s32 animationTick) {
+s32 sheetFramePosition(ScreenPoint *position, TiFrameSheet *sheet, s32 entry) {
     s32 frame;
     s32 columns;
 
-    frame = animationTick - sheet->frameBase;
+    frame = entry - sheet->scrollEntry;
     if ((frame < 0) || (columns = sheet->columns, ((frame < (columns * sheet->rows)) == 0))) {
         return 0;
     }
@@ -31,16 +28,16 @@ void fontQueueRectTwoColors(FontRect *rect, u32 firstColour, u32 secondColour, u
 
 /* Highlights one cell: two half-width rectangles side by side, 0x170 high, each blended between
    mask and its colour without alpha (flags 0x1010, then 0x101). */
-void sheetFrameDrawHighlight(TiFrameSheet *sheet, s32 index, s32 mask)
+void sheetFrameDrawHighlight(TiFrameSheet *sheet, s32 entry, s32 mask)
 {
   FontRect rect;
   u32 halfWidth;
   u32 rgb;
 
   /* sheetFramePosition writes x/y straight into the rectangle's left/top halfwords (same layout).
-     The plain form, a local TiFramePos copied into rect.left/top, adds a stack slot and two stores
+     The plain form, a local ScreenPoint copied into rect.left/top, adds a stack slot and two stores
      (frame 0x30 -> 0x40) and misses. */
-  if (sheetFramePosition((TiFramePos *) &rect, sheet, index) != 0)
+  if (sheetFramePosition((ScreenPoint *) &rect, sheet, entry) != 0)
   {
     rgb = mask & COLOUR_RGB_MASK;
     halfWidth = (u16) ((sheet->cellWidthC + (sheet->cellWidthA + sheet->cellWidthB)) - 0x40) >> 1;
@@ -59,14 +56,14 @@ s32 xglFontPrintExtendedColor();
 s32 xglFontPrintTitle();
 s32 xglFontPrintIndexed();
 
-void sheetFrameDrawText(TiFrameSheet *sheet, s32 animationTick, u32 color, const char *text)
+void sheetFrameDrawText(TiFrameSheet *sheet, s32 entry, u32 color, const char *text)
 {
-  TiFramePos pos;
+  ScreenPoint pos;
   s32 offsetX;
   u32 packedColor;
 
   packedColor = color;
-  if ((text != 0) && (sheetFramePosition(&pos, sheet, animationTick) != 0))
+  if ((text != 0) && (sheetFramePosition(&pos, sheet, entry) != 0))
   {
     xglFontPrintTitle();
     xglFontPrintEscapeByte(0xF);
@@ -80,13 +77,13 @@ void sheetFrameDrawText(TiFrameSheet *sheet, s32 animationTick, u32 color, const
 void fontQueueColorState(int mask);
 s32 xglFontDrawDigitsLower();
 
-void sheetFrameDrawValue(TiFrameSheet *sheet, s32 animationTick, s32 mask, s32 displayValue)
+void sheetFrameDrawValue(TiFrameSheet *sheet, s32 entry, s32 mask, s32 displayValue)
 {
-  TiFramePos pos;
+  ScreenPoint pos;
   s32 middleCellWidth;
   int shift;
 
-  if (sheetFramePosition(&pos, sheet, animationTick) != 0)
+  if (sheetFramePosition(&pos, sheet, entry) != 0)
   {
     fontQueueColorState(mask);
     middleCellWidth = sheet->cellWidthB;
@@ -98,14 +95,14 @@ void sheetFrameDrawValue(TiFrameSheet *sheet, s32 animationTick, s32 mask, s32 d
 /* Same shape as sheetFrameDrawValue, but reads the second value column (+0x0F)
  * instead of the first (+0x0E), and splits the middle widths differently. The shift count is a
  * variable as in sheetFrameDrawValue (the original shifts with srl). */
-void sheetFrameDrawValueB(TiFrameSheet *sheet, s32 animationTick, s32 mask, s32 displayValue)
+void sheetFrameDrawValueB(TiFrameSheet *sheet, s32 entry, s32 mask, s32 displayValue)
 {
-  TiFramePos pos;
+  ScreenPoint pos;
   s32 middleCellWidth;
   s32 widthSum;
   int shift;
 
-  if (sheetFramePosition(&pos, sheet, animationTick) != 0)
+  if (sheetFramePosition(&pos, sheet, entry) != 0)
   {
     fontQueueColorState(mask);
     widthSum = sheet->cellWidthB + sheet->cellWidthA;
@@ -126,7 +123,7 @@ void sheetFrameDrawBox(TiFrameSheet *sheet)
   u16 top;
   s32 left;
   s32 yOffset;
-  s16 frameBase;
+  s16 scrollEntry;
 
   rows = sheet->rows;
   top = sheet->originY;
@@ -134,10 +131,10 @@ void sheetFrameDrawBox(TiFrameSheet *sheet)
   box.right = left + 0x100;
   yOffset = (rows * 0x160) + 0x1F0;
   box.bottom = top + yOffset;
-  frameBase = sheet->frameBase;
+  scrollEntry = sheet->scrollEntry;
   box.left = left;
   box.top = top;
-  func_0021B740(&box.left, sheet->entryCount, rows, frameBase);
+  func_0021B740(&box.left, sheet->entryCount, rows, scrollEntry);
 }
 
 void fontQueueLine(u16 startX, u16 startY, u16 endX, u16 endY);
@@ -182,10 +179,10 @@ void sheetFrameDrawLabelColumn(TiFrameSheet *sheet)
 
 s32 xglFontQueueHighlightPanel();
 
-void sheetFrameDrawMarker(TiFrameSheet *sheet, s32 animationTick) {
-    TiFramePos pos;
+void sheetFrameDrawMarker(TiFrameSheet *sheet, s32 entry) {
+    ScreenPoint pos;
 
-    if (sheetFramePosition(&pos, sheet, animationTick) != 0) {
+    if (sheetFramePosition(&pos, sheet, entry) != 0) {
         xglFontQueueHighlightPanel((sheet->originX + 0xFFC0) & 0xFFFF, (pos.y + 0x20) & 0xFFFF, 0, 0x80);
     }
 }
