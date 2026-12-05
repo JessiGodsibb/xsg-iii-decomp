@@ -157,8 +157,6 @@ void saveScreenSetMenu(SaveMenuCallback menu, SaveDrawCallback draw) {
     screen->displayState = 1;
 }
 
-void setSteppedValue(s32 stepped, s32 value, s32 target);
-
 /*
  * Makes draw the current screen when it changed (the old one fades out), and steps the file list
  * alpha values. Falls through without a return value.
@@ -170,8 +168,8 @@ int saveScreenSetDraw(SaveDrawCallback draw) {
 
     screen = gSaveScreen;
     if (draw != screen->draw) {
-        setSteppedValue((s32) &screen->fileList.fadingAlpha, screen->fileList.drawAlpha, 0);
-        setSteppedValue((s32) &gSaveScreen->fileList.drawAlpha, 0, 0x80);
+        setSteppedValue(&screen->fileList.fadingAlpha, screen->fileList.drawAlpha.level, 0);
+        setSteppedValue(&gSaveScreen->fileList.drawAlpha, 0, 0x80);
         last = gSaveScreen;
         previousDraw = last->draw;
         last->draw = draw;
@@ -1707,15 +1705,15 @@ void saveScreenDraw(void) {
     shardFieldUpdate(gSaveScreen->fields);
     xglFontFreeBuffer();
     if (gSaveScreen->drawFading != 0 &&
-        gSaveScreen->fileList.fadingAlpha != 0) {
+        gSaveScreen->fileList.fadingAlpha.level != 0) {
         gSaveScreen
-            ->drawFading(gSaveScreen->fileList.fadingAlpha);
+            ->drawFading(gSaveScreen->fileList.fadingAlpha.level);
         xglFontResetState();
     }
     if (gSaveScreen->draw != 0 &&
-        gSaveScreen->fileList.drawAlpha != 0) {
+        gSaveScreen->fileList.drawAlpha.level != 0) {
         gSaveScreen
-            ->draw(gSaveScreen->fileList.drawAlpha);
+            ->draw(gSaveScreen->fileList.drawAlpha.level);
         xglFontResetState();
     }
     xglFontSetAlphaScale(0x80);
@@ -1998,8 +1996,6 @@ s32 saveScreenSession(s32 mode) {
 typedef struct CardResultWord {
     s32 result;
 } CardResultWord;
-
-void stepValueTowardTarget(void *value);
 
 /* One frame of the save screen: the card result, the list alphas and the fade, then the menu callback. */
 void saveScreenStepFrame(void) {

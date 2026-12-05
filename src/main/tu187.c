@@ -48,11 +48,6 @@ void seMenuBlockClear(SeTableBlock *cellBlock) {
     D_00550BE0 = 0;
 }
 
-typedef struct SteppedValue {
-    s16 level;
-    s16 targetLevel;
-} SteppedValue;
-
 typedef struct SeVoiceTailBlock {
     const char *title; /* 0x00: messageTextGet(84) */
     u8 unk04[0x8];
@@ -214,7 +209,6 @@ void statusBlockFrameUpdate(void);
 void shardFieldInit(void *field);
 void mcModuleReset(void);
 void seVoiceSceneEnter(s32 scene);
-void setSteppedValue(void *stepped, s32 a, s32 b);
 void xglPadSetRepeat(s32 port, s32 mask, s32 delay, s32 interval);
 
 typedef struct CdPath {
@@ -417,7 +411,6 @@ typedef struct SeVoicePlaybackView {
 #define gSeVoicePlayback ((SeVoicePlaybackView *) gSeVoiceState)
 
 void seVoiceStartDefault(unsigned int handle);
-void setSteppedTarget(SteppedValue *, s32);
 
 /* Phase of a unit: its phase field, plus 5 when ctrl bit 12 is set. */
 #define unitPhase(u) ((u)->phaseMenu.cursor + (((u)->ctrl >> 12) & 1 ? 5 : 0))
@@ -562,7 +555,6 @@ s32 func_002282A0(u8);
 void movieStartPlayback(void *, s32);
 s32 statusHeaderIsReadyMode20(void);
 s32 statusHeaderIsReadyMode40(void);
-void stepValueTowardTarget(SteppedValue *);
 void statusReadSync(u8 *, s32);
 
 /* Per-frame voice unit update: steps its levels, reacts to the status header flags and advances the unit by its mode. */
