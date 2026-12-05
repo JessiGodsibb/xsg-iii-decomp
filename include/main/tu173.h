@@ -38,6 +38,9 @@ typedef struct TiFrameSheet {
 /* Writes the position of frame animationTick - frameBase to position (when non-null); returns 0 when that frame is
    outside the grid. */
 s32 sheetFramePosition(TiFramePos *position, TiFrameSheet *sheet, s32 animationTick);
+/* The colour bytes of a 0xAABBGGRR mask, without its alpha byte. */
+#define COLOUR_RGB_MASK 0xFFFFFF
+
 void sheetFrameDrawHighlight(TiFrameSheet *sheet, s32 index, s32 mask);
 void sheetFrameDrawText(TiFrameSheet *sheet, s32 animationTick, u32 color, const char *text);
 void sheetFrameDrawValue(TiFrameSheet *sheet, s32 animationTick, s32 mask, s32 displayValue);
