@@ -1,6 +1,9 @@
 #include "common.h"
-
-INCLUDE_ASM("asm/main/nonmatchings/tu182", func_00225BD8);
+#include "main/tu176.h"
+#include "main/tu185.h"
+#include "main/tu175.h"
+#include "main/tu182.h"
+#include "main/xgl_cd_clock.h"
 
 typedef signed char s8;
 typedef unsigned char u8;
@@ -23,12 +26,18 @@ typedef struct SceneRecord {
 
 typedef struct SaveLoadMenu {
     SceneRecord *activeRecord;
-    u8 pad_04[0xA04];
+    u8 pad_04[0x880 - 0x4];
+    PagedTable rosterTable;             /* 0x880 */
+    u8 pad_8bc[0xA08 - 0x8BC];
     u8 requestedMode;
     u8 swapTargets;
     SteppedValue primaryStep;
     SteppedValue secondaryStep;
-    u8 pad_0A12[0x10D6 - 0xA12];
+    u8 pad_0A12[0xDA0 - 0xA12];
+    s32 selectedRosterId;               /* 0xDA0 */
+    u8 pad_da4[0x10CE - 0xDA4];
+    u16 voiceControlBits;               /* 0x10CE */
+    u8 pad_10d0[0x10D6 - 0x10D0];
     s8 pendingMode;
     u8 activeMode;
 } SaveLoadMenu;
@@ -36,6 +45,22 @@ typedef struct SaveLoadMenu {
 /* gSaveLoadMenuStorage is gSaveLoadMenu (pointer to the 0x10E0-byte menu block, allocated by seEngineAllocate). */
 extern SaveLoadMenu *gSaveLoadMenuStorage;
 void setSteppedTarget(SteppedValue *stepped, s16 target);
+
+void sceneSetSwapTargets(s32 shouldSwap) {
+    SaveLoadMenu *menu = gSaveLoadMenuStorage;
+    s16 oldGoal;
+    u16 swapGoal;
+    s32 swap;
+
+    swap = shouldSwap > 0;
+    if (menu->swapTargets != swap) {
+        oldGoal = menu->primaryStep.steppedGoal;
+        swapGoal = menu->secondaryStep.steppedGoal;
+        menu->swapTargets = swap;
+        menu->secondaryStep.steppedGoal = oldGoal;
+        menu->primaryStep.steppedGoal = swapGoal;
+    }
+}
 
 void sceneSetStepTargets(s32 activeStepTarget) {
 
@@ -66,7 +91,26 @@ void sceneSetActiveRecord(SceneRecord *recordToActivate) {
     }
 }
 
-INCLUDE_ASM("asm/main/nonmatchings/tu182", func_00225CC0);
+/* Mirrors setupFlags bits 0x8 and 0x10 into voiceControlBits bits 0x1 and 0x2, then forwards the request to
+   mcStateSetupRequest. The menu pointer is read in each arm of the first test and kept for the second: the
+   original loads the global once per arm and never again. */
+void sceneMcStateSetupRequest(s32 setupFlags, const char *id) {
+    SaveLoadMenu *menu;
+
+    if (setupFlags & 8) {
+        menu = gSaveLoadMenuStorage;
+        menu->voiceControlBits |= 1;
+    } else {
+        menu = gSaveLoadMenuStorage;
+        menu->voiceControlBits &= ~1;
+    }
+    if (setupFlags & 0x10) {
+        menu->voiceControlBits |= 2;
+    } else {
+        menu->voiceControlBits &= ~2;
+    }
+    mcStateSetupRequest(setupFlags, id);
+}
 
 void sceneCommitMode(void) {
     gSaveLoadMenuStorage->pendingMode = 0;
@@ -74,21 +118,68 @@ void sceneCommitMode(void) {
 
 }
 
-INCLUDE_ASM("asm/main/nonmatchings/tu182", func_00225D38);
+/* Moves the rosterTable cursor one entry per step until its roster id is not one of the ids 8..12 the cursor may not
+   select, and stores that id in selectedRosterId. */
+void sceneRosterCursorSkipReserved(s32 stepBackward) {
+    s32 rosterId;
 
-INCLUDE_ASM("asm/main/nonmatchings/tu182", func_00225DB8);
+    rosterId = battleRosterEntryIdGet(gSaveLoadMenuStorage->rosterTable.cursor, 0);
+    while (rosterId >= BATTLE_ROSTER0_CURSOR_ENTRY_ID_LIMIT && rosterId < BATTLE_ROSTER1_FIRST_ENTRY_ID) {
+        if (stepBackward != 0) {
+            pagedTableMoveCursor(&gSaveLoadMenuStorage->rosterTable, -1);
+        } else {
+            pagedTableMoveCursor(&gSaveLoadMenuStorage->rosterTable, 1);
+        }
+        rosterId = battleRosterEntryIdGet(gSaveLoadMenuStorage->rosterTable.cursor, 0);
+    }
+    gSaveLoadMenuStorage->selectedRosterId = rosterId;
+}
 
-INCLUDE_ASM("asm/main/nonmatchings/tu182", func_00225E50);
+/* Sets voiceControlBits 0x20 and marks (key flag 0x100) every rosterTable entry whose roster id is one of 8..12. */
+void sceneLockRosterEntries(void) {
+    s32 filledEntryCount = gSaveLoadMenuStorage->rosterTable.filledEntryCount;
+    s32 i;
+    s32 id;
+
+    gSaveLoadMenuStorage->voiceControlBits |= 0x20;
+    for (i = 0; i < filledEntryCount; i++) {
+        id = battleRosterEntryIdGet(i, 0);
+        if (id >= BATTLE_ROSTER0_CURSOR_ENTRY_ID_LIMIT && id < BATTLE_ROSTER1_FIRST_ENTRY_ID) {
+            PagedTable *table = &gSaveLoadMenuStorage->rosterTable;
+
+            if (table->capacity != 0) {
+                table->entryKeys[i].flags |= 0x100;
+            }
+        }
+    }
+}
+
+/* Clears voiceControlBits 0x20 and key flag 0x100 of every rosterTable entry. */
+void sceneUnlockRosterEntries(void) {
+    s32 filledEntryCount = gSaveLoadMenuStorage->rosterTable.filledEntryCount;
+    s32 i;
+
+    gSaveLoadMenuStorage->voiceControlBits &= ~0x20;
+    for (i = 0; i < filledEntryCount; i++) {
+        PagedTable *table = &gSaveLoadMenuStorage->rosterTable;
+        /* the original keeps the mask -0x101 in a register (and, not andi): plain "flags &= ~0x100" compiles to
+           andi 0xFEFF */
+        s32 disabledMask = ~0x100;
+
+        if (table->capacity != 0) {
+            table->entryKeys[i].flags &= disabledMask;
+        }
+    }
+}
 
 void bufferCursorClear(void);
 void xcClearPayloadSections(void);
-s32 func_00225780(void);
 
 void sceneReset(void) {
     gSaveLoadMenuStorage = 0;
     bufferCursorClear();
     xcClearPayloadSections();
-    func_00225780();
+    xglMcOptionsReset();
 }
 
 s32 fontQueueColorState(s32 value);

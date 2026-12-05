@@ -2,6 +2,9 @@
 #include "main/tu176.h"
 #include "main/tu160.h"
 #include "main/tu185.h"
+#include "main/tu174.h"
+#include "main/tu175.h"
+#include "main/xgl_cd_clock.h"
 
 extern char *gFontEscapeBuffer;
 void sprintf();
@@ -186,8 +189,6 @@ void streamFrameSpriteSubmit(s32 x, s32 y, s32 packetRefAddress, s32 colour) {
 }
 
 s32 messageTextGet(s32);
-void sheetSetIndex(s32);
-void mcStateSetupRequest(s32, s32);
 
 void setStreamActive(s32 enableStream) {
     s32 primarySheetHandle;
@@ -253,7 +254,6 @@ void streamPlayerShutdown(void) {
 
 s32 saveStateIndexGet(void);
 void mcModuleReset(void);
-void sheetStateReset(void);
 void setStreamActive(s32 enableStream);
 void xglPadSetRepeat(s32 a, s32 b, s32 c, s32 d);
 extern u16 gStreamTrackTable[][4];
@@ -409,7 +409,6 @@ void shardFieldUpdate(void *block);
 s32 colorModulateByte(u8 level, u8 flag);
 u8 statusByte0Get(void);
 u8 statusByte1Get(void);
-void sheetDrawFrame(s32);
 void mcStateSeekEntry(s32);
 void func_0021A7E0(s32, s32, s32, s32);
 void func_0021ABB0(s32, s32, s32, s32);
@@ -576,8 +575,6 @@ extern s8 gVsyncsPerFrame;
 void seVoiceStartDefault(unsigned int handle);
 s32 statusHeaderIsReadyMode20(void);
 s32 statusHeaderIsReadyMode40(void);
-void func_00220E00(void);
-void func_002209C0(void);
 
 /* Per-frame stream update: fade timers, ring movement from the status header, slot fades and the play/stop state. */
 void streamPlayerUpdate(void) {
@@ -693,8 +690,8 @@ void streamPlayerUpdate(void) {
             streamPlayer()->playState = 0;
         }
     }
-    func_00220E00();
-    func_002209C0();
+    keyGuideUpdate();
+    sheetUpdate();
 }
 
 s32 statusHeaderTestFlags(void);
@@ -725,7 +722,6 @@ s32 streamPlayerRunLoop(void) {
 
 void memPoolInit(s32 base, s32 size);
 void memPoolReset();
-void func_00225938(s32 a, s16 b, s32 c);
 s32 runDecodePipeline();
 
 s32 runStreamPlayback(void) {
@@ -745,7 +741,7 @@ s32 runStreamPlayback(void) {
     if (gStreamTrackIndex != 0xFF) {
         trackRecord = &((u32 *) gStreamTrackTable)[gStreamTrackIndex * 2];
         trackRecordWord = trackRecord[0];
-        func_00225938(trackRecordWord & 0x3FFF, ((s16 *) trackRecord)[1], (trackRecordWord >> 0xE) & 3);
+        sceneEnterWithReturn(trackRecordWord & 0x3FFF, ((s16 *) trackRecord)[1], (trackRecordWord >> 0xE) & 3);
     }
     return pipelineResult;
 }

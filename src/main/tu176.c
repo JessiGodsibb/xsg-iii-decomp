@@ -296,20 +296,19 @@ void tableSelectValue(s32 drawEntry) {
     func_002BE480(drawEntry);
 }
 
-void func_00220130(TiFrameSheet *sheet, s32 index, s32 mask);
 
 /* Sets the sheet cell's colour mask to 0xE3FF5F with the given alpha in the top byte. alpha is 64-bit: with an s32
    or u8 parameter the compiler drops the original's andi/dsll/dsra32 steps, and a (u8) cast in place of the mask
    makes the function 8 bytes longer. */
 void sheetFrameSetCellAlpha(TiFrameSheet *sheet, s32 index, u64 alpha)
 {
-    func_00220130(sheet, index, (s32)(((alpha & 0xFF) << 24) | 0xE3FF5F));
+    sheetFrameDrawHighlight(sheet, index, (s32)(((alpha & 0xFF) << 24) | 0xE3FF5F));
 }
 
-extern s8 D_0055144A;
+extern s8 gSheetOffset;
 
 s32 sheetLatchedPositionGet(void) {
-    return D_0055144A;
+    return gSheetOffset;
 }
 
 extern u8 gSaveAbortFlag;
@@ -354,8 +353,8 @@ void newGameStateReset(void)
     itemCountSet(2, 0x4D, 1);
   }
   gSaveGameHeader.fileIndex = -1;
-  gXglMcAgedEntries.newGameCounters[0] = 0;
-  gXglMcAgedEntries.newGameCounters[1] = 0;
+  gXglMcAgedEntries.saveCount = 0;
+  gXglMcAgedEntries.map1DB0SaveCount = 0;
   gXglMcAgedEntries.newGameClearedFlag4A = 0;
   gXglMcAgedEntries.newGameClearedFlag4B = 0;
   memset(gXglMcAgedEntries.newGameClearedRegion1330, 0, sizeof(gXglMcAgedEntries.newGameClearedRegion1330));

@@ -1,5 +1,7 @@
 #include "common.h"
+#include "main/tu174.h"
 #include "shared.h"
+#include "main/tu175.h"
 typedef signed char s8;
 typedef int s32;
 #include "main/xc_decode.h"
@@ -248,9 +250,6 @@ s32 soundTableValueGet(s32 subtableIndex);
 void sineWavesAdvance();
 void seVoiceStatusUpdateFromPad();
 void mcClearSetupStatus();
-void func_00220B90(s32 a, s32 b);
-void func_00220D28();
-void sheetSetIndex(s32 recordIndex);
 void planeObjectLoadTableRecord(void);
 void stateObjectSetup(void);
 void func_002D3F70(void);
@@ -267,12 +266,12 @@ void func_002D3D38(void) {
     switch (gSoundDriver[0].pollStatus) {
     case 0:
         mcClearSetupStatus();
-        func_00220B90(gSoundDriver[0].unk_00, gSoundDriver[0].unk_04);
-        func_00220B90(gSoundDriver[0].unk_08, gSoundDriver[0].unk_0C);
-        func_00220B90(gSoundDriver[0].unk_10, gSoundDriver[0].unk_14);
-        func_00220B90(gSoundDriver[0].unk_28, gSoundDriver[0].unk_2C);
-        func_00220B90(gSoundDriver[0].unk_30, gSoundDriver[0].unk_34);
-        func_00220D28();
+        keyGuideAddEntry(gSoundDriver[0].unk_00, gSoundDriver[0].unk_04);
+        keyGuideAddEntry(gSoundDriver[0].unk_08, gSoundDriver[0].unk_0C);
+        keyGuideAddEntry(gSoundDriver[0].unk_10, gSoundDriver[0].unk_14);
+        keyGuideAddEntry(gSoundDriver[0].unk_28, gSoundDriver[0].unk_2C);
+        keyGuideAddEntry(gSoundDriver[0].unk_30, gSoundDriver[0].unk_34);
+        keyGuideCommit();
         func_002D4130();
         func_002D4710();
         break;
@@ -281,13 +280,13 @@ void func_002D3D38(void) {
         break;
     case 2:
         mcClearSetupStatus();
-        func_00220B90(gSoundDriver[0].unk_00, gSoundDriver[0].unk_04);
-        func_00220B90(gSoundDriver[0].unk_08, gSoundDriver[0].unk_0C);
-        func_00220B90(gSoundDriver[0].unk_18, gSoundDriver[0].unk_1C);
-        func_00220B90(gSoundDriver[0].unk_20, gSoundDriver[0].unk_24);
-        func_00220B90(gSoundDriver[0].unk_28, gSoundDriver[0].unk_2C);
-        func_00220B90(gSoundDriver[0].unk_30, gSoundDriver[0].unk_34);
-        func_00220D28();
+        keyGuideAddEntry(gSoundDriver[0].unk_00, gSoundDriver[0].unk_04);
+        keyGuideAddEntry(gSoundDriver[0].unk_08, gSoundDriver[0].unk_0C);
+        keyGuideAddEntry(gSoundDriver[0].unk_18, gSoundDriver[0].unk_1C);
+        keyGuideAddEntry(gSoundDriver[0].unk_20, gSoundDriver[0].unk_24);
+        keyGuideAddEntry(gSoundDriver[0].unk_28, gSoundDriver[0].unk_2C);
+        keyGuideAddEntry(gSoundDriver[0].unk_30, gSoundDriver[0].unk_34);
+        keyGuideCommit();
         stateObjectSetup();
         break;
     case 3:

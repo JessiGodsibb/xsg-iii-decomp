@@ -31,7 +31,9 @@ typedef struct SefEntryTable {
 /* .data word at 0x3E46B0; the object is larger than the -G8 small-data limit, so it is addressed absolutely. */
 typedef struct SefFlagBlock {
     int flags;                  /* +0x00 */
-    unsigned char unmodeled_04[0x0C];
+    unsigned char unmodeled_04[0x08 - 0x04];
+    short mapId;                /* +0x08: the current map (0x1DB0 counts in the save image pack) */
+    unsigned char unmodeled_0A[0x10 - 0x0A];
 } SefFlagBlock;
 
 extern SefFlagBlock gGameLoopRuntimeStorage;

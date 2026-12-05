@@ -1,4 +1,5 @@
 #include "common.h"
+#include "main/tu174.h"
 #include "main/tu176.h"
 #include "main/tu177.h"
 #include "main/tu185.h"
@@ -78,7 +79,6 @@ INCLUDE_ASM("asm/main/nonmatchings/tu183", func_00227B60);
 
 s32 sprintf(s32, s32, s32);
 s32 messageTextGet(s32);
-s32 sheetSetIndex(s32);
 
 void movieStartPlayback(s32 movieId, s32 audioTrack) {
     s32 videoStream;

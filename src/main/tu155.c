@@ -8,6 +8,8 @@
 #include "main/tu177.h"
 #include "ov02/battle_unit_slots.h"
 #include "main/tu060.h"
+#include "main/tu175.h"
+#include "main/tu178.h"
 
 typedef struct StateBudget {
     /* 0x00 */ s32 amountA;
@@ -76,10 +78,9 @@ s32 memset(void *dest, s32 value, s32 size);
  * the argument and returns 1. Destroyed by destroyStateBlock. */
 s32 createStateBlock(s32 blockFlagBits) {
     extern StateBlock *gBudgetDisplayBlock;
-    extern s32 func_00224600(s32);
     void *stateBlockMemory;
 
-    func_00224600(0);
+    inventoryMoneyAdd(0);
     completionBlockClear();
     bufferPointersRewind();
     stateBlockMemory = memPoolAlloc(0x470);
@@ -576,10 +577,9 @@ void scaledAmountsDecay(void) {
 }
 
 /* Takes amount from the remaining amount of the budget that gBudgetDisplayBlock points to (clamped at zero) and passes the
- * amount taken to func_00224600. */
+ * amount taken to inventoryMoneyAdd. */
 void stateBlockConsume(u32 consumeAmount) {
     extern StateBlock *gBudgetDisplayBlock;
-    extern s32 func_00224600();
     u32 remainingBefore;
     u32 remainingAfter;
     u32 takenAmount;
@@ -595,12 +595,10 @@ void stateBlockConsume(u32 consumeAmount) {
         stateBudget->remainingAmount = 0U;
         takenAmount = remainingBefore;
     }
-    func_00224600(takenAmount);
+    inventoryMoneyAdd(takenAmount);
 }
 
 void mcClearSetupStatus(void);
-void func_00220B90(s32, s32);
-void func_00220D28(void);
 
 /* Sets the block's mode and resets its phase and counter, then sets the two message slots for the mode. */
 void budgetDisplaySetMode(s32 mode) {
@@ -612,22 +610,22 @@ void budgetDisplaySetMode(s32 mode) {
     switch (mode) {
     case 0:
         mcClearSetupStatus();
-        func_00220B90(0x40, messageTextGet(0x9E));
-        func_00220B90(0x20, messageTextGet(0x9F));
-        func_00220D28();
+        keyGuideAddEntry(0x40, messageTextGet(0x9E));
+        keyGuideAddEntry(0x20, messageTextGet(0x9F));
+        keyGuideCommit();
         return;
     case 1:
         mcClearSetupStatus();
-        func_00220B90(0x40, messageTextGet(0x9F));
-        func_00220B90(0x20, 0);
-        func_00220D28();
+        keyGuideAddEntry(0x40, messageTextGet(0x9F));
+        keyGuideAddEntry(0x20, 0);
+        keyGuideCommit();
         gBudgetDisplayBlock->phase = 2;
         break;
     case 2:
         mcClearSetupStatus();
-        func_00220B90(0x40, messageTextGet(0xA0));
-        func_00220B90(0x20, messageTextGet(0x9F));
-        func_00220D28();
+        keyGuideAddEntry(0x40, messageTextGet(0xA0));
+        keyGuideAddEntry(0x20, messageTextGet(0x9F));
+        keyGuideCommit();
         break;
     }
 }
@@ -748,7 +746,6 @@ void entryMessageReset(void) {
 s32 blockStatusBitsGet(void);
 s32 statusHeaderIsReadyMode20(void);
 s32 statusHeaderIsReadyMode40(void);
-void func_00220E00(void);
 
 extern s8 gVsyncsPerFrame;
 
@@ -776,7 +773,7 @@ void budgetDisplayUpdate(void) {
     s32 fontAlphaStep;
 
     fontAlphaStep = gVsyncsPerFrame << 4;
-    func_00220E00();
+    keyGuideUpdate();
     if ((s8) gBudgetDisplayBlock.block->fontAlpha[3] >= 0) {
         gBudgetDisplayBlock.block->fontAlpha[3] += fontAlphaStep;
     }
@@ -814,9 +811,9 @@ void budgetDisplayUpdate(void) {
                 gBudgetDisplayBlock.block->counter = 0;
                 gBudgetDisplayBlock.block->phase = BUDGET_DRAIN_PHASE_FINISH;
                 mcClearSetupStatus();
-                func_00220B90(64, messageTextGet(159));
-                func_00220B90(32, 0);
-                func_00220D28();
+                keyGuideAddEntry(64, messageTextGet(159));
+                keyGuideAddEntry(32, 0);
+                keyGuideCommit();
             }
             break;
         case BUDGET_DRAIN_PHASE_WAIT:
@@ -832,9 +829,9 @@ void budgetDisplayUpdate(void) {
                 gBudgetDisplayBlock.block->counter = 0;
                 gBudgetDisplayBlock.block->phase = BUDGET_DRAIN_PHASE_FINISH;
                 mcClearSetupStatus();
-                func_00220B90(64, messageTextGet(159));
-                func_00220B90(32, 0);
-                func_00220D28();
+                keyGuideAddEntry(64, messageTextGet(159));
+                keyGuideAddEntry(32, 0);
+                keyGuideCommit();
             }
             break;
         case BUDGET_DRAIN_PHASE_FINISH:
@@ -987,9 +984,9 @@ void budgetDisplayUpdate(void) {
                 gBudgetDisplayBlock.block->counter = 0;
                 gBudgetDisplayBlock.block->phase = BUDGET_DRAIN_PHASE_FINISH;
                 mcClearSetupStatus();
-                func_00220B90(64, messageTextGet(160));
-                func_00220B90(32, 0);
-                func_00220D28();
+                keyGuideAddEntry(64, messageTextGet(160));
+                keyGuideAddEntry(32, 0);
+                keyGuideCommit();
             }
             break;
         case BUDGET_DRAIN_PHASE_WAIT:
@@ -997,9 +994,9 @@ void budgetDisplayUpdate(void) {
                 gBudgetDisplayBlock.block->counter = 0;
                 gBudgetDisplayBlock.block->phase = BUDGET_DRAIN_PHASE_FINISH;
                 mcClearSetupStatus();
-                func_00220B90(64, messageTextGet(160));
-                func_00220B90(32, 0);
-                func_00220D28();
+                keyGuideAddEntry(64, messageTextGet(160));
+                keyGuideAddEntry(32, 0);
+                keyGuideCommit();
             } else {
                 s32 advancedCounter = gBudgetDisplayBlock.block->counter + 1;
                 gBudgetDisplayBlock.block->counter = advancedCounter;
@@ -1191,11 +1188,10 @@ void budgetRecordsTally(void) {
     }
 }
 
-s32 func_00224600(s32 amount);
 
 /* For each entry: takes the budget amounts (active entries) or the reserve amounts (later entries) through
  * func_A87E08 and func_A88360, then shows one message step for each step taken, from the entry's last step on.
- * Returns func_00224600 of the remaining budget amount. */
+ * Returns inventoryMoneyAdd of the remaining budget amount. */
 s32 entryLevelsApplyAll(void) {
     extern StateBlock *gBudgetDisplayBlock;
     s32 entryIndex;
@@ -1228,7 +1224,7 @@ s32 entryLevelsApplyAll(void) {
             entryIndex++;
         } while (entryIndex < entryCount);
     }
-    return func_00224600(gBudgetDisplayBlock->budget->remainingAmount);
+    return inventoryMoneyAdd(gBudgetDisplayBlock->budget->remainingAmount);
 }
 
 u32 func_AA1590(void);

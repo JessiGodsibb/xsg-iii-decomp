@@ -5,6 +5,7 @@
 #include "main/tu065.h"
 
 #include "main/tu007.h"
+#include "main/xgl_cd_clock.h"
 typedef int s32;
 
 typedef short s16;
@@ -17,12 +18,10 @@ void valueSlotChangeRequest(s16 slotId, s16 slotIndex);
 void sefFlagSetBit26(void);
 void xglFontSelectFinalCallback(s32 flag);
 void slotSetAllEnableBits(s32 mode);
-void xglClockSampleDayTime(void);
 void soundDriverSendOpcode2(void);
 void soundDriverSetOutputMode(s32 mode);
 void soundSlotSetLevelIfStill(s32 slot, s32 level);
 void gameClearRuntimeFlag(void);
-void func_00225B90(void);
 void soundDriverSetMode(s32 mode);
 void slotReleaseFixedSlots(void);
 void slotReleaseSlot1(void);
@@ -65,7 +64,7 @@ void gameLoopStartMenuUpdate(void) {
         gGameLoopRuntime.loopFlags &= ~LOOP_FLAG_START_MENU_OPEN;
         gameClearRuntimeFlag();
         slotSetAllEnableBits(0);
-        func_00225B90();
+        xglClockShiftStartTime();
         soundDriverSetMode(16);
         soundDriverSetOutputMode(0);
         soundSlotSetLevelIfStill(1, 0);
@@ -81,7 +80,7 @@ void gameLoopStartMenuUpdate(void) {
         gameClearRuntimeFlag();
         slotSetAllEnableBits(0);
         slotReleaseFixedSlots();
-        func_00225B90();
+        xglClockShiftStartTime();
         soundDriverFadeStop(0);
         soundDriverSetOutputMode(0);
         sefFlagSetBit26();
@@ -97,7 +96,7 @@ void gameLoopStartMenuUpdate(void) {
     gameClearRuntimeFlag();
     slotSetAllEnableBits(0);
     slotReleaseSlot1();
-    func_00225B90();
+    xglClockShiftStartTime();
     soundDriverSetMode(32);
     soundDriverSetOutputMode(0);
     seVoiceStartDefault(2);

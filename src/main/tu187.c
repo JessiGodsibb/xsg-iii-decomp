@@ -1,5 +1,7 @@
 #include "common.h"
 #include "main/tu176.h"
+#include "main/tu173.h"
+#include "main/tu172.h"
 #include "main/tu160.h"
 #include "main/tu169.h"
 #include "main/tu177.h"
@@ -9,6 +11,9 @@
 #include "ov02/battle_data_records.h"
 #include "main/tu060.h"
 #include "main/runtime.h"
+#include "main/tu174.h"
+#include "main/tu182.h"
+#include "main/tu175.h"
 
 /* The PagedTable entries of this screen hold ids (message ids, item ids, character ids and kinds), not pointers:
    they are stored with (void *) and read back with (s32). */
@@ -190,7 +195,6 @@ static s32 func_00237CB0(s32 flag, s32 key) {
 }
 
 void *memPoolAlloc(s32 size);
-s32 func_00224600(s32 arg);
 void completionBlockClear(void);
 void bufferPointersRewind(void);
 s32 xglCdReadFile(void *dst, void *aux, s32 a, s32 b);
@@ -206,10 +210,7 @@ void XenoActorDisp(void);
 void statusBlockFrameUpdate(void);
 void shardFieldInit(void *field);
 void mcModuleReset(void);
-void sheetStateReset(void);
 const char *messageTextGet(s32 id);
-void sheetSetIndex(void *text);
-void mcStateSetupRequest(s32 a, s32 b);
 void seVoiceSceneEnter(s32 scene);
 void setSteppedValue(void *stepped, s32 a, s32 b);
 void xglPadSetRepeat(s32 port, s32 mask, s32 delay, s32 interval);
@@ -253,7 +254,7 @@ s32 seVoiceScreenInit(s32 playMode) {
     CdPath cdFilePath;
     CdCommand cdCommand;
 
-    func_00224600(0);
+    inventoryMoneyAdd(0);
     completionBlockClear();
     pagedTablePoolInit();
     bufferPointersRewind();
@@ -360,28 +361,6 @@ void cdStateDestroy(void) {
     gSeVoiceState = 0;
 }
 
-typedef struct SeVoiceBox {
-    const char *title; /* 0x00 */
-    union {
-        const char *textA;
-        s32 textAId;
-    };
-    union {
-        const char *textB;
-        s32 textBId;
-    };
-    u8 colour; /* 0x0C */
-    u8 unk_0D;
-    u8 unk_0E;
-    u8 unk_0F;
-    u16 x; /* 0x10 */
-    u16 y;
-    u16 width;
-    u16 height;
-    u16 margin;
-    u8 unk_1A[6];
-} SeVoiceBox;
-
 typedef struct SeVoiceCtrlBits {
     u32 state : 4;
     u32 previousState : 4;
@@ -399,7 +378,7 @@ typedef struct SeVoiceUnit {
     SteppedValue levelB;
     u8 flag84;
     u8 unk_85[0x3];
-    SeVoiceBox box;
+    TiFrameSheet box;
     union {
         u32 ctrl;
         SeVoiceCtrlBits bits;
@@ -437,11 +416,6 @@ typedef struct SeVoicePlaybackView {
 
 void seVoiceStartDefault(unsigned int handle);
 void setSteppedTarget(SteppedValue *, s32);
-void tiSheetCopyFields(void *, void *);
-extern void sceneShowMsgPairD7();
-extern void sceneShowMsgPairE7();
-extern void sceneShowMsgPairE5();
-extern void sceneShowMsgPairE8();
 
 /* Phase of a unit: its phase field, plus 5 when ctrl bit 12 is set. */
 #define unitPhase(u) ((u)->phaseMenu.cursor + (((u)->ctrl >> 12) & 1 ? 5 : 0))
@@ -529,38 +503,38 @@ void seVoiceUnitSetMode(s32 unitMode) {
             15, (((unit->ctrl >> 8) & 0xF) == 0 && ((u32) (phase - 2) < 3u || phase == 10))
                     ? messageTextGet(0x21)
                     : 0);
-        unit->box.x = 0x80F8;
-        unit->box.y = 0x7A88;
-        unit->box.colour = 1;
-        unit->box.unk_0D = 10;
-        unit->box.unk_0E = 2;
-        unit->box.unk_0F = 2;
+        unit->box.originX = 0x80F8;
+        unit->box.originY = 0x7A88;
+        unit->box.columns = 1;
+        unit->box.rows = 10;
+        unit->box.valueColumn = 2;
+        unit->box.valueColumnB = 2;
         if ((unit->ctrl >> 12) & 1) {
             if (unit->phaseMenu.cursor == 4) {
-                unit->box.width = 0x900;
-                unit->box.height = 0x200;
-                unit->box.margin = 0x200;
+                unit->box.cellWidthA = 0x900;
+                unit->box.cellWidthB = 0x200;
+                unit->box.cellWidthC = 0x200;
                 unit->box.title = 0;
-                unit->box.textA = messageTextGet(0xE3);
+                unit->box.messageText = messageTextGet(0xE3);
                 unit->box.textB = messageTextGet(0x53);
                 unit->flag84 = 2;
                 break;
             } else if (unit->phaseMenu.cursor == 5) {
-                unit->box.width = 0x900;
-                unit->box.height = 0x200;
-                unit->box.margin = 0x200;
+                unit->box.cellWidthA = 0x900;
+                unit->box.cellWidthB = 0x200;
+                unit->box.cellWidthC = 0x200;
                 unit->box.title = 0;
-                unit->box.textA = messageTextGet(0xEF);
+                unit->box.messageText = messageTextGet(0xEF);
                 unit->box.textB = messageTextGet(0x53);
                 unit->flag84 = 3;
                 break;
             }
         }
-        unit->box.width = 0xB00;
-        unit->box.height = 0x200;
-        unit->box.margin = 0;
+        unit->box.cellWidthA = 0xB00;
+        unit->box.cellWidthB = 0x200;
+        unit->box.cellWidthC = 0;
         unit->box.title = 0;
-        unit->box.textA = messageTextGet(0x53);
+        unit->box.messageText = messageTextGet(0x53);
         unit->box.textB = 0;
         unit->flag84 = 1;
         break;
@@ -588,7 +562,6 @@ s32 statusHeaderIsReadyMode20(void);
 s32 statusHeaderIsReadyMode40(void);
 void stepValueTowardTarget(SteppedValue *);
 void statusReadSync(u8 *, s32);
-void tiSheetCopyTrailingField(void *, void *);
 
 /* Per-frame voice unit update: steps its levels, reacts to the status header flags and advances the unit by its mode. */
 void seVoiceUnitUpdate(void) {
@@ -1136,7 +1109,6 @@ void func_0021ABB0(s32 a0, s32 a1, s32 a2, s32 a3);
 void func_0021CB90(s32 a0, s32 a1, void *a2, s32 a3);
 void xglFontResetState(void);
 void seVoicePanelDraw(s32 alpha);
-void sheetDrawFrame(s32 frame);
 void mcStateSeekEntry(s32 value);
 
 /* Draws one frame of the voice screen: fade alpha from fadePhase, the sheets and glyph overlays, the
@@ -1220,39 +1192,14 @@ void seVoiceScreenDraw(void) {
     xglFontSetAlphaScale(128);
 }
 
-typedef struct TiFramePos {
-    u16 x;
-    u16 y;
-} TiFramePos;
-
-typedef struct TiFrameSheet {
-    u8 unk00[0x4];
-    union {
-        const char *messageText;
-        s32 messageValue;
-    }; /* 0x04 */
-    u8 unk08[0x4];
-    s8 columns;     /* 0x0C */
-    s8 rows;        /* 0x0D */
-    u8 valueColumn; /* 0x0E */
-    u8 unk0F;
-    u16 originX;    /* 0x10 */
-    u16 originY;    /* 0x12 */
-    u16 cellWidthA; /* 0x14 */
-    u16 cellWidthB; /* 0x16 */
-    u16 cellWidthC; /* 0x18 */
-    s16 entryCount; /* 0x1A */
-    s16 frameBase;  /* 0x1C */
-    u8 unk1E[0xE];
-    McGauge prompt;
-} TiFrameSheet;
-
 typedef struct SeVoiceFrameView {
     u8 unk000[0x37C];
     PagedTable voiceKind;      /* 0x37C */
     PagedTable voiceTable;     /* 0x3B8 */
     PagedTable characterTable; /* 0x3F4 */
     TiFrameSheet frame; /* 0x430 */
+    u8 unmodeled_450[0x45C - 0x450];
+    McGauge prompt;     /* 0x45C */
     u8 unk468[0xE8];
     u8 unk550[0x471];
     u8 rowMode;     /* 0x9C1 */
@@ -1263,10 +1210,6 @@ typedef struct SeVoiceFrameView {
     s16 rowStep;    /* 0x9C6 */
 } SeVoiceFrameView;
 
-s32 sheetFramePosition(TiFramePos *position, TiFrameSheet *sheet, s32 animationTick);
-void sheetFrameDrawBox(TiFrameSheet *sheet);
-void sheetFrameDrawText(TiFrameSheet *sheet, s32 animationTick, u32 color, const char *text);
-void sheetFrameDrawValue(TiFrameSheet *sheet, s32 animationTick, s32 mask, s32 displayValue);
 void xglFontSetColorScale(u8 colorScale);
 u32 colorBlendAverageAlpha(u32 colorA, u32 colorB, int alpha);
 u8 statusByte0Get(void);
@@ -1277,9 +1220,7 @@ void xglFontPrintEscapeByte(s32 value);
 void xglFontSetColor(s32 r, s32 g, s32 b);
 void xglFontPrintIndexed(s32 x, s32 y, const char *text);
 void func_0021FCE0(TiFrameSheet *sheet);
-void func_00220130(TiFrameSheet *sheet, s32 index, s32 mask);
 void sheetFrameSetCellAlpha(TiFrameSheet *sheet, s32 index, u64 alpha);
-void func_0021FAB8(s32 a, s32 b, void *table);
 void fontDrawSprite16(s32 x, s32 y);
 void fontDrawRotatedSpriteU232(TiFramePos *rect, s32 a, s32 b, s32 c);
 
@@ -1342,7 +1283,7 @@ void seVoicePanelDraw(s32 alpha) {
                      1) &
                         0xFF);
             } else {
-                func_00220130(&((SeVoiceFrameView *) gSeVoiceState)->frame, i,
+                sheetFrameDrawHighlight(&((SeVoiceFrameView *) gSeVoiceState)->frame, i,
                               (i == ((SeVoiceFrameView *) gSeVoiceState)->voiceTable.cursor) ? 0x5AF98980
                                                                                                : 0xF98980);
                 if (i == ((SeVoiceFrameView *) gSeVoiceState)->voiceTable.cursor) {
@@ -1531,11 +1472,11 @@ void seVoicePanelDraw(s32 alpha) {
             tableEntry = 0;
         }
         seVoiceRecordTableDraw(voiceRow, kindEntry, tableEntry);
-        func_0021FAB8(142, 47, &((SeVoiceFrameView *) gSeVoiceState)->voiceKind);
+        pagedTableDrawCellRow(142, 47, &((SeVoiceFrameView *) gSeVoiceState)->voiceKind);
     }
 
     xglFontResetState();
-    choicePromptDraw(&((SeVoiceFrameView *) gSeVoiceState)->frame.prompt, 0, 174);
+    choicePromptDraw(&((SeVoiceFrameView *) gSeVoiceState)->prompt, 0, 174);
     if (((SeVoiceFrameView *) gSeVoiceState)->scaleMode == 2) {
         xglFontSetColorScale(128);
         if (((SeVoiceFrameView *) gSeVoiceState)->voiceTable.filledEntryCount == 0) {
@@ -1878,8 +1819,6 @@ typedef struct SeVoiceScreenView {
     u8 resetFlag;
 } SeVoiceScreenView;
 
-void func_00220E00(void);
-void func_002209C0(void);
 
 typedef struct SeVoiceRefView {
     SeVoiceScreenView *state;
@@ -2109,7 +2048,7 @@ void seVoiceScreenUpdate(void) {
                         {
                             s32 price = unitPrice >> 1;
 
-                            func_00224600(price * voiceStateView()->timer);
+                            inventoryMoneyAdd(price * voiceStateView()->timer);
                         };
                     } else {
                         roll += voiceStateView()->timer;
@@ -2120,7 +2059,7 @@ void seVoiceScreenUpdate(void) {
                         {
                             s32 price = -unitPrice;
 
-                            func_00224600(price * voiceStateView()->timer);
+                            inventoryMoneyAdd(price * voiceStateView()->timer);
                         };
                     }
                     seVoiceListBuild(voiceStateView()->phase, 0);
@@ -2148,7 +2087,7 @@ void seVoiceScreenUpdate(void) {
     stepValueTowardTarget(voiceStateView()->stepValue0);
     stepValueTowardTarget(voiceStateView()->stepValue1);
     stepValueTowardTarget(voiceStateView()->stepValue2);
-    func_00220E00();
+    keyGuideUpdate();
     if (voiceStateView()->level < 255) {
         voiceStateView()->level += gVsyncsPerFrame << 1;
         if (voiceStateView()->level == 80) {
@@ -2156,7 +2095,7 @@ void seVoiceScreenUpdate(void) {
         }
     }
     if (voiceStateView()->level >= 65) {
-        func_002209C0();
+        sheetUpdate();
     }
     if (getStatusHeader()->pressed & 0x10) {
         seVoiceStartDefault(7);

@@ -1,5 +1,6 @@
 #include "common.h"
 #include "shared.h"
+#include "main/tu175.h"
 typedef signed char s8;
 typedef int s32;
 typedef unsigned char u8;
@@ -466,20 +467,18 @@ void seSystemShutdown(void) {
     setPendingValue(0);
 }
 
-s32 func_00220B90(s32, s32);
 s32 mcClearSetupStatus();
-s32 func_00220D28();
 
 void seChannelsResetWithAux(void) {
     extern s32 gSeChannelPoolStorage[];
 
     mcClearSetupStatus();
-    func_00220B90(gSeChannelPool.channels[0].capacity, gSeChannelPool.channels[0].channelHandle);
-    func_00220B90(gSeChannelPool.channels[1].capacity, gSeChannelPool.channels[1].channelHandle);
-    func_00220B90(gSeChannelPool.channels[2].capacity, gSeChannelPool.channels[2].channelHandle);
-    func_00220B90(gSeChannelPool.channels[9].capacity, gSeChannelPool.channels[9].channelHandle);
-    func_00220B90(gSeChannelPool.channels[10].capacity, gSeChannelPool.channels[10].channelHandle);
-    func_00220D28();
+    keyGuideAddEntry(gSeChannelPool.channels[0].capacity, gSeChannelPool.channels[0].channelHandle);
+    keyGuideAddEntry(gSeChannelPool.channels[1].capacity, gSeChannelPool.channels[1].channelHandle);
+    keyGuideAddEntry(gSeChannelPool.channels[2].capacity, gSeChannelPool.channels[2].channelHandle);
+    keyGuideAddEntry(gSeChannelPool.channels[9].capacity, gSeChannelPool.channels[9].channelHandle);
+    keyGuideAddEntry(gSeChannelPool.channels[10].capacity, gSeChannelPool.channels[10].channelHandle);
+    keyGuideCommit();
 }
 
 /* The same sound state with the two voice callbacks stored as words (seInitContextRebind, seInitTimingAndCallbacks, seInitPanelAndCallbacks); kept
@@ -559,10 +558,10 @@ void seChannelsResetBase(void) {
     extern s32 gSeChannelPoolStorage[];
 
     mcClearSetupStatus();
-    func_00220B90(gSeChannelPool.channels[0].capacity, gSeChannelPool.channels[0].channelHandle);
-    func_00220B90(gSeChannelPool.channels[1].capacity, gSeChannelPool.channels[1].channelHandle);
-    func_00220B90(gSeChannelPool.channels[2].capacity, gSeChannelPool.channels[2].channelHandle);
-    func_00220D28();
+    keyGuideAddEntry(gSeChannelPool.channels[0].capacity, gSeChannelPool.channels[0].channelHandle);
+    keyGuideAddEntry(gSeChannelPool.channels[1].capacity, gSeChannelPool.channels[1].channelHandle);
+    keyGuideAddEntry(gSeChannelPool.channels[2].capacity, gSeChannelPool.channels[2].channelHandle);
+    keyGuideCommit();
 }
 
 void counterRangeSetup(void);
@@ -623,12 +622,12 @@ void seChannelsResetFirstFive(void) {
     extern s32 gSeChannelPoolStorage[];
 
     mcClearSetupStatus();
-    func_00220B90(gSeChannelPool.channels[0].capacity, gSeChannelPool.channels[0].channelHandle);
-    func_00220B90(gSeChannelPool.channels[1].capacity, gSeChannelPool.channels[1].channelHandle);
-    func_00220B90(gSeChannelPool.channels[2].capacity, gSeChannelPool.channels[2].channelHandle);
-    func_00220B90(gSeChannelPool.channels[3].capacity, gSeChannelPool.channels[3].channelHandle);
-    func_00220B90(gSeChannelPool.channels[4].capacity, gSeChannelPool.channels[4].channelHandle);
-    func_00220D28();
+    keyGuideAddEntry(gSeChannelPool.channels[0].capacity, gSeChannelPool.channels[0].channelHandle);
+    keyGuideAddEntry(gSeChannelPool.channels[1].capacity, gSeChannelPool.channels[1].channelHandle);
+    keyGuideAddEntry(gSeChannelPool.channels[2].capacity, gSeChannelPool.channels[2].channelHandle);
+    keyGuideAddEntry(gSeChannelPool.channels[3].capacity, gSeChannelPool.channels[3].channelHandle);
+    keyGuideAddEntry(gSeChannelPool.channels[4].capacity, gSeChannelPool.channels[4].channelHandle);
+    keyGuideCommit();
 }
 
 void timingStateSetHandle(s32);

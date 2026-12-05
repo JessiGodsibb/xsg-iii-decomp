@@ -2,7 +2,9 @@
 
 #include "main/tu007.h"
 #include "main/tu176.h"
+#include "main/tu182.h"
 #include "main/tu160.h"
+#include "main/xgl_cd_clock.h"
 
 void xglPadSetRepeat(int, int, int, int);
 
@@ -204,8 +206,6 @@ void swapWordsRestore(void) {
 extern s32 gFontEscapeBuffer;
 extern s32 gFontNumberBuffer;
 void bufferCursorClear();
-void func_00225780();
-void sceneReset();
 
 void initScratchpadBuffers(void) {
     gFontEscapeBuffer = 0x70000000;
@@ -213,7 +213,7 @@ void initScratchpadBuffers(void) {
     bufferCursorClear();
     sceneReset();
     newGameStateReset();
-    func_00225780();
+    xglMcOptionsReset();
 }
 
 extern void (*gGameLoopCallbacks[])(void);

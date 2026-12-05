@@ -1,4 +1,6 @@
 #include "common.h"
+#include "main/tu174.h"
+#include "main/tu175.h"
 
 INCLUDE_ASM("asm/main/nonmatchings/tu400", func_002E3850);
 
@@ -58,9 +60,6 @@ INCLUDE_ASM("asm/main/nonmatchings/tu400", func_002E3A60);
 extern f32 gSinePhaseStep;
 extern f32 gSinePhaseLimit;
 extern f32 D_005514FC;
-int sheetSetIndex(int);
-int func_002209C0();
-int func_00220E00();
 int slotPulseUpdate(int);
 int mrPackUpdateModes();
 int mrPackCurrentValue();
@@ -98,7 +97,7 @@ void mainFrameUpdate(void) {
     sceneSlotPairUpdate(1);
     sheetIndex = mrPackCurrentValue();
     sheetSetIndex(sheetIndex);
-    func_002209C0();
+    sheetUpdate();
     planeSlotsStep(0);
     func_002BC7D8();
     digitDisplayUpdate();
@@ -106,7 +105,7 @@ void mainFrameUpdate(void) {
     drawLevelRampUpdate();
     seVoiceCursorUpdate();
     seVoiceLayoutBox();
-    func_00220E00();
+    keyGuideUpdate();
     sceneLinkSlideUpdate();
     seVoiceBankUpdateRing();
 }

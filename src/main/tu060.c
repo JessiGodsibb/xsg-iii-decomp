@@ -44,32 +44,15 @@ typedef struct PositionObject {
     u8 unk_00[0x24];
     struct StateSubobject *subobject;   /* 0x24 */
     u8 unk_28[0x40 - 0x28];
-    f32 z;                              /* 0x40 */
+    f32 x;                              /* 0x40 */
     f32 y;                              /* 0x44 */
-    f32 x;                              /* 0x48 */
+    f32 z;                              /* 0x48 */
 } PositionObject;
 
 typedef struct StateSubobject {
     u8 unk_00[0x54];
     f32 w;                              /* 0x54 */
 } StateSubobject;
-
-/* Save image written by stateSave and read back by stateRestore (0xA40 bytes). */
-typedef struct StateSaveImage {
-    s32 saveTag;                        /* 0x00: copy of GameLoopBlock.valueSlotId */
-    f32 savedZ;                         /* 0x04 */
-    f32 savedY;                         /* 0x08 */
-    f32 savedX;                         /* 0x0C */
-    f32 savedW;                         /* 0x10 */
-    s32 saveStateIndex;                     /* 0x14 */
-    u8 bitmapA[0x80];                   /* 0x18: copy of gSaveBitmapA */
-    u8 saveFlagBytes[0x20];                 /* 0x98: copy of gSaveFlagBytes */
-    u8 saveWordTable[0x200];                 /* 0xB8: copy of gSaveWordTable */
-    u8 bitmapB[0x80];                   /* 0x2B8: copy of gSaveBitmapB */
-    u8 inventoryTable[0x6C0];           /* 0x338: copy of gInventoryTable */
-    s32 money;                          /* 0x9F8: copy of gInventoryMoney */
-    u8 tail[0x44];                      /* 0x9FC: copy of D_0031A560 */
-} StateSaveImage;
 
 void clearSaveTables(void) {
     gSaveStateIndex = 0;
@@ -232,11 +215,10 @@ int itemCountGet(int category, int itemId)
 }
 
 /*
- * func_002246E8 (tu178.h): the original keeps its two arguments in a0/a1 (1..7 kind test, nonzero
+ * xglMcAgedEntriesPush (tu178.h): the original keeps its two arguments in a0/a1 (1..7 kind test, nonzero
  * index test), so it takes the category and item id.
  */
 
-#define INVENTORY_MONEY_MAX    99999999
 #define INVENTORY_COUNT_MAX    99
 
 /* Stores a clamped item count (0..99); category INVENTORY_KIND_MONEY stores the money (0..99999999). */
@@ -256,7 +238,7 @@ int itemCountSet(int category, int itemId, int count)
         count = INVENTORY_COUNT_MAX;
     }
     if (gInventoryTable[itemId + category * INVENTORY_CATEGORY_CAPACITY] < count) {
-        func_002246E8(category, itemId);
+        xglMcAgedEntriesPush(category, itemId);
     }
     gInventoryTable[itemId + category * INVENTORY_CATEGORY_CAPACITY] = count;
     return (s8)count;
@@ -457,13 +439,6 @@ void func_001C4A80(void *object);
 #define SCALE_RATIO_NORMAL          1.0f
 #define SCALED_MODEL_KIND           0x50        /* model kind rescaled when the flag changes */
 
-/* Partial view of the models RgDispModelNextByKind walks: only the two scale floats used here. */
-typedef struct ScaledBlock {
-    u8 unk_00[0x134];
-    f32 scaleX;                         /* 0x134 */
-    f32 scaleY;                         /* 0x138 */
-} ScaledBlock;
-
 /*
  * Per-frame roster update: re-caches the roster (refreshing the cursor payload when the cursor
  * entry moved), rewrites its registers, updates the scale object and rescales every model of
@@ -482,7 +457,7 @@ void func_001B9228(void)
     s32 newFlags;
     f32 oldRatio;
     f32 newRatio;
-    ScaledBlock *block;
+    RgDispModel *block;
 
     func_001B8DB8();
     if (oldCursor != storage->cursorEntryId || oldSlot != storage->rosterSlot) {
@@ -511,8 +486,8 @@ void func_001B9228(void)
             oldRatio = (oldFlags & SCALE_OBJECT_FLAG_ENLARGED) ? SCALE_RATIO_ENLARGED : SCALE_RATIO_NORMAL;
             newRatio = (newFlags & SCALE_OBJECT_FLAG_ENLARGED) ? SCALE_RATIO_ENLARGED : SCALE_RATIO_NORMAL;
             while ((block = RgDispModelNextByKind(SCALED_MODEL_KIND, block)) != 0) {
-                block->scaleX = block->scaleX * (newRatio / oldRatio);
-                block->scaleY = block->scaleY * (newRatio / oldRatio);
+                block->halfScale0 = block->halfScale0 * (newRatio / oldRatio);
+                block->halfScale1 = block->halfScale1 * (newRatio / oldRatio);
             }
         }
     }
@@ -635,10 +610,10 @@ s32 stateSave(StateSaveImage *saveImage) {
     memset(saveImage, 0, 0xA40);
     saveImage->saveTag = (s16) GAME_LOOP_BLOCK->valueSlotId;
     if (positionObject != 0) {
-        saveImage->savedZ = positionObject->z;
-        saveImage->savedY = positionObject->y;
-        saveImage->savedX = positionObject->x;
-        saveImage->savedW = positionObject->subobject->w;
+        saveImage->positionX = positionObject->x;
+        saveImage->positionY = positionObject->y;
+        saveImage->positionZ = positionObject->z;
+        saveImage->positionW = positionObject->subobject->w;
     }
     savedIndex = gSaveStateIndex;
     saveImage->saveStateIndex = savedIndex;
