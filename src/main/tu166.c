@@ -102,7 +102,7 @@ f32 D_003E7280[4] = {
 f32 D_003E7290[8] = {
     0.0f, 1.5f, 0.5f, 0.0f, 0.0f, 0.5f, 1.5f, 0.0f
 };
-signed char D_003E72B0[8] = {
+signed char gCaptionIconCells[8] = {
     0, 13, 12, 14, 15, 0, 0, 0
 };
 CellColourRow gCellColourRows[3] = {

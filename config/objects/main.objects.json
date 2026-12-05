@@ -76773,27 +76773,27 @@
     },
     {
      "binding": "GLOBAL",
-     "name": "func_0021A508",
+     "name": "iconCaptionDraw",
      "size": 360,
-     "splat_name": "func_0021A508",
+     "splat_name": "iconCaptionDraw",
      "va": "0x0021a508",
      "name_basis": "address",
      "provenance": "estimated"
     },
     {
      "binding": "GLOBAL",
-     "name": "func_0021A670",
+     "name": "skillPointsPanelDraw",
      "size": 364,
-     "splat_name": "func_0021A670",
+     "splat_name": "skillPointsPanelDraw",
      "va": "0x0021a670",
      "name_basis": "address",
      "provenance": "estimated"
     },
     {
      "binding": "GLOBAL",
-     "name": "func_0021A7E0",
+     "name": "centeredTextWindowDraw",
      "size": 428,
-     "splat_name": "func_0021A7E0",
+     "splat_name": "centeredTextWindowDraw",
      "va": "0x0021a7e0",
      "name_basis": "address",
      "provenance": "estimated"
@@ -76809,27 +76809,27 @@
     },
     {
      "binding": "GLOBAL",
-     "name": "func_0021ABB0",
+     "name": "helpBarDraw",
      "size": 364,
-     "splat_name": "func_0021ABB0",
+     "splat_name": "helpBarDraw",
      "va": "0x0021abb0",
      "name_basis": "address",
      "provenance": "estimated"
     },
     {
      "binding": "GLOBAL",
-     "name": "setPendingValue",
+     "name": "helpBarTextSet",
      "size": 8,
-     "splat_name": "setPendingValue",
+     "splat_name": "helpBarTextSet",
      "va": "0x0021ad20",
      "name_basis": "address",
      "provenance": "estimated"
     },
     {
      "binding": "GLOBAL",
-     "name": "flushPendingValue",
+     "name": "helpBarTextFlush",
      "size": 60,
-     "splat_name": "flushPendingValue",
+     "splat_name": "helpBarTextFlush",
      "va": "0x0021ad28",
      "name_basis": "address",
      "provenance": "estimated"

@@ -44388,19 +44388,19 @@
      2
     ],
     [
-     "func_0021A508",
+     "iconCaptionDraw",
      2204936,
      360,
      2
     ],
     [
-     "func_0021A670",
+     "skillPointsPanelDraw",
      2205296,
      364,
      2
     ],
     [
-     "func_0021A7E0",
+     "centeredTextWindowDraw",
      2205664,
      428,
      2
@@ -44412,19 +44412,19 @@
      2
     ],
     [
-     "func_0021ABB0",
+     "helpBarDraw",
      2206640,
      364,
      2
     ],
     [
-     "setPendingValue",
+     "helpBarTextSet",
      2207008,
      8,
      2
     ],
     [
-     "flushPendingValue",
+     "helpBarTextFlush",
      2207016,
      60,
      2

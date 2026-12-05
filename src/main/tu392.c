@@ -256,7 +256,7 @@ void func_002D3F70(void);
 void func_002D4130(void);
 void soundDriverStepPlaneRecords(void);
 void func_002D4710(void);
-s32 setPendingValue(s32);
+s32 helpBarTextSet(s32);
 
 /* Per-frame sound update: the sine waves, the poll flags, then the step of the current pollStatus. */
 void func_002D3D38(void) {
@@ -293,7 +293,7 @@ void func_002D3D38(void) {
         planeObjectLoadTableRecord();
         break;
     }
-    ((void (*)(s32)) setPendingValue)(soundTableValueGet(0));
+    ((void (*)(s32)) helpBarTextSet)(soundTableValueGet(0));
     sheetSetIndex(gSoundDriver[0].loadedRecordValue);
 }
 
@@ -325,7 +325,7 @@ void releaseStateBuffers(void) {
     gSoundDriver[0].loadState = 0;
     memPoolFree(gSoundDriver[0].largePoolBuffer);
     memPoolFree(gSoundDriver[0].smallPoolBuffer);
-    setPendingValue(0);
+    helpBarTextSet(0);
 }
 
 typedef struct VoiceStatusHalves {

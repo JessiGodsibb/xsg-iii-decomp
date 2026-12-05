@@ -1685,7 +1685,6 @@ void xglFontPrintExtendedColorByte(s32 a, s32 b, s32 c, s32 d);
 void xglClockReadBcd(void *clock);
 void func_0021BB68(s32 x, s32 y, s32 seconds);
 void mcStateSeekEntry(s32 entry);
-void func_0021ABB0(s32 a, s32 b, void *text, s32 c);
 
 static inline s32 saveScreenFadeAlpha(void) {
     if (gSaveScreen->fade < 16) {
@@ -1747,7 +1746,7 @@ void saveScreenDraw(void) {
     xglFontSetAlphaScale(saveScreenFadeAlpha());
     mcStateSeekEntry(0x18E - sheetLatchedPositionGet());
     if (gSaveScreen->message[0] != 0) {
-        func_0021ABB0(0, 11, gSaveScreen->message, 0);
+        helpBarDraw(0, 11, gSaveScreen->message, 0);
     }
     xglFontSetAlphaScale(0x80);
 }

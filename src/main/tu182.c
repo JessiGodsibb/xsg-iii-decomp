@@ -1,4 +1,5 @@
 #include "common.h"
+#include "main/tu169.h"
 #include "main/tu176.h"
 #include "main/tu185.h"
 #include "main/tu175.h"
@@ -185,16 +186,16 @@ void sceneReset(void) {
 s32 fontQueueColorState(s32 value);
 s32 fontQueueSprite(s32 left, s32 top, s32 right, s32 bottom);
 void xglFontSetAlphaScale(s32 scale);
-void func_0021A7E0(s32 x, s32 y, const char *titleText, const char *bodyText);
 void xglFontResetState(void);
 const char *messageTextGet(s32 messageId);
 
+/* Shows bodyText under titleText in the centred window; the callers pass messageTextGet results. */
 void sceneShowMessagePair(const char *bodyText, const char *titleText) {
     xglFontSetAlphaScale(0x80);
     xglFontResetState();
     fontQueueColorState(0x40000000);
     fontQueueSprite(0x6FF8, 0x71F8, 0x8FF8, 0x8DF8);
-    func_0021A7E0(0x100, 0xA0, titleText, bodyText);
+    centeredTextWindowDraw(0x100, 0xA0, titleText, bodyText);
 }
 
 void sceneShowMsgPair139(void) {
