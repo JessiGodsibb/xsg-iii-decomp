@@ -60,9 +60,9 @@ s32 seEngineAllocate(s32 startOptions) {
         completionBlockClear();
         pagedTablePoolInit();
         xglPadSetRepeat(0, 0xF000, 0x12C, 3);
-        saveLoadMenu = memPoolAlloc(0x10E0);
+        saveLoadMenu = memPoolAlloc(sizeof(SaveLoadMenu));
         gSaveLoadMenuStorage = saveLoadMenu;
-        memset(saveLoadMenu, 0, 0x10E0);
+        memset(saveLoadMenu, 0, sizeof(SaveLoadMenu));
         bufferPointersRewind();
         initSucceeded = 1;
     }
@@ -259,11 +259,11 @@ void seVoiceDrawAlpha(s32 rawAlpha) {
 
 void seVoiceRestart(s32 status, s32 statusBits) {
     func_002D3D38();
-    gSaveLoadMenuStorage->voiceControlBits |= 2;
+    gSaveLoadMenuStorage->voiceControlBits |= SAVE_LOAD_CONTROL_MAIN_KEYS;
     if (soundFlagAIsSet() == 0) {
         return;
     }
-    gSaveLoadMenuStorage->voiceControlBits &= 0xFFFB;
+    gSaveLoadMenuStorage->voiceControlBits &= ~SAVE_LOAD_CONTROL_NO_EXIT;
     releaseStateBuffers();
     if (getStatusHeader()->pressed & 0x10) {
         gSaveLoadMenuStorage->startPending = 1;
@@ -285,18 +285,18 @@ void seVoiceRefreshState(s32 status, s32 statusBits)
   seFrameUpdate();
   if (seIsEnabled() != 0)
   {
-    voiceControlBitsRefreshed = gSaveLoadMenuStorage->voiceControlBits | 2;
+    voiceControlBitsRefreshed = gSaveLoadMenuStorage->voiceControlBits | SAVE_LOAD_CONTROL_MAIN_KEYS;
   }
   else
   {
-    voiceControlBitsRefreshed = gSaveLoadMenuStorage->voiceControlBits & 0xFFFD;
+    voiceControlBitsRefreshed = gSaveLoadMenuStorage->voiceControlBits & ~SAVE_LOAD_CONTROL_MAIN_KEYS;
   }
   gSaveLoadMenuStorage->voiceControlBits = voiceControlBitsRefreshed;
   if (!(seIsInitialized() != 0))
   {
     return;
   }
-  gSaveLoadMenuStorage->voiceControlBits &= 0xFFFB;
+  gSaveLoadMenuStorage->voiceControlBits &= ~SAVE_LOAD_CONTROL_NO_EXIT;
   seSystemShutdown();
   if (getStatusHeader()->pressed & 0x10)
   {

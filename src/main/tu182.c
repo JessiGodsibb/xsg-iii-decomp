@@ -70,15 +70,15 @@ void sceneMcStateSetupRequest(s32 setupFlags, const char *buttonText) {
 
     if (setupFlags & 8) {
         menu = gSaveLoadMenuStorage;
-        menu->voiceControlBits |= 1;
+        menu->voiceControlBits |= SAVE_LOAD_CONTROL_ROSTER_KEYS;
     } else {
         menu = gSaveLoadMenuStorage;
-        menu->voiceControlBits &= ~1;
+        menu->voiceControlBits &= ~SAVE_LOAD_CONTROL_ROSTER_KEYS;
     }
     if (setupFlags & 0x10) {
-        menu->voiceControlBits |= 2;
+        menu->voiceControlBits |= SAVE_LOAD_CONTROL_MAIN_KEYS;
     } else {
-        menu->voiceControlBits &= ~2;
+        menu->voiceControlBits &= ~SAVE_LOAD_CONTROL_MAIN_KEYS;
     }
     mcStateSetupRequest(setupFlags, buttonText);
 }
@@ -112,7 +112,7 @@ void sceneLockRosterEntries(void) {
     s32 i;
     s32 id;
 
-    gSaveLoadMenuStorage->voiceControlBits |= 0x20;
+    gSaveLoadMenuStorage->voiceControlBits |= SAVE_LOAD_CONTROL_ROSTER_LOCKED;
     for (i = 0; i < filledEntryCount; i++) {
         id = battleRosterEntryIdGet(i, 0);
         if (id >= BATTLE_ROSTER0_CURSOR_ENTRY_ID_LIMIT && id < BATTLE_ROSTER1_FIRST_ENTRY_ID) {
@@ -130,7 +130,7 @@ void sceneUnlockRosterEntries(void) {
     s32 filledEntryCount = gSaveLoadMenuStorage->rosterTable[0].filledEntryCount;
     s32 i;
 
-    gSaveLoadMenuStorage->voiceControlBits &= ~0x20;
+    gSaveLoadMenuStorage->voiceControlBits &= ~SAVE_LOAD_CONTROL_ROSTER_LOCKED;
     for (i = 0; i < filledEntryCount; i++) {
         PagedTable *table = &gSaveLoadMenuStorage->rosterTable[0];
         /* the original keeps the mask -0x101 in a register (and, not andi): plain
