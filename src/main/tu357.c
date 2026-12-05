@@ -1,4 +1,6 @@
 #include "common.h"
+#include "main/tu174.h"
+#include "main/tu175.h"
 
 void func_002DB120(void);
 
@@ -73,12 +75,9 @@ extern f32 sceneTimer;
 #define gSceneState (*(SceneState *) D_005C1240)
 #define gSceneLinkPairs (*(SceneLinkPairs *) sceneLinkPairBlock)
 
-void sheetStateReset(void);
 void mcModuleReset(void);
 void sceneFrameUpdate(void);
-void func_00220B90(s32 selector, s32 value);
 void mcClearSetupStatus(void);
-void func_00220D28(void);
 void func_002ABB48(void);
 void sceneDrawLayers(void);
 void sceneFlagsClearSlots(void);
@@ -125,10 +124,10 @@ void sceneSystemsInit(void)
     effectPoolInit();
     mcModuleReset();
     mcClearSetupStatus();
-    func_00220B90(gSceneLinkPairs.firstSelector, gSceneLinkPairs.firstLinkId);
+    keyGuideAddEntry(gSceneLinkPairs.firstSelector, gSceneLinkPairs.firstLinkId);
     firstLinkId = gSceneLinkPairs.secondSelector;
-    func_00220B90(firstLinkId, gSceneLinkPairs.secondLinkId);
-    func_00220D28();
+    keyGuideAddEntry(firstLinkId, gSceneLinkPairs.secondLinkId);
+    keyGuideCommit();
     sheetStateReset();
     planeSlotsReset();
     auxBufferClearA();
@@ -277,9 +276,6 @@ void sceneLevelStep(void) {
     }
 }
 
-void sheetSetIndex(s32 index);
-void func_002209C0(void);
-void func_00220E00(void);
 void slotMenuAnimate(void);
 void slotMenuBarsUpdate(void);
 void sceneCellPlaneFollow(void);
@@ -327,10 +323,10 @@ void sceneFrameUpdate(void) {
     sceneCellPlaneFollow();
     seVoiceCursorUpdate();
     seVoiceLayoutBox();
-    func_00220E00();
+    keyGuideUpdate();
     currentSheetIndex = mrPackCurrentValue();
     sheetSetIndex(currentSheetIndex);
-    func_002209C0();
+    sheetUpdate();
     sceneLinkSlideUpdate();
     seVoiceBankUpdateRing();
     func_002ABBA8();

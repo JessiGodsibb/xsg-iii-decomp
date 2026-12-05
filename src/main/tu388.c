@@ -1,4 +1,6 @@
 #include "common.h"
+#include "main/tu174.h"
+#include "main/tu175.h"
 typedef signed char s8;
 typedef unsigned char u8;
 typedef int s32;
@@ -9,6 +11,7 @@ typedef int s32;
 #include "main/tu162.h"
 #include "main/tu054.h"
 #include "main/tu282.h"
+#include "main/tu178.h"
 
 extern u8 *D_00550F84;
 extern s8 gVsyncsPerFrame;
@@ -293,7 +296,6 @@ void runGuardedStep(void) {
 
 void clearSaveTables(void);
 void Game(void);
-void func_00225108(void);
 void tuStateStartupReset(void);
 s32 jpegBuffersRelease(void);
 void decodePlanesSetup(void);
@@ -302,7 +304,6 @@ s32 func_002CEAA0(void);
 s32 masterFlagValueGet(void);
 void narrEvPlayEpisode(s32 episode);
 void saveScreenRun(s32 mode);
-void stateRestore(void *placement);
 void xglPadSetRepeat();
 void xglRenderLockClear(void);
 void *xglStudioGetActiveCamera(void);
@@ -312,14 +313,11 @@ void allocateBuffers(void);
 extern u8 gRenderStateBlock[];
 extern void (*gGameLoopCallbacks[])(void);
 extern u8 gGameLoopRuntimeStorage[];
-extern u8 gSavedPlacement[];
 extern unsigned char gSoundTableRowFlags[256];
 
 extern char D_00550F00[];
 
 s8 runFrameCallbackAndGetFlag(void);
-s32 func_002209C0();
-s32 sheetSetIndex();
 
 /*
  * Main state tick of the TU: runs the handler of (&D_005FA500)->stateIndex, repeating until
@@ -330,7 +328,7 @@ s32 tuStateMachineRun(void) {
     s8 frameFlag;
     s8 frameFlagByte;
 
-    void *placement = gSavedPlacement;
+    StateSaveImage *placement = &gXglMcAgedEntries.savedState;
 
     do {
         switch ((&D_005FA500)->stateIndex - 1) {
@@ -349,7 +347,7 @@ s32 tuStateMachineRun(void) {
             state->stateIndex = 2;
             state->frameCallback = decodePlanesSetup;
             sheetSetIndex(D_00550F00);
-            func_002209C0();
+            sheetUpdate();
             state->frameCallback();
             xglPadSetRepeat(0, 0xF00C, 0xA, 3);
             break;
@@ -372,7 +370,7 @@ s32 tuStateMachineRun(void) {
                 tuStateStartupReset();
                 xglPadSetRepeat(0, 0xF00C, 0xA, 3);
                 stateRestore(placement);
-                func_00225108();
+                xglMcImageUnpack();
                 state->unk_404 = func_002CEAA0();
                 {
                     s32 masterFlagValue = masterFlagValueGet();
@@ -469,7 +467,7 @@ void tuStateStartupReset(void) {
     initStateTable();
     tuStateSheetLookupSetup(0);
     sheetStateReset();
-    ((void (*)(s32 newSheetIndex)) sheetSetIndex)(0);
+    sheetSetIndex(0);
     (&D_005FA500)->frameCallback = decodeGroupRowsInit;
     (&D_005FA500)->unk_3DC = 0;
     sineWavesReset();
@@ -503,7 +501,6 @@ void tuStateEnterReset(void) {
     decodeIndexClear();
 }
 
-s32 func_00220E00();
 s32 seVoiceStatusUpdateFromPad();
 s32 sineWavesAdvance();
 void advanceCounter();
@@ -522,9 +519,9 @@ s8 runFrameCallbackAndGetFlag(void)
   tuState->frameCallbackFlag = 0;
   frameCallback();
   advanceCounter();
-  func_00220E00();
+  keyGuideUpdate();
   sheetSetIndex(tuState->sheetIndex);
-  func_002209C0();
+  sheetUpdate();
   return tuState->frameCallbackFlag;
 }
 
@@ -551,7 +548,6 @@ void xglFontRunWithSavedColor(s32 stateEntryId) {
 s32 decodeGetStatus();
 void blockFadeInDraw(void);
 s32 sheetLatchedPositionGet();
-void sheetDrawFrame(s32 frame);
 void xglFontFlush();
 void tuStateDrawHighlightPanel(void);
 
@@ -754,146 +750,144 @@ void initStateTable(void) {
 }
 
 void mcClearSetupStatus(void);
-void func_00220B90(s32 value, s32 lookup);
-void func_00220D28(void);
 
 /*
  * Sets up the lookup pairs of sheet index: each case passes its (initValue, slotKeyLookup) pairs to
- * func_00220B90 and then calls func_00220D28. kept: each case is a fixed call sequence (order is emitted).
+ * keyGuideAddEntry and then calls keyGuideCommit. kept: each case is a fixed call sequence (order is emitted).
  */
 void tuStateSheetLookupSetup(s32 index) {
     switch (index) {
     case 0:
         mcClearSetupStatus();
-        func_00220B90((&D_005FA500)->initValue10,
+        keyGuideAddEntry((&D_005FA500)->initValue10,
                       (&D_005FA500)->slotKeyTwoLookup);
-        func_00220B90((&D_005FA500)->initValue18,
+        keyGuideAddEntry((&D_005FA500)->initValue18,
                       (&D_005FA500)->slotKeyOneLookup);
-        func_00220D28();
+        keyGuideCommit();
         return;
     case 1:
         mcClearSetupStatus();
-        func_00220B90((&D_005FA500)->initValue08,
+        keyGuideAddEntry((&D_005FA500)->initValue08,
                       (&D_005FA500)->slotKeyThreeLookup);
-        func_00220B90((&D_005FA500)->initValue10,
+        keyGuideAddEntry((&D_005FA500)->initValue10,
                       (&D_005FA500)->slotKeyTwoLookup);
-        func_00220B90((&D_005FA500)->initValue18,
+        keyGuideAddEntry((&D_005FA500)->initValue18,
                       (&D_005FA500)->slotKeyOneLookup);
-        func_00220D28();
+        keyGuideCommit();
         return;
     case 2:
         mcClearSetupStatus();
-        func_00220B90((&D_005FA500)->initValue08,
+        keyGuideAddEntry((&D_005FA500)->initValue08,
                       (&D_005FA500)->slotKeyThreeLookup);
-        func_00220B90((&D_005FA500)->initValue10,
+        keyGuideAddEntry((&D_005FA500)->initValue10,
                       (&D_005FA500)->slotKeyTwoLookup);
-        func_00220B90((&D_005FA500)->initValue18,
+        keyGuideAddEntry((&D_005FA500)->initValue18,
                       (&D_005FA500)->slotKeyOneLookup);
-        func_00220B90((&D_005FA500)->initValue20,
+        keyGuideAddEntry((&D_005FA500)->initValue20,
                       (&D_005FA500)->slotKeyFourLookup);
-        func_00220B90((&D_005FA500)->initValue28,
+        keyGuideAddEntry((&D_005FA500)->initValue28,
                       (&D_005FA500)->initValue2C);
-        func_00220D28();
+        keyGuideCommit();
         return;
     case 3:
         mcClearSetupStatus();
-        func_00220B90((&D_005FA500)->initValue08,
+        keyGuideAddEntry((&D_005FA500)->initValue08,
                       (&D_005FA500)->slotKeyThreeLookup);
-        func_00220B90((&D_005FA500)->initValue10,
+        keyGuideAddEntry((&D_005FA500)->initValue10,
                       (&D_005FA500)->slotKeyTwoLookup);
-        func_00220B90((&D_005FA500)->initValue18,
+        keyGuideAddEntry((&D_005FA500)->initValue18,
                       (&D_005FA500)->slotKeyOneLookup);
-        func_00220B90((&D_005FA500)->initValue58,
+        keyGuideAddEntry((&D_005FA500)->initValue58,
                       (&D_005FA500)->slotKeySixteenLookup);
-        func_00220B90((&D_005FA500)->initValue60,
+        keyGuideAddEntry((&D_005FA500)->initValue60,
                       (&D_005FA500)->initValue64);
-        func_00220D28();
+        keyGuideCommit();
         return;
     case 4:
         mcClearSetupStatus();
-        func_00220B90((&D_005FA500)->initValue08,
+        keyGuideAddEntry((&D_005FA500)->initValue08,
                       (&D_005FA500)->slotKeyThreeLookup);
-        func_00220B90((&D_005FA500)->initValue10,
+        keyGuideAddEntry((&D_005FA500)->initValue10,
                       (&D_005FA500)->slotKeyTwoLookup);
-        func_00220B90((&D_005FA500)->initValue18,
+        keyGuideAddEntry((&D_005FA500)->initValue18,
                       (&D_005FA500)->slotKeyOneLookup);
-        func_00220B90((&D_005FA500)->initValue48,
+        keyGuideAddEntry((&D_005FA500)->initValue48,
                       (&D_005FA500)->slotKeyFourteenLookup);
-        func_00220B90((&D_005FA500)->initValue58,
+        keyGuideAddEntry((&D_005FA500)->initValue58,
                       (&D_005FA500)->slotKeySixteenLookup);
-        func_00220B90((&D_005FA500)->initValue60,
+        keyGuideAddEntry((&D_005FA500)->initValue60,
                       (&D_005FA500)->initValue64);
-        func_00220D28();
+        keyGuideCommit();
         return;
     case 5:
         mcClearSetupStatus();
-        func_00220B90((&D_005FA500)->initValue08,
+        keyGuideAddEntry((&D_005FA500)->initValue08,
                       (&D_005FA500)->slotKeyThreeLookup);
-        func_00220B90((&D_005FA500)->initValue10,
+        keyGuideAddEntry((&D_005FA500)->initValue10,
                       (&D_005FA500)->slotKeyTwoLookup);
-        func_00220B90((&D_005FA500)->initValue18,
+        keyGuideAddEntry((&D_005FA500)->initValue18,
                       (&D_005FA500)->slotKeyOneLookup);
-        func_00220B90((&D_005FA500)->initValue50,
+        keyGuideAddEntry((&D_005FA500)->initValue50,
                       (&D_005FA500)->slotKeyFifteenLookup);
-        func_00220B90((&D_005FA500)->initValue58,
+        keyGuideAddEntry((&D_005FA500)->initValue58,
                       (&D_005FA500)->slotKeySixteenLookup);
-        func_00220B90((&D_005FA500)->initValue60,
+        keyGuideAddEntry((&D_005FA500)->initValue60,
                       (&D_005FA500)->initValue64);
-        func_00220D28();
+        keyGuideCommit();
         return;
     case 6:
         mcClearSetupStatus();
-        func_00220B90((&D_005FA500)->initValue10,
+        keyGuideAddEntry((&D_005FA500)->initValue10,
                       (&D_005FA500)->slotKeyTwoLookup);
-        func_00220D28();
+        keyGuideCommit();
         return;
     case 7:
         mcClearSetupStatus();
-        func_00220B90((&D_005FA500)->initValue08,
+        keyGuideAddEntry((&D_005FA500)->initValue08,
                       (&D_005FA500)->slotKeyThreeLookup);
-        func_00220B90((&D_005FA500)->initValue10,
+        keyGuideAddEntry((&D_005FA500)->initValue10,
                       (&D_005FA500)->slotKeyTwoLookup);
-        func_00220B90((&D_005FA500)->initValue18,
+        keyGuideAddEntry((&D_005FA500)->initValue18,
                       (&D_005FA500)->slotKeyOneLookup);
-        func_00220D28();
+        keyGuideCommit();
         return;
     case 8:
         mcClearSetupStatus();
-        func_00220B90((&D_005FA500)->initValue08,
+        keyGuideAddEntry((&D_005FA500)->initValue08,
                       (&D_005FA500)->slotKeyThreeLookup);
-        func_00220B90((&D_005FA500)->initValue10,
+        keyGuideAddEntry((&D_005FA500)->initValue10,
                       (&D_005FA500)->slotKeyTwoLookup);
-        func_00220B90((&D_005FA500)->initValue18,
+        keyGuideAddEntry((&D_005FA500)->initValue18,
                       (&D_005FA500)->slotKeyOneLookup);
-        func_00220B90((&D_005FA500)->initValue68,
+        keyGuideAddEntry((&D_005FA500)->initValue68,
                       (&D_005FA500)->slotKeyTwentySixLookup);
-        func_00220B90((&D_005FA500)->initValue70,
+        keyGuideAddEntry((&D_005FA500)->initValue70,
                       (&D_005FA500)->initValue74);
-        func_00220D28();
+        keyGuideCommit();
         return;
     case 9:
         mcClearSetupStatus();
-        func_00220B90((&D_005FA500)->initValue08,
+        keyGuideAddEntry((&D_005FA500)->initValue08,
                       (&D_005FA500)->slotKeyThreeLookup);
-        func_00220B90((&D_005FA500)->initValue10,
+        keyGuideAddEntry((&D_005FA500)->initValue10,
                       (&D_005FA500)->slotKeyTwoLookup);
-        func_00220B90((&D_005FA500)->initValue30,
+        keyGuideAddEntry((&D_005FA500)->initValue30,
                       (&D_005FA500)->slotKeyElevenLookup);
-        func_00220B90((&D_005FA500)->initValue38,
+        keyGuideAddEntry((&D_005FA500)->initValue38,
                       (&D_005FA500)->slotKeyThirteenLookup);
-        func_00220B90((&D_005FA500)->initValue40,
+        keyGuideAddEntry((&D_005FA500)->initValue40,
                       (&D_005FA500)->initValue44);
-        func_00220D28();
+        keyGuideCommit();
         return;
     case 10:
         mcClearSetupStatus();
-        func_00220B90((&D_005FA500)->initValue08,
+        keyGuideAddEntry((&D_005FA500)->initValue08,
                       (&D_005FA500)->slotKeyThreeLookup);
-        func_00220B90((&D_005FA500)->initValue10,
+        keyGuideAddEntry((&D_005FA500)->initValue10,
                       (&D_005FA500)->slotKeyTwoLookup);
-        func_00220B90((&D_005FA500)->initValue18,
+        keyGuideAddEntry((&D_005FA500)->initValue18,
                       (&D_005FA500)->slotKeyOneLookup);
-        func_00220D28();
+        keyGuideCommit();
     default:
         break;
     }
@@ -2471,7 +2465,7 @@ s32 tuSceneSetupPoll(void) {
         armState->stateIndex = 2;
         armState->frameCallback = decodeGroupRowsInit;
         sheetSetIndex(D_00550F00);
-        ((void (*)()) func_002209C0)();
+        sheetUpdate();
         gSceneSetupDone = 1;
     }
     if (seVoiceStatusAnyBits02(0x10) != 0) {
@@ -2482,7 +2476,7 @@ s32 tuSceneSetupPoll(void) {
         armState->stateIndex = 2;
         armState->frameCallback = decodeGroupRowsInit;
         sheetSetIndex(D_00550F00);
-        ((void (*)()) func_002209C0)();
+        sheetUpdate();
         gSceneSetupDone = 1;
     }
     return gSceneSetupDone;

@@ -6,6 +6,7 @@
 #include "main/tu007.h"
 #include "gs.h"
 #include "main/xgl_render.h"
+#include "main/xgl_cd_clock.h"
 
 /* One value of the scratchpad block at 0x70000000 (the effect work area). */
 #define SEF_SCRATCHPAD(type, offset) (*(type *) (0x70000000 + (offset)))
@@ -767,8 +768,6 @@ void XenoActorSetHoldFlag(void);
 void XenoActorClearHoldFlag(void);
 s32 seVoiceStartDriver(s32 voice);
 void soundSlotSetPause(int soundSlotNumber, int level);
-void func_00225B90(void);
-void xglClockSampleDayTime(void);
 void xglRenderIoEnd(void);
 extern s32 D_00550C94;
 
@@ -792,7 +791,7 @@ void eventViewerPauseToggle(void) {
         seVoiceStartDriver(26);
         if (gEventViewerPaused == 1) {
             gEventViewerPaused = 0;
-            func_00225B90();
+            xglClockShiftStartTime();
             soundSlotSetPause(1, 0);
         } else {
             gEventViewerPaused = 1;
@@ -975,7 +974,7 @@ void eventViewerRunEvent(void *eventName) {
                     break;
                 }
                 if (gEventViewerPaused != 0 && (PadData[0].pressed & 0x10)) {
-                    func_00225B90();
+                    xglClockShiftStartTime();
                     seVoiceStartDriver(2);
                     break;
                 }

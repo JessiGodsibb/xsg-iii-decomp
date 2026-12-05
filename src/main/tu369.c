@@ -1,4 +1,5 @@
 #include "common.h"
+#include "main/tu174.h"
 
 #include "shared.h"
 #include "main/njPlane.h"
@@ -501,7 +502,6 @@ s32 fontQueueColorState(s32);
 s32 xglFontSetColorIndex(s32);
 s32 xglFontGetColorIndex();
 s32 xglFontGetStateMask();
-s32 sheetDrawFrame(s32);
 
 /* Saves the two state words, sets state 0xFFFF01 and mask 0x80808080, runs the body, restores. */
 void xglFontDrawMaskedDefault(void) {

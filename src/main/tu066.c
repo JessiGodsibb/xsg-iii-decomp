@@ -11,6 +11,8 @@
 #include "main/battle_shared.h"
 #include "main/tu176.h"
 #include "main/tu060.h"
+#include "main/xgl_cd_clock.h"
+#include "main/tu178.h"
 
 typedef long long s64;
 
@@ -166,30 +168,11 @@ typedef struct DebugMenuEntry {
 
 extern unsigned char D_003E4874[];
 
-/* Header of the record stateRestore reads (gSavedPlacement), seen as a word. */
-typedef struct StateRestoreHeader {
-    s32 id;
-    s32 unk_04[4];
-} StateRestoreHeader;
-
 extern s32 gDebugMenuRow;
 extern s32 gDebugMenuMode;
 extern s32 gDebugMenuNumber;
 extern s32 gDebugMenuEntryIndex;
 
-/* Saved placement record gSavedPlacement: an id and a position. */
-typedef struct StatePlacement {
-    u16 id;
-    struct {
-        f32 x;
-        f32 y;
-        f32 z;
-        f32 w;
-    } position;
-} StatePlacement;
-
-extern StatePlacement gSavedPlacement;
-void stateRestore();
 extern char *D_003E5290[];
 void gameResetRuntimeState(void);
 void gameEnterPadRepeatState(void);
@@ -275,8 +258,8 @@ void debugStageMenuStep(DebugSelection *selection) {
     case DEBUG_MENU_ROW_RESTORE:
         if (pressed & PAD_BUTTON_CIRCLE) {
             if (saveScreenRun(1)) {
-                ((s32 (*)()) stateRestore)(&gSavedPlacement);
-                gDebugMenuNumber = ((StateRestoreHeader *) &gSavedPlacement)->id;
+                stateRestore(&gXglMcAgedEntries.savedState);
+                gDebugMenuNumber = gXglMcAgedEntries.savedState.saveTag;
             }
         }
         break;
@@ -379,21 +362,22 @@ typedef struct GameLoopPlacementView {
 
 #define gGameLoopPlacement (*(GameLoopPlacementView *) gGameLoopRuntimeStorage)
 
-void func_00225108();
-
-/* Starts the saved placement: copies gSavedPlacement's id and position into the runtime block and restores its state. */
+/* Starts the saved placement: copies the saved state's id and position into the runtime block and restores its
+   state. */
 void gameStartSavedPlacement() {
-    StatePlacement *placement = &gSavedPlacement;
-    gGameLoopPlacement.mapId = placement->id;
+    StateSaveImage *placement = &gXglMcAgedEntries.savedState;
+    /* The low half of saveTag as a u16: plain placement->saveTag (also with a (u16) cast) schedules the first position
+     * store ahead of the two id stores. */
+    gGameLoopPlacement.mapId = *(u16 *) &placement->saveTag;
     gGameLoopPlacement.subMapId = -1;
     gGameLoopPlacement.unk_1C4 = 0;
-    gGameLoopPlacement.positionX = placement->position.x;
-    gGameLoopPlacement.positionY = placement->position.y;
-    gGameLoopPlacement.positionZ = placement->position.z;
-    gGameLoopPlacement.positionW = placement->position.w;
+    gGameLoopPlacement.positionX = placement->positionX;
+    gGameLoopPlacement.positionY = placement->positionY;
+    gGameLoopPlacement.positionZ = placement->positionZ;
+    gGameLoopPlacement.positionW = placement->positionW;
     gGameLoopPlacement.loopFlags |= 0x800000;
     stateRestore(placement);
-    func_00225108();
+    xglMcImageUnpack();
     if (bitmapTestBit(0xc7)) {
         gGameLoopPlacement.loopFlags |= 0x8000000;
     }
@@ -418,8 +402,8 @@ void func_001BC808(void) {
     gGameLoopResetComboHalves.resetComboHalves[1] = -1;
     gGameLoopResetComboHalves.resetComboHalves[0] = mapRequest[1];
     gGameLoopRuntime.unk_1C4 = 0;
-    stateRestore(gSavedPlacement);
-    func_00225108();
+    stateRestore(&gXglMcAgedEntries.savedState);
+    xglMcImageUnpack();
     battleRosterPairReset();
     battleCurrentRosterIndexSet(0);
     battleRosterEntryIdAdd(1);
@@ -446,7 +430,6 @@ void debugPrintValue(s16 *printedValue) {
     }
 }
 
-void xglClockSampleDayTime();
 void movieIntermissionScreen();
 s32 func_001BE470();
 void func_001BC9B0(void);
@@ -660,7 +643,6 @@ s32 stateBlockReset();
 s32 func_001BE8E0();
 s32 stageSetup();
 s32 soundCueReset();
-void func_00225B90();
 
 /* Per-frame scene update: resets the state block, runs the streams and picks the next step by the loop flags. */
 void sceneRecordUpdate(void) {
@@ -690,7 +672,7 @@ void sceneRecordUpdate(void) {
         sbNativeValueSlotSet(func_001BE320, 0);
         return;
     }
-    func_00225B90();
+    xglClockShiftStartTime();
     if (!(gGameLoopRuntime.loopFlags & 0x10000000)) {
         xglRenderClearFrame();
     }

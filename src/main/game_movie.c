@@ -13,10 +13,10 @@
 #include "main/xgl_jpeg.h"
 #include "main/movie_player.h"
 #include "gs.h"
+#include "main/xgl_cd_clock.h"
 
 /* Callees no header declares for this TU. */
 void func_0018F2D0(int a0, const char *a1, const char *a2, int a3);
-void func_00225B90(void);
 int saveScreenRun(int a0);
 void func_002F49F8(int packet, int dma_address, int flags);
 s32 seVoiceStartDriver(s32 voice);
@@ -68,6 +68,9 @@ void xglFontPrintDirect(const char *text);
 /* Synopsis story progress: from this value on, with the skip limit set, the picture is chosen for the fallback value. */
 #define SYNOPSIS_PROGRESS_LIMIT 0x186
 #define SYNOPSIS_PROGRESS_FALLBACK 0x16E
+/* The saved inventory count (category 8, item 0x31) that is the skip limit. */
+#define SYNOPSIS_SKIP_ITEM_CATEGORY 8
+#define SYNOPSIS_SKIP_ITEM_ID 0x31
 /* The overlay panel image of the synopsis screen. */
 #define SYNOPSIS_PANEL_WIDTH 512
 #define SYNOPSIS_PANEL_HEIGHT 64
@@ -796,7 +799,6 @@ void captionPlayIndex(s32 frame) {
     captionStepText(frame, 1);
 }
 
-void xglClockSampleDayTime(void);
 
 /*
  * Per-frame movie update: advances the player, refreshes the caption overlay,
@@ -834,7 +836,7 @@ int func_001B3548(MoviePlayerRecord *player, int *outChoice)
         }
         xglSleep();
     }
-    func_00225B90();
+    xglClockShiftStartTime();
     seVoiceStartDriver(0x1A);
     return 1;
 }
@@ -1674,7 +1676,7 @@ int synopsisLoad(int baseAddress)
     extern u8 D_004ADF38[];
     extern u8 D_004ADF54[];
     extern char *D_00551124;
-    s32 progress = gXglMcAgedEntries.progress;
+    s32 progress = gXglMcAgedEntries.savedState.saveStateIndex;
     SynopsisStepTable table = D_0053F780;
     /* The words of a JpegDecodeControl (word 0 jpegBytes, word 1 decodedBuffer). Written as an int array here:
      * the struct form moves the store of synopsisCrossfadeState.imageAddress ahead of these two stores. */
@@ -1696,7 +1698,9 @@ int synopsisLoad(int baseAddress)
     /* A negative progress selects table row -progress - 1 directly; otherwise the row is searched by threshold. */
     index = -progress;
     if (progress >= 0) {
-        if (progress >= SYNOPSIS_PROGRESS_LIMIT && gXglMcAgedEntries.skipLimit != 0) {
+        if (progress >= SYNOPSIS_PROGRESS_LIMIT
+            && gXglMcAgedEntries.savedState.inventoryTable[SYNOPSIS_SKIP_ITEM_CATEGORY * INVENTORY_CATEGORY_CAPACITY
+                                                           + SYNOPSIS_SKIP_ITEM_ID] != 0) {
             progress = SYNOPSIS_PROGRESS_FALLBACK;
         }
         for (index = 0; progress >= table.step[index].threshold; index++) {
@@ -1808,8 +1812,8 @@ void synopsisShow(void)
     if (mode < 0) {
         return;
     }
-    if (gXglMcAgedEntries.progress >= 0) {
-        if (gXglMcAgedEntries.progress < 0xF0) {
+    if (gXglMcAgedEntries.savedState.saveStateIndex >= 0) {
+        if (gXglMcAgedEntries.savedState.saveStateIndex < 0xF0) {
             result = func_001B4B88(0x11);
         } else {
             result = func_001B4B88(0x12);

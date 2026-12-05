@@ -17,6 +17,8 @@
 #include "main/tu162.h"
 #include "main/tu156.h"
 #include "ov02/battle_unit_slots.h"
+#include "main/tu174.h"
+#include "main/tu175.h"
 
 void *memset(void *destination, int value, unsigned int count);
 
@@ -80,7 +82,7 @@ struct McScreen {
     unsigned char fileUsed[100];            /* +0x000: card directory, nonzero = the file exists */
     unsigned char lastSavedFile;            /* +0x064 */
     unsigned char unmodeled_065[0x2000 - 0x65];
-    unsigned char picture[0x130B0];         /* +0x2000: file being loaded */
+    AgedEntryRing picture;                  /* +0x2000: file being loaded */
     unsigned char scanBuffer[0x10];         /* +0x150B0: buffer xglMcRequest fills */
     unsigned char thumbnails[5][0xE000];    /* +0x150C0: one decoded picture per slot */
     signed char message[0x80];              /* +0x5B0C0 */
@@ -190,7 +192,6 @@ struct McCardRequest {
     void (*callback)(void);
 };
 
-s32 sheetSetIndex(s32);
 
 void saveScreenSetMessage(s32 sheetIndex) {
     sheetSetIndex(0);
@@ -266,8 +267,6 @@ void saveScreenShowSheet(int sheetIndex, int withSetup, SaveMenuCallback onCance
 int messageTextGet(int id);
 int statusHeaderIsReadyMode20(void);
 void mcClearSetupStatus(void);
-void func_00220B90(int a, int b);
-void func_00220D28(void);
 s32 statusHeaderIsReadyMode40(void);
 
 /* Menu handler: setup != 0 clears the setup status; otherwise, in ready mode 0x20 or 0x40, runs the stored event. */
@@ -276,9 +275,9 @@ void saveScreenSetupMenuHandler(int setup) {
 
     if (setup != 0) {
         mcClearSetupStatus();
-        func_00220B90(0x40, messageTextGet(0x1F));
-        func_00220B90(0x20, 0);
-        func_00220D28();
+        keyGuideAddEntry(0x40, messageTextGet(0x1F));
+        keyGuideAddEntry(0x20, 0);
+        keyGuideCommit();
         return;
     }
     if (statusHeaderIsReadyMode20() || statusHeaderIsReadyMode40()) {
@@ -305,8 +304,8 @@ void saveScreenPlainMenuHandler(int setup) {
 
     if (setup != 0) {
         mcClearSetupStatus();
-        func_00220B90(0x20, 0);
-        func_00220D28();
+        keyGuideAddEntry(0x20, 0);
+        keyGuideCommit();
         return;
     }
     if (statusHeaderIsReadyMode20()) {
@@ -326,7 +325,6 @@ void saveScreenPlainMenuHandler(int setup) {
     }
 }
 
-void mcStateSetupRequest(int a, int b);
 
 /* Starts the gauge with text and gaugeArg, stores the cancel and done callbacks and requests state 6. */
 void saveScreenStartGauge(int text, int gaugeArg, SaveMenuCallback onCancel, SaveDrawCallback onDone) {
@@ -441,27 +439,26 @@ static inline struct McSlotRecord *saveScreenSlotRecord(int slotIndex) {
     return &((struct McSlotRecord *) gSaveScreen->fileList.fileEntries)[slotIndex];
 }
 
-int func_00224958(void *data, int mode);
 unsigned int xglClockDayTime2UInt(XglClock *clockTime);
 
 /* Reads one card file from saveFile (the picture buffer): a file that fails the check gets fileState 4, a loaded one
  * fileState 2 and the play time, row and row flag of its slot record. */
-int saveScreenLoadFileRecord(int slotIndex, unsigned char *saveFile) {
+int saveScreenLoadFileRecord(int slotIndex, AgedEntryRing *saveFile) {
     struct McSlotRecord *record = saveScreenSlotRecord(slotIndex);
 
-    if (func_00224958(saveFile, 0) == 0) {
+    if (xglMcImageChecksum(saveFile, 0) == 0) {
         gSaveScreen->fileList.fileEntries[slotIndex].fileState = 4;
         return 0;
     }
     gSaveScreen->fileList.fileEntries[slotIndex].fileState = 2;
-    record->playTime = xglClockDayTime2UInt((XglClock *) (saveFile + 0x50));
-    record->unmodeled04 = *(int *) (saveFile + 0x2230);
-    record->row = saveFile[0x1059];
-    record->row = saveFile[(unsigned short) record->row + 0x105A];
-    record->rowSecond = (signed char) saveFile[0x21C4 + (unsigned short) record->row * 0xE8];
-    record->rowFlag = saveFile[0x4B];
-    saveScreenRecordLookup(saveScreenSlotRecord(slotIndex),
-                  *(int *) (saveFile + 0x1838));
+    record->playTime = xglClockDayTime2UInt(&saveFile->playTime);
+    record->unmodeled04 = saveFile->savedState.money;
+    record->row = saveFile->rosterTable.rosterPair.rosters[0].cursor;
+    /* The pointer sum: entryIds[row] swaps the operands of the address addition. */
+    record->row = *(saveFile->rosterTable.rosterPair.rosters[0].entryIds + (unsigned short) record->row);
+    record->rowSecond = saveFile->battle.keySlots[(unsigned short) record->row - 1].expLevel;
+    record->rowFlag = saveFile->newGameClearedFlag4B;
+    saveScreenRecordLookup(saveScreenSlotRecord(slotIndex), saveFile->savedState.saveTag);
     return 1;
 }
 
@@ -667,15 +664,15 @@ void saveScreenStartSlotLoad(s32 loadSlot, s32 fileIndex) {
                 ->fileList.fileEntries[gSaveScreen->slots.fileIndexes[loadSlot]]
                 .pictureState = 0;
         }
-        pictureSize = 0x130B0;
+        pictureSize = sizeof(AgedEntryRing);
         gSaveScreen->slots.fileStatusBytes[loadSlot] = 1;
         gSaveScreen->slots.fileIndexes[loadSlot] = fileIndex;
         gSaveScreen->fileList.fileEntries[fileIndex].thumbnailSlot = loadSlot;
         gSaveScreen->fileList.fileEntries[fileIndex].pictureState = 1;
-        memset(gSaveScreen->picture, 0, pictureSize);
+        memset(&gSaveScreen->picture, 0, pictureSize);
         cardRequest.fileIndex = fileIndex;
         cardRequest.size = pictureSize;
-        cardRequest.screen = gSaveScreen->picture;
+        cardRequest.screen = &gSaveScreen->picture;
         xglMcRequest(gSaveScreen->port, 4, &cardRequest,
                      gSaveScreen->scanBuffer);
         gSaveScreen->loadingSlot = loadSlot;
@@ -700,11 +697,11 @@ void saveScreenFinishSlotLoad(void) {
     gSaveScreen->slots.fileStatusBytes[slotIndex] = 2;
     gSaveScreen->fileList.fileEntries[fileIndex].pictureState = 2;
     if (!(gSaveScreen->fileList.fileEntries[fileIndex].fileState == 5 &&
-          saveScreenLoadFileRecord(fileIndex, gSaveScreen->picture) ==
+          saveScreenLoadFileRecord(fileIndex, &gSaveScreen->picture) ==
               0)) {
         saveThumbnailDecode(
             (s32) gSaveScreen->thumbnails[slotIndex],
-            (s32) gSaveScreen->picture);
+            (s32) &gSaveScreen->picture);
     }
     gSaveScreen->cardReadPending = 0;
 }
@@ -788,10 +785,10 @@ void saveScreenPortMenuUpdate(s32 setup) {
     }
     if (setup != 0) {
         mcClearSetupStatus();
-        func_00220B90(0x10, messageTextGet(0x20));
-        func_00220B90(0x40, messageTextGet(gGameBootMode == 2 ? 0x9E : 0x1F));
-        func_00220B90(0x20, messageTextGet(0x1E));
-        func_00220D28();
+        keyGuideAddEntry(0x10, messageTextGet(0x20));
+        keyGuideAddEntry(0x40, messageTextGet(gGameBootMode == 2 ? 0x9E : 0x1F));
+        keyGuideAddEntry(0x20, messageTextGet(0x1E));
+        keyGuideCommit();
         saveScreenSetMessage(messageTextGet(gSaveScreen->mode + 0x28A));
         gSaveScreen->messagePending = 0;
         saveScreenSetFormattedMessage(messageTextGet(gSaveScreen->mode + 0x258), 0);
@@ -1485,7 +1482,6 @@ struct McCardRequestFileRead {
 };
 
 extern u8 *gSaveFileBuffer;
-void func_00224A80(void);
 
 /* Card state machine of the file screen. setup != 0 enters it. The states read the
    chosen file from the card in two requests, then wait in state 20 for the menu. */
@@ -1536,7 +1532,7 @@ void saveScreenFileReadState(s32 setup) {
         cardRequest.fileIndex = gSaveScreen->levelIndex[0];
         cardRequest.screen = &gXglMcAgedEntries;
         cardRequest.size = sizeof(gXglMcAgedEntries);
-        func_00224A80();
+        xglMcImagePack();
         xglMcRequest(gSaveScreen->port, 5, &cardRequest,
                      gSaveScreen->scanBuffer);
         gSaveScreen->uiState = 11;
@@ -1568,17 +1564,16 @@ void saveScreenFileReadState(s32 setup) {
             } else {
                 saveScreenStartPendingLoads();
             }
-            saveScreenLoadFileRecord(gSaveScreen->levelIndex[0],
-                          (void *) &gXglMcAgedEntries);
+            saveScreenLoadFileRecord(gSaveScreen->levelIndex[0], &gXglMcAgedEntries);
             saveScreenSetMessageText(messageTextGet(0x28C));
             gSaveScreen->cardBusy = 0;
             ((void (*)(void)) saveScreenHandleError)();
             saveScreenSetMessage(messageTextGet(0x29B));
             mcClearSetupStatus();
-            func_00220B90(0x10, messageTextGet(0x20));
-            func_00220B90(0x40, messageTextGet(0x1F));
-            func_00220B90(0x20, 0);
-            func_00220D28();
+            keyGuideAddEntry(0x10, messageTextGet(0x20));
+            keyGuideAddEntry(0x40, messageTextGet(0x1F));
+            keyGuideAddEntry(0x20, 0);
+            keyGuideCommit();
             gSaveScreen->uiState = 20;
             gSaveGameHeader.port = gSaveScreen->port;
             gSaveGameHeader.fileIndex = gSaveScreen->levelIndex[0];
@@ -1657,9 +1652,9 @@ void saveScreenEntriesReadState(s32 setup) {
             ((void (*)(void)) saveScreenHandleError)();
             saveScreenSetMessage(messageTextGet(0x29C));
             mcClearSetupStatus();
-            func_00220B90(0x40, messageTextGet(0x9F));
-            func_00220B90(0x20, 0);
-            func_00220D28();
+            keyGuideAddEntry(0x40, messageTextGet(0x9F));
+            keyGuideAddEntry(0x20, 0);
+            keyGuideCommit();
             gSaveScreen->uiState = 20;
             gSaveScreen->messagePending = 0;
             gSaveGameHeader.port = gSaveScreen->port;
@@ -1689,7 +1684,6 @@ void tableSelectValue(void *list, s32 a, s32 b);
 void xglFontPrintExtendedColorByte(s32 a, s32 b, s32 c, s32 d);
 void xglClockReadBcd(void *clock);
 void func_0021BB68(s32 x, s32 y, s32 seconds);
-void sheetDrawFrame(s32 frame);
 void mcStateSeekEntry(s32 entry);
 void func_0021ABB0(s32 a, s32 b, void *text, s32 c);
 
@@ -1815,7 +1809,6 @@ typedef struct GameLoopRuntime {
 
 extern EncodedThumbnail gSaveThumbnailEncoded;
 void mcModuleReset(void);
-void sheetStateReset(void);
 void memPoolFree(void *block);
 s32 xglCdServiceIfPending(void);
 void scratchpadSendCmd23Mode1(ScratchpadCommand *command);
@@ -2008,11 +2001,9 @@ typedef struct CardResultWord {
 } CardResultWord;
 
 void stepValueTowardTarget(void *value);
-void func_00220E00(void);
-int func_002209C0(void);
 
 /* One frame of the save screen: the card result, the list alphas and the fade, then the menu callback. */
-int saveScreenStepFrame(void) {
+void saveScreenStepFrame(void) {
     ((CardResultWord *) &gSaveScreen->fileList.portResult[0])->result =
         ((int (*)(void)) xglMcMain)();
     stepValueTowardTarget(&gSaveScreen->fileList.fadingAlpha);
@@ -2036,8 +2027,8 @@ int saveScreenStepFrame(void) {
     if (gSaveScreen->fadeStage != 0) {
         saveScreenStepFade();
     }
-    func_00220E00();
-    return func_002209C0();
+    keyGuideUpdate();
+    sheetUpdate();
 }
 
 s32 statusHeaderTestFlags(void);
@@ -2102,12 +2093,13 @@ int saveConfirmMenu(int setup) {
         saveScreenStartGauge(messageTextGet(824), 0, savePortMenuUpdate, saveDialogAnswer);
         mcClearSetupStatus();
         if (gSaveScreen->mode == 2) {
-            func_00220B90(64, messageTextGet(158));
+            keyGuideAddEntry(64, messageTextGet(158));
         } else {
-            func_00220B90(64, messageTextGet(31));
+            keyGuideAddEntry(64, messageTextGet(31));
         }
-        func_00220B90(32, messageTextGet(30));
-        return ((int (*)(void)) func_00220D28)();
+        keyGuideAddEntry(32, messageTextGet(30));
+        /* keyGuideCommit returns nothing; the original tail-calls it from this int function (j, not jal + return). */
+        return ((int (*)(void)) keyGuideCommit)();
     } else {
         struct McScreen *screen = gSaveScreen;
         int answer = (signed char) screen->requestBits[0];
@@ -2274,9 +2266,9 @@ void saveFileMenuUpdate(s32 setup) {
         saveMenuKeyClearAlt(&gSaveScreen->fileTable,
                                 gSaveScreen->fileTable.cursor, 0x800);
         mcClearSetupStatus();
-        func_00220B90(0x40, messageTextGet(0x2B));
-        func_00220B90(0x20, messageTextGet(0x1E));
-        func_00220D28();
+        keyGuideAddEntry(0x40, messageTextGet(0x2B));
+        keyGuideAddEntry(0x20, messageTextGet(0x1E));
+        keyGuideCommit();
         return;
     }
     pagedTableAnimateSlots(&gSaveScreen->fileTable);
@@ -2344,9 +2336,9 @@ void saveWriteConfirmMenu(s32 setup) {
         saveScreenSetMessage(messageTextGet(0x342));
         gSaveAbortFlag = 1;
         mcClearSetupStatus();
-        func_00220B90(0x40, messageTextGet(0x9F));
-        func_00220B90(0x20, 0);
-        func_00220D28();
+        keyGuideAddEntry(0x40, messageTextGet(0x9F));
+        keyGuideAddEntry(0x20, 0);
+        keyGuideCommit();
         return;
     }
     if (statusHeaderIsReadyMode20() || statusHeaderIsReadyMode40()) {

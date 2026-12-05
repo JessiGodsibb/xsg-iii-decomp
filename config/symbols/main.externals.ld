@@ -14,6 +14,7 @@ PROVIDE(__fixdfdi = 0x00317270); /* libgcc */
 PROVIDE(D_00000000 = 0x00000000); /* VU1 microprogram at VU address 0: the MSCAL of filterMonotoneDraw */
 PROVIDE(__fixunssfdi = 0x003098D0); /* libgcc: float to unsigned long long, called by gifStateDrawEchoBlur */
 PROVIDE(dpadd = 0x00309E20); /* libgcc: double addition, called by xglMistEmitterDraw */
+PROVIDE(__muldi3 = 0x00307E48); /* libgcc: 64-bit multiplication, called by xglMcImageChecksum */
 PROVIDE(D_00001B70 = 0x00001B70); /* VU1 microprogram address used by the sdv alter packets (sdvAlterDraw) */
 PROVIDE(D_00001BD0 = 0x00001BD0); /* VU1 microprogram address used by the sdv alter packets (sdvAlterDraw) */
 PROVIDE(D_004516B0_1F5CA8 = 0x004516B0); /* D_004516B0 in tu128 */

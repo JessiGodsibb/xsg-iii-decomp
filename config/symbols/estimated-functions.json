@@ -44616,7 +44616,7 @@
      2
     ],
     [
-     "func_0021FAB8",
+     "pagedTableDrawCellRow",
      2226872,
      512,
      2
@@ -44646,7 +44646,7 @@
      2
     ],
     [
-     "func_00220130",
+     "sheetFrameDrawHighlight",
      2228528,
      200,
      2
@@ -44664,7 +44664,7 @@
      2
     ],
     [
-     "func_00220350",
+     "sheetFrameDrawValueB",
      2229072,
      176,
      2
@@ -44676,7 +44676,7 @@
      2
     ],
     [
-     "func_00220488",
+     "sheetFrameDrawLabelColumn",
      2229384,
      304,
      2
@@ -44706,7 +44706,7 @@
      2
     ],
     [
-     "func_002209C0",
+     "sheetUpdate",
      2230720,
      256,
      2
@@ -44736,13 +44736,13 @@
      2
     ],
     [
-     "func_00220B90",
+     "keyGuideAddEntry",
      2231184,
      168,
      2
     ],
     [
-     "func_00220C38",
+     "keyGuideRemoveEntry",
      2231352,
      232,
      2
@@ -44754,13 +44754,13 @@
      2
     ],
     [
-     "func_00220D28",
+     "keyGuideCommit",
      2231592,
      216,
      2
     ],
     [
-     "func_00220E00",
+     "keyGuideUpdate",
      2231808,
      212,
      2
@@ -45246,7 +45246,7 @@
      2
     ],
     [
-     "func_00224600",
+     "inventoryMoneyAdd",
      2246144,
      96,
      2
@@ -45258,13 +45258,13 @@
      2
     ],
     [
-     "func_002246A0",
+     "xglMcAgedEntriesFind",
      2246304,
      72,
      2
     ],
     [
-     "func_002246E8",
+     "xglMcAgedEntriesPush",
      2246376,
      556,
      2
@@ -45276,19 +45276,19 @@
      2
     ],
     [
-     "func_00224958",
+     "xglMcImageChecksum",
      2247000,
      296,
      2
     ],
     [
-     "func_00224A80",
+     "xglMcImagePack",
      2247296,
      1668,
      2
     ],
     [
-     "func_00225108",
+     "xglMcImageUnpack",
      2248968,
      1636,
      2
@@ -45306,7 +45306,7 @@
      2
     ],
     [
-     "func_00225780",
+     "xglMcOptionsReset",
      2250624,
      112,
      2
@@ -45318,13 +45318,13 @@
      2
     ],
     [
-     "func_00225938",
+     "sceneEnterWithReturn",
      2251064,
      292,
      2
     ],
     [
-     "func_00225A60",
+     "sceneReturnRestore",
      2251360,
      264,
      2
@@ -45336,13 +45336,13 @@
      2
     ],
     [
-     "func_00225B90",
+     "xglClockShiftStartTime",
      2251664,
      72,
      2
     ],
     [
-     "func_00225BD8",
+     "sceneSetSwapTargets",
      2251736,
      48,
      2
@@ -45360,7 +45360,7 @@
      2
     ],
     [
-     "func_00225CC0",
+     "sceneMcStateSetupRequest",
      2251968,
      96,
      2
@@ -45372,19 +45372,19 @@
      2
     ],
     [
-     "func_00225D38",
+     "sceneRosterCursorSkipReserved",
      2252088,
      128,
      2
     ],
     [
-     "func_00225DB8",
+     "sceneLockRosterEntries",
      2252216,
      148,
      2
     ],
     [
-     "func_00225E50",
+     "sceneUnlockRosterEntries",
      2252368,
      92,
      2

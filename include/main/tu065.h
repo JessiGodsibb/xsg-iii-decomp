@@ -93,6 +93,7 @@ typedef struct GameLoopBlock {
 #define LOOP_FLAG_STEP_FRAME 0x8000
 #define LOOP_FLAG_EFFECT_MODE_ACTIVE 0x20000
 #define LOOP_FLAG_FRAME_ENABLED 0x100000
+#define LOOP_FLAG_SCENE_RETURN 0x200000             /* a temporary scene runs and sceneReturn of the save image holds the way back */
 #define LOOP_FLAG_RANDOM_ROLL 0x01000000            /* lets rndRollKind select the override value */
 #define LOOP_FLAG_BIT26 0x04000000                  /* the game loop also quits after the synopsis when set */
 

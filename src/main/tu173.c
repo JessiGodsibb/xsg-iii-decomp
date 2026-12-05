@@ -1,5 +1,6 @@
 #include "common.h"
 #include "main/tu173.h"
+#include "main/tu162.h"
 
 typedef signed char s8;
 typedef int s32;
@@ -26,14 +27,37 @@ s32 sheetFramePosition(TiFramePos *position, TiFrameSheet *sheet, s32 animationT
     return 1;
 }
 
-INCLUDE_ASM("asm/main/nonmatchings/tu173", func_00220130);
+void fontQueueRectTwoColors(FontRect *rect, u32 firstColour, u32 secondColour, u32 colourNibbles);
+
+/* Highlights one cell: two half-width rectangles side by side, 0x170 high, each blended between
+   mask and its colour without alpha (flags 0x1010, then 0x101). */
+void sheetFrameDrawHighlight(TiFrameSheet *sheet, s32 index, s32 mask)
+{
+  FontRect rect;
+  u32 halfWidth;
+  u32 rgb;
+
+  /* sheetFramePosition writes x/y straight into the rectangle's left/top halfwords (same layout).
+     The plain form, a local TiFramePos copied into rect.left/top, adds a stack slot and two stores
+     (frame 0x30 -> 0x40) and misses. */
+  if (sheetFramePosition((TiFramePos *) &rect, sheet, index) != 0)
+  {
+    rgb = mask & COLOUR_RGB_MASK;
+    halfWidth = (u16) ((sheet->cellWidthC + (sheet->cellWidthA + sheet->cellWidthB)) - 0x40) >> 1;
+    rect.right = rect.left + halfWidth;
+    rect.bottom = rect.top + 0x170;
+    fontQueueRectTwoColors(&rect, mask, rgb, 0x1010);
+    rect.left = rect.right;
+    rect.right += halfWidth;
+    fontQueueRectTwoColors(&rect, mask, rgb, 0x101);
+  }
+}
 
 s32 xglFontSetColor();
 s32 xglFontPrintEscapeByte();
 s32 xglFontPrintExtendedColor();
 s32 xglFontPrintTitle();
 s32 xglFontPrintIndexed();
-s32 sheetFramePosition();
 
 void sheetFrameDrawText(TiFrameSheet *sheet, s32 animationTick, u32 color, const char *text)
 {
@@ -53,7 +77,7 @@ void sheetFrameDrawText(TiFrameSheet *sheet, s32 animationTick, u32 color, const
   }
 }
 
-s32 fontQueueColorState();
+void fontQueueColorState(int mask);
 s32 xglFontDrawDigitsLower();
 
 void sheetFrameDrawValue(TiFrameSheet *sheet, s32 animationTick, s32 mask, s32 displayValue)
@@ -71,7 +95,27 @@ void sheetFrameDrawValue(TiFrameSheet *sheet, s32 animationTick, s32 mask, s32 d
   }
 }
 
-INCLUDE_ASM("asm/main/nonmatchings/tu173", func_00220350);
+/* Same shape as sheetFrameDrawValue, but reads the second value column (+0x0F)
+ * instead of the first (+0x0E), and splits the middle widths differently. The shift count is a
+ * variable as in sheetFrameDrawValue (the original shifts with srl). */
+void sheetFrameDrawValueB(TiFrameSheet *sheet, s32 animationTick, s32 mask, s32 displayValue)
+{
+  TiFramePos pos;
+  s32 middleCellWidth;
+  s32 widthSum;
+  int shift;
+
+  if (sheetFramePosition(&pos, sheet, animationTick) != 0)
+  {
+    fontQueueColorState(mask);
+    widthSum = sheet->cellWidthB + sheet->cellWidthA;
+    middleCellWidth = sheet->cellWidthC;
+    shift = 1;
+    xglFontDrawDigitsLower((((pos.x + (sheet->valueColumnB * 0x50)) + widthSum) + (middleCellWidth >> shift) - 0x40)
+                               & 0xFFFF,
+                           (pos.y + 0x20) & 0xFFFF, displayValue, 0x10);
+  }
+}
 
 s32 func_0021B740();
 
@@ -96,7 +140,45 @@ void sheetFrameDrawBox(TiFrameSheet *sheet)
   func_0021B740(&box.left, sheet->entryCount, rows, frameBase);
 }
 
-INCLUDE_ASM("asm/main/nonmatchings/tu173", func_00220488);
+void fontQueueLine(u16 startX, u16 startY, u16 endX, u16 endY);
+void fontQueueSprite(u16 startX, u16 startY, u16 endX, u16 endY);
+
+/* Draws the label column left of the grid (originX - 0x100 .. originX - 0x50): a blended box,
+   one separator line above each row and one below the last, then a sprite over the column. */
+void sheetFrameDrawLabelColumn(TiFrameSheet *sheet)
+{
+  FontRect rect;
+  s8 rows;
+  u16 originX;
+  u16 top;
+  u16 left;
+  u16 right;
+  s32 yOffset;
+  s32 row;
+  s32 lineY;
+
+  rows = sheet->rows;
+  originX = sheet->originX;
+  top = sheet->originY;
+  left = originX - 0x100;
+  right = originX - 0x50;
+  rect.top = top;
+  rect.right = right;
+  yOffset = rows * 0x160 + 0x1F0;
+  rect.left = left;
+  rect.bottom = top + yOffset;
+  fontQueueColorState(0x73221E1D);
+  xglFontDrawBoxBlend(&rect, 2, 0x73312A29, 1);
+  lineY = sheet->originY + 0xF0;
+  fontQueueColorState(0x73423732);
+  for (row = 0; row < sheet->rows + 1; row++)
+  {
+    fontQueueLine(rect.left + 0x20, lineY, rect.right - 0x20, lineY);
+    lineY += 0x160;
+  }
+  fontQueueColorState(0x80000000);
+  fontQueueSprite(sheet->originX - 0x50, sheet->originY, sheet->originX, rect.bottom);
+}
 
 s32 xglFontQueueHighlightPanel();
 
