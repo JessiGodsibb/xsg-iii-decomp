@@ -5,11 +5,18 @@
 /* Functions of main/tu182 used by other TUs. */
 
 #include "shared.h"
+#include "main/tu185.h"
 
 /* Swaps the target levels of the two stepped values when the swap state (shouldSwap > 0) changes. */
 void sceneSetSwapTargets(s32 shouldSwap);
+/* Gives activeStepTarget to the stepped value of the roster shown and 0 to the other one. */
+void sceneSetStepTargets(s32 activeStepTarget);
+/* Makes recordToActivate the table that takes the pad (flag 0x8, wave phase 0); the previous one loses the flag. */
+void sceneSetActiveRecord(PagedTable *recordToActivate);
 /* Mirrors setupFlags bits 0x8/0x10 into voiceControlBits and forwards to mcStateSetupRequest. */
 void sceneMcStateSetupRequest(s32 setupFlags, const char *buttonText);
+/* Clears pendingMode and copies requestedMode to activeMode. */
+void sceneCommitMode(void);
 /* Moves the roster table cursor past the roster ids 8..12 and stores the id it stops on. */
 void sceneRosterCursorSkipReserved(s32 stepBackward);
 /* Marks the roster table entries of roster ids 8..12 (key flag 0x100) and sets voiceControlBits 0x20. */

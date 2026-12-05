@@ -4,40 +4,18 @@
 #include "main/tu185.h"
 #include "main/tu175.h"
 #include "main/tu182.h"
+#include "main/tu183.h"
 #include "main/xgl_cd_clock.h"
 #include "main/tu158.h"
 #include "main/tu160.h"
 #include "main/tu162.h"
+#include "main/tu188.h"
 
-typedef struct SceneRecord {
-    u8 unmodeled_00[0x20];
-    s32 recordStatusBits;
-    u8 unmodeled_24[0x14];
-    s32 clearedOnActivate;
-} SceneRecord;
-
+/* PagedTable.flags bit of the table that takes the pad. */
 #define SCENE_RECORD_ACTIVE 0x8
 
-typedef struct SaveLoadMenu {
-    SceneRecord *activeRecord;
-    u8 unmodeled_04[0x880 - 0x4];
-    PagedTable rosterTable;             /* 0x880 */
-    u8 unmodeled_8BC[0xA08 - 0x8BC];
-    u8 requestedMode;
-    u8 swapTargets;
-    SteppedValue primaryStep;
-    SteppedValue secondaryStep;
-    u8 unmodeled_A12[0xDA0 - 0xA12];
-    s32 selectedRosterId;               /* 0xDA0 */
-    u8 unmodeled_DA4[0x10CE - 0xDA4];
-    u16 voiceControlBits;               /* 0x10CE */
-    u8 unmodeled_10D0[0x10D6 - 0x10D0];
-    s8 pendingMode;
-    u8 activeMode;
-} SaveLoadMenu;
-
-/* gSaveLoadMenuStorage is gSaveLoadMenu (pointer to the 0x10E0-byte menu block, allocated by seEngineAllocate). */
-extern SaveLoadMenu *gSaveLoadMenuStorage;
+void bufferCursorClear(void);
+void xcClearPayloadSections(void);
 
 void sceneSetSwapTargets(s32 shouldSwap) {
     SaveLoadMenu *menu = gSaveLoadMenuStorage;
@@ -66,21 +44,21 @@ void sceneSetStepTargets(s32 activeStepTarget) {
     setSteppedTarget(&gSaveLoadMenuStorage->secondaryStep, 0);
 }
 
-void sceneSetActiveRecord(SceneRecord *recordToActivate) {
-    SceneRecord *previousRecord;
+void sceneSetActiveRecord(PagedTable *recordToActivate) {
+    PagedTable *previousRecord;
     s32 previousStatusBits;
     s32 activeStatusBits;
 
     previousRecord = gSaveLoadMenuStorage->activeRecord;
     if (previousRecord != 0) {
-        previousStatusBits = previousRecord->recordStatusBits & ~SCENE_RECORD_ACTIVE;
-        previousRecord->recordStatusBits = previousStatusBits;
+        previousStatusBits = previousRecord->flags & ~SCENE_RECORD_ACTIVE;
+        previousRecord->flags = previousStatusBits;
     }
     gSaveLoadMenuStorage->activeRecord = recordToActivate;
     if (recordToActivate != 0) {
-        recordToActivate->clearedOnActivate = 0;
-        activeStatusBits = recordToActivate->recordStatusBits | SCENE_RECORD_ACTIVE;
-        recordToActivate->recordStatusBits = activeStatusBits;
+        recordToActivate->wavePhase = 0;
+        activeStatusBits = recordToActivate->flags | SCENE_RECORD_ACTIVE;
+        recordToActivate->flags = activeStatusBits;
     }
 }
 
@@ -111,26 +89,26 @@ void sceneCommitMode(void) {
 
 }
 
-/* Moves the rosterTable cursor one entry per step until its roster id is not one of the ids 8..12 the cursor may not
-   select, and stores that id in selectedRosterId. */
+/* Moves the cursor of rosterTable[0] one entry per step until its roster id is not one of the ids 8..12 the cursor may
+   not select, and stores that id as the character of cameraActor. */
 void sceneRosterCursorSkipReserved(s32 stepBackward) {
     s32 rosterId;
 
-    rosterId = battleRosterEntryIdGet(gSaveLoadMenuStorage->rosterTable.cursor, 0);
+    rosterId = battleRosterEntryIdGet(gSaveLoadMenuStorage->rosterTable[0].cursor, 0);
     while (rosterId >= BATTLE_ROSTER0_CURSOR_ENTRY_ID_LIMIT && rosterId < BATTLE_ROSTER1_FIRST_ENTRY_ID) {
         if (stepBackward != 0) {
-            pagedTableMoveCursor(&gSaveLoadMenuStorage->rosterTable, -1);
+            pagedTableMoveCursor(&gSaveLoadMenuStorage->rosterTable[0], -1);
         } else {
-            pagedTableMoveCursor(&gSaveLoadMenuStorage->rosterTable, 1);
+            pagedTableMoveCursor(&gSaveLoadMenuStorage->rosterTable[0], 1);
         }
-        rosterId = battleRosterEntryIdGet(gSaveLoadMenuStorage->rosterTable.cursor, 0);
+        rosterId = battleRosterEntryIdGet(gSaveLoadMenuStorage->rosterTable[0].cursor, 0);
     }
-    gSaveLoadMenuStorage->selectedRosterId = rosterId;
+    gSaveLoadMenuStorage->cameraActor.character = rosterId;
 }
 
 /* Sets voiceControlBits 0x20 and marks (key flag disabled) every rosterTable entry whose roster id is one of 8..12. */
 void sceneLockRosterEntries(void) {
-    s32 filledEntryCount = gSaveLoadMenuStorage->rosterTable.filledEntryCount;
+    s32 filledEntryCount = gSaveLoadMenuStorage->rosterTable[0].filledEntryCount;
     s32 i;
     s32 id;
 
@@ -138,7 +116,7 @@ void sceneLockRosterEntries(void) {
     for (i = 0; i < filledEntryCount; i++) {
         id = battleRosterEntryIdGet(i, 0);
         if (id >= BATTLE_ROSTER0_CURSOR_ENTRY_ID_LIMIT && id < BATTLE_ROSTER1_FIRST_ENTRY_ID) {
-            PagedTable *table = &gSaveLoadMenuStorage->rosterTable;
+            PagedTable *table = &gSaveLoadMenuStorage->rosterTable[0];
 
             if (table->capacity != 0) {
                 table->entryKeys[i].flags |= PAGED_TABLE_KEY_DISABLED;
@@ -149,12 +127,12 @@ void sceneLockRosterEntries(void) {
 
 /* Clears voiceControlBits 0x20 and the disabled key flag of every rosterTable entry. */
 void sceneUnlockRosterEntries(void) {
-    s32 filledEntryCount = gSaveLoadMenuStorage->rosterTable.filledEntryCount;
+    s32 filledEntryCount = gSaveLoadMenuStorage->rosterTable[0].filledEntryCount;
     s32 i;
 
     gSaveLoadMenuStorage->voiceControlBits &= ~0x20;
     for (i = 0; i < filledEntryCount; i++) {
-        PagedTable *table = &gSaveLoadMenuStorage->rosterTable;
+        PagedTable *table = &gSaveLoadMenuStorage->rosterTable[0];
         /* the original keeps the mask -0x101 in a register (and, not andi): plain
            "flags &= ~PAGED_TABLE_KEY_DISABLED" compiles to andi 0xFEFF */
         s32 disabledMask = ~PAGED_TABLE_KEY_DISABLED;
@@ -165,17 +143,12 @@ void sceneUnlockRosterEntries(void) {
     }
 }
 
-void bufferCursorClear(void);
-void xcClearPayloadSections(void);
-
 void sceneReset(void) {
     gSaveLoadMenuStorage = 0;
     bufferCursorClear();
     xcClearPayloadSections();
     xglMcOptionsReset();
 }
-
-void xglFontResetState(void);
 
 /* Shows bodyText under titleText in the centred window; the callers pass messageTextGet results. */
 void sceneShowMessagePair(const char *bodyText, const char *titleText) {

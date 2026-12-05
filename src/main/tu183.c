@@ -6,31 +6,10 @@
 #include "main/sound_driver.h"
 #include "main/tu160.h"
 #include "main/tu162.h"
-#include "main/tu169.h"
 #include "main/tu163.h"
 #include "main/tu158.h"
 #include "main/runtime.h"
-
-/* Voice record at SaveLoadMenu +0x720 (alpha at +0xAC). */
-typedef struct SeVoice {
-    PagedTable table;       /* 0x00: the option list */
-    u8 unmodeled_3C[0xAC - 0x3C];
-    s16 alpha;
-} SeVoice;
-
-/* Save/load menu block at gSaveLoadMenuStorage (gSaveLoadMenu, 0x10E0 bytes) and the parts this file touches. */
-typedef struct SaveLoadMenu {
-    u8 unk0000[0x720];
-    SeVoice voice;          /* 0x720 */
-    u8 unmodeled_7D0[0xA20 - 0x7D0];
-    DecodeBlock voiceStartBlock;         /* 0xA20: the block shardFieldInit resets */
-    u8 unmodeled_D60[0x10CE - 0xD60];
-    u16 voiceControlBits;        /* 0x10CE: bit 0x2 set, bit 0x4 cleared on start */
-    u8 unk10D0[0xA];
-    s8 startPending;        /* 0x10DA */
-} SaveLoadMenu;
-
-extern SaveLoadMenu *gSaveLoadMenuStorage;
+#include "main/tu183.h"
 
 s32 xglFRandSeed(f32);
 void *memPoolAlloc(s32 size);
@@ -38,7 +17,6 @@ s32 bufferPointersRewind();
 s32 completionBlockClear();
 s32 xglClockReadBcd();
 s32 xglPadSetRepeat(s32, s32, s32, s32);
-void *func_00226F18(s32 mode);
 
 /* Seeds the random generator from the clock and, when roster 0 has entries, allocates and clears the 0x10E0-byte
  * save/load menu block. Returns 1 on success, 0 when roster 0 is empty. seStartEngine passes its start options,
@@ -105,7 +83,7 @@ INCLUDE_ASM("asm/main/nonmatchings/tu183", func_00228110);
 s32 clearStatusBits(s32, s32);
 s32 setStatusBits(s32, s32);
 
-void statusReadSync(s8 *statusOut, s32 statusIndex) {
+void statusReadSync(u8 *statusOut, s32 statusIndex) {
     s8 statusByte;
 
     statusByte = equipPairSlotOpen(statusIndex);
@@ -172,14 +150,16 @@ INCLUDE_ASM("asm/main/nonmatchings/tu183", func_0022F498);
 
 INCLUDE_ASM("asm/main/nonmatchings/tu183", func_0022F910);
 
+s32 optionListDraw(s32, s32, void *, s32);
+void fontQueueSpriteBlack(void);
 
 void seVoiceDrawAlpha(s32 rawAlpha) {
     s32 fontAlpha;
-    SeVoice *voice;
+    SaveLoadPage *voice;
 
     fontAlpha = rawAlpha & 0xFF;
-    voice = &gSaveLoadMenuStorage->voice;
-    xglFontSetAlphaScale(((fontAlpha * (0x80 - voice->alpha)) >> 7) & 0xFF);
+    voice = &gSaveLoadMenuStorage->pages[SAVE_LOAD_PAGE_VOICE];
+    xglFontSetAlphaScale(((fontAlpha * (0x80 - voice->alpha.level)) >> 7) & 0xFF);
     optionListDraw(0x30, 0x30, &voice->table, 0);
     xglFontSetAlphaScale(fontAlpha);
 }
@@ -188,7 +168,7 @@ s32 func_002D3D38();
 s32 releaseStateBuffers();
 s32 soundFlagAIsSet();
 
-void seVoiceRestart(void) {
+void seVoiceRestart(s32 status, s32 statusBits) {
     func_002D3D38();
     gSaveLoadMenuStorage->voiceControlBits |= 2;
     if (soundFlagAIsSet() == 0) {
@@ -217,7 +197,7 @@ s32 seFrameUpdate();
 s32 seSystemShutdown();
 s32 seIsInitialized();
 
-void seVoiceRefreshState(void)
+void seVoiceRefreshState(s32 status, s32 statusBits)
 {
   s32 voiceControlBitsRefreshed;
   seFrameUpdate();
@@ -262,11 +242,6 @@ void seFontApplyFullAlpha(s32 rawAlpha) {
 INCLUDE_ASM("asm/main/nonmatchings/tu183", func_0022FE10);
 
 INCLUDE_ASM("asm/main/nonmatchings/tu183", func_00230218);
-
-extern s8 gSeStartInProgress;
-s32 func_00226190(s32);
-s32 func_00226958();
-s32 func_00230348(s32);
 
 s32 seStartEngine(s32 requested)
 {
