@@ -11,6 +11,7 @@
 #include "main/tu060.h"
 #include "main/tu175.h"
 #include "main/tu178.h"
+#include "main/tu158.h"
 
 typedef struct StateBudget {
     /* 0x00 */ s32 amountA;
@@ -125,7 +126,6 @@ void fontDrawRectOfCell(s32, s32, s32);
 s32 xglFontPrintExtendedColorByte(s32, s32, s32, s32);
 s32 func_00A85160(u8 itemId, u8 quantity);
 s32 *func_A87550(s32 recordNumber);
-const char *messageTextGet(s32 id);
 void sprintf(char *moviePath, const char *format, s32 movieName);
 extern char *gFontEscapeBuffer;
 

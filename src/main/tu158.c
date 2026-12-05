@@ -1,4 +1,5 @@
 #include "common.h"
+#include "main/tu158.h"
 
 extern unsigned char *gBufferCursor;
 unsigned char *gBufferArenaStart = 0;

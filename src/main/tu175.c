@@ -1,6 +1,7 @@
 #include "common.h"
 #include "main/tu156.h"
 #include "main/tu175.h"
+#include "main/tu158.h"
 
 /* One button-guide entry: the button glyph mask and the text drawn beside it. */
 typedef struct KeyGuideEntry {
@@ -141,10 +142,9 @@ void mcStateSeekEntry(s32 seekMode) {
     }
 }
 
-char *messageTextGet(s32 textId);
 
 void mcStateSetupRequest(s32 setupFlags, const char *buttonText) {
-    char *resolvedText;
+    const char *resolvedText;
     mcClearSetupStatus();
     if (setupFlags & 1) {
         resolvedText = messageTextGet(0x20);

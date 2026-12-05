@@ -11,6 +11,7 @@
 #include "ov04/main_calls.h"
 #include "ov02/battle_data_records.h"
 #include "ov02/battle_text.h"
+#include "main/tu158.h"
 
 INCLUDE_ASM("asm/main/nonmatchings/tu169", func_00219C30);
 
@@ -39,8 +40,10 @@ void xglFontQueueHighlightPanel(u16 x, u16 y, s32 highlighted, u8 alpha);
 s32 xglFontDrawStringScaled(u16 x, u16 y, char *text, s32 size);
 s32 xglFontDrawDigits(u16 x, u16 y, s32 value, s32 size);
 void glyphDrawPairSlot(TiFramePos *drawTarget, s32 pairNumber);
-char *messageTextGet(int index);
 char *func_00A84C68(s32 entryNumber, s32 field);
+
+/* The text helpBarTextFlush draws; null when there is none. */
+extern const char *gHelpBarText;
 
 void lookupEntryByKind(s32 context, s32 tag, s32 lookupTableId, s32 lookupEntryKey) {
     u8 *foundText;
@@ -196,8 +199,6 @@ void helpBarDraw(s32 x, s32 y, const char *text, s32 minWidth) {
         xglFontPrintIndexed(x + 0x2C, y + 2, text);
     }
 }
-
-extern const char *gHelpBarText;
 
 void helpBarTextSet(const char *value) {
     gHelpBarText = value;

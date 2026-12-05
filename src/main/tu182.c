@@ -5,6 +5,7 @@
 #include "main/tu175.h"
 #include "main/tu182.h"
 #include "main/xgl_cd_clock.h"
+#include "main/tu158.h"
 
 typedef signed char s8;
 typedef unsigned char u8;
@@ -187,7 +188,6 @@ s32 fontQueueColorState(s32 value);
 s32 fontQueueSprite(s32 left, s32 top, s32 right, s32 bottom);
 void xglFontSetAlphaScale(s32 scale);
 void xglFontResetState(void);
-const char *messageTextGet(s32 messageId);
 
 /* Shows bodyText under titleText in the centred window; the callers pass messageTextGet results. */
 void sceneShowMessagePair(const char *bodyText, const char *titleText) {

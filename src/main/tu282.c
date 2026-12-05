@@ -3,6 +3,7 @@
 #include "main/xenoActor.h"
 #include "main/tu278.h"
 #include "main/tu007.h"
+#include "main/tu158.h"
 
 /* .rodata: the named constants that precede the literal of moviePlayLocalized in address order. */
 const unsigned char D_00530EB0[24] = "$colc0c0c0;$bg1;%04d";
@@ -652,7 +653,6 @@ extern MovieTextRef D_005508E0;
 s32 blendTweenDraw();
 s32 movieStatePhaseIs3(void);
 u8 movieModeGet(void);
-s32 messageTextGet();
 void xglFontPrint();
 void xglFontPrintDirect();
 extern unsigned char movieOverlayBlock[];
@@ -1008,17 +1008,17 @@ void moviePlayFromMessages(const char *movieName, s32 variantNumber, u8 mode) {
     char *stagedRead;
     char *pathWrite;
     char currentChar;
-    s32 firstTextId;
-    s32 secondTextId;
+    const char *firstText;
+    const char *secondText;
 
     if (mode < 2) {
-        firstTextId = messageTextGet(20);
-        secondTextId = messageTextGet(21);
-        sprintf(moviePathBuffer, D_00530FC0, D_00530FE0, movieName, firstTextId,
-                D_00530FF0, variantNumber, secondTextId);
+        firstText = messageTextGet(20);
+        secondText = messageTextGet(21);
+        sprintf(moviePathBuffer, D_00530FC0, D_00530FE0, movieName, firstText,
+                D_00530FF0, variantNumber, secondText);
     } else {
-        secondTextId = messageTextGet(22);
-        sprintf(staged, D_00531000, D_00530FE0, movieName, secondTextId);
+        secondText = messageTextGet(22);
+        sprintf(staged, D_00531000, D_00530FE0, movieName, secondText);
         stagedRead = staged;
         pathWrite = moviePathBuffer;
         currentChar = *stagedRead;
@@ -1052,14 +1052,14 @@ extern const unsigned char D_00530FE0[];
 extern const unsigned char D_00530FF0[];
 
 void moviePlayLocalized(s32 movieId, s32 variant) {
-    s32 firstTextId;
-    s32 secondTextId;
+    const char *firstText;
+    const char *secondText;
 
-    firstTextId = messageTextGet(0x17);
-    secondTextId = messageTextGet(0x18);
+    firstText = messageTextGet(0x17);
+    secondText = messageTextGet(0x18);
     /* JP: <s0>%s%s:\n\014誓\300%s%s%dG\014誓\300%s
      * EN: subtitle header <s0>%s%s: newline, glyph mark, %s%s%dG, glyph mark, %s */
-    sprintf(moviePathBuffer, "<s0>%s%s:\\n\014\300\300\300%s%s%dG\014\300\300\300%s", D_00530FE0, movieId, firstTextId, D_00530FF0, variant, secondTextId);
+    sprintf(moviePathBuffer, "<s0>%s%s:\\n\014\300\300\300%s%s%dG\014\300\300\300%s", D_00530FE0, movieId, firstText, D_00530FF0, variant, secondText);
     movieSubtitleShow(moviePathBuffer);
 }
 
