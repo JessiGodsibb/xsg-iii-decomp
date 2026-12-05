@@ -179,6 +179,7 @@ void sheetFrameDrawMarker(TiFrameSheet *sheet, s32 entry) {
     ScreenPoint pos;
 
     if (sheetFramePosition(&pos, sheet, entry) != 0) {
+        /* The x offset stays + 0xFFC0: written as - 0x40 the code changes. */
         xglFontQueueHighlightPanel((sheet->originX + 0xFFC0) & 0xFFFF, (pos.y + 0x20) & 0xFFFF, 0, 0x80);
     }
 }

@@ -7,10 +7,6 @@
 #include "main/tu160.h"
 #include "shared.h"
 
-typedef signed char s8;
-
-typedef int s32;
-
 /* First entry id of roster 1; lower ids belong to roster 0. */
 #define BATTLE_ROSTER1_FIRST_ENTRY_ID 0xD
 /* Last roster 1 entry id battleRosterLinkedEntryIdGet has linked ids for. */
