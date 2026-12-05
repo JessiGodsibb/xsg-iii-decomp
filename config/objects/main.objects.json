@@ -76773,27 +76773,27 @@
     },
     {
      "binding": "GLOBAL",
-     "name": "func_0021A508",
+     "name": "xglFontIconCaptionDraw",
      "size": 360,
-     "splat_name": "func_0021A508",
+     "splat_name": "xglFontIconCaptionDraw",
      "va": "0x0021a508",
      "name_basis": "address",
      "provenance": "estimated"
     },
     {
      "binding": "GLOBAL",
-     "name": "func_0021A670",
+     "name": "xglFontSkillPointsPanelDraw",
      "size": 364,
-     "splat_name": "func_0021A670",
+     "splat_name": "xglFontSkillPointsPanelDraw",
      "va": "0x0021a670",
      "name_basis": "address",
      "provenance": "estimated"
     },
     {
      "binding": "GLOBAL",
-     "name": "func_0021A7E0",
+     "name": "xglFontCenteredTextWindowDraw",
      "size": 428,
-     "splat_name": "func_0021A7E0",
+     "splat_name": "xglFontCenteredTextWindowDraw",
      "va": "0x0021a7e0",
      "name_basis": "address",
      "provenance": "estimated"
@@ -76809,9 +76809,9 @@
     },
     {
      "binding": "GLOBAL",
-     "name": "func_0021ABB0",
+     "name": "xglFontHelpBarDraw",
      "size": 364,
-     "splat_name": "func_0021ABB0",
+     "splat_name": "xglFontHelpBarDraw",
      "va": "0x0021abb0",
      "name_basis": "address",
      "provenance": "estimated"

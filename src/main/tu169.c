@@ -1,4 +1,7 @@
 #include "common.h"
+#include "main/tu156.h"
+#include "main/battle_stats.h"
+#include "ov02/battle_unit_slots.h"
 #include "main/tu169.h"
 #include "main/tu162.h"
 #include "main/tu166.h"
@@ -61,15 +64,140 @@ void lookupEntryByKind(s32 context, s32 tag, s32 lookupTableId, s32 lookupEntryK
     func_0021EA68(context, tag, foundText, 0xE0);
 }
 
-INCLUDE_ASM("asm/main/nonmatchings/tu169", func_0021A508);
+void fontDrawRectOfCell(u16 x, u16 y, int cell);
+extern signed char D_003E72B0[8];
+s32 xglFontDrawCharScaled(u16 x, u16 y, s8 character, s32 scale);
+void xglFontDrawDefault(FontRect *rect, s32 level);
 
-INCLUDE_ASM("asm/main/nonmatchings/tu169", func_0021A670);
+void xglFontIconCaptionDraw(s32 x, s32 y, s32 captionId) {
+    FontRect rect;
+    s32 captionTop;
+    s32 textY;
+    u16 captionLeft;
 
-INCLUDE_ASM("asm/main/nonmatchings/tu169", func_0021A7E0);
+    rect.left = (x << 4) + 0x6FF8;
+    rect.top = (y << 4) + 0x71F8;
+    rect.right = (x << 4) + 0x7288;
+    rect.bottom = (y << 4) + 0x73B8;
+    fontQueueColorState(0x73221E1D);
+    xglFontDrawBoxBlend(&rect, 2, 0, 0);
+    rect.left = rect.right;
+    rect.right += 0xB70;
+    fontQueueColorState(0x73221E1D);
+    xglFontDrawBoxBlend(&rect, 2, 0, 0);
+    captionLeft = CELL_GS_X(x + 0x2D);
+    captionTop = ((y + 4) << 4) + 0x71F8;
+    rect.top = captionTop;
+    rect.right = ((x + 0x2D) << 4) + 0x7AF8;
+    rect.left = captionLeft;
+    rect.bottom = ((y + 4) << 4) + 0x7338;
+    textY = ((y + 7) << 4) + 0x71F8;
+    fontQueueRectTwoColors(&rect, 0x803A2827, 0x3A2827, 0x101);
+    fontQueueColorState(0x80808080);
+    fontDrawRectOfCell(CELL_GS_X_SNAPPED(x + 6), captionTop & GS_PIXEL_MASK, D_003E72B0[captionId]);
+    fontQueueColorState(0x80545934);
+    xglFontDrawStringScaled(CELL_GS_X_SNAPPED(x + 0x30), textY & GS_PIXEL_MASK,
+                            messageTextGet(captionId + 0xFF), 0x10);
+}
+
+void xglFontSkillPointsPanelDraw(s32 x, s32 y, s32 unitId) {
+    FontRect rect;
+    BattleStats *stats;
+
+    stats = unitGetValueById(unitId);
+    rect.left = (x << 4) + 0x6FF8;
+    rect.top = (y << 4) + 0x71F8;
+    rect.right = ((x + 0xC0) << 4) + 0x6FF8;
+    rect.bottom = ((y + 0x18) << 4) + 0x71F8;
+    fontQueueColorState(0x73221E1D);
+    xglFontDrawBoxBlend(&rect, 2, 0, 0);
+    rect.left = ((x + 4) << 4) + 0x6FF8;
+    rect.top = ((y + 4) << 4) + 0x71F8;
+    rect.right = ((x + 0xBC) << 4) + 0x6FF8;
+    rect.bottom = ((y + 0x14) << 4) + 0x71F8;
+    fontQueueRectTwoColors(&rect, 0x803A2827, 0x3A2827, 0x101);
+    fontQueueColorState(0x80545934);
+    xglFontDrawStringScaled(CELL_GS_X_SNAPPED(x + 7), CELL_GS_Y(y + 6), messageTextGet(0x12B), 0xD);
+    xglFontDrawCharScaled(CELL_GS_X_SNAPPED(x + 0x78), CELL_GS_Y(y + 6), ':', 0xD);
+    fontQueueColorState(0x80626262);
+    xglFontDrawDigits(CELL_GS_X_SNAPPED(x + 0xB0), CELL_GS_Y_SNAPPED(y + 5), stats->skillPoints, 0xD);
+}
+
+void xglFontCenteredTextWindowDraw(s32 x, s32 y, const char *titleText, const char *bodyText) {
+    FontRect rect;
+    s32 titleWidth;
+    s32 bodyWidth;
+    s32 width;
+    s32 left;
+
+    titleWidth = 0;
+    bodyWidth = 0;
+    if (titleText != 0) {
+        titleWidth = xglFontGetFormattedWidth(titleText);
+    }
+    if (bodyText != 0) {
+        bodyWidth = xglFontGetFormattedWidth(bodyText);
+    }
+    width = (bodyWidth < titleWidth) ? titleWidth : bodyWidth;
+    width += 0x20;
+    left = CELL_GS_X(x - (width >> 1));
+    rect.left = left;
+    rect.top = CELL_GS_Y(y);
+    rect.right = left + (width << 4);
+    rect.bottom = CELL_GS_Y(y) + 0x3D0;
+    fontQueueColorState(0x73272120);
+    xglFontDrawBoxBlend(&rect, 2, 0, 0);
+    fontQueueColorState(0x80554643);
+    fontQueueSprite(rect.left + 0x40, rect.top + 0x40, rect.right - 0x40, rect.top + 0x1B0);
+    xglFontPrintTitle();
+    xglFontPrintEscapeByte(0x10);
+    xglFontPrintExtendedColor(0, 0, 0);
+    xglFontPrintAlphaCommand(0x44, 0, 0x80);
+    if (titleText != 0) {
+        xglFontSetColor(0x2D, 0x2D, 0x56);
+        xglFontPrintIndexed(x - (titleWidth >> 1), y + 4, titleText);
+    }
+    if (bodyText != 0) {
+        xglFontSetColor(0x62, 0x62, 0x62);
+        xglFontPrintIndexed(x - (bodyWidth >> 1), y + 0x1E, bodyText);
+    }
+}
 
 INCLUDE_ASM("asm/main/nonmatchings/tu169", func_0021A990);
 
-INCLUDE_ASM("asm/main/nonmatchings/tu169", func_0021ABB0);
+void xglFontHelpBarDraw(s32 x, s32 y, const char *text, s32 minWidth) {
+    FontRect rect;
+    s32 width;
+    s32 textWidth;
+    s32 left;
+
+    width = (minWidth != 0) ? minWidth : 0x90;
+    if (text != 0) {
+        textWidth = (xglFontGetFormattedWidth(text) * 14 >> 4) + 0x20;
+        if (width < textWidth) {
+            width = textWidth;
+        }
+    }
+    left = ((x + 0x20) << 4) + 0x6FF8;
+    rect.left = left;
+    rect.top = (y << 4) + 0x71F8;
+    rect.right = left + (width << 4);
+    rect.bottom = (y << 4) + 0x7388;
+    xglFontDrawDefault(&rect, 0);
+    rect.left = (x << 4) + 0x6FF8;
+    rect.right = (x << 4) + 0x71A8;
+    fontQueueColorState(0x73514442);
+    xglFontDrawBoxBlend(&rect, 2, 0x734B3E3E, 1);
+    fontQueueColorState(0x80000000);
+    fontQueueSprite(CELL_GS_X_SNAPPED(x + 0x1B), rect.top, left & GS_PIXEL_MASK, rect.bottom);
+    xglFontQueueHighlightPanel(CELL_GS_X_SNAPPED(x + 0x1C), CELL_GS_Y_SNAPPED(y + 3), 1, 0x80);
+    if (text != 0) {
+        xglFontPrintTitle();
+        xglFontPrintEscapeByte(0xE);
+        xglFontPrintExtendedColor(0, 0, 0);
+        xglFontPrintIndexed(x + 0x2C, y + 2, text);
+    }
+}
 
 extern s32 D_00550C74;
 
@@ -77,11 +205,9 @@ void setPendingValue(s32 value) {
     D_00550C74 = value;
 }
 
-s32 func_0021ABB0(s32, s32, s32, s32);
-
 void flushPendingValue(void) {
     if (D_00550C74 != 0) {
-        func_0021ABB0(0, 0xB, D_00550C74, 0);
+        xglFontHelpBarDraw(0, 0xB, (const char *)D_00550C74, 0);
     }
 }
 

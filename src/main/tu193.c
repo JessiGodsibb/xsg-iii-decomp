@@ -1,4 +1,5 @@
 #include "common.h"
+#include "main/tu169.h"
 #include "main/tu176.h"
 #include "main/tu160.h"
 #include "main/tu185.h"
@@ -411,8 +412,6 @@ u8 statusByte0Get(void);
 u8 statusByte1Get(void);
 void sheetDrawFrame(s32);
 void mcStateSeekEntry(s32);
-void func_0021A7E0(s32, s32, s32, s32);
-void func_0021ABB0(s32, s32, s32, s32);
 void fontDrawRotatedSpriteU143(StreamSpritePos *pos, s32, s32, s32);
 void fontDrawPanelFrame(StreamSpritePos *pos, s32, s32);
 
@@ -558,7 +557,7 @@ void streamPlayerDraw(void) {
         } else {
             messageText = messageTextGet(0x312);
         }
-        func_0021A7E0(0x100, 0xA0, headerText, messageText);
+        xglFontCenteredTextWindowDraw(0x100, 0xA0, (const char *) headerText, (const char *) messageText);
     }
 
     xglFontSetAlphaScale(streamPlayer()->fadeInTimer < 16 ? ((u8) streamPlayer()->fadeInTimer * 8) & 0xFF : 0x80);
@@ -567,7 +566,7 @@ void streamPlayerDraw(void) {
     xglFontSetAlphaScale(streamPlayer()->fadeInTimer < 16 ? ((u8) streamPlayer()->fadeInTimer * 8) & 0xFF : 0x80);
     mcStateSeekEntry(0x18E - sheetLatchedPositionGet());
     messageText = messageTextGet(9);
-    func_0021ABB0(0, 0xB, messageText, 0);
+    xglFontHelpBarDraw(0, 0xB, (const char *) messageText, 0);
     xglFontSetAlphaScale(0x80);
 }
 

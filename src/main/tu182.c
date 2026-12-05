@@ -1,4 +1,5 @@
 #include "common.h"
+#include "main/tu169.h"
 
 INCLUDE_ASM("asm/main/nonmatchings/tu182", func_00225BD8);
 
@@ -94,7 +95,6 @@ void sceneReset(void) {
 s32 fontQueueColorState(s32 value);
 s32 fontQueueSprite(s32 left, s32 top, s32 right, s32 bottom);
 void xglFontSetAlphaScale(s32 scale);
-s32 func_0021A7E0(s32 x, s32 y, s32 secondTextId, s32 firstTextId);
 void xglFontResetState(void);
 
 void sceneShowMessagePair(s32 firstTextId, s32 secondTextId) {
@@ -102,7 +102,7 @@ void sceneShowMessagePair(s32 firstTextId, s32 secondTextId) {
     xglFontResetState();
     fontQueueColorState(0x40000000);
     fontQueueSprite(0x6FF8, 0x71F8, 0x8FF8, 0x8DF8);
-    func_0021A7E0(0x100, 0xA0, secondTextId, firstTextId);
+    xglFontCenteredTextWindowDraw(0x100, 0xA0, (const char *) secondTextId, (const char *) firstTextId);
 }
 
 s32 messageTextGet(s32 messageId);

@@ -1132,7 +1132,6 @@ void xglFontSetAlphaScale(unsigned char scale);
 void fontQueueSpriteReset(void);
 void shardFieldUpdate(SeVoiceRecordsView *state);
 void xglFontFreeBuffer(void);
-void func_0021ABB0(s32 a0, s32 a1, s32 a2, s32 a3);
 void func_0021CB90(s32 a0, s32 a1, void *a2, s32 a3);
 void xglFontResetState(void);
 void seVoicePanelDraw(s32 alpha);
@@ -1202,16 +1201,16 @@ void seVoiceScreenDraw(void) {
                              : 128);
     switch (((SeVoiceRecordsView *) gSeVoiceState)->mode) {
     case 0:
-        func_0021ABB0(0, 11, messageTextGet(120), 0);
+        xglFontHelpBarDraw(0, 11, messageTextGet(120), 0);
         break;
     default:
-        func_0021ABB0(0, 11,
+        xglFontHelpBarDraw(0, 11,
                       messageTextGet(
                           (s32) pagedTableGetCurrentEntry(&((SeVoiceRecordsView *) gSeVoiceState)->commandMenu)),
                       0);
         break;
     case 7:
-        func_0021ABB0(0, 11, messageTextGet(3), 0);
+        xglFontHelpBarDraw(0, 11, messageTextGet(3), 0);
         break;
     }
     if (((SeVoiceRecordsView *) gSeVoiceState)->onFinish != 0) {

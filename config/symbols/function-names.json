@@ -4534,6 +4534,10 @@
    "0x001b6ab0": "poolBlockWalkReport",
    "0x001b6918": "poolBlockFindByTag",
    "0x001b7190": "xcLoadToPool",
+   "0x0021a508": "xglFontIconCaptionDraw",
+   "0x0021a670": "xglFontSkillPointsPanelDraw",
+   "0x0021a7e0": "xglFontCenteredTextWindowDraw",
+   "0x0021abb0": "xglFontHelpBarDraw",
    "0x00303df0": "floorf",
    "0x0030ef48": "stringFindLastChar"
   },

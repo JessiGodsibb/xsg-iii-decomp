@@ -7,6 +7,9 @@
 #include "main/tu185.h"
 #include "shared.h"
 
+void xglFontCenteredTextWindowDraw(s32 x, s32 y, const char *titleText, const char *bodyText);
+void xglFontHelpBarDraw(s32 x, s32 y, const char *text, s32 minWidth);
+
 /* Draw text in a box at (x, y) width pixels wide. */
 s32 func_0021EA68(s32 x, s32 y, u8 *text, s32 width);
 void func_0021EBD0(s32 x, s32 y, u8 *text, s32 width);

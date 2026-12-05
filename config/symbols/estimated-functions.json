@@ -44388,19 +44388,19 @@
      2
     ],
     [
-     "func_0021A508",
+     "xglFontIconCaptionDraw",
      2204936,
      360,
      2
     ],
     [
-     "func_0021A670",
+     "xglFontSkillPointsPanelDraw",
      2205296,
      364,
      2
     ],
     [
-     "func_0021A7E0",
+     "xglFontCenteredTextWindowDraw",
      2205664,
      428,
      2
@@ -44412,7 +44412,7 @@
      2
     ],
     [
-     "func_0021ABB0",
+     "xglFontHelpBarDraw",
      2206640,
      364,
      2

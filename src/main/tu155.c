@@ -1,4 +1,5 @@
 #include "common.h"
+#include "main/tu169.h"
 
 #include "shared.h"
 #include "main/battle_shared.h"
@@ -290,7 +291,6 @@ void xglFontQueueBarRed(s32 a, s32 b, s32 c);
 void xglFontQueueBarBlue(s32 a, s32 b, s32 c);
 void fontQueueLine(s32 a, s32 b, s32 c, s32 d);
 void xglFontDrawCharScaled(s32 a, s32 b, s32 c, s32 d);
-void func_0021ABB0(s32 a, s32 b, void *text, s32 d);
 void mcStateSeekEntry(s32 id);
 s32 xglFontTextWidth(void *text, s32 b);
 s32 xglFontDrawDigitsMinTwo(s32 x, s32 y, s32 value, s32 digits);
@@ -463,7 +463,7 @@ void budgetDisplayDrawPage(void) {
     xglFontSetAlphaScale(gBudgetDisplayBlock->fontAlpha[3]);
     fontQueueColorState(0x80808080);
     text = messageTextGet(156);
-    func_0021ABB0(0, 11, text, 0);
+    xglFontHelpBarDraw(0, 11, text, 0);
     mcStateSeekEntry(418);
     text = messageTextGet(157);
     yPos = xglFontTextWidth(text, 15);
