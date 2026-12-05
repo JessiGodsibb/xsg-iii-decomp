@@ -15,6 +15,7 @@
 #include "main/tu182.h"
 #include "main/tu175.h"
 #include "main/tu158.h"
+#include "main/tu188.h"
 
 /* The PagedTable entries of this screen hold ids (message ids, item ids, character ids and kinds), not pointers:
    they are stored with (void *) and read back with (s32). */
@@ -889,8 +890,6 @@ typedef struct SeVoiceRecordsView {
 } SeVoiceRecordsView;
 
 void fontDrawRotatedSpriteU160(s16 *rect, s32 a1, s32 a2, s32 a3);
-s32 xglFontDrawStringScaled(s32 a0, s32 a1, s32 a2, s32 a3);
-s32 xglFontDrawDigits(s32 a0, s32 a1, s32 a2, s32 a3);
 
 /* Collects the voice records whose saved value differs from the current one for this voice slot and kind,
  * then draws the record table. */
@@ -1320,7 +1319,7 @@ void seVoicePanelDraw(s32 alpha) {
                     fontQueueColorState(((unsigned long long) (80 - ((statusByte1Get() >> 1) & 0xFF)) << 24) |
                                         0x1E6A69);
                     xglFontDrawStringScaled((pos.x + 0xFF00) & 0xFFFF, (pos.y + 0x40) & 0xFFFF,
-                                  (s32) messageTextGet(122), 14);
+                                  messageTextGet(122), 14);
                 }
             }
         }
@@ -1361,14 +1360,14 @@ void seVoicePanelDraw(s32 alpha) {
 
     if ((((SeVoiceFrameView *) gSeVoiceState)->voiceFlags & 1) &&
         ((SeVoiceFrameView *) gSeVoiceState)->rowMode == 0) {
-        xglFontDrawStringScaled(0x8378, 0x82F8, (s32) messageTextGet(85), 13);
+        xglFontDrawStringScaled(0x8378, 0x82F8, messageTextGet(85), 13);
     } else {
-        xglFontDrawStringScaled(0x8378, 0x82F8, (s32) messageTextGet(86), 13);
+        xglFontDrawStringScaled(0x8378, 0x82F8, messageTextGet(86), 13);
     }
-    xglFontDrawStringScaled(0x8378, 0x86E8, (s32) messageTextGet(87), 13);
+    xglFontDrawStringScaled(0x8378, 0x86E8, messageTextGet(87), 13);
     if (((SeVoiceFrameView *) gSeVoiceState)->rowMode != 0) {
-        xglFontDrawStringScaled(0x8378, 0x8538, (s32) messageTextGet(88), 13);
-        xglFontDrawStringScaled(0x8378, 0x8928, (s32) messageTextGet(89), 13);
+        xglFontDrawStringScaled(0x8378, 0x8538, messageTextGet(88), 13);
+        xglFontDrawStringScaled(0x8378, 0x8928, messageTextGet(89), 13);
     }
 
     fontQueueColorState(0x80626262);

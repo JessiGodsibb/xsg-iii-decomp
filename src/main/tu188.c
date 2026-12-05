@@ -1,15 +1,7 @@
 #include "common.h"
+#include "main/tu188.h"
 
 #include "gs.h"
-typedef unsigned char u8;
-
-typedef int s32;
-
-typedef short s16;
-
-typedef unsigned short u16;
-
-typedef unsigned int u32;
 
 extern unsigned char gFontBuffer[];
 void xglFontQueueTextureBind(u8 *fontBuffer);
@@ -364,23 +356,15 @@ s32 xglFontDrawCharScaled(u16 x, u16 y, s8 character, s32 scale) {
     return (advance - scale) >> 4;
 }
 
-s32 xglFontDrawStringScaled(s32 startX, s32 startY, s8 *text, s32 scale);
-
-/* Draws a string from startX/startY at the given scale and returns its width in pixels. */
-s32 xglFontDrawStringScaled(s32 startX, s32 startY, s8 *text, s32 scale) {
-    s32 x;
-    s32 y;
+/* Draws a string from (x, y) at the given scale and returns its width in pixels. */
+s32 xglFontDrawStringScaled(u16 x, u16 y, char *text, s32 scale) {
     s32 advanceTotal;
-    s8 *cursor;
+    char *cursor;
 
-    x = startX & 0xFFFF;
-    y = startY & 0xFFFF;
     advanceTotal = 0;
     cursor = text;
     while (*cursor != 0) {
-        advanceTotal += ((s32 (*)(s32 x, s32 y, s8 digit, s32 scale)) xglFontDrawCharScaled)((x + advanceTotal) & 0xFFFF, y,
-                                                                                     *cursor, scale)
-                        << 4;
+        advanceTotal += xglFontDrawCharScaled((x + advanceTotal) & 0xFFFF, y, *cursor, scale) << 4;
         cursor++;
     }
     return advanceTotal >> 4;
@@ -461,7 +445,6 @@ s32 xglFontDrawDigitScaled(s32 x, s32 y, u32 digit, s32 scale) {
 }
 
 s32 unsignedDecimalDigits(s32);
-s32 xglFontDrawDigits();
 
 /* Draws an unsigned number right-aligned at baseX; the width of its digits is subtracted first. */
 s32 xglFontDrawUnsignedNumber(s32 baseX, s32 baseY, s32 number, s32 scale) {
@@ -486,7 +469,7 @@ s32 xglFontDrawUnsignedNumber(s32 baseX, s32 baseY, s32 number, s32 scale) {
 }
 
 /* Draws the digits of number from the least significant one leftwards; returns the total advance. */
-s32 xglFontDrawDigits(s32 x, s32 y, u32 number, s32 scale) {
+s32 xglFontDrawDigits(u16 x, u16 y, u32 number, s32 scale) {
     s32 digitAdvance;
     s32 totalAdvance;
     u32 remaining;
@@ -588,7 +571,7 @@ s32 xglFontDrawDigitsLower(s32 x, s32 y, u32 number, s32 scale) {
 }
 
 /* Like xglFontDrawDigits, but always draws at least two digit positions (a leading zero is drawn). */
-s32 xglFontDrawDigitsMinTwo(s32 x, s32 y, u32 number, s32 scale)
+s32 xglFontDrawDigitsMinTwo(u16 x, u16 y, u32 number, s32 scale)
 {
   s32 digitAdvance;
   s32 totalAdvance;

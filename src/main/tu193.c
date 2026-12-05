@@ -7,6 +7,7 @@
 #include "main/tu175.h"
 #include "main/xgl_cd_clock.h"
 #include "main/tu158.h"
+#include "main/tu188.h"
 
 extern char *gFontEscapeBuffer;
 void sprintf();
@@ -329,8 +330,6 @@ void streamMessageLinesDraw(s32 row, s32 messageBase, s32 messageLineCount, s32 
 void xglFontDrawBoxBlend(u16 *box, s32 a, s32 b, s32 c);
 void fontQueueRectTwoColors(u16 *box, u32 colour, u32 colourTwo, u32 a);
 void fontQueueLine(u16 x0, u16 y0, u16 x1, u16 y1);
-s32 xglFontDrawCharScaled(u16 x, u16 y, s32 a, s32 b);
-s32 xglFontDrawStringScaled(u16 x, u16 y, char *text, s32 size);
 s32 xglFontDrawUnsignedNumber(u16 x, u16 y, s32 value, s32 width);
 void xglFontFreeBuffer(void);
 void xglFontPrintTitle(void);

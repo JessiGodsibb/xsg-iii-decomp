@@ -12,6 +12,7 @@
 #include "ov02/battle_data_records.h"
 #include "ov02/battle_text.h"
 #include "main/tu158.h"
+#include "main/tu188.h"
 
 INCLUDE_ASM("asm/main/nonmatchings/tu169", func_00219C30);
 
@@ -37,8 +38,6 @@ void xglFontPrintIndexed(s32 x, s32 y, const char *text);
 void xglFontPrintTitledText(s32 x, s32 y, char *text, s32 labelValue);
 void xglFontDrawFramedRect(FontRect *rect, s32 overlayLevel, s32 overlayColour);
 void xglFontQueueHighlightPanel(u16 x, u16 y, s32 highlighted, u8 alpha);
-s32 xglFontDrawStringScaled(u16 x, u16 y, char *text, s32 size);
-s32 xglFontDrawDigits(u16 x, u16 y, s32 value, s32 size);
 void glyphDrawPairSlot(TiFramePos *drawTarget, s32 pairNumber);
 char *func_00A84C68(s32 entryNumber, s32 field);
 
@@ -67,7 +66,6 @@ void lookupEntryByKind(s32 context, s32 tag, s32 lookupTableId, s32 lookupEntryK
     func_0021EA68(context, tag, foundText, 0xE0);
 }
 
-s32 xglFontDrawCharScaled(u16 x, u16 y, s8 character, s32 scale);
 void xglFontDrawDefault(FontRect *rect, s32 level);
 
 void iconCaptionDraw(s32 x, s32 y, s32 captionId) {
