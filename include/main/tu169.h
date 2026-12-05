@@ -4,6 +4,7 @@
 
 /* Functions of main/tu169 used by other TUs. */
 
+#include "main/tu162.h"
 #include "main/tu185.h"
 #include "shared.h"
 

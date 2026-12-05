@@ -109,8 +109,6 @@ void sceVif1PkCnt(s32 packet, s32 count);
 void sceVif1PkAddDataN(s32 packet, void *data, s32 size);
 void sceVif1PkRef(s32 packet, s32 address, s32 size, s32 a, s32 b, s32 c);
 void nmlPacketGsInit(void);
-void fontQueueColorState(u32 colour);
-void fontQueueSprite(s32 a, s32 x, s32 b, s32 y);
 s32 xglFontGetColorIndex(void);
 void xglDirectQueueSubmitRef(void);
 
@@ -146,8 +144,8 @@ void streamFrameSpriteSubmit(s32 x, s32 y, s32 packetRefAddress, s32 colour) {
     sceVif1PkAddDataN(packet, vifBlock, 0x1C);
     sceVif1PkRef(packet, packetRefAddress, 0xE00, 0, 0x51000E00, 0);
     fontQueueColorState(alpha << 24);
-    fontQueueSprite((((x + 0x6FD) << 4) + 8) & 0xFFF8, (((y + 0x71D) << 4) + 8) & 0xFFF8,
-                    (((x + 0x751) << 4) + 8) & 0xFFF8, (((y + 0x767) << 4) + 8) & 0xFFF8);
+    fontQueueSprite(CELL_GS_X_SNAPPED(x - 2), CELL_GS_Y_SNAPPED(y - 2), CELL_GS_X_SNAPPED(x + 0x52),
+                    CELL_GS_Y_SNAPPED(y + 0x48));
     fontQueueColorState((unsigned long) alpha << 24 | 0x808080);
     nmlPacketGsInit();
 
@@ -315,20 +313,16 @@ void streamMessageLinesDraw(s32 row, s32 messageBase, s32 messageLineCount, s32 
 
     alpha = colour >> 24;
     fontQueueColorState(alpha << 24);
-    fontQueueSprite(0x87B8, (((row + 0x738) << 4) + 8) & 0xFFF8, 0x8CF8, (((row + 0x782) << 4) + 8) & 0xFFF8);
+    fontQueueSprite(0x87B8, CELL_GS_Y_SNAPPED(row + 0x19), 0x8CF8, CELL_GS_Y_SNAPPED(row + 0x63));
     fontQueueColorState((unsigned long) alpha << 24 | 0x404040);
-    fontQueueSprite(0x87D8, (((row + 0x73A) << 4) + 8) & 0xFFF8, 0x8CD8, (((row + 0x780) << 4) + 8) & 0xFFF8);
+    fontQueueSprite(0x87D8, CELL_GS_Y_SNAPPED(row + 0x1B), 0x8CD8, CELL_GS_Y_SNAPPED(row + 0x61));
     fontQueueColorState(colour);
     row = row - messageLineCount * 8 + 64;
     for (i = 0; i < messageLineCount; i++) {
-        xglFontDrawRightAlignedHalfCell(0x8A58, (u16) (((row + i * 16 + 0x71F) << 4) + 8),
-                                        messageTextGet(messageBase + i), 12);
+        xglFontDrawRightAlignedHalfCell(0x8A58, (u16) CELL_GS_Y(row + i * 16), messageTextGet(messageBase + i), 12);
     }
 }
 
-void xglFontDrawBoxBlend(u16 *box, s32 a, s32 b, s32 c);
-void fontQueueRectTwoColors(u16 *box, u32 colour, u32 colourTwo, u32 a);
-void fontQueueLine(u16 x0, u16 y0, u16 x1, u16 y1);
 s32 xglFontDrawUnsignedNumber(u16 x, u16 y, s32 value, s32 width);
 void xglFontFreeBuffer(void);
 void xglFontPrintTitle(void);
@@ -343,25 +337,25 @@ static inline unsigned long long alphaMul(s32 left, s32 right) {
 
 /* Draws one stream slot's panel at a row: backgrounds, title texts, then its decoded frame when ready or the placeholder messages. */
 void streamSlotPanelDraw(s32 streamSlot, s32 row, u8 alpha) {
-    u16 box[4];
+    FontRect rect;
     unsigned long long shade;
     s32 colour;
     u16 y;
     s32 column;
 
     shade = (unsigned long long) alphaMul(alpha, 0x73) << 24;
-    y = ((row + 0x71F) << 4) + 8;
-    box[0] = 0x7288;
-    box[2] = 0x8D78;
-    box[1] = y;
-    box[3] = y + 0x670;
+    y = CELL_GS_Y(row);
+    rect.left = 0x7288;
+    rect.right = 0x8D78;
+    rect.top = y;
+    rect.bottom = y + 0x670;
     fontQueueColorState(shade | 0x221E1D);
-    xglFontDrawBoxBlend(box, 2, 0, 0);
-    box[0] = 0x72C8;
-    box[1] = y + 0x40;
-    box[2] = box[0] + 0x1A80;
-    box[3] = box[1] + 0x120;
-    fontQueueRectTwoColors(box, ((unsigned long long) alpha << 24) | 0x3A2827, 0x3A2827, 0x101);
+    xglFontDrawBoxBlend(&rect, 2, 0, 0);
+    rect.left = 0x72C8;
+    rect.top = y + 0x40;
+    rect.right = rect.left + 0x1A80;
+    rect.bottom = rect.top + 0x120;
+    fontQueueRectTwoColors(&rect, ((unsigned long long) alpha << 24) | 0x3A2827, 0x3A2827, 0x101);
     fontQueueColorState(((unsigned long long) alpha << 24) | 0x804443);
     xglFontDrawCharScaled(0x7348, y + 0x60, 0x2A, 0x10);
     colour = ((unsigned long long) alpha << 24) | 0x562E2D;
@@ -399,7 +393,6 @@ typedef struct StreamWord {
 
 void xglFontFlush(void);
 void xglFontSetDigitStep(s32);
-void xglFontSetAlphaScale(s32);
 void xglFontSetColorScale(s32);
 void xglFontResetState(void);
 void fontQueueSpriteReset(void);
