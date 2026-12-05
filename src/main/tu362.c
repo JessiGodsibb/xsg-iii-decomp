@@ -34,6 +34,7 @@ typedef short s16;
 
 #include "main/njPlane.h"
 #include "shared.h"
+#include "main/tu362.h"
 
 /* One 0xCF0-byte slot record: the three slots at D_005C25C0 (stride 0xCF0) and the global record gFallbackSlotRecord. */
 typedef struct StyleByte {
@@ -2676,8 +2677,8 @@ s32 gSlotLayoutTableB[24] = {
 /* ---- head of former main/tu364.c ---- */
 typedef unsigned short u16;
 
-/* State A of the package (D_005D0670): the words the package code reads and clears. Its 0x18-byte entries are read
- * by word index in mrPackCurrentValue (word 0x1D5 + 6 * index is the entry field at +0x754). */
+/* State A of the package (D_005D0670): the words the package code reads and clears. Its ten 0x18-byte entries
+ * start at +0x750. */
 typedef struct MrPackModeAState {
     unsigned char unmodeled_0000[0x840];
     s32 pendingValue;       /* +0x840: returned by mrPackGetPendingValue while enabled */
@@ -2687,7 +2688,7 @@ typedef struct MrPackModeAState {
     s32 enabled;            /* +0x850 */
 } MrPackModeAState;
 
-/* Nj plane registry (gNjPlaneRegistryStorage), the package mode B state. Its 0x18-byte entries start at +0x103F4 (word 0x40FD + 6 * index). */
+/* Nj plane registry (gNjPlaneRegistryStorage), the package mode B state. Its 0x18-byte entries start at +0x103F0. */
 typedef struct NjPlaneRegistry {
     unsigned char unmodeled_0000[0x103F0];
     unsigned char packEntries[0xC00]; /* +0x103F0: cleared by mrPackArmModeA with memset */
@@ -2762,7 +2763,7 @@ void mrPackClearPendingFlag(void) {
 
 typedef struct MrPackModeAEntry {
     s32 word0;
-    void *word1;
+    const char *sheetText; /* +0x04: the text mrPackCurrentValue returns for the current entry */
     s32 word2;
     s32 word3;
     s32 word4;
@@ -2793,7 +2794,7 @@ void mrPackModeAAppendEntry(s32 *packSourceWords) {
         packEntryTailWord = packSourceWords[4];
         gMrPackModeAStateView.entries[packEntryIndex].word2 = 0;
         gMrPackModeAStateView.entries[packEntryIndex].word0 = packEntryHeadWord;
-        gMrPackModeAStateView.entries[packEntryIndex].word1 = (void *) packSourceWords[1];
+        gMrPackModeAStateView.entries[packEntryIndex].sheetText = (void *) packSourceWords[1];
         /* kept: each field write rereads pendingValue in its own block; one shared read changes the emitted order. */
         {
             s32 pendingEntryIndexA = gMrPackModeAStateView.pendingValue;
@@ -2817,7 +2818,9 @@ void mrPackClearStatusLatch(void) {
 
 typedef struct MrPackModeAEntryView {
     void *word0;
-    void *word1;
+    /* +0x04: the text mrPackCurrentValue returns for the current entry. Typed const char *, mrPackModeBAppendEntry
+     * copies the entry words in another order. */
+    void *sheetText;
     s32 word2;
     s32 word3;
     void *word4;
@@ -2852,7 +2855,7 @@ void mrPackModeBAppendEntry(MrPackModeAEntryView *packSourceEntry) {
         gNjPlaneRegistryView.packEntries[packEntryIndex].word2 = packEntryFlagWord;
         gNjPlaneRegistryView.packEntries[packEntryIndex].word0 = packEntryHeadPointer;
         packEntryTailPointer = packSourceEntry->word4;
-        gNjPlaneRegistryView.packEntries[packEntryIndex].word1 = packSourceEntry->word1;
+        gNjPlaneRegistryView.packEntries[packEntryIndex].sheetText = packSourceEntry->sheetText;
         /* kept: each field write rereads pendingValue in its own block; one shared read changes the emitted order. */
         {
             s32 pendingEntryIndexA = gNjPlaneRegistryView.pendingValue;
@@ -2902,20 +2905,20 @@ void mrPackArmModeA(void)
 s32 mrPackStateAIndexGet();
 s32 njPlaneCurrentGet();
 
-s32 mrPackCurrentValue(void)
+const char *mrPackCurrentValue(void)
 {
-    s32 currentPackValue;
+    const char *currentPackValue;
 
     currentPackValue = 0;
     if (gMrPackModeAState.enabled != 0)
     {
-        currentPackValue = D_005D0670[0x1D5 + 6 * mrPackStateAIndexGet()];
+        currentPackValue = gMrPackModeAStateView.entries[mrPackStateAIndexGet()].sheetText;
     }
     else
     {
         if (gNjPlaneRegistry.enabled != 0)
         {
-            currentPackValue = gNjPlaneRegistryStorage[0x40FD + 6 * njPlaneCurrentGet()];
+            currentPackValue = gNjPlaneRegistryView.packEntries[njPlaneCurrentGet()].sheetText;
         }
     }
     return currentPackValue;
@@ -3029,7 +3032,7 @@ void mrPackFlushCurrent(void)
 
 typedef struct MrPackModeAEntryAlt {
     s32 word0;
-    s32 word1;
+    const char *sheetText; /* +0x04: the text mrPackCurrentValue returns for the current entry */
     s32 word2;
     s32 word3;
     s32 word4;

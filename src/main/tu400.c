@@ -1,6 +1,7 @@
 #include "common.h"
 #include "main/tu174.h"
 #include "main/tu175.h"
+#include "main/tu362.h"
 
 typedef struct MainGlobals {
     unsigned char unk_0000[0x5044];
@@ -257,7 +258,6 @@ void cursorFrameUpdate(void) {
 extern f32 gPlaneRingPhase;
 int slotPulseUpdate(int);
 int mrPackUpdateModes();
-int mrPackCurrentValue();
 int sceneSlotPairUpdate(int);
 int effectPoolTick();
 int func_002BC7D8();
@@ -275,7 +275,6 @@ int planeRingUpdateSpans();
 
 void mainFrameUpdate(void) {
     f32 advancedSinePhase;
-    int sheetIndex;
 
     advancedSinePhase = gPlaneRingPhase + 0.2f;
     if (6.2831855f < advancedSinePhase) {
@@ -290,8 +289,7 @@ void mainFrameUpdate(void) {
     slotPulseUpdate(1);
     planeRingUpdateSpans();
     sceneSlotPairUpdate(1);
-    sheetIndex = mrPackCurrentValue();
-    sheetSetIndex(sheetIndex);
+    sheetSetIndex(mrPackCurrentValue());
     sheetUpdate();
     planeSlotsStep(0);
     func_002BC7D8();
