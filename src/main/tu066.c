@@ -258,8 +258,8 @@ void debugStageMenuStep(DebugSelection *selection) {
     case DEBUG_MENU_ROW_RESTORE:
         if (pressed & PAD_BUTTON_CIRCLE) {
             if (saveScreenRun(1)) {
-                stateRestore(&gSavedPlacement);
-                gDebugMenuNumber = gSavedPlacement.saveTag;
+                stateRestore(&gXglMcAgedEntries.savedState);
+                gDebugMenuNumber = gXglMcAgedEntries.savedState.saveTag;
             }
         }
         break;
@@ -362,9 +362,10 @@ typedef struct GameLoopPlacementView {
 
 #define gGameLoopPlacement (*(GameLoopPlacementView *) gGameLoopRuntimeStorage)
 
-/* Starts the saved placement: copies gSavedPlacement's id and position into the runtime block and restores its state. */
+/* Starts the saved placement: copies the saved state's id and position into the runtime block and restores its
+   state. */
 void gameStartSavedPlacement() {
-    StateSaveImage *placement = &gSavedPlacement;
+    StateSaveImage *placement = &gXglMcAgedEntries.savedState;
     /* The low half of saveTag as a u16: plain placement->saveTag (also with a (u16) cast) schedules the first position
      * store ahead of the two id stores. */
     gGameLoopPlacement.mapId = *(u16 *) &placement->saveTag;
@@ -401,7 +402,7 @@ void func_001BC808(void) {
     gGameLoopResetComboHalves.resetComboHalves[1] = -1;
     gGameLoopResetComboHalves.resetComboHalves[0] = mapRequest[1];
     gGameLoopRuntime.unk_1C4 = 0;
-    stateRestore(&gSavedPlacement);
+    stateRestore(&gXglMcAgedEntries.savedState);
     xglMcImageUnpack();
     battleRosterPairReset();
     battleCurrentRosterIndexSet(0);

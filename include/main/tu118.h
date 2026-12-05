@@ -32,7 +32,8 @@ typedef struct SefEntryTable {
 typedef struct SefFlagBlock {
     int flags;                  /* +0x00 */
     unsigned char unmodeled_04[0x08 - 0x04];
-    short mapId;                /* +0x08: the current map (0x1DB0 counts in the save image pack) */
+    short valueSlotId;          /* +0x08: GameLoopBlock.valueSlotId, the current map (0x1DB0 counts in the save image
+                                   pack); signed here, the original loads it signed */
     unsigned char unmodeled_0A[0x10 - 0x0A];
 } SefFlagBlock;
 

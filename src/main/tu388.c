@@ -328,7 +328,7 @@ s32 tuStateMachineRun(void) {
     s8 frameFlag;
     s8 frameFlagByte;
 
-    StateSaveImage *placement = &gSavedPlacement;
+    StateSaveImage *placement = &gXglMcAgedEntries.savedState;
 
     do {
         switch ((&D_005FA500)->stateIndex - 1) {

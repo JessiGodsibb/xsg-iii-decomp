@@ -13,7 +13,7 @@
 typedef struct RgDispModelState {
     u32 moveFlags;  /* +0x00: bits 0, 2, 4 and 6 each run a counter */
     u16 framesLeft[4]; /* +0x04: frames left of the position, rotation, scale and alpha moves */
-    unsigned char unmodeled_0c[0x10 - 0xC];
+    unsigned char unmodeled_0C[0x10 - 0xC];
     Vector4 offsetPosition; /* +0x10 */
     Vector4 offsetRotation; /* +0x20 */
     Vector4 offsetScale;    /* +0x30 */
@@ -25,7 +25,7 @@ typedef struct RgDispModelState {
 /* Playback state block at +0x150 of the slot. */
 typedef struct RgDispPlayback {
     s32 effectHandleId; /* +0x00: passed to stagePartAlphaSet for the effect kinds */
-    unsigned char unk_04[4];
+    unsigned char unmodeled_04[4];
     void *playbackObject; /* +0x08: a matrix for kinds 0x10 and 0x20000, an effect for 0x4000 */
 } RgDispPlayback;
 
@@ -44,7 +44,7 @@ typedef struct RgDispModel {
     s32 lookupKey;      /* +0x28: lookup key of RgDispModelAlloc / RgDispModelFindByKey */
     s32 id;             /* +0x2C: set to -1 by RgDispModelReset */
     s32 modelId;        /* +0x30: -1 when unset */
-    unsigned char unk_34[0xC];
+    unsigned char unmodeled_34[0xC];
     AlignedVector4 position;     /* +0x40 */
     AlignedVector4 prevPosition; /* +0x50 */
     AlignedVector4 rotation;     /* +0x60 */
@@ -58,20 +58,20 @@ typedef struct RgDispModel {
     s32 effectHandle;    /* +0x120 */
     s32 auxEffectHandle; /* +0x124 */
     float alpha;         /* +0x128 */
-    unsigned char unk_12C[4];
+    unsigned char unmodeled_12C[4];
     float unk_130;       /* +0x130 */
     float halfScale0;    /* +0x134 */
     float halfScale1;    /* +0x138 */
     s32 unk_13C;         /* +0x13C */
     s16 effectFramesLeft;          /* +0x140, signed in the update */
     s16 blinkFramesLeft;          /* +0x142 */
-    unsigned char unk_144[2];
+    unsigned char unmodeled_144[2];
     s16 unk_146;         /* +0x146 */
-    unsigned char unk_148[8];
+    unsigned char unmodeled_148[8];
     RgDispPlayback playback; /* +0x150 */
-    unsigned char unk_15C[4];
+    unsigned char unmodeled_15C[4];
     AlignedVector4 modelAngles; /* +0x160 */
-    unsigned char unk_170[0x230 - 0x170];
+    unsigned char unmodeled_170[0x230 - 0x170];
 } RgDispModel;
 
 /* Model iterator: returns the next model of the given kind after previous (0 = from the first), or 0 at the end. */

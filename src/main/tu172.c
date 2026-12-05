@@ -1,17 +1,11 @@
 #include "common.h"
 
-#include "main/tu173.h"
-#include "main/tu185.h"
+#include "main/tu162.h"
 #include "main/tu172.h"
-
-typedef unsigned char u8;
-typedef unsigned short u16;
+#include "main/tu191.h"
 
 void xglFontSetColorScale(u8 colorScale);
-void fontQueueColorState(int mask);
-void fontDrawRectOfCell(u16 x, u16 y, int cell);
 u8 statusByte1Get(void);
-void fontDrawRotatedSpriteU143(TiFramePos *pos, s32 cornerIndex, s32 offsetX, s32 offsetY);
 void fontDrawPanelFrame(TiFramePos *pos, u16 offsetX, u16 offsetY);
 
 /* Draws the entries of a PagedTable as a centred row of cells at (x, y), the left and right arrows beside it
@@ -25,23 +19,23 @@ void pagedTableDrawCellRow(s32 x, s32 y, PagedTable *table) {
         return;
     }
     count = table->filledEntryCount;
-    pos.x = x * 16 - count * 240 + 0x6FF8;
+    pos.x = CELL_GS_X(x) - count * 240;
     for (i = 0; i < count; i++) {
         xglFontSetColorScale((pagedTableGetSlotByte(table, i) >> 1) + 0x40);
         fontQueueColorState(0x80808080);
-        fontDrawRectOfCell(pos.x, y * 16 + 0x71F8, (int) pagedTableGetEntryAt(table, i));
+        fontDrawRectOfCell(pos.x, CELL_GS_Y(y), (int) pagedTableGetEntryAt(table, i));
         pos.x += 0x1E0;
     }
     xglFontSetColorScale(statusByte1Get() + 0x40);
-    pos.x = (x - count * 15 - 17) * 16 + 0x6FF8;
-    pos.y = ((y + 7) << 4) + 0x71F8;
+    pos.x = CELL_GS_X(x - count * 15 - 17);
+    pos.y = CELL_GS_Y(y + 7);
     fontQueueColorState(0x80562E2D);
     fontDrawRotatedSpriteU143(&pos, 3, 0x110, 0x110);
-    pos.x = (x + count * 15) * 16 + 0x6FF8;
+    pos.x = CELL_GS_X(x + count * 15);
     fontDrawRotatedSpriteU143(&pos, 1, 0x110, 0x110);
     xglFontSetColorScale(0x80);
-    pos.x = x * 16 - count * 240 + 0x6FF8;
-    pos.y = y * 16 + 0x71F8;
+    pos.x = CELL_GS_X(x) - count * 240;
+    pos.y = CELL_GS_Y(y);
     for (i = 0; i < count; i++) {
         fontQueueColorState(((unsigned long long) pagedTableGetSlotByte(table, i) << 24) | 0x71802F);
         fontDrawPanelFrame(&pos, 0x1E0, 0x200);

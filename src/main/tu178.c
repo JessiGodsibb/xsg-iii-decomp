@@ -154,7 +154,7 @@ void xglMcImagePack(void) {
     if (gGameLoopRuntimeStorage.flags & 0x8000000) {
         gXglMcAgedEntries.newGameClearedFlag4B = 1;
     }
-    if (gGameLoopRuntimeStorage.mapId == 0x1DB0) {
+    if (gGameLoopRuntimeStorage.valueSlotId == 0x1DB0) {
         gXglMcAgedEntries.map1DB0SaveCount++;
     }
     gXglMcAgedEntries.formatMark = 1;

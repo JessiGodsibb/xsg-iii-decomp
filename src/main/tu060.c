@@ -214,11 +214,6 @@ int itemCountGet(int category, int itemId)
   return count;
 }
 
-/*
- * xglMcAgedEntriesPush (tu178.h): the original keeps its two arguments in a0/a1 (1..7 kind test, nonzero
- * index test), so it takes the category and item id.
- */
-
 #define INVENTORY_COUNT_MAX    99
 
 /* Stores a clamped item count (0..99); category INVENTORY_KIND_MONEY stores the money (0..99999999). */

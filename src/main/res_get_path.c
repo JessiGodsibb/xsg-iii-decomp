@@ -664,7 +664,7 @@ void saveScreenStartSlotLoad(s32 loadSlot, s32 fileIndex) {
                 ->fileList.fileEntries[gSaveScreen->slots.fileIndexes[loadSlot]]
                 .pictureState = 0;
         }
-        pictureSize = 0x130B0;
+        pictureSize = sizeof(AgedEntryRing);
         gSaveScreen->slots.fileStatusBytes[loadSlot] = 1;
         gSaveScreen->slots.fileIndexes[loadSlot] = fileIndex;
         gSaveScreen->fileList.fileEntries[fileIndex].thumbnailSlot = loadSlot;
@@ -2003,7 +2003,7 @@ typedef struct CardResultWord {
 void stepValueTowardTarget(void *value);
 
 /* One frame of the save screen: the card result, the list alphas and the fade, then the menu callback. */
-int saveScreenStepFrame(void) {
+void saveScreenStepFrame(void) {
     ((CardResultWord *) &gSaveScreen->fileList.portResult[0])->result =
         ((int (*)(void)) xglMcMain)();
     stepValueTowardTarget(&gSaveScreen->fileList.fadingAlpha);
@@ -2028,8 +2028,7 @@ int saveScreenStepFrame(void) {
         saveScreenStepFade();
     }
     keyGuideUpdate();
-    /* sheetUpdate returns nothing; the original tail-calls it from this int function (j, not jal + return). */
-    return ((int (*)(void)) sheetUpdate)();
+    sheetUpdate();
 }
 
 s32 statusHeaderTestFlags(void);

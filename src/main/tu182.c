@@ -16,9 +16,9 @@ typedef struct SteppedValue {
 } SteppedValue;
 
 typedef struct SceneRecord {
-    u8 pad_00[0x20];
+    u8 unmodeled_00[0x20];
     s32 recordStatusBits;
-    u8 pad_24[0x14];
+    u8 unmodeled_24[0x14];
     s32 clearedOnActivate;
 } SceneRecord;
 
@@ -26,18 +26,18 @@ typedef struct SceneRecord {
 
 typedef struct SaveLoadMenu {
     SceneRecord *activeRecord;
-    u8 pad_04[0x880 - 0x4];
+    u8 unmodeled_04[0x880 - 0x4];
     PagedTable rosterTable;             /* 0x880 */
-    u8 pad_8bc[0xA08 - 0x8BC];
+    u8 unmodeled_8BC[0xA08 - 0x8BC];
     u8 requestedMode;
     u8 swapTargets;
     SteppedValue primaryStep;
     SteppedValue secondaryStep;
-    u8 pad_0A12[0xDA0 - 0xA12];
+    u8 unmodeled_A12[0xDA0 - 0xA12];
     s32 selectedRosterId;               /* 0xDA0 */
-    u8 pad_da4[0x10CE - 0xDA4];
+    u8 unmodeled_DA4[0x10CE - 0xDA4];
     u16 voiceControlBits;               /* 0x10CE */
-    u8 pad_10d0[0x10D6 - 0x10D0];
+    u8 unmodeled_10D0[0x10D6 - 0x10D0];
     s8 pendingMode;
     u8 activeMode;
 } SaveLoadMenu;
@@ -94,7 +94,7 @@ void sceneSetActiveRecord(SceneRecord *recordToActivate) {
 /* Mirrors setupFlags bits 0x8 and 0x10 into voiceControlBits bits 0x1 and 0x2, then forwards the request to
    mcStateSetupRequest. The menu pointer is read in each arm of the first test and kept for the second: the
    original loads the global once per arm and never again. */
-void sceneMcStateSetupRequest(s32 setupFlags, const char *id) {
+void sceneMcStateSetupRequest(s32 setupFlags, const char *buttonText) {
     SaveLoadMenu *menu;
 
     if (setupFlags & 8) {
@@ -109,7 +109,7 @@ void sceneMcStateSetupRequest(s32 setupFlags, const char *id) {
     } else {
         menu->voiceControlBits &= ~2;
     }
-    mcStateSetupRequest(setupFlags, id);
+    mcStateSetupRequest(setupFlags, buttonText);
 }
 
 void sceneCommitMode(void) {
@@ -135,7 +135,7 @@ void sceneRosterCursorSkipReserved(s32 stepBackward) {
     gSaveLoadMenuStorage->selectedRosterId = rosterId;
 }
 
-/* Sets voiceControlBits 0x20 and marks (key flag 0x100) every rosterTable entry whose roster id is one of 8..12. */
+/* Sets voiceControlBits 0x20 and marks (key flag disabled) every rosterTable entry whose roster id is one of 8..12. */
 void sceneLockRosterEntries(void) {
     s32 filledEntryCount = gSaveLoadMenuStorage->rosterTable.filledEntryCount;
     s32 i;
@@ -148,13 +148,13 @@ void sceneLockRosterEntries(void) {
             PagedTable *table = &gSaveLoadMenuStorage->rosterTable;
 
             if (table->capacity != 0) {
-                table->entryKeys[i].flags |= 0x100;
+                table->entryKeys[i].flags |= PAGED_TABLE_KEY_DISABLED;
             }
         }
     }
 }
 
-/* Clears voiceControlBits 0x20 and key flag 0x100 of every rosterTable entry. */
+/* Clears voiceControlBits 0x20 and the disabled key flag of every rosterTable entry. */
 void sceneUnlockRosterEntries(void) {
     s32 filledEntryCount = gSaveLoadMenuStorage->rosterTable.filledEntryCount;
     s32 i;
@@ -162,9 +162,9 @@ void sceneUnlockRosterEntries(void) {
     gSaveLoadMenuStorage->voiceControlBits &= ~0x20;
     for (i = 0; i < filledEntryCount; i++) {
         PagedTable *table = &gSaveLoadMenuStorage->rosterTable;
-        /* the original keeps the mask -0x101 in a register (and, not andi): plain "flags &= ~0x100" compiles to
-           andi 0xFEFF */
-        s32 disabledMask = ~0x100;
+        /* the original keeps the mask -0x101 in a register (and, not andi): plain
+           "flags &= ~PAGED_TABLE_KEY_DISABLED" compiles to andi 0xFEFF */
+        s32 disabledMask = ~PAGED_TABLE_KEY_DISABLED;
 
         if (table->capacity != 0) {
             table->entryKeys[i].flags &= disabledMask;
@@ -185,87 +185,86 @@ void sceneReset(void) {
 s32 fontQueueColorState(s32 value);
 s32 fontQueueSprite(s32 left, s32 top, s32 right, s32 bottom);
 void xglFontSetAlphaScale(s32 scale);
-s32 func_0021A7E0(s32 x, s32 y, s32 secondTextId, s32 firstTextId);
+void func_0021A7E0(s32 x, s32 y, const char *titleText, const char *bodyText);
 void xglFontResetState(void);
+const char *messageTextGet(s32 messageId);
 
-void sceneShowMessagePair(s32 firstTextId, s32 secondTextId) {
+void sceneShowMessagePair(const char *bodyText, const char *titleText) {
     xglFontSetAlphaScale(0x80);
     xglFontResetState();
     fontQueueColorState(0x40000000);
     fontQueueSprite(0x6FF8, 0x71F8, 0x8FF8, 0x8DF8);
-    func_0021A7E0(0x100, 0xA0, secondTextId, firstTextId);
+    func_0021A7E0(0x100, 0xA0, titleText, bodyText);
 }
 
-s32 messageTextGet(s32 messageId);
-
 void sceneShowMsgPair139(void) {
-    s32 firstTextId;
-    s32 secondTextId;
+    const char *bodyText;
+    const char *titleText;
 
-    firstTextId = messageTextGet(0x139);
-    secondTextId = messageTextGet(0x5A);
-    sceneShowMessagePair(firstTextId, secondTextId);
+    bodyText = messageTextGet(0x139);
+    titleText = messageTextGet(0x5A);
+    sceneShowMessagePair(bodyText, titleText);
 }
 
 void sceneShowMsgPair1D1(void) {
-    s32 firstTextId;
-    s32 secondTextId;
+    const char *bodyText;
+    const char *titleText;
 
-    firstTextId = messageTextGet(0x1D1);
-    secondTextId = messageTextGet(0x5A);
-    sceneShowMessagePair(firstTextId, secondTextId);
+    bodyText = messageTextGet(0x1D1);
+    titleText = messageTextGet(0x5A);
+    sceneShowMessagePair(bodyText, titleText);
 }
 
 void sceneShowMsgPairD7(void) {
-    s32 firstTextId;
-    s32 secondTextId;
+    const char *bodyText;
+    const char *titleText;
 
-    firstTextId = messageTextGet(0xD7);
-    secondTextId = messageTextGet(0x5A);
-    sceneShowMessagePair(firstTextId, secondTextId);
+    bodyText = messageTextGet(0xD7);
+    titleText = messageTextGet(0x5A);
+    sceneShowMessagePair(bodyText, titleText);
 }
 
 void sceneShowMsgPairE5(void) {
-    s32 firstTextId;
-    s32 secondTextId;
+    const char *bodyText;
+    const char *titleText;
 
-    firstTextId = messageTextGet(0xE5);
-    secondTextId = messageTextGet(0xE4);
-    sceneShowMessagePair(firstTextId, secondTextId);
+    bodyText = messageTextGet(0xE5);
+    titleText = messageTextGet(0xE4);
+    sceneShowMessagePair(bodyText, titleText);
 }
 
 void sceneShowMsgPairE7(void) {
-    s32 firstTextId;
-    s32 secondTextId;
+    const char *bodyText;
+    const char *titleText;
 
-    firstTextId = messageTextGet(0xE7);
-    secondTextId = messageTextGet(0xE4);
-    sceneShowMessagePair(firstTextId, secondTextId);
+    bodyText = messageTextGet(0xE7);
+    titleText = messageTextGet(0xE4);
+    sceneShowMessagePair(bodyText, titleText);
 }
 
 void sceneShowMsgPairE8(void) {
-    s32 firstTextId;
-    s32 secondTextId;
+    const char *bodyText;
+    const char *titleText;
 
-    firstTextId = messageTextGet(0xE8);
-    secondTextId = messageTextGet(0xE9);
-    sceneShowMessagePair(firstTextId, secondTextId);
+    bodyText = messageTextGet(0xE8);
+    titleText = messageTextGet(0xE9);
+    sceneShowMessagePair(bodyText, titleText);
 }
 
 void sceneShowMsgPair166(void) {
-    s32 firstTextId;
-    s32 secondTextId;
+    const char *bodyText;
+    const char *titleText;
 
-    firstTextId = messageTextGet(0x166);
-    secondTextId = messageTextGet(0xE4);
-    sceneShowMessagePair(firstTextId, secondTextId);
+    bodyText = messageTextGet(0x166);
+    titleText = messageTextGet(0xE4);
+    sceneShowMessagePair(bodyText, titleText);
 }
 
 void sceneShowMsgPair167(void) {
-    s32 firstTextId;
-    s32 secondTextId;
+    const char *bodyText;
+    const char *titleText;
 
-    firstTextId = messageTextGet(0x167);
-    secondTextId = messageTextGet(0xE4);
-    sceneShowMessagePair(firstTextId, secondTextId);
+    bodyText = messageTextGet(0x167);
+    titleText = messageTextGet(0xE4);
+    sceneShowMessagePair(bodyText, titleText);
 }

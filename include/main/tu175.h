@@ -6,7 +6,11 @@
 
 #include "shared.h"
 
-/* Sets the text of the key-guide entry with this button mask, or appends one while fewer than 8 exist. */
+/* Entries of gKeyGuideEntries and gKeyGuidePrevEntries. */
+#define KEY_GUIDE_MAX_ENTRIES 8
+
+/* Sets the text of the key-guide entry with this button mask, or appends one while fewer than KEY_GUIDE_MAX_ENTRIES
+   exist. */
 void keyGuideAddEntry(s32 buttonMask, const char *text);
 /* Removes the key-guide entry with this button mask and text. */
 void keyGuideRemoveEntry(s32 buttonMask, const char *text);
@@ -16,6 +20,6 @@ void keyGuideCommit(void);
 void keyGuideUpdate(void);
 /* Rebuilds the key guide from setupFlags bits (0x01..0x20, one fixed button and message each) and an optional
    text for the 0x80 button. */
-void mcStateSetupRequest(s32 setupFlags, const char *id);
+void mcStateSetupRequest(s32 setupFlags, const char *buttonText);
 
 #endif /* INCLUDE_MAIN_TU175_H */

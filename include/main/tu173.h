@@ -15,8 +15,8 @@ typedef struct TiFramePos {
 /* Frame sheet header: a grid of frames drawn from a sheet's origin, with per-column cell widths. */
 typedef struct TiFrameSheet {
     const char *title;              /* +0x00 */
-    /* +0x04: the message drawn in the sheet; the s32 view is Opok's tu187 form, and without the union
-       seVoicePanelDraw schedules its two halfword copies differently */
+    /* +0x04: the message drawn in the sheet; the s32 view is the form seVoicePanelDraw (tu187) reads it
+       in; without the union it schedules its two halfword copies differently */
     union {
         const char *messageText;
         s32 messageValue;

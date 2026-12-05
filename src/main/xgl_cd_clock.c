@@ -7,12 +7,6 @@
 #include "main/xgl_cd_clock.h"
 #include "main/rg_dispmodel.h"
 
-typedef int s32;
-typedef short s16;
-
-/* GameLoopBlock.loopFlags bit: a temporary scene runs and sceneReturn of the save image holds the way back. */
-#define LOOP_FLAG_SCENE_RETURN 0x200000
-
 /* Number of entries of gXglMcOption3ETable that func_002257F0 cycles option3E through. */
 #define XGL_MC_OPTION3E_COUNT 5
 
@@ -128,6 +122,6 @@ void xglClockShiftStartTime(void) {
     xglClockRead(&clock_time);
     now = xglClockDayTime2UInt(&clock_time);
     elapsed = now - xglClockLastDayTime;
-    gSaveGameHeader.startTime = gSaveGameHeader.startTime + elapsed;
-    xglClockLastDayTime = xglClockLastDayTime + elapsed;
+    gSaveGameHeader.startTime += elapsed;
+    xglClockLastDayTime += elapsed;
 }

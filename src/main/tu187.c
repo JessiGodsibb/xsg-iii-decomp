@@ -195,6 +195,7 @@ static s32 func_00237CB0(s32 flag, s32 key) {
 }
 
 void *memPoolAlloc(s32 size);
+int inventoryMoneyAdd(int amount);
 void completionBlockClear(void);
 void bufferPointersRewind(void);
 s32 xglCdReadFile(void *dst, void *aux, s32 a, s32 b);

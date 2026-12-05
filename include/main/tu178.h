@@ -96,9 +96,6 @@ typedef struct AgedEntryRing {
 } AgedEntryRing;
 
 extern AgedEntryRing gXglMcAgedEntries;
-/* gXglMcAgedEntries.savedState under the symbol of its own address (0x004B4F78 = 0x004B3740 + 0x1838): the
-   placement starts and the title screen restore the state from it. */
-extern StateSaveImage gSavedPlacement;
 
 /* Adds amount to the money (inventory category INVENTORY_KIND_MONEY) clamped to 0..99999999; returns itemCountSet's
    result. */

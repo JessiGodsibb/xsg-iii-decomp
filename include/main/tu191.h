@@ -11,6 +11,9 @@
  * cornerIndex rotates the corner order. */
 void fontDrawRotatedSpriteU143(TiFramePos *pos, s32 cornerIndex, s32 offsetX, s32 offsetY);
 
+/* Draws atlas cell `cell` with its top left corner at GS position (x, y). */
+void fontDrawRectOfCell(u16 x, u16 y, int cell);
+
 void fontDrawRotatedSpriteU160(TiFramePos *pos, s32 cornerIndex, s32 offsetX, s32 offsetY);
 
 #endif /* INCLUDE_MAIN_TU191_H */
