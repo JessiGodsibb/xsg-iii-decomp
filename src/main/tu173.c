@@ -29,9 +29,6 @@ s32 sheetFramePosition(TiFramePos *position, TiFrameSheet *sheet, s32 animationT
 
 void fontQueueRectTwoColors(FontRect *rect, u32 firstColour, u32 secondColour, u32 colourNibbles);
 
-/* The colour bytes of a 0xAABBGGRR mask, without its alpha byte. */
-#define COLOUR_RGB_BITS 0xFFFFFF
-
 /* Highlights one cell: two half-width rectangles side by side, 0x170 high, each blended between
    mask and its colour without alpha (flags 0x1010, then 0x101). */
 void sheetFrameDrawHighlight(TiFrameSheet *sheet, s32 index, s32 mask)
@@ -45,7 +42,7 @@ void sheetFrameDrawHighlight(TiFrameSheet *sheet, s32 index, s32 mask)
      (frame 0x30 -> 0x40) and misses. */
   if (sheetFramePosition((TiFramePos *) &rect, sheet, index) != 0)
   {
-    rgb = mask & COLOUR_RGB_BITS;
+    rgb = mask & COLOUR_RGB_MASK;
     halfWidth = (u16) ((sheet->cellWidthC + (sheet->cellWidthA + sheet->cellWidthB)) - 0x40) >> 1;
     rect.right = rect.left + halfWidth;
     rect.bottom = rect.top + 0x170;

@@ -86,9 +86,6 @@ void flushPendingValue(void) {
 }
 
 
-/* The colour bits of a font state mask. */
-#define COLOUR_RGB_MASK 0xFFFFFF
-
 
 void rectDrawLevelFrame(FontRect *rect, s32 level, s32 mode)
 {
