@@ -1201,16 +1201,16 @@ void seVoiceScreenDraw(void) {
                              : 128);
     switch (((SeVoiceRecordsView *) gSeVoiceState)->mode) {
     case 0:
-        xglFontHelpBarDraw(0, 11, messageTextGet(120), 0);
+        helpBarDraw(0, 11, messageTextGet(120), 0);
         break;
     default:
-        xglFontHelpBarDraw(0, 11,
+        helpBarDraw(0, 11,
                       messageTextGet(
                           (s32) pagedTableGetCurrentEntry(&((SeVoiceRecordsView *) gSeVoiceState)->commandMenu)),
                       0);
         break;
     case 7:
-        xglFontHelpBarDraw(0, 11, messageTextGet(3), 0);
+        helpBarDraw(0, 11, messageTextGet(3), 0);
         break;
     }
     if (((SeVoiceRecordsView *) gSeVoiceState)->onFinish != 0) {

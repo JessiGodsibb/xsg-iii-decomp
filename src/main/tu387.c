@@ -419,7 +419,7 @@ void seStateRefresh(void) {
 void seVoiceStatusUpdateFromPad(void);
 void sineWavesAdvance(void);
 SeVoiceState *seVoiceStatusGet();
-s32 setPendingValue(s32);
+s32 helpBarTextSet(s32);
 
 /* Per-frame sound update: advances the sine waves and the voice update callback, latches the voice start flags 0x10, 0x2
    and 0x1 into unk_00, unk_04 and unk_08, and sets the pending value. */
@@ -440,7 +440,7 @@ void seFrameUpdate(void) {
     if (seVoiceStatusGet()->voiceStartFlags & 0x1) {
         soundState->unk_08 = 1;
     }
-    setPendingValue(soundState->pendingValue);
+    helpBarTextSet(soundState->pendingValue);
 }
 
 void seObjectSetupFromSettings(void);
@@ -463,7 +463,7 @@ s32 jpegBuffersFree();
 void seSystemShutdown(void) {
     jpegBuffersFree();
     seIopTransferBufferFree();
-    setPendingValue(0);
+    helpBarTextSet(0);
 }
 
 s32 func_00220B90(s32, s32);

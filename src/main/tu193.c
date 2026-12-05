@@ -557,7 +557,7 @@ void streamPlayerDraw(void) {
         } else {
             messageText = messageTextGet(0x312);
         }
-        xglFontCenteredTextWindowDraw(0x100, 0xA0, (const char *) headerText, (const char *) messageText);
+        centeredTextWindowDraw(0x100, 0xA0, (const char *) headerText, (const char *) messageText);
     }
 
     xglFontSetAlphaScale(streamPlayer()->fadeInTimer < 16 ? ((u8) streamPlayer()->fadeInTimer * 8) & 0xFF : 0x80);
@@ -566,7 +566,7 @@ void streamPlayerDraw(void) {
     xglFontSetAlphaScale(streamPlayer()->fadeInTimer < 16 ? ((u8) streamPlayer()->fadeInTimer * 8) & 0xFF : 0x80);
     mcStateSeekEntry(0x18E - sheetLatchedPositionGet());
     messageText = messageTextGet(9);
-    xglFontHelpBarDraw(0, 0xB, (const char *) messageText, 0);
+    helpBarDraw(0, 0xB, (const char *) messageText, 0);
     xglFontSetAlphaScale(0x80);
 }
 

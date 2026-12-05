@@ -96,85 +96,85 @@ s32 fontQueueColorState(s32 value);
 s32 fontQueueSprite(s32 left, s32 top, s32 right, s32 bottom);
 void xglFontSetAlphaScale(s32 scale);
 void xglFontResetState(void);
+const char *messageTextGet(s32 messageId);
 
-void sceneShowMessagePair(s32 firstTextId, s32 secondTextId) {
+/* Shows bodyText under titleText in the centred window; the callers pass messageTextGet results. */
+void sceneShowMessagePair(const char *bodyText, const char *titleText) {
     xglFontSetAlphaScale(0x80);
     xglFontResetState();
     fontQueueColorState(0x40000000);
     fontQueueSprite(0x6FF8, 0x71F8, 0x8FF8, 0x8DF8);
-    xglFontCenteredTextWindowDraw(0x100, 0xA0, (const char *) secondTextId, (const char *) firstTextId);
+    centeredTextWindowDraw(0x100, 0xA0, titleText, bodyText);
 }
 
-s32 messageTextGet(s32 messageId);
-
 void sceneShowMsgPair139(void) {
-    s32 firstTextId;
-    s32 secondTextId;
+    const char *bodyText;
+    const char *titleText;
 
-    firstTextId = messageTextGet(0x139);
-    secondTextId = messageTextGet(0x5A);
-    sceneShowMessagePair(firstTextId, secondTextId);
+    bodyText = messageTextGet(0x139);
+    titleText = messageTextGet(0x5A);
+    sceneShowMessagePair(bodyText, titleText);
 }
 
 void sceneShowMsgPair1D1(void) {
-    s32 firstTextId;
-    s32 secondTextId;
+    const char *bodyText;
+    const char *titleText;
 
-    firstTextId = messageTextGet(0x1D1);
-    secondTextId = messageTextGet(0x5A);
-    sceneShowMessagePair(firstTextId, secondTextId);
+    bodyText = messageTextGet(0x1D1);
+    titleText = messageTextGet(0x5A);
+    sceneShowMessagePair(bodyText, titleText);
 }
 
 void sceneShowMsgPairD7(void) {
-    s32 firstTextId;
-    s32 secondTextId;
+    const char *bodyText;
+    const char *titleText;
 
-    firstTextId = messageTextGet(0xD7);
-    secondTextId = messageTextGet(0x5A);
-    sceneShowMessagePair(firstTextId, secondTextId);
+    bodyText = messageTextGet(0xD7);
+    titleText = messageTextGet(0x5A);
+    sceneShowMessagePair(bodyText, titleText);
 }
 
 void sceneShowMsgPairE5(void) {
-    s32 firstTextId;
-    s32 secondTextId;
+    const char *bodyText;
+    const char *titleText;
 
-    firstTextId = messageTextGet(0xE5);
-    secondTextId = messageTextGet(0xE4);
-    sceneShowMessagePair(firstTextId, secondTextId);
+    bodyText = messageTextGet(0xE5);
+    titleText = messageTextGet(0xE4);
+    sceneShowMessagePair(bodyText, titleText);
 }
 
 void sceneShowMsgPairE7(void) {
-    s32 firstTextId;
-    s32 secondTextId;
+    const char *bodyText;
+    const char *titleText;
 
-    firstTextId = messageTextGet(0xE7);
-    secondTextId = messageTextGet(0xE4);
-    sceneShowMessagePair(firstTextId, secondTextId);
+    bodyText = messageTextGet(0xE7);
+    titleText = messageTextGet(0xE4);
+    sceneShowMessagePair(bodyText, titleText);
 }
 
 void sceneShowMsgPairE8(void) {
-    s32 firstTextId;
-    s32 secondTextId;
+    const char *bodyText;
+    const char *titleText;
 
-    firstTextId = messageTextGet(0xE8);
-    secondTextId = messageTextGet(0xE9);
-    sceneShowMessagePair(firstTextId, secondTextId);
+    bodyText = messageTextGet(0xE8);
+    titleText = messageTextGet(0xE9);
+    sceneShowMessagePair(bodyText, titleText);
 }
 
 void sceneShowMsgPair166(void) {
-    s32 firstTextId;
-    s32 secondTextId;
+    const char *bodyText;
+    const char *titleText;
 
-    firstTextId = messageTextGet(0x166);
-    secondTextId = messageTextGet(0xE4);
-    sceneShowMessagePair(firstTextId, secondTextId);
+    bodyText = messageTextGet(0x166);
+    titleText = messageTextGet(0xE4);
+    sceneShowMessagePair(bodyText, titleText);
 }
 
 void sceneShowMsgPair167(void) {
-    s32 firstTextId;
-    s32 secondTextId;
+    const char *bodyText;
+    const char *titleText;
 
-    firstTextId = messageTextGet(0x167);
-    secondTextId = messageTextGet(0xE4);
-    sceneShowMessagePair(firstTextId, secondTextId);
+    bodyText = messageTextGet(0x167);
+    titleText = messageTextGet(0xE4);
+    sceneShowMessagePair(bodyText, titleText);
 }

@@ -1752,7 +1752,7 @@ void saveScreenDraw(void) {
     xglFontSetAlphaScale(saveScreenFadeAlpha());
     mcStateSeekEntry(0x18E - sheetLatchedPositionGet());
     if (gSaveScreen->message[0] != 0) {
-        xglFontHelpBarDraw(0, 11, gSaveScreen->message, 0);
+        helpBarDraw(0, 11, gSaveScreen->message, 0);
     }
     xglFontSetAlphaScale(0x80);
 }

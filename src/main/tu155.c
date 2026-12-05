@@ -463,7 +463,7 @@ void budgetDisplayDrawPage(void) {
     xglFontSetAlphaScale(gBudgetDisplayBlock->fontAlpha[3]);
     fontQueueColorState(0x80808080);
     text = messageTextGet(156);
-    xglFontHelpBarDraw(0, 11, text, 0);
+    helpBarDraw(0, 11, text, 0);
     mcStateSeekEntry(418);
     text = messageTextGet(157);
     yPos = xglFontTextWidth(text, 15);

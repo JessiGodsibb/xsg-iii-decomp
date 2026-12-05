@@ -14,4 +14,7 @@ typedef struct CellColourRow {
 
 extern CellColourRow gCellColourRows[];
 
+/* The icon cell drawn before each caption of iconCaptionDraw, indexed by captionId. */
+extern signed char gCaptionIconCells[8];
+
 #endif /* INCLUDE_MAIN_TU166_H */
