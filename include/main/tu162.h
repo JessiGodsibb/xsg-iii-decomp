@@ -41,4 +41,19 @@ void xglFontSetAlphaScale(s32 alphaScale);
 void fontQueueColorState(int mask);
 void fontQueueDepthTest(int depthTest);
 
+/* Queues a SCISSOR record for the given GS pixel bounds. */
+void fontQueueScissor(int scissorLeft, int scissorTop, int scissorRight, int scissorBottom);
+/* Queues the scissor of the whole screen. */
+void fontQueueFullScissor(void);
+
+/* Queue one line or one sprite between two GS points in the current font colour. */
+void fontQueueLine(u16 startX, u16 startY, u16 endX, u16 endY);
+void fontQueueSprite(u16 startX, u16 startY, u16 endX, u16 endY);
+
+/* Queues rect as a sprite shaded with two colours: one bit per corner of colourNibbles picks secondColour. */
+void fontQueueRectTwoColors(FontRect *rect, u32 firstColour, u32 secondColour, u32 colourNibbles);
+
+/* Draws a framed rect: the two-colour bevel frame, then the inner rect filled with colour (blend set) or as a sprite. */
+void fontDrawFramedRect(FontRect *rect, int inset, u32 colour, u32 blend);
+
 #endif /* INCLUDE_MAIN_TU162_H */

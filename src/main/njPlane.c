@@ -747,7 +747,6 @@ void njPlaneSubmitGsRecords(NjPlane *plane) {
     xglDirectQueueSubmitRef();
 }
 
-void fontQueueRectTwoColors(FontRect *rect, u32 firstColour, u32 secondColour, u32 colourNibbles);
 
 /* Draws the plane rectangle as two halves with fontQueueRectTwoColors (assert Disp_Frame): the left half up to
  * offset_x + origin_x / 2, the right half from there to offset_x + origin_x. */

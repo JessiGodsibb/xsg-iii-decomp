@@ -24,7 +24,6 @@ s32 sheetFramePosition(ScreenPoint *position, TiFrameSheet *sheet, s32 entry) {
     return 1;
 }
 
-void fontQueueRectTwoColors(FontRect *rect, u32 firstColour, u32 secondColour, u32 colourNibbles);
 
 /* Highlights one cell: two half-width rectangles side by side, 0x170 high, each blended between
    mask and its colour without alpha (flags 0x1010, then 0x101). */
@@ -74,7 +73,6 @@ void sheetFrameDrawText(TiFrameSheet *sheet, s32 entry, u32 color, const char *t
   }
 }
 
-void fontQueueColorState(int mask);
 s32 xglFontDrawDigitsLower();
 
 void sheetFrameDrawValue(TiFrameSheet *sheet, s32 entry, s32 mask, s32 displayValue)
@@ -137,8 +135,6 @@ void sheetFrameDrawBox(TiFrameSheet *sheet)
   func_0021B740(&box.left, sheet->entryCount, rows, scrollEntry);
 }
 
-void fontQueueLine(u16 startX, u16 startY, u16 endX, u16 endY);
-void fontQueueSprite(u16 startX, u16 startY, u16 endX, u16 endY);
 
 /* Draws the label column left of the grid (originX - 0x100 .. originX - 0x50): a blended box,
    one separator line above each row and one below the last, then a sprite over the column. */

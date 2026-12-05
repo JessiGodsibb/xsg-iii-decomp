@@ -552,7 +552,6 @@ XglPacket *xglPacketGetCurrent(void);
 void sceVif1PkCnt(XglPacket *packet, unsigned int count);
 void sceVif1PkAddDataN(XglPacket *packet, const void *data, unsigned int qwc);
 void sceVif1PkRef(XglPacket *packet, const void *data, unsigned int qwc, unsigned int a, unsigned int b, unsigned int c);
-void fontQueueSprite(unsigned short startX, unsigned short startY, unsigned short endX, unsigned short endY);
 void nmlPacketGsInit(void);
 int xglFontGetColorIndex(void);
 void xglDirectQueueSubmitRef(void);
@@ -842,7 +841,6 @@ void saveScreenPortMenuUpdate(s32 setup) {
     }
 }
 
-void fontQueueLine(u16 x, u16 y, u16 x1, u16 y1);
 void xglFontPrintTitle(void);
 void xglFontPrintExtendedColor(s32 a, s32 b, s32 c);
 void xglFontSetColor(s32 red, s32 green, s32 blue);
@@ -1219,7 +1217,6 @@ void saveScreenDrawGlyphColumn(s32 column, s32 firstTextId, s32 packedGlyphs, s3
     }
 }
 
-void fontQueueRectTwoColors(FontRect *rect, u32 first, u32 second, u32 nibbles);
 void xglFontPrintAlphaCommand();
 void xglFontPrintEscapeByte();
 void xglFontFreeBuffer();

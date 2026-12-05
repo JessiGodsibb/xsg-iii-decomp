@@ -595,8 +595,8 @@ u32 colorAddSaturated(u32 mask, u32 tint, u32 alpha, u32 blend);
 
 /* Draws a framed rect: the two-colour frame of fontQueueBevelFrame, then the inner rect, filled with
  * colour through fontQueueRectTwoColors when blend is set and through fontQueueSprite otherwise. */
-void fontDrawFramedRect(u16 *rect, int inset, u32 colour, u32 blend) {
-    u16 inner[4];
+void fontDrawFramedRect(FontRect *rect, int inset, u32 colour, u32 blend) {
+    FontRect inner;
     u32 mask;
     u32 tint;
     u32 blended;
@@ -620,17 +620,17 @@ void fontDrawFramedRect(u16 *rect, int inset, u32 colour, u32 blend) {
     if (blend != 0) {
         dy = (inset & 0xF) * 16;
         dyCopy = dy + ((dy & 0xFF) >> 8);
-        inner[0] = rect[0] + stepX * 16;
-        inner[1] = rect[1] + dyCopy;
-        inner[2] = rect[2] - stepX * 16;
-        inner[3] = rect[3] - dyCopy;
-        fontQueueRectTwoColors(inner, colour, mask, 0x1100);
+        inner.left = rect->left + stepX * 16;
+        inner.top = rect->top + dyCopy;
+        inner.right = rect->right - stepX * 16;
+        inner.bottom = rect->bottom - dyCopy;
+        fontQueueRectTwoColors(&inner, colour, mask, 0x1100);
         fontQueueColorState(mask);
     } else {
         dy = (inset & 0xF) * 16;
         fontQueueSprite(
-            (u16) (rect[0] + stepX * 16), (u16) (rect[1] + dy), (u16) (rect[2] - stepX * 16),
-            (u16) (rect[3] - dy));
+            (u16) (rect->left + stepX * 16), (u16) (rect->top + dy), (u16) (rect->right - stepX * 16),
+            (u16) (rect->bottom - dy));
     }
 }
 

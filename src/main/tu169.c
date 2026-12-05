@@ -14,11 +14,6 @@
 #include "main/tu158.h"
 #include "main/tu188.h"
 
-void fontQueueSprite(u16 startX, u16 startY, u16 endX, u16 endY);
-void fontQueueLine(u16 startX, u16 startY, u16 endX, u16 endY);
-void fontQueueRectTwoColors(FontRect *rect, u32 firstColour, u32 secondColour, u32 colourNibbles);
-void fontQueueScissor(int scissorLeft, int scissorTop, int scissorRight, int scissorBottom);
-void fontQueueFullScissor(void);
 s32 xglFontGetStateMask(void);
 s32 xglFontScaleAlpha(s32 alpha);
 void xglFontColorIndexAdd(s32 delta);

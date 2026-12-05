@@ -3,6 +3,7 @@
 #include "main/tu173.h"
 #include "main/tu172.h"
 #include "main/tu160.h"
+#include "main/tu162.h"
 #include "main/tu169.h"
 #include "main/tu177.h"
 #include "ov02/battle_unit_slots.h"
@@ -828,7 +829,6 @@ s32 startSeVoiceAndWait(s32 mode) {
     return voiceResult;
 }
 
-void fontQueueLine(u16 startX, u16 startY, u16 endX, u16 endY);
 
 /* Draws the blended info box at (x, y) with two horizontal rules inside it. */
 void seVoiceInfoBoxDraw(s32 x, s32 y) {

@@ -7,6 +7,7 @@
 #include "main/xgl_cd_clock.h"
 #include "main/tu158.h"
 #include "main/tu160.h"
+#include "main/tu162.h"
 
 typedef struct SceneRecord {
     u8 unmodeled_00[0x20];
@@ -174,9 +175,6 @@ void sceneReset(void) {
     xglMcOptionsReset();
 }
 
-s32 fontQueueColorState(s32 value);
-s32 fontQueueSprite(s32 left, s32 top, s32 right, s32 bottom);
-void xglFontSetAlphaScale(s32 scale);
 void xglFontResetState(void);
 
 /* Shows bodyText under titleText in the centred window; the callers pass messageTextGet results. */

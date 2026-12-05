@@ -1012,7 +1012,6 @@ typedef struct SeVoiceCharacterInfo {
     u16 flags;                          /* +0x1A */
 } SeVoiceCharacterInfo;
 
-void fontQueueRectTwoColors(s16 *frame, s32 colorTop, s32 colorBottom, s32 mode);
 void xglFontDrawStringScaled(s32 x, s32 y, u8 *text, s32 size);
 void xglFontQueueCursorSprite(s32 x, s32 y, s32 size);
 void xglFontDrawDigits(s32 x, s32 y, s32 value, s32 size);
@@ -1064,7 +1063,7 @@ static __inline__ s32 seVoiceGsY(s32 y)
  * gauges, the cycling page name, up to three item slots and the four arrow planes; compact drops the third row. */
 void seVoiceCursorDrawStatusPanel(s8 compact)
 {
-    s16 frame[4];
+    FontRect frame;
     u8 *pageNames[16];
     u8 valueText[0x100];
     u8 labelText[0x100];
@@ -1157,16 +1156,16 @@ void seVoiceCursorDrawStatusPanel(s8 compact)
     if (alpha < 0) {
         alpha = 0;
     }
-    frame[0] = seVoiceGsX((s32) seVoiceCursor->x);
-    frame[1] = seVoiceGsY((s32) seVoiceCursor->y);
-    frame[2] = seVoiceGsX((s32) seVoiceCursor->x + 256);
-    frame[3] = seVoiceGsY((s32) seVoiceCursor->y + 239);
-    fontQueueRectTwoColors(frame, alpha << 24, 0, 0x101);
-    frame[0] = seVoiceGsX((s32) seVoiceCursor->x + 256);
-    frame[1] = seVoiceGsY((s32) seVoiceCursor->y);
-    frame[2] = seVoiceGsX((s32) seVoiceCursor->x + 512);
-    frame[3] = seVoiceGsY((s32) seVoiceCursor->y + 239);
-    fontQueueRectTwoColors(frame, alpha << 24, 0, 0x1010);
+    frame.left = seVoiceGsX((s32) seVoiceCursor->x);
+    frame.top = seVoiceGsY((s32) seVoiceCursor->y);
+    frame.right = seVoiceGsX((s32) seVoiceCursor->x + 256);
+    frame.bottom = seVoiceGsY((s32) seVoiceCursor->y + 239);
+    fontQueueRectTwoColors(&frame, alpha << 24, 0, 0x101);
+    frame.left = seVoiceGsX((s32) seVoiceCursor->x + 256);
+    frame.top = seVoiceGsY((s32) seVoiceCursor->y);
+    frame.right = seVoiceGsX((s32) seVoiceCursor->x + 512);
+    frame.bottom = seVoiceGsY((s32) seVoiceCursor->y + 239);
+    fontQueueRectTwoColors(&frame, alpha << 24, 0, 0x1010);
 
     njStringSetPosition(valueText, SE_VOICE_LAYOUT_X(1), SE_VOICE_LAYOUT_Y(1));
     njStringSetTint(valueText, SE_VOICE_COLOR(0x808080));

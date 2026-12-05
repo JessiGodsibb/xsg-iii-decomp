@@ -858,7 +858,6 @@ s32 njPlaneDrawGlyph();
 
 s32 xglFontDrawStringScaled(s32 startX, s32 startY, s8 *text, s32 scale);
 s32 xglFontDrawRightAligned16(s32 x, s32 y, s32 text, s32 size);
-void fontQueueRectTwoColors(FontRect *rect, u32 first, u32 second, u32 nibbles);
 void statePlaneDrawCursor(s32 cursorX, s32 cursorY, s32 selected);
 void njPlaneTintVectorSetRgba(void *frame, s32 a, s32 b, s32 c, s32 d);
 void xglFontQueueLineScaled(u64 start, u64 end, void *frame);

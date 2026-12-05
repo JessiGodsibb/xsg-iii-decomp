@@ -2355,7 +2355,6 @@ typedef struct DecodeBlockLocal {
 s32 seVoiceHeaderDraw();
 void func_0021B740(short *rect, s32 a, s32 b, s32 c);
 s32 sineWaveValue32();
-void fontQueueRectTwoColors(FontRect *rect, u32 firstColour, u32 secondColour, u32 colourNibbles);
 void decodeGaugeDrawA();
 
 /*

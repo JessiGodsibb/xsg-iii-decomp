@@ -230,8 +230,6 @@ void xglFontQueueFrameCapLower(s32 x, s32 y) {
     queueCommit(cursor, queueWriteStart);
 }
 
-void fontQueueSprite(u16 startX, u16 startY, u16 endX, u16 endY);
-void fontQueueRectTwoColors(FontRect *rect, u32 firstColour, u32 secondColour, u32 colourNibbles);
 
 /* Red bar at (x, y) for the given row count: the two caps (xglFontQueueFrameCapUpper, xglFontQueueFrameCapLower) and the rows between them. */
 void xglFontQueueBarRed(u16 x, u16 y, s32 barRows) {
