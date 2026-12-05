@@ -14,6 +14,7 @@
 #include "main/tu174.h"
 #include "main/tu182.h"
 #include "main/tu175.h"
+#include "main/tu158.h"
 
 /* The PagedTable entries of this screen hold ids (message ids, item ids, character ids and kinds), not pointers:
    they are stored with (void *) and read back with (s32). */
@@ -211,7 +212,6 @@ void XenoActorDisp(void);
 void statusBlockFrameUpdate(void);
 void shardFieldInit(void *field);
 void mcModuleReset(void);
-const char *messageTextGet(s32 id);
 void seVoiceSceneEnter(s32 scene);
 void setSteppedValue(void *stepped, s32 a, s32 b);
 void xglPadSetRepeat(s32 port, s32 mask, s32 delay, s32 interval);
@@ -1663,7 +1663,7 @@ void seVoicePlayAndSetup(void) {
     sprintf(
         &gSeVoiceState->cdPath[0x80], playTitleText, messageTextGet(voiceKindEntry + 0x7B));
     sheetSetIndex(0);
-    sheetSetIndex((s32) &gSeVoiceState->cdPath[0x80]);
+    sheetSetIndex(&gSeVoiceState->cdPath[0x80]);
     gSeVoiceState->matchCount = 0;
     voiceSlot = seVoiceLookupSlot();
     if (voiceSlot == 0) {
@@ -1988,7 +1988,7 @@ void seVoiceScreenUpdate(void) {
                     sheetSetIndex(
                         messageTextGet((voiceStateView()->voiceFlags & 1) ? 111 : 109));
                 } else {
-                    sheetSetIndex(&voiceStateView()->sheetBlock);
+                    sheetSetIndex(voiceStateView()->sheetBlock);
                 }
             } else if (statusHeaderIsReadyMode20()) {
                 voiceStateView()->subState = 2;
@@ -2069,7 +2069,7 @@ void seVoiceScreenUpdate(void) {
                         sheetSetIndex(messageTextGet(
                             (voiceStateView()->voiceFlags & 1) ? 111 : 109));
                     } else {
-                        sheetSetIndex(&voiceStateView()->sheetBlock);
+                        sheetSetIndex(voiceStateView()->sheetBlock);
                     }
                     voiceStateView()->resetFlag = 1;
                 } else {

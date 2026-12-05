@@ -6,6 +6,7 @@
 #include "main/tu174.h"
 #include "main/tu175.h"
 #include "main/xgl_cd_clock.h"
+#include "main/tu158.h"
 
 extern char *gFontEscapeBuffer;
 void sprintf();
@@ -189,18 +190,17 @@ void streamFrameSpriteSubmit(s32 x, s32 y, s32 packetRefAddress, s32 colour) {
     xglDirectQueueSubmitRef();
 }
 
-s32 messageTextGet(s32);
 
 void setStreamActive(s32 enableStream) {
-    s32 primarySheetHandle;
-    s32 secondarySheetHandle;
-    s32 stopSheetHandle;
+    const char *playSheetText;
+    const char *promptText;
+    const char *stopSheetText;
     if (enableStream != 0) {
         mcStateSetupRequest(6, 0);
-        primarySheetHandle = messageTextGet(0x30F);
-        sheetSetIndex(primarySheetHandle);
-        secondarySheetHandle = messageTextGet(0x30D);
-        choicePromptInit(&gStreamPlayer.prompt, (const char *) secondarySheetHandle, 1, 0);
+        playSheetText = messageTextGet(0x30F);
+        sheetSetIndex(playSheetText);
+        promptText = messageTextGet(0x30D);
+        choicePromptInit(&gStreamPlayer.prompt, promptText, 1, 0);
         gStreamPlayer.active = 1;
         gStreamPlayer.playState = 1;
         gStreamPlayer.stopLatch = -0x80;
@@ -208,8 +208,8 @@ void setStreamActive(s32 enableStream) {
         return;
     }
     mcStateSetupRequest(7, 0);
-    stopSheetHandle = messageTextGet(0x30E);
-    sheetSetIndex(stopSheetHandle);
+    stopSheetText = messageTextGet(0x30E);
+    sheetSetIndex(stopSheetText);
     gStreamPlayer.active = 0;
     if ((gStreamPlayer.stopLatch >= 0) && (gStreamPlayer.playState == 1)) {
         gStreamPlayer.playState = 2;
@@ -306,7 +306,7 @@ void streamPlayerSetup(void) {
     xglPadSetRepeat(0, 0xF000, 10, 3);
 }
 
-int xglFontDrawRightAlignedHalfCell(s32 a, s32 x, s32 y, s32 width);
+int xglFontDrawRightAlignedHalfCell(s32 baseX, s32 baseY, const char *text, s32 scale);
 
 /* Draws the frame and count message lines starting at messageBase for one row. */
 void streamMessageLinesDraw(s32 row, s32 messageBase, s32 messageLineCount, s32 colour) {
@@ -330,7 +330,7 @@ void xglFontDrawBoxBlend(u16 *box, s32 a, s32 b, s32 c);
 void fontQueueRectTwoColors(u16 *box, u32 colour, u32 colourTwo, u32 a);
 void fontQueueLine(u16 x0, u16 y0, u16 x1, u16 y1);
 s32 xglFontDrawCharScaled(u16 x, u16 y, s32 a, s32 b);
-s32 xglFontDrawStringScaled(u16 x, u16 y, s32 a, s32 b);
+s32 xglFontDrawStringScaled(u16 x, u16 y, char *text, s32 size);
 s32 xglFontDrawUnsignedNumber(u16 x, u16 y, s32 value, s32 width);
 void xglFontFreeBuffer(void);
 void xglFontPrintTitle(void);
@@ -338,7 +338,7 @@ void xglFontPrintAlphaCommand(s32 a, s32 b, s32 c);
 void xglFontPrintExtendedColor(s32 a, s32 b, s32 c);
 void xglFontPrintEscapeByte(s32 a);
 void xglFontSetColor(s32 r, s32 g, s32 b);
-void xglFontPrintIndexed(s32 a, s32 b, s32 c);
+void xglFontPrintIndexed(s32 x, s32 y, const char *text);
 
 static inline unsigned long long alphaMul(s32 left, s32 right) {
     return (unsigned long long) (left * right) >> 7;
@@ -439,8 +439,8 @@ void streamPlayerDraw(void) {
     s32 colour;
     u32 level;
     u8 levelFlagByte;
-    s32 headerText;
-    s32 messageText;
+    const char *headerText;
+    const char *messageText;
     u16 key;
 
     xglFontFlush();
@@ -556,7 +556,7 @@ void streamPlayerDraw(void) {
         } else {
             messageText = messageTextGet(0x312);
         }
-        centeredTextWindowDraw(0x100, 0xA0, (const char *) headerText, (const char *) messageText);
+        centeredTextWindowDraw(0x100, 0xA0, headerText, messageText);
     }
 
     xglFontSetAlphaScale(streamPlayer()->fadeInTimer < 16 ? ((u8) streamPlayer()->fadeInTimer * 8) & 0xFF : 0x80);
@@ -565,7 +565,7 @@ void streamPlayerDraw(void) {
     xglFontSetAlphaScale(streamPlayer()->fadeInTimer < 16 ? ((u8) streamPlayer()->fadeInTimer * 8) & 0xFF : 0x80);
     mcStateSeekEntry(0x18E - sheetLatchedPositionGet());
     messageText = messageTextGet(9);
-    helpBarDraw(0, 0xB, (const char *) messageText, 0);
+    helpBarDraw(0, 0xB, messageText, 0);
     xglFontSetAlphaScale(0x80);
 }
 

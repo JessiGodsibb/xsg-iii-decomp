@@ -1,8 +1,6 @@
 #include "common.h"
 #include "main/tu156.h"
 
-typedef int s32;
-
 extern char *gFontEscapeBuffer;
 char *strcat(char *destination, const char *source);
 s32 xglFontGetStringWidth(const char *text);

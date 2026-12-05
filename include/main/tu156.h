@@ -2,7 +2,13 @@
 #ifndef INCLUDE_MAIN_TU156_H
 #define INCLUDE_MAIN_TU156_H
 
+#include "shared.h"
+
 /* Returns the pixel width of text drawn as a formatted string. */
-int xglFontGetFormattedWidth(const char *text);
+s32 xglFontGetFormattedWidth(const char *text);
+/* Number of lines in text: each newline counts once. */
+s32 xglFontCountLines(const char *text);
+/* Widest line of text in pixels. */
+s32 xglFontGetMultilineWidth(const char *text);
 
 #endif /* INCLUDE_MAIN_TU156_H */

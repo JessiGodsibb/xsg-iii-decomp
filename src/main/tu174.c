@@ -1,18 +1,15 @@
 #include "common.h"
+#include "main/tu156.h"
 #include "main/tu174.h"
 
 INCLUDE_ASM("asm/main/nonmatchings/tu174", func_00220618);
 
-typedef signed char s8;
-typedef short s16;
-typedef int s32;
-typedef unsigned char u8;
 extern s8 gPendingGlyphActive;
 extern s8 gPendingGlyphKind;
 extern s8 gPendingGlyphFade;
 extern s16 gPendingGlyphX;
 extern s16 gPendingGlyphY;
-extern s32 gSheetIndex;
+extern const char *gSheetIndex;
 extern s16 gSheetDrawLimit;
 extern s8 gSheetOffset;
 extern s8 gSheetTargetOffset;
@@ -35,11 +32,9 @@ void sheetStateReset(void) {
     gPendingGlyphActive = 0;
 }
 
-s32 xglFontCountLines(s32);
-s32 xglFontGetMultilineWidth(s32);
 s32 xglFontExpandButtonEscapes();
 
-void sheetSetIndex(s32 newSheetIndex) {
+void sheetSetIndex(const char *newSheetIndex) {
     if (gSheetIndex != newSheetIndex) {
         gSheetIndex = newSheetIndex;
         if (gSheetDrawLimit >= 0x320) {
@@ -94,7 +89,7 @@ void sheetUpdate(void) {
     }
 }
 
-s32 func_00220618(s32, s32, s32, s16, s32);
+s32 func_00220618(s32, s32, const char *, s16, s32);
 
 void sheetDrawFrame(s32 position) {
     if (gSheetNeedsScroll != 0) {
@@ -105,7 +100,7 @@ void sheetDrawFrame(s32 position) {
     func_00220618(0x18, position - gSheetOffset, gSheetIndex, gSheetDrawLimit, 1);
 }
 
-s32 sheetGetIndex(void) {
+const char *sheetGetIndex(void) {
     return gSheetIndex;
 }
 

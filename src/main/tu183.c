@@ -6,6 +6,8 @@
 #include "main/sound_driver.h"
 #include "main/tu160.h"
 #include "main/tu162.h"
+#include "main/tu158.h"
+#include "main/runtime.h"
 
 /* Voice record at SaveLoadMenu +0x720 (alpha at +0xAC). */
 typedef struct SeVoice {
@@ -30,7 +32,6 @@ s32 xglFRandSeed(f32);
 void *memPoolAlloc(s32 size);
 s32 bufferPointersRewind();
 s32 completionBlockClear();
-void *memset(void *destination, int value, unsigned int count);
 s32 xglClockReadBcd();
 s32 xglPadSetRepeat(s32, s32, s32, s32);
 void *func_00226F18(s32 mode);
@@ -77,18 +78,16 @@ INCLUDE_ASM("asm/main/nonmatchings/tu183", func_00227A38);
 
 INCLUDE_ASM("asm/main/nonmatchings/tu183", func_00227B60);
 
-s32 sprintf(s32, s32, s32);
-s32 messageTextGet(s32);
+/* Formats message 0xF3 with the text of message audioTrack + 0x7B into sheetText and shows it as the sheet. */
+void movieStartPlayback(char *sheetText, s32 audioTrack) {
+    const char *formatText;
+    const char *trackText;
 
-void movieStartPlayback(s32 movieId, s32 audioTrack) {
-    s32 videoStream;
-    s32 audioStream;
-
-    videoStream = messageTextGet(0xF3);
-    audioStream = messageTextGet(audioTrack + 0x7B);
-    sprintf(movieId, videoStream, audioStream);
+    formatText = messageTextGet(0xF3);
+    trackText = messageTextGet(audioTrack + 0x7B);
+    sprintf(sheetText, formatText, trackText);
     sheetSetIndex(0);
-    sheetSetIndex(movieId);
+    sheetSetIndex(sheetText);
 }
 
 INCLUDE_ASM("asm/main/nonmatchings/tu183", func_00227C40);
