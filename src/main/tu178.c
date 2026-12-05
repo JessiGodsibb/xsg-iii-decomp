@@ -138,12 +138,12 @@ void xglMcImagePack(void) {
     stateSave(&gXglMcAgedEntries.savedState);
     battle = &gXglMcAgedEntries.battle;
     __builtin_memcpy(battle->keySlots, gBattleKeySlots, sizeof(battle->keySlots));
-    __builtin_memcpy(battle->expRecords, gOv02ExpRecords, sizeof(battle->expRecords));
+    __builtin_memcpy(battle->expRecords, gExpRecords, sizeof(battle->expRecords));
     battle->savedBoostStock = gSavedBoostStock;
     battle->savedBoostProgress = gSavedBoostProgress;
     __builtin_memcpy(battle->partyRecords, partyRecordTable, sizeof(battle->partyRecords));
     __builtin_memcpy(battle->enemyRecords, enemyRecordTable, sizeof(battle->enemyRecords));
-    __builtin_memcpy(&battle->statusBlock, &D_004CC320, sizeof(D_004CC320));
+    __builtin_memcpy(&battle->statusBlock, &gBattleStatusBlock, sizeof(gBattleStatusBlock));
     __builtin_memcpy(gXglMcAgedEntries.newGameClearedRegion157C, D_00402858,
                      sizeof(gXglMcAgedEntries.newGameClearedRegion157C));
     __builtin_memcpy(gXglMcAgedEntries.newGameClearedRegion146D, D_00403AF0,
@@ -177,12 +177,12 @@ void xglMcImageUnpack(void) {
     __builtin_memcpy(&gBattleRosterTable, &gXglMcAgedEntries.rosterTable, sizeof(gBattleRosterTable));
     battle = &gXglMcAgedEntries.battle;
     __builtin_memcpy(gBattleKeySlots, battle->keySlots, sizeof(battle->keySlots));
-    __builtin_memcpy(gOv02ExpRecords, battle->expRecords, sizeof(battle->expRecords));
+    __builtin_memcpy(gExpRecords, battle->expRecords, sizeof(battle->expRecords));
     gSavedBoostStock = battle->savedBoostStock;
     gSavedBoostProgress = battle->savedBoostProgress;
     __builtin_memcpy(partyRecordTable, battle->partyRecords, sizeof(battle->partyRecords));
     __builtin_memcpy(enemyRecordTable, battle->enemyRecords, sizeof(battle->enemyRecords));
-    __builtin_memcpy(&D_004CC320, &battle->statusBlock, sizeof(D_004CC320));
+    __builtin_memcpy(&gBattleStatusBlock, &battle->statusBlock, sizeof(gBattleStatusBlock));
     __builtin_memcpy(D_00402858, gXglMcAgedEntries.newGameClearedRegion157C,
                      sizeof(gXglMcAgedEntries.newGameClearedRegion157C));
     __builtin_memcpy(D_00403AF0, gXglMcAgedEntries.newGameClearedRegion146D,

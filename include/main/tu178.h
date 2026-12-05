@@ -31,7 +31,7 @@ typedef struct SceneReturnPoint {
 /* The battle tables the save image packs as one block at +0x2298 (0x1754 bytes). */
 typedef struct SaveBattleState {
     BattleStats keySlots[BATTLE_UNIT_COUNT];                          /* +0x0000: copy of gBattleKeySlots */
-    Ov02ExpRecord expRecords[BATTLE_UNIT_COUNT];                      /* +0x1050: copy of gOv02ExpRecords */
+    ExpRecord expRecords[BATTLE_UNIT_COUNT];                          /* +0x1050: copy of gExpRecords */
     int savedBoostStock;                                              /* +0x1680: copy of gSavedBoostStock */
     int savedBoostProgress;                                           /* +0x1684: copy of gSavedBoostProgress */
     int partyRecords[PARTY_RECORD_WORDS];                             /* +0x1688: copy of partyRecordTable */
