@@ -6,6 +6,7 @@
 #include "main/sound_driver.h"
 #include "main/tu160.h"
 #include "main/tu162.h"
+#include "main/tu163.h"
 #include "main/tu158.h"
 #include "main/runtime.h"
 
@@ -20,7 +21,8 @@ typedef struct SaveLoadMenu {
     u8 unk0000[0x720];
     SeVoice voice;          /* 0x720 */
     u8 unk07CE[0xA20 - 0x7CE];
-    u8 voiceStartBlock[0x10CE - 0xA20];  /* 0xA20: record passed to shardFieldInit */
+    DecodeBlock voiceStartBlock;         /* 0xA20: the block shardFieldInit resets */
+    u8 unmodeled_D60[0x10CE - 0xD60];
     u16 voiceControlBits;        /* 0x10CE: bit 0x2 set, bit 0x4 cleared on start */
     u8 unk10D0[0xA];
     s8 startPending;        /* 0x10DA */
@@ -262,7 +264,6 @@ INCLUDE_ASM("asm/main/nonmatchings/tu183", func_0022FE10);
 INCLUDE_ASM("asm/main/nonmatchings/tu183", func_00230218);
 
 extern s8 gSeStartInProgress;
-s32 shardFieldInit(void *block);
 s32 func_00226190(s32);
 s32 func_00226958();
 s32 func_00230348(s32);
@@ -286,7 +287,7 @@ s32 seStartEngine(s32 requested)
   isStarted = seEngineAllocate(startOptions);
   if (isStarted != 0)
   {
-    shardFieldInit(gSaveLoadMenuStorage->voiceStartBlock);
+    shardFieldInit(&gSaveLoadMenuStorage->voiceStartBlock);
     seVoiceStartDefault(0xB);
     func_00226190(startOptions);
     sequenceResult = func_00230348(startOptions);

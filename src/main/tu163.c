@@ -3,10 +3,7 @@
 #include "main/xgl_2.h"
 #include "main/xgl_render.h"
 #include "main/nml_model_set.h"
-
-typedef signed char s8;
-
-typedef int s32;
+#include "main/tu163.h"
 
 typedef struct GameLoopRuntime {
     s32 loopFlags;
@@ -15,33 +12,6 @@ typedef struct GameLoopRuntime {
 extern unsigned char gGameLoopRuntimeStorage[];
 
 #define gGameLoopRuntime (*(GameLoopRuntime *) gGameLoopRuntimeStorage)
-
-typedef struct DecodeLane {
-    s32 unk_00;
-    f32 targetAngle;
-    s32 unk_08;
-    s32 unk_0C;
-    f32 unk_10;
-} DecodeLane;
-
-typedef struct DecodeBlock {
-    u8 unmodeled_000[0x30];
-    s16 slotStart0;
-    u8 slotFlag0;
-    u8 unmodeled_033[0x70 - 0x33];
-    s16 slotStart1;
-    u8 slotFlag1;
-    u8 unmodeled_073[0xB0 - 0x73];
-    s16 slotStart2;
-    u8 slotFlag2;
-    u8 unmodeled_0b3[0xF0 - 0xB3];
-    s16 slotStart3;
-    u8 slotFlag3;
-    u8 unmodeled_0f3[0x100 - 0xF3];
-    DecodeLane lanes[3];
-    s32 unk_13C;
-    s8 text[512];
-} DecodeBlock;
 
 s32 xglSRand(void);
 f32 xglFRand(void);
@@ -117,13 +87,13 @@ void shardFieldInit(DecodeBlock *block) {
     block->slotFlag3 = 0;
     block->slotStart2 = (slot2Seed & 0x3f) + 160;
     slot3Seed = xglSRand();
-    block->unk_13C = 0;
-    block->lanes[2].unk_08 = 0;
-    block->lanes[2].unk_00 = 0;
+    block->scroll = 0;
+    block->lanes[2].offsetY = 0;
+    block->lanes[2].rotationX = 0;
     block->slotStart3 = (slot3Seed & 0x3f) + 240;
     signedRandom = xglFRand() - 1.0f;
-    block->lanes[2].unk_0C = 0;
-    block->lanes[2].unk_10 = 30.0f;
+    block->lanes[2].offsetX = 0;
+    block->lanes[2].distance = 30.0f;
     block->lanes[2].targetAngle = (signedRandom * 3.14159265f * 0.7f) - 1.0995574f;
     block->lanes[1] = block->lanes[2];
     block->lanes[0] = block->lanes[1];
@@ -392,24 +362,6 @@ void springFloatStep(f32 *position, f32 *previousPosition, f32 *targetPosition, 
     *position = nextPosition;
     *previousPosition = nextPosition;
 }
-
-typedef struct FieldShard {
-    Vector4 position;
-    Vector4 offset;
-    Vector4 rotation;
-    s16 timer;
-    u8 state;
-    unsigned char unmodeled_33[0x0D];
-} FieldShard;
-
-typedef struct ShardField {
-    FieldShard shards[4];
-    f32 springPos[5];
-    f32 springPrev[5];
-    f32 springTarget[5];
-    f32 scroll;
-    unsigned char label[0x10];
-} ShardField;
 
 extern const Vector4 gShardSeedX;
 extern const Vector4 gShardSeedY;
