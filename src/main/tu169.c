@@ -14,8 +14,6 @@
 #include "main/tu158.h"
 #include "main/tu188.h"
 
-INCLUDE_ASM("asm/main/nonmatchings/tu169", func_00219C30);
-
 void fontQueueSprite(u16 startX, u16 startY, u16 endX, u16 endY);
 void fontQueueLine(u16 startX, u16 startY, u16 endX, u16 endY);
 void fontQueueRectTwoColors(FontRect *rect, u32 firstColour, u32 secondColour, u32 colourNibbles);
@@ -39,6 +37,8 @@ char *func_00A84C68(s32 entryNumber, s32 field);
 
 /* The text helpBarTextFlush draws; null when there is none. */
 extern const char *gHelpBarText;
+
+INCLUDE_ASM("asm/main/nonmatchings/tu169", func_00219C30);
 
 void lookupEntryByKind(s32 context, s32 tag, s32 lookupTableId, s32 lookupEntryKey) {
     u8 *foundText;

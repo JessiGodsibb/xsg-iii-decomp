@@ -21,11 +21,17 @@
 #include "main/tu175.h"
 #include "main/tu158.h"
 #include "main/tu188.h"
+#include "main/runtime.h"
 
-void *memset(void *destination, int value, unsigned int count);
+u8 *resCmdMpeg2(u8 *cursor, const char *format, int value, int flag);
+void xglFontPrintIndexed(s32 x, s32 y, const char *text);
 
-void sprintf(const char *name);
-u8 *resCmdMpeg2(u8 *cursor);
+/* A menu step: setup != 0 prepares it, 0 runs one frame. */
+typedef void (*SaveMenuCallback)(int setup);
+/* Draws one screen at the given alpha. */
+typedef void (*SaveDrawCallback)(unsigned char alpha);
+
+void saveScreenShowSheet(const char *sheetText, int withSetup, SaveMenuCallback onCancel, SaveDrawCallback onDone);
 
 struct Func430Row {
     unsigned short key;
@@ -73,11 +79,6 @@ struct McSlots {
     unsigned char fileIndexes[5];           /* file entry index per slot */
     unsigned char fileStatusBytes[5];       /* cleared by saveScreenClearStatusBytes */
 };
-
-/* A menu step: setup != 0 prepares it, 0 runs one frame. */
-typedef void (*SaveMenuCallback)(int setup);
-/* Draws one screen at the given alpha. */
-typedef void (*SaveDrawCallback)(unsigned char alpha);
 
 /* The save screen state block at gSaveScreen (0x5BB40 bytes). */
 struct McScreen {
@@ -130,7 +131,7 @@ extern struct McScreen *gSaveScreen;
 /* Formats text (a messageTextGet result) with value into the screen message; clears the message when text is 0. */
 void saveScreenSetFormattedMessage(const char *text, int value) {
     if (text != 0) {
-        ((void (*)()) sprintf)(&gSaveScreen->message[0], text, value);
+        sprintf(&gSaveScreen->message[0], text, value);
         return;
     }
     gSaveScreen->message[0] = 0;
@@ -198,22 +199,16 @@ void saveScreenSetMessage(const char *sheetText) {
     sheetSetIndex(sheetText);
 }
 
-/*
- * Script command ";mpeg2" (name and handler of its resCommandTable entry; proposed resCmdMpeg2).
- * It plays the movie named by the script text at the cursor and returns the cursor unchanged, as the other
- * resCmd handlers do.
- */
-u8 *resCmdMpeg2(u8 *cursor) {
-    sprintf(cursor);
+/* Formats format with value and flag into the buffer at cursor and returns the buffer. The function is named
+   after the script command ";mpeg2", whose resCommandTable entry holds its address. */
+u8 *resCmdMpeg2(u8 *cursor, const char *format, int value, int flag) {
+    sprintf(cursor, format, value, flag);
     return cursor;
 }
 
-u8 *saveScreenFormatText(const char *text, int value, int flag);
-
 /* Formats text into the screen's text buffer with value and flag; returns the buffer. */
 u8 *saveScreenFormatText(const char *text, int value, int flag) {
-    return ((u8 * (*) (u8 * cursor, const char *format, int arg2, int arg3))
-                resCmdMpeg2)(&gSaveScreen->textBuffer[0], text, value, flag);
+    return resCmdMpeg2(&gSaveScreen->textBuffer[0], text, value, flag);
 }
 
 void saveScreenSetMessageText(const char *text) {
@@ -223,7 +218,6 @@ void saveScreenSetMessageText(const char *text) {
     screen->messagePending = 1;
 }
 
-void saveScreenShowSheet(const char *sheetText, int withSetup, SaveMenuCallback onCancel, SaveDrawCallback onDone);
 void saveScreenPortMenuUpdate(s32 setup);
 void saveScreenDrawMenu(u8 alpha);
 void saveScreenHandleError(struct McScreen *screen, unsigned short cardResult);
@@ -253,7 +247,8 @@ void saveScreenHandleCardResult(void) {
 void saveScreenSetupMenuHandler(int arg0);
 void saveScreenPlainMenuHandler(int arg0);
 
-/* Shows the sheet text sheetText with its cancel and done callbacks; withSetup picks the setup or the plain menu handler. */
+/* Shows the sheet text sheetText with its cancel and done callbacks; withSetup picks the setup or the plain menu
+   handler. */
 void saveScreenShowSheet(const char *sheetText, int withSetup, SaveMenuCallback onCancel, SaveDrawCallback onDone) {
     struct McScreen *screen;
 
@@ -851,7 +846,6 @@ void fontQueueLine(u16 x, u16 y, u16 x1, u16 y1);
 void xglFontPrintTitle(void);
 void xglFontPrintExtendedColor(s32 a, s32 b, s32 c);
 void xglFontSetColor(s32 red, s32 green, s32 blue);
-void xglFontPrintIndexed(s32 x, s32 y, const char *text);
 
 /* Draws the save menu panel: the title bar, the three rows of the file list (or of the port list) and the three
  * text rows of the portMenu, each row's brightness taken from its flag byte. */
@@ -892,8 +886,8 @@ void saveScreenDrawMenu(u8 alpha) {
     xglFontPrintExtendedColor(0, 0, 0);
     for (i = 0; i < 3; i++) {
         s32 brightness = pagedTableGetFlagByte(portMenu, i);
-        s32 text = (s32) pagedTableGetEntryAt(portMenu, i);
-        s32 width = xglFontGetFormattedWidth((const char *) text);
+        const char *text = pagedTableGetEntryAt(portMenu, i);
+        s32 width = xglFontGetFormattedWidth(text);
         u32 color = 0x80626262;
 
         if (i == portMenu->cursor) {
@@ -1190,8 +1184,6 @@ void saveScreenMenuStep(s32 setup) {
     }
 }
 
-s32 xglFontDrawRightAlignedHalfCell(s32 baseX, s32 baseY, const char *text, s32 scale);
-
 /* Draws one column of the save file list. packedGlyphs holds the glyph index above
    bit 8 and the glyph count in its low byte (the register is reused after the first sprite).
    The glyph kinds are the message ids from firstTextId on. */
@@ -1199,7 +1191,7 @@ void saveScreenDrawGlyphColumn(s32 column, s32 firstTextId, s32 packedGlyphs, s3
     s32 drawn;
     s32 cellPosition;
     s32 cellX;
-    const char *lineText;
+    char *lineText;
     s32 glyphIndex;
     u8 alpha;
 
@@ -1267,7 +1259,7 @@ void saveScreenDrawFileRow(s32 fileIndex, s32 row, u8 alpha) {
     xglFontPrintExtendedColor(0, 0, 0);
     xglFontPrintEscapeByte(14);
     xglFontPrintIndexed(
-        69, row + 3, ((u8 * (*) ()) resCmdMpeg2)(numberText, messageTextGet(609), fileIndex + 1, 0));
+        69, row + 3, resCmdMpeg2(numberText, messageTextGet(609), fileIndex + 1, 0));
     switch (record->fileState) {
     case 2:
         xglFontSetColor(90, 91, 172);
@@ -1463,9 +1455,8 @@ s32 saveScreenPlayTitleMovie(s32 fileBuffer, s32 fileNumber) {
         titleText = messageTextGet(641);
     }
     labelText = messageTextGet(630);
-    ((int (*)(char *destination, ...)) sprintf)(movieName, labelText,
-                                                      messageTextGet(battleRosterCursorEntryIdGet(0) + 679),
-                                                      tensText, onesText, titleText);
+    sprintf(movieName, labelText, messageTextGet(battleRosterCursorEntryIdGet(0) + 679), tensText, onesText,
+            titleText);
     return func_001894A0(fileBuffer, fileNumber, movieName);
 }
 

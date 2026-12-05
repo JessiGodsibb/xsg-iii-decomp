@@ -17,6 +17,8 @@
 #include "main/tu158.h"
 #include "main/tu188.h"
 
+void fontDrawRotatedSpriteU232(ScreenPoint *pos, s32 cornerIndex, s32 offsetX, s32 offsetY);
+
 /* The PagedTable entries of this screen hold ids (message ids, item ids, character ids and kinds), not pointers:
    they are stored with (void *) and read back with (s32). */
 
@@ -832,10 +834,10 @@ void fontQueueLine(u16 startX, u16 startY, u16 endX, u16 endY);
 void seVoiceInfoBoxDraw(s32 x, s32 y) {
     FontRect rect;
 
-    rect.left = ((x + 0x6FF) << 4) + 8;
-    rect.top = ((y + 0x71F) << 4) + 8;
-    rect.right = ((x + 0x7BE) << 4) + 8;
-    rect.bottom = ((y + 0x75E) << 4) + 8;
+    rect.left = CELL_GS_X(x);
+    rect.top = CELL_GS_Y(y);
+    rect.right = CELL_GS_X(x + 0xBF);
+    rect.bottom = CELL_GS_Y(y + 0x3F);
     fontQueueColorState(0x73221E1D);
     xglFontDrawBoxBlend(&rect, 2, 0x73312A29, 1);
     rect.top += 352;
@@ -1059,7 +1061,7 @@ void seVoiceRecordTableDraw(s32 voiceSlot, s32 kindSlot, s32 index) {
     for (recordRow = 0; recordRow < ((SeVoiceRecordsView *) gSeVoiceState)->recordCount + 1; recordRow++) {
         fontQueueColorState(0x73423732);
         fontQueueLine((rect.left + 0x20) & 0xFFFF, rect.top,
-                                                                   (rect.right + 0xFFE0) & 0xFFFF, rect.top);
+                                                                   (rect.right - 0x20) & 0xFFFF, rect.top);
         rect.top += 0x110;
     }
 
@@ -1073,7 +1075,7 @@ void seVoiceRecordTableDraw(s32 voiceSlot, s32 kindSlot, s32 index) {
             rect.bottom = rect.top;
             fontDrawRotatedSpriteU160(&rect.right, 1, 0x110, 0xD0);
             fontQueueColorState(0x80626262);
-            xglFontDrawDigits((rect.left + 0x710) & 0xFFFF, (rect.top + 0xFFE0) & 0xFFFF,
+            xglFontDrawDigits((rect.left + 0x710) & 0xFFFF, (rect.top - 0x20) & 0xFFFF,
                               ((SeVoiceRecordsView *) gSeVoiceState)->records[recordRow].savedValue, 0x10);
             if (((SeVoiceRecordsView *) gSeVoiceState)->records[recordRow].liveVoiceValue >
                 ((SeVoiceRecordsView *) gSeVoiceState)->records[recordRow].savedValue) {
@@ -1082,7 +1084,7 @@ void seVoiceRecordTableDraw(s32 voiceSlot, s32 kindSlot, s32 index) {
                        ((SeVoiceRecordsView *) gSeVoiceState)->records[recordRow].savedValue) {
                 fontQueueColorState(0x8016164A);
             }
-            xglFontDrawDigits((rect.left + 0xCF0) & 0xFFFF, (rect.top + 0xFFE0) & 0xFFFF,
+            xglFontDrawDigits((rect.left + 0xCF0) & 0xFFFF, (rect.top - 0x20) & 0xFFFF,
                               ((SeVoiceRecordsView *) gSeVoiceState)->records[recordRow].liveVoiceValue, 0x10);
         }
         rect.top += 0x110;
@@ -1210,7 +1212,6 @@ void xglFontPrintIndexed(s32 x, s32 y, const char *text);
 void func_0021FCE0(TiFrameSheet *sheet);
 void sheetFrameSetCellAlpha(TiFrameSheet *sheet, s32 index, u64 alpha);
 void fontDrawSprite16(s32 x, s32 y);
-void fontDrawRotatedSpriteU232(ScreenPoint *rect, s32 a, s32 b, s32 c);
 
 /* Draws the voice list, the selected voice values and the row/step panel; when voiceFlags bit 2 is set it
  * also draws the glyph strip and the record table through seVoiceRecordTableDraw. */

@@ -19,7 +19,7 @@ typedef struct DecodeLane {
 /* The 0x340-byte shard field block as shardFieldInit fills it: the start timer and state of the four shards, the
    three rows of spring values (position, previous position, target), the scroll and the random text. */
 typedef struct DecodeBlock {
-    u8 unmodeled_00[0x30];
+    u8 unmodeled_0[0x30];
     s16 slotStart0;
     u8 slotFlag0;
     u8 unmodeled_33[0x70 - 0x33];

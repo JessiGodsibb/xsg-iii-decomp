@@ -87,8 +87,6 @@ void fontQueueSprite(u16 startX, u16 startY, u16 endX, u16 endY);
 void fontQueueLine(u16 startX, u16 startY, u16 endX, u16 endY);
 /* Draws one font cell at origin: a textured glyph sprite when glyphIndex >= 0, otherwise a plain
  * colour-state sprite; then the outline lines of the cell. */
-void fontDrawCell(ScreenPoint *origin, s32 glyphIndex, s32 rowBase, s32 height);
-
 void fontDrawCell(ScreenPoint *origin, s32 glyphIndex, s32 rowBase, s32 height) {
     s32 savedMask = xglFontGetStateMask();
     s32 atlasU;

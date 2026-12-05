@@ -11,6 +11,7 @@
 
 extern char *gFontEscapeBuffer;
 void sprintf();
+void xglFontPrintIndexed(s32 x, s32 y, const char *text);
 
 s32 streamSlotLoadFrame(s32 streamSlot);
 
@@ -307,8 +308,6 @@ void streamPlayerSetup(void) {
     xglPadSetRepeat(0, 0xF000, 10, 3);
 }
 
-int xglFontDrawRightAlignedHalfCell(s32 baseX, s32 baseY, const char *text, s32 scale);
-
 /* Draws the frame and count message lines starting at messageBase for one row. */
 void streamMessageLinesDraw(s32 row, s32 messageBase, s32 messageLineCount, s32 colour) {
     s32 i;
@@ -337,7 +336,6 @@ void xglFontPrintAlphaCommand(s32 a, s32 b, s32 c);
 void xglFontPrintExtendedColor(s32 a, s32 b, s32 c);
 void xglFontPrintEscapeByte(s32 a);
 void xglFontSetColor(s32 r, s32 g, s32 b);
-void xglFontPrintIndexed(s32 x, s32 y, const char *text);
 
 static inline unsigned long long alphaMul(s32 left, s32 right) {
     return (unsigned long long) (left * right) >> 7;

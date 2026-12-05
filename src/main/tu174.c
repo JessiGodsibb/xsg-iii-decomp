@@ -2,8 +2,6 @@
 #include "main/tu156.h"
 #include "main/tu174.h"
 
-INCLUDE_ASM("asm/main/nonmatchings/tu174", func_00220618);
-
 extern s8 gPendingGlyphActive;
 extern s8 gPendingGlyphKind;
 extern s8 gPendingGlyphFade;
@@ -16,6 +14,11 @@ extern s8 gSheetTargetOffset;
 extern s32 gSheetPanOffset;
 extern s32 gSheetWidth;
 extern s32 gSheetNeedsScroll;
+extern s8 gVsyncsPerFrame;
+s32 xglFontExpandButtonEscapes();
+s32 func_00220618(s32, s32, const char *, s16, s32);
+
+INCLUDE_ASM("asm/main/nonmatchings/tu174", func_00220618);
 
 void sheetStateReset(void) {
     gSheetIndex = 0;
@@ -31,8 +34,6 @@ void sheetStateReset(void) {
     gPendingGlyphFade = 0;
     gPendingGlyphActive = 0;
 }
-
-s32 xglFontExpandButtonEscapes();
 
 void sheetSetIndex(const char *newSheetIndex) {
     if (gSheetIndex != newSheetIndex) {
@@ -57,8 +58,6 @@ void sheetSetIndex(const char *newSheetIndex) {
         gSheetNeedsScroll = 0;
     }
 }
-
-extern s8 gVsyncsPerFrame;
 
 /* Per-frame tick of the help window: grows gSheetDrawLimit by gVsyncsPerFrame (x16 up to 0x100, or up to 0x320 while
  * a sheet is set), pans a scrolling sheet and wraps it at gSheetWidth + 0x20, and eases gSheetOffset toward
@@ -88,8 +87,6 @@ void sheetUpdate(void) {
         gSheetOffset -= 4;
     }
 }
-
-s32 func_00220618(s32, s32, const char *, s16, s32);
 
 void sheetDrawFrame(s32 position) {
     if (gSheetNeedsScroll != 0) {

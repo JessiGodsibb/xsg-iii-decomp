@@ -1059,7 +1059,8 @@ void moviePlayLocalized(s32 movieId, s32 variant) {
     secondText = messageTextGet(0x18);
     /* JP: <s0>%s%s:\n\014誓\300%s%s%dG\014誓\300%s
      * EN: subtitle header <s0>%s%s: newline, glyph mark, %s%s%dG, glyph mark, %s */
-    sprintf(moviePathBuffer, "<s0>%s%s:\\n\014\300\300\300%s%s%dG\014\300\300\300%s", D_00530FE0, movieId, firstText, D_00530FF0, variant, secondText);
+    sprintf(moviePathBuffer, "<s0>%s%s:\\n\014\300\300\300%s%s%dG\014\300\300\300%s", D_00530FE0, movieId, firstText,
+            D_00530FF0, variant, secondText);
     movieSubtitleShow(moviePathBuffer);
 }
 

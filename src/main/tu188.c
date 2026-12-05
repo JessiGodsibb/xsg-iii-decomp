@@ -382,14 +382,14 @@ void xglFontDrawRightAligned16(s32 baseX, s32 baseY, s8 *text, s32 scale) {
 }
 
 /* Same as xglFontDrawRightAligned16 with half a glyph cell of shift (8 instead of 16). */
-void xglFontDrawRightAlignedHalfCell(s32 baseX, s32 baseY, s8 *text, s32 scale) {
+s32 xglFontDrawRightAlignedHalfCell(s32 baseX, s32 baseY, char *text, s32 scale) {
     s32 x;
     s32 y;
 
     x = baseX & 0xFFFF;
     y = baseY & 0xFFFF;
-    x -= /* M2C_CALL_ABI xglFontTextWidth stable */ xglFontTextWidth(text, scale) * 8;
-    /* M2C_CALL_ABI xglFontDrawStringScaled stable */ xglFontDrawStringScaled((x & 0xFFFF), y, text, scale);
+    x -= xglFontTextWidth(text, scale) * 8;
+    return xglFontDrawStringScaled((x & 0xFFFF), y, text, scale);
 }
 
 /* Horizontal step of one digit at scale 1, in 1/16 pixel units. */
