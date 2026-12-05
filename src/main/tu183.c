@@ -1,15 +1,26 @@
 #include "common.h"
-#include "main/tu174.h"
-#include "main/tu176.h"
-#include "main/tu177.h"
-#include "main/tu185.h"
+#include "main/battle_stats.h"
+#include "main/runtime.h"
 #include "main/sound_driver.h"
+#include "main/tu158.h"
 #include "main/tu160.h"
 #include "main/tu162.h"
 #include "main/tu163.h"
-#include "main/tu158.h"
-#include "main/runtime.h"
+#include "main/tu166.h"
+#include "main/tu169.h"
+#include "main/tu172.h"
+#include "main/tu173.h"
+#include "main/tu174.h"
+#include "main/tu175.h"
+#include "main/tu176.h"
+#include "main/tu177.h"
+#include "main/tu178.h"
+#include "main/tu182.h"
 #include "main/tu183.h"
+#include "main/tu185.h"
+#include "main/tu188.h"
+#include "main/tu191.h"
+#include "main/xgl_cd_clock.h"
 
 s32 xglFRandSeed(f32);
 void *memPoolAlloc(s32 size);
@@ -17,6 +28,20 @@ s32 bufferPointersRewind();
 s32 completionBlockClear();
 s32 xglClockReadBcd();
 s32 xglPadSetRepeat(s32, s32, s32, s32);
+s32 clearStatusBits(s32, s32);
+s32 setStatusBits(s32, s32);
+s32 func_002D3D38();
+s32 releaseStateBuffers();
+s32 soundFlagAIsSet();
+s32 frameStateUpdate();
+s32 seIsEnabled();
+s32 seFrameUpdate();
+s32 seSystemShutdown();
+s32 seIsInitialized();
+void seSettingsHookUpdate();
+
+/* The list kind of each entry of page 5's list: five entries for roster 0, then five for roster 1. */
+extern s8 D_003E6E80[];
 
 /* Seeds the random generator from the clock and, when roster 0 has entries, allocates and clears the 0x10E0-byte
  * save/load menu block. Returns 1 on success, 0 when roster 0 is empty. seStartEngine passes its start options,
@@ -58,7 +83,23 @@ INCLUDE_ASM("asm/main/nonmatchings/tu183", func_002277E0);
 
 INCLUDE_ASM("asm/main/nonmatchings/tu183", func_00227A38);
 
-INCLUDE_ASM("asm/main/nonmatchings/tu183", func_00227B60);
+/* Fills the equip page's detail list for the selected roster entry; the slots of roster 1 follow the five of
+   roster 0. */
+void func_00227B60(void) {
+    SaveLoadMenu *menu = gSaveLoadMenuStorage;
+    PagedTable *detailTable = &menu->pages[SAVE_LOAD_PAGE_EQUIP].detailTable;
+    SaveLoadPage *page = &menu->pages[SAVE_LOAD_PAGE_EQUIP];
+    s32 roster = page->roster;
+    s32 cursor = page->table.cursor;
+    s32 slot;
+
+    slot = cursor + 5;
+    if (roster == 0) {
+        slot = cursor;
+    }
+    equipMenuTableFill(detailTable, battleRosterEntryIdGet(menu->rosterTable[roster].cursor, roster),
+                       gSaveLoadMenuStorage->collectedIds, slot);
+}
 
 /* Formats message 0xF3 with the text of message audioTrack + 0x7B into sheetText and shows it as the sheet. */
 void movieStartPlayback(char *sheetText, s32 audioTrack) {
@@ -78,10 +119,46 @@ INCLUDE_ASM("asm/main/nonmatchings/tu183", func_00227E60);
 
 INCLUDE_ASM("asm/main/nonmatchings/tu183", func_00228058);
 
-INCLUDE_ASM("asm/main/nonmatchings/tu183", func_00228110);
+/* Opens the equip page on the item (category << 8) | item: the roster shown, the item's slot in the list and the
+   item in the detail list. */
+void func_00228110(u32 itemKey) {
+    SaveLoadPage *page = &gSaveLoadMenuStorage->pages[SAVE_LOAD_PAGE_EQUIP];
+    PagedTable *detailTable;
+    s32 itemId = itemKey & 0xFF;
+    s32 slot;
+    s32 entryCount;
+    s32 i;
 
-s32 clearStatusBits(s32, s32);
-s32 setStatusBits(s32, s32);
+    /* the category stays in the parameter: a local for it copies the key to another register first */
+    itemKey >>= 8;
+    page->roster = gSaveLoadMenuStorage->swapTargets & 1;
+    func_00227E60(0);
+    sceneLockRosterEntries();
+    page->tableMode = 0;
+    func_00228E18(3);
+    slot = itemEquipSlotGet(itemKey, itemId);
+    if (slot >= 5) {
+        pagedTableSeek(&page->table, (slot - 5) & 0xFFFF);
+    } else {
+        pagedTableSeek(&page->table, slot & 0xFFFF);
+    }
+    /* the index is cleared before the page step: "for (i = 0; ...)" clears it after setSteppedValue */
+    i = 0;
+    func_00228E18(4);
+    setSteppedValue(&page->detailFade, 0x80, 0x80);
+    entryCount = page->detailTable.filledEntryCount;
+    detailTable = &page->detailTable;
+    while (i < entryCount) {
+        if (itemId == (s32) pagedTableGetEntryAt(detailTable, i)) {
+            pagedTableSeek(detailTable, i & 0xFFFF);
+            break;
+        }
+        i++;
+    }
+    pagedTableUpdatePending(detailTable);
+    tiSheetCopyFields(&page->sheet, detailTable);
+    gSaveLoadMenuStorage->pendingMode = 0;
+}
 
 void statusReadSync(u8 *statusOut, s32 statusIndex) {
     s8 statusByte;
@@ -106,7 +183,26 @@ INCLUDE_ASM("asm/main/nonmatchings/tu183", func_00229828);
 
 INCLUDE_ASM("asm/main/nonmatchings/tu183", func_0022A490);
 
-INCLUDE_ASM("asm/main/nonmatchings/tu183", func_0022A810);
+/* 1 when page 5's selection can be confirmed: list kind 5, or list kind 0 with the detail cursor at 2 or more on
+   roster 0; never while choice is set. */
+s32 func_0022A810(void) {
+    SaveLoadPage *page = &gSaveLoadMenuStorage->pages[5];
+    s32 kindIndex = page->selectedEntry;
+    s32 listKind;
+    s32 canConfirm;
+
+    if (page->roster) {
+        kindIndex += 5;
+    }
+    listKind = D_003E6E80[kindIndex];
+    canConfirm = 0;
+    if (page->choice == 0) {
+        if (listKind == 5 || (listKind == 0 && page->detailTable.cursor >= 2 && !page->roster)) {
+            canConfirm = 1;
+        }
+    }
+    return canConfirm;
+}
 
 INCLUDE_ASM("asm/main/nonmatchings/tu183", func_0022A888);
 
@@ -150,9 +246,6 @@ INCLUDE_ASM("asm/main/nonmatchings/tu183", func_0022F498);
 
 INCLUDE_ASM("asm/main/nonmatchings/tu183", func_0022F910);
 
-s32 optionListDraw(s32, s32, void *, s32);
-void fontQueueSpriteBlack(void);
-
 void seVoiceDrawAlpha(s32 rawAlpha) {
     s32 fontAlpha;
     SaveLoadPage *voice;
@@ -163,10 +256,6 @@ void seVoiceDrawAlpha(s32 rawAlpha) {
     optionListDraw(0x30, 0x30, &voice->table, 0);
     xglFontSetAlphaScale(fontAlpha);
 }
-
-s32 func_002D3D38();
-s32 releaseStateBuffers();
-s32 soundFlagAIsSet();
 
 void seVoiceRestart(s32 status, s32 statusBits) {
     func_002D3D38();
@@ -184,18 +273,11 @@ void seVoiceRestart(s32 status, s32 statusBits) {
     func_00226F18(0);
 }
 
-s32 frameStateUpdate();
-
 void seFontApplyAlpha(s32 rawAlpha) {
     xglFontSetAlphaScale(rawAlpha & 0xFF);
     frameStateUpdate();
     fontQueueSpriteBlack();
 }
-
-s32 seIsEnabled();
-s32 seFrameUpdate();
-s32 seSystemShutdown();
-s32 seIsInitialized();
 
 void seVoiceRefreshState(s32 status, s32 statusBits)
 {
@@ -224,8 +306,6 @@ void seVoiceRefreshState(s32 status, s32 statusBits)
   }
   func_00226F18(0);
 }
-
-void seSettingsHookUpdate();
 
 void seFontApplyFullAlpha(s32 rawAlpha) {
     s32 fontAlpha;
