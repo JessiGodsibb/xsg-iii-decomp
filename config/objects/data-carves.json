@@ -26584,6 +26584,102 @@
     }
    ]
   },
+  "main/tu183": {
+   ".rodata": [
+    {
+     "range": [
+      "0x005387a0",
+      "0x005387d0"
+     ],
+     "generated": [
+      "0x005387a0",
+      "0x005387d0"
+     ],
+     "generated_by": [
+      "func_00226F18"
+     ],
+     "c_owned_symbols": [
+      "jtbl_005387A0"
+     ],
+     "also_referenced_by_c": [],
+     "basis": {
+      "kind": "derived",
+      "tool": "tools/tu/data_carve.py derive",
+      "object": "build/main/build/c/tu183.o"
+     }
+    },
+    {
+     "range": [
+      "0x005387f0",
+      "0x00538820"
+     ],
+     "generated": [
+      "0x005387f0",
+      "0x00538820"
+     ],
+     "generated_by": [
+      "func_002282C8"
+     ],
+     "c_owned_symbols": [
+      "jtbl_005387F0"
+     ],
+     "also_referenced_by_c": [],
+     "basis": {
+      "kind": "derived",
+      "tool": "tools/tu/data_carve.py derive",
+      "object": "build/main/build/c/tu183.o"
+     }
+    },
+    {
+     "range": [
+      "0x00538890",
+      "0x005388f0"
+     ],
+     "generated": [
+      "0x00538890",
+      "0x005388f0"
+     ],
+     "generated_by": [
+      "func_0022CBC0",
+      "func_0022D1C8"
+     ],
+     "c_owned_symbols": [
+      "jtbl_00538890",
+      "jtbl_005388C0"
+     ],
+     "also_referenced_by_c": [],
+     "basis": {
+      "kind": "derived",
+      "tool": "tools/tu/data_carve.py derive",
+      "object": "build/main/build/c/tu183.o"
+     }
+    },
+    {
+     "range": [
+      "0x00538940",
+      "0x005389a0"
+     ],
+     "generated": [
+      "0x00538940",
+      "0x00538994"
+     ],
+     "generated_by": [
+      "func_0022EF20",
+      "func_0022F910"
+     ],
+     "c_owned_symbols": [
+      "jtbl_00538940",
+      "jtbl_00538970"
+     ],
+     "also_referenced_by_c": [],
+     "basis": {
+      "kind": "derived",
+      "tool": "tools/tu/data_carve.py derive",
+      "object": "build/main/build/c/tu183.o"
+     }
+    }
+   ]
+  },
   "main/tu184": {
    ".data": [
     {

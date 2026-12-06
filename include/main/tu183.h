@@ -18,8 +18,10 @@
 #define SAVE_LOAD_PAGE_COUNT 11
 
 /* Page numbers (SaveLoadMenu.currentPage). Main list entry n opens page n + 1. Only the pages whose role the code
-   shows have a name; 1, 2, 5, 7 and 8 are still numbers. */
+   shows have a name; 5, 7 and 8 are still numbers. */
 #define SAVE_LOAD_PAGE_MAIN 0           /* +0x0F0: the main list */
+#define SAVE_LOAD_PAGE_ITEM 1           /* +0x1A0: category 0 items (itemCharacterUse, inventoryCountAdd) */
+#define SAVE_LOAD_PAGE_ETHER 2          /* +0x250: a caster's ethers and their target (etherHealUse) */
 #define SAVE_LOAD_PAGE_SKILL_BOARD 3    /* +0x300: cameraActorAttach, skillBoardRow* */
 #define SAVE_LOAD_PAGE_EQUIP 4          /* +0x3B0: equipMenuTableFill, equipSlotGet, savedStats */
 #define SAVE_LOAD_PAGE_ROSTER_ORDER 6   /* +0x510: battleRosterEntrySwap, battleRosterCursorSet */
@@ -93,12 +95,13 @@ typedef struct SaveLoadMenu {
     CameraActor cameraActor;                    /* 0x0D60: skill-board camera; its character (0x0DA0) is the roster
                                                    id sceneRosterCursorSkipReserved stores */
     McGauge prompt;                             /* 0x0DC0: Yes/No prompt (choicePromptInit / Update / Draw) */
-    u8 collectedIds[0x10CC - 0xDCC];            /* 0x0DCC: id list of inventoryHeldItemsCollect,
+    u8 collectedIds[0xFCC - 0xDCC];             /* 0x0DCC: id list of inventoryHeldItemsCollect,
                                                    characterSlotValuesCollect and equipMenuTableFill */
+    char sheetText[0x10CC - 0xFCC];             /* 0x0FCC: the text movieStartPlayback formats and shows as the sheet */
     u16 autoplayTick;                           /* 0x10CC: frames of the SAVE_LOAD_CONTROL_AUTOPLAY run */
     u16 voiceControlBits;                       /* 0x10CE: SAVE_LOAD_CONTROL_* */
-    u8 unmodeled_10D0[0x10D1 - 0x10D0];         /* 0x10D0: a u8 only page 1's enter function reads and sets to 1 */
-    u8 page2Cursor;                             /* 0x10D1: cursor pages[2].table returns to */
+    u8 itemPageOpened;                          /* 0x10D0: set on the first entry of the item list from step 1 */
+    u8 etherCursor;                             /* 0x10D1: cursor the ether list returns to */
     u8 equipCursor[2];                          /* 0x10D2: by roster, cursor pages[4].table returns to */
     u8 page5Cursor[2];                          /* 0x10D4: by roster, cursor pages[5].table returns to */
     u8 pendingMode;                             /* 0x10D6: cleared by every page's enter function */
@@ -140,8 +143,9 @@ extern s8 gSeStartInProgress;
 /* opens the equip page on the item (category << 8) | item: equipPageSelectItem */
 /* 0x00228110 */ void func_00228110(u32 itemKey);
 /* 0x00228248 */ void statusReadSync(u8 *statusOut, s32 statusIndex);
-/* enabled && (gPadDataPressed[0] & 0x1F): padDirectionPressedIf */
-/* 0x002282A0 */ s32 func_002282A0(u8 enabled);
+/* enabled && (gPadDataPressed[0] & 0x1F): padDirectionPressedIf. Parameter is s32, not u8: the asm never masks
+   it on entry, which a u8 parameter would. */
+/* 0x002282A0 */ s32 func_002282A0(s32 enabled);
 /* SaveLoadPageUpdate of page 4: equipPageUpdate */
 /* 0x002282C8 */ void func_002282C8(s32 status, s32 statusBits);
 /* enters step 1..12 of page 4: equipPageSetStep */
