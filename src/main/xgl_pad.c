@@ -3,7 +3,7 @@
 #include "main/tu007.h"
 
 extern PadRecord PadData[2];
-extern unsigned char gPadDmaBuffer[];
+static unsigned char gPadDmaBuffer[512];
 int func_002F51B8(int mode);
 void func_002F5610(int port, int slot, unsigned char *dma_buffer);
 void xglPadSetDefaults(void);
@@ -489,3 +489,14 @@ void xglPadRead(void) {
         }
     }
 }
+
+/* .data, autolit: the port probe command bytes read by xglPadRead (func_002F61B8). */
+unsigned char D_004B3460[16] = {
+    0x00, 0x01, 0xff, 0xff, 0xff, 0xff, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
+};
+
+/* .data: the two pad records (port 0 and 1), zero until xglPadInitial fills them. */
+PadRecord PadData[2] = { 0 };
+
+/* .bss, autobss: the uninitialized data of this file, in address order. */
+static unsigned char gPadDmaBuffer[512];

@@ -98,7 +98,6 @@ int makeGstransChain(unsigned int chainAddress, unsigned int image, const MovieP
 
 extern const char *gMoviePathPrefix;
 
-extern const char gMovieKeyFormat[];
 
 int seVolumeCurve(unsigned int volume);
 
@@ -149,7 +148,7 @@ int moviePlayerStartFile(MoviePlayerRecord *player, const char *name)
     if (xglCdCheckFile(path, &file) != 0) {
         return -1;
     }
-    sprintf(path + 1, gMovieKeyFormat, file.lbn, file.stored_bytes >> 11);
+    sprintf(path + 1, "%08x.%08x", file.lbn, file.stored_bytes >> 11);
     func_001329D0(player->playerHandle, path + 1);
     player->frame_stamp = -1;
     return 0;
@@ -254,8 +253,6 @@ typedef struct MoviePlayerInitParams {
 } MoviePlayerInitParams;
 
 int mwPlyInitSfdFx(MoviePlayerInitParams *sfdInitParams);
-
-extern float movieFrameRate;
 
 typedef int s32;
 
@@ -383,7 +380,7 @@ void moviePlayerInit(void)
 
     memset(&sfdInitParams, 0, sizeof(sfdInitParams));
     sfdInitParams.flag_c = 0;
-    sfdInitParams.frameRate = movieFrameRate;
+    sfdInitParams.frameRate = 59.94f;
     sfdInitParams.flag_b = (sfdInitParams.flag_a = 1);
     mwPlyInitSfdFx(&sfdInitParams);
 }
@@ -395,3 +392,11 @@ void moviePlayerTerminate(void)
     func_00167790();
     func_0015DF18();
 }
+
+extern const char gMoviePathPrefixText[];
+
+const char *gMoviePathPrefix = gMoviePathPrefixText;
+
+unsigned short moviePlayerWidth = 0;
+
+unsigned short moviePlayerHeight = 0;

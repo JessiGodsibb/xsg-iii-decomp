@@ -290,6 +290,9 @@ int sceGsSyncPath(int mode, int timeout);
 int printf(const char *format, ...);
 int xglMovieRewind(XglMovieWork *movie);
 
+/* Printed when the IPU does not answer in time; 7 zero bytes pad the string to the next object. */
+const char gMovieIpuTimeoutFormat[24] = "ipu time out:%d\n";
+
 int xglMoviePlay(XglMovieWork *info)
 {
     int strip;
@@ -384,7 +387,7 @@ int xglMoviePlay(XglMovieWork *info)
                 }
             }
             if (retry > MOVIE_POLL_LIMIT) {
-                printf("ipu time out:%d\n", strip);
+                printf(gMovieIpuTimeoutFormat, strip);
             }
             pitch = info->width / 4;
             source = (MovieQuadword *) work;
@@ -437,6 +440,9 @@ int xglMoviePlay(XglMovieWork *info)
     return 0;
 }
 
+
+/* Path prefix of the movie files; movie_player_015.c points gMoviePathPrefix here. */
+const char gMoviePathPrefixText[8] = "mov\\";
 
 int xglMovieRewind(XglMovieWork *movie)
 {

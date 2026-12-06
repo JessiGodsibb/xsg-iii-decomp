@@ -4,7 +4,7 @@
 #include "main/tu374.h"
 
 typedef struct Block72 {
-    unsigned char bytes[72];
+    s32 words[18];
 } Block72;
 
 typedef struct Ring440 {
@@ -46,22 +46,21 @@ typedef struct EsSlotRecord {
 extern s32 gEventViewerState;
 extern void (*gRenderCallback)(void);
 extern void xglRenderClearFrame(void);
-extern s32 gEventViewerEsSlots[];
-extern Ring440 gEventViewerRing;
-extern s16 D_00602460[];
-extern s32 gEventViewerEntry[];
-extern s32 D_00602468[];
+static s32 gEventViewerEsSlots[64];
+static Ring440 gEventViewerRing;
+static s16 D_00602460[4];
+static s32 gEventViewerEntry[18];
+static s32 D_00602468[2];
 extern const char *eventViewerEsNames[];
 extern s32 D_00403BB8[];
 extern s32 D_00403BC8[];
 extern Block72 D_00403FB8;
 extern s32 D_00550F98[];
 extern s32 gEventViewerMenuRow;
-extern s32 D_005514E4[1];
-extern s32 D_005514E8;
-extern s32 D_005514EC;
-extern s32 D_005514F0;
-extern s32 gEventViewerSlotIndex;
+static s32 D_005514E8;
+static s32 D_005514EC;
+static s32 D_005514F0;
+static s32 gEventViewerSlotIndex;
 extern s32 eventViewerTestFrame(void);
 extern void sceneEnter(void);
 extern void packAppendCallsModeA(s32 *p, s32 n);
@@ -90,6 +89,8 @@ typedef struct EsSlotTable {
  * from eventViewerEsNames), sets up the party tables and the planes, then installs eventViewerTestFrame as the render
  * callback. */
 s32 eventViewerTestSetup(void) {
+    extern s32 D_005514E4[1];
+
     xglRenderClearFrame();
     gEnvFlags.color.red = 80;
     gEnvFlags.color.green = 80;
@@ -210,8 +211,8 @@ s32 eventViewerTestFrame(void);
 
 extern s32 D_00550F8C;
 extern s32 D_00550F90;
-extern s32 D_00602470[];
-extern s32 D_00602478[];
+static s32 D_00602470[2];
+static s32 D_00602478[44];
 extern s32 D_00403C70[];
 extern s32 D_00403CD0[];
 extern s32 padCirclePressedAlone(s32 button);
@@ -398,3 +399,160 @@ void eventViewerTestInput(void) {
         mrPackFinishCurrent();
     }
 }
+
+extern const char D_0053DE40[];
+extern const char D_0053DE58[];
+extern const char D_0053DE68[];
+extern const char D_0053DE78[];
+extern const char D_0053DE88[];
+extern const char D_0053DEA0[];
+extern const char D_0053DEA8[];
+extern const char D_0053DEC0[];
+extern const char D_0053DEC8[];
+extern const char D_0053DEE0[];
+extern const char D_0053DEF0[];
+extern const char D_0053DF20[];
+extern const char D_0053DF30[];
+extern const char D_0053DF58[];
+extern const char D_0053DF68[];
+extern const char D_0053DF90[];
+extern const char D_0053DFA0[];
+extern const char D_0053DFB8[];
+extern const char D_0053DFC0[];
+extern const char D_0053DFD0[];
+extern const char D_0053DFD8[];
+extern const char D_0053DFE8[];
+extern const char D_0053DFF0[];
+extern const char D_0053E000[];
+extern const char D_0053E008[];
+extern const char D_0053E018[];
+extern const char D_0053E020[];
+extern const char D_0053E028[];
+extern const char D_0053E030[];
+extern const char D_0053E038[];
+extern const char D_0053E040[];
+extern const char D_0053E048[];
+extern const char D_0053E050[];
+extern const char D_0053E058[];
+extern const char D_0053E060[];
+extern const char D_0053E068[];
+extern const char D_0053E070[];
+extern const char D_0053E078[];
+extern const char D_0053E080[];
+extern const char D_0053E088[];
+extern const char D_0053E090[];
+extern const char D_0053E098[];
+extern const char D_0053E0A0[];
+extern const char D_0053E0A8[];
+extern const char D_0053E0B0[];
+extern const char D_0053E0B8[];
+extern const char D_0053E0C0[];
+extern const char D_0053E0C8[];
+extern const char D_0053E0D0[];
+extern const char D_0053E0D8[];
+extern const char D_0053E0E0[];
+extern const char D_0053E0E8[];
+extern const char D_0053E0F0[];
+extern const char D_0053E0F8[];
+extern const char D_0053E100[];
+extern const char D_0053E108[];
+extern const char D_0053E110[];
+extern const char D_0053E118[];
+extern const char D_0053E128[];
+extern const char D_0053E138[];
+extern const char D_0053E148[];
+extern const char D_0053E158[];
+extern const char D_0053E160[];
+extern const char D_0053E168[];
+extern const char D_0053E170[];
+extern const char D_0053E178[];
+extern const char D_0053E180[];
+
+const char *eventViewerEsNames[6] = { D_0053DE78, D_0053DE68, D_0053DE58, D_0053DE78, D_0053DE40, 0 };
+
+s32 D_00403B88[12] = {
+    16, 16, 16, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+};
+
+s32 D_00403BB8[4] = {
+    (s32) D_00403B88, 0, 0, 0,
+};
+
+s32 D_00403BC8[42] = {
+    (s32) D_0053DFB8, (s32) D_0053DFA0, 0, 0, 1, 1,
+    (s32) D_0053DF90, (s32) D_0053DF68, 0, 0, 1, 2,
+    (s32) D_0053DF58, (s32) D_0053DF30, 0, 0, 1, 3,
+    (s32) D_0053DF20, (s32) D_0053DEF0, 0, 0, 1, 4,
+    (s32) D_0053DEE0, (s32) D_0053DEC8, 0, 0, 1, 5,
+    (s32) D_0053DEC0, (s32) D_0053DEA8, 0, 0, 1, 6,
+    (s32) D_0053DEA0, (s32) D_0053DE88, 0, 0, 1, 7,
+};
+
+s32 D_00403C70[24] = {
+    (s32) D_0053E018, (s32) D_0053E008, 100, 1, 10, 0,
+    (s32) D_0053E000, (s32) D_0053DFF0, 200, 1, 11, 0,
+    (s32) D_0053DFE8, (s32) D_0053DFD8, 300, 0, 12, 0,
+    (s32) D_0053DFD0, (s32) D_0053DFC0, 0, 0, 13, 0,
+};
+
+s32 D_00403CD0[186] = {
+    (s32) D_0053E110, (s32) D_0053E008, 10, 1, 100, 0,
+    (s32) D_0053E108, (s32) D_0053DFF0, 20, 1, 101, 0,
+    (s32) D_0053E100, (s32) D_0053DFD8, 30, 0, 102, 0,
+    (s32) D_0053E0F8, (s32) D_0053E008, 10, 1, 103, 0,
+    (s32) D_0053E0F0, (s32) D_0053DFF0, 20, 1, 104, 0,
+    (s32) D_0053E0E8, (s32) D_0053DFD8, 30, 0, 105, 0,
+    (s32) D_0053E0E0, (s32) D_0053E008, 10, 1, 106, 0,
+    (s32) D_0053E0D8, (s32) D_0053DFF0, 20, 1, 107, 0,
+    (s32) D_0053E0D0, (s32) D_0053DFD8, 30, 0, 108, 0,
+    (s32) D_0053E0C8, (s32) D_0053E008, 10, 1, 109, 0,
+    (s32) D_0053E0C0, (s32) D_0053DFF0, 20, 1, 110, 0,
+    (s32) D_0053E0B8, (s32) D_0053DFD8, 30, 0, 111, 0,
+    (s32) D_0053E0B0, (s32) D_0053E008, 10, 1, 112, 0,
+    (s32) D_0053E0A8, (s32) D_0053DFF0, 20, 1, 113, 0,
+    (s32) D_0053E0A0, (s32) D_0053DFD8, 30, 0, 114, 0,
+    (s32) D_0053E098, (s32) D_0053E008, 10, 1, 115, 0,
+    (s32) D_0053E090, (s32) D_0053DFF0, 20, 1, 116, 0,
+    (s32) D_0053E088, (s32) D_0053DFD8, 30, 0, 117, 0,
+    (s32) D_0053E080, (s32) D_0053E008, 10, 1, 118, 0,
+    (s32) D_0053E078, (s32) D_0053DFF0, 20, 1, 119, 0,
+    (s32) D_0053E070, (s32) D_0053DFD8, 30, 0, 120, 0,
+    (s32) D_0053E068, (s32) D_0053E008, 10, 1, 121, 0,
+    (s32) D_0053E060, (s32) D_0053DFF0, 20, 1, 122, 0,
+    (s32) D_0053E058, (s32) D_0053DFD8, 30, 0, 123, 0,
+    (s32) D_0053E050, (s32) D_0053E008, 10, 1, 124, 0,
+    (s32) D_0053E048, (s32) D_0053DFF0, 20, 1, 125, 0,
+    (s32) D_0053E040, (s32) D_0053DFD8, 30, 0, 126, 0,
+    (s32) D_0053E038, (s32) D_0053E008, 10, 1, 127, 0,
+    (s32) D_0053E030, (s32) D_0053DFF0, 20, 1, 128, 0,
+    (s32) D_0053E028, (s32) D_0053DFD8, 30, 0, 129, 0,
+    (s32) D_0053E020, (s32) D_0053DFC0, 0, 0, 130, 0,
+};
+
+Block72 D_00403FB8 = {
+    {
+        (s32) D_0053E180, (s32) D_0053E178, (s32) D_0053E170, (s32) D_0053E168, (s32) D_0053E160, (s32) D_0053E158,
+        (s32) D_0053E148, (s32) D_0053E138, (s32) D_0053E128, (s32) D_0053E118, 0, 0,
+        0, 0, 0, 0, 0, 0,
+    }
+};
+
+s32 gEventViewerState = 0;
+s32 D_00550F8C = (s32) (D_0053E180 + 8);
+s32 D_00550F90 = (s32) (D_0053E180 + 0x50);
+s32 gEventViewerMenuRow = 0;
+s32 D_00550F98[2] = { 0x5045, 1 };
+
+/* .bss/.sbss, autobss: the uninitialized data of this file, in address order. */
+s32 D_005514E4;
+static s32 D_005514E8;
+static s32 D_005514EC;
+static s32 D_005514F0;
+static s32 gEventViewerSlotIndex;
+static s32 gEventViewerEsSlots[64];
+static Ring440 gEventViewerRing;
+static s16 D_00602460[4];
+static s32 D_00602468[2];
+static s32 D_00602470[2];
+static s32 D_00602478[44];
+static s32 gEventViewerEntry[18];

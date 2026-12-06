@@ -1957,7 +1957,6 @@ void xglStudioMainCameraInit(void);
 void xglRenderIoBegin();
 void sefResetEffectSystem();
 void func_001E7268();
-extern f32 D_0054F9E0;
 extern s32 D_00402518[8];
 
 /* Movie init (proposed movieTestInit): resets the effect system, seeds the channel tables through movieChannelsInit,
@@ -2028,7 +2027,7 @@ s32 movieTestInit(void) {
     latchLoadStatus = testLoadFile(latchLoadBuffer, D_0053D1E8);
     lastLatchRecord = (MovieLatchRecord *) gMovieLatchTable05[5];
     fillLatchRecord = (MovieLatchRecord *) gMovieLatchTable05[2];
-    latchFillValue = D_0054F9E0;
+    latchFillValue = 0.3f;
     lastLatchRecord->latchFileWord530 = latchLoadStatus;
     fillLatchRecord->latchFillSlots[0].f = latchFillValue;
     ((MovieLatchRecord *) gMovieLatchTable05[2])->latchFillSlots[1].f = latchFillValue;

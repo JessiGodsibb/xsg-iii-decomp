@@ -163,7 +163,6 @@ int mainGetStatusB(void) {
     return D_0060E0A8[0];
 }
 
-extern f32 D_0054FB78;
 
 typedef struct FloatPair {
     f32 lo;
@@ -215,8 +214,8 @@ void cursorFrameUpdate(void) {
 
     scaleCap = 128;
     alphaOffset = 4.0f;
-    cursorRecordValue = (int) (((f32) globals->sequenceResetB - alphaOffset) * D_0054FB78);
-    scaleFactor = D_0054FB78;
+    cursorRecordValue = (int) (((f32) globals->sequenceResetB - alphaOffset) * 19.166666f);
+    scaleFactor = 19.166666f;
     if (cursorRecordValue >= 129) {
         cursorRecordValue = scaleCap;
     }

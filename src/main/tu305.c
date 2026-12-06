@@ -142,11 +142,10 @@ typedef struct VectorSetList {
     VectorSet vectorSets[1];
 } VectorSetList;
 
-extern float gVectorSetScale;
 int isOutsideRadiusXZ(const Vector4 *point, int channel, float radius);
 void xglVectorScale(Vector4 *destination, const Vector4 *source, float scale);
 
-/* Picks a random vector set of list, sums its three vectors and scales the sum by gVectorSetScale, and writes it to dst when it is
+/* Picks a random vector set of list, sums its three vectors and scales the sum by 0.33333f, and writes it to dst when it is
    not outside the radius of the channel. Tries each vector set once and writes nothing when every try is outside. */
 void vectorSetPickRandomPoint(Vector4 *dst, int channel, VectorSetList *list, float radius) {
     AlignedVector4 scaled;
@@ -179,7 +178,7 @@ void vectorSetPickRandomPoint(Vector4 *dst, int channel, VectorSetList *list, fl
                                      : "r"(&scaled), "r"((u8 *) ((int) vectorSet->vectorIndex[2] * 16 + (int) vectorTable))
                                      : "memory");
                 vectorSetIndex = vectorSetIndex + 1;
-                xglVectorScale(&scaled, &scaled, gVectorSetScale);
+                xglVectorScale(&scaled, &scaled, 0.33333f);
                 tryCount += 1;
                 isOutside = isOutsideRadiusXZ(&scaled, channel, radius);
                 if (isOutside == 0) {

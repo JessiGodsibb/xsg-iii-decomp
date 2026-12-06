@@ -684,6 +684,11 @@ const u32 textLRPacket[4] = {
     0x15020215u, 0x2021520u, 4, 0
 };
 
+s8 gTextMovieMode = 0;
+s8 gTextSingletonIdDraw = 0;
+short D_0055087A = 0;
+s32 D_0055087C = 0;
+
 /* .sdata: the pointer table below points at this word. */
 u32 textEmptyWindowTag = 0;
 

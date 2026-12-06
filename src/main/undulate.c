@@ -1917,7 +1917,6 @@ MapRecordSet *mapSetupCollisionObject(Vector4 *position, const int *delta,
     return (MapRecordSet *) setup;
 }
 
-extern f32 D_00550244;
 
 typedef struct MapRecordSetScan {
     unsigned char unmodeled_00[0x5C];
@@ -1939,7 +1938,7 @@ void mapSnapToNearestTriangle(Vector4 *position, MapCollisionObject *collisionOb
 
     set->origin->vector.x = set->probeStart->vector.x = snapped->vector.x;
     set->origin->vector.z = set->probeStart->vector.z = snapped->vector.z;
-    set->origin->vector.w = D_00550244;
+    set->origin->vector.w = 1000000.0f;
     for (recordIndex = 0; recordIndex < set->triangleCount; recordIndex++) {
         Vector4 *vertex0 = set->vertices + record->vertexIndex[0];
         Vector4 *vertex1 = set->vertices + record->vertexIndex[1];
@@ -2425,3 +2424,7 @@ s32 mapKeepOffGroupTable = 0;
 int mapCheckFilterEnabled = 0;
 
 char idModuleName[4] = "id";
+
+/* .sbss, autobss: the uninitialized data of this file, in address order. */
+
+s32 undulateFlagMask;

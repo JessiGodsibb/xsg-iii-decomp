@@ -32,11 +32,10 @@ void cameraSourcesCopyFromObject(TiRingSource *source);
 
 void tiRingSourceDraw(TiRingSource *ringSource, s32 drawMode);
 void tiRingSourceMeanCentre(Vector4 *meanCentre, void *ringSourceRef);
-extern f32 D_0054F2FC;
 
 /* Per-frame update of a ring source. On the first frame (ringStage 0) it
  * sets ringCentre from the ring mean (tiRingSourceMeanCentre), draws the ring and keeps
- * the source above the floor D_0054F2FC on the camera orbit. Every frame it
+ * the source above the floor 0.4f on the camera orbit. Every frame it
  * advances ringSlotIndex, blends the header with vec30 by the slot fraction
  * and copies the result to vec40. The first quadword is saved and restored
  * around cameraSourcesCopyFromObject. */
@@ -53,8 +52,8 @@ void tiRingSourceUpdate(TiRingSource *ringSource) {
         }
         ringSource->ringCentre.w = 5.0f;
         cameraOrbitPosition(&ringSource->vec30, ringSource, &ringSource->ringCentre);
-        if (ringSource->vec30.y < D_0054F2FC) {
-            ringSource->vec30.y = D_0054F2FC;
+        if (ringSource->vec30.y < 0.4f) {
+            ringSource->vec30.y = 0.4f;
         }
     }
     if (ringSource->ringMode == 0) {

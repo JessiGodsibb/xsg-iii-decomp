@@ -10,7 +10,7 @@ const f32 gWavePlaneOffset[4] = { 12.0f, 12.0f, 0.0f, 0.0f };
 
 const f32 gSlotLevelMinimum[4] = { 399.0f, 30.0f, 0.0f, 0.0f };
 
-u8 gSlotMenuPlanes[384];
+extern u8 gSlotMenuPlanes[384];
 void njPlaneInit();
 void njPlaneSetMode();
 
@@ -237,8 +237,10 @@ void slotMenuAnimate(void) {
     }
 }
 
-u8 D_005C14E0[192];
-u8 D_005C15A0[1392];
+extern u8 D_005C14E0[192];
+extern u8 D_005C15A0[1392];
+/* Plane records 6..11 of the slot menu block (0xC0 bytes each); the code reaches them from D_005C1240. */
+extern u8 D_005C1B10[1152];
 s32 xglFontGetColorIndex();
 void xglFontSetColorIndex(s32);
 void njPlaneSetLevel(void *, f32);
@@ -399,7 +401,7 @@ void entryStoreClamped(s32 slotNumber, f32 requestedLevel) {
     }
 }
 
-u8 gSlotLabelPlane[192];
+extern u8 gSlotLabelPlane[192];
 void njPlaneSetBounds(u8 *, s32, s32, s32, s32);
 
 /* Places the label planes of both groups at their origins, then sets the two fill bars: a bar is
@@ -630,4 +632,4 @@ void slotValueSetEnabled(s32 actorHandle, s32 level) {
     effectPoolModeSet(actorHandle);
 }
 
-SlotLevelEntry gSlotLevelTable[10];
+extern SlotLevelEntry gSlotLevelTable[10];

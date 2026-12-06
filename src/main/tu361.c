@@ -48,7 +48,7 @@ void seVoiceEntriesReset(void) {
     seVoiceSlotsReset();
 }
 
-static s32 gVPadActor[64];
+static s32 gVPadActor[65];
 
 void vpadActorSet(s32 actor) {
     gVPadActor[0] = actor;
@@ -194,3 +194,5 @@ void sceneCellUpdateIfEnabled(void)
 
 s32 D_005C21A4[2];
 s32 sceneMaskBits[5];
+
+/* .bss, autobss: the uninitialized data of this file, in address order. */

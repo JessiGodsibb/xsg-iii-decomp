@@ -1360,7 +1360,7 @@ void xglQuaternionInterpolateLinear(Vector4 *destination, const Vector4 *first, 
         : "memory", "$2", "$3", "$7", "$f0", "$f1");
 }
 
-extern unsigned long long gXglRandomSeed[];
+static unsigned long long gXglRandomSeed[2];
 
 void xglSRandInit(void) {
     gXglRandomSeed[0] = 0x12345678;
@@ -1465,3 +1465,21 @@ unsigned int xglLRand(void)
     gXglRandomSeed[0] = first * 1103515245U + 12345U;
     return (first << 16) + (unsigned int)(gXglRandomSeed[0] >> 16);
 }
+
+/* .data: the identity matrix and the unit matrix with a unit w column (xglMatrixUnit4s). */
+Matrix4 xglIdentityMatrix = {
+    { 1.0f, 0.0f, 0.0f, 0.0f },
+    { 0.0f, 1.0f, 0.0f, 0.0f },
+    { 0.0f, 0.0f, 1.0f, 0.0f },
+    { 0.0f, 0.0f, 0.0f, 1.0f },
+};
+
+Matrix4 xglUnit4sMatrix = {
+    { 1.0f, 0.0f, 0.0f, 1.0f },
+    { 0.0f, 1.0f, 0.0f, 1.0f },
+    { 0.0f, 0.0f, 1.0f, 1.0f },
+    { 0.0f, 0.0f, 0.0f, 1.0f },
+};
+
+/* .bss, autobss: the uninitialized data of this file, in address order. */
+static unsigned long long gXglRandomSeed[2];

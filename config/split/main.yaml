@@ -391,7 +391,7 @@ segments:
       - [0x1FA820, data, blobs/reginfo]
       - [0x1FA838, pad, blobs/pad_after_reginfo]
       - [0x1FA880, data, m_math]
-      - [0x1FA984, data, game_over_059]
+      - [0x1FA990, data, game_over_059]
       - [0x1FB5C0, data, tu077]
       - [0x2A85C0, data, tu159]
       - [0x2B25C0, data, tu165]
@@ -440,7 +440,7 @@ segments:
       - [0x2C79E0, data, tu160]
       - [0x2C79F8, data, tu177]
       - [0x2C7B80, data, tu176]
-      - [0x2C7BA8, data, tu169]
+      - [0x2C7E30, data, tu169]
       - [0x2C7E54, data, res_get_path]
       - [0x2C7E60, data, tu183]
       - [0x2C80B8, data, tu186]
@@ -502,8 +502,6 @@ segments:
       - [0x392E90, data, xgl_font]
       - [0x394430, data, xgl_dma]
       - [0x394460, data, xgl_pad]
-      - [0x3944A0, data, tu364]
-      - [0x3944C0, data, tu011]
       - [0x394570, data, xgl_cd]
       - [0x394698, data, xgl_mc_request]
       - [0x394790, data, tu178]
@@ -516,10 +514,7 @@ segments:
       - [0x3A8D40, data, xgl_2]
       - [0x3A8DC0, data, Packet]
       - [0x3A8E40, data, xgl_render]
-      - [0x3A93A8, data, gs_packet_setup]
-      - [0x3A93F8, data, tu391]
-      - [0x3A9414, data, tu051]
-      - [0x3A9510, data, tu038]
+      - [0x3A9418, data, tu038]
       - [0x3A9A80, data, nml_model_set]
       - [0x3A9B20, data, heap_test]
       - [0x3A9F20, data, TiDrawCollision]
@@ -690,6 +685,7 @@ segments:
       - [0x421418, rodata, sound_driver]
       - [0x421500, rodata, zlib_libpng]
       - [0x421608, rodata, assert_fail]
+      - [0x422200, rodata, tu410]
       - [0x422280, rodata, xgl_camera]
       - [0x4222C0, rodata, xgl_2]
       - [0x4222D0, rodata, xgl_light_030]
@@ -1037,7 +1033,7 @@ segments:
       - { type: sbss, vram: 0x0055155C, name: xgl_dma }
       - { type: sbss, vram: 0x00551560, name: tu011 }
       - { type: sbss, vram: 0x00551570, name: xgl_cd }
-      - { type: sbss, vram: 0x0055157C, name: xgl_mc_request }
+      - { type: sbss, vram: 0x0055157F, name: xgl_mc_request }
       - { type: sbss, vram: 0x00551584, name: Packet }
       - { type: sbss, vram: 0x0055158C, name: xgl_render }
       - { type: sbss, vram: 0x00551590, name: xgl_studio }
@@ -1090,7 +1086,6 @@ segments:
       - { type: bss, vram: 0x005C11C0, name: tu297 }
       - { type: bss, vram: 0x005C1200, name: tu310 }
       - { type: bss, vram: 0x005C1230, name: tu357 }
-      - { type: bss, vram: 0x005C1360, name: tu359 }
       - { type: bss, vram: 0x005C20A0, name: tu361 }
       - { type: bss, vram: 0x005C21C0, name: tu375 }
       - { type: bss, vram: 0x005C25C0, name: tu362 }
