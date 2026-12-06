@@ -124,6 +124,35 @@ extern SaveLoadMenu *gSaveLoadMenuStorage;
 /* Bits 0x1 and 0x2 are read after the menu closed; seStartEngine clears it. */
 extern s8 gSeStartInProgress;
 
+/* Swaps the target levels of the two stepped values when the swap state (shouldSwap > 0) changes. */
+/* 0x00225BD8 */ void sceneSetSwapTargets(s32 shouldSwap);
+/* Gives activeStepTarget to the stepped value of the roster shown and 0 to the other one. */
+/* 0x00225C08 */ void sceneSetStepTargets(s32 activeStepTarget);
+/* Makes recordToActivate the table that takes the pad (flag 0x8, wave phase 0); the previous one loses the flag. */
+/* 0x00225C80 */ void sceneSetActiveRecord(PagedTable *recordToActivate);
+/* Mirrors setupFlags bits 0x8/0x10 into voiceControlBits and forwards to mcStateSetupRequest. */
+/* 0x00225CC0 */ void sceneMcStateSetupRequest(s32 setupFlags, const char *buttonText);
+/* Clears pendingMode and copies requestedMode to activeMode. */
+/* 0x00225D20 */ void sceneCommitMode(void);
+/* Moves the roster table cursor past the roster ids 8..12 and stores the id it stops on. */
+/* 0x00225D38 */ void sceneRosterCursorSkipReserved(s32 stepBackward);
+/* Marks the roster table entries of roster ids 8..12 (key flag 0x100) and sets voiceControlBits 0x20. */
+/* 0x00225DB8 */ void sceneLockRosterEntries(void);
+/* Clears key flag 0x100 of every roster table entry and voiceControlBits 0x20. */
+/* 0x00225E50 */ void sceneUnlockRosterEntries(void);
+/* Clears gSaveLoadMenuStorage, the buffer cursor and the payload sections, and resets the memory-card options. */
+/* 0x00225EB0 */ void sceneReset(void);
+/* Draws bodyText under titleText (both messageTextGet results) on a plain box at (0x100, 0xA0). */
+/* 0x00225ED8 */ void sceneShowMessagePair(const char *bodyText, const char *titleText);
+/* sceneShowMessagePair with the fixed message pairs their names give (body text; title 0x5A, 0xE4 or 0xE9). */
+/* 0x00225F40 */ void sceneShowMsgPair139(void);
+/* 0x00225F78 */ void sceneShowMsgPair1D1(void);
+/* 0x00225FB0 */ void sceneShowMsgPairD7(void);
+/* 0x00225FE8 */ void sceneShowMsgPairE5(void);
+/* 0x00226020 */ void sceneShowMsgPairE7(void);
+/* 0x00226058 */ void sceneShowMsgPairE8(void);
+/* 0x00226090 */ void sceneShowMsgPair166(void);
+/* 0x002260C8 */ void sceneShowMsgPair167(void);
 /* 0x00226100 */ s32 seEngineAllocate(s32 startOptions);
 /* builds every table, sets the callbacks and opens page 0 */
 /* 0x00226190 */ void saveLoadMenuInit(s32 startOptions);

@@ -13,7 +13,6 @@
 #include "main/tu060.h"
 #include "main/runtime.h"
 #include "main/tu174.h"
-#include "main/tu182.h"
 #include "main/tu175.h"
 #include "main/tu158.h"
 #include "main/tu188.h"
@@ -23,6 +22,11 @@ void fontDrawRotatedSpriteU232(ScreenPoint *pos, s32 cornerIndex, s32 offsetX, s
 /* Menu functions this screen calls with records of its own view of their arguments. */
 s32 padButtonPressedIf(u8 enabled);
 s32 equipPageDrawPanel(s32 rawAlpha, void *page, void *rosterTable, void *savedStats);
+/* Also in the save/load menu's owner header, whose record types clash with this screen's own views of them. */
+void sceneShowMsgPairD7(void);
+void sceneShowMsgPairE5(void);
+void sceneShowMsgPairE7(void);
+void sceneShowMsgPairE8(void);
 
 /* The PagedTable entries of this screen hold ids (message ids, item ids, character ids and kinds), not pointers:
    they are stored with (void *) and read back with (s32). */
