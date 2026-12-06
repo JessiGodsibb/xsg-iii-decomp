@@ -185,7 +185,7 @@ void poolBlockFree(void *payload) {
 }
 
 /* Returns the largest free block size in bytes (0 when none, or when the list holds an unknown block). */
-s32 func_001B6840(void) {
+u32 func_001B6840(void) {
     PoolBlockTag *blockTag;
     unsigned int largest;
     unsigned int blockSize;

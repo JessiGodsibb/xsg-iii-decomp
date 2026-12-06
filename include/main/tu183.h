@@ -121,8 +121,8 @@ extern SaveLoadMenu *gSaveLoadMenuStorage;
 extern s8 gSeStartInProgress;
 
 /* 0x00226100 */ s32 seEngineAllocate(s32 startOptions);
-/* builds every table, sets the callbacks and opens page 0: saveLoadMenuInit */
-/* 0x00226190 */ void func_00226190(s32 startOptions);
+/* builds every table, sets the callbacks and opens page 0 */
+/* 0x00226190 */ void saveLoadMenuInit(s32 startOptions);
 /* stores the three cursors in gSaveGameHeader and frees the block */
 /* 0x00226958 */ void saveLoadMenuFree(void);
 /* CompletionCallback: draws the frame (pages, roster bars, prompt, help) */
@@ -208,8 +208,8 @@ extern s8 gSeStartInProgress;
 /* 0x0022FCF0 */ void seFontApplyAlpha(s32 rawAlpha);
 /* 0x0022FD18 */ void seVoiceRefreshState(s32 status, s32 statusBits);
 /* 0x0022FDC0 */ void seFontApplyFullAlpha(s32 rawAlpha);
-/* one frame of input, page update and fades: saveLoadMenuUpdate */
-/* 0x0022FE10 */ void func_0022FE10(void);
+/* one frame of input, page update and fades */
+/* 0x0022FE10 */ void saveLoadMenuUpdate(void);
 /* VM entry: pool, seStartEngine, gSeStartInProgress follow-up */
 /* 0x00230218 */ s32 saveLoadMenuRun(s32 startOptions);
 /* 0x002302B0 */ s32 seStartEngine(s32 requested);

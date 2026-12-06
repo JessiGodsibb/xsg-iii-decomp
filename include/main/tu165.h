@@ -7,6 +7,8 @@
 #include "shared.h"
 
 void recordFlushEmpty(void);
+void recordClearEmpty(void);
 s32 recordIsLoaded(void);
+void xcLoadOptionalBlockPointers(void);
 
 #endif /* INCLUDE_MAIN_TU165_H */

@@ -1778,7 +1778,6 @@ typedef struct GameLoopRuntime {
 } GameLoopRuntime;
 
 extern EncodedThumbnail gSaveThumbnailEncoded;
-void mcModuleReset(void);
 void memPoolFree(void *block);
 s32 xglCdServiceIfPending(void);
 void scratchpadSendCmd23Mode1(ScratchpadCommand *command);

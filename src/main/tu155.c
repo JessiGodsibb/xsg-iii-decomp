@@ -74,7 +74,6 @@ typedef struct StateBlockHandle {
 void budgetDisplaySetMode(s32 mode);
 void *memPoolAlloc(s32 size);
 s32 shardFieldInit(void *);
-s32 mcModuleReset();
 s32 memset(void *dest, s32 value, s32 size);
 
 /* Allocates and zeroes the 0x470-byte state block gBudgetDisplayBlock, sets its flag byte at 0x10F from bit 0 of

@@ -7,6 +7,7 @@
 #include "main/tu007.h"
 #include "main/tu011.h"
 #include "main/tu051.h"
+#include "main/tu055.h"
 #include "main/tu060.h"
 #include "main/tu065.h"
 #include "main/tu158.h"
@@ -115,7 +116,189 @@ s32 seEngineAllocate(s32 startOptions) {
     return initSucceeded;
 }
 
-INCLUDE_ASM("asm/main/nonmatchings/tu183", func_00226190);
+/* Sets the flags of a roster table pair: 0x1 on the roster table, 0x11 on its pick table. A helper because the
+   original takes both table addresses first; the four field statements in place fold the offsets into the loads. */
+static inline void rosterTablePairFlagsSet(PagedTable *rosterTable, PagedTable *pickTable) {
+    rosterTable->flags |= 1;
+    pickTable->flags |= 0x11;
+}
+
+/* Opens the save/load menu: the roster and roster-pick tables of both rosters, the tables of every page, the main
+   list (entry 6 only when the roster is unlocked, entry 9 only during a scene return), the draw callbacks and
+   page 0. Start options: 0x1 the roster the menu opens on, 0x2 autoplay from the gated entry, 0x4 the main list
+   starts on entry 6 with the message window, 0x8 on the entry after it. */
+void saveLoadMenuInit(s32 startOptions) {
+    PagedTable *table;
+    s32 i;
+    s32 itemId;
+    s32 requestedMode;
+    s32 autoplay;
+    s32 systemEntryRequested;
+    s32 startCursor;
+
+    autoplay = startOptions & 2;
+    inventoryMoneyAdd(0);
+    startCursor = 0;
+    if (autoplay) {
+        gBattleRosterTable.unlockFlags |= 2;
+    }
+    gEnvFlags.color.red = 0;
+    gEnvFlags.color.green = 0;
+    gEnvFlags.color.blue = 0;
+    gSaveLoadMenuStorage->pageUpdate = 0;
+    gSaveLoadMenuStorage->activeRecord = 0;
+    pagedTableInit(&gSaveLoadMenuStorage->rosterTable[0], 7);
+    pagedTableSetPageSizes(&gSaveLoadMenuStorage->rosterTable[0], 7, 0);
+    pagedTableInit(&gSaveLoadMenuStorage->rosterPickTable[0], 7);
+    pagedTableSetPageSizes(&gSaveLoadMenuStorage->rosterPickTable[0], 7, 0);
+    for (i = 0; i < battleRosterEntryIdCountGet(0); i++) {
+        pagedTableAppend(&gSaveLoadMenuStorage->rosterTable[0], (void *) i, 2);
+        pagedTableAppend(&gSaveLoadMenuStorage->rosterPickTable[0], (void *) i, 2);
+    }
+    rosterTablePairFlagsSet(&gSaveLoadMenuStorage->rosterTable[0], &gSaveLoadMenuStorage->rosterPickTable[0]);
+    pagedTableInit(&gSaveLoadMenuStorage->rosterTable[1], 4);
+    pagedTableSetPageSizes(&gSaveLoadMenuStorage->rosterTable[1], 4, 0);
+    pagedTableInit(&gSaveLoadMenuStorage->rosterPickTable[1], 4);
+    pagedTableSetPageSizes(&gSaveLoadMenuStorage->rosterPickTable[1], 4, 0);
+    for (i = 0; i < battleRosterEntryIdCountGet(1); i++) {
+        pagedTableAppend(&gSaveLoadMenuStorage->rosterTable[1], (void *) i, 2);
+        pagedTableAppend(&gSaveLoadMenuStorage->rosterPickTable[1], (void *) i, 2);
+    }
+    rosterTablePairFlagsSet(&gSaveLoadMenuStorage->rosterTable[1], &gSaveLoadMenuStorage->rosterPickTable[1]);
+    requestedMode = startOptions & 1;
+    pagedTableSeek(&gSaveLoadMenuStorage->rosterTable[0], gSaveGameHeader.menuCursors[1]);
+    pagedTableSeek(&gSaveLoadMenuStorage->rosterTable[1], gSaveGameHeader.menuCursors[2]);
+    pagedTableInit(&gSaveLoadMenuStorage->pages[SAVE_LOAD_PAGE_MAIN].table, 10);
+    pagedTableInit(&gSaveLoadMenuStorage->pages[SAVE_LOAD_PAGE_EQUIP].table, 6);
+    pagedTableInit(&gSaveLoadMenuStorage->pages[SAVE_LOAD_PAGE_EQUIP].detailTable, 0x100);
+    pagedTableInit(&gSaveLoadMenuStorage->pages[SAVE_LOAD_PAGE_STATUS].table, 3);
+    pagedTableInit(&gSaveLoadMenuStorage->pages[SAVE_LOAD_PAGE_STATUS].detailTable, 0x80);
+    pagedTableInit(&gSaveLoadMenuStorage->pages[SAVE_LOAD_PAGE_ROSTER_ORDER].table, 3);
+    pagedTableInit(&gSaveLoadMenuStorage->pages[SAVE_LOAD_PAGE_ROSTER_ORDER].detailTable, 8);
+    pagedTableInit(&gSaveLoadMenuStorage->pages[SAVE_LOAD_PAGE_ITEM].table, 0x38);
+    pagedTableInit(&gSaveLoadMenuStorage->pages[SAVE_LOAD_PAGE_ITEM].detailTable, 0xC0);
+    pagedTableInit(&gSaveLoadMenuStorage->pages[SAVE_LOAD_PAGE_ETHER].table, 10);
+    pagedTableInit(&gSaveLoadMenuStorage->pages[SAVE_LOAD_PAGE_SKILL_BOARD].table, 2);
+    pagedTableInit(&gSaveLoadMenuStorage->pages[SAVE_LOAD_PAGE_SKILL_BOARD].detailTable, 0x40);
+    pagedTableInit(&gSaveLoadMenuStorage->pages[SAVE_LOAD_PAGE_VOICE].table, 8);
+    pagedTableInit(&gSaveLoadMenuStorage->inventoryTable, 0x200);
+
+    /* the main list: entry n opens page n + 1; i counts the positions filled so far */
+    table = &gSaveLoadMenuStorage->pages[SAVE_LOAD_PAGE_MAIN].table;
+    pagedTableSetPageSizes(table, 10, 0);
+    i = 0;
+    pagedTableAppend(table, (void *) 0, 5);
+    i++;
+    pagedTableAppend(table, (void *) 1, 5);
+    if (requestedMode) {
+        table->entryKeys[i].flags |= PAGED_TABLE_KEY_DISABLED;
+    }
+    i++;
+    pagedTableAppend(table, (void *) 2, 0x105);
+    gSaveLoadMenuStorage->gatedMainEntry = i;
+    i++;
+    systemEntryRequested = startOptions & 8;
+    pagedTableAppend(table, (void *) 3, 5);
+    i++;
+    pagedTableAppend(table, (void *) 4, 5);
+    i++;
+    pagedTableAppend(table, (void *) 5, 5);
+    if (battleRosterEntryIdCountGet(requestedMode) < 2 || systemEntryRequested) {
+        table->entryKeys[i].flags |= PAGED_TABLE_KEY_DISABLED;
+    }
+    i++;
+    if (gBattleRosterTable.unlockFlags & 1) {
+        pagedTableAppend(table, (void *) 6, 5);
+        if (startOptions & 4) {
+            startCursor = i;
+        }
+        i++;
+    }
+    pagedTableAppend(table, (void *) 7, 5);
+    if (systemEntryRequested) {
+        startCursor = i;
+    }
+    pagedTableAppend(table, (void *) 8, 5);
+    if (GAME_LOOP_BLOCK->loopFlags & LOOP_FLAG_SCENE_RETURN) {
+        pagedTableAppend(table, (void *) 9, 0x8005);
+    }
+    pagedTableSetTextBox(table, 0, 0xAC, 0x19);
+    table->altPageSize |= 0x100;
+    /* called as returning nothing: with pagedTableSeek's u16 return the next menu load takes another register */
+    ((void (*)(PagedTable *, s32)) pagedTableSeek)(table, gSaveGameHeader.menuCursors[0]);
+
+    table = &gSaveLoadMenuStorage->pages[SAVE_LOAD_PAGE_VOICE].table;
+    pagedTableSetPageSizes(table, 10, 0);
+    pagedTableAppend(table, (void *) 0, 2);
+    pagedTableAppend(table, (void *) 1, 2);
+    pagedTableAppend(table, (void *) 2, 2);
+    pagedTableAppend(table, (void *) 3, 2);
+    pagedTableAppend(table, (void *) 4, 2);
+    pagedTableAppend(table, (void *) 6, 2);
+    pagedTableSetTextBox(table, 0, 0xC0, 0x16);
+    table->altPageSize |= 0x80;
+
+    /* the item page lists the held items of category 8, padded with hidden entries to 0x38 */
+    table = &gSaveLoadMenuStorage->pages[SAVE_LOAD_PAGE_ITEM].table;
+    pagedTableSetPageSizes(table, 9, 0xB0);
+    for (i = 0; i < 0x7F; i++) {
+        itemId = i + 1;
+        if (itemCountGet(8, itemId) > 0) {
+            pagedTableAppend(table, (void *) itemId, 2);
+        }
+    }
+    for (i = table->filledEntryCount; i < 0x38; i++) {
+        pagedTableAppend(table, (void *) 0, 0x102);
+    }
+    table->flags |= 4;
+    pagedTableSetTextBox(table, 0, 0x154, 0x16);
+
+    for (i = SAVE_LOAD_PAGE_COUNT - 1; i >= 0; i--) {
+        gSaveLoadMenuStorage->pageDraw[i] = 0;
+    }
+    gSaveLoadMenuStorage->pageDraw[SAVE_LOAD_PAGE_MAIN] = mainPageDraw;
+    gSaveLoadMenuStorage->pageDraw[SAVE_LOAD_PAGE_EQUIP] = equipPageDraw;
+    gSaveLoadMenuStorage->pageDraw[SAVE_LOAD_PAGE_STATUS] = statusPageDraw;
+    gSaveLoadMenuStorage->pageDraw[7] = seFontApplyAlpha;
+    gSaveLoadMenuStorage->pageDraw[8] = seFontApplyFullAlpha;
+    gSaveLoadMenuStorage->pageDraw[SAVE_LOAD_PAGE_ROSTER_ORDER] = rosterOrderPageDraw;
+    gSaveLoadMenuStorage->pageDraw[SAVE_LOAD_PAGE_ITEM] = itemPageDraw;
+    gSaveLoadMenuStorage->pageDraw[SAVE_LOAD_PAGE_ETHER] = etherPageDraw;
+    gSaveLoadMenuStorage->pageDraw[SAVE_LOAD_PAGE_SKILL_BOARD] = skillBoardPageDraw;
+    gSaveLoadMenuStorage->pageDraw[SAVE_LOAD_PAGE_VOICE] = seVoiceDrawAlpha;
+    mcModuleReset();
+    sheetStateReset();
+    actorSteppedValueClear(&gSaveLoadMenuStorage->cameraActor);
+    gSaveLoadMenuStorage->openingTick = 0;
+    gSaveLoadMenuStorage->previousPage = 0;
+    gSaveLoadMenuStorage->currentPage = 0;
+    gSaveLoadMenuStorage->startPending = 0;
+    gSaveLoadMenuStorage->requestedMode = requestedMode;
+    gSaveLoadMenuStorage->swapTargets = gSaveLoadMenuStorage->requestedMode;
+    sceneSetStepTargets(0x80);
+    setSteppedValue(&gSaveLoadMenuStorage->colorScaleStep, 0x80, 0x80);
+    xcLoadOptionalBlockPointers();
+    if (func_001B6840() > 0x1007FF) {
+        gSaveLoadMenuStorage->voiceControlBits |= SAVE_LOAD_CONTROL_SYNOPSIS;
+    }
+    saveLoadMenuSetPage(SAVE_LOAD_PAGE_MAIN);
+    if (autoplay) {
+        clearStatusBits(0xFFFF, 0xFFFF);
+        gSaveLoadMenuStorage->voiceControlBits |= SAVE_LOAD_CONTROL_AUTOPLAY;
+        pagedTableSeek(&gSaveLoadMenuStorage->pages[SAVE_LOAD_PAGE_MAIN].table, gSaveLoadMenuStorage->gatedMainEntry);
+        return;
+    }
+    if (startOptions & 0xC) {
+        /* called as returning nothing, as above */
+        ((void (*)(PagedTable *, s32)) pagedTableSeek)(&gSaveLoadMenuStorage->pages[SAVE_LOAD_PAGE_MAIN].table,
+                                                       startCursor & 0xFFFF);
+        if (startOptions & 4) {
+            gSaveLoadMenuStorage->messageDraw = sceneShowMsgPair167;
+            sceneSetActiveRecord(0);
+            return;
+        }
+    }
+}
 
 /* Stores the cursors of the main list and the two rosters in gSaveGameHeader, waits for the CD, frees the menu block
    and clears the background colour. */
@@ -3408,7 +3591,115 @@ void seFontApplyFullAlpha(s32 rawAlpha) {
     fontQueueSpriteBlack();
 }
 
-INCLUDE_ASM("asm/main/nonmatchings/tu183", func_0022FE10);
+/* One frame of the menu: the roster and main-list keys, the gated main entry, the active table and the page update,
+   the roster animations, the exit key, the autoplay run, the fades and the staged opening. */
+void saveLoadMenuUpdate(void) {
+    /* holds the global where the original keeps it in one register, read again after each call; a statement that
+       passes a field to a call reads the global itself */
+    SaveLoadMenu *menu;
+    /* the LOCKED and NO_EXIT tests read the bits through a local: tested in place, the branch slots reuse the load */
+    u16 controlBits;
+    s32 statusBits = 0;
+    s32 status = 0;
+
+    menu = gSaveLoadMenuStorage;
+    menu->voiceControlBits &= ~SAVE_LOAD_CONTROL_ROSTER_MOVED;
+    if (menu->voiceControlBits & SAVE_LOAD_CONTROL_ROSTER_KEYS) {
+        if (getStatusHeader()->pressed & PAD_L1) {
+            pagedTableMoveCursor(&gSaveLoadMenuStorage->rosterTable[gSaveLoadMenuStorage->swapTargets], -1);
+            gSaveLoadMenuStorage->voiceControlBits |= SAVE_LOAD_CONTROL_ROSTER_MOVED;
+            seVoiceStartDefault(1);
+        }
+        if (getStatusHeader()->pressed & PAD_R1) {
+            pagedTableMoveCursor(&gSaveLoadMenuStorage->rosterTable[gSaveLoadMenuStorage->swapTargets], 1);
+            gSaveLoadMenuStorage->voiceControlBits |= SAVE_LOAD_CONTROL_ROSTER_MOVED;
+            seVoiceStartDefault(1);
+        }
+        menu = gSaveLoadMenuStorage;
+        controlBits = menu->voiceControlBits;
+        if ((controlBits & SAVE_LOAD_CONTROL_ROSTER_LOCKED) && menu->swapTargets == 0) {
+            sceneRosterCursorSkipReserved(getStatusHeader()->pressed & PAD_L1);
+            menu = gSaveLoadMenuStorage;
+        }
+    }
+    if (menu->voiceControlBits & SAVE_LOAD_CONTROL_MAIN_KEYS) {
+        if (getStatusHeader()->pressed & PAD_L2) {
+            pagedTableStepCursorUnmasked(&gSaveLoadMenuStorage->pages[SAVE_LOAD_PAGE_MAIN].table, -1,
+                                         PAGED_TABLE_KEY_FIXED_FRAME | PAGED_TABLE_KEY_DISABLED);
+            func_00227450((s32) pagedTableGetCurrentEntry(&gSaveLoadMenuStorage->pages[SAVE_LOAD_PAGE_MAIN].table) + 1);
+            seVoiceStartDefault(6);
+        }
+        if (getStatusHeader()->pressed & PAD_R2) {
+            pagedTableStepCursorUnmasked(&gSaveLoadMenuStorage->pages[SAVE_LOAD_PAGE_MAIN].table, 1,
+                                         PAGED_TABLE_KEY_FIXED_FRAME | PAGED_TABLE_KEY_DISABLED);
+            func_00227450((s32) pagedTableGetCurrentEntry(&gSaveLoadMenuStorage->pages[SAVE_LOAD_PAGE_MAIN].table) + 1);
+            seVoiceStartDefault(6);
+        }
+    }
+    /* the gated main entry opens once a record is loaded and the font debug-print flag or unlock bit 0x2 is set */
+    if (recordIsLoaded() && ((xglFontGetFlags() & FONT_STATE_DEBUG_PRINT) || (gBattleRosterTable.unlockFlags & 0x2))) {
+        menu = gSaveLoadMenuStorage;
+        pagedTableKeyClear(&menu->pages[SAVE_LOAD_PAGE_MAIN].table, menu->gatedMainEntry, PAGED_TABLE_KEY_DISABLED);
+    } else {
+        /* read in both arms: a single read after the if compiles to a register copy */
+        menu = gSaveLoadMenuStorage;
+    }
+    if (menu->activeRecord != 0) {
+        statusBits = pagedTableUpdate(menu->activeRecord, &status);
+        menu = gSaveLoadMenuStorage;
+    }
+    if (menu->pageUpdate != 0) {
+        menu->pageUpdate(status, statusBits);
+        menu = gSaveLoadMenuStorage;
+    }
+    pagedTableAnimateSlots(&menu->rosterTable[0]);
+    pagedTableAnimateSlots(&gSaveLoadMenuStorage->rosterPickTable[0]);
+    pagedTableAnimateSlots(&gSaveLoadMenuStorage->rosterTable[1]);
+    pagedTableAnimateSlots(&gSaveLoadMenuStorage->rosterPickTable[1]);
+    menu = gSaveLoadMenuStorage;
+    controlBits = menu->voiceControlBits;
+    if (!(controlBits & SAVE_LOAD_CONTROL_NO_EXIT)) {
+        if (getStatusHeader()->pressed & PAD_TRIANGLE) {
+            seVoiceStartDefault(7);
+            gSaveLoadMenuStorage->startPending = 1;
+        }
+        menu = gSaveLoadMenuStorage;
+    }
+    if ((menu->voiceControlBits & SAVE_LOAD_CONTROL_AUTOPLAY) && menu->autoplayTick < 0x400) {
+        switch (++menu->autoplayTick) {
+        case 0x3C:
+            seVoiceStartDefault(2);
+            saveLoadMenuSetPage(SAVE_LOAD_PAGE_SKILL_BOARD);
+            menu = gSaveLoadMenuStorage;
+            break;
+        case 0x64:
+            seVoiceStartDefault(2);
+            skillBoardPageSetStep(5);
+            menu = gSaveLoadMenuStorage;
+            break;
+        }
+        if (menu->pages[SAVE_LOAD_PAGE_SKILL_BOARD].step == 8 && menu->autoplayTick >= 0xB5) {
+            skillBoardPageSetStep(6);
+        }
+    }
+    keyGuideUpdate();
+    stepValueTowardTarget(&gSaveLoadMenuStorage->primaryStep);
+    stepValueTowardTarget(&gSaveLoadMenuStorage->secondaryStep);
+    stepValueTowardTarget(&gSaveLoadMenuStorage->colorScaleStep);
+    /* the global itself: through menu the last test reuses the stored tick instead of reading it again */
+    if (gSaveLoadMenuStorage->openingTick < 0xFF) {
+        /* "* 2" loads the byte signed and shifts once */
+        gSaveLoadMenuStorage->openingTick += gVsyncsPerFrame << 1;
+        if (gSaveLoadMenuStorage->openingTick == 0x50) {
+            xglPadSetRepeat(0, 0xF000, 10, 3);
+        } else if (gSaveLoadMenuStorage->openingTick >= 0x62) {
+            recordClearEmpty();
+        }
+    }
+    if (gSaveLoadMenuStorage->openingTick >= 0x41) {
+        sheetUpdate();
+    }
+}
 
 s32 saveLoadMenuRun(s32 startOptions) {
     s8 savedVsyncsPerFrame;
@@ -3454,7 +3745,7 @@ s32 seStartEngine(s32 requested)
   {
     shardFieldInit(&gSaveLoadMenuStorage->voiceStartBlock);
     seVoiceStartDefault(0xB);
-    func_00226190(startOptions);
+    saveLoadMenuInit(startOptions);
     sequenceResult = saveLoadMenuLoop(startOptions);
     saveLoadMenuFree();
     isStarted = sequenceResult;
@@ -3466,7 +3757,7 @@ s32 seStartEngine(s32 requested)
    set swap command 0x1E (after an abort) or 5 is sent. Returns 0. */
 s32 saveLoadMenuLoop(s32 startOptions) {
     do {
-        func_0022FE10();
+        saveLoadMenuUpdate();
         if (statusHeaderTestFlags() != 0 || (GAME_LOOP_BLOCK->loopFlags & LOOP_FLAG_BIT26) != 0) {
             sefFlagSetBit26();
             gSaveLoadMenuStorage->startPending = 2;

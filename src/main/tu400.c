@@ -39,7 +39,6 @@ void slotLayoutPlaceAll(int value);
 void planeRingInit(void);
 void effectPoolInit(void);
 void sceneStateBlockClear(void);
-void mcModuleReset(void);
 void mcClearSetupStatus(void);
 void sheetStateReset(void);
 void planeSlotsReset(void);

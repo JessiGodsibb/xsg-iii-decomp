@@ -2,10 +2,14 @@
 #ifndef INCLUDE_MAIN_TU055_H
 #define INCLUDE_MAIN_TU055_H
 
+#include "shared.h"
+
 /* Declarations owned by main/tu055 (the pool block tags). A pool block's tag header sits 0x40 bytes before its
  * payload; these take and return the payload address. */
 
 void poolBlockWalkReport(void);
+/* The largest free pool block in bytes (0 when none, or when the list holds an unknown block). */
+u32 func_001B6840(void);
 void *poolBlockAlloc(int size);
 void poolBlockFree(void *payload);
 int poolBlockTagWordGet(void *payloadAddr, int fieldNumber);

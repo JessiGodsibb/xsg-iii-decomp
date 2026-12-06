@@ -684,7 +684,6 @@ void xcBlockFlagsRefresh(void) {
     xcBlockFlagsReset(D_005FA580);
 }
 
-s32 mcModuleReset();
 s32 stateSlotKeyLookup();
 
 void initStateTable(void) {

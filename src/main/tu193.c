@@ -251,7 +251,6 @@ void streamPlayerShutdown(void) {
 }
 
 s32 saveStateIndexGet(void);
-void mcModuleReset(void);
 void setStreamActive(s32 enableStream);
 void xglPadSetRepeat(s32 a, s32 b, s32 c, s32 d);
 extern u16 gStreamTrackTable[][4];

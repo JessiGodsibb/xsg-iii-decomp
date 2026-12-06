@@ -214,7 +214,6 @@ void movieStepIfActive(void);
 void XenoActorDisp(void);
 void statusBlockFrameUpdate(void);
 void shardFieldInit(void *field);
-void mcModuleReset(void);
 void seVoiceSceneEnter(s32 scene);
 void xglPadSetRepeat(s32 port, s32 mask, s32 delay, s32 interval);
 

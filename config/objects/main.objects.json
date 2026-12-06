@@ -79617,9 +79617,9 @@
     },
     {
      "binding": "GLOBAL",
-     "name": "func_00226190",
+     "name": "saveLoadMenuInit",
      "size": 1992,
-     "splat_name": "func_00226190",
+     "splat_name": "saveLoadMenuInit",
      "va": "0x00226190",
      "name_basis": "address",
      "provenance": "estimated"
@@ -80031,9 +80031,9 @@
     },
     {
      "binding": "GLOBAL",
-     "name": "func_0022FE10",
+     "name": "saveLoadMenuUpdate",
      "size": 1032,
-     "splat_name": "func_0022FE10",
+     "splat_name": "saveLoadMenuUpdate",
      "va": "0x0022fe10",
      "name_basis": "address",
      "provenance": "estimated"
