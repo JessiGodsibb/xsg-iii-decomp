@@ -4,7 +4,6 @@
 #include "gs.h"
 
 extern unsigned char gFontBuffer[];
-void xglFontQueueTextureBind(u8 *fontBuffer);
 
 void xglFontFreeBuffer(void) {
     if (gFontBuffer != 0) {
@@ -357,9 +356,9 @@ s32 xglFontDrawCharScaled(u16 x, u16 y, s8 character, s32 scale) {
 }
 
 /* Draws a string from (x, y) at the given scale and returns its width in pixels. */
-s32 xglFontDrawStringScaled(u16 x, u16 y, char *text, s32 scale) {
+s32 xglFontDrawStringScaled(u16 x, u16 y, s8 *text, s32 scale) {
     s32 advanceTotal;
-    char *cursor;
+    s8 *cursor;
 
     advanceTotal = 0;
     cursor = text;
@@ -382,7 +381,7 @@ void xglFontDrawRightAligned16(s32 baseX, s32 baseY, s8 *text, s32 scale) {
 }
 
 /* Same as xglFontDrawRightAligned16 with half a glyph cell of shift (8 instead of 16). */
-s32 xglFontDrawRightAlignedHalfCell(s32 baseX, s32 baseY, char *text, s32 scale) {
+s32 xglFontDrawRightAlignedHalfCell(s32 baseX, s32 baseY, s8 *text, s32 scale) {
     s32 x;
     s32 y;
 
