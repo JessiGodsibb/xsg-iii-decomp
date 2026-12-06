@@ -79714,27 +79714,27 @@
     },
     {
      "binding": "GLOBAL",
-     "name": "func_00226958",
+     "name": "saveLoadMenuFree",
      "size": 160,
-     "splat_name": "func_00226958",
+     "splat_name": "saveLoadMenuFree",
      "va": "0x00226958",
      "name_basis": "address",
      "provenance": "estimated"
     },
     {
      "binding": "GLOBAL",
-     "name": "func_002269F8",
+     "name": "saveLoadMenuDraw",
      "size": 1308,
-     "splat_name": "func_002269F8",
+     "splat_name": "saveLoadMenuDraw",
      "va": "0x002269f8",
      "name_basis": "address",
      "provenance": "estimated"
     },
     {
      "binding": "GLOBAL",
-     "name": "func_00226F18",
+     "name": "saveLoadMenuSetPage",
      "size": 1332,
-     "splat_name": "func_00226F18",
+     "splat_name": "saveLoadMenuSetPage",
      "va": "0x00226f18",
      "name_basis": "address",
      "provenance": "estimated"
@@ -79750,27 +79750,27 @@
     },
     {
      "binding": "GLOBAL",
-     "name": "func_002277E0",
+     "name": "mainPageUpdate",
      "size": 596,
-     "splat_name": "func_002277E0",
+     "splat_name": "mainPageUpdate",
      "va": "0x002277e0",
      "name_basis": "address",
      "provenance": "estimated"
     },
     {
      "binding": "GLOBAL",
-     "name": "func_00227A38",
+     "name": "mainPageDraw",
      "size": 296,
-     "splat_name": "func_00227A38",
+     "splat_name": "mainPageDraw",
      "va": "0x00227a38",
      "name_basis": "address",
      "provenance": "estimated"
     },
     {
      "binding": "GLOBAL",
-     "name": "func_00227B60",
+     "name": "equipPageFillDetail",
      "size": 120,
-     "splat_name": "func_00227B60",
+     "splat_name": "equipPageFillDetail",
      "va": "0x00227b60",
      "name_basis": "address",
      "provenance": "estimated"
@@ -79786,36 +79786,36 @@
     },
     {
      "binding": "GLOBAL",
-     "name": "func_00227C40",
+     "name": "inventoryTableBuild",
      "size": 540,
-     "splat_name": "func_00227C40",
+     "splat_name": "inventoryTableBuild",
      "va": "0x00227c40",
      "name_basis": "address",
      "provenance": "estimated"
     },
     {
      "binding": "GLOBAL",
-     "name": "func_00227E60",
+     "name": "rosterEntriesMarkApplicable",
      "size": 500,
-     "splat_name": "func_00227E60",
+     "splat_name": "rosterEntriesMarkApplicable",
      "va": "0x00227e60",
      "name_basis": "address",
      "provenance": "estimated"
     },
     {
      "binding": "GLOBAL",
-     "name": "func_00228058",
+     "name": "rosterAnyCanEquip",
      "size": 180,
-     "splat_name": "func_00228058",
+     "splat_name": "rosterAnyCanEquip",
      "va": "0x00228058",
      "name_basis": "address",
      "provenance": "estimated"
     },
     {
      "binding": "GLOBAL",
-     "name": "func_00228110",
+     "name": "equipPageSelectItem",
      "size": 308,
-     "splat_name": "func_00228110",
+     "splat_name": "equipPageSelectItem",
      "va": "0x00228110",
      "name_basis": "address",
      "provenance": "estimated"
@@ -79831,18 +79831,18 @@
     },
     {
      "binding": "GLOBAL",
-     "name": "func_002282A0",
+     "name": "padButtonPressedIf",
      "size": 36,
-     "splat_name": "func_002282A0",
+     "splat_name": "padButtonPressedIf",
      "va": "0x002282a0",
      "name_basis": "address",
      "provenance": "estimated"
     },
     {
      "binding": "GLOBAL",
-     "name": "func_002282C8",
+     "name": "equipPageUpdate",
      "size": 2892,
-     "splat_name": "func_002282C8",
+     "splat_name": "equipPageUpdate",
      "va": "0x002282c8",
      "name_basis": "address",
      "provenance": "estimated"
@@ -79858,27 +79858,27 @@
     },
     {
      "binding": "GLOBAL",
-     "name": "func_00229828",
+     "name": "equipPageDrawPanel",
      "size": 3172,
-     "splat_name": "func_00229828",
+     "splat_name": "equipPageDrawPanel",
      "va": "0x00229828",
      "name_basis": "address",
      "provenance": "estimated"
     },
     {
      "binding": "GLOBAL",
-     "name": "func_0022A490",
+     "name": "equipPageDraw",
      "size": 892,
-     "splat_name": "func_0022A490",
+     "splat_name": "equipPageDraw",
      "va": "0x0022a490",
      "name_basis": "address",
      "provenance": "estimated"
     },
     {
      "binding": "GLOBAL",
-     "name": "func_0022A810",
+     "name": "statusPageCanConfirm",
      "size": 116,
-     "splat_name": "func_0022A810",
+     "splat_name": "statusPageCanConfirm",
      "va": "0x0022a810",
      "name_basis": "address",
      "provenance": "estimated"
@@ -79903,171 +79903,171 @@
     },
     {
      "binding": "GLOBAL",
-     "name": "func_0022AE58",
+     "name": "statusPageUpdate",
      "size": 1348,
-     "splat_name": "func_0022AE58",
+     "splat_name": "statusPageUpdate",
      "va": "0x0022ae58",
      "name_basis": "address",
      "provenance": "estimated"
     },
     {
      "binding": "GLOBAL",
-     "name": "func_0022B3A0",
+     "name": "statusPageSetStep",
      "size": 968,
-     "splat_name": "func_0022B3A0",
+     "splat_name": "statusPageSetStep",
      "va": "0x0022b3a0",
      "name_basis": "address",
      "provenance": "estimated"
     },
     {
      "binding": "GLOBAL",
-     "name": "func_0022B768",
+     "name": "statusPageDraw",
      "size": 2500,
-     "splat_name": "func_0022B768",
+     "splat_name": "statusPageDraw",
      "va": "0x0022b768",
      "name_basis": "address",
      "provenance": "estimated"
     },
     {
      "binding": "GLOBAL",
-     "name": "func_0022C130",
+     "name": "rosterOrderPageUpdate",
      "size": 776,
-     "splat_name": "func_0022C130",
+     "splat_name": "rosterOrderPageUpdate",
      "va": "0x0022c130",
      "name_basis": "address",
      "provenance": "estimated"
     },
     {
      "binding": "GLOBAL",
-     "name": "func_0022C438",
+     "name": "rosterOrderPageSetStep",
      "size": 1088,
-     "splat_name": "func_0022C438",
+     "splat_name": "rosterOrderPageSetStep",
      "va": "0x0022c438",
      "name_basis": "address",
      "provenance": "estimated"
     },
     {
      "binding": "GLOBAL",
-     "name": "func_0022C878",
+     "name": "rosterOrderPageDraw",
      "size": 192,
-     "splat_name": "func_0022C878",
+     "splat_name": "rosterOrderPageDraw",
      "va": "0x0022c878",
      "name_basis": "address",
      "provenance": "estimated"
     },
     {
      "binding": "GLOBAL",
-     "name": "func_0022C938",
+     "name": "itemPageListBuild",
      "size": 644,
-     "splat_name": "func_0022C938",
+     "splat_name": "itemPageListBuild",
      "va": "0x0022c938",
      "name_basis": "address",
      "provenance": "estimated"
     },
     {
      "binding": "GLOBAL",
-     "name": "func_0022CBC0",
+     "name": "itemPageUpdate",
      "size": 1544,
-     "splat_name": "func_0022CBC0",
+     "splat_name": "itemPageUpdate",
      "va": "0x0022cbc0",
      "name_basis": "address",
      "provenance": "estimated"
     },
     {
      "binding": "GLOBAL",
-     "name": "func_0022D1C8",
+     "name": "itemPageSetStep",
      "size": 888,
-     "splat_name": "func_0022D1C8",
+     "splat_name": "itemPageSetStep",
      "va": "0x0022d1c8",
      "name_basis": "address",
      "provenance": "estimated"
     },
     {
      "binding": "GLOBAL",
-     "name": "func_0022D540",
+     "name": "itemPageDraw",
      "size": 1068,
-     "splat_name": "func_0022D540",
+     "splat_name": "itemPageDraw",
      "va": "0x0022d540",
      "name_basis": "address",
      "provenance": "estimated"
     },
     {
      "binding": "GLOBAL",
-     "name": "func_0022D970",
+     "name": "etherPageListBuild",
      "size": 392,
-     "splat_name": "func_0022D970",
+     "splat_name": "etherPageListBuild",
      "va": "0x0022d970",
      "name_basis": "address",
      "provenance": "estimated"
     },
     {
      "binding": "GLOBAL",
-     "name": "func_0022DAF8",
+     "name": "etherPageUpdate",
      "size": 1060,
-     "splat_name": "func_0022DAF8",
+     "splat_name": "etherPageUpdate",
      "va": "0x0022daf8",
      "name_basis": "address",
      "provenance": "estimated"
     },
     {
      "binding": "GLOBAL",
-     "name": "func_0022DF20",
+     "name": "etherPageSetStep",
      "size": 1020,
-     "splat_name": "func_0022DF20",
+     "splat_name": "etherPageSetStep",
      "va": "0x0022df20",
      "name_basis": "address",
      "provenance": "estimated"
     },
     {
      "binding": "GLOBAL",
-     "name": "func_0022E320",
+     "name": "etherPageDraw",
      "size": 696,
-     "splat_name": "func_0022E320",
+     "splat_name": "etherPageDraw",
      "va": "0x0022e320",
      "name_basis": "address",
      "provenance": "estimated"
     },
     {
      "binding": "GLOBAL",
-     "name": "func_0022E5D8",
+     "name": "skillBoardPageListBuild",
      "size": 360,
-     "splat_name": "func_0022E5D8",
+     "splat_name": "skillBoardPageListBuild",
      "va": "0x0022e5d8",
      "name_basis": "address",
      "provenance": "estimated"
     },
     {
      "binding": "GLOBAL",
-     "name": "func_0022E740",
+     "name": "skillBoardPageUpdate",
      "size": 2012,
-     "splat_name": "func_0022E740",
+     "splat_name": "skillBoardPageUpdate",
      "va": "0x0022e740",
      "name_basis": "address",
      "provenance": "estimated"
     },
     {
      "binding": "GLOBAL",
-     "name": "func_0022EF20",
+     "name": "skillBoardPageSetStep",
      "size": 1400,
-     "splat_name": "func_0022EF20",
+     "splat_name": "skillBoardPageSetStep",
      "va": "0x0022ef20",
      "name_basis": "address",
      "provenance": "estimated"
     },
     {
      "binding": "GLOBAL",
-     "name": "func_0022F498",
+     "name": "skillBoardPageDraw",
      "size": 1140,
-     "splat_name": "func_0022F498",
+     "splat_name": "skillBoardPageDraw",
      "va": "0x0022f498",
      "name_basis": "address",
      "provenance": "estimated"
     },
     {
      "binding": "GLOBAL",
-     "name": "func_0022F910",
+     "name": "voicePageUpdate",
      "size": 744,
-     "splat_name": "func_0022F910",
+     "splat_name": "voicePageUpdate",
      "va": "0x0022f910",
      "name_basis": "address",
      "provenance": "estimated"
@@ -80128,9 +80128,9 @@
     },
     {
      "binding": "GLOBAL",
-     "name": "func_00230218",
+     "name": "saveLoadMenuRun",
      "size": 148,
-     "splat_name": "func_00230218",
+     "splat_name": "saveLoadMenuRun",
      "va": "0x00230218",
      "name_basis": "address",
      "provenance": "estimated"
@@ -80146,9 +80146,9 @@
     },
     {
      "binding": "GLOBAL",
-     "name": "func_00230348",
+     "name": "saveLoadMenuLoop",
      "size": 232,
-     "splat_name": "func_00230348",
+     "splat_name": "saveLoadMenuLoop",
      "va": "0x00230348",
      "name_basis": "address",
      "provenance": "estimated"

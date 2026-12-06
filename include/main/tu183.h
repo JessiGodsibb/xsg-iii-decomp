@@ -122,86 +122,86 @@ extern s8 gSeStartInProgress;
 /* 0x00226100 */ s32 seEngineAllocate(s32 startOptions);
 /* builds every table, sets the callbacks and opens page 0: saveLoadMenuInit */
 /* 0x00226190 */ void func_00226190(s32 startOptions);
-/* stores the three cursors in gSaveGameHeader and frees the block: saveLoadMenuFree */
-/* 0x00226958 */ void func_00226958(void);
-/* CompletionCallback: draws the frame (pages, roster bars, prompt, help): saveLoadMenuDraw */
-/* 0x002269F8 */ void func_002269F8(void);
-/* makes page current and enters it: saveLoadMenuSetPage */
-/* 0x00226F18 */ void func_00226F18(s32 page);
+/* stores the three cursors in gSaveGameHeader and frees the block */
+/* 0x00226958 */ void saveLoadMenuFree(void);
+/* CompletionCallback: draws the frame (pages, roster bars, prompt, help) */
+/* 0x002269F8 */ void saveLoadMenuDraw(void);
+/* makes page current and enters it */
+/* 0x00226F18 */ void saveLoadMenuSetPage(s32 page);
 /* leaves the current page for page (main list stepped): saveLoadMenuSwitchPage */
 /* 0x00227450 */ void func_00227450(s32 page);
-/* SaveLoadPageUpdate of page 0: mainPageUpdate */
-/* 0x002277E0 */ void func_002277E0(s32 status, s32 statusBits);
-/* SaveLoadPageDraw of page 0: mainPageDraw */
-/* 0x00227A38 */ void func_00227A38(s32 rawAlpha);
-/* equipMenuTableFill for the selected roster entry and slot: equipPageFillDetail */
-/* 0x00227B60 */ void func_00227B60(void);
+/* SaveLoadPageUpdate of page 0 */
+/* 0x002277E0 */ void mainPageUpdate(s32 status, s32 statusBits);
+/* SaveLoadPageDraw of page 0 */
+/* 0x00227A38 */ void mainPageDraw(s32 rawAlpha);
+/* equipMenuTableFill for the selected roster entry and slot */
+/* 0x00227B60 */ void equipPageFillDetail(void);
 /* 0x00227BD8 */ void movieStartPlayback(char *sheetText, s32 audioTrack);
-/* fills table with (category << 8) | item keys: inventoryTableBuild */
-/* 0x00227C40 */ void func_00227C40(PagedTable *table, s32 recentOnly, s32 roster);
-/* marks the roster entries the table's current item applies to; null clears the marks: rosterEntriesMarkApplicable */
-/* 0x00227E60 */ void func_00227E60(PagedTable *table);
-/* 1 when any entry of either roster can equip the item: rosterAnyCanEquip */
-/* 0x00228058 */ s32 func_00228058(s32 category, s32 itemId);
-/* opens the equip page on the item (category << 8) | item: equipPageSelectItem */
-/* 0x00228110 */ void func_00228110(u32 itemKey);
+/* fills table with (category << 8) | item keys */
+/* 0x00227C40 */ void inventoryTableBuild(PagedTable *table, s32 recentOnly, s32 roster);
+/* marks the roster entries the table's current item applies to; null clears the marks */
+/* 0x00227E60 */ void rosterEntriesMarkApplicable(PagedTable *table);
+/* 1 when any entry of either roster can equip the item */
+/* 0x00228058 */ s32 rosterAnyCanEquip(s32 category, s32 itemId);
+/* opens the equip page on the item (category << 8) | item */
+/* 0x00228110 */ void equipPageSelectItem(u32 itemKey);
 /* 0x00228248 */ void statusReadSync(u8 *statusOut, s32 statusIndex);
-/* enabled && (gPadDataPressed[0] & 0x1F): padDirectionPressedIf. Parameter is s32, not u8: the asm never masks
-   it on entry, which a u8 parameter would. */
-/* 0x002282A0 */ s32 func_002282A0(s32 enabled);
-/* SaveLoadPageUpdate of page 4: equipPageUpdate */
-/* 0x002282C8 */ void func_002282C8(s32 status, s32 statusBits);
+/* 1 when enabled is nonzero and L2, R2, L1, R1 or TRIANGLE is pressed on pad 0. Parameter is s32, not u8: the asm
+   never masks it on entry, which a u8 parameter would. */
+/* 0x002282A0 */ s32 padButtonPressedIf(s32 enabled);
+/* SaveLoadPageUpdate of page 4 */
+/* 0x002282C8 */ void equipPageUpdate(s32 status, s32 statusBits);
 /* enters step 1..12 of page 4: equipPageSetStep */
 /* 0x00228E18 */ void func_00228E18(s32 step);
-/* draws an equip page: equipPageDrawPanel */
-/* 0x00229828 */ void func_00229828(u8 rawAlpha, SaveLoadPage *page, PagedTable *rosterTable,
+/* draws an equip page */
+/* 0x00229828 */ void equipPageDrawPanel(u8 rawAlpha, SaveLoadPage *page, PagedTable *rosterTable,
                                     BattleStats *savedStats);
-/* SaveLoadPageDraw of page 4: equipPageDraw */
-/* 0x0022A490 */ void func_0022A490(s32 rawAlpha);
-/* 1 when page 5's selection can be confirmed (list kind of selectedEntry, choice 0): page5CanConfirm */
-/* 0x0022A810 */ s32 func_0022A810(void);
-/* 1 when one record 1..0x3C holds the pair (kind, id) for character 1..12: page5EntryFind */
+/* SaveLoadPageDraw of page 4 */
+/* 0x0022A490 */ void equipPageDraw(s32 rawAlpha);
+/* 1 when page 5's selection can be confirmed (list kind of selectedEntry, choice 0) */
+/* 0x0022A810 */ s32 statusPageCanConfirm(void);
+/* 1 when one record 1..0x3C holds the pair (kind, id) for character 1..12: statusPageEntryFind */
 /* 0x0022A888 */ s32 func_0022A888(s32 character, s32 kind, s32 id);
-/* fills pages[5].detailTable for a D_003E6E80 kind: page5ListBuild */
+/* fills pages[5].detailTable for a gStatusPageListKinds kind: statusPageListBuild */
 /* 0x0022A928 */ void func_0022A928(s32 listKind);
-/* SaveLoadPageUpdate of page 5: page5Update */
-/* 0x0022AE58 */ void func_0022AE58(s32 status, s32 statusBits);
-/* enters a step of page 5: page5SetStep */
-/* 0x0022B3A0 */ void func_0022B3A0(s32 step);
-/* SaveLoadPageDraw of page 5: page5Draw */
-/* 0x0022B768 */ void func_0022B768(s32 rawAlpha);
-/* SaveLoadPageUpdate of page 6: rosterOrderPageUpdate */
-/* 0x0022C130 */ void func_0022C130(s32 status, s32 statusBits);
-/* enters a step of page 6: rosterOrderPageSetStep */
-/* 0x0022C438 */ void func_0022C438(s32 step);
-/* SaveLoadPageDraw of page 6: rosterOrderPageDraw */
-/* 0x0022C878 */ void func_0022C878(s32 rawAlpha);
-/* fills pages[1].detailTable from collectedIds: page1ListBuild */
-/* 0x0022C938 */ void func_0022C938(void);
-/* SaveLoadPageUpdate of page 1: page1Update */
-/* 0x0022CBC0 */ void func_0022CBC0(s32 status, s32 statusBits);
-/* enters a step of page 1: page1SetStep */
-/* 0x0022D1C8 */ void func_0022D1C8(s32 step);
-/* SaveLoadPageDraw of page 1: page1Draw */
-/* 0x0022D540 */ void func_0022D540(s32 rawAlpha);
-/* fills pages[2].table from characterSlotValuesCollect: page2ListBuild */
-/* 0x0022D970 */ void func_0022D970(void);
-/* SaveLoadPageUpdate of page 2: page2Update */
-/* 0x0022DAF8 */ void func_0022DAF8(s32 status, s32 statusBits);
-/* enters a step of page 2: page2SetStep */
-/* 0x0022DF20 */ void func_0022DF20(s32 step);
-/* SaveLoadPageDraw of page 2: page2Draw */
-/* 0x0022E320 */ void func_0022E320(s32 rawAlpha);
-/* fills pages[3].detailTable for cameraActor's page and row: skillBoardPageListFill */
-/* 0x0022E5D8 */ void func_0022E5D8(void);
-/* SaveLoadPageUpdate of page 3: skillBoardPageUpdate */
-/* 0x0022E740 */ void func_0022E740(s32 status, s32 statusBits);
-/* enters a step of page 3: skillBoardPageSetStep */
-/* 0x0022EF20 */ void func_0022EF20(s32 step);
-/* SaveLoadPageDraw of page 3: skillBoardPageDraw */
-/* 0x0022F498 */ void func_0022F498(s32 rawAlpha);
-/* SaveLoadPageUpdate of page 9 (vibration, stream mode): voicePageUpdate */
-/* 0x0022F910 */ void func_0022F910(s32 status, s32 statusBits);
+/* SaveLoadPageUpdate of page 5 */
+/* 0x0022AE58 */ void statusPageUpdate(s32 status, s32 statusBits);
+/* enters a step of page 5 */
+/* 0x0022B3A0 */ void statusPageSetStep(s32 step);
+/* SaveLoadPageDraw of page 5 */
+/* 0x0022B768 */ void statusPageDraw(s32 rawAlpha);
+/* SaveLoadPageUpdate of page 6 */
+/* 0x0022C130 */ void rosterOrderPageUpdate(s32 status, s32 statusBits);
+/* enters a step of page 6 */
+/* 0x0022C438 */ void rosterOrderPageSetStep(s32 step);
+/* SaveLoadPageDraw of page 6 */
+/* 0x0022C878 */ void rosterOrderPageDraw(s32 rawAlpha);
+/* fills pages[1].detailTable from collectedIds */
+/* 0x0022C938 */ void itemPageListBuild(void);
+/* SaveLoadPageUpdate of page 1 */
+/* 0x0022CBC0 */ void itemPageUpdate(s32 status, s32 statusBits);
+/* enters a step of page 1 */
+/* 0x0022D1C8 */ void itemPageSetStep(s32 step);
+/* SaveLoadPageDraw of page 1 */
+/* 0x0022D540 */ void itemPageDraw(s32 rawAlpha);
+/* fills pages[2].table from characterSlotValuesCollect */
+/* 0x0022D970 */ void etherPageListBuild(void);
+/* SaveLoadPageUpdate of page 2 */
+/* 0x0022DAF8 */ void etherPageUpdate(s32 status, s32 statusBits);
+/* enters a step of page 2 */
+/* 0x0022DF20 */ void etherPageSetStep(s32 step);
+/* SaveLoadPageDraw of page 2 */
+/* 0x0022E320 */ void etherPageDraw(s32 rawAlpha);
+/* fills pages[3].detailTable for cameraActor's page and row */
+/* 0x0022E5D8 */ void skillBoardPageListBuild(void);
+/* SaveLoadPageUpdate of page 3 */
+/* 0x0022E740 */ void skillBoardPageUpdate(s32 status, s32 statusBits);
+/* enters a step of page 3 */
+/* 0x0022EF20 */ void skillBoardPageSetStep(s32 step);
+/* SaveLoadPageDraw of page 3 */
+/* 0x0022F498 */ void skillBoardPageDraw(s32 rawAlpha);
+/* SaveLoadPageUpdate of page 9 (vibration, stream mode) */
+/* 0x0022F910 */ void voicePageUpdate(s32 status, s32 statusBits);
 /* 0x0022FBF8 */ void seVoiceDrawAlpha(s32 rawAlpha);
 /* 0x0022FC60 */ void seVoiceRestart(s32 status, s32 statusBits);
 /* 0x0022FCF0 */ void seFontApplyAlpha(s32 rawAlpha);
@@ -209,10 +209,10 @@ extern s8 gSeStartInProgress;
 /* 0x0022FDC0 */ void seFontApplyFullAlpha(s32 rawAlpha);
 /* one frame of input, page update and fades: saveLoadMenuUpdate */
 /* 0x0022FE10 */ void func_0022FE10(void);
-/* VM entry: pool, seStartEngine, gSeStartInProgress follow-up: saveLoadMenuRun */
-/* 0x00230218 */ s32 func_00230218(s32 startOptions);
+/* VM entry: pool, seStartEngine, gSeStartInProgress follow-up */
+/* 0x00230218 */ s32 saveLoadMenuRun(s32 startOptions);
 /* 0x002302B0 */ s32 seStartEngine(s32 requested);
-/* frame loop until startPending; returns 0: saveLoadMenuLoop */
-/* 0x00230348 */ s32 func_00230348(s32 startOptions);
+/* frame loop until startPending; returns 0 */
+/* 0x00230348 */ s32 saveLoadMenuLoop(s32 startOptions);
 
 #endif /* INCLUDE_MAIN_TU183_H */

@@ -918,7 +918,7 @@ void func_001BBBB8();
 void cameraCaptureOrRestoreSlots();
 void soundDriverSetOutputMode();
 void soundSlotSetLevelIfStill();
-void func_00230218();
+void saveLoadMenuRun();
 void scratchpadSendCmd0A();
 void func_001BD730(AlignedVector4 *savedVector);
 void sefStartCurrentEffect();
@@ -973,7 +973,7 @@ void func_001BD450() {
             cameraCaptureOrRestoreSlots(1);
             soundDriverSetOutputMode(1);
             soundSlotSetLevelIfStill(1, 1);
-            func_00230218(((s32) slot->flags >> 8) & 1);
+            saveLoadMenuRun(((s32) slot->flags >> 8) & 1);
             cameraCaptureOrRestoreSlots(0);
             soundDriverSetOutputMode(0);
             soundSlotSetLevelIfStill(1, 0);

@@ -309,10 +309,10 @@ s32 vmSetRosterTableFlag(s32 vmThread) {
     return 1;
 }
 
-s32 func_00230218(s32);
+s32 saveLoadMenuRun(s32);
 s32 cameraCaptureOrRestoreSlots(s32);
 
-/* VM native: builds the roster flags from the current roster index and an optional shifted bit, then calls func_00230218 between cameraCaptureOrRestoreSlots(1) and cameraCaptureOrRestoreSlots(0). */
+/* VM native: builds the roster flags from the current roster index and an optional shifted bit, then calls saveLoadMenuRun between cameraCaptureOrRestoreSlots(1) and cameraCaptureOrRestoreSlots(0). */
 s32 vmSetRosterFlagsFromArgs(s32 vmThread) {
     extern s32 VM_PLUGIN_CNT_GET(s32);
     extern s32 vmArgGet(s32, s32);
@@ -331,7 +331,7 @@ s32 vmSetRosterFlagsFromArgs(s32 vmThread) {
         }
     }
     cameraCaptureOrRestoreSlots(1);
-    func_00230218(rosterFlags);
+    saveLoadMenuRun(rosterFlags);
     cameraCaptureOrRestoreSlots(0);
     return 1;
 }
