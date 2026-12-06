@@ -39,11 +39,11 @@ struct SoundCommand {
     };
 };
 
-extern s16 D_00551410;
-extern s16 D_00551412;
-extern s16 D_00551414;
-extern s16 D_00551416;
-extern struct SoundCommand D_005A63B0[SOUND_RING_SIZE];
+static s16 D_00551410;
+static s16 D_00551412;
+static s16 D_00551414;
+static s16 D_00551416;
+static struct SoundCommand D_005A63B0[SOUND_RING_SIZE];
 
 /* Appends one command record to the 32-entry ring at D_005A63B0 (write index D_00551410, count D_00551414).
    Returns 1 when stored, 0 when the ring is full. */
@@ -64,9 +64,9 @@ s16 soundStateGetCounter(void) {
     return D_00551414;
 }
 
-extern s32 D_00551418;
-extern s32 D_0055141C;
-extern s32 D_00551420;
+static s32 D_00551418;
+static s32 D_0055141C;
+static s32 D_00551420;
 void *memset();
 
 void soundStateReset(void) {
@@ -247,3 +247,14 @@ s32 soundDriverSetMode(s32 requestedMode)
   soundCommandPush(&command);
   return 1;
 }
+
+/* .bss/.sbss, autobss: the uninitialized data of this file, in address order. */
+static s16 D_00551410;
+static s16 D_00551412;
+static s16 D_00551414;
+static s16 D_00551416;
+static s32 D_00551418;
+static s32 D_0055141C;
+static s32 D_00551420;
+static struct SoundCommand D_005A63B0[SOUND_RING_SIZE];
+u64 D_005A64B0[162];

@@ -86,5 +86,6 @@ void VibrationEngine(void)
     }
 }
 
-/* The movie flag bytes (gMovieFlagBytes, read by scriptMovieFlagByteGet in tu091) start at 0x4B34D4 inside this array. */
-signed char D_004B34C0[176] = { 0 };
+/* D_004B34C0 is a label inside PadData (PadData[0] + 0x50, defined in xgl_pad.c); the movie flag bytes
+   (gMovieFlagBytes, read by scriptMovieFlagByteGet in tu091) start at 0x4B34D4 inside it. */
+extern signed char D_004B34C0[176];

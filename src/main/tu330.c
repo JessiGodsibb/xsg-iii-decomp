@@ -42,7 +42,7 @@ typedef struct SlotLightOutput {
     unsigned char unmodeled_9C[0xE4];
 } SlotLightOutput;
 
-extern SlotLightOutput D_007E7C80;
+static SlotLightOutput D_007E7C80;
 
 /* Zeroes the first 288 bytes (18 quadwords) of an output block with sq stores. */
 static inline void SlotOutputClear(SlotLightOutput *output) {
@@ -157,3 +157,6 @@ SlotLightOutput *slotLightFindNearest(const SlotLightOwner *owner) {
     }
     return slotLightOutputCompute(owner, &D_004AE160.slots[bestIndex], &D_004AE160.records[bestIndex]);
 }
+
+/* .bss, autobss: the uninitialized data of this file, in address order. */
+static SlotLightOutput D_007E7C80;

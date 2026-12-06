@@ -108,7 +108,7 @@ void xglLightPrepare(void) {
         : "memory")
 
 extern s32 gXglLightDefaultsCached;
-extern XglLightSet gXglLightDefaultSet;
+static XglLightSet gXglLightDefaultSet;
 
 /* The light set with a 4-aligned view direction: the copy into the cache tests the pointers' alignment at run time,
  * while the copy out of the 16-aligned cache is a plain doubleword loop. */
@@ -595,7 +595,7 @@ int xglLightConeColor(Vector4 *color, Vector4 *lightDirection, XglLightKey *key,
 }
 
 /* The global colour scale of the light bank. */
-extern Vector4 xglLightColorScale;
+static Vector4 xglLightColorScale;
 
 Vector4 *xglLightBankGet(void) {
     if (xglLightBankValid != 0) {
@@ -657,6 +657,9 @@ void *memset(void *destination, int value, unsigned int size);
 /* The key axis (0, 0, -1, 1) a light set build starts every key from; like xglLightConeEdgeTemplate it is
  * copied from its own .rodata item (the same initialiser in C would be shared with xglLightSpotColor's). */
 extern const DoublewordAlignedVector4 xglLightKeyAxisTemplate;
+/* .rodata of xgl_light_030 at 0x005412E0 and 0x005412F0, after the spot colour constant (D_005412D0). */
+const DoublewordAlignedVector4 xglLightConeEdgeTemplate = { 0.0f, 1.0f, 0.0f, 1.0f };
+const DoublewordAlignedVector4 xglLightKeyAxisTemplate = { 0.0f, 0.0f, -1.0f, 1.0f };
 void pxySetColorScale(Vector4 *color);
 
 /* Builds the light set of a receiver from the keys of a light pack. The keys
@@ -871,3 +874,11 @@ void xglLightSlotsApply(f32 curveTime) {
         }
     }
 }
+
+/* .bss, autobss: the uninitialized data of this file, in address order. */
+/* .sdata and .bss of xgl_light_030 (0x005511F0.., 0x008BBFD0..), in address order. */
+s32 gXglLightDefaultsCached = 0;
+s32 xglLightBankValid = 0;
+XglLightSlot xglLightSlotTable[XGL_LIGHT_SLOT_TABLE_COUNT];
+static XglLightSet gXglLightDefaultSet;
+static Vector4 xglLightColorScale;

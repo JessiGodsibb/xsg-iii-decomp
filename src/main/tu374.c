@@ -622,7 +622,6 @@ typedef struct SeVoiceSprite {
     s32 linked;            /* +0x34 */
 } SeVoiceSprite;
 
-extern f32 seVoiceSpriteFadeStep;
 void *xglStudioGetActiveCamera(void);
 void _CurMatrixSet(void *matrix);
 void _CurSetViewScaleTrans(void *scale, void *translation);
@@ -649,7 +648,7 @@ void seVoiceSpriteUpdate(SeVoiceSprite *sprite) {
         if (phase <= 16.0f) {
             sprite->fadeLevel = 128.0f;
         } else if (60.0f < phase) {
-            sprite->fadeLevel -= seVoiceSpriteFadeStep;
+            sprite->fadeLevel -= 5.818182f;
             if (sprite->fadeLevel < 0.0f) {
                 sprite->fadeLevel = 0.0f;
                 sprite->linked = 0;
@@ -1679,6 +1678,7 @@ SeVoiceBank seVoiceBank[1];
 SeVoiceState D_005EF3E0[1];
 u32 gSceneLinkStateStorage[9];
 
+u8 gSceneLinkMode;
 u8 gSceneLinkPhase[11];
 
 s32 seVoiceHeaderBytes[1] = { 0x000F0F12 };
@@ -1698,3 +1698,5 @@ f32 seVoiceCursorStartPos[72] = {
 };
 
 SeVoiceCursor seVoiceCursor[1];
+
+/* .bss, autobss: the uninitialized data of this file, in address order. */

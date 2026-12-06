@@ -74,7 +74,7 @@ extern unsigned char gCameraSourcePointers[];
 
 #define gPointRef (*(PointRef *) gCameraSourcePointers)
 
-extern f32 D_0055139C;
+static f32 D_0055139C;
 static f32 gCameraRefDistance;
 static f32 gCameraRefScale;
 f32 xglPointLength(void *cameraPoint, void *to);
@@ -198,3 +198,6 @@ EffcamNative gEffcamNativeTable[] = {
 };
 
 unsigned char gCameraCornerTables[256] = { 0 };
+
+/* .sbss, autobss: the uninitialized data of this file, in address order. */
+static f32 D_0055139C;

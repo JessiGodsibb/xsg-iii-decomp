@@ -921,3 +921,6 @@ s32 gPlaneRingRowCountPrev = 0;
 unsigned char D_00609250[192];
 unsigned char D_00609310[9068];
 unsigned char gRecordWordStorage[10756];
+
+/* .sbss, autobss: the uninitialized data of this file, in address order. */
+float gPlaneRingPhase;

@@ -265,12 +265,9 @@ int tiDynamicsNodeParentIndex(TiMRPackage *mrPackage, int nodeIndex) {
     return -1;
 }
 
-extern const float D_005501DC;
-extern const float D_005501E0;
-extern const float D_005501E4;
 
 /* Writes the orientation of node nodeIndex into outVector and returns 1; returns 0 for index 0, for the skip range
- * and when the absolute sum of the orientation is below the threshold of its table (D_005501DC, E0, E4). */
+ * and when the absolute sum of the orientation is below the threshold of its table (0.0001f). */
 int tiDynamicsNodeOrientation(TiMRPackage *mrPackage, int nodeIndex, Vector4 *outVector) {
     TiHrcData *hrcData;
     TiHrcJoint *joint;
@@ -290,7 +287,7 @@ int tiDynamicsNodeOrientation(TiMRPackage *mrPackage, int nodeIndex, Vector4 *ou
         joint = &hrcData->joints[nodeIndex - 2];
         if (__builtin_fabsf(joint->orient[0]) + __builtin_fabsf(joint->orient[1]) +
                 __builtin_fabsf(joint->orient[2]) <
-            D_005501DC) {
+            0.0001f) {
             return 0;
         }
         outVector->x = joint->orient[0];
@@ -303,7 +300,7 @@ int tiDynamicsNodeOrientation(TiMRPackage *mrPackage, int nodeIndex, Vector4 *ou
         secondJoint = HRC_TABLE(hrcData, joint2Offset, TiHrcJoint) + (nodeIndex - tableStart);
         if (__builtin_fabsf(secondJoint->orient[0]) + __builtin_fabsf(secondJoint->orient[1]) +
                 __builtin_fabsf(secondJoint->orient[2]) <
-            D_005501E0) {
+            0.0001f) {
             return 0;
         }
         outVector->x = secondJoint->orient[0];
@@ -329,7 +326,7 @@ int tiDynamicsNodeOrientation(TiMRPackage *mrPackage, int nodeIndex, Vector4 *ou
         }
         if (__builtin_fabsf(dynamicsRecord->orient[0]) + __builtin_fabsf(dynamicsRecord->orient[1]) +
                 __builtin_fabsf(dynamicsRecord->orient[2]) <
-            D_005501E4) {
+            0.0001f) {
             return 0;
         }
         outVector->x = dynamicsRecord->orient[0];

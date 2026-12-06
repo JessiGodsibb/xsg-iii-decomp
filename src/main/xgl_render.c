@@ -383,6 +383,59 @@ int ScanLineInterpolate = 0;
 volatile unsigned int gVsyncsSinceFlip = 0;
 s32 xglRenderIoActive = 0;
 
+/* .data of xgl_render (0x004C7E40..0x004C83A8, the GS packet templates and the render state), in address order. */
+u64 D_004C7E40[12] = {
+    0x1000000000008004ULL, 14, 0x80E0000081C00ULL, 80, 0, 81, 0x1C000000200ULL, 82,
+    2, 83, 0, 0
+};
+/* The movie TEX0 packet (13 quadwords): xglRenderMovieTex0Send sends the first 4, then 7 from quadword 6. */
+u64 xglRenderMovieTex0Packet[13][2] = {
+    { 0xB0AB400000008001ULL, 0x53531EEEEEEULL },
+    { 0, 63 },
+    { 0x6FC007FC00AULL, 8 },
+    { 96, 20 },
+    { 0, 6 },
+    { 0x101000000ULL, 78 },
+    { 0x31001ULL, 71 },
+    { 0x4000000064ULL, 66 },
+    { 0x8000000080ULL, 0x8000000080ULL },
+    { 0x1000000000ULL, 0 },
+    { 0x71F700006FF8ULL, 0 },
+    { 0x1C1000002000ULL, 0 },
+    { 0x8DF700008FF8ULL, 0 },
+};
+
+/* The global fade packet (0x15 quadwords, sent by reference): its ALPHA value's FIX byte is xglRenderFadeGifWord
+   (+0x44), which xglRenderGlobalFade sets before sending the packet from xglRenderFadeGifWord - 0x44. */
+u64 xglRenderFadePacket[21][2] = {
+    { 0, 0x5100001400000000ULL },
+    { 0x1000000000008013ULL, 14 },
+    { 70, 0 },
+    { 0x33001ULL, 71 },
+    { 0xFF000000A9ULL, 66 },
+    { 0x72007000ULL, 4 },
+    { 0x8E007400ULL, 4 },
+    { 0x72007400ULL, 4 },
+    { 0x8E007800ULL, 4 },
+    { 0x72007800ULL, 4 },
+    { 0x8E007C00ULL, 4 },
+    { 0x72007C00ULL, 4 },
+    { 0x8E008000ULL, 4 },
+    { 0x72008000ULL, 4 },
+    { 0x8E008400ULL, 4 },
+    { 0x72008400ULL, 4 },
+    { 0x8E008800ULL, 4 },
+    { 0x72008800ULL, 4 },
+    { 0x8E008C00ULL, 4 },
+    { 0x72008C00ULL, 4 },
+    { 0x8E009000ULL, 4 },
+};
+GsDrawPacket gXglRenderDrawPacket = { 0 };
+GsDispEnv xglRenderDispEnvBlock = { 0 };
+u64 dispEnvTailWork[5] = { 0 };
+XglClearPacket gEnvFlags = { 0 };
+XglRenderStateBlock gRenderStateBlock = { 0 };
+
 /* GIF and VIF1 status registers (EE hardware, PS2 GS/VIF map). */
 #define GIF_STAT ((volatile u32 *) 0x10003020)
 #define VIF1_STAT ((volatile u32 *) 0x10003C00)
@@ -893,7 +946,7 @@ int xglRenderBuildMovieFrame(void *scratch) {
 }
 
 extern unsigned char xglRenderLocked;
-extern unsigned char xglRenderMovieActive;
+static unsigned char xglRenderMovieActive;
 /* Builds the movie frame GS packet in the scratchpad and returns its quadword count. */ int xglRenderBuildMovieFrame(void *scratch);
 
 /* Swaps the display and flip pages and makes the old draw page the previous one;
@@ -970,8 +1023,6 @@ void func_0019AC80(s32 active)
 
 /* Switches the render page pair when the movie-active flag changes: a movie frame goes out through the frame packet,
  * otherwise a clear and a page swap are sent, then the display registers are copied to the second display. */
-extern unsigned char D_004C7E40[];
-
 void xglRenderMovieModeSwitch(void) {
     u8 movieActive;
     s32 movieActiveRaw;
@@ -1309,3 +1360,6 @@ void xglRenderIoBegin(void) {
 void xglRenderIoEnd(void) {
     xglRenderIoActive = 0;
 }
+
+/* .sbss, autobss: the uninitialized data of this file, in address order. */
+static unsigned char xglRenderMovieActive;

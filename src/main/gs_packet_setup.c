@@ -467,13 +467,11 @@ void xglPacketScratchAddQuad(long long quadwordHigh, long long quadwordLow)
     xglScratchBatchQuadCount = newBatchQuadCount;
 }
 
-/* .data, autodata: the hook tables and flag words of this file, in address order. */
-s32 D_004C83A8[] = { 0, 0, 0 };
-
-int gRoboSceneHookTable[] = { 0 };
-
-void *gifStateModeHook[] = { 0, 0, 0, 0 };
-
-void (*gFrameUpdateHooks[])(void) = { 0, 0 };
-
-unsigned char *D_004C83F0[] = { 0, 0 };
+/* The hook tables and flag words below are fields of gRenderStateBlock (xgl_render.c, 0x4C8390..0x4C8418):
+   its final packet callbacks (+0x18..+0x6F). */
+extern s32 D_004C83A8[10];
+extern int gRoboSceneHookTable[];
+extern int gGameLoopCallbacks[];
+extern void *gifStateModeHook[];
+extern void (*gFrameUpdateHooks[])(void);
+extern unsigned char *D_004C83F0[];

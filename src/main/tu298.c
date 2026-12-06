@@ -1447,11 +1447,6 @@ void func_0027BCE0(void) {
     extern void pointSegmentStorePending(s16, Vector4 *);
     extern void xglMatrixStackUnit(void);
     extern void xglMatrixStackRotY(f32);
-    extern f32 D_0054F86C;
-    extern f32 D_0054F870;
-    extern f32 D_0054F874;
-    extern f32 D_0054F878;
-    extern f32 D_0054F87C;
     VectorWords start;
     VectorWords vector;
     u16 issuedBits;
@@ -1463,14 +1458,14 @@ void func_0027BCE0(void) {
         actorRuntime->effectCommand->issuedBits = issuedBits | 1;
         pointSegmentInit(actorRuntime->actorRef->slotId, actorRuntime->actorSlot, actorRuntime->unk_9C,
                       0x10105021, actorRuntime->effectCommand->unk_20);
-        slotRecordSetScale(actorRuntime->actorRef->slotId, D_0054F86C);
+        slotRecordSetScale(actorRuntime->actorRef->slotId, 0.2f);
         vector.vec.x = 0.0f;
         vector.vec.y = 0.0f;
         vector.vec.z = actorRuntime->effectCommand->unk_2C;
         vector.vec.w = 1.0f;
         start = vector;
         xglMatrixStackUnit();
-        xglMatrixStackRotY((actorRuntime->effectCommand->rotationAngle * D_0054F870 * D_0054F874) / 180.0f);
+        xglMatrixStackRotY((actorRuntime->effectCommand->rotationAngle * 0.1f * 3.1415927f) / 180.0f);
         xglMatrixStackMulVector((Vector4 *) &start.vec, (Vector4 *) &start.vec);
         func_00279DD8(actorRuntime->actorRef->slotId, &start.vec);
         if (actorRuntime->effectCommand->setFlag800 != 0) {
@@ -1486,7 +1481,7 @@ void func_0027BCE0(void) {
         vector = start;
         actorRuntime->effectCommand->rotationAngle += actorRuntime->effectCommand->rotationStep;
         xglMatrixStackUnit();
-        xglMatrixStackRotY((actorRuntime->effectCommand->rotationAngle * D_0054F878 * D_0054F87C) / 180.0f);
+        xglMatrixStackRotY((actorRuntime->effectCommand->rotationAngle * 0.1f * 3.1415927f) / 180.0f);
         xglMatrixStackMulVector((Vector4 *) &vector.vec, (Vector4 *) &vector.vec);
         pointSegmentStorePending(actorRuntime->actorRef->slotId, &vector.vec);
         if (actorRuntime->effectCommand->rotationAngle >= 0xE10) {

@@ -25,14 +25,6 @@ extern const char *D_00550978;
 extern const char *D_0055097C;
 extern const char *D_00550980;
 extern const char *D_0055098C;
-extern const char D_005310E8[];
-extern const char D_005310F8[];
-extern const char D_00531108[];
-extern const char D_00531118[];
-extern const char D_00531128[];
-extern const char D_00531138[];
-extern const char D_00531148[];
-extern const char D_00531158[];
 extern signed char gVsyncsPerFrame;
 
 /* Callees of the game loop (prototypes as their owning TUs declare them, or as far as known). */
@@ -178,7 +170,7 @@ void func_001BB0B8(void) {
     pxyProfileBegin(D_0055097C);
     sefFrameUpdate();
     timings->effectMs = pxyProfileEndMs(D_0055097C);
-    timings->pxyFlushMs = pxyProfileGetMsUnchecked(D_005310E8);
+    timings->pxyFlushMs = pxyProfileGetMsUnchecked("pxyFlush");
 }
 
 void func_001BB348(void) {
@@ -213,19 +205,35 @@ void func_001BB418(void) {
     char text[32];
 
     if (runtime->subFlags & LOOP_SUBFLAG_SHOW_PROFILE) {
-        sprintf(text, D_005310F8, runtime->actorMs);
+        sprintf(text, "\022\010\020actor  %4.1f", runtime->actorMs);
         xglFontDebugPrintf(8, 0x1E, text);
-        sprintf(text, D_00531108, runtime->actorDispMs + runtime->pxyFlushMs);
+        sprintf(text, "\022\010\020disp   %4.1f", runtime->actorDispMs + runtime->pxyFlushMs);
         xglFontDebugPrintf(8, 0x28, text);
-        sprintf(text, D_00531118, runtime->cameraMs);
+        sprintf(text, "\022\010\020camera %4.1f", runtime->cameraMs);
         xglFontDebugPrintf(8, 0x32, text);
-        sprintf(text, D_00531128, runtime->aiMs);
+        sprintf(text, "\022\010\020AI     %4.1f", runtime->aiMs);
         xglFontDebugPrintf(8, 0x3C, text);
-        sprintf(text, D_00531138, runtime->effectMs);
+        sprintf(text, "\022\010\020effect %4.1f", runtime->effectMs);
         xglFontDebugPrintf(8, 0x46, text);
-        sprintf(text, D_00531148, runtime->talkMs);
+        sprintf(text, "\022\010\020talk   %4.1f", runtime->talkMs);
         xglFontDebugPrintf(8, 0x50, text);
-        sprintf(text, D_00531158, runtime->objMs);
+        sprintf(text, "\022\010\020obj    %4.1f", runtime->objMs);
         xglFontDebugPrintf(8, 0x5A, text);
     }
 }
+
+/* Profile labels of tu060.c (block D_005310A0 at +0x10 "Camera", +0x18 "ActorDoit", +0x28 "ActorDisp", +0x38 "Effect",
+ * +0x40 "Talk") and the "AI" label before them, then the "Obj" label of this TU. */
+extern const char D_005310A0[];
+extern char D_00550968[];
+
+const char *D_0055096C = D_00550968;
+const char *D_00550970 = D_005310A0 + 0x10;
+const char *D_00550974 = D_005310A0 + 0x18;
+const char *D_00550978 = D_005310A0 + 0x28;
+const char *D_0055097C = D_005310A0 + 0x38;
+const char *D_00550980 = D_005310A0 + 0x40;
+/* A profile name slot left empty; nothing reads it. */
+const char *D_00550984 = 0;
+char D_00550988[] = "Obj";
+const char *D_0055098C = D_00550988;

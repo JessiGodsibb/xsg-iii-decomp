@@ -125,13 +125,13 @@ void drawThreeColumnPanel(s32 panelX, s32 panelY) {
                             13);
 }
 
-static s32 D_005E255C[5];
+static s32 D_005E255C[6];
 
 s32 dataTableGetWord(s32 tableWordPos) {
     return D_005E255C[tableWordPos];
 }
 
-s32 D_005E2574[2];
+s32 D_005E2574[4];
 
 /* Returns 1 when the first word of D_005E2574 is 2, otherwise 0. */
 s32 hudIsModeTwo(void) {
@@ -403,3 +403,6 @@ u8 gDrawFlagB[11];
 s32 gSelectRowY[] = { 0xca };
 
 s32 gSelectArrowRowY[] = { 0xf6 };
+
+/* .bss, autobss: the uninitialized data of this file, in address order. */
+u8 gDrawFlagA;

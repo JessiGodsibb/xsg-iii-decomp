@@ -382,11 +382,16 @@ def main():
         original_sec = ".sbss" if base_sec == ".scommon" else base_sec
         if original_sec not in (".sbss", ".bss"):
             return None
+        # A small (-G) common is .scommon wherever the original placed it: an
+        # explicit c_input_spans entry may put it in a .bss run too.
+        families = (".sbss", ".bss") if base_sec == ".scommon" else (original_sec,)
         for t in tus:
             if mode(t) != "c" or obj != (t.get("c_link_object") or f"build/c/{t['name']}.o"):
                 continue
             for family, piece in c_pieces(t):
-                if family != original_sec:
+                if family not in families:
+                    continue
+                if family != original_sec and not piece.get("c_input_spans"):
                     continue
                 if piece.get("c_input_spans"):
                     for part in piece["c_input_spans"]:
@@ -394,13 +399,13 @@ def main():
                             continue
                         lo, hi = (int(x, 16) for x in part["range"])
                         if addr == lo and size == hi - lo:
-                            return dict(tu=t["name"], original_section=original_sec,
+                            return dict(tu=t["name"], original_section=family,
                                         compiler_section=sec, start=lo, end=hi)
                 else:
                     lo, hi = int(piece["start"], 16), int(piece["end"], 16)
                     csec = piece.get("c_section") or (".scommon" if original_sec == ".sbss" else original_sec)
                     if sec == csec and addr == lo and size == hi - lo:
-                        return dict(tu=t["name"], original_section=original_sec,
+                        return dict(tu=t["name"], original_section=family,
                                     compiler_section=sec, start=lo, end=hi)
         return None
 

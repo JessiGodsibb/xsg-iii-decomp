@@ -55,7 +55,6 @@ extern CameraTrack cameraTable[];
 extern void *D_003E3358[];
 extern void *D_003E3354[];
 extern unsigned char cameraStagingVector[];
-extern f32 D_0054F2DC;
 extern void *gCameraSourcePointers[];
 void slotSetupMode1(s32 slotIndex, s32 setupValue, SlotSetup *setup);
 void floatLerp(void *dst, f32 a, f32 b, f32 t);
@@ -160,7 +159,7 @@ void cameraTracksUpdate(void) {
     }
     if (blend != 0.0f) {
         memset(&setup, 0, 60);
-        setup.value = (s32) (sinf(blend * D_0054F2DC) * 75.0f);
+        setup.value = (s32) (sinf(blend * 3.14f) * 75.0f);
         slotSetupMode1(0x20, 4, &setup);
     }
 }

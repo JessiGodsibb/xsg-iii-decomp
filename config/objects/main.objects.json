@@ -66,7 +66,7 @@
    "order": [
     {
      "c_split": false,
-     "end": "0x00319984",
+     "end": "0x00319990",
      "ordinal": 226,
      "piece": "m_math",
      "start": "0x00319880",
@@ -77,7 +77,7 @@
      "end": "0x0031A5C0",
      "ordinal": 53,
      "piece": "game_over_059",
-     "start": "0x00319984",
+     "start": "0x00319990",
      "tu": "game_over_059"
     },
     {
@@ -458,7 +458,7 @@
     },
     {
      "c_split": false,
-     "end": "0x003E6BA8",
+     "end": "0x003E6E30",
      "ordinal": 176,
      "piece": "tu176",
      "start": "0x003E6B80",
@@ -469,7 +469,7 @@
      "end": "0x003E6E54",
      "ordinal": 169,
      "piece": "tu169",
-     "start": "0x003E6BA8",
+     "start": "0x003E6E30",
      "tu": "tu169"
     },
     {
@@ -954,27 +954,11 @@
     },
     {
      "c_split": false,
-     "end": "0x004B34A0",
+     "end": "0x004B3570",
      "ordinal": 7,
      "piece": "xgl_pad",
      "start": "0x004B3460",
      "tu": "xgl_pad"
-    },
-    {
-     "c_split": false,
-     "end": "0x004B34C0",
-     "ordinal": 364,
-     "piece": "tu364",
-     "start": "0x004B34A0",
-     "tu": "tu364"
-    },
-    {
-     "c_split": false,
-     "end": "0x004B3570",
-     "ordinal": 11,
-     "piece": "tu011",
-     "start": "0x004B34C0",
-     "tu": "tu011"
     },
     {
      "c_split": false,
@@ -1066,7 +1050,7 @@
     },
     {
      "c_split": false,
-     "end": "0x004C83A8",
+     "end": "0x004C8418",
      "ordinal": 33,
      "piece": "xgl_render",
      "start": "0x004C7E40",
@@ -1074,34 +1058,10 @@
     },
     {
      "c_split": false,
-     "end": "0x004C83F8",
-     "ordinal": 260,
-     "piece": "gs_packet_setup",
-     "start": "0x004C83A8",
-     "tu": "gs_packet_setup"
-    },
-    {
-     "c_split": false,
-     "end": "0x004C8414",
-     "ordinal": 391,
-     "piece": "tu391",
-     "start": "0x004C83F8",
-     "tu": "tu391"
-    },
-    {
-     "c_split": false,
-     "end": "0x004C8510",
-     "ordinal": 51,
-     "piece": "tu051",
-     "start": "0x004C8414",
-     "tu": "tu051"
-    },
-    {
-     "c_split": false,
      "end": "0x004C8A80",
      "ordinal": 38,
      "piece": "tu038",
-     "start": "0x004C8510",
+     "start": "0x004C8418",
      "tu": "tu038"
     },
     {
@@ -2409,11 +2369,19 @@
     },
     {
      "c_split": false,
-     "end": "0x00541280",
+     "end": "0x00541200",
      "ordinal": 26,
      "piece": "assert_fail",
      "start": "0x00540608",
      "tu": "assert_fail"
+    },
+    {
+     "c_split": false,
+     "end": "0x00541280",
+     "ordinal": 410,
+     "piece": "tu410",
+     "start": "0x00541200",
+     "tu": "tu410"
     },
     {
      "c_split": false,
@@ -5605,19 +5573,11 @@
     },
     {
      "c_split": false,
-     "end": "0x005C1360",
+     "end": "0x005C20A0",
      "ordinal": 357,
      "piece": "tu357",
      "start": "0x005C1230",
      "tu": "tu357"
-    },
-    {
-     "c_split": false,
-     "end": "0x005C20A0",
-     "ordinal": 359,
-     "piece": "tu359",
-     "start": "0x005C1360",
-     "tu": "tu359"
     },
     {
      "c_split": false,
@@ -38092,18 +38052,18 @@
       "0x004b3431",
       "0x004b34a2"
      ],
-     "end": "0x004B34A0",
-     "evidence_source": "map",
-     "rule": "anchored start",
+     "end": "0x004B3570",
+     "evidence_source": "cut_audit",
+     "rule": "reference cut 2026-11-20 (cut_audit.py: function-local items referenced by xgl_pad)",
      "pieces": [
       {
        "c_split": false,
-       "end": "0x004B34A0",
+       "end": "0x004B3570",
        "name": "xgl_pad",
        "start": "0x004B3460"
       }
      ],
-     "size": 64,
+     "size": 272,
      "splat_type": "data",
      "start": "0x004B3460"
     },
@@ -38643,30 +38603,6 @@
     ".sbss": "asm"
    },
    "sections": {
-    ".data": {
-     "anchored": [
-      "0x004b34c0",
-      "0x004b34c2"
-     ],
-     "bounds": [
-      "0x004b34a3",
-      "0x004b34d4"
-     ],
-     "end": "0x004B3570",
-     "evidence_source": "cut_audit",
-     "rule": "reference cut 2026-11-25 (cut_audit.py: function-local items referenced by tu011)",
-     "pieces": [
-      {
-       "c_split": false,
-       "end": "0x004B3570",
-       "name": "tu011",
-       "start": "0x004B34C0"
-      }
-     ],
-     "size": 176,
-     "splat_type": "data",
-     "start": "0x004B34C0"
-    },
     ".sbss": {
      "anchored": [
       "0x00551560",
@@ -39234,18 +39170,18 @@
       "0x0055156d",
       "0x0055157f"
      ],
-     "end": "0x0055157C",
+     "end": "0x0055157F",
      "evidence_source": "map",
      "rule": "anchored start",
      "pieces": [
       {
        "c_split": false,
-       "end": "0x0055157C",
+       "end": "0x0055157F",
        "name": "xgl_cd",
        "start": "0x00551570"
       }
      ],
-     "size": 12,
+     "size": 15,
      "splat_type": "sbss",
      "start": "0x00551570"
     },
@@ -39589,12 +39525,12 @@
        "c_split": false,
        "end": "0x00551584",
        "name": "xgl_mc_request",
-       "start": "0x0055157C"
+       "start": "0x0055157F"
       }
      ],
-     "size": 8,
+     "size": 5,
      "splat_type": "sbss",
-     "start": "0x0055157C"
+     "start": "0x0055157F"
     },
     ".bss": {
      "anchored": [
@@ -42401,20 +42337,20 @@
      ],
      "bounds": [
       "0x00541201",
-      "0x00541280"
+      "0x00541200"
      ],
-     "end": "0x00541280",
+     "end": "0x00541200",
      "evidence_source": "map",
      "rule": "anchored start",
      "pieces": [
       {
        "c_split": false,
-       "end": "0x00541280",
+       "end": "0x00541200",
        "name": "assert_fail",
        "start": "0x00540608"
       }
      ],
-     "size": 3192,
+     "size": 3064,
      "splat_type": "rodata",
      "start": "0x00540608"
     }
@@ -45239,18 +45175,18 @@
       "0x004c7dc1",
       "0x004c83a8"
      ],
-     "end": "0x004C83A8",
-     "evidence_source": "merge",
-     "rule": "TU merge 2026-11-24",
+     "end": "0x004C8418",
+     "evidence_source": "cut_audit",
+     "rule": "reference cut 2026-11-20 (cut_audit.py: function-local items referenced by xgl_render)",
      "pieces": [
       {
        "c_split": false,
-       "end": "0x004C83A8",
+       "end": "0x004C8418",
        "name": "xgl_render",
        "start": "0x004C7E40"
       }
      ],
-     "size": 1384,
+     "size": 1496,
      "splat_type": "data",
      "start": "0x004C7E40"
     },
@@ -46346,23 +46282,23 @@
       "0x004c888d"
      ],
      "bounds": [
-      "0x004c8ca1",
+      "0x004c8418",
       "0x004c8a80"
      ],
      "end": "0x004C8A80",
      "evidence_source": "map",
-     "rule": "anchored start",
+     "rule": "anchored start; data pass k 2026-12-06: took 0x4C8418..0x4C8510 (the digit glyphs its tables point to) from tu051",
      "pieces": [
       {
        "c_split": false,
        "end": "0x004C8A80",
        "name": "tu038",
-       "start": "0x004C8510"
+       "start": "0x004C8418"
       }
      ],
-     "size": 1392,
+     "size": 1640,
      "splat_type": "data",
-     "start": "0x004C8510"
+     "start": "0x004C8418"
     },
     ".sdata": {
      "anchored": [
@@ -49925,30 +49861,6 @@
     ".rodata": "asm"
    },
    "sections": {
-    ".data": {
-     "anchored": [
-      "0x004c8417",
-      "0x004c8ca1"
-     ],
-     "bounds": [
-      "0x004c83f9",
-      "0x004c8510"
-     ],
-     "end": "0x004C8510",
-     "evidence_source": "map",
-     "rule": "anchored start",
-     "pieces": [
-      {
-       "c_split": false,
-       "end": "0x004C8510",
-       "name": "tu051",
-       "start": "0x004C8414"
-      }
-     ],
-     "size": 252,
-     "splat_type": "data",
-     "start": "0x004C8414"
-    },
     ".rodata": {
      "anchored": [
       "0x0053f558",
@@ -50695,19 +50607,19 @@
       "0x0031a5c0"
      ],
      "end": "0x0031A5C0",
-     "evidence_source": "map",
-     "rule": "anchored start",
+     "evidence_source": "cut_audit",
+     "rule": "reference cut 2026-11-20 (cut_audit.py: function-local items referenced by m_math)",
      "pieces": [
       {
        "c_split": false,
        "end": "0x0031A5C0",
        "name": "game_over_059",
-       "start": "0x00319984"
+       "start": "0x00319990"
       }
      ],
-     "size": 3132,
+     "size": 3120,
      "splat_type": "data",
-     "start": "0x00319984"
+     "start": "0x00319990"
     },
     ".rodata": {
      "anchored": [
@@ -77183,19 +77095,19 @@
       "0x003e6e55"
      ],
      "end": "0x003E6E54",
-     "evidence_source": "map",
-     "rule": "anchored start",
+     "evidence_source": "cut_audit",
+     "rule": "reference cut 2026-11-20 (cut_audit.py: function-local items referenced by tu176)",
      "pieces": [
       {
        "c_split": false,
        "end": "0x003E6E54",
        "name": "tu169",
-       "start": "0x003E6BA8"
+       "start": "0x003E6E30"
       }
      ],
-     "size": 684,
+     "size": 36,
      "splat_type": "data",
-     "start": "0x003E6BA8"
+     "start": "0x003E6E30"
     },
     ".rodata": {
      "anchored": [
@@ -78353,18 +78265,18 @@
       "0x004cbc51",
       "0x003e6ba9"
      ],
-     "end": "0x003E6BA8",
-     "evidence_source": "map",
-     "rule": "anchored start",
+     "end": "0x003E6E30",
+     "evidence_source": "cut_audit",
+     "rule": "reference cut 2026-11-20 (cut_audit.py: function-local items referenced by tu176)",
      "pieces": [
       {
        "c_split": false,
-       "end": "0x003E6BA8",
+       "end": "0x003E6E30",
        "name": "tu176",
        "start": "0x003E6B80"
       }
      ],
-     "size": 40,
+     "size": 688,
      "splat_type": "data",
      "start": "0x003E6B80"
     },
@@ -91601,18 +91513,18 @@
       "0x00319880",
       "0x00319890"
      ],
-     "end": "0x00319984",
-     "evidence_source": "merge",
-     "rule": "TU merge 2026-11-20",
+     "end": "0x00319990",
+     "evidence_source": "cut_audit",
+     "rule": "reference cut 2026-11-20 (cut_audit.py: function-local items referenced by m_math)",
      "pieces": [
       {
        "c_split": false,
-       "end": "0x00319984",
+       "end": "0x00319990",
        "name": "m_math",
        "start": "0x00319880"
       }
      ],
-     "size": 260,
+     "size": 272,
      "splat_type": "data",
      "start": "0x00319880"
     },
@@ -97824,30 +97736,6 @@
     ".bss": "asm"
    },
    "sections": {
-    ".data": {
-     "anchored": [
-      "0x004c83a8",
-      "0x004c83a9"
-     ],
-     "bounds": [
-      "0x004c8411",
-      "0x004c83f8"
-     ],
-     "end": "0x004C83F8",
-     "evidence_source": "map",
-     "rule": "anchored start",
-     "pieces": [
-      {
-       "c_split": false,
-       "end": "0x004C83F8",
-       "name": "gs_packet_setup",
-       "start": "0x004C83A8"
-      }
-     ],
-     "size": 80,
-     "splat_type": "data",
-     "start": "0x004C83A8"
-    },
     ".rodata": {
      "anchored": [
       "0x00530cb8",
@@ -120921,20 +120809,20 @@
      ],
      "bounds": [
       "0x005c1219",
-      "0x005c1360"
+      "0x005c20a0"
      ],
-     "end": "0x005C1360",
+     "end": "0x005C20A0",
      "evidence_source": "map",
-     "rule": "anchored start",
+     "rule": "anchored start; data pass k 2026-12-06: absorbed tu359 .bss (one object D_005C1240 0xE60, reached by tu359 code)",
      "pieces": [
       {
        "c_split": false,
-       "end": "0x005C1360",
+       "end": "0x005C20A0",
        "name": "tu357",
        "start": "0x005C1230"
       }
      ],
-     "size": 304,
+     "size": 3696,
      "splat_type": "bss",
      "start": "0x005C1230"
     }
@@ -121376,30 +121264,6 @@
      "size": 4,
      "splat_type": "lit4",
      "start": "0x0054F9FC"
-    },
-    ".bss": {
-     "anchored": [
-      "0x005c1360",
-      "0x005c2051"
-     ],
-     "bounds": [
-      "0x005c21ad",
-      "0x005c20a0"
-     ],
-     "end": "0x005C20A0",
-     "evidence_source": "map",
-     "rule": "anchored start",
-     "pieces": [
-      {
-       "c_split": false,
-       "end": "0x005C20A0",
-       "name": "tu359",
-       "start": "0x005C1360"
-      }
-     ],
-     "size": 3392,
-     "splat_type": "bss",
-     "start": "0x005C1360"
     }
    },
    "text": {
@@ -123573,30 +123437,6 @@
     ".bss": "asm"
    },
    "sections": {
-    ".data": {
-     "anchored": [
-      "0x004b34a2",
-      "0x004b34a3"
-     ],
-     "bounds": [
-      "0x004b34bd",
-      "0x004b34c0"
-     ],
-     "end": "0x004B34C0",
-     "evidence_source": "map",
-     "rule": "anchored start",
-     "pieces": [
-      {
-       "c_split": false,
-       "end": "0x004B34C0",
-       "name": "tu364",
-       "start": "0x004B34A0"
-      }
-     ],
-     "size": 32,
-     "splat_type": "data",
-     "start": "0x004B34A0"
-    },
     ".bss": {
      "anchored": [
       "0x005d0eb0",
@@ -130094,32 +129934,7 @@
     ".text": "c",
     ".data": "asm"
    },
-   "sections": {
-    ".data": {
-     "anchored": [
-      "0x004c83f8",
-      "0x004c83f9"
-     ],
-     "bounds": [
-      "0x004c83a9",
-      "0x004c8417"
-     ],
-     "end": "0x004C8414",
-     "evidence_source": "map",
-     "rule": "anchored start",
-     "pieces": [
-      {
-       "c_split": false,
-       "end": "0x004C8414",
-       "name": "tu391",
-       "start": "0x004C83F8"
-      }
-     ],
-     "size": 28,
-     "splat_type": "data",
-     "start": "0x004C83F8"
-    }
-   },
+   "sections": {},
    "text": {
     "start": "0x002d3890",
     "end": "0x002d3b98",
@@ -144028,6 +143843,102 @@
      "kind": "file",
      "path": "src/main/sb_thread_block.c"
     }
+   }
+  },
+  {
+   "id": "main/tu410",
+   "unit": "main",
+   "ordinal": 410,
+   "name": "tu410",
+   "path": "scaffold/src/main/tu410.c",
+   "scaffold_path": "scaffold/src/main/tu410.c",
+   "kind": "data-only",
+   "mode": "asm",
+   "category": "public_library",
+   "map_class": "public_library",
+   "domain": null,
+   "in_scope": false,
+   "boundary_kind": "inferred",
+   "boundary_evidence": [
+    "data pass k 2026-12-06: jtbl_00541200 (0x541200..0x541280) is the jump table of a function of the zlib/libpng zone (main/tu024, its cases are 0x191580..0x192800); it follows assert_fail's .rodata in the original, so it is a library object of its own in the data order"
+   ],
+   "boundary_confidence": "medium",
+   "provisional": true,
+   "name_basis": "no name evidence",
+   "name_confidence": "none",
+   "contract": {
+    "assembler": "LA29-vsqrt-swap-g (corrected ee-as with the per-object flag -g)",
+    "assembler_path": "tool:ee-as-la29-vsqrt-swap",
+    "assembler_sha256": "448143a3f1f7ecd4fffb79ea3e641afa36863895366873f93462028535f95494",
+    "cc1_sha256": "f34429986ff9cb2e1a6a6d1c22eb631e78de3dd88bf91267f9e06a0dcb08c7c0",
+    "cc_dir": "tool:ee-gcc2.96-realconv-lp7",
+    "compiler_profile": "ee-gcc2_96-realconv-lp7",
+    "flags": [
+     "-O2",
+     "-G4"
+    ],
+    "language": "c",
+    "source_class": "c",
+    "assembler_options": [
+     "-g"
+    ]
+   },
+   "contract_evidence": {
+    "compiler": "2.96",
+    "compiler_confidence": "medium",
+    "assembler_class": "LA29",
+    "assembler_confidence": "medium",
+    "g_flag": "-G4",
+    "g_basis": "one threshold for main; was -G0, -G4 by reports/x3-g4-threshold.md (user order 2026-11-24)",
+    "g_confidence": "medium",
+    "optimization": "-O2",
+    "source": "reports/x3-compiler-calibration.md"
+   },
+   "accepted": {
+    "all_functions_accepted": false,
+    "functions": 0,
+    "of": 0,
+    "migration_hints": [],
+    "records": []
+   },
+   "functions": [],
+   "owners": {
+    ".rodata": "asm"
+   },
+   "sections": {
+    ".rodata": {
+     "anchored": [
+      "0x00541200",
+      "0x00541280"
+     ],
+     "bounds": [
+      "0x00541200",
+      "0x00541280"
+     ],
+     "end": "0x00541280",
+     "evidence_source": "jtbl targets",
+     "rule": "data pass k 2026-12-06: zlib/libpng jump table after assert_fail",
+     "pieces": [
+      {
+       "c_split": false,
+       "end": "0x00541280",
+       "name": "tu410",
+       "start": "0x00541200"
+      }
+     ],
+     "size": 128,
+     "splat_type": "rodata",
+     "start": "0x00541200"
+    }
+   },
+   "text": {
+    "start": "0x00193468",
+    "end": "0x00193468",
+    "code_end": "0x00193468",
+    "size": 0,
+    "splat": null,
+    "splat_range": null,
+    "note": "data-only library object: the jump table of a zlib/libpng zone function (main/tu024)"
    }
   },
   {

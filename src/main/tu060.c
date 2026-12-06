@@ -54,6 +54,15 @@ typedef struct StateSubobject {
     f32 w;                              /* 0x54 */
 } StateSubobject;
 
+/* The MPEG name format "fs_%s_%s", then the profile names tu064.c points into this block at +0x10, +0x18, +0x28, +0x38 and +0x40. */
+const char D_005310A0[72] =
+    "fs_%s_%s\0\0\0\0\0\0\0\0"
+    "Camera\0\0"
+    "ActorDoit\0\0\0\0\0\0\0"
+    "ActorDisp\0\0\0\0\0\0\0"
+    "Effect\0\0"
+    "Talk\0\0\0\0";
+
 void clearSaveTables(void) {
     gSaveStateIndex = 0;
     memset(gSaveBitmapA, 0, 0x80);
@@ -658,7 +667,7 @@ s32 func_001B97F0(void) {
 }
 
 /* Stream loader (the 0x001B9850 onwards): state kept in gGameLoopRuntimeStorage (struct in main/tu065.h). */
-extern s32 vmStreamHandles[];
+extern char *vmStreamHandles[];
 
 s32 seBankBusy(s32 mode);
 s32 ioRpcFetchBlock(s32 source, s32 target, s32 size);
@@ -675,7 +684,6 @@ s32 vmHandleTableGet(u32 streamNumber);
 #define CD_CHANNEL_STREAM 2
 #define STREAM_LOAD_BUFFER 0x9D8000
 
-extern unsigned char D_005310A0[];
 char *strcpy(char *dst, const char *src);
 s32 ioRpcPostRecord(s32 command, s32 firstOperand, s32 secondOperand);
 #define STREAM_SECOND_DEST 0xA50000
@@ -738,7 +746,7 @@ s32 vmHandleTableGet(u32 streamNumber) {
     if (!(streamNumber < 0x12U)) {
         return 0;
     }
-    return vmStreamHandles[streamNumber];
+    return (s32) vmStreamHandles[streamNumber];
 }
 
 s32 vmStreamPoll(s32 resetRequested)
@@ -816,3 +824,79 @@ s32 func_001B9BF0(void) {
     }
     return 0;
 }
+
+/* Data of the stream loader and the key-roll table (their externs are above). */
+s32 gKeyRollRecords[] = {
+    0x02000001, 0x02000007, 1,
+    0x02000002, 0x02000007, 1,
+    0x02000003, 0x02000007, 1,
+    0x02000004, 0x02000007, 1,
+    0x02000005, 0x02000007, 1,
+    0x02000006, 0x02000007, 1,
+    0x02000008, 0x02000007, 1,
+    0x02000009, 0x02000007, 1,
+    0x0200000c, 0x02000007, 1,
+    0x0200000e, 0x02000007, 1,
+    0x02000010, 0x02000017, 5,
+    0x02000011, 0x02000017, 5,
+    0x02000012, 0x02000017, 5,
+    0x02000013, 0x02000017, 5,
+    0x02000014, 0x02000017, 5,
+    0x02000015, 0x02000017, 5,
+    0x02000016, 0x02000017, 5,
+    0x02000018, 0x02000019, 3,
+    0x0200001a, 0x0200001c, 7,
+    0x0200001b, 0x0200001c, 7,
+    0x0200001e, 0x02000020, 2,
+    0x0200001f, 0x02000020, 2,
+    0x02000021, 0x02000022, 6,
+    0x02000023, 0x02000022, 6,
+    0x02000024, 0x02000025, 4,
+    0x02000026, 0x02000045, 10,
+    0x02000027, 0x02000045, 10,
+    0x02000028, 0x02000045, 10,
+    0, 0, 0,
+};
+
+/* Stream names of the second data section (tu282.c); the NULL entries have no stream. */
+extern char D_00550908[];
+extern char D_005508F0[];
+extern char D_005508F8[];
+extern char D_00550900[];
+extern char D_00550910[];
+extern char D_00550918[];
+extern char D_00550920[];
+extern char D_00550928[];
+extern char D_00550930[];
+extern char D_00550938[];
+extern char D_00550940[];
+extern char D_00550948[];
+extern char D_00550950[];
+extern char D_00550958[];
+
+char *vmStreamHandles[] = {
+    0,
+    D_00550958,
+    D_00550950,
+    D_00550948,
+    D_00550940,
+    D_00550938,
+    D_00550930,
+    D_00550928,
+    D_00550920,
+    D_00550918,
+    D_00550910,
+    0,
+    0,
+    D_00550908,
+    D_00550900,
+    D_005508F8,
+    D_005508F0,
+    0,
+};
+
+u16 gDecodeSlotWords[] = { 0, 0 };
+
+s32 gSaveStateIndex = 0;
+int gInventoryMoney = 0;
+char D_00550968[4] = "AI";
