@@ -44231,6 +44231,84 @@
     }
    ]
   },
+  "main/tu169": {
+   ".rodata": [
+    {
+     "range": [
+      "0x00538f00",
+      "0x00538f28"
+     ],
+     "generated": [
+      "0x00538f00",
+      "0x00538f28"
+     ],
+     "generated_by": [
+      "skillBoardCellDraw",
+      "skillBoardNodeListDraw"
+     ],
+     "c_owned_symbols": [
+      "D_00538F00",
+      "D_00538F08",
+      "D_00538F18"
+     ],
+     "also_referenced_by_c": [
+      "gCharacterStatusCardLayouts"
+     ],
+     "basis": {
+      "kind": "derived",
+      "tool": "tools/tu/data_carve.py derive",
+      "object": "build/main/build/c/tu169.o"
+     }
+    },
+    {
+     "range": [
+      "0x00538f60",
+      "0x00538fb8"
+     ],
+     "generated": [
+      "0x00538f60",
+      "0x00538fb8"
+     ],
+     "generated_by": [
+      "characterStatusCardDraw"
+     ],
+     "c_owned_symbols": [
+      "jtbl_00538F60",
+      "jtbl_00538F90"
+     ],
+     "also_referenced_by_c": [
+      "gUnitStatusCardLayouts"
+     ],
+     "basis": {
+      "kind": "derived",
+      "tool": "tools/tu/data_carve.py derive",
+      "object": "build/main/build/c/tu169.o"
+     }
+    },
+    {
+     "range": [
+      "0x00538ff0",
+      "0x00539018"
+     ],
+     "generated": [
+      "0x00538ff0",
+      "0x00539014"
+     ],
+     "generated_by": [
+      "optionListDraw"
+     ],
+     "c_owned_symbols": [
+      "jtbl_00538FF0"
+     ],
+     "also_referenced_by_c": [],
+     "basis": {
+      "kind": "derived",
+      "tool": "tools/tu/data_carve.py derive",
+      "object": "build/main/build/c/tu169.o"
+     }
+    }
+   ]
+  },
   "main/tu176": {
    ".data": [
     {

@@ -11,5 +11,7 @@
 void pagedTableDrawCellRow(s32 x, s32 y, PagedTable *table);
 void tiSheetCopyFields(TiFrameSheet *destSheet, PagedTable *sourceTable);
 void tiSheetCopyTrailingField(TiFrameSheet *destSheet, PagedTable *sourceTable);
+/* Draws the grid of a frame sheet: the boxes of its cells, the separator lines and the texts of each column. */
+void sheetFrameDrawGrid(TiFrameSheet *sheet);
 
 #endif /* INCLUDE_MAIN_TU172_H */

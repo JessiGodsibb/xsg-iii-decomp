@@ -6,13 +6,15 @@
 #include "main/sound_driver.h"
 #include "main/tu160.h"
 #include "main/tu162.h"
+#include "main/tu169.h"
 #include "main/tu163.h"
 #include "main/tu158.h"
 #include "main/runtime.h"
 
 /* Voice record at SaveLoadMenu +0x720 (alpha at +0xAC). */
 typedef struct SeVoice {
-    u8 unk00[0xAC];
+    PagedTable table;       /* 0x00: the option list */
+    u8 unmodeled_3C[0xAC - 0x3C];
     s16 alpha;
 } SeVoice;
 
@@ -20,7 +22,7 @@ typedef struct SeVoice {
 typedef struct SaveLoadMenu {
     u8 unk0000[0x720];
     SeVoice voice;          /* 0x720 */
-    u8 unk07CE[0xA20 - 0x7CE];
+    u8 unmodeled_7D0[0xA20 - 0x7D0];
     DecodeBlock voiceStartBlock;         /* 0xA20: the block shardFieldInit resets */
     u8 unmodeled_D60[0x10CE - 0xD60];
     u16 voiceControlBits;        /* 0x10CE: bit 0x2 set, bit 0x4 cleared on start */
@@ -170,8 +172,6 @@ INCLUDE_ASM("asm/main/nonmatchings/tu183", func_0022F498);
 
 INCLUDE_ASM("asm/main/nonmatchings/tu183", func_0022F910);
 
-s32 func_0021E390(s32, s32, void *, s32);
-void fontQueueSpriteBlack(void);
 
 void seVoiceDrawAlpha(s32 rawAlpha) {
     s32 fontAlpha;
@@ -180,7 +180,7 @@ void seVoiceDrawAlpha(s32 rawAlpha) {
     fontAlpha = rawAlpha & 0xFF;
     voice = &gSaveLoadMenuStorage->voice;
     xglFontSetAlphaScale(((fontAlpha * (0x80 - voice->alpha)) >> 7) & 0xFF);
-    func_0021E390(0x30, 0x30, voice, 0);
+    optionListDraw(0x30, 0x30, &voice->table, 0);
     xglFontSetAlphaScale(fontAlpha);
 }
 

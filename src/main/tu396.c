@@ -529,7 +529,7 @@ void fontQueueDepthTest(s32 enable);
 void fontQueueRectTwoColors(void *rect, s32 colourA, s32 colourB, s32 flags);
 u32 sineWaveValue32(void);
 s32 planeHostGetSecondaryValue(u8 *host);
-void func_0021B740(short *rect, s32 a, s32 b, s32 c);
+void scrollBarDraw(short *rect, s32 a, s32 b, s32 c);
 void seVoiceHeaderDraw(u8 *p);
 
 /* Draws the mode-1 step window: the ten rows with their markers, the two level bars in a blinking colour,
@@ -597,7 +597,7 @@ void seVoiceEnvelopePanelDraw(void) {
         rectB[3] =
             ((s32) (panelOrigin[1] + (float) planeHostGetSecondaryValue((u8 *) envelopeState + 5200)) << 4) + 29176;
         xglFontFreeBuffer();
-        func_0021B740(rectB, envelopeState->envelopeContext->limit_08, 10, windowStart);
+        scrollBarDraw(rectB, envelopeState->envelopeContext->limit_08, 10, windowStart);
     }
     seVoiceEnvelopeHeaderDraw((u8 *) envelopeState + 4688);
     xglFontFlush();

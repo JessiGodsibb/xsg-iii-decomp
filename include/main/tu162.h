@@ -25,6 +25,9 @@ typedef struct ScreenPoint {
 #define CELL_GS_Y(cellY) (((cellY) << 4) + 0x71F8)
 #define CELL_GS_X_SNAPPED(cellX) (CELL_GS_X(cellX) & GS_PIXEL_MASK)
 #define CELL_GS_Y_SNAPPED(cellY) (CELL_GS_Y(cellY) & GS_PIXEL_MASK)
+/* The screen cell of a GS coordinate. */
+#define GS_CELL_X(gsX) (((gsX) - 0x6FF8) >> 4)
+#define GS_CELL_Y(gsY) (((gsY) - 0x71F8) >> 4)
 
 /* Draws the tinted box of rect, then either its inner rect (blendMode set) or a sprite fill of the same rect.
    inset packs the x inset (high bits) and the y inset (low nibble). */
@@ -35,6 +38,35 @@ void xglFontDrawDefault(FontRect *rect, s32 level);
 
 /* Same queue as fontQueueSpriteReset with another TEST record (ZTST 1, ALPHA 2 blend), an RGBAQ of 0 and one sprite. */
 void fontQueueSpriteBlack(void);
+
+/* Queues a filled rect with four colours: colours[] indexed by the nibbles of colourNibbles (top-left corner from
+   the highest nibble). */
+void fontQueueRectFourColors(FontRect *rect, u32 *colours, u32 colourNibbles);
+
+/* Draws the framed font box of rect: two corner-bevel strips in two colours and a triangle in front, then an
+   overlay pass when overlayLevel is set. */
+void xglFontDrawFramedRect(FontRect *rect, s32 overlayLevel, s32 overlayColour);
+
+/* The scale (0x80 = 1) the red, green and blue bytes of every queued colour are multiplied by. */
+void xglFontSetColorScale(u8 colorScale);
+u8 xglFontGetColorScale(void);
+/* The font state's colour mask. */
+s32 xglFontGetStateMask(void);
+/* alpha multiplied by the alpha scale (0x80 = 1). */
+s32 xglFontScaleAlpha(s32 alpha);
+void xglFontColorIndexAdd(s32 delta);
+
+/* The title escape string printed at the origin before a titled text. */
+extern const char xglFontTitleString[];
+/* Prints text at cell (x, y) in the current colour index. */
+void xglFontPrintIndexed(s32 x, s32 y, const char *text);
+/* Prints the title at the origin, then text at (x, y) with its escapes, then the pending pulse glyph when one is
+   set. */
+void xglFontPrintTitledText(s32 x, s32 y, char *text, s32 labelValue);
+/* Rewrites each "%button<digit>" in text, in place, into the escape that draws the button glyph. */
+void xglFontExpandButtonEscapes(char *text);
+/* Copies text into the number buffer; a literal backslash-n becomes a space followed by the code 7. */
+char *xglFontCopyWithSpaceBreaks(const char *text);
 
 void xglFontSetAlphaScale(s32 alphaScale);
 

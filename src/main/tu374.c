@@ -1017,7 +1017,6 @@ void xglFontDrawDigits(s32 x, s32 y, s32 value, s32 size);
 void xglFontDrawUnsignedNumber(s32 x, s32 y, u32 value, s32 size);
 void xglFontSetDigitStep(s32 step);
 s32 xglFontGetColorIndex(void);
-s32 xglFontGetStateMask(void);
 void xglFontSetColorIndex(s32 colorIndex);
 s32 njStringLayoutAll(u8 *text);
 void njStringSetAlpha(u8 *text, s32 alpha);

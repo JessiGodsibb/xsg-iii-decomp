@@ -1,6 +1,8 @@
 #include "common.h"
+#include "main/tu190.h"
 
 #include "gs.h"
+#include "main/tu190.h"
 #include "main/tu191.h"
 #include "main/xgl_direct_queue.h"
 typedef signed char s8;
@@ -79,12 +81,8 @@ static inline void queueCommit(GifRecord *gifCursor, GifRecord *queueWriteStart)
     xglDirectQueueSubmitRef();
 }
 
-int xglFontGetStateMask(void);
 void nmlPacketGsInit(void);
 int xglFontGetColorIndex(void);
-void fontQueueColorState(s32 mask);
-void fontQueueSprite(u16 startX, u16 startY, u16 endX, u16 endY);
-void fontQueueLine(u16 startX, u16 startY, u16 endX, u16 endY);
 /* Draws one font cell at origin: a textured glyph sprite when glyphIndex >= 0, otherwise a plain
  * colour-state sprite; then the outline lines of the cell. */
 void fontDrawCell(ScreenPoint *origin, s32 glyphIndex, s32 rowBase, s32 height) {

@@ -11,7 +11,6 @@
 
 extern char *gFontEscapeBuffer;
 void sprintf();
-void xglFontPrintIndexed(s32 x, s32 y, const char *text);
 
 s32 streamSlotLoadFrame(s32 streamSlot);
 
@@ -323,8 +322,6 @@ void streamMessageLinesDraw(s32 row, s32 messageBase, s32 messageLineCount, s32 
     }
 }
 
-s32 xglFontDrawUnsignedNumber(u16 x, u16 y, s32 value, s32 width);
-void xglFontFreeBuffer(void);
 void xglFontPrintTitle(void);
 void xglFontPrintAlphaCommand(s32 a, s32 b, s32 c);
 void xglFontPrintExtendedColor(s32 a, s32 b, s32 c);
@@ -393,13 +390,9 @@ typedef struct StreamWord {
 
 void xglFontFlush(void);
 void xglFontSetDigitStep(s32);
-void xglFontSetColorScale(s32);
-void xglFontResetState(void);
 void fontQueueSpriteReset(void);
 void shardFieldUpdate(void *block);
 s32 colorModulateByte(u8 level, u8 flag);
-u8 statusByte0Get(void);
-u8 statusByte1Get(void);
 void mcStateSeekEntry(s32);
 void fontDrawRotatedSpriteU143(StreamSpritePos *pos, s32, s32, s32);
 void fontDrawPanelFrame(StreamSpritePos *pos, s32, s32);

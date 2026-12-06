@@ -6,6 +6,7 @@
 #include "main/res_get_path.h"
 #include "main/xgl_render.h"
 #include "main/xgl_cd.h"
+#include "main/xgl_cd_clock.h"
 #include "main/tu051.h"
 #include "gs.h"
 #include "main/xgl_dma.h"
@@ -24,7 +25,6 @@
 #include "main/runtime.h"
 
 u8 *resCmdMpeg2(u8 *cursor, const char *format, int value, int flag);
-void xglFontPrintIndexed(s32 x, s32 y, const char *text);
 
 /* A menu step: setup != 0 prepares it, 0 runs one frame. */
 typedef void (*SaveMenuCallback)(int setup);
@@ -1219,7 +1219,6 @@ void saveScreenDrawGlyphColumn(s32 column, s32 firstTextId, s32 packedGlyphs, s3
 
 void xglFontPrintAlphaCommand();
 void xglFontPrintEscapeByte();
-void xglFontFreeBuffer();
 
 static inline unsigned long long alphaMul(s32 scale, s32 alpha) {
     return (unsigned long long) (alpha * scale) >> 7;
@@ -1329,10 +1328,6 @@ void saveScreenDrawFileRow(s32 fileIndex, s32 row, u8 alpha) {
     }
 }
 
-void xglFontSetColorScale(s32 scale);
-void xglFontResetState(void);
-u8 statusByte0Get(void);
-u8 statusByte1Get(void);
 void fontDrawPanelFrame(u16 *pos, s32 a, s32 b);
 void fontDrawRotatedSpriteU143(u16 *pos, s32 index, s32 w, s32 h);
 
@@ -1666,7 +1661,6 @@ void shardFieldUpdate(void *fields);
 void tableSelectValue(void *list, s32 a, s32 b);
 void xglFontPrintExtendedColorByte(s32 a, s32 b, s32 c, s32 d);
 void xglClockReadBcd(void *clock);
-void func_0021BB68(s32 x, s32 y, s32 seconds);
 void mcStateSeekEntry(s32 entry);
 
 static inline s32 saveScreenFadeAlpha(void) {
@@ -1722,7 +1716,7 @@ void saveScreenDraw(void) {
         }
     }
     xglClockReadBcd(clock);
-    func_0021BB68(0x200, 0x1C0, xglClockDayTime2UInt(clock) - gSaveGameHeader.startTime);
+    playTimeBoxDraw(0x200, 0x1C0, xglClockDayTime2UInt(clock) - gSaveGameHeader.startTime);
     xglFontSetAlphaScale(saveScreenFadeAlpha());
     sheetDrawFrame(0x19F);
     xglFontSetAlphaScale(0x80);
@@ -2234,7 +2228,6 @@ static inline void saveMenuKeySetAlt(PagedTable *table, s32 index,
 
 void padSetLatchedValue(s32 value);
 void Vibration_Set_Strong(s32 a, s32 b, s32 c);
-void func_002257F0(s32 direction);
 void soundDriverSetStreamMode(s32 mode);
 
 /* The file list menu callback: a setup call shows its messages; otherwise it handles the buttons on the selected row. */
@@ -2294,18 +2287,16 @@ void saveFileMenuUpdate(s32 setup) {
             seVoiceStartDefault(1);
             break;
         case 5:
-            func_002257F0(getStatusHeader()->pressed & 0x8000 ? -1 : 1);
+            xglMcOption3ECycle(getStatusHeader()->pressed & 0x8000 ? -1 : 1);
             seVoiceStartDefault(1);
             break;
         }
     }
 }
 
-s32 func_0021E390();
-
 void saveScreenDrawLabel(s32 alpha) {
     xglFontSetAlphaScale(alpha & 0xFF);
-    func_0021E390(0x30, 0x78, &gSaveScreen->fileTable, 0);
+    optionListDraw(0x30, 0x78, &gSaveScreen->fileTable, 0);
 }
 
 void saveWriteConfirmMenu(s32 setup);

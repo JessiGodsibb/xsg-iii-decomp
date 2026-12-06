@@ -5,12 +5,8 @@
 #include "gs.h"
 #include "main/xgl_2.h"
 #include "main/xgl_camera.h"
+#include "main/tu169.h"
 #include "main/tu177.h"
-typedef struct FontCellCursor {
-    unsigned short x;
-    unsigned short y;
-} FontCellCursor;
-
 typedef struct DirectQueueQuad {
     unsigned long long lo;
     unsigned long long hi;
@@ -42,19 +38,16 @@ extern int xglDirectQueueCount;
 extern DirectQueueQuad *xglDirectQueueBuffer;
 void fontQueueFrameBuffer(s32 value, s32 zero);
 void fontQueueSpriteReset(void);
-void fontQueueColorState(s32 color);
 void nmlPacketGsInit(void);
 void xglDirectQueueSubmitRef(void);
-s32 xglFontSetAlphaScale(s32);
 s32 slotKindFromMode(s32 slotSource, s32 mode);
-void func_0021F3D0(FontCellCursor *cursor, s32 slotSource, s32 index, s32 flags);
 s32 fontQueueMovieFrameBuffer(void);
 s32 fontObjectCellsDraw(s32 drawObjectHandle, s32 pass);
 
 /* Draws the cell grid of one font draw object: a GIF header packet, then one cell per slot cell of two slot modes. */
 s32 fontObjectCellsDraw(s32 drawObjectHandle, s32 drawPass) {
     FontDrawObject *drawObject = (FontDrawObject *) drawObjectHandle;
-    FontCellCursor cursor;
+    ScreenPoint cursor;
     unsigned long long *gifWrite;
     unsigned long long *gifStart;
     s32 queueIndex;
@@ -96,7 +89,7 @@ s32 fontObjectCellsDraw(s32 drawObjectHandle, s32 drawPass) {
                 if (drawObject->passMode == slotMode) {
                     isPassCell = drawObject->passCell == cellIndex;
                 }
-                func_0021F3D0(&cursor, slotSource, slotCellIndex, isPassCell | (drawObject->flags50 * 2));
+                skillBoardCellDraw(&cursor, slotSource, slotCellIndex, isPassCell | (drawObject->flags50 * 2));
             }
             cellsDrawn++;
             cursor.x += 0x800;
@@ -217,13 +210,6 @@ typedef union LineGifRecord {
     u64 words[2];
 } LineGifRecord;
 
-typedef struct ScreenPoint {
-    int x;
-    int y;
-    int z;
-    int w;
-} ScreenPoint;
-
 #define GS_POINT(x, y, z) ((u64) (x) | (u64) (y) << 16 | (u64) (z) << 32)
 #define DRAW_LINE(points, offsetX, offsetY, rgba)                                                               \
     {                                                                                                           \
@@ -249,7 +235,7 @@ typedef union LineStep {
 
 /* Draws a two-point line between clipped ends; axis-aligned ends also get fading copies every 8 units. */
 void xglFontLineSegmentDraw(Vector4 *ends, u32 rgba, int stepDirMask) {
-    ScreenPoint screen[2];
+    ScreenVector4 screen[2];
     LineStep stepX[2];
     LineStep stepY[2];
     int i;
@@ -330,7 +316,6 @@ typedef struct FontDrawRecord {
 
 void cameraSlotPosition(float *destination, int first, int second);
 int colorModulateByte(int value, u8 alpha);
-int xglFontScaleAlpha(int value);
 
 /* Draws one line segment (or its mirrored pair) between two cell rows of a grid, with the row's alpha.
    from and to are { page, row } pairs of record->character. */
@@ -580,7 +565,6 @@ void xglFontDrawRecordAnchorUpdate(FontDrawRecord *record) {
     xglFontSpringStep(&camera->travel.rotation, &record->previousRotation, &record->offset, scale);
 }
 
-void fontQueueSpriteBlack(void);
 
 /* Runs the two passes of a font draw object, keeping the alpha scale saved around the cell grid draws. */
 void xglFontDrawObjectPasses(s32 drawObjectHandle) {

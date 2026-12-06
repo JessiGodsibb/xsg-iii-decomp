@@ -728,7 +728,6 @@ static inline s32 fontVertexDepth(void) {
     return ((SmallInt *) &gFontColorIndex)->value;
 }
 
-void xglFontDrawFramedRect(FontRect *rect, s32 overlayLevel, s32 overlayColour);
 
 /* Draws the framed font box of rect: two corner-bevel strips in two colours and a
  * triangle in front (depth + 1), then an overlay pass when overlayLevel is set. */
@@ -974,7 +973,7 @@ char *xglFontCopyWithLineBreaks(char *text) {
 }
 
 /* Same as xglFontCopyWithLineBreaks, but a literal backslash-n becomes a space followed by the code 7. */
-char *xglFontCopyWithSpaceBreaks(char *text) {
+char *xglFontCopyWithSpaceBreaks(const char *text) {
     char *cursor = gFontNumberBuffer;
 
     if (text != 0) {
@@ -1007,7 +1006,6 @@ typedef struct LabelBlob {
 } LabelBlob;
 
 extern const LabelBlob D_00538EB0;
-extern const char xglFontTitleString[];
 void xglFontPrintTitle(void);
 void xglFontPrintEscapeByte(s32 code);
 void xglFontPrintExtendedColor(s32 a, s32 b, s32 c);

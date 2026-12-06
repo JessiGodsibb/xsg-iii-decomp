@@ -8,20 +8,48 @@
 
 void xglFontQueueTextureBind(u8 *fontBuffer);
 
+/* Screen rectangle of one glyph run: screen origin, texel origin, size and the CLUT offset. */
+typedef struct GlyphRect {
+    u16 screenX;
+    u16 screenY;
+    u16 texU;
+    u16 texV;
+    u16 width;
+    u16 height;
+    u16 clutOffset;
+    u16 unmodeled_E;
+} GlyphRect;
+
+/* Binds the font texture when a font buffer is loaded. */
+void xglFontFreeBuffer(void);
+/* Resets the font draw state. */
+void xglFontResetState(void);
+/* Queues one textured glyph rectangle (font texture, two sprite vertices) and submits the packet. */
+void xglFontQueueGlyphRect(GlyphRect *rect);
+/* Draws a row of the menu frame: the first of the 8 flag entries of the row flag table that matches the mask. */
+void xglFontQueueFlaggedRow(u16 x, u16 y, s32 rowFlagMask);
+/* Width in pixels of a string at the given scale (sum of the glyph advances). */
+s32 xglFontTextWidth(const s8 *text, s32 scale);
+
 /* Draws one character at GS position (x, y): a digit as a scaled digit, any other glyph as a textured sprite.
    Returns the advance in pixels. */
 s32 xglFontDrawCharScaled(u16 x, u16 y, s8 character, s32 scale);
 /* Draws text from GS position (x, y) at the given scale and returns its width in pixels. */
-s32 xglFontDrawStringScaled(u16 x, u16 y, s8 *text, s32 scale);
-/* Draws text right-aligned at baseX (it starts 16 times its width to the left) and returns its width in pixels. */
-s32 xglFontDrawRightAligned16(s32 baseX, s32 baseY, s8 *text, s32 scale);
-/* Draws text right-aligned at baseX with half a glyph cell of shift (it starts 8 times its width to the left)
+s32 xglFontDrawStringScaled(u16 x, u16 y, const s8 *text, s32 scale);
+/* Draws text right-aligned at x (it starts 16 times its width to the left) and returns its width in pixels. */
+s32 xglFontDrawRightAligned16(u16 x, u16 y, const s8 *text, s32 scale);
+/* Draws text right-aligned at x with half a glyph cell of shift (it starts 8 times its width to the left)
    and returns its width in pixels. */
-s32 xglFontDrawRightAlignedHalfCell(s32 baseX, s32 baseY, s8 *text, s32 scale);
+s32 xglFontDrawRightAlignedHalfCell(u16 x, u16 y, const s8 *text, s32 scale);
 /* Draws the digits of number leftwards from GS position (x, y), least significant first; returns the total
    advance in pixels. */
 s32 xglFontDrawDigits(u16 x, u16 y, u32 number, s32 scale);
 /* Like xglFontDrawDigits, but always draws at least two digit positions (a leading zero is drawn). */
 s32 xglFontDrawDigitsMinTwo(u16 x, u16 y, u32 number, s32 scale);
+/* Draws an unsigned number right-aligned at baseX; the width of its digits is subtracted first. */
+s32 xglFontDrawUnsignedNumber(u16 x, u16 y, s32 number, s32 scale);
+/* The same two drawers with the second digit set. */
+s32 xglFontDrawDigitsLower(u16 x, u16 y, u32 number, s32 scale);
+void xglFontDrawUnsignedNumberLower(u16 x, u16 y, s32 number, s32 scale);
 
 #endif /* INCLUDE_MAIN_TU188_H */

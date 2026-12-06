@@ -17,6 +17,7 @@
 #include "main/tu175.h"
 #include "main/tu158.h"
 #include "main/tu188.h"
+#include "main/tu190.h"
 
 void fontDrawRotatedSpriteU232(ScreenPoint *pos, s32 cornerIndex, s32 offsetX, s32 offsetY);
 
@@ -1095,9 +1096,6 @@ void xglFontFlush(void);
 void xglFontSetDigitStep(s32 step);
 void fontQueueSpriteReset(void);
 void shardFieldUpdate(SeVoiceRecordsView *state);
-void xglFontFreeBuffer(void);
-void func_0021CB90(s32 a0, s32 a1, void *a2, s32 a3);
-void xglFontResetState(void);
 void seVoicePanelDraw(s32 alpha);
 void mcStateSeekEntry(s32 value);
 
@@ -1142,7 +1140,7 @@ void seVoiceScreenDraw(void) {
     if (((SeVoiceRecordsView *) gSeVoiceState)->spriteFrame1112 != 0) {
         xglFontResetState();
         xglFontSetAlphaScale((u8) ((SeVoiceRecordsView *) gSeVoiceState)->spriteFrame1112);
-        func_0021CB90(239, (((SeVoiceRecordsView *) gSeVoiceState)->voiceFlags >> 2) & 1,
+        rosterCardsDraw(239, (((SeVoiceRecordsView *) gSeVoiceState)->voiceFlags >> 2) & 1,
                       &((SeVoiceRecordsView *) gSeVoiceState)->characterTable, 0);
     }
     xglFontSetAlphaScale(128);
@@ -1200,16 +1198,10 @@ typedef struct SeVoiceFrameView {
     s16 rowStep;    /* 0x9C6 */
 } SeVoiceFrameView;
 
-void xglFontSetColorScale(u8 colorScale);
 u32 colorBlendAverageAlpha(u32 colorA, u32 colorB, int alpha);
-u8 statusByte0Get(void);
-u8 statusByte1Get(void);
-void glyphDrawByCode(s32 drawTarget, s32 glyphCode);
 void xglFontPrintExtendedColor(s32 r, s32 g, s32 b);
 void xglFontPrintEscapeByte(s32 value);
 void xglFontSetColor(s32 r, s32 g, s32 b);
-void xglFontPrintIndexed(s32 x, s32 y, const char *text);
-void func_0021FCE0(TiFrameSheet *sheet);
 void sheetFrameSetCellAlpha(TiFrameSheet *sheet, s32 index, u64 alpha);
 void fontDrawSprite16(s32 x, s32 y);
 
@@ -1252,7 +1244,7 @@ void seVoicePanelDraw(s32 alpha) {
         ((SeVoiceFrameView *) gSeVoiceState)->voiceTable.pending;
     fontQueueColorState(0x80808080);
     xglFontSetAlphaScale(alpha & 0xFF);
-    func_0021FCE0(&((SeVoiceFrameView *) gSeVoiceState)->frame);
+    sheetFrameDrawGrid(&((SeVoiceFrameView *) gSeVoiceState)->frame);
     sheetFrameDrawBox(&((SeVoiceFrameView *) gSeVoiceState)->frame);
 
     for (i = 0; i < ((SeVoiceFrameView *) gSeVoiceState)->voiceTable.filledEntryCount; i++) {
@@ -1335,10 +1327,10 @@ void seVoicePanelDraw(s32 alpha) {
         fontQueueColorState(0x80626262);
     }
     if (((SeVoiceFrameView *) gSeVoiceState)->voiceFlags & 4) {
-        func_0021EBD0(
+        entryTextBoxTallDrawKeepColour(
             16, 298, itemTextGet(((SeVoiceFrameView *) gSeVoiceState)->bitRowIndex, voiceEntry, 1), 253);
     } else {
-        func_0021EA68(
+        entryTextBoxDrawKeepColour(
             16, 298, itemTextGet(((SeVoiceFrameView *) gSeVoiceState)->bitRowIndex, voiceEntry, 1), 253);
     }
     if (((SeVoiceFrameView *) gSeVoiceState)->scaleMode == 2) {
@@ -1434,7 +1426,7 @@ void seVoicePanelDraw(s32 alpha) {
                                 ((unsigned long long) 0x80 << 24));
             glyphEntry = (s32) pagedTableGetEntryAt(
                 &((SeVoiceFrameView *) gSeVoiceState)->characterTable, i);
-            glyphDrawByCode((s32) &glyphPos, glyphEntry);
+            glyphDrawByCode(&glyphPos, glyphEntry);
             glyphEntryAgain = (s32) pagedTableGetEntryAt(
                 &((SeVoiceFrameView *) gSeVoiceState)->characterTable, i);
             if (equipItemIsWorn(glyphEntryAgain, ((SeVoiceFrameView *) gSeVoiceState)->bitRowIndex,

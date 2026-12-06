@@ -232,7 +232,6 @@ extern int xglDirectQueueCount;
 extern char gNjFontCellGroups[16];
 extern u16 gFontClutBase[];
 void nmlPacketGsInit(void);
-s32 xglFontScaleAlpha(s32 levelBits);
 u64 __fixunssfdi(f32 value);
 void xglDirectQueueSubmitRef(void);
 void njPlaneDrawGlyph(NjPlane *plane, s32 entry, s32 group);
@@ -590,7 +589,6 @@ void njPlaneDrawFontCellQuad(NjPlane *plane, s32 rowIndex, s32 tableIndex) {
     xglDirectQueueSubmitRef();
 }
 
-s32 xglFontGetStateMask(void);
 void fontQueueAlphaBlend(s32 alphaBlendMode);
 
 /* Draws the plane rectangle as a blended box with xglFontDrawBoxBlend in the tint colour (assert Disp_Frame);

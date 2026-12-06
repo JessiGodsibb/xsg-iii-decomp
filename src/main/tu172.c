@@ -1,12 +1,11 @@
 #include "common.h"
 
+#include "main/tu160.h"
 #include "main/tu162.h"
 #include "main/tu172.h"
+#include "main/tu188.h"
 #include "main/tu191.h"
 
-void xglFontSetColorScale(u8 colorScale);
-u8 statusByte1Get(void);
-void fontDrawPanelFrame(ScreenPoint *pos, u16 offsetX, u16 offsetY);
 
 /* Draws the entries of a PagedTable as a centred row of cells at (x, y), the left and right arrows beside it
    and one panel frame per entry, tinted by the entry's slot byte. */
@@ -54,4 +53,76 @@ void tiSheetCopyTrailingField(TiFrameSheet *destSheet, PagedTable *sourceTable) 
     destSheet->scrollEntry = sourceTable->pending;
 }
 
-INCLUDE_ASM("asm/main/nonmatchings/tu172", func_0021FCE0);
+/* Sets the frame-sheet text colour and returns the left edge of text centred on centreX. A plain u16 local for this
+   edge zero-extends the sum before xglFontTextWidth and does not match. */
+static inline u16 sheetFrameTextLeft(u16 centreX, const char *text) {
+    centreX -= xglFontTextWidth(text, 0xD) * 8;
+    fontQueueColorState(0x80562E2D);
+    return centreX;
+}
+
+/* Draws the grid of a frame sheet: per column three cells of widths cellWidthA/B/C, each a blended box with one
+   separator line per row and one below the last, and the three texts on top (title at a fixed offset, the other
+   two centred in their cells). */
+void sheetFrameDrawGrid(TiFrameSheet *sheet) {
+    FontRect rect;
+    s32 column;
+    s32 row;
+    u16 lineY;
+    s32 height; /* sheet->originY + (rows * 0x160 + 0x1F0) in one expression swaps two registers */
+
+    height = sheet->rows * 0x160 + 0x1F0;
+    rect.top = sheet->originY;
+    rect.right = sheet->originX;
+    rect.bottom = sheet->originY + height;
+    for (column = 0; column < sheet->columns; column++) {
+        rect.left = rect.right;
+        rect.right += sheet->cellWidthA;
+        if (sheet->cellWidthA != 0) {
+            fontQueueColorState(0x73221E1D);
+            xglFontDrawBoxBlend(&rect, 2, 0x73312A29, 1);
+            lineY = sheet->originY + 0xF0;
+            fontQueueColorState(0x73423732);
+            for (row = 0; row < sheet->rows + 1; row++) {
+                fontQueueLine(rect.left + 0x20, lineY, rect.right - 0x20, lineY);
+                lineY += 0x160;
+            }
+        }
+        if (sheet->title != 0) {
+            fontQueueColorState(0x80562E2D);
+            xglFontDrawStringScaled(sheet->originX + 0x90, sheet->originY + 0x20, sheet->title, 0xD);
+        }
+        rect.left = rect.right;
+        rect.right += sheet->cellWidthB;
+        if (sheet->cellWidthB != 0) {
+            fontQueueColorState(0x73221E1D);
+            xglFontDrawBoxBlend(&rect, 2, 0x73312A29, 1);
+            lineY = sheet->originY + 0xF0;
+            fontQueueColorState(0x73423732);
+            for (row = 0; row < sheet->rows + 1; row++) {
+                fontQueueLine(rect.left + 0x20, lineY, rect.right - 0x20, lineY);
+                lineY += 0x160;
+            }
+        }
+        if (sheet->messageText != 0) {
+            xglFontDrawStringScaled(sheetFrameTextLeft(rect.left + (sheet->cellWidthB >> 1), sheet->messageText) - 0x10,
+                                    sheet->originY + 0x20, sheet->messageText, 0xD);
+        }
+        rect.left = rect.right;
+        rect.right += sheet->cellWidthC;
+        if (sheet->cellWidthC != 0) {
+            fontQueueColorState(0x73221E1D);
+            xglFontDrawBoxBlend(&rect, 2, 0x73312A29, 1);
+            lineY = sheet->originY + 0xF0;
+            fontQueueColorState(0x73423732);
+            for (row = 0; row < sheet->rows + 1; row++) {
+                fontQueueLine(rect.left + 0x20, lineY, rect.right - 0x20, lineY);
+                lineY += 0x160;
+            }
+        }
+        if (sheet->textB != 0) {
+            xglFontDrawStringScaled(sheetFrameTextLeft(rect.left + (sheet->cellWidthC >> 1), sheet->textB) - 0x10,
+                                    sheet->originY + 0x20, sheet->textB, 0xD);
+        }
+    }
+}

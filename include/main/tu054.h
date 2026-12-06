@@ -4,6 +4,8 @@
 
 /* Types owned by main/tu054 (the CD read queue) and shared with the TUs that fill a request. */
 
+#include "shared.h"
+
 /* One CD read request (0x74 bytes). The queue is gXglCdReadQueue[3][64], indexed by channel. */
 struct CdFileRequest {
     int channel;                   /* 0x00: queue index */
@@ -26,5 +28,7 @@ void *xglCdReadRecordAllocate(struct CdFileRequest *fileRequest);
 int xglCdGetAlignedFileSize(const char *path);
 int xglCdGetFileSizeForward(const char *path);
 int xglCdReadQueueContains(int unit, int key);
+/* Pumps the CD control loop while the channel has queued requests; callback, if set, is called first. */
+void xglCdWaitQueueDrain(s32 channel, s32 debugPrint, void (*callback)(s32));
 
 #endif

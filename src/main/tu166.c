@@ -23,19 +23,9 @@ void cameraSlotPosition(Vector4 *position, int row, int slot) {
     }
 }
 
-typedef int s32;
-
-void setSteppedValue(s32 stepped, s32 value, s32 target);
-
-void actorSteppedValueClear(s32 actor) {
-    setSteppedValue(actor + 0x54, 0, 0);
+void actorSteppedValueClear(CameraActor *actor) {
+    setSteppedValue(&actor->steppedValues[0], 0, 0);
 }
-
-typedef union CameraVector {
-    Vector4 vector;
-    unsigned long words[2];
-    s32 integers[4];
-} CameraVector;
 
 typedef struct StudioCamera {
     s32 active;
@@ -48,19 +38,6 @@ typedef struct StudioCamera {
     CameraVector position;
 } StudioCamera;
 
-typedef struct CameraActor {
-    CameraVector position;
-    CameraVector previousPosition;
-    CameraVector rotation;
-    CameraVector previousRotation;
-    s32 character;
-    s32 page;
-    s32 row;
-    s32 unk_4C;
-    s32 unk_50;
-    s32 steppedValues[2];
-} CameraActor;
-
 StudioCamera *xglStudioGetCamera2(int camera_index);
 
 /* Attaches the camera actor to a page and row: resets its stepped values, stores character, page and row (page and row
@@ -70,13 +47,13 @@ void cameraActorAttach(CameraActor *actor, s32 character, s32 page, s32 row) {
     Vector4 target;
     StudioCamera *camera;
 
-    setSteppedValue((s32) &actor->steppedValues[0], 0, 0);
-    setSteppedValue((s32) &actor->steppedValues[1], 0x1000, 0x1000);
+    setSteppedValue(&actor->steppedValues[0], 0, 0);
+    setSteppedValue(&actor->steppedValues[1], 0x1000, 0x1000);
     actor->character = character;
     actor->page = page;
     actor->row = row;
-    actor->unk_4C = 0;
-    actor->unk_50 = 1;
+    actor->nodeListHidden = 0;
+    actor->cursorLit = 1;
     if (skillBoardRowVisible(character, page, row) == 0) {
         actor->page = 0;
         actor->row = 0;

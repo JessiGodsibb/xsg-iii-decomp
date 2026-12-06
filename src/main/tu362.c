@@ -3592,7 +3592,7 @@ void subObjectTextSetAlpha(s32 *plane, s32 alpha);
 void njPlaneDrawGlyph(s32 *plane, s32 a, s32 b);
 void seVoiceDrawShadowPair(s32 x, s32 y, s32 a, s32 b);
 void xglFontSetAlphaScale(s32 alphaScale);
-void func_0021B740(short *rect, s32 a, s32 b, s32 c);
+void scrollBarDraw(short *rect, s32 a, s32 b, s32 c);
 void planeHostFlushMode(s32 *plane);
 void planeHostPlaceString(s32 *plane);
 
@@ -3636,7 +3636,7 @@ void mrPackModeBFadeOut(void) {
     xglFontSetColorIndex(0x00ffff01);
     /* kept: the u8 cast is needed for the match (without it the copy is NOTSTRICT) */
     xglFontSetAlphaScale((unsigned char) planeState->resetWord0860);
-    func_0021B740(boxRect, planeState->pendingValue, 3, planeState->stageCounter);
+    scrollBarDraw(boxRect, planeState->pendingValue, 3, planeState->stageCounter);
     xglFontSetAlphaScale(savedAlphaByte);
     planeHostFlushMode(D_005D0820);
     planeHostFlushMode((D_005D0820 + 120));
@@ -4642,8 +4642,8 @@ typedef union NjRowTransform {
 } NjRowTransform;
 
 extern s32 gMrPackSheet[12];
-void func_0021B740(s16 *rect, s32 count, s32 b, s32 c);
-void func_0021FCE0(s32 *sheet);
+void scrollBarDraw(s16 *rect, s32 count, s32 b, s32 c);
+void sheetFrameDrawGrid(s32 *sheet);
 void drawTwoPanelHeader(s32 a, s32 b);
 void drawThreeColumnPanel(s32 a, s32 b);
 void wavePanelDraw(void);
@@ -4713,7 +4713,7 @@ void mrPackModeBDraw(void) {
             rect[1] = rectTop + 0x7328;
             rect[2] = rectRight;
             rect[3] = rectBottom;
-            func_0021B740(rect, 3, 3, 0);
+            scrollBarDraw(rect, 3, 3, 0);
             for (i = 0; i < gNjPlaneRegistry_2B6A80.packEntryCount; i++) {
                 njStringDraw(&gNjPlaneRegistry_2B6A80.text[0][i]);
                 if (gNjPlaneRegistry_2B6A80.entries[i].flag != 0) {
@@ -4770,7 +4770,7 @@ void mrPackModeBDraw(void) {
             rect[1] = rectTop + 0x7328;
             rect[2] = rectRight;
             rect[3] = rectBottom;
-            func_0021B740(rect, 3, 3, 0);
+            scrollBarDraw(rect, 3, 3, 0);
             for (i = 0; i < gNjPlaneRegistry_2B6A80.packEntryCount; i++) {
                 njStringDraw(&gNjPlaneRegistry_2B6A80.text[0][i]);
                 if (gNjPlaneRegistry_2B6A80.entries[i].flag != 0) {
@@ -4794,7 +4794,7 @@ void mrPackModeBDraw(void) {
         case 3:
         case 4:
             xglFontSetColorIndex(0xFFFFF1);
-            func_0021FCE0(gMrPackSheet);
+            sheetFrameDrawGrid(gMrPackSheet);
             waveValue = sineWaveValue16();
             sheetFrameSetCellAlpha(gMrPackSheet, gNjPlaneRegistry_2B6A80.selectedRow, (waveValue + 42) & 0xFF);
             for (i = 0; i < 14; i++) {
@@ -4863,7 +4863,7 @@ void mrPackModeBDraw(void) {
             rect[1] = 30792;
             rect[2] = -29448;
             rect[3] = -31800;
-            func_0021B740(rect, gNjPlaneRegistry_2B6A80.packEntryCount, 7, gNjPlaneRegistry_2B6A80.scrollBase);
+            scrollBarDraw(rect, gNjPlaneRegistry_2B6A80.packEntryCount, 7, gNjPlaneRegistry_2B6A80.scrollBase);
             waveValue = sineWaveValue16();
             njPlaneSetLevel(&gNjPlaneRegistry_2B6A80.planeSlots[4].plane, (waveValue + 42));
             njPlaneDrawRectTwoColors(&gNjPlaneRegistry_2B6A80.planeSlots[4].plane);

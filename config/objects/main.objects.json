@@ -76719,9 +76719,9 @@
    "functions": [
     {
      "binding": "GLOBAL",
-     "name": "func_00219C30",
+     "name": "skillBoardNodeListDraw",
      "size": 2052,
-     "splat_name": "func_00219C30",
+     "splat_name": "skillBoardNodeListDraw",
      "va": "0x00219c30",
      "name_basis": "address",
      "provenance": "estimated"
@@ -76764,9 +76764,9 @@
     },
     {
      "binding": "GLOBAL",
-     "name": "func_0021A990",
+     "name": "multiLineTextWindowDraw",
      "size": 544,
-     "splat_name": "func_0021A990",
+     "splat_name": "multiLineTextWindowDraw",
      "va": "0x0021a990",
      "name_basis": "address",
      "provenance": "estimated"
@@ -76827,18 +76827,18 @@
     },
     {
      "binding": "GLOBAL",
-     "name": "func_0021B518",
+     "name": "pageTabsDraw",
      "size": 552,
-     "splat_name": "func_0021B518",
+     "splat_name": "pageTabsDraw",
      "va": "0x0021b518",
      "name_basis": "address",
      "provenance": "estimated"
     },
     {
      "binding": "GLOBAL",
-     "name": "func_0021B740",
+     "name": "scrollBarDraw",
      "size": 516,
-     "splat_name": "func_0021B740",
+     "splat_name": "scrollBarDraw",
      "va": "0x0021b740",
      "name_basis": "address",
      "provenance": "estimated"
@@ -76863,9 +76863,9 @@
     },
     {
      "binding": "GLOBAL",
-     "name": "func_0021BB68",
+     "name": "playTimeBoxDraw",
      "size": 412,
-     "splat_name": "func_0021BB68",
+     "splat_name": "playTimeBoxDraw",
      "va": "0x0021bb68",
      "name_basis": "address",
      "provenance": "estimated"
@@ -76881,18 +76881,18 @@
     },
     {
      "binding": "GLOBAL",
-     "name": "func_0021BD10",
+     "name": "characterStatusCardDraw",
      "size": 2260,
-     "splat_name": "func_0021BD10",
+     "splat_name": "characterStatusCardDraw",
      "va": "0x0021bd10",
      "name_basis": "address",
      "provenance": "estimated"
     },
     {
      "binding": "GLOBAL",
-     "name": "func_0021C5E8",
+     "name": "unitStatusCardDraw",
      "size": 1224,
-     "splat_name": "func_0021C5E8",
+     "splat_name": "unitStatusCardDraw",
      "va": "0x0021c5e8",
      "name_basis": "address",
      "provenance": "estimated"
@@ -76917,36 +76917,36 @@
     },
     {
      "binding": "GLOBAL",
-     "name": "func_0021CB90",
+     "name": "rosterCardsDraw",
      "size": 1120,
-     "splat_name": "func_0021CB90",
+     "splat_name": "rosterCardsDraw",
      "va": "0x0021cb90",
      "name_basis": "address",
      "provenance": "estimated"
     },
     {
      "binding": "GLOBAL",
-     "name": "func_0021CFF0",
+     "name": "characterStatusPanelDraw",
      "size": 1068,
-     "splat_name": "func_0021CFF0",
+     "splat_name": "characterStatusPanelDraw",
      "va": "0x0021cff0",
      "name_basis": "address",
      "provenance": "estimated"
     },
     {
      "binding": "GLOBAL",
-     "name": "func_0021D420",
+     "name": "characterExpPanelDraw",
      "size": 508,
-     "splat_name": "func_0021D420",
+     "splat_name": "characterExpPanelDraw",
      "va": "0x0021d420",
      "name_basis": "address",
      "provenance": "estimated"
     },
     {
      "binding": "GLOBAL",
-     "name": "func_0021D620",
+     "name": "characterPanelDraw",
      "size": 836,
-     "splat_name": "func_0021D620",
+     "splat_name": "characterPanelDraw",
      "va": "0x0021d620",
      "name_basis": "address",
      "provenance": "estimated"
@@ -76962,27 +76962,27 @@
     },
     {
      "binding": "GLOBAL",
-     "name": "func_0021DA38",
+     "name": "statTableDraw",
      "size": 1284,
-     "splat_name": "func_0021DA38",
+     "splat_name": "statTableDraw",
      "va": "0x0021da38",
      "name_basis": "address",
      "provenance": "estimated"
     },
     {
      "binding": "GLOBAL",
-     "name": "func_0021DF40",
+     "name": "statTableShortDraw",
      "size": 1104,
-     "splat_name": "func_0021DF40",
+     "splat_name": "statTableShortDraw",
      "va": "0x0021df40",
      "name_basis": "address",
      "provenance": "estimated"
     },
     {
      "binding": "GLOBAL",
-     "name": "func_0021E390",
+     "name": "optionListDraw",
      "size": 1556,
-     "splat_name": "func_0021E390",
+     "splat_name": "optionListDraw",
      "va": "0x0021e390",
      "name_basis": "address",
      "provenance": "estimated"
@@ -76998,36 +76998,36 @@
     },
     {
      "binding": "GLOBAL",
-     "name": "func_0021EA68",
+     "name": "entryTextBoxDrawKeepColour",
      "size": 356,
-     "splat_name": "func_0021EA68",
+     "splat_name": "entryTextBoxDrawKeepColour",
      "va": "0x0021ea68",
      "name_basis": "address",
      "provenance": "estimated"
     },
     {
      "binding": "GLOBAL",
-     "name": "func_0021EBD0",
+     "name": "entryTextBoxTallDrawKeepColour",
      "size": 356,
-     "splat_name": "func_0021EBD0",
+     "splat_name": "entryTextBoxTallDrawKeepColour",
      "va": "0x0021ebd0",
      "name_basis": "address",
      "provenance": "estimated"
     },
     {
      "binding": "GLOBAL",
-     "name": "func_0021ED38",
+     "name": "entryTextBoxDraw",
      "size": 340,
-     "splat_name": "func_0021ED38",
+     "splat_name": "entryTextBoxDraw",
      "va": "0x0021ed38",
      "name_basis": "address",
      "provenance": "estimated"
     },
     {
      "binding": "GLOBAL",
-     "name": "func_0021EE90",
+     "name": "slotHelpTextDraw",
      "size": 408,
-     "splat_name": "func_0021EE90",
+     "splat_name": "slotHelpTextDraw",
      "va": "0x0021ee90",
      "name_basis": "address",
      "provenance": "estimated"
@@ -77061,18 +77061,18 @@
     },
     {
      "binding": "GLOBAL",
-     "name": "func_0021F3D0",
+     "name": "skillBoardCellDraw",
      "size": 784,
-     "splat_name": "func_0021F3D0",
+     "splat_name": "skillBoardCellDraw",
      "va": "0x0021f3d0",
      "name_basis": "address",
      "provenance": "estimated"
     },
     {
      "binding": "GLOBAL",
-     "name": "func_0021F6E0",
+     "name": "equipSlotRowDraw",
      "size": 984,
-     "splat_name": "func_0021F6E0",
+     "splat_name": "equipSlotRowDraw",
      "va": "0x0021f6e0",
      "name_basis": "address",
      "provenance": "estimated"
@@ -77269,9 +77269,9 @@
     },
     {
      "binding": "GLOBAL",
-     "name": "func_0021FCE0",
+     "name": "sheetFrameDrawGrid",
      "size": 924,
-     "splat_name": "func_0021FCE0",
+     "splat_name": "sheetFrameDrawGrid",
      "va": "0x0021fce0",
      "name_basis": "address",
      "provenance": "estimated"
@@ -77524,9 +77524,9 @@
    "functions": [
     {
      "binding": "GLOBAL",
-     "name": "func_00220618",
+     "name": "sheetDrawWindow",
      "size": 712,
-     "splat_name": "func_00220618",
+     "splat_name": "sheetDrawWindow",
      "va": "0x00220618",
      "name_basis": "address",
      "provenance": "estimated"
@@ -77779,18 +77779,18 @@
     },
     {
      "binding": "GLOBAL",
-     "name": "func_00220ED8",
+     "name": "keyGuideEntryDraw",
      "size": 212,
-     "splat_name": "func_00220ED8",
+     "splat_name": "keyGuideEntryDraw",
      "va": "0x00220ed8",
      "name_basis": "address",
      "provenance": "estimated"
     },
     {
      "binding": "GLOBAL",
-     "name": "func_00220FB0",
+     "name": "keyGuideDraw",
      "size": 632,
-     "splat_name": "func_00220FB0",
+     "splat_name": "keyGuideDraw",
      "va": "0x00220fb0",
      "name_basis": "address",
      "provenance": "estimated"
@@ -79176,9 +79176,9 @@
     },
     {
      "binding": "GLOBAL",
-     "name": "func_002257F0",
+     "name": "xglMcOption3ECycle",
      "size": 328,
-     "splat_name": "func_002257F0",
+     "splat_name": "xglMcOption3ECycle",
      "va": "0x002257f0",
      "name_basis": "address",
      "provenance": "estimated"
