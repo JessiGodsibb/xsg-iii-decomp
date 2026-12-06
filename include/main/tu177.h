@@ -53,6 +53,14 @@ void equipMenuTableFill(PagedTable *table, s32 character, u8 *itemIds, s32 slot)
 s32 equipItemWearerCount(s32 slotKind, s32 itemId);
 s32 equipItemWornByParty(s32 slotKind, s32 itemId);
 s32 skillBoardRowAvailable(s32 character, s32 page, s32 row);
+/* Tests bit column of the skill-board byte at page and row of character. */
+s32 skillBoardRowBitTest(s32 character, s32 page, s32 row, s32 column);
+/* Skill-board nibble of character at page and row: one learned bit per column. */
+s32 skillBoardRowNibbleGet(s32 character, s32 page, s32 row);
+/* Type, value and cost of the skill-board node at page, row and column of character. */
+u8 skillBoardNodeTypeGet(s32 character, s32 page, s32 row, s32 column);
+u8 skillBoardNodeValueGet(s32 character, s32 page, s32 row, s32 column);
+u16 skillBoardNodeCostGet(s32 character, s32 page, s32 row, s32 column);
 s32 skillBoardRowVisible(s32 character, s32 page, s32 row);
 EquipDescriptor *equipDescriptorGet(s32 itemId);
 s32 unitSkillsClear(s32 character);
@@ -62,5 +70,6 @@ s32 unitSkillInstall(s32 character, s32 itemId);
 s32 unitSkillInstallUnchecked(s32 character, s32 itemId);
 void unitSkillRemove(s32 character, s32 itemId);
 s32 unitSkillToggle(s32 character, s32 itemId);
+s32 recordActiveSlotCount(s32 recordNumber);
 
 #endif /* INCLUDE_MAIN_TU177_H */

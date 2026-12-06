@@ -237,7 +237,7 @@ typedef struct TimingBlock {
 
 extern DecodeCounter gDecodeCounters[2];
 extern TimingBlock gTimingBlock;
-void func_0021B740(short *rect, s32 count, s32 depth, s32 value);
+void scrollBarDraw(short *rect, s32 count, s32 depth, s32 value);
 void scaleRecordDrawLabel(s32 x, s32 y, s32 alpha, unsigned char *record);
 s32 sineWaveValue64(void);
 s32 sineWaveValue32(void);
@@ -515,7 +515,7 @@ void timingPanelDraw(void) {
     barRect[1] = ((s32) gTimingLayoutPositions[41] << 4) + 0x71F8;
     barRect[2] = ((s32) (gTimingLayoutPositions[40] + 16.0f) << 4) + 0x6FF8;
     barRect[3] = ((s32) (gTimingLayoutPositions[41] + 362.0f) << 4) + 0x71F8;
-    func_0021B740(barRect, rowCount, 15, timingCopy->timingState->firstRow);
+    scrollBarDraw(barRect, rowCount, 15, timingCopy->timingState->firstRow);
     xglFontFlush();
 
     drawCount = timingCopy->timingState->frames[timingCopy->timingState->sampledTotal + 1].rowCount;

@@ -118,7 +118,6 @@ void xglFontPrintEscapeByte(s32 escapeArgument);
 void xglFontPrintExtendedColor(s32 red, s32 green, s32 blue);
 void xglFontSetColor(s32 red, s32 green, s32 blue);
 void xglFontPrintAlphaCommand(s32 alphaMode, s32 alphaIndex, s32 alpha);
-void xglFontPrintIndexed(s32 x, s32 y, const char *text);
 s32 xglFontDrawUnsignedNumber(s32 baseX, s32 baseY, s32 number, s32 scale);
 s32 xglFontDrawStringScaled(s32, s32, const char *, s32);
 void fontDrawRectOfCell(s32, s32, s32);
@@ -283,9 +282,7 @@ void xglFontSetDigitStep(s32 step);
 void fontQueueSpriteReset(void);
 void shardFieldUpdate(void *block);
 void xglFontFreeBuffer(void);
-void func_0021CB90(s32 a, s32 b, s32 c, s32 d);
 void xglFontResetState(void);
-void dispatchCodeRange(u16 *pos, s32 handle, s32 a, s32 b, s32 c);
 void xglFontQueueBarRed(s32 a, s32 b, s32 c);
 void xglFontQueueBarBlue(s32 a, s32 b, s32 c);
 void xglFontDrawCharScaled(s32 a, s32 b, s32 c, s32 d);
@@ -332,7 +329,7 @@ void budgetDisplayDrawPage(void) {
 
     if (gBudgetDisplayBlock->fontAlpha[1] != 0) {
         xglFontSetAlphaScale(gBudgetDisplayBlock->fontAlpha[1]);
-        func_0021CB90(124, 1, 0, 0);
+        rosterCardsDraw(124, 1, 0, 0);
         xglFontResetState();
     }
 
@@ -349,7 +346,8 @@ void budgetDisplayDrawPage(void) {
             if (i == gBudgetDisplayBlock->activeEntryCount) {
                 rect.top += 80;
             }
-            dispatchCodeRange(&rect.left, gBudgetDisplayBlock->entryId[i], 0, 0, 0);
+            /* The left and top of rect are the card position. */
+            dispatchCodeRange((ScreenPoint *) &rect, gBudgetDisplayBlock->entryId[i], 0, 0, 0);
             budgetDisplayDrawRow(rect.top, gBudgetDisplayBlock->entryId[i], i, gBudgetDisplayBlock->levelTimer[i]);
             if (gBudgetDisplayBlock->levelTimer[i] > 0) {
                 gBudgetDisplayBlock->levelTimer[i]--;

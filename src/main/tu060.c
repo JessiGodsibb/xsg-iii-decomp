@@ -426,7 +426,6 @@ s32 func_001B9198(s32 address, s32 value) {
 
 s32 xcLocatePayload(XcDataSection **payload, void *handle);
 s32 srsReleaseEffectRecordsByResource(s32 address, s32 enable);
-void xglCdWaitQueueDrain(s32 channel, s32 debugPrint, void (*callback)(s32));
 void func_001C4A80(void *object);
 
 #define SCALE_OBJECT_FLAG_ENLARGED  0x100       /* flag word bit: models drawn at 5x */

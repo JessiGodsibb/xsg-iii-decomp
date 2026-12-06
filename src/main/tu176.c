@@ -119,8 +119,6 @@ void xglFontPrintEscapeByte(int escapeArgument);
 void xglFontPrintExtendedColor(int red, int green, int blue);
 void xglFontPrintAlphaCommand(int alphaMode, int alphaIndex, int alpha);
 void xglFontSetColor(int red, int green, int blue);
-void xglFontPrintIndexed(s32 x, s32 y, const char *text);
-u8 statusByte0Get(void);
 
 /* Message ids of the two answers; McGauge.state selects the first (0) or the second (1). */
 #define CHOICE_PROMPT_FIRST_ANSWER_TEXT 0x74

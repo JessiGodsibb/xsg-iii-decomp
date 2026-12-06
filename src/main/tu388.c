@@ -12,6 +12,7 @@ typedef int s32;
 #include "main/sound_driver.h"
 #include "main/njString.h"
 #include "main/tu162.h"
+#include "main/tu169.h"
 #include "main/tu054.h"
 #include "main/tu282.h"
 #include "main/tu178.h"
@@ -41,7 +42,6 @@ s32 runGuardedStepFallback(void) {
 }
 
 extern unsigned char stateKeyTableRoot[];
-void xglCdWaitQueueDrain();
 void xcBlockClear(void *block);
 
 void tableSubmitRequest(void) {
@@ -527,7 +527,6 @@ s8 runFrameCallbackAndGetFlag(void)
 
 s32 xglFontSetColorIndex();
 s32 xglFontGetColorIndex();
-s32 xglFontGetStateMask();
 s32 mcStateSeekEntry(s32);
 
 /*
@@ -1114,7 +1113,6 @@ void decodeGroupSelectTick(void) {
 }
 
 void rectDrawLevelFrame(s16 *rect, s32 level, s32 flag);
-s32 statusByte0Get(void);
 s32 seSoundObjectDraw();
 
 typedef struct LevelFrameRect {
@@ -1147,7 +1145,7 @@ void decodeGroupFramesDraw(void) {
         rect.top = rowTop + 0x71F8;
         rect.bottom = rowTop + 0x7388;
         if (decodeCounterGetEnd(FRAME_DRAW) == groupIndex) {
-            frameLevel = (0x7F - (((u8 (*)(void)) statusByte0Get)() >> 1)) & 0xff;
+            frameLevel = (0x7F - (statusByte0Get() >> 1)) & 0xff;
             rectDrawLevelFrame(&rect, frameLevel, 0);
         } else {
             rectDrawLevelFrame(&rect, 0, 0);
@@ -2353,7 +2351,6 @@ typedef struct DecodeBlockLocal {
 } DecodeBlockLocal;
 
 s32 seVoiceHeaderDraw();
-void func_0021B740(short *rect, s32 a, s32 b, s32 c);
 s32 sineWaveValue32();
 void decodeGaugeDrawA();
 
@@ -2373,7 +2370,7 @@ void decodeGaugeDrawA(void) {
     statusBox.top = ((boxLayout->gauges[0].boxY + 0x71F) << 4) + 8;
     statusBox.right = ((boxLayout->gauges[0].boxX + boxLayout->gauges[0].boxWidth + 0x6FF) << 4) + 8;
     statusBox.bottom = ((boxLayout->gauges[0].boxY + boxLayout->gauges[0].boxHeight + 0x71F) << 4) + 8;
-    func_0021B740((short *) &statusBox, (*(DecodeBlockLocal *) &gDecodeBlock).entryCount, 5,
+    scrollBarDraw(&statusBox, (*(DecodeBlockLocal *) &gDecodeBlock).entryCount, 5,
                   decodeCounterGetStart((*(DecodeBlockLocal *) &gDecodeBlock).counterA));
     for (slotIndex = 0; slotIndex < 5; slotIndex++) {
         njStringDraw((*(DecodeBlockLocal *) &gDecodeBlock).slotsA[slotIndex]);
@@ -2462,7 +2459,7 @@ void decodeGaugeDrawB(void) {
     statusBox.top = ((boxLayout->boxY + 0x71F) << 4) + 8;
     statusBox.right = ((boxLayout->boxX + boxLayout->boxWidth + 0x6FF) << 4) + 8;
     statusBox.bottom = ((boxLayout->boxY + boxLayout->boxHeight + 0x71F) << 4) + 8;
-    func_0021B740((short *) &statusBox,
+    scrollBarDraw(&statusBox,
                   (*(DecodeBlockLocal *) &gDecodeBlock).rangeEnd -
                       (*(DecodeBlockLocal *) &gDecodeBlock).rangeStart + 1,
                   14, decodeCounterGetStart((*(DecodeBlockLocal *) &gDecodeBlock).counterB));

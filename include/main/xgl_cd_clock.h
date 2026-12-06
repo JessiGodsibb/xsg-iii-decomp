@@ -8,6 +8,8 @@
 
 /* Sets the save-image options to their defaults and switches sound streaming on. */
 void xglMcOptionsReset(void);
+/* Steps option3E to the next (direction 1) or previous (-1) table value and reloads the font and scene files. */
+void xglMcOption3ECycle(s32 direction);
 /* Enters a temporary scene and stores the way back in gXglMcAgedEntries.sceneReturn. */
 void sceneEnterWithReturn(s32 slotId, s32 slotIndex, s32 selectSecondRoster);
 /* Leaves the temporary scene sceneEnterWithReturn entered. */

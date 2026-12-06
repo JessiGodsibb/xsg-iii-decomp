@@ -1,4 +1,5 @@
 #include "common.h"
+#include "main/tu161.h"
 
 typedef unsigned char u8;
 

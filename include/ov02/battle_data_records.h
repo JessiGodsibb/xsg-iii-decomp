@@ -140,6 +140,11 @@ typedef struct DropRecord {
     u8 unmodeled_11[0x14 - 0x11];
 } DropRecord;
 
+/* A packed word of the word table (battleWordEntryGet): the experience needed for one level. */
+typedef struct PackedExpWord {
+    s32 expForLevel;
+} __attribute__((packed)) PackedExpWord;
+
 u8 *battleDataSectionGet(s32 sectionOffset);
 char *battleNameOrHelpGet(u8 *table, s16 *offsets, s32 field);
 char *battleNameOrHelpGetB(u8 *table, s16 *offsets, s32 field);

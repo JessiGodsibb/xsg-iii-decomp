@@ -1,4 +1,5 @@
 #include "common.h"
+#include "main/tu189.h"
 
 #include "shared.h"
 #include "gs.h"
@@ -34,7 +35,7 @@ static inline void queueCommit(QueueRecord *cursor, QueueRecord *queueWriteStart
 }
 
 /* Draws the 13x17 font-texture cursor sprite at x + 2 * scale, y, scaled by scale. */
-void xglFontQueueCursorSprite(s32 x, s32 y, s32 scale) {
+void xglFontQueueCursorSprite(u16 x, u16 y, s32 scale) {
     QueueRecord *cursor;
     QueueRecord *queueWriteStart;
     s32 screenX;
@@ -45,7 +46,7 @@ void xglFontQueueCursorSprite(s32 x, s32 y, s32 scale) {
     u64 tex2Value;
 
     screenX = (x + scale * 2) & 0xFFFF;
-    screenY = y & 0xFFFF;
+    screenY = y;
     spriteWidth = scale * 13;
     spriteHeight = scale * 17;
     nmlPacketGsInit();

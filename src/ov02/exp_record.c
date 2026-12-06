@@ -382,11 +382,6 @@ s32 slotLevelGet(s32 slotNumber)
     return level;
 }
 
-/* A packed word of the word table (battleWordEntryGet): the experience needed for one level. */
-typedef struct PackedExpWord {
-    s32 expForLevel;
-} __attribute__((packed)) PackedExpWord;
-
 /* Adds gain to the experience of record key and levels its battle entry up while the points to the next level are used up.
  * Returns the number of levels gained; 0 when the entry is at EXP_LEVEL_LIMIT or no level was reached. */
 s32 expAdd(s32 key, s32 gain)

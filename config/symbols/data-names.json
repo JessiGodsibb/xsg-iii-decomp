@@ -1707,7 +1707,13 @@
    "0x00550fe4": "gPlaneRingRowCountPrev",
    "0x005514fc": "gPlaneRingPhase",
    "0x0060b67c": "gRecordWordStorage",
-   "0x004c83d0": "gRoboSceneHookTable"
+   "0x004c83d0": "gRoboSceneHookTable",
+   "0x00538f28": "gCharacterStatusCardLayouts",
+   "0x00538fb8": "gUnitStatusCardLayouts",
+   "0x00539018": "gSheetTextPrefix",
+   "0x00550c70": "gNoCostText",
+   "0x00550c78": "gStatusCardShownStat",
+   "0x00550c80": "gStatColonText"
   },
   "ov04": {
    "0x004b3470": "PadData",

@@ -1,5 +1,6 @@
 #include "common.h"
 #include "shared.h"
+#include "main/tu159.h"
 
 typedef signed char s8;
 
@@ -12,7 +13,7 @@ s32 unsignedDecimalDigits(u32 number);
 /* Copies text into gFontEscapeBuffer (at most 255 characters, then a 0). A byte with the high bit set is a lead byte and
  * is copied with the byte after it. Each placeholder byte becomes the next digit of number, most significant first; once
  * the digits are used up it becomes the 7 control byte. */
-u8 *fontFormatPlaceholderNumber(s8 *text, s32 number, s8 placeholder) {
+char *fontFormatPlaceholderNumber(const char *text, s32 number, s8 placeholder) {
     u8 *outputCursor = gFontEscapeBuffer;
     s32 outputLength = 0;
     s32 digitsLeft = unsignedDecimalDigits(number);

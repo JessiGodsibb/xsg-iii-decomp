@@ -44389,7 +44389,7 @@
      2
     ],
     [
-     "func_00219C30",
+     "skillBoardNodeListDraw",
      2202672,
      2052,
      2
@@ -44419,7 +44419,7 @@
      2
     ],
     [
-     "func_0021A990",
+     "multiLineTextWindowDraw",
      2206096,
      544,
      2
@@ -44461,13 +44461,13 @@
      2
     ],
     [
-     "func_0021B518",
+     "pageTabsDraw",
      2209048,
      552,
      2
     ],
     [
-     "func_0021B740",
+     "scrollBarDraw",
      2209600,
      516,
      2
@@ -44485,7 +44485,7 @@
      2
     ],
     [
-     "func_0021BB68",
+     "playTimeBoxDraw",
      2210664,
      412,
      2
@@ -44497,13 +44497,13 @@
      2
     ],
     [
-     "func_0021BD10",
+     "characterStatusCardDraw",
      2211088,
      2260,
      2
     ],
     [
-     "func_0021C5E8",
+     "unitStatusCardDraw",
      2213352,
      1224,
      2
@@ -44521,25 +44521,25 @@
      2
     ],
     [
-     "func_0021CB90",
+     "rosterCardsDraw",
      2214800,
      1120,
      2
     ],
     [
-     "func_0021CFF0",
+     "characterStatusPanelDraw",
      2215920,
      1068,
      2
     ],
     [
-     "func_0021D420",
+     "characterExpPanelDraw",
      2216992,
      508,
      2
     ],
     [
-     "func_0021D620",
+     "characterPanelDraw",
      2217504,
      836,
      2
@@ -44551,19 +44551,19 @@
      2
     ],
     [
-     "func_0021DA38",
+     "statTableDraw",
      2218552,
      1284,
      2
     ],
     [
-     "func_0021DF40",
+     "statTableShortDraw",
      2219840,
      1104,
      2
     ],
     [
-     "func_0021E390",
+     "optionListDraw",
      2220944,
      1556,
      2
@@ -44575,25 +44575,25 @@
      2
     ],
     [
-     "func_0021EA68",
+     "entryTextBoxDrawKeepColour",
      2222696,
      356,
      2
     ],
     [
-     "func_0021EBD0",
+     "entryTextBoxTallDrawKeepColour",
      2223056,
      356,
      2
     ],
     [
-     "func_0021ED38",
+     "entryTextBoxDraw",
      2223416,
      340,
      2
     ],
     [
-     "func_0021EE90",
+     "slotHelpTextDraw",
      2223760,
      408,
      2
@@ -44617,13 +44617,13 @@
      2
     ],
     [
-     "func_0021F3D0",
+     "skillBoardCellDraw",
      2225104,
      784,
      2
     ],
     [
-     "func_0021F6E0",
+     "equipSlotRowDraw",
      2225888,
      984,
      2
@@ -44647,7 +44647,7 @@
      2
     ],
     [
-     "func_0021FCE0",
+     "sheetFrameDrawGrid",
      2227424,
      924,
      2
@@ -44701,7 +44701,7 @@
      2
     ],
     [
-     "func_00220618",
+     "sheetDrawWindow",
      2229784,
      712,
      2
@@ -44779,13 +44779,13 @@
      2
     ],
     [
-     "func_00220ED8",
+     "keyGuideEntryDraw",
      2232024,
      212,
      2
     ],
     [
-     "func_00220FB0",
+     "keyGuideDraw",
      2232240,
      632,
      2
@@ -45325,7 +45325,7 @@
      2
     ],
     [
-     "func_002257F0",
+     "xglMcOption3ECycle",
      2250736,
      328,
      2

@@ -583,7 +583,6 @@ void soundDriverStepPlaneRecords(void) {
 }
 
 extern PlaneObject gPlaneObject[];
-s32 xglFontGetStateMask();
 s32 xglFontGetColorIndex();
 void soundPlaneObjectDraw();
 void xglFontFreeBuffer();

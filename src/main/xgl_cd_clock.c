@@ -3,14 +3,21 @@
 #include "main/xgl_cd.h"
 #include "main/tu178.h"
 #include "main/tu176.h"
+#include "main/tu054.h"
 #include "main/tu065.h"
 #include "main/xgl_cd_clock.h"
 #include "main/rg_dispmodel.h"
+#include "main/xc_decode.h"
+#include "main/xgl_font.h"
 
-/* Number of entries of gXglMcOption3ETable that func_002257F0 cycles option3E through. */
+/* Number of entries of gXglMcOption3ETable that xglMcOption3ECycle cycles option3E through. */
 #define XGL_MC_OPTION3E_COUNT 5
 
 extern unsigned char gXglMcOption3ETable[];
+extern u8 gFontBuffer[];
+extern u8 gSceneMode1File[];
+extern u8 gSceneMode0File[];
+extern u8 gBufferArena[];
 
 void soundDriverSetStreamMode(s32 streamEnable);
 RgDispModel *RgDispModelFindByKey(s32 key);
@@ -50,7 +57,45 @@ void xglMcOptionsReset(void) {
     }
 }
 
-INCLUDE_ASM("asm/main/nonmatchings/xgl_cd_clock", func_002257F0);
+/* Steps option3E to the neighbouring gXglMcOption3ETable value in direction (+1 or -1, wrapping), then selects font 1,
+   reloads the font, the two scene mode files and the buffer arena from disc and waits for the reads. */
+void xglMcOption3ECycle(s32 direction) {
+    s32 current;
+    s32 index;
+    s32 i;
+    XcLoadCommand command;
+
+    index = 0;
+    current = gXglMcAgedEntries.option3E;
+    for (i = 0; i < XGL_MC_OPTION3E_COUNT; i++) {
+        if (gXglMcOption3ETable[i] == current) {
+            index = i;
+            break;
+        }
+    }
+    /* Two statements: index = (index + direction + 5) % 5 gives the modulo its own register. */
+    index += direction + XGL_MC_OPTION3E_COUNT;
+    index %= XGL_MC_OPTION3E_COUNT;
+    gXglMcAgedEntries.option3E = gXglMcOption3ETable[index];
+
+    xglFontLoad(1, 0);
+
+    xcBlockClear(&command);
+    command.channel = 2;
+    command.key = 0x09000001;
+    command.buffer = gFontBuffer;
+    xcLoadFile(&command);
+    command.key = 0x04000002;
+    command.buffer = gSceneMode1File;
+    xcLoadFile(&command);
+    command.key = 0x04000001;
+    command.buffer = gSceneMode0File;
+    xcLoadFile(&command);
+    command.key = 0x09000004;
+    command.buffer = gBufferArena;
+    xcLoadFile(&command);
+    xglCdWaitQueueDrain(3, 1, 0);
+}
 
 void xglClockRead(XglClock *clock);
 

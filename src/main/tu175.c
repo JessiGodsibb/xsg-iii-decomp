@@ -2,6 +2,9 @@
 #include "main/tu156.h"
 #include "main/tu175.h"
 #include "main/tu158.h"
+#include "main/tu161.h"
+#include "main/tu162.h"
+#include "main/tu188.h"
 
 /* One button-guide entry: the button glyph mask and the text drawn beside it. */
 typedef struct KeyGuideEntry {
@@ -129,16 +132,82 @@ void keyGuideUpdate(void) {
     }
 }
 
-INCLUDE_ASM("asm/main/nonmatchings/tu175", func_00220ED8);
+/* One key-guide entry, right-aligned at rightX: the text (if any), then the button glyph. Returns the
+   total width used so the caller can keep subtracting it from rightX. */
+s32 keyGuideEntryDraw(s32 rightX, s32 y, KeyGuideEntry *entry, s32 alpha) {
+    s32 width;
+    s32 x;
 
-INCLUDE_ASM("asm/main/nonmatchings/tu175", func_00220FB0);
+    fontQueueColorState(((long long) alpha << 24) | 0x00808080);
+    width = 0;
+    if (entry->text != 0) {
+        width = ((xglFontGetFormattedWidth(entry->text) * 12) >> 4) + 8;
+        xglFontPrintIndexed(rightX - width, y, entry->text);
+    }
+    if (entry->buttonMask & KEY_GUIDE_NARROW_GLYPH_BUTTONS) {
+        width += 0x11;
+    } else {
+        width += 0x16;
+    }
+    x = rightX - width;
+    xglFontQueueFlaggedRow(CELL_GS_X_SNAPPED(x), CELL_GS_Y_SNAPPED(y), entry->buttonMask);
+    return width;
+}
 
-s32 func_00220FB0(s32 offset, s32 seekMode);
+/* The key guide at scrollX: while the fade runs the entries both lists share are drawn once, the rest of the new
+   list fades in over the rest of the previous one; afterwards only the previous list is drawn. */
+void keyGuideDraw(s32 scrollX, s32 y) {
+    s32 sharedRightX;
+    s32 rightX;
+    s32 sharedCount;
+    s32 i;
 
-void mcStateSeekEntry(s32 seekMode) {
-    func_00220FB0(-gKeyGuideScrollPos, seekMode);
+    xglFontFreeBuffer();
+    xglFontPrintTitle();
+    xglFontPrintEscapeByte(0xC);
+    xglFontPrintExtendedColorByte(0, 0, 0, 2);
+    xglFontSetColor(0x5A, 0x5C, 0x78);
+    if (gKeyGuideFade > 0) {
+        sharedRightX = scrollX + 0x1F6;
+        sharedCount = 0;
+        /* do-while: for (i = 0; i < KEY_GUIDE_MAX_ENTRIES; i++) copies the count tests ahead of the loop. */
+        i = 0;
+        do {
+            if (i >= gKeyGuideEntryCount || i >= gKeyGuidePrevCount) {
+                break;
+            }
+            if (gKeyGuidePrevEntries[i].buttonMask != gKeyGuideEntries[i].buttonMask
+                || gKeyGuidePrevEntries[i].text != gKeyGuideEntries[i].text) {
+                break;
+            }
+            sharedCount++;
+            sharedRightX -= keyGuideEntryDraw(sharedRightX, y, &gKeyGuidePrevEntries[i], 0x80);
+            i++;
+        } while (i < KEY_GUIDE_MAX_ENTRIES);
+        /* The alpha is a byte: without the (u8) casts the original's andi and lbu of the fade go. */
+        xglFontPrintAlphaCommand(0x44, 0, (u8) (0x80 - gKeyGuideFade));
+        rightX = sharedRightX;
+        for (i = sharedCount; i < gKeyGuideEntryCount; i++) {
+            rightX -= keyGuideEntryDraw(rightX, y, &gKeyGuideEntries[i], 0x80 - gKeyGuideFade);
+        }
+        xglFontPrintAlphaCommand(0x44, 0, (u8) gKeyGuideFade);
+        rightX = sharedRightX;
+        for (i = sharedCount; i < gKeyGuidePrevCount; i++) {
+            rightX -= keyGuideEntryDraw(rightX, y, &gKeyGuidePrevEntries[i], gKeyGuideFade);
+        }
+    } else {
+        xglFontPrintAlphaCommand(0x44, 0, 0x80);
+        rightX = scrollX + 0x1F6;
+        for (i = 0; i < gKeyGuidePrevCount; i++) {
+            rightX -= keyGuideEntryDraw(rightX, y, &gKeyGuidePrevEntries[i], 0x80);
+        }
+    }
+}
+
+void mcStateSeekEntry(s32 y) {
+    keyGuideDraw(-gKeyGuideScrollPos, y);
     if (gKeyGuideScrollPos != 0) {
-        func_00220FB0(gKeyGuideTotalWidth - gKeyGuideScrollPos, seekMode);
+        keyGuideDraw(gKeyGuideTotalWidth - gKeyGuideScrollPos, y);
     }
 }
 

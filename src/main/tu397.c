@@ -901,7 +901,7 @@ extern unsigned char gPanelSlotBlock[];
  * chosen by the kind word of the state block) and the row planes, and the slot plane when slot->flag560 is 0. */
 void panelSlotDraw(PanelSlot *slot) {
     void fontQueueColorState(s32 color);
-    void func_0021B740(GsScreenRect * rect, s32 count, s32 five, s32 start);
+    void scrollBarDraw(GsScreenRect * rect, s32 count, s32 five, s32 start);
     void njStringDraw(u8 * plane);
     void njStringDrawWindow(void *entry);
     void njPlaneInit(u8 * plane);
@@ -968,7 +968,7 @@ void panelSlotDraw(PanelSlot *slot) {
         rectB.top = (s16) ((s32) slot->pos.y * 0x10 + 0x74E8);
         rectB.right = (s16) (((s32) rightX * 0x10) + 0x6FF8);
         rectB.bottom = (s16) (((s32) bottomY * 0x10) + 0x71F8);
-        func_0021B740(&rectB, loopEndValue, 0xB, loopStartValue);
+        scrollBarDraw(&rectB, loopEndValue, 0xB, loopStartValue);
         if (slot->flag560 != 0) {
             njStringDrawWindow((unsigned char *) slot + 0x450);
         }
@@ -984,7 +984,7 @@ void panelSlotDraw(PanelSlot *slot) {
         rectA.top = (s16) ((s32) slot->pos.y * 0x10 + 0x74E8);
         rectA.right = (s16) (((s32) rightX * 0x10) + 0x6FF8);
         rectA.bottom = (s16) (((s32) bottomY * 0x10) + 0x71F8);
-        func_0021B740(&rectA, loopEndValue, 7, loopStartValue);
+        scrollBarDraw(&rectA, loopEndValue, 7, loopStartValue);
         njStringDraw((unsigned char *) slot + 0xD0);
         njStringDraw((unsigned char *) slot + 0x290);
         njStringDrawWindow((unsigned char *) slot + 0x450);
@@ -1122,7 +1122,7 @@ s32 sineWaveValue32(void);
 void xglFontFlush(void);
 void xglFontFreeBuffer(void);
 void njStringDraw(u8 *plane);
-void func_0021B740(GsScreenRect *rect, s32 count, s32 five, s32 start);
+void scrollBarDraw(GsScreenRect *rect, s32 count, s32 five, s32 start);
 void fontQueueRectTwoColors();
 void njPlaneSetOffset(u8 *plane, f32 x, f32 y);
 void njPlaneSetOrigin(f32 x, f32 y, u8 *plane);
@@ -1185,7 +1185,7 @@ void panelBlockDraw(PanelBlock *panelBlock) {
     if (rowCount < 5) {
         rowCount = 5;
     }
-    func_0021B740(&listRect, rowCount, 5, counterStart);
+    scrollBarDraw(&listRect, rowCount, 5, counterStart);
     xglFontFlush();
     if (panelBlock->trailer == 0) {
         njPlaneInit(plane);

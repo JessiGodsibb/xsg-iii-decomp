@@ -198,12 +198,11 @@ void swapWordsRestore(void) {
 }
 
 extern s32 gFontEscapeBuffer;
-extern s32 gFontNumberBuffer;
 void bufferCursorClear();
 
 void initScratchpadBuffers(void) {
     gFontEscapeBuffer = 0x70000000;
-    gFontNumberBuffer = 0x70000100;
+    gFontNumberBuffer = (char *) 0x70000100;
     bufferCursorClear();
     sceneReset();
     newGameStateReset();
@@ -331,5 +330,5 @@ u8 D_00550B89 = 0;
 u8 D_00550B8A = 0;
 s8 gSwapWordsFlag = 0;
 s32 gFontEscapeBuffer = 0;
-s32 gFontNumberBuffer = 0;
+char *gFontNumberBuffer = 0;
 int gCompletionCallbackCount = 0;

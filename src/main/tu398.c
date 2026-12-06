@@ -512,7 +512,7 @@ void decodeDrawViewer(void) {
     extern void fontQueueRectTwoColors(s16 * rect, s32 colorA, s32 colorB, s32 flags);
     extern void njStringDraw(s32 slotText);
     extern void njStringDrawWindow(s32 slotText);
-    extern void func_0021B740(s16 * rect, s32 slotValue, s32 count, s32 start);
+    extern void scrollBarDraw(s16 * rect, s32 slotValue, s32 count, s32 start);
     extern void xglFontFlush(void);
     u8 *listPlane;
     u8 *slotText;
@@ -562,7 +562,7 @@ void decodeDrawViewer(void) {
     sideRect[1] = fontCoord((s32) decodeLayout[11] + 32);
     sideRect[2] = fontCoord((s32) decodeLayout[10] + 16);
     sideRect[3] = fontCoord((s32) decodeLayout[11] + 394);
-    func_0021B740(sideRect, *(s32 *) (sidePlane + 0x72C + 4 * ((DecodeState *) (sidePlane - 0x1000))->slotRow), 15,
+    scrollBarDraw(sideRect, *(s32 *) (sidePlane + 0x72C + 4 * ((DecodeState *) (sidePlane - 0x1000))->slotRow), 15,
                   ((DecodeState *) (sidePlane - 0x1000))->decodeProgressStart);
     xglFontFlush();
 }

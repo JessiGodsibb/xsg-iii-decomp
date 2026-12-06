@@ -23,6 +23,13 @@ typedef struct SteppedValue {
     s16 targetLevel;
 } SteppedValue;
 
+/* The scratchpad text buffer numbers and formatted texts are written to. */
+extern char *gFontNumberBuffer;
+
+/* The two pulse bytes of the frame. */
+u8 statusByte0Get(void);
+u8 statusByte1Get(void);
+
 /* Returns the pad status record of the frame. */
 PadStatusMasks *getStatusHeader(void);
 

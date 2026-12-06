@@ -64,7 +64,7 @@ void gsFadeOverlayDrawB(void);
 void xglRenderClearFrame(void);
 void xglFontQueueTextureBind(u8 *fontBuffer);
 void xglFontSetColorIndex(int index);
-void xglFontSetColorScale(int scale);
+void xglFontSetColorScale(u8 colorScale);
 int xglFontGetColorIndex(void);
 void xglDirectQueueSubmitRef(void);
 void xglDirectQueueDefer(int sendFlag, int key);

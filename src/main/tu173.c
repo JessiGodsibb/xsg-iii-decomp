@@ -1,13 +1,7 @@
 #include "common.h"
 #include "main/tu173.h"
 #include "main/tu162.h"
-
-typedef struct TiFrameBox {
-    s16 left;
-    s16 top;
-    s16 right;
-    s16 bottom;
-} TiFrameBox;
+#include "main/tu169.h"
 
 s32 sheetFramePosition(ScreenPoint *position, TiFrameSheet *sheet, s32 entry) {
     s32 frame;
@@ -53,7 +47,6 @@ s32 xglFontSetColor();
 s32 xglFontPrintEscapeByte();
 s32 xglFontPrintExtendedColor();
 s32 xglFontPrintTitle();
-s32 xglFontPrintIndexed();
 
 void sheetFrameDrawText(TiFrameSheet *sheet, s32 entry, u32 color, const char *text)
 {
@@ -112,11 +105,9 @@ void sheetFrameDrawValueB(TiFrameSheet *sheet, s32 entry, s32 mask, s32 displayV
   }
 }
 
-s32 func_0021B740();
-
 void sheetFrameDrawBox(TiFrameSheet *sheet)
 {
-  TiFrameBox box;
+  FontRect box;
   s8 rows;
   u16 top;
   s32 left;
@@ -132,7 +123,7 @@ void sheetFrameDrawBox(TiFrameSheet *sheet)
   scrollEntry = sheet->scrollEntry;
   box.left = left;
   box.top = top;
-  func_0021B740(&box.left, sheet->entryCount, rows, scrollEntry);
+  scrollBarDraw(&box, sheet->entryCount, rows, scrollEntry);
 }
 
 
