@@ -9,6 +9,7 @@
 #include "main/tu162.h"
 #include "main/tu156.h"
 #include "main/tu060.h"
+#include "main/tu158.h"
 
 /* Starts the Yes/No prompt: title text, box width (widened to the text width + 0x30), selection state = stepDelta > 0,
    the other answer's highlight at 0x80, fade-in 0 and phase 0x80 (as clampedCounterInit). */
@@ -113,15 +114,12 @@ void counterEntryAdvancePhase(McGauge *gauge)
 }
 
 int colorModulateByte(int sourceChannel, int scaleByte);
-void fontQueueSprite(u16 startX, u16 startY, u16 endX, u16 endY);
-void fontQueueLine(u16 startX, u16 startY, u16 endX, u16 endY);
 void xglFontPrintTitle(void);
 void xglFontPrintEscapeByte(int escapeArgument);
 void xglFontPrintExtendedColor(int red, int green, int blue);
 void xglFontPrintAlphaCommand(int alphaMode, int alphaIndex, int alpha);
 void xglFontSetColor(int red, int green, int blue);
 void xglFontPrintIndexed(s32 x, s32 y, const char *text);
-char *messageTextGet(s32 textId);
 u8 statusByte0Get(void);
 
 /* Message ids of the two answers; McGauge.state selects the first (0) or the second (1). */

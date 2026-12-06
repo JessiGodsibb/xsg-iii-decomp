@@ -583,14 +583,6 @@ void tuStateFrameEnd(void) {
     xglRenderClearFrame();
 }
 
-typedef struct FontRectView {
-    unsigned short left;
-    unsigned short top;
-    unsigned short right;
-    unsigned short bottom;
-} FontRectView;
-
-void xglFontDrawDefault(FontRectView *rect, s32 mode);
 void xglFontFreeBuffer(void);
 void xglFontQueueHighlightPanel(unsigned short left, unsigned short top, s32 a, s32 b);
 void njStringReset(NjString *string);
@@ -600,7 +592,7 @@ void njStringDraw(NjString *string);
  * Draws the debug highlight panel with the group-one key counter label.
  */
 void tuStateDrawHighlightPanel(void) {
-    FontRectView rect;
+    FontRect rect;
     u8 stringBuffer[0x100];
     s32 savedColorIndex;
     s32 savedStateMask;
@@ -1669,20 +1661,13 @@ void decodeRowFramesDraw(void) {
 
 extern unsigned char D_005FD005[7];
 
-typedef struct FontBox {
-    u16 left;
-    u16 top;
-    s16 right;
-    s16 bottom;
-} FontBox;
-
 void decodeRowPanelDraw();
 
 /*
  * Draws the highlight panel of the decode row list with its counter label.
  */
 void decodeRowPanelDraw(void) {
-    FontBox panelRect;
+    FontRect panelRect;
     s32 panelString[0x40];
     s32 savedColorIndex;
     s32 savedStateMask;
@@ -2370,7 +2355,6 @@ typedef struct DecodeBlockLocal {
 s32 seVoiceHeaderDraw();
 void func_0021B740(short *rect, s32 a, s32 b, s32 c);
 s32 sineWaveValue32();
-void fontQueueRectTwoColors(FontRect *rect, u32 firstColour, u32 secondColour, u32 colourNibbles);
 void decodeGaugeDrawA();
 
 /*

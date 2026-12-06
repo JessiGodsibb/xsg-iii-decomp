@@ -62,10 +62,10 @@ void fontDrawAtlasCell(u16 x, u16 y, s32 cellIndex) {
 
 /* Textured quad over the rectangle pos .. pos + (offsetX, offsetY), atlas cell at u 143..159, v 32..48;
  * cornerIndex rotates the corner order. */
-void fontDrawRotatedSpriteU143(TiFramePos *pos, s32 cornerIndex, s32 offsetX, s32 offsetY) {
+void fontDrawRotatedSpriteU143(ScreenPoint *pos, s32 cornerIndex, s32 offsetX, s32 offsetY) {
     GifRecord *gifCursor;
     GifRecord *gifStart;
-    TiFramePos corners[2];
+    ScreenPoint corners[2];
     u8 cornerColumn[] = {0, 1, 1, 0};
     u8 cornerRow[] = {0, 0, 1, 1};
 
@@ -104,10 +104,10 @@ void fontDrawRotatedSpriteU143(TiFramePos *pos, s32 cornerIndex, s32 offsetX, s3
 }
 
 /* Textured quad like fontDrawRotatedSpriteU143 with the atlas cell at u 160..172, v 32..48. */
-void fontDrawRotatedSpriteU160(TiFramePos *pos, s32 cornerIndex, s32 offsetX, s32 offsetY) {
+void fontDrawRotatedSpriteU160(ScreenPoint *pos, s32 cornerIndex, s32 offsetX, s32 offsetY) {
     GifRecord *gifCursor;
     GifRecord *gifStart;
-    TiFramePos corners[2];
+    ScreenPoint corners[2];
     u8 cornerColumn[] = {0, 1, 1, 0};
     u8 cornerRow[] = {0, 0, 1, 1};
 
@@ -146,10 +146,10 @@ void fontDrawRotatedSpriteU160(TiFramePos *pos, s32 cornerIndex, s32 offsetX, s3
 }
 
 /* Textured quad like fontDrawRotatedSpriteU143 with the atlas cell at u 232..255, v 119..137. */
-void fontDrawRotatedSpriteU232(TiFramePos *pos, s32 cornerIndex, s32 offsetX, s32 offsetY) {
+void fontDrawRotatedSpriteU232(ScreenPoint *pos, s32 cornerIndex, s32 offsetX, s32 offsetY) {
     GifRecord *gifCursor;
     GifRecord *gifStart;
-    TiFramePos corners[2];
+    ScreenPoint corners[2];
     u8 cornerColumn[] = {0, 1, 1, 0};
     u8 cornerRow[] = {0, 0, 1, 1};
 
@@ -288,7 +288,7 @@ void fontDrawSprite17(u16 x, u16 y) {
 }
 
 /* Draws a frame of textured panels around pos; the panel UVs are three atlas corners. */
-void fontDrawPanelFrame(TiFramePos *pos, u16 offsetX, u16 offsetY) {
+void fontDrawPanelFrame(ScreenPoint *pos, u16 offsetX, u16 offsetY) {
     GifRecord *gifCursor;
     GifRecord *gifStart;
     FontRect rect;
@@ -391,7 +391,7 @@ void drawRotatedSquare(u16 *origin, u16 drawSize, int tileColumn, f32 angle);
 /* Draws a textured square of drawSize units at origin, rotated by angle; tileColumn picks the atlas column
  * and tileColumn >= 3 mirrors the corner order. */
 void drawRotatedSquare(u16 *origin, u16 drawSize, int tileColumn, f32 angle) {
-    TiFramePos corner[4];
+    ScreenPoint corner[4];
     GifRecord *gifCursor;
     GifRecord *gifStart;
     int i;

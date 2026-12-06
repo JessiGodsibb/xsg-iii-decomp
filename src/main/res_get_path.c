@@ -19,11 +19,19 @@
 #include "ov02/battle_unit_slots.h"
 #include "main/tu174.h"
 #include "main/tu175.h"
+#include "main/tu158.h"
+#include "main/tu188.h"
+#include "main/runtime.h"
 
-void *memset(void *destination, int value, unsigned int count);
+u8 *resCmdMpeg2(u8 *cursor, const char *format, int value, int flag);
+void xglFontPrintIndexed(s32 x, s32 y, const char *text);
 
-void sprintf(const char *name);
-u8 *resCmdMpeg2(u8 *cursor);
+/* A menu step: setup != 0 prepares it, 0 runs one frame. */
+typedef void (*SaveMenuCallback)(int setup);
+/* Draws one screen at the given alpha. */
+typedef void (*SaveDrawCallback)(unsigned char alpha);
+
+void saveScreenShowSheet(const char *sheetText, int withSetup, SaveMenuCallback onCancel, SaveDrawCallback onDone);
 
 struct Func430Row {
     unsigned short key;
@@ -72,11 +80,6 @@ struct McSlots {
     unsigned char fileStatusBytes[5];       /* cleared by saveScreenClearStatusBytes */
 };
 
-/* A menu step: setup != 0 prepares it, 0 runs one frame. */
-typedef void (*SaveMenuCallback)(int setup);
-/* Draws one screen at the given alpha. */
-typedef void (*SaveDrawCallback)(unsigned char alpha);
-
 /* The save screen state block at gSaveScreen (0x5BB40 bytes). */
 struct McScreen {
     unsigned char fileUsed[100];            /* +0x000: card directory, nonzero = the file exists */
@@ -93,7 +96,7 @@ struct McScreen {
     SaveDrawCallback onDone;                        /* +0x5B48C */
     SaveMenuCallback onCancel;                        /* +0x5B490 */
     char textBuffer[0x100];                 /* +0x5B494: the formatted text of messageText */
-    int messageText;                        /* +0x5B594 */
+    const char *messageText;                /* +0x5B594 */
     PagedTable portTable;         /* +0x5B598: menu of the two card ports */
     PagedTable fileTable;         /* +0x5B5D4: menu of the files */
     McGauge gauge;                   /* +0x5B610 */
@@ -126,9 +129,9 @@ struct McScreen {
 extern struct McScreen *gSaveScreen;
 
 /* Formats text (a messageTextGet result) with value into the screen message; clears the message when text is 0. */
-void saveScreenSetFormattedMessage(int text, int value) {
+void saveScreenSetFormattedMessage(const char *text, int value) {
     if (text != 0) {
-        ((void (*)()) sprintf)(&gSaveScreen->message[0], text, value);
+        sprintf(&gSaveScreen->message[0], text, value);
         return;
     }
     gSaveScreen->message[0] = 0;
@@ -157,8 +160,6 @@ void saveScreenSetMenu(SaveMenuCallback menu, SaveDrawCallback draw) {
     screen->displayState = 1;
 }
 
-void setSteppedValue(s32 stepped, s32 value, s32 target);
-
 /*
  * Makes draw the current screen when it changed (the old one fades out), and steps the file list
  * alpha values. Falls through without a return value.
@@ -170,8 +171,8 @@ int saveScreenSetDraw(SaveDrawCallback draw) {
 
     screen = gSaveScreen;
     if (draw != screen->draw) {
-        setSteppedValue((s32) &screen->fileList.fadingAlpha, screen->fileList.drawAlpha, 0);
-        setSteppedValue((s32) &gSaveScreen->fileList.drawAlpha, 0, 0x80);
+        setSteppedValue(&screen->fileList.fadingAlpha, screen->fileList.drawAlpha.level, 0);
+        setSteppedValue(&gSaveScreen->fileList.drawAlpha, 0, 0x80);
         last = gSaveScreen;
         previousDraw = last->draw;
         last->draw = draw;
@@ -193,37 +194,30 @@ struct McCardRequest {
 };
 
 
-void saveScreenSetMessage(s32 sheetIndex) {
+void saveScreenSetMessage(const char *sheetText) {
     sheetSetIndex(0);
-    sheetSetIndex(sheetIndex);
+    sheetSetIndex(sheetText);
 }
 
-/*
- * Script command ";mpeg2" (name and handler of its resCommandTable entry; proposed resCmdMpeg2).
- * It plays the movie named by the script text at the cursor and returns the cursor unchanged, as the other
- * resCmd handlers do.
- */
-u8 *resCmdMpeg2(u8 *cursor) {
-    sprintf(cursor);
+/* Formats format with value and flag into the buffer at cursor and returns the buffer. The function is named
+   after the script command ";mpeg2", whose resCommandTable entry holds its address. */
+u8 *resCmdMpeg2(u8 *cursor, const char *format, int value, int flag) {
+    sprintf(cursor, format, value, flag);
     return cursor;
 }
 
-u8 *saveScreenFormatText(int text, int value, int flag);
-
 /* Formats text into the screen's text buffer with value and flag; returns the buffer. */
-u8 *saveScreenFormatText(int text, int value, int flag) {
-    return ((u8 * (*) (u8 * cursor, int arg1, int arg2, int arg3))
-                resCmdMpeg2)(&gSaveScreen->textBuffer[0], text, value, flag);
+u8 *saveScreenFormatText(const char *text, int value, int flag) {
+    return resCmdMpeg2(&gSaveScreen->textBuffer[0], text, value, flag);
 }
 
-void saveScreenSetMessageText(s32 text) {
+void saveScreenSetMessageText(const char *text) {
     struct McScreen *screen = gSaveScreen;
 
     screen->messageText = text;
     screen->messagePending = 1;
 }
 
-void saveScreenShowSheet(int sheetIndex, int withSetup, SaveMenuCallback onCancel, SaveDrawCallback onDone);
 void saveScreenPortMenuUpdate(s32 setup);
 void saveScreenDrawMenu(u8 alpha);
 void saveScreenHandleError(struct McScreen *screen, unsigned short cardResult);
@@ -253,18 +247,18 @@ void saveScreenHandleCardResult(void) {
 void saveScreenSetupMenuHandler(int arg0);
 void saveScreenPlainMenuHandler(int arg0);
 
-/* Shows sheet sheetIndex with its cancel and done callbacks; withSetup picks the setup or the plain menu handler. */
-void saveScreenShowSheet(int sheetIndex, int withSetup, SaveMenuCallback onCancel, SaveDrawCallback onDone) {
+/* Shows the sheet text sheetText with its cancel and done callbacks; withSetup picks the setup or the plain menu
+   handler. */
+void saveScreenShowSheet(const char *sheetText, int withSetup, SaveMenuCallback onCancel, SaveDrawCallback onDone) {
     struct McScreen *screen;
 
-    saveScreenSetMessage(sheetIndex);
+    saveScreenSetMessage(sheetText);
     screen = gSaveScreen;
     screen->onCancel = onCancel;
     screen->onDone = onDone;
     saveScreenSetMenuAndDraw(withSetup != 0 ? saveScreenSetupMenuHandler : saveScreenPlainMenuHandler, 0);
 }
 
-int messageTextGet(int id);
 int statusHeaderIsReadyMode20(void);
 void mcClearSetupStatus(void);
 s32 statusHeaderIsReadyMode40(void);
@@ -327,10 +321,10 @@ void saveScreenPlainMenuHandler(int setup) {
 
 
 /* Starts the gauge with text and gaugeArg, stores the cancel and done callbacks and requests state 6. */
-void saveScreenStartGauge(int text, int gaugeArg, SaveMenuCallback onCancel, SaveDrawCallback onDone) {
+void saveScreenStartGauge(const char *text, int gaugeArg, SaveMenuCallback onCancel, SaveDrawCallback onDone) {
     struct McScreen *screen;
 
-    choicePromptInit(&gSaveScreen->gauge, (const char *) text, gaugeArg, 0);
+    choicePromptInit(&gSaveScreen->gauge, text, gaugeArg, 0);
     screen = gSaveScreen;
     screen->onCancel = onCancel;
     screen->onDone = onDone;
@@ -558,7 +552,6 @@ XglPacket *xglPacketGetCurrent(void);
 void sceVif1PkCnt(XglPacket *packet, unsigned int count);
 void sceVif1PkAddDataN(XglPacket *packet, const void *data, unsigned int qwc);
 void sceVif1PkRef(XglPacket *packet, const void *data, unsigned int qwc, unsigned int a, unsigned int b, unsigned int c);
-void fontQueueSprite(unsigned short startX, unsigned short startY, unsigned short endX, unsigned short endY);
 void nmlPacketGsInit(void);
 int xglFontGetColorIndex(void);
 void xglDirectQueueSubmitRef(void);
@@ -848,12 +841,9 @@ void saveScreenPortMenuUpdate(s32 setup) {
     }
 }
 
-s32 xglFontDrawStringScaled(u16 x, u16 y, s32 text, s32 size);
-void fontQueueLine(u16 x, u16 y, u16 x1, u16 y1);
 void xglFontPrintTitle(void);
 void xglFontPrintExtendedColor(s32 a, s32 b, s32 c);
 void xglFontSetColor(s32 red, s32 green, s32 blue);
-void xglFontPrintIndexed(s32 x, s32 y, s32 text);
 
 /* Draws the save menu panel: the title bar, the three rows of the file list (or of the port list) and the three
  * text rows of the portMenu, each row's brightness taken from its flag byte. */
@@ -894,8 +884,8 @@ void saveScreenDrawMenu(u8 alpha) {
     xglFontPrintExtendedColor(0, 0, 0);
     for (i = 0; i < 3; i++) {
         s32 brightness = pagedTableGetFlagByte(portMenu, i);
-        s32 text = (s32) pagedTableGetEntryAt(portMenu, i);
-        s32 width = xglFontGetFormattedWidth((const char *) text);
+        const char *text = pagedTableGetEntryAt(portMenu, i);
+        s32 width = xglFontGetFormattedWidth(text);
         u32 color = 0x80626262;
 
         if (i == portMenu->cursor) {
@@ -1192,8 +1182,6 @@ void saveScreenMenuStep(s32 setup) {
     }
 }
 
-s32 xglFontDrawRightAlignedHalfCell(s32 baseX, s32 baseY, s32 glyphKind, s32 glyphIndex);
-
 /* Draws one column of the save file list. packedGlyphs holds the glyph index above
    bit 8 and the glyph count in its low byte (the register is reused after the first sprite).
    The glyph kinds are the message ids from firstTextId on. */
@@ -1201,7 +1189,7 @@ void saveScreenDrawGlyphColumn(s32 column, s32 firstTextId, s32 packedGlyphs, s3
     s32 drawn;
     s32 cellPosition;
     s32 cellX;
-    s32 glyphKind;
+    char *lineText;
     s32 glyphIndex;
     u8 alpha;
 
@@ -1222,19 +1210,15 @@ void saveScreenDrawGlyphColumn(s32 column, s32 firstTextId, s32 packedGlyphs, s3
         do {
             cellX = cellPosition & 0xffff;
             cellPosition += 256;
-            glyphKind = messageTextGet(firstTextId + drawn);
+            lineText = messageTextGet(firstTextId + drawn);
             drawn++;
-            xglFontDrawRightAlignedHalfCell(30152, cellX, glyphKind, glyphIndex);
+            xglFontDrawRightAlignedHalfCell(30152, cellX, lineText, glyphIndex);
         } while (drawn < packedGlyphs);
     }
 }
 
-void fontQueueRectTwoColors(FontRect *rect, u32 first, u32 second, u32 nibbles);
-s32 xglFontDrawCharScaled(u16 x, u16 y, s32 code, s32 size);
 void xglFontPrintAlphaCommand();
 void xglFontPrintEscapeByte();
-s32 xglFontDrawDigitsMinTwo(u16 x, u16 y, s32 value, s32 size);
-s32 xglFontDrawDigits(u16 x, u16 y, s32 value, s32 size);
 void xglFontFreeBuffer();
 
 static inline unsigned long long alphaMul(s32 scale, s32 alpha) {
@@ -1272,7 +1256,7 @@ void saveScreenDrawFileRow(s32 fileIndex, s32 row, u8 alpha) {
     xglFontPrintExtendedColor(0, 0, 0);
     xglFontPrintEscapeByte(14);
     xglFontPrintIndexed(
-        69, row + 3, ((u8 * (*) ()) resCmdMpeg2)(numberText, messageTextGet(609), fileIndex + 1, 0));
+        69, row + 3, resCmdMpeg2(numberText, messageTextGet(609), fileIndex + 1, 0));
     switch (record->fileState) {
     case 2:
         xglFontSetColor(90, 91, 172);
@@ -1468,9 +1452,8 @@ s32 saveScreenPlayTitleMovie(s32 fileBuffer, s32 fileNumber) {
         titleText = messageTextGet(641);
     }
     labelText = messageTextGet(630);
-    ((int (*)(char *destination, ...)) sprintf)(movieName, labelText,
-                                                      messageTextGet(battleRosterCursorEntryIdGet(0) + 679),
-                                                      tensText, onesText, titleText);
+    sprintf(movieName, labelText, messageTextGet(battleRosterCursorEntryIdGet(0) + 679), tensText, onesText,
+            titleText);
     return func_001894A0(fileBuffer, fileNumber, movieName);
 }
 
@@ -1697,7 +1680,7 @@ static inline s32 saveScreenFadeAlpha(void) {
    busy text, the clock, the frame sheet and the status message. */
 void saveScreenDraw(void) {
     u8 clock[8];
-    s32 text;
+    const char *text;
 
     xglFontFlush();
     xglFontSetDigitStep(10);
@@ -1707,15 +1690,15 @@ void saveScreenDraw(void) {
     shardFieldUpdate(gSaveScreen->fields);
     xglFontFreeBuffer();
     if (gSaveScreen->drawFading != 0 &&
-        gSaveScreen->fileList.fadingAlpha != 0) {
+        gSaveScreen->fileList.fadingAlpha.level != 0) {
         gSaveScreen
-            ->drawFading(gSaveScreen->fileList.fadingAlpha);
+            ->drawFading(gSaveScreen->fileList.fadingAlpha.level);
         xglFontResetState();
     }
     if (gSaveScreen->draw != 0 &&
-        gSaveScreen->fileList.drawAlpha != 0) {
+        gSaveScreen->fileList.drawAlpha.level != 0) {
         gSaveScreen
-            ->draw(gSaveScreen->fileList.drawAlpha);
+            ->draw(gSaveScreen->fileList.drawAlpha.level);
         xglFontResetState();
     }
     xglFontSetAlphaScale(0x80);
@@ -1998,8 +1981,6 @@ s32 saveScreenSession(s32 mode) {
 typedef struct CardResultWord {
     s32 result;
 } CardResultWord;
-
-void stepValueTowardTarget(void *value);
 
 /* One frame of the save screen: the card result, the list alphas and the fade, then the menu callback. */
 void saveScreenStepFrame(void) {

@@ -9,6 +9,7 @@
 #include "main/control_entry.h"
 #include "main/tu065.h"
 #include "main/xgl_cd.h"
+#include "main/tu158.h"
 
 void testWindowSetColumnTable(int, void *);
 
@@ -30,7 +31,6 @@ void testOverlayEntryCall(int menuIndex)
 
 typedef int s32;
 void xglPacketTextureTrans(void *);
-const char *messageTextGet(int id);
 void sceVif1PkAddDataN(s32, void *, s32);
 void sceVif1PkCnt(s32, unsigned int);
 void xglFontPrint(int x, int y, unsigned int color, const char *text);

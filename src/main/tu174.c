@@ -1,24 +1,24 @@
 #include "common.h"
+#include "main/tu156.h"
 #include "main/tu174.h"
 
-INCLUDE_ASM("asm/main/nonmatchings/tu174", func_00220618);
-
-typedef signed char s8;
-typedef short s16;
-typedef int s32;
-typedef unsigned char u8;
 extern s8 gPendingGlyphActive;
 extern s8 gPendingGlyphKind;
 extern s8 gPendingGlyphFade;
 extern s16 gPendingGlyphX;
 extern s16 gPendingGlyphY;
-extern s32 gSheetIndex;
+extern const char *gSheetIndex;
 extern s16 gSheetDrawLimit;
 extern s8 gSheetOffset;
 extern s8 gSheetTargetOffset;
 extern s32 gSheetPanOffset;
 extern s32 gSheetWidth;
 extern s32 gSheetNeedsScroll;
+extern s8 gVsyncsPerFrame;
+s32 xglFontExpandButtonEscapes();
+s32 func_00220618(s32, s32, const char *, s16, s32);
+
+INCLUDE_ASM("asm/main/nonmatchings/tu174", func_00220618);
 
 void sheetStateReset(void) {
     gSheetIndex = 0;
@@ -35,11 +35,7 @@ void sheetStateReset(void) {
     gPendingGlyphActive = 0;
 }
 
-s32 xglFontCountLines(s32);
-s32 xglFontGetMultilineWidth(s32);
-s32 xglFontExpandButtonEscapes();
-
-void sheetSetIndex(s32 newSheetIndex) {
+void sheetSetIndex(const char *newSheetIndex) {
     if (gSheetIndex != newSheetIndex) {
         gSheetIndex = newSheetIndex;
         if (gSheetDrawLimit >= 0x320) {
@@ -62,8 +58,6 @@ void sheetSetIndex(s32 newSheetIndex) {
         gSheetNeedsScroll = 0;
     }
 }
-
-extern s8 gVsyncsPerFrame;
 
 /* Per-frame tick of the help window: grows gSheetDrawLimit by gVsyncsPerFrame (x16 up to 0x100, or up to 0x320 while
  * a sheet is set), pans a scrolling sheet and wraps it at gSheetWidth + 0x20, and eases gSheetOffset toward
@@ -94,8 +88,6 @@ void sheetUpdate(void) {
     }
 }
 
-s32 func_00220618(s32, s32, s32, s16, s32);
-
 void sheetDrawFrame(s32 position) {
     if (gSheetNeedsScroll != 0) {
         func_00220618(0x18 - gSheetPanOffset, position - gSheetOffset, gSheetIndex, gSheetDrawLimit, 1);
@@ -105,7 +97,7 @@ void sheetDrawFrame(s32 position) {
     func_00220618(0x18, position - gSheetOffset, gSheetIndex, gSheetDrawLimit, 1);
 }
 
-s32 sheetGetIndex(void) {
+const char *sheetGetIndex(void) {
     return gSheetIndex;
 }
 

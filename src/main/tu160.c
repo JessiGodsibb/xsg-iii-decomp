@@ -97,12 +97,6 @@ s32 statusHeaderTestFlags(void)
     return isBit11Set;
 }
 
-/* A 16-bit value that steps toward a target: fields 0 and 2 of the record at +0x54/+0x58. */
-typedef struct SteppedValue {
-    s16 level;
-    s16 targetLevel;
-} SteppedValue;
-
 void setSteppedValue(SteppedValue *stepped, s16 currentLevel, s16 targetLevel) {
     stepped->level = currentLevel;
     stepped->targetLevel = targetLevel;

@@ -3,6 +3,7 @@
 #include "main/tu173.h"
 #include "main/tu172.h"
 #include "main/tu160.h"
+#include "main/tu162.h"
 #include "main/tu169.h"
 #include "main/tu177.h"
 #include "ov02/battle_unit_slots.h"
@@ -14,6 +15,10 @@
 #include "main/tu174.h"
 #include "main/tu182.h"
 #include "main/tu175.h"
+#include "main/tu158.h"
+#include "main/tu188.h"
+
+void fontDrawRotatedSpriteU232(ScreenPoint *pos, s32 cornerIndex, s32 offsetX, s32 offsetY);
 
 /* The PagedTable entries of this screen hold ids (message ids, item ids, character ids and kinds), not pointers:
    they are stored with (void *) and read back with (s32). */
@@ -45,11 +50,6 @@ void seMenuBlockClear(SeTableBlock *cellBlock) {
     cellBlock->tailB = 0;
     D_00550BE0 = 0;
 }
-
-typedef struct SteppedValue {
-    s16 level;
-    s16 targetLevel;
-} SteppedValue;
 
 typedef struct SeVoiceTailBlock {
     const char *title; /* 0x00: messageTextGet(84) */
@@ -211,9 +211,7 @@ void XenoActorDisp(void);
 void statusBlockFrameUpdate(void);
 void shardFieldInit(void *field);
 void mcModuleReset(void);
-const char *messageTextGet(s32 id);
 void seVoiceSceneEnter(s32 scene);
-void setSteppedValue(void *stepped, s32 a, s32 b);
 void xglPadSetRepeat(s32 port, s32 mask, s32 delay, s32 interval);
 
 typedef struct CdPath {
@@ -416,7 +414,6 @@ typedef struct SeVoicePlaybackView {
 #define gSeVoicePlayback ((SeVoicePlaybackView *) gSeVoiceState)
 
 void seVoiceStartDefault(unsigned int handle);
-void setSteppedTarget(SteppedValue *, s32);
 
 /* Phase of a unit: its phase field, plus 5 when ctrl bit 12 is set. */
 #define unitPhase(u) ((u)->phaseMenu.cursor + (((u)->ctrl >> 12) & 1 ? 5 : 0))
@@ -561,7 +558,6 @@ s32 func_002282A0(u8);
 void movieStartPlayback(void *, s32);
 s32 statusHeaderIsReadyMode20(void);
 s32 statusHeaderIsReadyMode40(void);
-void stepValueTowardTarget(SteppedValue *);
 void statusReadSync(u8 *, s32);
 
 /* Per-frame voice unit update: steps its levels, reacts to the status header flags and advances the unit by its mode. */
@@ -833,25 +829,22 @@ s32 startSeVoiceAndWait(s32 mode) {
     return voiceResult;
 }
 
-void fontQueueColorState(s32);
-void fontQueueLine(u16 startX, u16 startY, u16 endX, u16 endY);
-void xglFontDrawBoxBlend(u16 *rect, s32 inset, s32 colour, s32 blendMode);
 
 /* Draws the blended info box at (x, y) with two horizontal rules inside it. */
 void seVoiceInfoBoxDraw(s32 x, s32 y) {
-    u16 rect[4];
+    FontRect rect;
 
-    rect[0] = ((x + 0x6FF) << 4) + 8;
-    rect[1] = ((y + 0x71F) << 4) + 8;
-    rect[2] = ((x + 0x7BE) << 4) + 8;
-    rect[3] = ((y + 0x75E) << 4) + 8;
+    rect.left = CELL_GS_X(x);
+    rect.top = CELL_GS_Y(y);
+    rect.right = CELL_GS_X(x + 0xBF);
+    rect.bottom = CELL_GS_Y(y + 0x3F);
     fontQueueColorState(0x73221E1D);
-    xglFontDrawBoxBlend(rect, 2, 0x73312A29, 1);
-    rect[1] += 352;
+    xglFontDrawBoxBlend(&rect, 2, 0x73312A29, 1);
+    rect.top += 352;
     fontQueueColorState(0x73423732);
-    fontQueueLine(rect[0] + 32, rect[1], rect[2] - 32, rect[1]);
-    rect[1] += 288;
-    fontQueueLine(rect[0] + 32, rect[1], rect[2] - 32, rect[1]);
+    fontQueueLine(rect.left + 32, rect.top, rect.right - 32, rect.top);
+    rect.top += 288;
+    fontQueueLine(rect.left + 32, rect.top, rect.right - 32, rect.top);
 }
 
 typedef struct SeVoiceRecord {
@@ -889,8 +882,6 @@ typedef struct SeVoiceRecordsView {
 } SeVoiceRecordsView;
 
 void fontDrawRotatedSpriteU160(s16 *rect, s32 a1, s32 a2, s32 a3);
-s32 xglFontDrawStringScaled(s32 a0, s32 a1, s32 a2, s32 a3);
-s32 xglFontDrawDigits(s32 a0, s32 a1, s32 a2, s32 a3);
 
 /* Collects the voice records whose saved value differs from the current one for this voice slot and kind,
  * then draws the record table. */
@@ -905,7 +896,7 @@ void seVoiceRecordTableDraw(s32 voiceSlot, s32 kindSlot, s32 index) {
     s32 i;
     s32 recordRow;
     s32 k;
-    u16 rect[4];
+    FontRect rect;
     BattleStats *voiceSlotState;
 
     bailOut = 0;
@@ -1060,31 +1051,31 @@ void seVoiceRecordTableDraw(s32 voiceSlot, s32 kindSlot, s32 index) {
         ((SeVoiceRecordsView *) gSeVoiceState)->records[0].textId = 0;
         ((SeVoiceRecordsView *) gSeVoiceState)->recordCount = 1;
     }
-    rect[0] = (s16) 0x80F8;
-    rect[1] = 0x7898;
-    rect[2] = (s16) 0x8EF8;
-    rect[3] = ((((SeVoiceRecordsView *) gSeVoiceState)->recordCount * 17 + 0x79A) << 4) + 8;
+    rect.left = (s16) 0x80F8;
+    rect.top = 0x7898;
+    rect.right = (s16) 0x8EF8;
+    rect.bottom = ((((SeVoiceRecordsView *) gSeVoiceState)->recordCount * 17 + 0x79A) << 4) + 8;
     fontQueueColorState(0x73221E1D);
-    xglFontDrawBoxBlend(rect, 2, 0x73312A29, 1);
-    rect[1] += 0x70;
+    xglFontDrawBoxBlend(&rect, 2, 0x73312A29, 1);
+    rect.top += 0x70;
     for (recordRow = 0; recordRow < ((SeVoiceRecordsView *) gSeVoiceState)->recordCount + 1; recordRow++) {
         fontQueueColorState(0x73423732);
-        fontQueueLine((rect[0] + 0x20) & 0xFFFF, rect[1],
-                                                                   (rect[2] + 0xFFE0) & 0xFFFF, rect[1]);
-        rect[1] += 0x110;
+        fontQueueLine((rect.left + 0x20) & 0xFFFF, rect.top,
+                                                                   (rect.right - 0x20) & 0xFFFF, rect.top);
+        rect.top += 0x110;
     }
 
-    rect[1] = 0x7938;
+    rect.top = 0x7938;
     for (recordRow = 0; recordRow < ((SeVoiceRecordsView *) gSeVoiceState)->recordCount; recordRow++) {
         if (((SeVoiceRecordsView *) gSeVoiceState)->records[recordRow].textId != 0) {
             fontQueueColorState(0x80545934);
-            xglFontDrawStringScaled((rect[0] + 0x70) & 0xFFFF, rect[1],
+            xglFontDrawStringScaled((rect.left + 0x70) & 0xFFFF, rect.top,
                           ((SeVoiceRecordsView *) gSeVoiceState)->records[recordRow].textId, 0xD);
-            rect[2] = rect[0] + 0x7E0;
-            rect[3] = rect[1];
-            fontDrawRotatedSpriteU160(&rect[2], 1, 0x110, 0xD0);
+            rect.right = rect.left + 0x7E0;
+            rect.bottom = rect.top;
+            fontDrawRotatedSpriteU160(&rect.right, 1, 0x110, 0xD0);
             fontQueueColorState(0x80626262);
-            xglFontDrawDigits((rect[0] + 0x710) & 0xFFFF, (rect[1] + 0xFFE0) & 0xFFFF,
+            xglFontDrawDigits((rect.left + 0x710) & 0xFFFF, (rect.top - 0x20) & 0xFFFF,
                               ((SeVoiceRecordsView *) gSeVoiceState)->records[recordRow].savedValue, 0x10);
             if (((SeVoiceRecordsView *) gSeVoiceState)->records[recordRow].liveVoiceValue >
                 ((SeVoiceRecordsView *) gSeVoiceState)->records[recordRow].savedValue) {
@@ -1093,16 +1084,15 @@ void seVoiceRecordTableDraw(s32 voiceSlot, s32 kindSlot, s32 index) {
                        ((SeVoiceRecordsView *) gSeVoiceState)->records[recordRow].savedValue) {
                 fontQueueColorState(0x8016164A);
             }
-            xglFontDrawDigits((rect[0] + 0xCF0) & 0xFFFF, (rect[1] + 0xFFE0) & 0xFFFF,
+            xglFontDrawDigits((rect.left + 0xCF0) & 0xFFFF, (rect.top - 0x20) & 0xFFFF,
                               ((SeVoiceRecordsView *) gSeVoiceState)->records[recordRow].liveVoiceValue, 0x10);
         }
-        rect[1] += 0x110;
+        rect.top += 0x110;
     }
 }
 
 void xglFontFlush(void);
 void xglFontSetDigitStep(s32 step);
-void xglFontSetAlphaScale(unsigned char scale);
 void fontQueueSpriteReset(void);
 void shardFieldUpdate(SeVoiceRecordsView *state);
 void xglFontFreeBuffer(void);
@@ -1222,14 +1212,13 @@ void xglFontPrintIndexed(s32 x, s32 y, const char *text);
 void func_0021FCE0(TiFrameSheet *sheet);
 void sheetFrameSetCellAlpha(TiFrameSheet *sheet, s32 index, u64 alpha);
 void fontDrawSprite16(s32 x, s32 y);
-void fontDrawRotatedSpriteU232(TiFramePos *rect, s32 a, s32 b, s32 c);
 
 /* Draws the voice list, the selected voice values and the row/step panel; when voiceFlags bit 2 is set it
  * also draws the glyph strip and the record table through seVoiceRecordTableDraw. */
 void seVoicePanelDraw(s32 alpha) {
-    TiFramePos pos;
-    TiFramePos glyphPos;
-    TiFramePos rectPos;
+    ScreenPoint pos;
+    ScreenPoint glyphPos;
+    ScreenPoint rectPos;
     s32 i;
     s32 randomBase;
     u32 colour;
@@ -1259,7 +1248,7 @@ void seVoicePanelDraw(s32 alpha) {
     }
     ((SeVoiceFrameView *) gSeVoiceState)->frame.entryCount =
         ((SeVoiceFrameView *) gSeVoiceState)->voiceTable.filledEntryCount;
-    ((SeVoiceFrameView *) gSeVoiceState)->frame.frameBase =
+    ((SeVoiceFrameView *) gSeVoiceState)->frame.scrollEntry =
         ((SeVoiceFrameView *) gSeVoiceState)->voiceTable.pending;
     fontQueueColorState(0x80808080);
     xglFontSetAlphaScale(alpha & 0xFF);
@@ -1320,7 +1309,7 @@ void seVoicePanelDraw(s32 alpha) {
                     fontQueueColorState(((unsigned long long) (80 - ((statusByte1Get() >> 1) & 0xFF)) << 24) |
                                         0x1E6A69);
                     xglFontDrawStringScaled((pos.x + 0xFF00) & 0xFFFF, (pos.y + 0x40) & 0xFFFF,
-                                  (s32) messageTextGet(122), 14);
+                                  messageTextGet(122), 14);
                 }
             }
         }
@@ -1361,14 +1350,14 @@ void seVoicePanelDraw(s32 alpha) {
 
     if ((((SeVoiceFrameView *) gSeVoiceState)->voiceFlags & 1) &&
         ((SeVoiceFrameView *) gSeVoiceState)->rowMode == 0) {
-        xglFontDrawStringScaled(0x8378, 0x82F8, (s32) messageTextGet(85), 13);
+        xglFontDrawStringScaled(0x8378, 0x82F8, messageTextGet(85), 13);
     } else {
-        xglFontDrawStringScaled(0x8378, 0x82F8, (s32) messageTextGet(86), 13);
+        xglFontDrawStringScaled(0x8378, 0x82F8, messageTextGet(86), 13);
     }
-    xglFontDrawStringScaled(0x8378, 0x86E8, (s32) messageTextGet(87), 13);
+    xglFontDrawStringScaled(0x8378, 0x86E8, messageTextGet(87), 13);
     if (((SeVoiceFrameView *) gSeVoiceState)->rowMode != 0) {
-        xglFontDrawStringScaled(0x8378, 0x8538, (s32) messageTextGet(88), 13);
-        xglFontDrawStringScaled(0x8378, 0x8928, (s32) messageTextGet(89), 13);
+        xglFontDrawStringScaled(0x8378, 0x8538, messageTextGet(88), 13);
+        xglFontDrawStringScaled(0x8378, 0x8928, messageTextGet(89), 13);
     }
 
     fontQueueColorState(0x80626262);
@@ -1663,7 +1652,7 @@ void seVoicePlayAndSetup(void) {
     sprintf(
         &gSeVoiceState->cdPath[0x80], playTitleText, messageTextGet(voiceKindEntry + 0x7B));
     sheetSetIndex(0);
-    sheetSetIndex((s32) &gSeVoiceState->cdPath[0x80]);
+    sheetSetIndex(&gSeVoiceState->cdPath[0x80]);
     gSeVoiceState->matchCount = 0;
     voiceSlot = seVoiceLookupSlot();
     if (voiceSlot == 0) {
@@ -1988,7 +1977,7 @@ void seVoiceScreenUpdate(void) {
                     sheetSetIndex(
                         messageTextGet((voiceStateView()->voiceFlags & 1) ? 111 : 109));
                 } else {
-                    sheetSetIndex(&voiceStateView()->sheetBlock);
+                    sheetSetIndex(voiceStateView()->sheetBlock);
                 }
             } else if (statusHeaderIsReadyMode20()) {
                 voiceStateView()->subState = 2;
@@ -2069,7 +2058,7 @@ void seVoiceScreenUpdate(void) {
                         sheetSetIndex(messageTextGet(
                             (voiceStateView()->voiceFlags & 1) ? 111 : 109));
                     } else {
-                        sheetSetIndex(&voiceStateView()->sheetBlock);
+                        sheetSetIndex(voiceStateView()->sheetBlock);
                     }
                     voiceStateView()->resetFlag = 1;
                 } else {

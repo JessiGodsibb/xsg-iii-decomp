@@ -5,16 +5,9 @@
 #include "main/tu175.h"
 #include "main/tu182.h"
 #include "main/xgl_cd_clock.h"
-
-typedef signed char s8;
-typedef unsigned char u8;
-typedef short s16;
-typedef int s32;
-
-typedef struct SteppedValue {
-    s16 steppedLevel;
-    s16 steppedGoal;
-} SteppedValue;
+#include "main/tu158.h"
+#include "main/tu160.h"
+#include "main/tu162.h"
 
 typedef struct SceneRecord {
     u8 unmodeled_00[0x20];
@@ -45,21 +38,20 @@ typedef struct SaveLoadMenu {
 
 /* gSaveLoadMenuStorage is gSaveLoadMenu (pointer to the 0x10E0-byte menu block, allocated by seEngineAllocate). */
 extern SaveLoadMenu *gSaveLoadMenuStorage;
-void setSteppedTarget(SteppedValue *stepped, s16 target);
 
 void sceneSetSwapTargets(s32 shouldSwap) {
     SaveLoadMenu *menu = gSaveLoadMenuStorage;
-    s16 oldGoal;
-    u16 swapGoal;
+    s16 primaryTarget;
+    u16 secondaryTarget;
     s32 swap;
 
     swap = shouldSwap > 0;
     if (menu->swapTargets != swap) {
-        oldGoal = menu->primaryStep.steppedGoal;
-        swapGoal = menu->secondaryStep.steppedGoal;
+        primaryTarget = menu->primaryStep.targetLevel;
+        secondaryTarget = menu->secondaryStep.targetLevel;
         menu->swapTargets = swap;
-        menu->secondaryStep.steppedGoal = oldGoal;
-        menu->primaryStep.steppedGoal = swapGoal;
+        menu->secondaryStep.targetLevel = primaryTarget;
+        menu->primaryStep.targetLevel = secondaryTarget;
     }
 }
 
@@ -183,11 +175,7 @@ void sceneReset(void) {
     xglMcOptionsReset();
 }
 
-s32 fontQueueColorState(s32 value);
-s32 fontQueueSprite(s32 left, s32 top, s32 right, s32 bottom);
-void xglFontSetAlphaScale(s32 scale);
 void xglFontResetState(void);
-const char *messageTextGet(s32 messageId);
 
 /* Shows bodyText under titleText in the centred window; the callers pass messageTextGet results. */
 void sceneShowMessagePair(const char *bodyText, const char *titleText) {

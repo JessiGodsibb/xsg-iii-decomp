@@ -1,18 +1,9 @@
 #include "common.h"
+#include "main/tu188.h"
 
 #include "gs.h"
-typedef unsigned char u8;
-
-typedef int s32;
-
-typedef short s16;
-
-typedef unsigned short u16;
-
-typedef unsigned int u32;
 
 extern unsigned char gFontBuffer[];
-void xglFontQueueTextureBind(u8 *fontBuffer);
 
 void xglFontFreeBuffer(void) {
     if (gFontBuffer != 0) {
@@ -364,48 +355,40 @@ s32 xglFontDrawCharScaled(u16 x, u16 y, s8 character, s32 scale) {
     return (advance - scale) >> 4;
 }
 
-s32 xglFontDrawStringScaled(s32 startX, s32 startY, s8 *text, s32 scale);
-
-/* Draws a string from startX/startY at the given scale and returns its width in pixels. */
-s32 xglFontDrawStringScaled(s32 startX, s32 startY, s8 *text, s32 scale) {
-    s32 x;
-    s32 y;
+/* Draws a string from (x, y) at the given scale and returns its width in pixels. */
+s32 xglFontDrawStringScaled(u16 x, u16 y, s8 *text, s32 scale) {
     s32 advanceTotal;
     s8 *cursor;
 
-    x = startX & 0xFFFF;
-    y = startY & 0xFFFF;
     advanceTotal = 0;
     cursor = text;
     while (*cursor != 0) {
-        advanceTotal += ((s32 (*)(s32 x, s32 y, s8 digit, s32 scale)) xglFontDrawCharScaled)((x + advanceTotal) & 0xFFFF, y,
-                                                                                     *cursor, scale)
-                        << 4;
+        advanceTotal += xglFontDrawCharScaled((x + advanceTotal) & 0xFFFF, y, *cursor, scale) << 4;
         cursor++;
     }
     return advanceTotal >> 4;
 }
 
-/* Draws the string right-aligned at baseX: it starts 16 times its width to the left. */
-void xglFontDrawRightAligned16(s32 baseX, s32 baseY, s8 *text, s32 scale) {
+/* Draws the string right-aligned at baseX: it starts 16 times its width to the left. Returns its width in pixels. */
+s32 xglFontDrawRightAligned16(s32 baseX, s32 baseY, s8 *text, s32 scale) {
     s32 x;
     s32 y;
 
     x = baseX & 0xFFFF;
     y = baseY & 0xFFFF;
-    x -= /* M2C_CALL_ABI xglFontTextWidth stable */ xglFontTextWidth(text, scale) * 0x10;
-    /* M2C_CALL_ABI xglFontDrawStringScaled stable */ xglFontDrawStringScaled((x & 0xFFFF), y, text, scale);
+    x -= xglFontTextWidth(text, scale) * 0x10;
+    return xglFontDrawStringScaled((x & 0xFFFF), y, text, scale);
 }
 
 /* Same as xglFontDrawRightAligned16 with half a glyph cell of shift (8 instead of 16). */
-void xglFontDrawRightAlignedHalfCell(s32 baseX, s32 baseY, s8 *text, s32 scale) {
+s32 xglFontDrawRightAlignedHalfCell(s32 baseX, s32 baseY, s8 *text, s32 scale) {
     s32 x;
     s32 y;
 
     x = baseX & 0xFFFF;
     y = baseY & 0xFFFF;
-    x -= /* M2C_CALL_ABI xglFontTextWidth stable */ xglFontTextWidth(text, scale) * 8;
-    /* M2C_CALL_ABI xglFontDrawStringScaled stable */ xglFontDrawStringScaled((x & 0xFFFF), y, text, scale);
+    x -= xglFontTextWidth(text, scale) * 8;
+    return xglFontDrawStringScaled((x & 0xFFFF), y, text, scale);
 }
 
 /* Horizontal step of one digit at scale 1, in 1/16 pixel units. */
@@ -461,7 +444,6 @@ s32 xglFontDrawDigitScaled(s32 x, s32 y, u32 digit, s32 scale) {
 }
 
 s32 unsignedDecimalDigits(s32);
-s32 xglFontDrawDigits();
 
 /* Draws an unsigned number right-aligned at baseX; the width of its digits is subtracted first. */
 s32 xglFontDrawUnsignedNumber(s32 baseX, s32 baseY, s32 number, s32 scale) {
@@ -486,7 +468,7 @@ s32 xglFontDrawUnsignedNumber(s32 baseX, s32 baseY, s32 number, s32 scale) {
 }
 
 /* Draws the digits of number from the least significant one leftwards; returns the total advance. */
-s32 xglFontDrawDigits(s32 x, s32 y, u32 number, s32 scale) {
+s32 xglFontDrawDigits(u16 x, u16 y, u32 number, s32 scale) {
     s32 digitAdvance;
     s32 totalAdvance;
     u32 remaining;
@@ -588,7 +570,7 @@ s32 xglFontDrawDigitsLower(s32 x, s32 y, u32 number, s32 scale) {
 }
 
 /* Like xglFontDrawDigits, but always draws at least two digit positions (a leading zero is drawn). */
-s32 xglFontDrawDigitsMinTwo(s32 x, s32 y, u32 number, s32 scale)
+s32 xglFontDrawDigitsMinTwo(u16 x, u16 y, u32 number, s32 scale)
 {
   s32 digitAdvance;
   s32 totalAdvance;

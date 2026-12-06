@@ -633,7 +633,6 @@ void njPlaneDrawBoxBlend(NjPlane *plane, s32 inset, u32 colour, u32 blendMode) {
 s32 xglFontGetColorIndex(void);
 s32 xglFontGetAlphaScale(void);
 void xglFontSetColorIndex(s32 colorIndex);
-void xglFontDrawDefault(FontRect *rect, s32 level);
 
 /* Draws the plane rectangle with xglFontDrawDefault at level, restoring the font colour index and alpha scale. */
 void njPlaneDrawDefault(NjPlane *plane, s32 level) {
@@ -748,7 +747,6 @@ void njPlaneSubmitGsRecords(NjPlane *plane) {
     xglDirectQueueSubmitRef();
 }
 
-void fontQueueRectTwoColors(FontRect *rect, u32 firstColour, u32 secondColour, u32 colourNibbles);
 
 /* Draws the plane rectangle as two halves with fontQueueRectTwoColors (assert Disp_Frame): the left half up to
  * offset_x + origin_x / 2, the right half from there to offset_x + origin_x. */

@@ -4,11 +4,8 @@
 
 /* Types owned by main/tu176 and shared with other TUs. */
 
+#include "main/tu160.h"
 #include "shared.h"
-
-typedef signed char s8;
-
-typedef int s32;
 
 /* First entry id of roster 1; lower ids belong to roster 0. */
 #define BATTLE_ROSTER1_FIRST_ENTRY_ID 0xD
@@ -116,10 +113,8 @@ typedef struct McFileList {
     s16 previousCursor;         /* +0x1E: displayed value, stepped toward position */
     u16 position;               /* +0x20: u16, addClampedCounter loads it with lhu */
     u8 unmodeled_22[2];
-    s16 drawAlpha;              /* +0x24 */
-    u8 unmodeled_26[2];
-    s16 fadingAlpha;            /* +0x28 */
-    u8 unmodeled_2A[2];
+    SteppedValue drawAlpha;     /* +0x24: the alpha of the current screen, stepped toward its target */
+    SteppedValue fadingAlpha;   /* +0x28: the alpha of the screen that fades out */
     u16 portResult[2];          /* +0x2C, indexed by port */
     McFileEntry fileEntries[50]; /* +0x30 */
     s32 freeSize;               /* +0x4E0 */

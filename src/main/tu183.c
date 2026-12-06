@@ -6,6 +6,9 @@
 #include "main/sound_driver.h"
 #include "main/tu160.h"
 #include "main/tu162.h"
+#include "main/tu163.h"
+#include "main/tu158.h"
+#include "main/runtime.h"
 
 /* Voice record at SaveLoadMenu +0x720 (alpha at +0xAC). */
 typedef struct SeVoice {
@@ -18,7 +21,8 @@ typedef struct SaveLoadMenu {
     u8 unk0000[0x720];
     SeVoice voice;          /* 0x720 */
     u8 unk07CE[0xA20 - 0x7CE];
-    u8 voiceStartBlock[0x10CE - 0xA20];  /* 0xA20: record passed to shardFieldInit */
+    DecodeBlock voiceStartBlock;         /* 0xA20: the block shardFieldInit resets */
+    u8 unmodeled_D60[0x10CE - 0xD60];
     u16 voiceControlBits;        /* 0x10CE: bit 0x2 set, bit 0x4 cleared on start */
     u8 unk10D0[0xA];
     s8 startPending;        /* 0x10DA */
@@ -30,7 +34,6 @@ s32 xglFRandSeed(f32);
 void *memPoolAlloc(s32 size);
 s32 bufferPointersRewind();
 s32 completionBlockClear();
-void *memset(void *destination, int value, unsigned int count);
 s32 xglClockReadBcd();
 s32 xglPadSetRepeat(s32, s32, s32, s32);
 void *func_00226F18(s32 mode);
@@ -77,18 +80,16 @@ INCLUDE_ASM("asm/main/nonmatchings/tu183", func_00227A38);
 
 INCLUDE_ASM("asm/main/nonmatchings/tu183", func_00227B60);
 
-s32 sprintf(s32, s32, s32);
-s32 messageTextGet(s32);
+/* Formats message 0xF3 with the text of message audioTrack + 0x7B into sheetText and shows it as the sheet. */
+void movieStartPlayback(char *sheetText, s32 audioTrack) {
+    const char *formatText;
+    const char *trackText;
 
-void movieStartPlayback(s32 movieId, s32 audioTrack) {
-    s32 videoStream;
-    s32 audioStream;
-
-    videoStream = messageTextGet(0xF3);
-    audioStream = messageTextGet(audioTrack + 0x7B);
-    sprintf(movieId, videoStream, audioStream);
+    formatText = messageTextGet(0xF3);
+    trackText = messageTextGet(audioTrack + 0x7B);
+    sprintf(sheetText, formatText, trackText);
     sheetSetIndex(0);
-    sheetSetIndex(movieId);
+    sheetSetIndex(sheetText);
 }
 
 INCLUDE_ASM("asm/main/nonmatchings/tu183", func_00227C40);
@@ -263,7 +264,6 @@ INCLUDE_ASM("asm/main/nonmatchings/tu183", func_0022FE10);
 INCLUDE_ASM("asm/main/nonmatchings/tu183", func_00230218);
 
 extern s8 gSeStartInProgress;
-s32 shardFieldInit(void *block);
 s32 func_00226190(s32);
 s32 func_00226958();
 s32 func_00230348(s32);
@@ -287,7 +287,7 @@ s32 seStartEngine(s32 requested)
   isStarted = seEngineAllocate(startOptions);
   if (isStarted != 0)
   {
-    shardFieldInit(gSaveLoadMenuStorage->voiceStartBlock);
+    shardFieldInit(&gSaveLoadMenuStorage->voiceStartBlock);
     seVoiceStartDefault(0xB);
     func_00226190(startOptions);
     sequenceResult = func_00230348(startOptions);

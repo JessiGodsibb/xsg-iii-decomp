@@ -1,5 +1,6 @@
 #include "common.h"
 #include "shared.h"
+#include "main/tu169.h"
 #include "main/tu175.h"
 typedef signed char s8;
 typedef int s32;
@@ -155,7 +156,7 @@ typedef struct SeSoundState {
     s32 unk_00;
     s32 unk_04;
     s32 unk_08;
-    s32 pendingValue;           /* 0x0C */
+    const char *helpBarText;    /* 0x0C */
     u8 unk_10[0x58];
     void (*voiceUpdate)(void);  /* 0x68 */
     void (*driverPoll)(void);   /* 0x6C */
@@ -420,10 +421,9 @@ void seStateRefresh(void) {
 void seVoiceStatusUpdateFromPad(void);
 void sineWavesAdvance(void);
 SeVoiceState *seVoiceStatusGet();
-s32 helpBarTextSet(s32);
 
 /* Per-frame sound update: advances the sine waves and the voice update callback, latches the voice start flags 0x10, 0x2
-   and 0x1 into unk_00, unk_04 and unk_08, and sets the pending value. */
+   and 0x1 into unk_00, unk_04 and unk_08, and sets the help bar text. */
 void seFrameUpdate(void) {
     SeSoundState *soundState;
     extern s32 gSeChannelPoolStorage[];
@@ -441,7 +441,7 @@ void seFrameUpdate(void) {
     if (seVoiceStatusGet()->voiceStartFlags & 0x1) {
         soundState->unk_08 = 1;
     }
-    helpBarTextSet(soundState->pendingValue);
+    helpBarTextSet(soundState->helpBarText);
 }
 
 void seObjectSetupFromSettings(void);

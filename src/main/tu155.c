@@ -11,6 +11,10 @@
 #include "main/tu060.h"
 #include "main/tu175.h"
 #include "main/tu178.h"
+#include "main/tu158.h"
+#include "main/tu162.h"
+
+s32 xglFontDrawRightAligned16(s32 baseX, s32 baseY, const char *text, s32 scale);
 
 typedef struct StateBudget {
     /* 0x00 */ s32 amountA;
@@ -109,23 +113,18 @@ void destroyStateBlock(void) {
     gBudgetDisplayBlock = 0;
 }
 
-s32 fontQueueColorState(s32);
-s32 xglFontDrawBoxBlend(short *rect, s32 a, s32 b, s32 c);
-void fontQueueRectTwoColors(short *rect, s32 a, s32 b, s32 c);
 void xglFontPrintTitle(void);
 void xglFontPrintEscapeByte(s32 escapeArgument);
 void xglFontPrintExtendedColor(s32 red, s32 green, s32 blue);
 void xglFontSetColor(s32 red, s32 green, s32 blue);
 void xglFontPrintAlphaCommand(s32 alphaMode, s32 alphaIndex, s32 alpha);
 void xglFontPrintIndexed(s32 x, s32 y, const char *text);
-void xglFontDrawRightAligned16(s32 baseX, s32 baseY, const char *text, s32 glyphIndex);
 s32 xglFontDrawUnsignedNumber(s32 baseX, s32 baseY, s32 number, s32 scale);
 s32 xglFontDrawStringScaled(s32, s32, const char *, s32);
 void fontDrawRectOfCell(s32, s32, s32);
 s32 xglFontPrintExtendedColorByte(s32, s32, s32, s32);
 s32 func_00A85160(u8 itemId, u8 quantity);
 s32 *func_A87550(s32 recordNumber);
-const char *messageTextGet(s32 id);
 void sprintf(char *moviePath, const char *format, s32 movieName);
 extern char *gFontEscapeBuffer;
 
@@ -134,7 +133,7 @@ extern char *gFontEscapeBuffer;
 void budgetDisplayDrawRow(unsigned short baseX, s32 recordId, s32 rowIndex, s32 fade) {
     extern StateBlock *gBudgetDisplayBlock;
     extern char *gFontEscapeBuffer;
-    short rect[4];
+    FontRect rect;
     s32 rectLeft;
     s32 rectMid;
     s32 rectRight;
@@ -155,21 +154,21 @@ void budgetDisplayDrawRow(unsigned short baseX, s32 recordId, s32 rowIndex, s32 
     record = func_A87550(recordId);
     usesReserve = rowIndex >= gBudgetDisplayBlock->activeEntryCount;
 
-    rect[0] = -0x7EF8;
-    rect[2] = -0x70C8;
-    rect[3] = baseX + 0x300;
-    rect[1] = baseX;
+    rect.left = 0x8108;
+    rect.right = 0x8F38;
+    rect.bottom = baseX + 0x300;
+    rect.top = baseX;
     fontQueueColorState(0x73221E1D);
-    xglFontDrawBoxBlend(rect, 2, 0, 0);
+    xglFontDrawBoxBlend(&rect, 2, 0, 0);
     rectLeft = -0x7EB8;
     rectMid = baseX + 0x40;
     rectRight = -0x70F8;
     rectEnd = 0x2C0 + baseX;
-    rect[1] = rectMid;
-    rect[2] = rectRight;
-    rect[0] = rectLeft;
-    rect[3] = rectEnd;
-    fontQueueRectTwoColors(rect, 0x3A2827, 0x803A2827, 0x101);
+    rect.top = rectMid;
+    rect.right = rectRight;
+    rect.left = rectLeft;
+    rect.bottom = rectEnd;
+    fontQueueRectTwoColors(&rect, 0x3A2827, 0x803A2827, 0x101);
 
     xglFontPrintTitle();
     xglFontPrintEscapeByte(13);
@@ -281,7 +280,6 @@ typedef long long s64;
 
 void xglFontFlush(void);
 void xglFontSetDigitStep(s32 step);
-void xglFontSetAlphaScale(u8 alpha);
 void fontQueueSpriteReset(void);
 void shardFieldUpdate(void *block);
 void xglFontFreeBuffer(void);
@@ -290,7 +288,6 @@ void xglFontResetState(void);
 void dispatchCodeRange(u16 *pos, s32 handle, s32 a, s32 b, s32 c);
 void xglFontQueueBarRed(s32 a, s32 b, s32 c);
 void xglFontQueueBarBlue(s32 a, s32 b, s32 c);
-void fontQueueLine(s32 a, s32 b, s32 c, s32 d);
 void xglFontDrawCharScaled(s32 a, s32 b, s32 c, s32 d);
 void mcStateSeekEntry(s32 id);
 s32 xglFontTextWidth(void *text, s32 b);
@@ -301,7 +298,7 @@ void xglFontDrawDigits(s32 x, s32 y, s32 value, s32 digits);
  * the budget figures and the play-time line at the bottom. */
 void budgetDisplayDrawPage(void) {
     extern StateBlock *gBudgetDisplayBlock;
-    u16 rect[4];
+    FontRect rect;
     StateBudget *budget;
     u32 totalSeconds;
     u32 minutesTotal;
@@ -346,18 +343,18 @@ void budgetDisplayDrawPage(void) {
         }
         entryCount = gBudgetDisplayBlock->entryCount;
         xglFontSetAlphaScale(gBudgetDisplayBlock->fontAlpha[0]);
-        rect[0] = 29640;
-        rect[1] = 29928;
+        rect.left = 29640;
+        rect.top = 29928;
         for (i = 0; i < entryCount; i++) {
             if (i == gBudgetDisplayBlock->activeEntryCount) {
-                rect[1] += 80;
+                rect.top += 80;
             }
-            dispatchCodeRange(rect, gBudgetDisplayBlock->entryId[i], 0, 0, 0);
-            budgetDisplayDrawRow(rect[1], gBudgetDisplayBlock->entryId[i], i, gBudgetDisplayBlock->levelTimer[i]);
+            dispatchCodeRange(&rect.left, gBudgetDisplayBlock->entryId[i], 0, 0, 0);
+            budgetDisplayDrawRow(rect.top, gBudgetDisplayBlock->entryId[i], i, gBudgetDisplayBlock->levelTimer[i]);
             if (gBudgetDisplayBlock->levelTimer[i] > 0) {
                 gBudgetDisplayBlock->levelTimer[i]--;
             }
-            rect[1] += 768;
+            rect.top += 768;
         }
         activeRows = gBudgetDisplayBlock->activeEntryCount;
         xglFontQueueBarRed(28936, 29928, activeRows * 48);
@@ -372,18 +369,17 @@ void budgetDisplayDrawPage(void) {
     if (gBudgetDisplayBlock->fontAlpha[2] != 0) {
         xglFontSetAlphaScale(gBudgetDisplayBlock->fontAlpha[2]);
         rowsNow = gBudgetDisplayBlock->recordCount;
-        rect[0] = 29272;
-        rect[1] = 30776;
-        rect[3] = 416 * rowsNow + 31512;
-        rect[2] = -29272;
+        rect.left = 29272;
+        rect.top = 30776;
+        rect.bottom = 416 * rowsNow + 31512;
+        rect.right = -29272;
         fontQueueColorState(0x73221E1D);
-        xglFontDrawBoxBlend(rect, 2, 0x73312A29, 1);
-        rect[0] = 30392;
-        rect[1] = -31176;
-        rect[2] = -30392;
-        rect[3] = -30424;
-        /* kept: the call through the typed pointer decides the emitted call; the direct call does not match. */
-        ((void (*)(u16 *rect, s32 style, s32 colors, s32 blend)) xglFontDrawBoxBlend)(rect, 2, 0x73312A29, 1);
+        xglFontDrawBoxBlend(&rect, 2, 0x73312A29, 1);
+        rect.left = 30392;
+        rect.top = -31176;
+        rect.right = -30392;
+        rect.bottom = -30424;
+        xglFontDrawBoxBlend(&rect, 2, 0x73312A29, 1);
         xglFontPrintTitle();
         xglFontSetColor(52, 89, 84);
         xglFontPrintExtendedColor(0, 0, 0);
@@ -403,17 +399,17 @@ void budgetDisplayDrawPage(void) {
             fontQueueColorState(0x80423732);
             fontQueueLine(29304, 31336, 0x8D88, 31336);
             xglFontSetColor(98, 98, 98);
-            rect[1] = 139;
+            rect.top = 139;
             for (i = 0; i < gBudgetDisplayBlock->recordCount; i++) {
                 text = itemTextGet(gBudgetDisplayBlock->recordCategory[i], gBudgetDisplayBlock->recordItem[i], 0);
                 if (text != 0) {
-                    xglFontPrintIndexed(74, rect[1], text);
+                    xglFontPrintIndexed(74, rect.top, text);
                 }
                 sprintf(gFontEscapeBuffer, "%d", gBudgetDisplayBlock->recordAmount[i]);
-                xglFontPrintIndexed(400, rect[1], gFontEscapeBuffer);
+                xglFontPrintIndexed(400, rect.top, gFontEscapeBuffer);
                 text = messageTextGet(154);
-                xglFontPrintIndexed(417, rect[1], text);
-                rect[1] += 26;
+                xglFontPrintIndexed(417, rect.top, text);
+                rect.top += 26;
             }
         } else {
             width = xglFontGetFormattedWidth(messageTextGet(155));
@@ -468,27 +464,27 @@ void budgetDisplayDrawPage(void) {
     mcStateSeekEntry(418);
     text = messageTextGet(157);
     yPos = xglFontTextWidth(text, 15);
-    rect[0] = 16 * (373 - yPos) + 28664;
-    rect[1] = 29352;
-    rect[2] = -29128;
-    rect[3] = 29752;
-    ((void (*)(s32 mask)) fontQueueColorState)(0x73221E1D);
-    xglFontDrawBoxBlend(rect, 2, 0x73312A29, 1);
+    rect.left = 16 * (373 - yPos) + 28664;
+    rect.top = 29352;
+    rect.right = -29128;
+    rect.bottom = 29752;
+    fontQueueColorState(0x73221E1D);
+    xglFontDrawBoxBlend(&rect, 2, 0x73312A29, 1);
     fontQueueColorState(0x80562E2D);
     text = messageTextGet(157);
-    xglFontDrawStringScaled((u16) (rect[0] - yPos + 192), (u16) (rect[1] + 96), text, 15);
-    rect[0] = -32504;
-    ((void (*)(s32 mask)) fontQueueColorState)(0x80626262);
+    xglFontDrawStringScaled((u16) (rect.left - yPos + 192), (u16) (rect.top + 96), text, 15);
+    rect.left = -32504;
+    fontQueueColorState(0x80626262);
     if (totalSeconds > 0x57E3F) {
         totalSeconds = 0x57E3F;
     }
-    xglFontDrawDigitsMinTwo((u16) (rect[0] + 3216), (u16) (rect[1] + 64), totalSeconds % 60, 16);
+    xglFontDrawDigitsMinTwo((u16) (rect.left + 3216), (u16) (rect.top + 64), totalSeconds % 60, 16);
     minutesTotal = totalSeconds / 60;
-    xglFontDrawDigitsMinTwo((u16) (rect[0] + 2704), (u16) (rect[1] + 64), minutesTotal % 60, 16);
+    xglFontDrawDigitsMinTwo((u16) (rect.left + 2704), (u16) (rect.top + 64), minutesTotal % 60, 16);
     hoursTotal = minutesTotal / 60;
-    xglFontDrawDigits((u16) (rect[0] + 2176), (u16) (rect[1] + 64), hoursTotal, 16);
-    xglFontDrawCharScaled((u16) (rect[0] + 2224), (u16) (rect[1] + 80), 58, 16);
-    xglFontDrawCharScaled((u16) (rect[0] + 2752), (u16) (rect[1] + 80), 58, 16);
+    xglFontDrawDigits((u16) (rect.left + 2176), (u16) (rect.top + 64), hoursTotal, 16);
+    xglFontDrawCharScaled((u16) (rect.left + 2224), (u16) (rect.top + 80), 58, 16);
+    xglFontDrawCharScaled((u16) (rect.left + 2752), (u16) (rect.top + 80), 58, 16);
     xglFontSetAlphaScale(128);
 }
 

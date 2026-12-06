@@ -4,10 +4,6 @@
 
 #include "shared.h"
 
-typedef signed char s8;
-
-typedef int s32;
-
 /* Screen rectangle in GS coordinates: left/top corner and right/bottom corner. */
 typedef struct FontRect {
     u16 left;
@@ -15,6 +11,12 @@ typedef struct FontRect {
     u16 right;
     u16 bottom;
 } FontRect;
+
+/* Screen position in GS coordinates. */
+typedef struct ScreenPoint {
+    u16 x;
+    u16 y;
+} ScreenPoint;
 
 /* GS coordinate of a screen cell: 16 sub-pixel units per cell, origin offset 0x6FF8 / 0x71F8. The snapped variants
    clear the low 3 bits (the 8-unit grid xglFontDrawStringScaled and xglFontDrawDigits position text on). */
@@ -28,6 +30,9 @@ typedef struct FontRect {
    inset packs the x inset (high bits) and the y inset (low nibble). */
 void xglFontDrawBoxBlend(FontRect *rect, int inset, u32 colour, u32 blendMode);
 
+/* Draws rect as a framed rectangle at overlay level `level` with the default overlay colour. */
+void xglFontDrawDefault(FontRect *rect, s32 level);
+
 /* Same queue as fontQueueSpriteReset with another TEST record (ZTST 1, ALPHA 2 blend), an RGBAQ of 0 and one sprite. */
 void fontQueueSpriteBlack(void);
 
@@ -35,5 +40,20 @@ void xglFontSetAlphaScale(s32 alphaScale);
 
 void fontQueueColorState(int mask);
 void fontQueueDepthTest(int depthTest);
+
+/* Queues a SCISSOR record for the given GS pixel bounds. */
+void fontQueueScissor(int scissorLeft, int scissorTop, int scissorRight, int scissorBottom);
+/* Queues the scissor of the whole screen. */
+void fontQueueFullScissor(void);
+
+/* Queue one line or one sprite between two GS points in the current font colour. */
+void fontQueueLine(u16 startX, u16 startY, u16 endX, u16 endY);
+void fontQueueSprite(u16 startX, u16 startY, u16 endX, u16 endY);
+
+/* Queues rect as a sprite shaded with two colours: one bit per corner of colourNibbles picks secondColour. */
+void fontQueueRectTwoColors(FontRect *rect, u32 firstColour, u32 secondColour, u32 colourNibbles);
+
+/* Draws a framed rect: the two-colour bevel frame, then the inner rect filled with colour (blend set) or as a sprite. */
+void fontDrawFramedRect(FontRect *rect, int inset, u32 colour, u32 blend);
 
 #endif /* INCLUDE_MAIN_TU162_H */

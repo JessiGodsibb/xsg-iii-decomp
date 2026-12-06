@@ -1,5 +1,6 @@
 #include "common.h"
 #include "main/tu156.h"
+#include "main/tu158.h"
 
 typedef signed char s8;
 
@@ -134,7 +135,6 @@ void xglFontQueueTextureBind(void *buffer);
 void fontQueueDepthTest(s32 value);
 void xglFontQueueGlyphRect(unsigned short *frame);
 void xglFontFreeBuffer(void);
-void *messageTextGet(s32 id);
 s32 xglFontGetAlphaScale(void);
 void xglFontColorIndexAdd(s32 index);
 

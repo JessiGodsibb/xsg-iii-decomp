@@ -17,10 +17,23 @@ typedef struct PadStatusMasks {
     unsigned short unk_0A;
 } PadStatusMasks;
 
+/* A 16-bit level that steps toward a target level. */
+typedef struct SteppedValue {
+    s16 level;
+    s16 targetLevel;
+} SteppedValue;
+
 /* Returns the pad status record of the frame. */
 PadStatusMasks *getStatusHeader(void);
 
 /* Appends a completionCallback to the completion list and keeps it null-terminated; a null completionCallback clears the list. */
 void completionCallbackAdd(CompletionCallback completionCallback);
+
+/* Sets the level and the target level of stepped. */
+void setSteppedValue(SteppedValue *stepped, s16 currentLevel, s16 targetLevel);
+/* Sets the target level of stepped. */
+void setSteppedTarget(SteppedValue *stepped, s16 targetLevel);
+/* Moves the level one step toward the target level per frame and stops on it. */
+void stepValueTowardTarget(SteppedValue *stepped);
 
 #endif /* INCLUDE_MAIN_TU160_H */

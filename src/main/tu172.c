@@ -6,12 +6,12 @@
 
 void xglFontSetColorScale(u8 colorScale);
 u8 statusByte1Get(void);
-void fontDrawPanelFrame(TiFramePos *pos, u16 offsetX, u16 offsetY);
+void fontDrawPanelFrame(ScreenPoint *pos, u16 offsetX, u16 offsetY);
 
 /* Draws the entries of a PagedTable as a centred row of cells at (x, y), the left and right arrows beside it
    and one panel frame per entry, tinted by the entry's slot byte. */
 void pagedTableDrawCellRow(s32 x, s32 y, PagedTable *table) {
-    TiFramePos pos;
+    ScreenPoint pos;
     u16 count;
     s32 i;
 
@@ -46,12 +46,12 @@ void pagedTableDrawCellRow(s32 x, s32 y, PagedTable *table) {
 /* Copies the filled entry count and the pending row of a PagedTable into a sheet's entry count and frame base. */
 void tiSheetCopyFields(TiFrameSheet *destSheet, PagedTable *sourceTable) {
     destSheet->entryCount = sourceTable->filledEntryCount;
-    destSheet->frameBase = sourceTable->pending;
+    destSheet->scrollEntry = sourceTable->pending;
 }
 
 /* Copies only the pending row into the frame base. */
 void tiSheetCopyTrailingField(TiFrameSheet *destSheet, PagedTable *sourceTable) {
-    destSheet->frameBase = sourceTable->pending;
+    destSheet->scrollEntry = sourceTable->pending;
 }
 
 INCLUDE_ASM("asm/main/nonmatchings/tu172", func_0021FCE0);

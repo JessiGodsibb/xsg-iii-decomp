@@ -6,7 +6,7 @@
 
 #include "shared.h"
 
-/* Swaps the goals of the two stepped values when the swap state (shouldSwap > 0) changes. */
+/* Swaps the target levels of the two stepped values when the swap state (shouldSwap > 0) changes. */
 void sceneSetSwapTargets(s32 shouldSwap);
 /* Mirrors setupFlags bits 0x8/0x10 into voiceControlBits and forwards to mcStateSetupRequest. */
 void sceneMcStateSetupRequest(s32 setupFlags, const char *buttonText);

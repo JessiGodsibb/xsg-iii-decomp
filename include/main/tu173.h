@@ -4,19 +4,14 @@
 
 /* Types owned by main/tu173 and shared with other TUs. */
 
+#include "main/tu162.h"
 #include "shared.h"
-
-/* Screen position a sheet frame is drawn at (sheetFramePosition). */
-typedef struct TiFramePos {
-    u16 x;                          /* +0x00 */
-    u16 y;                          /* +0x02 */
-} TiFramePos;
 
 /* Frame sheet header: a grid of frames drawn from a sheet's origin, with per-column cell widths. */
 typedef struct TiFrameSheet {
     const char *title;              /* +0x00 */
-    /* +0x04: the message drawn in the sheet; the s32 view is the form seVoicePanelDraw (tu187) reads it
-       in; without the union it schedules its two halfword copies differently */
+    /* +0x04: the message drawn in the sheet. The s32 view is for a reader that copies the field as an integer;
+       with the pointer member alone that copy does not match. */
     union {
         const char *messageText;
         s32 messageValue;
@@ -31,22 +26,22 @@ typedef struct TiFrameSheet {
     u16 cellWidthA;                 /* +0x14 */
     u16 cellWidthB;                 /* +0x16 */
     u16 cellWidthC;                 /* +0x18 */
-    s16 entryCount;                 /* +0x1A: passed to the box draw */
-    s16 frameBase;                  /* +0x1C: subtracted from the tick */
+    s16 entryCount;                 /* +0x1A: the number of entries */
+    s16 scrollEntry;                /* +0x1C: the first visible entry */
 } TiFrameSheet;
 
-/* Writes the position of frame animationTick - frameBase to position (when non-null); returns 0 when that frame is
+/* Writes the position of entry `entry - scrollEntry` to position (when non-null); returns 0 when that entry is
    outside the grid. */
-s32 sheetFramePosition(TiFramePos *position, TiFrameSheet *sheet, s32 animationTick);
+s32 sheetFramePosition(ScreenPoint *position, TiFrameSheet *sheet, s32 entry);
 /* The colour bytes of a 0xAABBGGRR mask, without its alpha byte. */
 #define COLOUR_RGB_MASK 0xFFFFFF
 
-void sheetFrameDrawHighlight(TiFrameSheet *sheet, s32 index, s32 mask);
-void sheetFrameDrawText(TiFrameSheet *sheet, s32 animationTick, u32 color, const char *text);
-void sheetFrameDrawValue(TiFrameSheet *sheet, s32 animationTick, s32 mask, s32 displayValue);
-void sheetFrameDrawValueB(TiFrameSheet *sheet, s32 animationTick, s32 mask, s32 displayValue);
+void sheetFrameDrawHighlight(TiFrameSheet *sheet, s32 entry, s32 mask);
+void sheetFrameDrawText(TiFrameSheet *sheet, s32 entry, u32 color, const char *text);
+void sheetFrameDrawValue(TiFrameSheet *sheet, s32 entry, s32 mask, s32 displayValue);
+void sheetFrameDrawValueB(TiFrameSheet *sheet, s32 entry, s32 mask, s32 displayValue);
 void sheetFrameDrawBox(TiFrameSheet *sheet);
 void sheetFrameDrawLabelColumn(TiFrameSheet *sheet);
-void sheetFrameDrawMarker(TiFrameSheet *sheet, s32 animationTick);
+void sheetFrameDrawMarker(TiFrameSheet *sheet, s32 entry);
 
 #endif /* INCLUDE_MAIN_TU173_H */

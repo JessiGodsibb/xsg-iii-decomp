@@ -280,7 +280,6 @@ void slotMenuAnimate(void);
 void slotMenuBarsUpdate(void);
 void sceneCellPlaneFollow(void);
 void slotPulseUpdate(s32 mode);
-s32 mrPackCurrentValue(void);
 void sceneSlotPairUpdate(s32 mode);
 void effectPoolTick(void);
 void func_002BC7D8(void);
@@ -298,7 +297,6 @@ void sineWavesAdvance(void);
 /* Advances the scene timer (wrapping at 2*pi) and runs the per-frame update chain. */
 void sceneFrameUpdate(void) {
     f32 timer;
-    s32 currentSheetIndex;
 
     timer = sceneTimer + 0.2f;
     if (6.2831855f < timer) {
@@ -324,8 +322,7 @@ void sceneFrameUpdate(void) {
     seVoiceCursorUpdate();
     seVoiceLayoutBox();
     keyGuideUpdate();
-    currentSheetIndex = mrPackCurrentValue();
-    sheetSetIndex(currentSheetIndex);
+    sheetSetIndex(mrPackCurrentValue());
     sheetUpdate();
     sceneLinkSlideUpdate();
     seVoiceBankUpdateRing();
