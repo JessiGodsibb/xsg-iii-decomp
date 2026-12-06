@@ -13,20 +13,13 @@
 #include "main/tu060.h"
 #include "main/runtime.h"
 #include "main/tu174.h"
+#include "main/tu183.h"
 #include "main/tu175.h"
 #include "main/tu158.h"
 #include "main/tu188.h"
 #include "main/tu190.h"
 
 void fontDrawRotatedSpriteU232(ScreenPoint *pos, s32 cornerIndex, s32 offsetX, s32 offsetY);
-/* Menu functions this screen calls with records of its own view of their arguments. */
-s32 padButtonPressedIf(u8 enabled);
-s32 equipPageDrawPanel(s32 rawAlpha, void *page, void *rosterTable, void *savedStats);
-/* Also in the save/load menu's owner header, whose record types clash with this screen's own views of them. */
-void sceneShowMsgPairD7(void);
-void sceneShowMsgPairE5(void);
-void sceneShowMsgPairE7(void);
-void sceneShowMsgPairE8(void);
 
 /* The PagedTable entries of this screen hold ids (message ids, item ids, character ids and kinds), not pointers:
    they are stored with (void *) and read back with (s32). */
@@ -84,19 +77,15 @@ typedef union BitRows {
 
 /* The voice screen state at gSeVoiceState (0x9D0 bytes). */
 typedef struct SeVoiceState {
-    u8 unk000[0x340];
+    DecodeBlock shardBlock;    /* +0x000: the shard field (shardFieldInit, shardFieldUpdate) */
     PagedTable commandMenu;    /* +0x340: the top menu, entries are message ids (100..107, 118) */
     PagedTable voiceKind;      /* +0x37C */
     PagedTable voiceTable;     /* +0x3B8 */
     PagedTable characterTable; /* +0x3F4: entries are character ids */
     SeVoiceTailBlock unk430; /* +0x430 */
-    u8 unk468[0xE8];
-    PagedTable unk550; /* +0x550 */
-    u8 unk58C[8];
-    PagedTable unk594; /* +0x594 */
-    u8 unk5D0[0x2A];
-    u16 unk5FA;
-    u8 unk5FC[0x6C];
+    BattleStats savedStats;    /* +0x468: the stats equipPageDrawPanel compares against */
+    SaveLoadPage equipPage;    /* +0x550: the equip panel's page (equipPageDrawPanel) */
+    u8 unmodeled_600[0x668 - 0x600];
     u8 unk668[0x100];
     u8 cdPath[0x180]; /* +0x768 */
     BitRows bitRows;  /* +0x8E8 */
@@ -217,7 +206,6 @@ void pxyEnableFlag8(void);
 void movieStepIfActive(void);
 void XenoActorDisp(void);
 void statusBlockFrameUpdate(void);
-void shardFieldInit(void *field);
 void seVoiceSceneEnter(s32 scene);
 void xglPadSetRepeat(s32 port, s32 mask, s32 delay, s32 interval);
 
@@ -288,7 +276,7 @@ s32 seVoiceScreenInit(s32 playMode) {
         scratchpadSendCmd23Mode0(&cdCommand);
     }
     gSeVoiceState->bitRows = gSeVoiceBitRowTemplate;
-    shardFieldInit(gSeVoiceState);
+    shardFieldInit(&gSeVoiceState->shardBlock);
     mcModuleReset();
     sheetStateReset();
     pagedTableInit(&gSeVoiceState->commandMenu, 10);
@@ -345,8 +333,8 @@ s32 seVoiceScreenInit(s32 playMode) {
     gSeVoiceState->unk430.unk0D = 10;
     gSeVoiceState->unk430.title = messageTextGet(84);
     gSeVoiceState->unk430.unk0E = 6;
-    pagedTableInit(&gSeVoiceState->unk550, 6);
-    pagedTableInit(&gSeVoiceState->unk594, 256);
+    pagedTableInit(&gSeVoiceState->equipPage.lists[0].table, 6);
+    pagedTableInit(&gSeVoiceState->equipPage.lists[1].table, 256);
     gSeVoiceCallbackFlag = 0;
     xglPadSetRepeat(0, 0xF000, 300, 3);
     return 1;
@@ -354,7 +342,6 @@ s32 seVoiceScreenInit(s32 playMode) {
 
 s32 xglPadSetDefaults();
 s32 memPoolFree(void *);
-s32 xcBlockFlagsReset(void *);
 
 /* Waits until the CD service is idle, releases the state block gSeVoiceState and clears the pointer. */
 void cdStateDestroy(void) {
@@ -362,7 +349,7 @@ void cdStateDestroy(void) {
     while (xglCdServiceIfPending() != 0) {
         statusBlockFrameUpdate();
     }
-    xcBlockFlagsReset(gSeVoiceState);
+    xcBlockFlagsReset(&gSeVoiceState->shardBlock);
     memPoolFree(gSeVoiceState);
     gSeVoiceState = 0;
 }
@@ -561,10 +548,8 @@ void seVoiceUnitSetMode(s32 unitMode) {
     }
 }
 
-void movieStartPlayback(void *, s32);
 s32 statusHeaderIsReadyMode20(void);
 s32 statusHeaderIsReadyMode40(void);
-void statusReadSync(u8 *, s32);
 
 /* Per-frame voice unit update: steps its levels, reacts to the status header flags and advances the unit by its mode. */
 void seVoiceUnitUpdate(void) {
@@ -790,7 +775,8 @@ void seVoiceUnitUpdate(void) {
 }
 
 void seVoiceStartEntry(s32 entryId) {
-    equipPageDrawPanel(entryId & 0xFF, &gSeVoiceState->unk550, &gSeVoiceState->characterTable, &gSeVoiceState->unk468);
+    equipPageDrawPanel(entryId & 0xFF, &gSeVoiceState->equipPage, &gSeVoiceState->characterTable,
+                       &gSeVoiceState->savedStats);
 }
 
 extern s8 gVsyncsPerFrame;
@@ -870,7 +856,7 @@ typedef struct SeVoiceRecordsView {
     u8 unk110A[2];
     short spriteFrame1112;
     u8 unk1114[0xE];
-    BattleStats unk468;
+    BattleStats savedStats;
     u8 unk550[0xAA];
     u16 fadeLevel;
     u8 unk532[0x4];
@@ -928,7 +914,7 @@ void seVoiceRecordTableDraw(s32 voiceSlot, s32 kindSlot, s32 index) {
         s32 needsRestore = 1;
 
         voiceSlotState = battleEntrySlot(voiceSlot);
-        ((SeVoiceRecordsView *) gSeVoiceState)->unk468 = *unitGetValueById(voiceSlot);
+        gSeVoiceState->savedStats = *unitGetValueById(voiceSlot);
         savedKindValue = equipSlotGet(voiceSlot, kindSlot)[0];
         if (kindSlot == 5) {
             pairedKindValue = equipSlotGet(voiceSlot, 6)[0];
@@ -954,58 +940,58 @@ void seVoiceRecordTableDraw(s32 voiceSlot, s32 kindSlot, s32 index) {
             switch (index) {
             case 0:
                 messageId = messageTextGet(0x3D);
-                savedValue = ((SeVoiceRecordsView *) gSeVoiceState)->unk468.maxHp;
+                savedValue = gSeVoiceState->savedStats.maxHp;
                 liveVoiceValue = voiceBlock->maxHp;
                 break;
             case 1:
                 messageId = messageTextGet(voiceSlot >= 13 ? 0x4C : 0x3E);
                 liveVoiceValue = voiceBlock->maxEp;
-                savedValue = ((SeVoiceRecordsView *) gSeVoiceState)->unk468.maxEp;
+                savedValue = gSeVoiceState->savedStats.maxEp;
                 break;
             case 2:
                 messageId = messageTextGet(voiceSlot >= 13 ? 0x4E : 0x41);
                 liveVoiceValue = voiceBlock->physAttack;
-                savedValue = ((SeVoiceRecordsView *) gSeVoiceState)->unk468.physAttack;
+                savedValue = gSeVoiceState->savedStats.physAttack;
                 break;
             case 3:
                 messageId = messageTextGet(voiceSlot >= 13 ? 0x4F : 0x42);
                 liveVoiceValue = voiceBlock->physDefence;
-                savedValue = ((SeVoiceRecordsView *) gSeVoiceState)->unk468.physDefence;
+                savedValue = gSeVoiceState->savedStats.physDefence;
                 break;
             case 4:
                 messageId = messageTextGet(0x46);
                 liveVoiceValue = voiceBlock->magAttack;
-                savedValue = ((SeVoiceRecordsView *) gSeVoiceState)->unk468.magAttack;
+                savedValue = gSeVoiceState->savedStats.magAttack;
                 break;
             case 5:
                 messageId = messageTextGet(0x47);
                 liveVoiceValue = voiceBlock->magDefence;
-                savedValue = ((SeVoiceRecordsView *) gSeVoiceState)->unk468.magDefence;
+                savedValue = gSeVoiceState->savedStats.magDefence;
                 break;
             case 6:
                 messageId = messageTextGet(0x5E);
                 liveVoiceValue = voiceBlock->maxBreak;
-                savedValue = ((SeVoiceRecordsView *) gSeVoiceState)->unk468.maxBreak;
+                savedValue = gSeVoiceState->savedStats.maxBreak;
                 break;
             case 7:
                 messageId = messageTextGet(0x43);
                 liveVoiceValue = voiceBlock->hitRate;
-                savedValue = ((SeVoiceRecordsView *) gSeVoiceState)->unk468.hitRate;
+                savedValue = gSeVoiceState->savedStats.hitRate;
                 break;
             case 8:
                 messageId = messageTextGet(0x44);
                 liveVoiceValue = voiceBlock->evadeRate;
-                savedValue = ((SeVoiceRecordsView *) gSeVoiceState)->unk468.evadeRate;
+                savedValue = gSeVoiceState->savedStats.evadeRate;
                 break;
             case 9:
                 messageId = messageTextGet(0x45);
                 liveVoiceValue = voiceBlock->rollBias;
-                savedValue = ((SeVoiceRecordsView *) gSeVoiceState)->unk468.rollBias;
+                savedValue = gSeVoiceState->savedStats.rollBias;
                 break;
             case 10:
                 messageId = messageTextGet(0x48);
                 liveVoiceValue = voiceBlock->critRate;
-                savedValue = ((SeVoiceRecordsView *) gSeVoiceState)->unk468.critRate;
+                savedValue = gSeVoiceState->savedStats.critRate;
                 break;
             }
             if (savedValue != liveVoiceValue) {
@@ -1097,7 +1083,6 @@ void seVoiceRecordTableDraw(s32 voiceSlot, s32 kindSlot, s32 index) {
 
 void xglFontFlush(void);
 void fontQueueSpriteReset(void);
-void shardFieldUpdate(SeVoiceRecordsView *state);
 void seVoicePanelDraw(s32 alpha);
 void mcStateSeekEntry(s32 value);
 
@@ -1111,7 +1096,8 @@ void seVoiceScreenDraw(void) {
     xglFontSetAlphaScale(((SeVoiceRecordsView *) gSeVoiceState)->fadePhase < 16
                              ? (u8) (((SeVoiceRecordsView *) gSeVoiceState)->fadePhase << 3)
                              : 128);
-    shardFieldUpdate(((SeVoiceRecordsView *) gSeVoiceState));
+    /* shardFieldUpdate takes the ShardField view of the same block */
+    shardFieldUpdate((ShardField *) &gSeVoiceState->shardBlock);
     xglFontSetAlphaScale(128);
     xglFontFreeBuffer();
     fontQueueColorState(0x80808080);
@@ -1744,7 +1730,7 @@ void seVoiceSceneEnter(s32 scene) {
         mcStateSetupRequest(7, 0);
         return;
     case 7:
-        gSeVoiceState->unk5FA = 0;
+        gSeVoiceState->equipPage.drawAlpha = 0;
         seVoiceUnitSetMode(2);
         return;
     case 1:
