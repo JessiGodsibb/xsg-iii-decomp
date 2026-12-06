@@ -163,8 +163,8 @@ extern s8 gSeStartInProgress;
 /* 0x0022A810 */ s32 statusPageCanConfirm(void);
 /* 1 when one record 1..0x3C holds the pair (kind, id) for character 1..12: statusPageEntryFind */
 /* 0x0022A888 */ s32 func_0022A888(s32 character, s32 kind, s32 id);
-/* fills pages[5].detailTable for a gStatusPageListKinds kind: statusPageListBuild */
-/* 0x0022A928 */ void func_0022A928(s32 listKind);
+/* fills pages[5].detailTable for a gStatusPageListKinds kind */
+/* 0x0022A928 */ void statusPageListBuild(s32 listKind);
 /* SaveLoadPageUpdate of page 5 */
 /* 0x0022AE58 */ void statusPageUpdate(s32 status, s32 statusBits);
 /* enters a step of page 5 */

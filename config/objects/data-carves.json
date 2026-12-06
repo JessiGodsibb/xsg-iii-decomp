@@ -45181,11 +45181,11 @@
     },
     {
      "range": [
-      "0x00538870",
+      "0x00538850",
       "0x005389a0"
      ],
      "generated": [
-      "0x00538870",
+      "0x00538850",
       "0x00538994"
      ],
      "generated_by": [
@@ -45194,9 +45194,11 @@
       "skillBoardPageSetStep",
       "skillBoardPageUpdate",
       "statusPageDraw",
+      "statusPageListBuild",
       "voicePageUpdate"
      ],
      "c_owned_symbols": [
+      "jtbl_00538850",
       "jtbl_00538870",
       "jtbl_00538890",
       "jtbl_005388C0",

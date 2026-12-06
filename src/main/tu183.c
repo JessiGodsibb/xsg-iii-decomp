@@ -1622,7 +1622,144 @@ s32 statusPageCanConfirm(void) {
 
 INCLUDE_ASM("asm/main/nonmatchings/tu183", func_0022A888);
 
-INCLUDE_ASM("asm/main/nonmatchings/tu183", func_0022A928);
+/* Fills page 5's detail list with what the selected roster entry has of one list kind, keeps the detail cursor and
+   lays out the frame sheet of the list. */
+void statusPageListBuild(s32 listKind) {
+    SaveLoadMenu *menu = gSaveLoadMenuStorage;
+    SaveLoadPage *page = &menu->pages[SAVE_LOAD_PAGE_STATUS];
+    s32 entryCount = 0;
+    PagedTable *detailTable = &page->detailTable;
+    s32 character = battleRosterEntryIdGet(menu->rosterTable[page->roster].cursor, page->roster);
+    s32 savedCursor = detailTable->cursor;
+    BattleStats *stats;
+    LearnGroup *group;
+    s32 row;
+    s32 column;
+    s32 kindIndex;
+    s32 i;
+    /* Locals, not constants in the ternary: `? 2 : PAGED_TABLE_KEY_FIXED_FRAME | 2` swaps the conditional move. */
+    s32 baseKey;
+    s32 fixedKey;
+
+    switch (listKind) {
+    default:
+        for (i = 0; i < 5; i++) {
+            pagedTableSetEntry(detailTable, entryCount++, (void *) (page->roster ? i + 5 : i), 2);
+        }
+        break;
+    case 1:
+        for (i = 0; i <= SLOT_NUMBER_COUNT; i++) {
+            baseKey = 2;
+            fixedKey = baseKey | PAGED_TABLE_KEY_FIXED_FRAME;
+            if (slotFlagIsSet(character, i)) {
+                pagedTableSetEntry(detailTable, entryCount++, (void *) i,
+                                   func_0022A888(character, GROUP_KIND_SLOT_FLAG, i) == 0 ? baseKey : fixedKey);
+            }
+        }
+        break;
+    case 2:
+        for (i = 0; i <= ITEM_NUMBER_COUNT; i++) {
+            baseKey = 2;
+            fixedKey = baseKey | PAGED_TABLE_KEY_FIXED_FRAME;
+            if (battleItemFlagIsSet(character, i)) {
+                pagedTableSetEntry(detailTable, entryCount++, (void *) i,
+                                   func_0022A888(character, GROUP_KIND_ITEM_FLAG, i) == 0 ? baseKey : fixedKey);
+            }
+        }
+        break;
+    case 3:
+        stats = unitGetValueById(character);
+        for (i = 1; i < 0x3D; i++) {
+            group = battleGroupEntryGet(i);
+            if (group && group->entries[character - 1].kind == GROUP_KIND_EXP_FLAG
+                && i <= stats->expLevel) {
+                pagedTableSetEntry(detailTable, entryCount++, (void *) (s32) group->entries[character - 1].id,
+                                   PAGED_TABLE_KEY_FIXED_FRAME | 2);
+            }
+        }
+        for (i = 0; i < 4; i++) {
+            for (row = 0; row < 8; row++) {
+                for (column = 0; column < 4; column++) {
+                    if (skillBoardNodeTypeGet(character, i, row, column) == 0
+                        && skillBoardNodeValueGet(character, i, row, column) > 0
+                        && skillBoardRowBitTest(character, i, row, column)) {
+                        pagedTableSetEntry(detailTable, entryCount++,
+                                           (void *) skillBoardNodeValueGet(character, i, row, column), 2);
+                    }
+                }
+            }
+        }
+        break;
+    case 4:
+        for (i = 0; i <= ACTION_KEY_NUMBER_COUNT; i++) {
+            baseKey = 2;
+            fixedKey = baseKey | PAGED_TABLE_KEY_FIXED_FRAME;
+            if (battleActionKeyIsHeld(character, i)) {
+                pagedTableSetEntry(detailTable, entryCount++, (void *) i,
+                                   func_0022A888(character, GROUP_KIND_ACTION_KEY, i) == 0 ? baseKey : fixedKey);
+            }
+        }
+        break;
+    case 5:
+        for (i = 0; i < 10; i++) {
+            s16 *slot = equipSlotGet(character, i + 10);
+
+            if (*slot != 0) {
+                pagedTableSetEntry(detailTable, entryCount++, (void *) (s32) *slot, 2);
+            }
+        }
+        break;
+    }
+    detailTable->flags |= 4;
+    detailTable->altPageSize |= 0x80;
+    pagedTableSetCount(detailTable, entryCount);
+    pagedTableSeek(detailTable, savedCursor);
+    tiSheetCopyFields(&page->sheet, detailTable);
+    kindIndex = page->selectedEntry;
+    if (page->roster) {
+        kindIndex += 5;
+    }
+    sheetSetIndex(messageTextGet(gStatusPageListKinds[kindIndex] + 0x104));
+    if (statusPageCanConfirm()) {
+        sceneMcStateSetupRequest(0x1B, messageTextGet(0x21));
+    } else {
+        sceneMcStateSetupRequest(0x1B, 0);
+    }
+    if (listKind == 4) {
+        page->sheet.originX = CELL_GS_X(0x110);
+        page->sheet.originY = CELL_GS_Y(0x4B);
+        page->sheet.columns = 1;
+        page->sheet.rows = 0xD;
+        page->sheet.cellWidthA = 0x20 << 4;
+        page->sheet.cellWidthB = 0xB0 << 4;
+        page->sheet.cellWidthC = 0;
+        page->sheet.valueColumn = 0;
+        page->sheet.title = 0;
+        page->sheet.messageText = 0;
+    } else if (listKind == 5) {
+        page->sheet.originX = CELL_GS_X(0x110);
+        page->sheet.originY = CELL_GS_Y(0x5E);
+        page->sheet.columns = 1;
+        page->sheet.rows = 0xC;
+        page->sheet.cellWidthA = 0xB0 << 4;
+        page->sheet.cellWidthB = 0x20 << 4;
+        page->sheet.valueColumn = 2;
+        page->sheet.cellWidthC = 0;
+        page->sheet.title = 0;
+        page->sheet.messageText = messageTextGet(0xEF);
+    } else {
+        page->sheet.originX = CELL_GS_X(0x110);
+        page->sheet.originY = CELL_GS_Y(0x4B);
+        page->sheet.columns = 1;
+        page->sheet.rows = 0xD;
+        page->sheet.cellWidthA = 0xD0 << 4;
+        page->sheet.cellWidthB = 0;
+        page->sheet.cellWidthC = 0;
+        page->sheet.valueColumn = 0;
+        page->sheet.title = 0;
+        page->sheet.messageText = 0;
+    }
+}
 
 /* Page 5: the main list's entry picks the roster, then left and right step through the list kinds of that roster
    (five for roster 0, three for roster 1) and the detail list is rebuilt for the kind shown. */
@@ -1696,7 +1833,7 @@ void statusPageUpdate(s32 status, s32 statusBits) {
             if (page->roster) {
                 kindIndex += 5;
             }
-            func_0022A928(gStatusPageListKinds[kindIndex]);
+            statusPageListBuild(gStatusPageListKinds[kindIndex]);
         }
         if ((getStatusHeader()->pressed & PAD_SQUARE) && statusPageCanConfirm()) {
             page->choice = page->roster ? 2 : 1;
@@ -1717,7 +1854,7 @@ void statusPageUpdate(s32 status, s32 statusBits) {
                     if (page->roster) {
                         kindIndex += 5;
                     }
-                    func_0022A928(gStatusPageListKinds[kindIndex]);
+                    statusPageListBuild(gStatusPageListKinds[kindIndex]);
                 }
                 seVoiceStartDefault(1);
                 gSaveLoadMenuStorage->page5Cursor[page->roster] = page->selectedEntry;
@@ -1736,7 +1873,7 @@ void statusPageUpdate(s32 status, s32 statusBits) {
                     if (page->roster) {
                         kindIndex += 5;
                     }
-                    func_0022A928(gStatusPageListKinds[kindIndex]);
+                    statusPageListBuild(gStatusPageListKinds[kindIndex]);
                 }
                 seVoiceStartDefault(1);
                 gSaveLoadMenuStorage->page5Cursor[page->roster] = page->selectedEntry;
@@ -1828,7 +1965,7 @@ void statusPageSetStep(s32 step) {
         if (page->roster) {
             kindIndex += 5;
         }
-        func_0022A928(gStatusPageListKinds[kindIndex]);
+        statusPageListBuild(gStatusPageListKinds[kindIndex]);
         sceneSetActiveRecord(&page->detailTable);
         page->choice = 0;
         page->detailMode = 2;

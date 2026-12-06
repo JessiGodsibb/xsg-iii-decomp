@@ -79806,9 +79806,9 @@
     },
     {
      "binding": "GLOBAL",
-     "name": "func_0022A928",
+     "name": "statusPageListBuild",
      "size": 1328,
-     "splat_name": "func_0022A928",
+     "splat_name": "statusPageListBuild",
      "va": "0x0022a928",
      "name_basis": "address",
      "provenance": "estimated"
