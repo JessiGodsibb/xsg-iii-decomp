@@ -730,10 +730,10 @@ void playbackReleaseHandle(SpawnerSlot *slot) {
     }
 }
 
-s32 func_001EA050(s32);
+s32 sefEffectObjectIsFlagged(s32);
 
 void playbackSetLocalIfIdle(SpawnerSlot *slot) {
-    if (func_001EA050(slot->state.channel.playingHandle) == 0) {
+    if (sefEffectObjectIsFlagged(slot->state.channel.playingHandle) == 0) {
         RgDispModelSetLocal(slot);
     }
 }
@@ -813,7 +813,7 @@ typedef struct {
 
 SourceRecord *nativeMethodEntryFind(s32 index);
 s32 func_001B5D70(s32 variant);
-s32 *func_001B5C68(s32 variant);
+s32 *gameOverGetEntry(s32 variant);
 s32 poolBlockFindByTag(s32 a0, s32 a1, s32 a2, s32 a3);
 s32 poolBlockTagWordGet(s32 block, s32 flags);
 s32 requestNameMappedPathGet(s32 value);
@@ -903,7 +903,7 @@ int kindFourSlotCreate(KindFourSlotRequest *request) {
         slot->release = playbackReleaseBlock;
         channel->variantId = request->variantId;
         channel->playingHandle = -1;
-        resourceWords = func_001B5C68(channel->variantId);
+        resourceWords = gameOverGetEntry(channel->variantId);
         if (resourceWords == 0) {
             channel->resourceA = poolBlockTagWordGet(poolBlockFindByTag(0, 1, 0xCF010100, -1), 0);
             channel->resourceB = poolBlockTagWordGet(poolBlockFindByTag(0, 1, 0xCF010300, -1), 0);

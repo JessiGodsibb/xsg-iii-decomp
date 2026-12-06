@@ -224,7 +224,7 @@ void unitModelPreload(s32 actionKind, s32 actionValue) {
     command.completionCallback = 0;
     command.flags = 0;
     texKey = RgBxxGetTexBase(actionKind);
-    if (poolBlockFindByTag(0, 0, texKey, -1) == 0 && func_001B6118(3, texKey) == 0) {
+    if (poolBlockFindByTag(0, 0, texKey, -1) == 0 && xglCdReadQueueContains(3, texKey) == 0) {
         command.key = texKey;
         poolBlock = xcLoadToPool(&command);
         if (poolBlock == 0) {
@@ -233,7 +233,7 @@ void unitModelPreload(s32 actionKind, s32 actionValue) {
         poolBlockTagWordSet(poolBlock, 1, offset + POOL_TAG_PRELOAD_BODY);
     }
     texKey = RgBxxGetTexNum(actionKind);
-    if (poolBlockFindByTag(0, 0, texKey, -1) == 0 && func_001B6118(3, texKey) == 0) {
+    if (poolBlockFindByTag(0, 0, texKey, -1) == 0 && xglCdReadQueueContains(3, texKey) == 0) {
         command.key = texKey;
         poolBlock = xcLoadToPool(&command);
         if (poolBlock == 0) {
@@ -243,7 +243,7 @@ void unitModelPreload(s32 actionKind, s32 actionValue) {
     }
 }
 
-extern u8 gEmitterModelTable[];
+extern unsigned char gEmitterModelTable[];
 
 void srsStartResourceLoad(u8 *resource, s32 flag);
 
@@ -359,16 +359,16 @@ s32 unitChildModelBind(BattleUnit *battleUnit, s32 childIndex, void *childBlock)
     return attached;
 }
 
-s32 *func_001B5C68(s32 unitKind);
+s32 *gameOverGetEntry(s32 unitKind);
 
 /* Texture base key of a kind: the first word of its table entry. */
 s32 RgBxxGetTexBase(s32 unitKind) {
-    return *func_001B5C68(unitKind);
+    return *gameOverGetEntry(unitKind);
 }
 
 /* Texture number key of a kind: the second word of its table entry. */
 s32 RgBxxGetTexNum(s32 unitKind) {
-    return func_001B5C68(unitKind)[1];
+    return gameOverGetEntry(unitKind)[1];
 }
 
 s32 *gameOverSlotAt(s32 id);

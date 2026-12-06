@@ -654,6 +654,11 @@
    [
     "ov02/debug_camera",
     "0x00abab90",
+    "0x00abad30"
+   ],
+   [
+    "ov02/armed_trigger",
+    "0x00abad30",
     "0x00abada0"
    ],
    [

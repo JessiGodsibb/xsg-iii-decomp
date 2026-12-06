@@ -416,7 +416,7 @@ typedef struct MonsTargetSlot {
 
 void XenoActorSetFirstWord(struct XenoActor *actor, s32 word);
 
-void func_002ACD50(s32 value);
+void sceneSetFlagClearsPlanes(s32 value);
 
 void sefReleaseUnflaggedRecords(void);
 
@@ -505,7 +505,7 @@ void monsSessionEnd(void)
             }
         }
     }
-    func_002ACD50(0);
+    sceneSetFlagClearsPlanes(0);
     seVoiceEntriesReset();
     sefReleaseUnflaggedRecords();
     objectApplyLinkedValue(-1, 1);
@@ -611,7 +611,7 @@ void monsApplyHits(Combatant *attacker)
                 negative = 1;
             }
             listSubmitPlain(hitAbs(session->total), session->hits, negative);
-            func_002ACD50(1);
+            sceneSetFlagClearsPlanes(1);
             if (monsActorSefFlagBit28(attacker, target) != 0 && attacker->unit->stats->lookupKey < BATTLE_UNIT_COUNT &&
                 target->unit->stats->hp == 0 && attacker->command->kind == 4) {
                 sceneTableSettle(target->unit->motionActor);
@@ -634,7 +634,7 @@ void monsApplyHits(Combatant *attacker)
             if ((target->altResult >= 0) ? (target->altResult > 0) : (-target->altResult > 0)) {
                 blockSubmitWithLevel(target->unit->motionActor, hitAbs(target->altResult), style, 2);
             }
-            func_002ACD50(1);
+            sceneSetFlagClearsPlanes(1);
             break;
         case 7:
         case 8:
@@ -645,14 +645,14 @@ void monsApplyHits(Combatant *attacker)
             session->hits++;
             attacker->unit->stats->lastDamage = session->total;
             listSubmitPlain(hitAbs(session->total), session->hits, 0);
-            func_002ACD50(1);
+            sceneSetFlagClearsPlanes(1);
             break;
         case 5:
         case 6:
-            func_002ACD50(1);
+            sceneSetFlagClearsPlanes(1);
             break;
         case 0:
-            func_002ACD50(1);
+            sceneSetFlagClearsPlanes(1);
             break;
         }
     }

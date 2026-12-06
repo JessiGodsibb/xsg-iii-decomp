@@ -49,7 +49,7 @@ static s32 gSoundLoadState;
 extern SoundSlotEntry gSoundHandleSlots[];
 extern s32 gCurrentSoundId;
 static s32 gSoundAlternateToggle;
-int func_0018EC68(s32 soundId);
+int soundStopChannel(s32 soundId);
 
 /* .rodata: the sound name strings of this file, in address order. */
 const char gSoundNameBatVoicePrefix[16] = "bat_voice\\";
@@ -232,7 +232,7 @@ void unitSoundSlotRelease(BattleUnit *battleUnit) {
     s32 soundSlot;
 
     soundSlot = battleUnit->stats->soundSlot;
-    func_0018EC68(gSoundHandleSlots[soundSlot].id);
+    soundStopChannel(gSoundHandleSlots[soundSlot].id);
     soundSlotHandleClear(soundSlot);
 }
 
@@ -247,7 +247,7 @@ void soundSlotStateSet(void *currentBank) {
 /* Stops the current voice and the current sound id. */
 void soundSlotReleaseCurrent(void) {
     soundSlotVoiceStop(SOUND_SLOT_CURRENT, 1);
-    func_0018EC68(gCurrentSoundId);
+    soundStopChannel(gCurrentSoundId);
 }
 
 /* Stores a bank in the event slot and marks that slot as loaded. */
@@ -267,7 +267,7 @@ void soundSlotStopEvent(void) {
     eventHandle = handleTable + SOUND_SLOT_EVENT;
     if (*eventHandle != 0) {
         soundSlotVoiceStop(SOUND_SLOT_EVENT, 1);
-        func_0018EC68(gSoundHandleSlots[SOUND_SLOT_EVENT].id);
+        soundStopChannel(gSoundHandleSlots[SOUND_SLOT_EVENT].id);
         *eventHandle = 0;
     }
 }
@@ -346,7 +346,7 @@ extern const char *gSoundNameKeyTable[];
 extern const char *gSoundNameKindTable[];
 static char gSoundNameBuffer[64];
 char *strcpy(char *dst, const char *src);
-char *func_0030E3D0(char *dst, const char *src);
+char *strcat(char *dst, const char *src);
 /* Builds the sound name of a unit and sound kind into gSoundNameBuffer; null for an out-of-range key or kind.
  * kept: the table sizes 10 and 14 and the roll thresholds 51 and 81 have no proven names. */
 char *unitSoundNameGet(BattleUnit *battleUnit, int soundKind)
@@ -367,17 +367,17 @@ char *unitSoundNameGet(BattleUnit *battleUnit, int soundKind)
         return 0;
     }
     strcpy(gSoundNameBuffer, gSoundNamePrefix);
-    func_0030E3D0(gSoundNameBuffer, gSoundNameKeyTable[lookupKey]);
+    strcat(gSoundNameBuffer, gSoundNameKeyTable[lookupKey]);
     if (lookupKey == 5) {
         if (saveProgressIsLate() != 0) {
             suffix = gSoundNameSuffixTwo;
         } else {
             suffix = gSoundNameSuffixOne;
         }
-        func_0030E3D0(gSoundNameBuffer, suffix);
+        strcat(gSoundNameBuffer, suffix);
     }
-    func_0030E3D0(gSoundNameBuffer, gSoundNameSuffixCommon);
-    func_0030E3D0(gSoundNameBuffer, gSoundNameKindTable[soundKind]);
+    strcat(gSoundNameBuffer, gSoundNameSuffixCommon);
+    strcat(gSoundNameBuffer, gSoundNameKindTable[soundKind]);
     if (soundKind == 1) {
         roll = rnd(100);
         if (roll >= 81) {
@@ -387,14 +387,14 @@ char *unitSoundNameGet(BattleUnit *battleUnit, int soundKind)
         } else {
             suffix = gSoundNameSuffixOne;
         }
-        func_0030E3D0(gSoundNameBuffer, suffix);
+        strcat(gSoundNameBuffer, suffix);
     } else if (soundKind == 2) {
         if (unitIsAtQuarter(battleUnit) != 0) {
             suffix = gSoundNameSuffixTwo;
         } else {
             suffix = gSoundNameSuffixOne;
         }
-        func_0030E3D0(gSoundNameBuffer, suffix);
+        strcat(gSoundNameBuffer, suffix);
     }
     return gSoundNameBuffer;
 }
@@ -461,7 +461,7 @@ void unitSoundPlayNamed(BattleUnit *battleUnit, CombatCommand *command) {
         }
         soundId += 0x5200000;
         strcpy(gUnitSoundName, gSoundNamePrefix);
-        func_0030E3D0(gUnitSoundName, func_001B6DA0(soundId));
+        strcat(gUnitSoundName, xcKeyRecordName(soundId));
         soundSlotStartPrimary(gUnitSoundName);
     }
 }

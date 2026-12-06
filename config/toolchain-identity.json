@@ -18,10 +18,10 @@
   "tools": {
     "ee-gcc2.96-realconv-lp7": {
       "role": "cc1 of every GCC 2.96-family compile contract (game and runtime C)",
-      "dir": "ee-gcc2.96-realconv-lp7-fsv17-v1/bin",
-      "version": "gcc 2.96-ee-001003-1 (cc1), locally patched: realconv + lp7 + fsv3 + fsv4 + fsv5 + fsv6 + fsv7 + fsv8 + fsv9 + fsv10 + fsv12 + fsv13 + fsv14 + fsv15 + fsv16 + fsv17",
+      "dir": "ee-gcc2.96-realconv-lp7-fsv18-v1/bin",
+      "version": "gcc 2.96-ee-001003-1 (cc1), locally patched: realconv + lp7 + fsv3 + fsv4 + fsv5 + fsv6 + fsv7 + fsv8 + fsv9 + fsv10 + fsv12 + fsv13 + fsv14 + fsv15 + fsv16 + fsv17 + fsv18",
       "files": {
-        "cc1": "39753b8d82b797e34286cde19dd7ee0fc101b1f7e2ec930205eca81547abc237",
+        "cc1": "f34429986ff9cb2e1a6a6d1c22eb631e78de3dd88bf91267f9e06a0dcb08c7c0",
         "cpp0": "f6f6b598f39649edfe171d6da8c7f91d07f2b87c2aeeffffbc5f566bfb1a39a9",
         "ee-gcc": "b8c284d16c9c0a0e8788e9522c46881e224ad01fa1c732aed43f821cc32f168b"
       },
@@ -40,13 +40,13 @@
         },
         "rebuild": [
           "Download the base archive and check its SHA-256.",
-          "Extract lib/gcc-lib/ee/2.96-ee-001003-1/{cc1,cpp0} and bin/ee-gcc into <root>/ee-gcc2.96-realconv-lp7-fsv17-v1/bin/.",
+          "Extract lib/gcc-lib/ee/2.96-ee-001003-1/{cc1,cpp0} and bin/ee-gcc into <root>/ee-gcc2.96-realconv-lp7-fsv18-v1/bin/.",
           "cpp0 and ee-gcc are used unmodified.",
-          "Apply the patches below to cc1, in file-offset order (nine single-byte patches and twenty-eight multi-byte patches: fsv1, fsv3, fsv4, fsv5, fsv6, fsv7, fsv8, fsv9, fsv10, fsv12, fsv13, fsv14, fsv15, fsv16 and fsv17; an entry whose offset repeats an earlier one patches the bytes that entry left); the result must hash to the cc1 SHA-256 above."
+          "Apply the patches below to cc1, in file-offset order (nine single-byte patches and twenty-nine multi-byte patches: fsv1, fsv3, fsv4, fsv5, fsv6, fsv7, fsv8, fsv9, fsv10, fsv12, fsv13, fsv14, fsv15, fsv16, fsv17 and fsv18; an entry whose offset repeats an earlier one patches the bytes that entry left); the result must hash to the cc1 SHA-256 above."
         ],
         "cc1_byte_patches": {
           "note": [
-            "Each entry patches the bytes of the extracted cc1 at `file_offset` (one byte, except the fsv1, fsv3 and fsv4 entries, the 86-byte fsv5 gen_extendqidi2 entry, the three fsv6 entries, the four fsv7 entries, the two fsv8 entries, the fsv9 entry, the two fsv10 entries, the two fsv12 entries, the two fsv13 entries, the two fsv14 entries, the fsv15 entry, the fsv16 entry and the two fsv17 entries, which replace the given hex strings).",
+            "Each entry patches the bytes of the extracted cc1 at `file_offset` (one byte, except the fsv1, fsv3 and fsv4 entries, the 86-byte fsv5 gen_extendqidi2 entry, the three fsv6 entries, the four fsv7 entries, the two fsv8 entries, the fsv9 entry, the two fsv10 entries, the two fsv12 entries, the two fsv13 entries, the two fsv14 entries, the fsv15 entry, the fsv16 entry the two fsv17 entries and the fsv18 entry, which replace the given hex strings).",
             "`old` must be the byte already there; `new` replaces it.",
             "The six `realconv` patches turn the six MASK_MIPS5900 conversion gates",
             "of the bundled e-type float code into unconditional jumps, so decimal",
@@ -179,6 +179,12 @@
             "(the entry block). Empirical, two cases (X1 main sefExecScheduler still split; X3 main",
             "func_00249CE0 now whole); neutral on every C unit of X1 main (588), X2 main (425), X3 main (639)",
             "and the 42 overlay units of X2 and X3.",
+            "The `fsv18` patch (release ee-gcc2.96-realconv-lp7-fsv18-v1, user decision 2026-12-05,",
+            "reports/cc1-fsv18-sdata0.md) relaxes the fsv8 integer_zerop exclusion (\"sdata0\"): at 0x080d92f4",
+            "(file 0x912f4, 22 bytes inside the fsv8 cave) the integer_zerop check becomes jmp 0x080d92b0 + 17 nops,",
+            "so zero-initialized .sdata definitions (= 0) also take set_mem_attributes while DECL_INITIAL == NULL",
+            "(.sbss and extern) keep alias set 0. Empirical, one positive case (X3 main xgl_render.c func_00199CE0);",
+            "neutral on all 446 published C TUs / 7,121 C functions of X3 (main, ov01, ov02, ov04).",
             "Why this is a patched binary and not a published one (public-compiler hunt,",
             "2026-09-12, .work/attempts/tu-public-compiler-hunt/attempt-1/artifact.json):",
             "all 15 public ee-gcc* entries of the pinned decompme catalog revision were",
@@ -311,6 +317,15 @@
               "length": 54,
               "function": "unreachable tail of debug_rtx_list + debug_rtx_range (debugger-only host: cave)",
               "governs": "nzinit.S: a small-data decl whose DECL_INITIAL is non-null, not error_mark_node and not integer_zerop takes the typed (set_mem_attributes) path; otherwise alias set 0"
+            },
+            {
+              "group": "fsv18",
+              "file_offset": 594676,
+              "old": "52e84630faff83c40485c00f859fffffffe9a6ffffff",
+              "new": "e9b7ffffff9090909090909090909090909090909090",
+              "length": 22,
+              "function": "fsv8 nzinit cave (over debug_rtx_list + debug_rtx_range): integer_zerop tail",
+              "governs": "sdata0: drop integer_zerop exclusion so zero-initialized .sdata decls (= 0) take set_mem_attributes like non-zero .sdata; NULL DECL_INITIAL (.sbss/extern) keeps alias set 0; old is the fsv8 tail bytes, so fsv8 (0x912d4) applies first"
             },
             {
               "group": "fsv10",
@@ -550,7 +565,9 @@
             "realconv_lp7_fsv12_cc1": "58a63b84ed4385101b1135a71919a2516f2d6c61b80258b5917ccd47bc56b1f4",
             "realconv_lp7_fsv13_cc1": "e6cd0ed23b7f5b5766ea5fdabdcba47f7980146e8c4b766a8834d19e64a10dc6",
             "realconv_lp7_fsv14_cc1": "95b5144f302eb7d663788b13022f6bae3e591d8eacd9e84b416fbdf4dc020818",
-            "realconv_lp7_fsv15_cc1": "070dc3edaafa1e95fb0d44d8324e9d9d61df394724416280f2e2e42ddd1713c8"
+            "realconv_lp7_fsv15_cc1": "070dc3edaafa1e95fb0d44d8324e9d9d61df394724416280f2e2e42ddd1713c8",
+            "realconv_lp7_fsv16_cc1": "25944d5c023a48316d719ff10b13a366afc31c3209662f28e440a90eb43d3b17",
+            "realconv_lp7_fsv17_cc1": "39753b8d82b797e34286cde19dd7ee0fc101b1f7e2ec930205eca81547abc237"
           }
         },
         "license": "GPL-2.0-or-later (GCC).  The published binary ships without corresponding source; no 2.96-ee-001003 source tree is available, so this is a license reference, not corresponding-source proof.",
@@ -874,7 +891,7 @@
         "."
       ],
       "scaffold_assembler": "ee-as-la29-vsqrt-swap",
-      "note": "User decision 2026-11-02 ('calibra tu_audit y añade ese contrato para m_math'): main/tu219 (m_math) is compiled with -fno-optimize-sibling-calls. Its original has no tail call (0 `j` sibcalls against 803 in the rest of MAIN), and the natural C of MMathCalcDir / MMathCalcDirVector reproduces the original bytes only without sibling-call optimization; the former dead store and register binding that blocked the tail calls are gone (.work/main-tidy-20261101/hack-removal/m_math-nosib-evidence.json)."
+      "note": "User decision 2026-11-02 ('calibra tu_audit y a\u00f1ade ese contrato para m_math'): main/tu219 (m_math) is compiled with -fno-optimize-sibling-calls. Its original has no tail call (0 `j` sibcalls against 803 in the rest of MAIN), and the natural C of MMathCalcDir / MMathCalcDirVector reproduces the original bytes only without sibling-call optimization; the former dead store and register binding that blocked the tail calls are gone (.work/main-tidy-20261101/hack-removal/m_math-nosib-evidence.json)."
     },
     "ee-tu-c991111-G0": {
       "description": "SCE SDK object, gcc 2.9-ee-991111, -O2 -G0",

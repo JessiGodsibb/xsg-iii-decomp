@@ -83,9 +83,9 @@ void textResetMode(void) {
     battleSetPhase(0);
 }
 
-extern s32 D_003E2330[];
+extern s32 gBattleChatterSpecialLine[];
 
-void *gTextActorEntries[2] = { D_003E2330, 0 };
+void *gTextActorEntries[2] = { gBattleChatterSpecialLine, 0 };
 f32 D_003E2998[2][13] = {
     { 2.0f, 1536.0f, 3.0f, 0.0f, 0.0f, -2.79999995f, 0.0f, 4.0f, 0.0f, 7.0f, 0.0f, -30.0f, 5.0f },
     { 4.0f, 60.0f, 3.0f, 0.899999976f, 0.0f, -4.0f, 0.0f, 4.0f, 1.0f, 20.0f, 11.0f, -55.0f, 0.0f }

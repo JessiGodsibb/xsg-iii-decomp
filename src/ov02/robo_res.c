@@ -8,9 +8,12 @@
 #include "main/runtime.h"
 
 typedef signed char s8;
+
 typedef int s32;
+
 extern const char gDispModelPoolFailMessage[];
 extern const char gDispModelSourceFile[];
+
 /* Binding record of a disp model: xcBlockClear zeroes it (0x18 bytes); the fields used here are 0x00..0x10. */
 typedef struct DispModelBinding {
     s32 bindStatus;                                     /* 0x00 */
@@ -19,17 +22,24 @@ typedef struct DispModelBinding {
     s32 unk_0C;                                     /* 0x0C */
     s32 unk_10;                                     /* 0x10 */
 } DispModelBinding;
+
 s32 poolBlockTagWordSet();
 void xcBlockClear(void *block);
 s32 xcLoadToPool();
 
 /* Read-only strings of this file, in address order: the messages and names the functions pass to assertFailed and the table entries. */
 const char gDispModelPoolFailMessage[16] = "bSuccess";
+
 const char gDispModelSourceFile[16] = "robo_res.euc.c";
+
 const char gDispModelNotFoundMessage[8] = "adr";
+
 const char gRoboResLoadSizeFormat[32] = "load [%s] bufsize:%dbyte(%dKB)";
+
 const char gRoboResLoadAddressFormat[24] = "load [%s] adr:0x%X";
+
 const char gStringTableNullEntry[8] = "dummy";
+
 const char gRoboResZeroString[16] = "0";
 
 /* Creates the disp model of the name from the pool when no model of that name exists yet. */
@@ -53,6 +63,7 @@ void RgDispModelCreateIfMissing(s8 *name) {
 
 extern const char gDispModelNotFoundMessage[];
 s32 xcLoadFile();
+
 /* Binds the named record to the disp model handle and loads its file; asserts on a zero handle or a failed pool tag. */
 void RgDispModelBindRecord(s8 *name, s32 dispModelHandle) {
     DispModelBinding binding;
@@ -82,9 +93,73 @@ void RgDispModelBindNamed(s8 *name, s8 *modelName) {
     RgDispModelBindRecord(name, dispModelHandle);
 }
 
-INCLUDE_ASM("asm/nonmatchings/ov02/robo_res", func_00AB1470);
+#include "main/tu054.h"
 
-INCLUDE_ASM("asm/nonmatchings/ov02/robo_res", func_00AB1570);
+typedef struct RoboResSlot {
+    s8 *name;  /* 0x00 */
+    s32 count; /* 0x04 */
+} RoboResSlot;
+
+void formatCopyName(char *buffer, s32 size, s8 *dir, s8 *file);
+void *bufferAllocThunk(s32 size);
+static u64 gRoboResScratchBuffer[32];
+
+/* Loads the named file into a buffer allocated for it and returns that buffer. The path is dirName/fileName, or fileName
+ * alone when dirName is null. Asserts when the read request cannot be prepared. */
+void *battleFileLoadNew(s8 *dirName, s8 *fileName) {
+    struct CdFileRequest fileRequest;
+    s32 fileSize;
+    void *loadBuffer;
+    s32 prepareStatus;
+
+    if (dirName != 0) {
+        formatCopyName((char *) gRoboResScratchBuffer, 256, dirName, fileName);
+    } else {
+        strcpy((char *) gRoboResScratchBuffer, fileName);
+    }
+    fileSize = xglCdGetAlignedFileSize((char *) gRoboResScratchBuffer);
+    debugLogSourcePosition(gDispModelSourceFile, 113, gRoboResLoadSizeFormat, (char *) gRoboResScratchBuffer, fileSize,
+                  fileSize / 1024);
+    loadBuffer = bufferAllocThunk(fileSize);
+    xglCdFileRequestClear(&fileRequest);
+    fileRequest.channel = 0;
+    fileRequest.path = (char *) gRoboResScratchBuffer;
+    fileRequest.fileBuffer = loadBuffer;
+    fileRequest.callback = 0;
+    fileRequest.callbackParam = 0;
+    fileRequest.requestFlags = 1;
+    prepareStatus = xglCdReadRecordPrepare(&fileRequest);
+    if (prepareStatus == 0) {
+        assertFailed(gDispModelPoolFailMessage, gDispModelSourceFile, 131);
+    }
+    return loadBuffer;
+}
+
+/* Loads the named file into loadAddress (the path is dirName/fileName, or fileName alone when dirName is null).
+ * Asserts when loadAddress is null or the read request cannot be prepared. */
+void battleFileLoadInto(s8 *dirName, s8 *fileName, void *loadAddress) {
+    struct CdFileRequest fileRequest;
+
+    if (dirName != 0) {
+        formatCopyName((char *) gRoboResScratchBuffer, 256, dirName, fileName);
+    } else {
+        strcpy((char *) gRoboResScratchBuffer, fileName);
+    }
+    debugLogSourcePosition(gDispModelSourceFile, 146, gRoboResLoadAddressFormat, (char *) gRoboResScratchBuffer, loadAddress);
+    if (loadAddress == 0) {
+        assertFailed(gDispModelNotFoundMessage, gDispModelSourceFile, 148);
+    }
+    xglCdGetAlignedFileSize((char *) gRoboResScratchBuffer);
+    xglCdFileRequestClear(&fileRequest);
+    fileRequest.channel = 0;
+    fileRequest.path = (char *) gRoboResScratchBuffer;
+    fileRequest.fileBuffer = loadAddress;
+    fileRequest.callback = 0;
+    fileRequest.callbackParam = 0;
+    if (xglCdReadRecordPrepare(&fileRequest) == 0) {
+        assertFailed(gDispModelPoolFailMessage, gDispModelSourceFile, 164);
+    }
+}
 
 /* Returns the pool handle of the disp model with that name, or 0. */
 int RgDispModelFindByName(const char *name) {
@@ -92,8 +167,6 @@ int RgDispModelFindByName(const char *name) {
 }
 
 void RgDispModelSetLocal(int dispModel);
-extern const char gDispModelSourceFile[];
-extern const char gDispModelNotFoundMessage[];
 
 /* Looks the disp model up by name and passes its handle to RgDispModelSetLocal; asserts when it is missing. */
 void RgDispModelSetLocalByName(const char *name) {
@@ -128,8 +201,6 @@ char *battleKeyNameGet(s32 entryNumber) {
     return batUnitNameGet(entryNumber);
 }
 
-
-
 /* The string table entry, or the empty entry for a negative index. */
 char *stringTableEntryGet(s32 stringIndex) {
     if (stringIndex < 0) {
@@ -140,7 +211,7 @@ char *stringTableEntryGet(s32 stringIndex) {
 
 static s32 gBattleResultBuffer[20];
 
-/* Clears the battle result buffer. */
+/* Clears the battle result buffer (the ten RoboResSlot entries of gBattleResultBuffer). */
 void battleResultReset(void) {
     memset(gBattleResultBuffer, 0, sizeof(gBattleResultBuffer));
 }
@@ -152,10 +223,58 @@ void battleResultActivate(void *resultRecord) {
     srsStartResourceLoad(resultRecord, 1);
 }
 
-INCLUDE_ASM("asm/nonmatchings/ov02/robo_res", func_00AB17B0);
+s32 srsReleaseEffectRecordsByResource(s8 *resource, s32 enable);
 
-INCLUDE_ASM("asm/nonmatchings/ov02/robo_res", func_00AB1880);
+/* Takes one reference of the slot holding name; a name with no slot takes a free slot and starts its resource load.
+ * kept: the (RoboResSlot *) cast of the buffer at each use decides the emitted address code. */
+void battleResourceRetain(s8 *name) {
+    s32 slotIndex;
 
-/* .bss: the uninitialized data of this file, in address order. */
-static u64 gRoboResScratchBuffer[32];
-static s32 gBattleResultBuffer[20];
+    if (name == 0) {
+        return;
+    }
+    for (slotIndex = 0; slotIndex < 10; slotIndex++) {
+        if (((RoboResSlot *) gBattleResultBuffer)[slotIndex].count > 0 &&
+            ((RoboResSlot *) gBattleResultBuffer)[slotIndex].name == name) {
+            ((RoboResSlot *) gBattleResultBuffer)[slotIndex].count =
+                ((RoboResSlot *) gBattleResultBuffer)[slotIndex].count + 1;
+            return;
+        }
+    }
+    for (slotIndex = 0; slotIndex < 10; slotIndex++) {
+        if (((RoboResSlot *) gBattleResultBuffer)[slotIndex].count == 0) {
+            ((RoboResSlot *) gBattleResultBuffer)[slotIndex].name = name;
+            ((RoboResSlot *) gBattleResultBuffer)[slotIndex].count = 1;
+            srsStartResourceLoad(name, 0);
+            return;
+        }
+    }
+    assertFailed(gRoboResZeroString, gDispModelSourceFile, 256);
+}
+
+/* Releases one reference of the slot holding name; when the last reference drops, releases its effect records and clears the slot. */
+void battleResourceRelease(s8 *name) {
+    s32 slotIndex;
+
+    if (name == 0) {
+        return;
+    }
+    slotIndex = 0;
+    for (;;) {
+        if (slotIndex >= 10) {
+            return;
+        }
+        if (((RoboResSlot *) gBattleResultBuffer)[slotIndex].name == name) {
+            if (((RoboResSlot *) gBattleResultBuffer)[slotIndex].count == 1) {
+                srsReleaseEffectRecordsByResource(((RoboResSlot *) gBattleResultBuffer)[slotIndex].name, 1);
+                ((RoboResSlot *) gBattleResultBuffer)[slotIndex].name = 0;
+                ((RoboResSlot *) gBattleResultBuffer)[slotIndex].count = 0;
+            }
+            break;
+        }
+        slotIndex++;
+    }
+    if (((RoboResSlot *) gBattleResultBuffer)[slotIndex].count >= 2) {
+        ((RoboResSlot *) gBattleResultBuffer)[slotIndex].count--;
+    }
+}

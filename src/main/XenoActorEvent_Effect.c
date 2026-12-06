@@ -54,7 +54,7 @@ typedef struct XenoActorEffectGroup {
     s32 effectHandles[16];
 } XenoActorEffectGroup;
 
-s32 func_001EA050(s32 effectHandle);
+s32 sefEffectObjectIsFlagged(s32 effectHandle);
 void sefEffectHandleRelease(s32 effectHandle);
 void sefLinkedObjectSetPosition(s32 effectHandle, void *group);
 void sefLinkedObjectSetRotation(s32 effectHandle, void *source);
@@ -75,7 +75,7 @@ void xenoActorEffectGroupUpdate(XenoActorEffectGroup *group) {
         if (effectHandle == 0) {
             continue;
         }
-        if (func_001EA050(effectHandle) == 0) {
+        if (sefEffectObjectIsFlagged(effectHandle) == 0) {
             sefEffectHandleRelease(effectHandle);
             *handleSlot = 0;
             continue;
@@ -171,7 +171,7 @@ void xenoActorEventLoadEffectFile(const char *path, s32 *loadedSize) {
         srsSetEffectHandleValueResult(loadResult, effectKey | 0x20000000, 0, (s32) templateBlock);
         gXglCdBlockStream_250A30.unk_3F44 += *loadedSize - sizeBefore;
     } else {
-        func_001936F0("XenoActorEvent_Effect.euc.c", 181, "effect no file %s\n");
+        debugLogSourcePosition("XenoActorEvent_Effect.euc.c", 181, "effect no file %s\n");
     }
 }
 
@@ -235,11 +235,11 @@ void xenoActorEventLoadEffectCd(const char *path, s32 *loadedSize) {
         }
         registerResult = srsSetEffectHandleValueResult(fileOffset, (groupNumber << 12) | partNumber | 0x20000000, 0);
         if (registerResult == 0) {
-            func_001936F0("XenoActorEvent_Effect.euc.c", 241, "failed regist effect\n");
+            debugLogSourcePosition("XenoActorEvent_Effect.euc.c", 241, "failed regist effect\n");
         }
         gXglCdBlockStream_250BB0.unk_3F44 += *loadedSize - sizeBefore;
     } else {
-        func_001936F0("XenoActorEvent_Effect.euc.c", 247, "effect no file %s\n", templateWords);
+        debugLogSourcePosition("XenoActorEvent_Effect.euc.c", 247, "effect no file %s\n", templateWords);
     }
 }
 
@@ -268,7 +268,7 @@ void xenoActorEventRegisterEffect(s32 effectBase, XenoActorEffectRef *effectRef,
     partNumber = func_0030C108(0x70000006);
     registerResult = srsSetEffectHandleValueResult(effectAddress, (groupNumber << 12) | partNumber | 0x20000000, 0);
     if (registerResult == 0) {
-        func_001936F0("XenoActorEvent_Effect.euc.c", 288, "failed regist effect\n");
+        debugLogSourcePosition("XenoActorEvent_Effect.euc.c", 288, "failed regist effect\n");
     }
 }
 
@@ -400,7 +400,7 @@ void xenoActorEventSpawnEffects(s32 mode) {
         /* kept: the local 1 compared with mode decides the emitted compare (the literal form does not match). */
         s32 one = 1;
         if (entryIndex >= 64) {
-            func_001936F0("XenoActorEvent_Effect.euc.c", 331, "not enough effect buffer !!\n");
+            debugLogSourcePosition("XenoActorEvent_Effect.euc.c", 331, "not enough effect buffer !!\n");
         } else {
             effectEntry =
                 (XenoActorEffectEntry *) xenoActorEventTableGetEntry(gXglCdBlockStream.currentActorRecord, entryIndex);
@@ -499,7 +499,7 @@ void xenoActorEventSpawnEffects(s32 mode) {
                                 sefLinkedObjectSetLinkedFloat(effectHandle, effectSlot->unk_40 + effectSlot->unk_40);
                             }
                         } else {
-                            func_001936F0("XenoActorEvent_Effect.euc.c", 469,
+                            debugLogSourcePosition("XenoActorEvent_Effect.euc.c", 469,
                                           "*** failed craete effect %d %d\n", effectEntry->unk_20, effectEntry->unk_24);
                         }
                     }

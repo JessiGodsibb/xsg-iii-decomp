@@ -1,3 +1,4 @@
+/* header_harvest: hand-maintained (its types and prototypes are written by hand; the harvest would drop them). */
 #ifndef INCLUDE_MAIN_XC_DECODE_H
 #define INCLUDE_MAIN_XC_DECODE_H
 
@@ -16,7 +17,7 @@ typedef struct XcPayloadLinks {
 } XcPayloadLinks;
 
 void xcBlockClear(void *clearedBlock);
-char *func_001B6DA0(int requestId);
+char *xcKeyRecordName(int requestId);
 int func_001B6CA8(const char *name, unsigned int key);
 int func_001B6EB8(unsigned int key);
 int func_001B6FF8(char *buffer, int key, char *suffix);

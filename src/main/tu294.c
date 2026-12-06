@@ -10,14 +10,14 @@ typedef unsigned char u8;
 
 void movieClearPending(void);
 
-/* Parameters of the movie record at D_003E3D30. */
+/* Parameters of the movie record at gMovieParams. */
 typedef struct MovieParams {
     f32 originX;
     f32 originY;
     s32 displayMode;
 } MovieParams;
 
-extern MovieParams D_003E3D30[];
+extern MovieParams gMovieParams[];
 
 void setMovieParams(s32 displayMode, f32 originX, f32 originY) {
     extern void movieClearPending();
@@ -29,9 +29,9 @@ void setMovieParams(s32 displayMode, f32 originX, f32 originY) {
     storedOriginY = originY;
     storedOriginX = originX;
     movieClearPending();
-    D_003E3D30[0].originX = storedOriginX;
-    D_003E3D30[0].originY = storedOriginY;
-    D_003E3D30[0].displayMode = storedDisplayMode;
+    gMovieParams[0].originX = storedOriginX;
+    gMovieParams[0].originY = storedOriginY;
+    gMovieParams[0].displayMode = storedDisplayMode;
 }
 
 extern s32 gMoviePending;
@@ -92,7 +92,7 @@ s32 textTagInit();
 void movieResetCurrentIndex();
 void movieClearWorkBuffer();
 void movieRegisterNatives();
-void func_0026C620();
+void movieEffectReset();
 void movieCounterSlotsClear();
 void movieClearCurrent();
 void rgSingletonClearFlag();
@@ -100,7 +100,7 @@ s32 memset();
 
 void movieInit(void) {
     extern s8 gMovieActive;
-    func_0026C620();
+    movieEffectReset();
     movieClearWorkBuffer();
     movieResetCurrentIndex();
     textTagInit();
@@ -264,7 +264,7 @@ void drawListRender(void) {
     extern unsigned char gDrawList[];
     extern void xglFontFlush(void);
     extern void scratchBatchPendingClear(void);
-    extern void func_0026FA70(void);
+    extern void singletonFontTexturePrepare(void);
     extern void scratchBatchFlushIfPending(void);
     extern void drawPendingMovieFrame(void);
     extern void textStepDrawIfVisible(s32 * drawEntry);
@@ -280,7 +280,7 @@ void drawListRender(void) {
     xglFontFlush();
     scratchBatchPendingClear();
     if (drawListSlots[0] != 0) {
-        func_0026FA70();
+        singletonFontTexturePrepare();
     }
     for (i = 0; i < 40; i++) {
         drawEntry = (s32 *) drawListSlots[i];
@@ -316,7 +316,7 @@ s32 gMoviePending = 0;
 
 s32 D_0055088C = 0;
 
-u8 D_00550890 = 4;
+u8 gMovieFlagBlock = 4;
 
 s8 gMovieActive = 0;
 

@@ -26,7 +26,7 @@ typedef struct RgSingletonSprite {
 
 f32 rgSingletonWriteRect(s16 *rectOut, f32 *coords, f32 yOffset);
 void fontQueueDepthTest(s32 depthTest);
-void xglFontSetAlphaScale(unsigned char alphaScale);
+void xglFontSetAlphaScale(s32 alphaScale);
 void fontQueueColorState(s32 mask);
 void fontQueueFrameBuffer(unsigned short page, unsigned char psm);
 void xglFontDrawBoxBlend(unsigned short *rect, s32 inset, unsigned int colour, unsigned int blendMode);
@@ -116,8 +116,8 @@ typedef struct RgSingletonBackdropSprite {
 } RgSingletonBackdropSprite;
 
 extern unsigned short movieBackdropBasePage[];
-void func_0026F370(void);
-void func_0026F700(void);
+void singletonPulseFrameWrite(void);
+void singletonInsetFrameWrite(void);
 
 /* Queues the backdrop box of an alt sprite unless flags bit 0x40 is set and threshold is below 0.5; flag 0x40 then picks the follow-up callback. */
 void func_0026F220(RgSingletonBackdropSprite *sprite) {
@@ -136,8 +136,8 @@ void func_0026F220(RgSingletonBackdropSprite *sprite) {
     fontQueueFrameBuffer(movieBackdropBasePage[0], 0);
     xglFontDrawBoxBlend(rect, 3, (sprite->boxColour & 0x00FFFFFF) | 0x80000000, 1);
     if ((sprite->animationFlags & 0x40) == 0) {
-        scratchBatchQueueCallback(func_0026F370, sprite);
+        scratchBatchQueueCallback(singletonPulseFrameWrite, sprite);
     } else {
-        scratchBatchQueueCallback(func_0026F700, sprite);
+        scratchBatchQueueCallback(singletonInsetFrameWrite, sprite);
     }
 }

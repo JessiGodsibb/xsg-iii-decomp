@@ -105,16 +105,16 @@ int vpadMenuInput(void) {
 }
 
 int sceneStateDispatch(int);
-int func_002ACAB0(int);
+int vpadChannelsSetEnabled(int);
 int stateFlag0010Set(int);
 int stateFlag0080Set(int);
 void vpadActorSet(int value);
 
-/* Enables the virtual pad for a unit: builds its top menu, sets func_002ACAB0 and state flags 0x10 and 0x80, stores
+/* Enables the virtual pad for a unit: builds its top menu, sets vpadChannelsSetEnabled and state flags 0x10 and 0x80, stores
  * the actor and dispatches the scene state of top line 0. */
 void battleUnitVPadEnable(BattleUnit *battleUnit) {
     vpadMenuBuild(battleUnit);
-    func_002ACAB0(1);
+    vpadChannelsSetEnabled(1);
     stateFlag0010Set(1);
     stateFlag0080Set(1);
     vpadActorSet((int) battleUnit->motionActor);
@@ -136,9 +136,9 @@ s8 vpadSlotValueGet(BattleUnit *battleUnit) {
     return 0;
 }
 
-/* Turns the virtual pad off: func_002ACAB0 and state flags 0x10 and 0x80 cleared, stored actor cleared. */
+/* Turns the virtual pad off: vpadChannelsSetEnabled and state flags 0x10 and 0x80 cleared, stored actor cleared. */
 void vpadDisableChannels(void) {
-    func_002ACAB0(0);
+    vpadChannelsSetEnabled(0);
     stateFlag0010Set(0);
     stateFlag0080Set(0);
     vpadActorSet(0);
@@ -165,7 +165,7 @@ extern const VPadMenuTable gVPadMenuTable;
 
 void *memset(void *destination, int value, unsigned int count);
 
-int func_002AC328(VPadMenuSlot *, int);
+int mrPackModeAAppendRecords(VPadMenuSlot *, int);
 
 /* Builds the top command menu of a unit. Each line from VPAD_TOP_LINE_ITEM on is usable when its submenu has an
  * entry for the unit's key (item and slot flags, action keys, battle slot entries, reserve members). Line 0 is always
@@ -234,7 +234,7 @@ void vpadMenuBuild(BattleUnit *battleUnit)
     } else {
         gVPadMenuSlots[7].isUsable = 1;
     }
-    func_002AC328(gVPadMenuSlots, 8);
+    mrPackModeAAppendRecords(gVPadMenuSlots, 8);
 }
 
 static struct FadeTask * gVPadTask;
@@ -259,26 +259,26 @@ void vpadTickAll(void) {
     vpadBoostGaugesUpdate();
 }
 
-void func_002ACAE8(int mode, int bitOn);
+void vpadSetSubMode(int mode, int bitOn);
 
 int stateFlag0020Set(int);
 
-int func_002ACA80(int);
+int vpadActionEntriesSet(int);
 
-/* Stops the virtual pad: clears the three sub-modes of func_002ACAE8, releases its task and clears flag 0x20 and
- * func_002ACA80. */
+/* Stops the virtual pad: clears the three sub-modes of vpadSetSubMode, releases its task and clears flag 0x20 and
+ * vpadActionEntriesSet. */
 void vpadTaskStop(void) {
     int i;
 
     if (gVPadTask != 0) {
         for (i = 0; i < 3; i++) {
-            func_002ACAE8(i + 1, 0);
+            vpadSetSubMode(i + 1, 0);
         }
         battleTaskRelease(gVPadTask);
         gVPadTask = 0;
     }
     stateFlag0020Set(0);
-    func_002ACA80(0);
+    vpadActionEntriesSet(0);
 }
 
 int stateFlag0008Set(int);
@@ -335,10 +335,10 @@ void vpadPartyStatsUpdate(void) {
         do {
             unitEntry = unitTable[i];
             if (unitEntry == 0 || (unitEntry->targetingFlags & 0x4000)) {
-                func_002ACAE8(i + 1, 0);
+                vpadSetSubMode(i + 1, 0);
             } else {
                 vpadStatSnapshotFill(unitEntry, &gVPadPartyStats);
-                func_002ACAE8(i + 1, 1);
+                vpadSetSubMode(i + 1, 1);
                 sceneSlotParamApply(i + 1, &gVPadPartyStats);
             }
             i++;
@@ -486,14 +486,14 @@ void vpadUnitPanelClear(BattleUnit *battleUnit) {
     }
 }
 
-/* Enables the action entries (func_002ACA80 with 1). */
+/* Enables the action entries (vpadActionEntriesSet with 1). */
 void vpadActionEnable(void) {
-    func_002ACA80(1);
+    vpadActionEntriesSet(1);
 }
 
-/* Disables the action entries (func_002ACA80 with 0). */
+/* Disables the action entries (vpadActionEntriesSet with 0). */
 void vpadActionDisable(void) {
-    func_002ACA80(0);
+    vpadActionEntriesSet(0);
 }
 
 int menuWepSpPanelSetActive(int, short, int);

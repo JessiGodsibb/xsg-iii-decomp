@@ -25,7 +25,7 @@ typedef struct GameOverTableEntry {
 
 int func_001B5B78(int slot);
 int func_001B5C38(unsigned int slot, int value);
-GameOverTableEntry *func_001B5C68(int id);
+GameOverTableEntry *gameOverGetEntry(int id);
 int func_001B5D30(int key);
 void *gameOverSlotAt(int slotNumber);
 

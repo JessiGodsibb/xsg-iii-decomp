@@ -22,13 +22,10 @@
 #include "main/xeno_actor_motion.h"
 
 struct XenoActor;
-
 void XenoActorEnableChannelB(struct XenoActor *actor);
 void XenoActorSetChannelValueB(struct XenoActor *actor, float value);
 void XenoActorSetSelector(struct XenoActor *actor, int selector);
-
 struct BattleUnit;
-
 struct FadeTask;
 int unitCurrentPhase(BattleUnit *battleUnit);
 void unitSetPhase(BattleUnit *battleUnit, int phase);
@@ -62,9 +59,59 @@ BattleUnit *unitEnemyCreate(int id) {
     return enemyUnit;
 }
 
-INCLUDE_ASM("asm/nonmatchings/ov02/unit_cmd", unitCreate);
+s32 unitTickCommandQueues(BattleUnit *battleUnit);
+void unitActorSetKey(BattleUnit *battleUnit);
+void unitCreateActors(BattleUnit *battleUnit);
 
-INCLUDE_ASM("asm/nonmatchings/ov02/unit_cmd", func_00A99390);
+/* Claims a free battle unit and binds it to the stats entry of id, then creates its motion actors. Returns the unit, or 0
+ * when no unit or stats entry is free. */
+BattleUnit *unitCreate(int id, int side) {
+    BattleUnit *battleUnit;
+    BattleStats *existingEntry;
+
+    battleUnit = unitSideClaim();
+    if (battleUnit == 0) {
+        return 0;
+    }
+    /* +4 and +8 hold the tick and key callbacks; BattleUnit does not model them yet. */
+    *(void **) &battleUnit->unmodeled_00[4] = (void *) unitTickCommandQueues;
+    *(void **) &battleUnit->unmodeled_00[8] = (void *) unitActorSetKey;
+    battleUnit->targetingFlags = 0;
+    commandQueueInit(&battleUnit->commandQueue, battleUnit->commandQueueStorage, 32);
+    existingEntry = battleEntryFindByKey(id);
+    battleUnit->stats = battleEntryAcquire(battleUnit, id);
+    if (battleUnit->stats == 0) {
+        return 0;
+    }
+    if (existingEntry == 0) {
+        unitSideInitEntry(battleUnit, id);
+    }
+    battleUnit->stats->waitWeight = 1;
+    battleUnit->stats->soundSlot = -1;
+    unitCreateActors(battleUnit);
+    return battleUnit;
+}
+
+/* Allocates the unit's motion actor and an actor for each weapon whose alt texture base resolves; the
+ * child slots are cleared first. */
+void unitCreateActors(BattleUnit *battleUnit) {
+    XenoActor *actor;
+    int childIndex;
+
+    actor = battleUnit->motionActor = XenoActorAlloc();
+    actor->shadowKind = 2;
+    actor->unmodeled_0a0 = 0.5f;
+    actor->alpha = 0.0f;
+    actor->drawFlags = 8;
+    for (childIndex = 0; childIndex < UNIT_CHILD_ACTOR_COUNT; childIndex++) {
+        battleUnit->children[childIndex] = 0;
+        if (battleUnit->stats->weapons[childIndex] != 0
+            && RgBxxGetAltTexBase(battleUnit->stats->weapons[childIndex]) != 0) {
+            actor = battleUnit->children[childIndex] = XenoActorAlloc();
+            actor->alpha = 0.0f;
+        }
+    }
+}
 
 /* Callees of this file. The func_ names are the original's; the others are declared where the file needs them. */
 void XenoActorRelease(XenoActor *actor);
@@ -288,6 +335,7 @@ int unitCommandQueueDone(BattleUnit *battleUnit)
 
 /* Handlers of the unit commands, indexed by BattleUnitCommand.command (the table is still in the data asm). */
 #define UNIT_COMMAND_COUNT 0x1D
+
 extern s32 (*gUnitCommandHandlers[])(BattleUnit *battleUnit, BattleUnitCommand *command);
 
 /* Runs the command queue of the unit. An unfinished handler counts the frame and returns 1; a finished one
@@ -573,7 +621,103 @@ s32 unitCmdShortStep(BattleUnit *battleUnit, BattleUnitCommand *command) {
     return 0;
 }
 
-INCLUDE_ASM("asm/nonmatchings/ov02/unit_cmd", func_00A9A210);
+int calcStatGet(BattleUnit *battleUnit, int row, int statMask);
+void calcStatSet(BattleUnit *unit, s32 row, s32 statMask);
+struct XenoActor *XenoActorAlloc(void);
+s32 RgBxxGetAltTexBase(s32 id);
+s32 sefGroupHasMatch(struct XenoActor *actor, s32 flags);
+
+/* Runs the command state machine of the unit: a sound and setup step, the stat set-up, then the wait for the motion. */
+s32 unitCmdStartMotionSef(BattleUnit *battleUnit, BattleUnitCommand *command) {
+    BattleStats *finishStats;
+    BattleStats *poolRow;
+    int motionSelector;
+    int defaultVoiceNumber;
+    int motionPhase;
+    int pendingStatGet;
+    int pendingStatReset;
+    int done;
+    int motionMode;
+
+    motionMode = battleUnit->stats->motionFlags & 3;
+    if (motionMode == 0) {
+        motionSelector = 15;
+        defaultVoiceNumber = 40;
+    } else if (motionMode == 1) {
+        motionSelector = 14;
+        defaultVoiceNumber = 42;
+    } else {
+        motionSelector = 13;
+        defaultVoiceNumber = 41;
+    }
+
+    switch (battleUnit->commandQueue.commandSteps) {
+    case 0:
+        if (battleUnit->stats->motionFlags & 0x80) {
+            motionPhase = 17;
+            unitSoundSlotStart(battleUnit, 8);
+        } else {
+            motionPhase = 19;
+            unitSetupPhaseActor(battleUnit, 10);
+        }
+        unitSetMotionPhase(battleUnit, motionPhase);
+        unitSendAttackSefs(battleUnit);
+        pendingStatGet = calcStatGet(battleUnit, 1, 1);
+        pendingStatReset = calcStatGet(battleUnit, 1, 2);
+        calcStatReset(battleUnit, 0, -1);
+        calcStatReset(battleUnit, 1, -1);
+        poolRow = battleUnit->stats;
+        poolRow->breakAmount = 0;
+        if (poolRow->lookupKey >= 18) {
+            if (poolRow->motionFlags & 0x80) {
+                if (poolRow->lookupKey == 179) {
+                    unitSpawnSef(battleUnit, 728, 10);
+                }
+            } else {
+                unitSpawnSef(battleUnit, 310, motionSelector);
+                seVoiceStartDefaultCall(defaultVoiceNumber);
+                unitSetDrawFlagTree(battleUnit);
+            }
+        } else {
+            if (pendingStatGet != 0) {
+                calcStatSet(battleUnit, 1, 1);
+            }
+            if (pendingStatReset != 0) {
+                calcStatSet(battleUnit, 1, 2);
+            }
+        }
+        unitSoundPlay(battleUnit, 10);
+        battleUnit->commandQueue.commandSteps++;
+        break;
+    case 1:
+        if (battleUnit->stats->lookupKey >= 18) {
+            if (battleUnit->stats->motionFlags & 0x80) {
+                if (unitIsActorDone(battleUnit) != 0 || battleUnit->commandQueue.commandWaitFrames >= 321) {
+                    unitSetMotionPhase(battleUnit, 37);
+                    done = 1;
+                } else {
+                    done = 0;
+                }
+            } else {
+                done = sefGroupHasMatch(battleUnit->motionActor, motionSelector | 0x136000) == 0;
+            }
+        } else {
+            done = 1;
+        }
+        if (done) {
+            battleUnit->targetingFlags &= ~BATTLE_UNIT_COMMAND_ACTIVE;
+            finishStats = battleUnit->stats;
+            if (finishStats->lookupKey >= 18 && !(finishStats->motionFlags & 0x80)) {
+                unitReleaseSoundAndResources(battleUnit);
+            }
+            return 1;
+        }
+        break;
+    default:
+        break;
+    }
+    return 0;
+}
 
 /* Starts the code held in command->state. With command->code 0 it is done on the next frame, else when the actor is. */
 s32 unitCmdStartCode(BattleUnit *battleUnit, BattleUnitCommand *command) {
@@ -706,7 +850,7 @@ s32 unitCmdPlayOwnerSound(BattleUnit *battleUnit, BattleUnitCommand *command) {
     return 0;
 }
 
-s32 func_00A9A8C0(BattleUnit *battleUnit) {
+s32 unitCmdPlayMotionAndWait(BattleUnit *battleUnit) {
     if (battleUnit->commandQueue.commandSteps == 0) {
         unitSetMotionPhase(battleUnit, 4);
         unitSoundSlotStart(battleUnit, 0x11);
@@ -728,8 +872,9 @@ s32 unitCmdResetPlacement(BattleUnit *battleUnit) {
     return 1;
 }
 
-s32 func_00A9A210(BattleUnit *battleUnit, BattleUnitCommand *command);
-s32 func_00A9A8C0(BattleUnit *battleUnit);
+/* Runs the command state machine of the unit: a sound and setup step, the stat set-up, then the wait for the motion. */
+s32 unitCmdStartMotionSef(BattleUnit *battleUnit, BattleUnitCommand *command);
+s32 unitCmdPlayMotionAndWait(BattleUnit *battleUnit);
 s32 unitCmdVanish(BattleUnit *battleUnit);
 s32 counterReachesLimit(BattleUnit *battleUnit, BattleUnitCommand *command);
 s32 unitTryStartPending(void);
@@ -751,7 +896,7 @@ s32 (*gUnitCommandHandlers[UNIT_COMMAND_COUNT + 3])(BattleUnit *battleUnit, Batt
     unitCmdSlotMotionStep,
     unitCmdWaitClearActive,
     unitCmdShortStep,
-    func_00A9A210,
+    unitCmdStartMotionSef,
     unitCmdStartCode,
     unitCmdPoseArrive,
     unitCmdClearActive,
@@ -759,7 +904,7 @@ s32 (*gUnitCommandHandlers[UNIT_COMMAND_COUNT + 3])(BattleUnit *battleUnit, Batt
     unitCmdSetupPhaseActor,
     unitCmdPlayCodeSound,
     unitCmdPlayOwnerSound,
-    func_00A9A8C0,
+    unitCmdPlayMotionAndWait,
     unitCmdResetPlacement,
     unitCmdVanish,
     counterReachesLimit,

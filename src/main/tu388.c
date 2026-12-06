@@ -2,8 +2,11 @@
 #include "main/tu174.h"
 #include "main/tu175.h"
 typedef signed char s8;
+
 typedef unsigned char u8;
+
 typedef int s32;
+
 #include "main/xc_decode.h"
 #include "main/xgl_render.h"
 #include "main/sound_driver.h"
@@ -13,12 +16,12 @@ typedef int s32;
 #include "main/tu282.h"
 #include "main/tu178.h"
 
-extern u8 *D_00550F84;
+extern u8 *gRenderCallback;
 extern s8 gVsyncsPerFrame;
 s32 tuStateMachineRun();
 void tuStateEnterReset(void);
 void tuStateFrameEnd(void);
-extern unsigned char func_002DB120[];
+extern unsigned char eventViewerTestOpen[];
 
 s32 runGuardedStepFallback(void) {
     s32 guardedStepResult;
@@ -31,7 +34,7 @@ s32 runGuardedStepFallback(void) {
     tuStateFrameEnd();
     if (guardedStepResult != 0) {
         guardedStepResult = 0;
-        D_00550F84 = func_002DB120;
+        gRenderCallback = eventViewerTestOpen;
     }
     gVsyncsPerFrame = savedFlag;
     return guardedStepResult;
@@ -121,20 +124,25 @@ typedef struct DecodeCounter {
     /* 0x24 */ s8 flag_c;
 } DecodeCounter;
 
+typedef struct DecodeSlot {
+    u8 bytes[0x100];
+} DecodeSlot;
+
 typedef struct DecodeBlock {
     u8 unk_00[0x28];
     DecodeCounter counterB; /* 0x28 */
     DecodeCounter counterA; /* 0x50 */
-    u8 unk_78[0xF80 - 0x78];
-    u8 rows[14][0x100]; /* 0xF80 */
-    s32 peakRowWidth;            /* 0x1D80: widest row */
-    s32 previousReady;           /* 0x1D84 */
-    s32 slots[20]; /* 0x1D88 */
+    u8 unk_78[0xA80 - 0x78];
+    DecodeSlot names[5]; /* 0xA80 */
+    u8 rows[14][0x100];      /* 0xF80 */
+    s32 peakRowWidth;        /* 0x1D80: widest row */
+    s32 previousReady;       /* 0x1D84 */
+    s32 slots[20];           /* 0x1D88 */
     u8 unk_1DD8[0x1DE0 - 0x1DD8];
     u8 statusA[0x100];
     u8 statusB[0x100];
-    s32 stateA;                  /* 0x1FE0 */
-    s32 stateB;                  /* 0x1FE4 */
+    s32 stateA; /* 0x1FE0 */
+    s32 stateB; /* 0x1FE4 */
     s32 unk_1FE8;
     s32 unk_1FEC;
     short seedFirst;  /* 0x1FF0 */
@@ -198,7 +206,6 @@ void decodeEveRecordSlots(s32 groupId) {
     DECODE_BLOCK->slots[hitCount] = DECODE_BLOCK->ordinal;
 }
 
-
 /* Shared block at D_005FA500; only the offsets read or written by the routines below are named. */
 typedef struct TuState {
     s32 jpegSource;          /* 0x00 */
@@ -259,7 +266,6 @@ typedef struct TuState {
     s8 frameCallbackFlag;          /* 0x41B */
 } TuState;
 
-
 extern TuState D_005FA500;
 void decodeSlotCountFilter();
 
@@ -292,8 +298,6 @@ void runGuardedStep(void) {
     gVsyncsPerFrame = savedFlag;
 }
 
-
-
 void clearSaveTables(void);
 void Game(void);
 void tuStateStartupReset(void);
@@ -314,9 +318,7 @@ extern u8 gRenderStateBlock[];
 extern void (*gGameLoopCallbacks[])(void);
 extern u8 gGameLoopRuntimeStorage[];
 extern unsigned char gSoundTableRowFlags[256];
-
 extern char D_00550F00[];
-
 s8 runFrameCallbackAndGetFlag(void);
 
 /*
@@ -433,8 +435,6 @@ s32 tuStateMachineRun(void) {
     } while (frameFlag == 0);
     return frameFlag;
 }
-
-
 
 void xglRenderClearFrame(void);
 void initStateTable(void);
@@ -592,8 +592,8 @@ typedef struct FontRectView {
 void xglFontDrawDefault(FontRectView *rect, s32 mode);
 void xglFontFreeBuffer(void);
 void xglFontQueueHighlightPanel(unsigned short left, unsigned short top, s32 a, s32 b);
-void func_002D6978(NjString *string);
-void func_002D8358(NjString *string);
+void njStringReset(NjString *string);
+void njStringDraw(NjString *string);
 
 /*
  * Draws the debug highlight panel with the group-one key counter label.
@@ -612,7 +612,7 @@ void tuStateDrawHighlightPanel(void) {
     rect.top = 0x72A8;
     rect.right = 0x71A8;
     rect.bottom = 0x7438;
-    ((void (*)(s32 value)) fontQueueColorState)(0x734B3E3E);
+    fontQueueColorState(0x734B3E3E);
     xglFontDrawBoxBlend(&rect, 0x22, 0x73221E1D, 1);
     rect.left = 0x71F8;
     rect.right = 0x7E48;
@@ -623,14 +623,14 @@ void tuStateDrawHighlightPanel(void) {
     rect.bottom = 0x7438;
     xglFontFreeBuffer();
     xglFontQueueHighlightPanel(rect.left, rect.top, 1, 0x5A);
-    func_002D6978((NjString *) stringBuffer);
+    njStringReset((NjString *) stringBuffer);
     njStringSetPosition((NjString *) stringBuffer, 44.0f, 13.0f);
     njStringSetColor((NjString *) stringBuffer, 196, 196, 196);
     njStringSetZoom((NjString *) stringBuffer, 14, 14);
     njStringSetCounter((NjString *) stringBuffer,
                        (&D_005FA500)->groupOneKeyOneLookup);
     njStringSetFlags((NjString *) stringBuffer, 12);
-    func_002D8358((NjString *) stringBuffer);
+    njStringDraw((NjString *) stringBuffer);
     fontQueueColorState(savedStateMask);
     xglFontSetColorIndex(savedColorIndex);
 }
@@ -893,7 +893,6 @@ void tuStateSheetLookupSetup(s32 index) {
     }
 }
 
-
 s32 stateSlotKeyLookup(s32 slotKey);
 
 typedef struct DecodeBlockView {
@@ -915,8 +914,8 @@ void decodeCounterSet();
 void decodeCounterSetFlagA();
 void seSoundObjectInit();
 void seObjectSetSetting31();
-void func_002D6AA8();
-s32 func_002D6BA0();
+void njStringSetTint();
+s32 njStringLayoutAll();
 void decodeGroupFramesDraw(void);
 void decodeGroupSelectTick(void);
 s32 groupKeyLookup();
@@ -943,7 +942,7 @@ void decodeGroupRowsInit(void) {
     *(s32 *) (decodeBlockBase + 0x6E0) = 0;
     do {
         groupString = (NjString *) (groupStrings + groupIndex * 0x100);
-        func_002D6978(groupString);
+        njStringReset(groupString);
         njStringSetFlags(groupString, 12);
         njStringSetZoom(groupString, 15, 15);
         posX = (f32) (gDecodeLayoutTable[0] + 0x1C);
@@ -952,13 +951,13 @@ void decodeGroupRowsInit(void) {
         njStringSetCounter(groupString, groupKeyLookup(groupIndex, 1));
         groupSecondWord = groupKeySecondWordGet(groupIndex);
         if ((&D_005FA500)->unk_3C4 >= groupSecondWord) {
-            func_002D6AA8(groupString, (u64) 0x80626262);
+            njStringSetTint(groupString, (u64) 0x80626262);
             DECODE_BLOCKView->litMask = DECODE_BLOCKView->litMask | (1 << groupIndex);
         } else {
-            func_002D6AA8(groupString, (u64) 0x80323232);
+            njStringSetTint(groupString, (u64) 0x80323232);
         }
-        if (DECODE_BLOCKView->maxWidth < func_002D6BA0(groupString)) {
-            DECODE_BLOCKView->maxWidth = func_002D6BA0(groupString);
+        if (DECODE_BLOCKView->maxWidth < njStringLayoutAll(groupString)) {
+            DECODE_BLOCKView->maxWidth = njStringLayoutAll(groupString);
         }
         groupIndex++;
     } while (groupIndex < 4);
@@ -978,13 +977,9 @@ void decodeGroupRowsInit(void) {
 
 #define FRAME_DRAW ((FrameDrawBlock *) D_005FA920)
 
-typedef struct FrameDrawSlot {
-    u8 bytes[0x100];
-} FrameDrawSlot;
-
 typedef struct FrameDrawBlock {
     u8 unk_000[0x30];
-    FrameDrawSlot slots[4];
+    DecodeSlot slots[4];
     u8 levelPanel[0x2B0];
     u16 frameWidth; /* 0x6E0 */
     u8 unk_6E2[2];
@@ -1025,14 +1020,14 @@ void decodeGroupSelectTick(void) {
     for (index = 0; index < 4; index++) {
         if (tuStateGet()->unk_3C4 >= groupKeySecondWordGet(index)) {
             if (index == activeGroup) {
-                func_002D6AA8(&FRAME_DRAW->slots[activeGroup],
+                njStringSetTint(&FRAME_DRAW->slots[activeGroup],
                               (unsigned long long) 0x80767B5D);
             } else {
-                func_002D6AA8(&FRAME_DRAW->slots[index],
+                njStringSetTint(&FRAME_DRAW->slots[index],
                               (unsigned long long) 0x80626262);
             }
         } else {
-            func_002D6AA8(&FRAME_DRAW->slots[index], (unsigned long long) 0x80323232);
+            njStringSetTint(&FRAME_DRAW->slots[index], (unsigned long long) 0x80323232);
         }
     }
     activeSheet = groupKeyLookup(activeGroup, 2);
@@ -1165,7 +1160,7 @@ void decodeGroupFramesDraw(void) {
         } else {
             rectDrawLevelFrame(&rect, 0, 0);
         }
-        func_002D8358(&FRAME_DRAW->slots[groupIndex]);
+        njStringDraw(&FRAME_DRAW->slots[groupIndex]);
     }
     if (FRAME_DRAW->frameFlag != 0) {
         seSoundObjectDraw(FRAME_DRAW->levelPanel);
@@ -1182,13 +1177,9 @@ s32 func_002E02F8();
 
 #define DECODE_TEXT ((DecodeTextBlock *) D_005FD010)
 
-typedef struct DecodeTextSlot {
-    u8 bytes[0x100];
-} DecodeTextSlot;
-
 typedef struct DecodeTextBlock {
     u8 unk_00[0x30];
-    DecodeTextSlot slots[3];
+    DecodeSlot slots[3];
     s32 peakWidth; /* 0x330 */
     s32 unk_334;
 } DecodeTextBlock;
@@ -1206,18 +1197,18 @@ void decodeTextSlotsInit(void) {
     func_002DFF10(state->unk_3C4);
     DECODE_TEXT->peakWidth = 0;
     for (slotIndex = 0; slotIndex < 3; slotIndex++) {
-        func_002D6978(&DECODE_TEXT->slots[slotIndex]);
+        njStringReset(&DECODE_TEXT->slots[slotIndex]);
         njStringSetFlags(&DECODE_TEXT->slots[slotIndex], 12);
         njStringSetZoom(&DECODE_TEXT->slots[slotIndex], 15, 15);
-        func_002D6AA8(&DECODE_TEXT->slots[slotIndex], (unsigned long long) 0x80626262);
+        njStringSetTint(&DECODE_TEXT->slots[slotIndex], (unsigned long long) 0x80626262);
         njStringSetPosition(&DECODE_TEXT->slots[slotIndex], (float) (gDecodeLayoutTable[0] + 28),
                             (float) (gDecodeLayoutTable[1] + slotIndex * 25 + 1));
         njStringSetCounter(&DECODE_TEXT->slots[slotIndex],
                                           func_002E02F8(slotIndex + 3));
-        slotPeakWidth = func_002D6BA0(&DECODE_TEXT->slots[slotIndex]);
+        slotPeakWidth = njStringLayoutAll(&DECODE_TEXT->slots[slotIndex]);
         if (DECODE_TEXT->peakWidth < slotPeakWidth) {
             DECODE_TEXT->peakWidth =
-                func_002D6BA0(&DECODE_TEXT->slots[slotIndex]);
+                njStringLayoutAll(&DECODE_TEXT->slots[slotIndex]);
         }
     }
     decodeCounterClear(D_005FD010);
@@ -1257,12 +1248,12 @@ void decodeTextSlotsTick(void) {
     do {
         if (timingTableGet(groupIndex) != 0) {
             if (groupIndex == decodeCounterGetEnd(D_005FD010)) {
-                func_002D6AA8(activeSlot, (unsigned long long) 0x80767B5D);
+                njStringSetTint(activeSlot, (unsigned long long) 0x80767B5D);
             } else {
-                func_002D6AA8(litSlot, (unsigned long long) 0x80626262);
+                njStringSetTint(litSlot, (unsigned long long) 0x80626262);
             }
         } else {
-            func_002D6AA8(idleSlot, (unsigned long long) 0x80323232);
+            njStringSetTint(idleSlot, (unsigned long long) 0x80323232);
         }
         groupIndex++;
         idleSlot += 0x100;
@@ -1329,7 +1320,7 @@ void decodeTextFramesDraw(void) {
         } else {
             rectDrawLevelFrame(frameRect, 0, 0);
         }
-        func_002D8358(slotString);
+        njStringDraw(slotString);
         slotString += 256;
         rowOffset += 25;
     }
@@ -1337,7 +1328,7 @@ void decodeTextFramesDraw(void) {
 
 void decodeStateTickA(void);
 void decodeTextStepB(void);
-void func_002E03F8(void);
+void decodeSetupPlanes(void);
 void decodeCounterReset(void);
 
 typedef struct DecodeCounterView {
@@ -1345,7 +1336,7 @@ typedef struct DecodeCounterView {
     s32 pendingReset;
 } DecodeCounterView;
 
-void func_002E0368(s32 value);
+void decodeSetSlotRow(s32 value);
 
 /*
  * Decode-text step after the group read: clears the pending reset, sets the group-one key lookup and
@@ -1355,9 +1346,9 @@ void decodeTextStepA(void) {
     s32 lastGroup;
     s32 groupOneKey;
 
-    func_002E03F8();
+    decodeSetupPlanes();
     lastGroup = decodeCounterGetEnd(D_005FD010);
-    func_002E0368(lastGroup);
+    decodeSetSlotRow(lastGroup);
     if (((DecodeCounterView *) D_005FD010)->pendingReset != 0) {
         decodeCounterReset();
     }
@@ -1371,7 +1362,7 @@ void decodeTextStepA(void) {
     tuStateSheetLookupSetup(8);
 }
 
-void func_002E06C0(void);
+void decodeRefreshSlotList(void);
 void initDecodeState(void);
 
 /*
@@ -1382,8 +1373,8 @@ void decodeTextStepB(void) {
     s32 (*nextCallback)();
 
     counterRangeSnapshot(D_005FD010);
-    func_002E0368(decodeCounterGetEnd(D_005FD010));
-    func_002E06C0();
+    decodeSetSlotRow(decodeCounterGetEnd(D_005FD010));
+    decodeRefreshSlotList();
     (&D_005FA500)->groupOneKeyOneLookup =
         func_002E02F8(decodeCounterGetEnd(D_005FD010) + 3);
     (&D_005FA500)->sheetIndex = 0;
@@ -1412,10 +1403,10 @@ void decodeTextStepB(void) {
     }
 }
 
-s32 func_002E0858();
+s32 decodeDrawViewer();
 
 void decodeStateTickA(void) {
-    func_002E0858();
+    decodeDrawViewer();
 }
 
 void decodeStateUpdate(void);
@@ -1436,7 +1427,7 @@ void initDecodeState(void)
   tuStateSheetLookupSetup(9);
 }
 
-void func_002E0D40(void);
+void decodeReleaseActor(void);
 void decodeStateRefresh(void);
 
 /*
@@ -1447,14 +1438,14 @@ void decodeStateUpdate(void) {
     (&D_005FA500)->sheetIndex = 0;
     if (seVoiceStatusAnyBits02(64) != 0) {
         seVoiceStartDefault(8);
-        func_002E0D40();
+        decodeReleaseActor();
         (&D_005FA500)->frameCallback = (s32 (*)()) decodeTextStepA;
         (&D_005FA500)->frameCallback();
         return;
     }
     if (seVoiceStatusAnyBits02(16) != 0) {
         seVoiceStartDefault(8);
-        func_002E0D40();
+        decodeReleaseActor();
         decodeShutdown();
         (&D_005FA500)->frameCallback = (s32 (*)()) decodeGroupRowsInit;
         (&D_005FA500)->frameCallback();
@@ -1518,10 +1509,6 @@ s32 jpegBuffersRelease(void) {
 
 s32 groupKeyLookup(s32 groupId, s32 key);
 
-typedef struct DecodeSlot {
-    u8 bytes[0x100];
-} DecodeSlot;
-
 typedef struct DecodeBlockAlt {
     u8 unk_0000[0x80];
     DecodeSlot slots[0x1F];
@@ -1559,15 +1546,15 @@ void decodeRowListBuild(void) {
     for (groupIndex = 0; groupIndex < 10; groupIndex++) {
         if (tuState->unk_3C4 >= groupPairKeyAuxWordGet(groupIndex)) {
             peakBlock = (DecodeBlockAlt *) (firstSlotString - 0x80);
-            func_002D6978(slotString);
+            njStringReset(slotString);
             njStringSetFlags(slotString, 12);
             njStringSetZoom(slotString, 15, 15);
-            func_002D6AA8(slotString, (unsigned long long) 0x80626262);
+            njStringSetTint(slotString, (unsigned long long) 0x80626262);
             njStringSetPosition(slotString, (float) (gDecodeLayoutTable[0] + 28), (float) (gDecodeLayoutTable[1] + rowTop + 1));
             njStringSetCounter(slotString, groupPairKeyValueGet(groupIndex, 0));
-            stringPeak = func_002D6BA0(slotString);
+            stringPeak = njStringLayoutAll(slotString);
             if (((DecodeBlock *) peakBlock)->peakRowWidth < stringPeak) {
-                ((DecodeBlock *) peakBlock)->peakRowWidth = func_002D6BA0(slotString);
+                ((DecodeBlock *) peakBlock)->peakRowWidth = njStringLayoutAll(slotString);
             }
             peakBlock->frameCount++;
         }
@@ -1589,16 +1576,7 @@ void decodeRowListBuild(void) {
     tuStateSheetLookupSetup(1);
 }
 
-typedef struct DecodeBlockLocal {
-    u8 unk_0000[0x80];
-    DecodeSlot slots[0x1F];
-    u8 unk_1F80[0x74];
-    s8 frameCount;  /* 0x1FF4 */
-    s8 activeFrame; /* 0x1FF5 */
-} DecodeBlockLocal;
-
 s32 decodeCounterGetStart();
-
 
 /*
  * Decode-list tick: paints the rows (the active one highlighted), sets the sheet index and selects the
@@ -1609,22 +1587,22 @@ void decodeRowListTick(void) {
     s32 (*nextCallback)();
 
     groupIndex = 0;
-    counterRangeSnapshot((DecodeBlockLocal *) gDecodeBlock);
-    ((DecodeBlockLocal *) gDecodeBlock)->activeFrame = decodeCounterGetEnd((DecodeBlockLocal *) gDecodeBlock);
-    if (((DecodeBlockLocal *) gDecodeBlock)->frameCount > 0) {
+    counterRangeSnapshot((DecodeBlockAlt *) gDecodeBlock);
+    ((DecodeBlockAlt *) gDecodeBlock)->activeFrame = decodeCounterGetEnd((DecodeBlockAlt *) gDecodeBlock);
+    if (((DecodeBlockAlt *) gDecodeBlock)->frameCount > 0) {
         do {
-            if (groupIndex == ((DecodeBlockLocal *) gDecodeBlock)->activeFrame) {
-                func_002D6AA8(&((DecodeBlockLocal *) gDecodeBlock)->slots[groupIndex],
+            if (groupIndex == ((DecodeBlockAlt *) gDecodeBlock)->activeFrame) {
+                njStringSetTint(&((DecodeBlockAlt *) gDecodeBlock)->slots[groupIndex],
                               (unsigned long long) 0x80767B5D);
             } else {
-                func_002D6AA8(&((DecodeBlockLocal *) gDecodeBlock)->slots[groupIndex],
+                njStringSetTint(&((DecodeBlockAlt *) gDecodeBlock)->slots[groupIndex],
                               (unsigned long long) 0x80626262);
             }
             groupIndex++;
-        } while (groupIndex < ((DecodeBlockLocal *) gDecodeBlock)->frameCount);
+        } while (groupIndex < ((DecodeBlockAlt *) gDecodeBlock)->frameCount);
     }
     (&D_005FA500)->sheetIndex =
-        groupPairKeyValueGet(((DecodeBlockLocal *) gDecodeBlock)->activeFrame, 1);
+        groupPairKeyValueGet(((DecodeBlockAlt *) gDecodeBlock)->activeFrame, 1);
     if (seVoiceStatusAnyBits02(0x20) != 0) {
         seVoiceStartDefault(2);
         D_005FA500.unk_3EC = 0;
@@ -1647,8 +1625,8 @@ void decodeRowListTick(void) {
         (&D_005FA500)->frameCallback = nextCallback;
         nextCallback();
     }
-    D_005FA500.unk_3E8 = decodeCounterGetStart((DecodeBlockLocal *) gDecodeBlock);
-    D_005FA500.unk_3E0 = decodeCounterGetEnd((DecodeBlockLocal *) gDecodeBlock);
+    D_005FA500.unk_3E8 = decodeCounterGetStart((DecodeBlockAlt *) gDecodeBlock);
+    D_005FA500.unk_3E0 = decodeCounterGetEnd((DecodeBlockAlt *) gDecodeBlock);
 }
 
 typedef struct {
@@ -1684,7 +1662,7 @@ void decodeRowFramesDraw(void) {
         } else {
             rectDrawLevelFrame((s32) frameRect, 0, 0);
         }
-        func_002D8358((s32) ((DecodeRowTable *) gDecodeBlock)->rows[groupIndex]);
+        njStringDraw((s32) ((DecodeRowTable *) gDecodeBlock)->rows[groupIndex]);
     }
 }
 
@@ -1720,7 +1698,7 @@ void decodeRowPanelDraw(void) {
     panelRect.top = (((panelY + 0x71F) << 4) + 8);
     panelRect.right = (((panelX + 0x70B) << 4) + 8);
     panelRect.bottom = (((panelY + 0x738) << 4) + 8);
-    ((void (*)(s32)) fontQueueColorState)(0x734B3E3E);
+    fontQueueColorState(0x734B3E3E);
     xglFontDrawBoxBlend(&panelRect, 0x22, 0x73221E1D, 1);
     panelRect.left = (((panelX + 0x70F) << 4) + 8);
     panelRect.right = (((panelX + 0x7D4) << 4) + 8);
@@ -1733,18 +1711,17 @@ void decodeRowPanelDraw(void) {
     panelX += 28;
     xglFontFreeBuffer();
     xglFontQueueHighlightPanel(panelRect.left, panelRect.top, 0, 0x5A);
-    func_002D6978(panelString);
+    njStringReset(panelString);
     njStringSetPosition(panelString, (float) panelX, (float) panelY);
     njStringSetColor(panelString, 196, 196, 196);
     njStringSetZoom(panelString, 14, 14);
     panelCounterValue = groupPairKeyValueGet((s8) D_005FD005[0], 0);
     njStringSetCounter(panelString, panelCounterValue);
     njStringSetFlags(panelString, 12);
-    func_002D8358(panelString);
+    njStringDraw(panelString);
     fontQueueColorState(savedStateMask);
     xglFontSetColorIndex(savedColorIndex);
 }
-
 
 void planeHostInit(u8 *plane);
 void planeHostSetChannelHandle(u8 *plane, s32 handle);
@@ -1758,7 +1735,6 @@ void decodeEveRecordSlots(s32 groupId);
 void decodePhaseTick(void);
 s32 xglCdDiskCheck();
 void advanceState(void);
-
 unsigned char D_005FCDF0[256];
 unsigned char D_005FCEF0[277];
 unsigned char D_005FB038[40];
@@ -1794,7 +1770,7 @@ void decodePlanesSetup(void) {
     seVoiceHeaderSetPosition(planeMain, 8.0f, 3.0f);
     planeString = planeMain - 0x1360;
     do {
-        func_002D6978(planeString);
+        njStringReset(planeString);
         stringsLeft--;
         njStringSetPosition(planeString, (float) (gDecodeLayoutTable[4] + 8), (float) (gDecodeLayoutTable[5] + offsetY + 0x10));
         offsetY += 0x16;
@@ -1817,7 +1793,7 @@ void decodePlanesSetup(void) {
     seVoiceHeaderSetPosition(planeSub, 8.0f, 3.0f);
     planeString = planeSub - 0xF60;
     do {
-        func_002D6978(planeString);
+        njStringReset(planeString);
         stringsLeft--;
         njStringSetPosition(planeString, (float) (gDecodeLayoutTable[10] + 8), (float) (gDecodeLayoutTable[11] + offsetY + 0x10));
         offsetY += 0x16;
@@ -1867,17 +1843,144 @@ void decodePlanesSetup(void) {
     (&D_005FA500)->pendingCount = xglCdDiskCheck();
 }
 
-INCLUDE_ASM("asm/main/nonmatchings/tu388", func_002CD4D8);
+/* Fills the five name rows of the decode block (from its counterB window): each row gets a group slot label, its colour and a counter. */
+void decodeNameRowsFill(void) {
+    s32 slotAttributes[8];
+    s32 groupId;
+    s32 counterStartIndex;
+    s32 rowIndex;
+    s32 slot;
+    s32 slotListIndex;
 
-INCLUDE_ASM("asm/main/nonmatchings/tu388", func_002CD690);
-
-INCLUDE_ASM("asm/main/nonmatchings/tu388", func_002CD7D0);
-
-extern unsigned short gDecodeSlotWords[];
-
+    groupId = DECODE_BLOCK->groupByte + 2;
+    counterStartIndex = decodeCounterGetStart(&DECODE_BLOCK->counterB);
+    for (rowIndex = 0; rowIndex < 5; rowIndex++) {
+        slotListIndex = counterStartIndex + rowIndex;
+        if (slotListIndex < DECODE_BLOCK->slotCount) {
+            slot = DECODE_BLOCK->slots[slotListIndex];
+            if (slot >= 0 && slot < DECODE_BLOCK->ordinal) {
+                groupSlotKeyRecordFill(slotAttributes, groupId, slot);
+                if (slotListIndex == decodeCounterGetCount(&DECODE_BLOCK->counterB)) {
+                    if (DECODE_BLOCK->stateA != 0) {
+                        njStringSetTint((u8 *) DECODE_BLOCK->names + rowIndex * 0x100,
+                                      (unsigned long long) 0x80767B5D);
+                    } else {
+                        njStringSetTint((u8 *) DECODE_BLOCK->names + rowIndex * 0x100,
+                                      (unsigned long long) 0x80AC5B5A);
+                    }
+                } else {
+                    njStringSetTint((u8 *) DECODE_BLOCK->names + rowIndex * 0x100, (unsigned long long) 0x80626262);
+                }
+                njStringSetCounter((NjString *) &DECODE_BLOCK->names[rowIndex], slotAttributes[1]);
+            } else {
+                njStringSetCounter((NjString *) &DECODE_BLOCK->names[rowIndex], 0);
+            }
+        } else {
+            njStringSetCounter((NjString *) &DECODE_BLOCK->names[rowIndex], 0);
+        }
+    }
+    seVoiceHeaderSetPlane(D_005FCDF0);
+}
 
 s32 decodeCounterGetCount(DecodeCounter *decodeCounter);
+extern unsigned char D_005FB060[7568];
 
+/* Recomputes the seed span of the decode counter window (counterB of the decode block) and resets the decode phase words. */
+void decodeCounterSpanUpdate(void) {
+    DecodeBlock *block;
+    DecodeCounter *counterB;
+    s32 decodeCountValue;
+    s32 seedSpan;
+
+    counterB = &DECODE_BLOCK->counterB;
+    seedSpan = 0;
+    decodeCountValue = decodeCounterGetCount(counterB);
+    if (decodeCountValue < 19 && decodeCountValue < ((DecodeBlock *) ((unsigned char *) counterB - 0x28))->slotCount) {
+        block = (DecodeBlock *) ((unsigned char *) counterB - 0x28);
+        block->seedFirst = block->slots[decodeCountValue];
+        block->seedSecond = block->slots[decodeCountValue + 1];
+        seedSpan = block->seedSecond - block->seedFirst + 1;
+    }
+    if (D_005FA500.decodePhase == 0) {
+        D_005FA500.unk_3FC = 0;
+        D_005FA500.unk_3F8 = 0;
+        D_005FA500.unk_400 = 0;
+    } else {
+        D_005FA500.decodePhase = 0;
+    }
+    if (seedSpan >= 15) {
+        decodeCounterSetDecodedLastIndex((DecodeCounter *) D_005FB060, seedSpan);
+        decodeCounterSet((DecodeCounter *) D_005FB060, D_005FA500.unk_400, D_005FA500.unk_3F8, 14);
+    } else {
+        decodeCounterSetDecodedLastIndex((DecodeCounter *) D_005FB060, seedSpan);
+        decodeCounterSet((DecodeCounter *) D_005FB060, D_005FA500.unk_400, D_005FA500.unk_3F8, seedSpan);
+    }
+    if (D_005FA500.unk_408 != 0) {
+        D_005FA500.unk_40C = 0;
+    } else {
+        D_005FA500.unk_40C = 1;
+    }
+}
+
+/* Writes the 13 detail rows of the decode block (rows[1] onward, 0x100 bytes apart): colour, label and counter per row, under a header row. */
+void decodeDetailRowsFill(void) {
+    DecodeBlock *block;
+    s32 slotAttributes[8];
+    u8 *rowPtr;
+    u8 *rowDst;
+    s32 groupId;
+    s32 windowStart;
+    s32 windowEnd;
+    s32 lastWindowIndex;
+    s32 headerLabelKey;
+    s32 slotSeed;
+    s32 rowIndex;
+    s32 rowByteOffset;
+
+    block = DECODE_BLOCK;
+    rowByteOffset = 0;
+    rowIndex = 0;
+    groupId = block->groupByte + 2;
+    windowStart = decodeCounterGetStart((u8 *) &block->counterA);
+    windowEnd = decodeCounterGetEnd((u8 *) &block->counterA);
+    rowPtr = block->rows[1];
+    lastWindowIndex = windowEnd - 1;
+    njStringSetTint(block->rows[0], (unsigned long long) 0x80351399);
+    headerLabelKey = stateSlotKeyLookup(10);
+    njStringSetCounter((NjString *) block->rows[0], headerLabelKey);
+    rowDst = rowPtr;
+    do {
+        slotSeed = DECODE_BLOCK->seedFirst + rowIndex + windowStart;
+        if (slotSeed < DECODE_BLOCK->seedSecond) {
+            groupSlotKeyRecordFill(slotAttributes, groupId, slotSeed);
+            switch (slotAttributes[3]) {
+            case 0:
+                njStringSetTint((u8 *) (rowByteOffset + (s32) rowDst), (unsigned long long) 0x80626262);
+                break;
+            case 1:
+                njStringSetTint((u8 *) (rowByteOffset + (s32) rowDst), (unsigned long long) 0x8080781A);
+                break;
+            case 2:
+                njStringSetTint((u8 *) (rowByteOffset + (s32) rowDst), (unsigned long long) 0x80105580);
+                break;
+            }
+            njStringSetCounter((NjString *) (DECODE_BLOCK->rows[1] + rowByteOffset), slotAttributes[2]);
+            if (lastWindowIndex == -1) {
+                DECODE_BLOCK->ctlA = 0;
+            } else if (rowIndex == lastWindowIndex) {
+                DECODE_BLOCK->ctlA = (u8) slotAttributes[3];
+            }
+        } else {
+            njStringSetCounter((NjString *) rowPtr, 0);
+        }
+        rowIndex++;
+        rowPtr += 0x100;
+        rowByteOffset += 0x100;
+    } while (rowIndex < 13);
+    seVoiceHeaderSetPlane(D_005FCEF0);
+}
+
+extern unsigned short gDecodeSlotWords[];
 unsigned char D_005FB060[7568];
 
 typedef struct BootModeView {
@@ -1936,9 +2039,7 @@ void decodeGroupSlotCapture(void) {
     (&D_005FA500)->decodePhase = 1;
 }
 
-
-
-void func_002CD690(void);
+void decodeCounterSpanUpdate(void);
 void decodeSlotFlagRefresh(void);
 extern s32 D_005FA904[];
 extern s8 D_005FA918[];
@@ -1957,7 +2058,7 @@ void decodeStepDispatch(void) {
         if (seVoiceStatusAnyBits02(0x20)) {
             seVoiceStartDefault(2);
             block->stateA = 0;
-            func_002CD690();
+            decodeCounterSpanUpdate();
             if (D_005FA904[0] == 0) {
                 tuStateSheetLookupSetup(3);
             }
@@ -1999,7 +2100,6 @@ void decodeStepDispatch(void) {
     }
 }
 
-
 #define BLK ((DecodeBlock *) gDecodeBlock)
 
 /*
@@ -2040,10 +2140,7 @@ void decodeStateChangeSetup(void) {
     }
 }
 
-
 s32 decodeRecordRead(s32 a0);
-
-#define DECODE_FIFTH ((DecodeBlock *) gDecodeBlock)
 
 /*
  * Refreshes the slot flag of the decode block when counter B or counter A moved: it refills the slot words
@@ -2060,48 +2157,47 @@ void decodeSlotFlagRefresh(void) {
     s32 previousSlotFlag;
     s32 slotFlag;
 
-    groupId = DECODE_FIFTH->groupByte + 2;
-    if (DECODE_FIFTH->stateA != 0) {
-        counterBCountSeen = DECODE_FIFTH->unk_1FF8;
-        if (counterBCountSeen != decodeCounterGetCount(&DECODE_FIFTH->counterB)) {
+    groupId = BLK->groupByte + 2;
+    if (BLK->stateA != 0) {
+        counterBCountSeen = BLK->unk_1FF8;
+        if (counterBCountSeen != decodeCounterGetCount(&BLK->counterB)) {
             groupSlotKeyRecordFill(
                 slotAttributes, groupId,
-                DECODE_FIFTH->slots[decodeCounterGetCount(&DECODE_FIFTH->counterB)]);
-            DECODE_FIFTH->unk_1FE8 = slotAttributes[7];
+                BLK->slots[decodeCounterGetCount(&BLK->counterB)]);
+            BLK->unk_1FE8 = slotAttributes[7];
         }
     } else {
-        counterBCountSeen = DECODE_FIFTH->unk_1FF8;
-        if (counterBCountSeen != decodeCounterGetCount(&DECODE_FIFTH->counterB)) {
+        counterBCountSeen = BLK->unk_1FF8;
+        if (counterBCountSeen != decodeCounterGetCount(&BLK->counterB)) {
             groupSlotKeyRecordFill(
                 slotAttributes, groupId,
-                DECODE_FIFTH->slots[decodeCounterGetCount(&DECODE_FIFTH->counterB)]);
-            DECODE_FIFTH->unk_1FE8 = slotAttributes[7];
+                BLK->slots[decodeCounterGetCount(&BLK->counterB)]);
+            BLK->unk_1FE8 = slotAttributes[7];
         }
-        counterA = &DECODE_FIFTH->counterA;
-        counterACountSeen = DECODE_FIFTH->unk_1FF9;
+        counterA = &BLK->counterA;
+        counterACountSeen = BLK->unk_1FF9;
         if (counterACountSeen != decodeCounterGetCount(counterA)) {
             counterAStart = decodeCounterGetStart(counterA);
             counterAEnd = decodeCounterGetEnd(counterA);
             if (counterAEnd == 0) {
                 groupSlotKeyRecordFill(slotAttributes, groupId,
-                                       DECODE_FIFTH->slots[decodeCounterGetCount(
-                                               &DECODE_FIFTH->counterB)]);
-                DECODE_FIFTH->unk_1FE8 = slotAttributes[7];
+                                       BLK->slots[decodeCounterGetCount(
+                                               &BLK->counterB)]);
+                BLK->unk_1FE8 = slotAttributes[7];
             } else {
                 groupSlotKeyRecordFill(slotAttributes, groupId,
-                                       DECODE_FIFTH->seedFirst + counterAEnd + counterAStart - 1);
-                DECODE_FIFTH->unk_1FE8 = slotAttributes[4];
+                                       BLK->seedFirst + counterAEnd + counterAStart - 1);
+                BLK->unk_1FE8 = slotAttributes[4];
             }
         }
     }
-    slotFlag = DECODE_FIFTH->unk_1FE8;
-    previousSlotFlag = DECODE_FIFTH->unk_1FEC;
+    slotFlag = BLK->unk_1FE8;
+    previousSlotFlag = BLK->unk_1FEC;
     if (slotFlag != previousSlotFlag || (D_005FA500.unk_414 <= 0 &&
                               (&D_005FA500)->pendingCount > 0)) {
         decodeRecordRead(slotFlag);
     }
 }
-
 
 typedef struct DecodeBlockSixth {
     u8 unmodeled_0000[0x28];
@@ -2131,8 +2227,8 @@ typedef struct DecodeBlockSixth {
 } DecodeBlockSixth;
 
 void xglCdArcReset();
-void func_002CD4D8();
-void func_002CD7D0();
+void decodeNameRowsFill(void);
+void decodeDetailRowsFill(void);
 
 #define DECODE_SIXTH (*(DecodeBlockSixth *) &gDecodeBlock)
 
@@ -2185,11 +2281,11 @@ void decodePhaseTick(void) {
         }
         if (DECODE_SIXTH.previousCount !=
             decodeCounterGetCount(DECODE_SIXTH.counterA)) {
-            func_002CD690();
+            decodeCounterSpanUpdate();
         }
         decodeSlotFlagRefresh();
-        func_002CD4D8();
-        func_002CD7D0();
+        decodeNameRowsFill();
+        decodeDetailRowsFill();
         D_005FA500.sheetIndex = 0;
         if (D_005FA500.pendingCount > 0 &&
             *((s8 *) &gDecodeBlock + 0x1FFC) != 0) {
@@ -2252,7 +2348,7 @@ typedef struct GaugeLayout {
     GaugeEntry gauges[2];
 } GaugeLayout;
 
-typedef struct DecodeBlock_2CE278 {
+typedef struct DecodeBlockLocal {
     u8 unmodeled_0000[0x28];
     u8 counterA[0x28];
     u8 counterB[0xA30];
@@ -2269,7 +2365,7 @@ typedef struct DecodeBlock_2CE278 {
     s8 ready;
     s8 entryCount;
     u8 unmodeled_1FF7[5];
-} DecodeBlock_2CE278;
+} DecodeBlockLocal;
 
 s32 seVoiceHeaderDraw();
 void func_0021B740(short *rect, s32 a, s32 b, s32 c);
@@ -2286,26 +2382,26 @@ void decodeGaugeDrawA(void) {
     GaugeLayout *boxLayout;
     s32 slotIndex;
 
-    seVoiceHeaderDraw((*(DecodeBlock_2CE278 *) &gDecodeBlock).statusA);
+    seVoiceHeaderDraw((*(DecodeBlockLocal *) &gDecodeBlock).statusA);
     xglFontFreeBuffer();
     boxLayout = (GaugeLayout *) gDecodeLayoutTable;
     statusBox.left = ((boxLayout->gauges[0].boxX + 0x6FF) << 4) + 8;
     statusBox.top = ((boxLayout->gauges[0].boxY + 0x71F) << 4) + 8;
     statusBox.right = ((boxLayout->gauges[0].boxX + boxLayout->gauges[0].boxWidth + 0x6FF) << 4) + 8;
     statusBox.bottom = ((boxLayout->gauges[0].boxY + boxLayout->gauges[0].boxHeight + 0x71F) << 4) + 8;
-    func_0021B740((short *) &statusBox, (*(DecodeBlock_2CE278 *) &gDecodeBlock).entryCount, 5,
-                  decodeCounterGetStart((*(DecodeBlock_2CE278 *) &gDecodeBlock).counterA));
+    func_0021B740((short *) &statusBox, (*(DecodeBlockLocal *) &gDecodeBlock).entryCount, 5,
+                  decodeCounterGetStart((*(DecodeBlockLocal *) &gDecodeBlock).counterA));
     for (slotIndex = 0; slotIndex < 5; slotIndex++) {
-        func_002D8358((*(DecodeBlock_2CE278 *) &gDecodeBlock).slotsA[slotIndex]);
+        njStringDraw((*(DecodeBlockLocal *) &gDecodeBlock).slotsA[slotIndex]);
     }
-    if ((*(DecodeBlock_2CE278 *) &gDecodeBlock).busy != 0) {
+    if ((*(DecodeBlockLocal *) &gDecodeBlock).busy != 0) {
         FontRect fillBar;
         GaugeLayout *gaugeLayout;
         s32 activeGroup;
         s32 savedColorIndex;
 
         gaugeLayout = (GaugeLayout *) gDecodeLayoutTable;
-        activeGroup = decodeCounterGetEnd((*(DecodeBlock_2CE278 *) &gDecodeBlock).counterA);
+        activeGroup = decodeCounterGetEnd((*(DecodeBlockLocal *) &gDecodeBlock).counterA);
         savedColorIndex = xglFontGetColorIndex();
         fontQueueDepthTest(0);
         fillBar.left = ((gaugeLayout->gauges[0].fillX + 0x6FF) << 4) + 8;
@@ -2329,7 +2425,7 @@ void decodeGaugeDrawA(void) {
         s32 savedColorIndex;
 
         gaugeLayout = (GaugeLayout *) gDecodeLayoutTable;
-        activeGroup = decodeCounterGetEnd((*(DecodeBlock_2CE278 *) &gDecodeBlock).counterA);
+        activeGroup = decodeCounterGetEnd((*(DecodeBlockLocal *) &gDecodeBlock).counterA);
         savedColorIndex = xglFontGetColorIndex();
         fontQueueDepthTest(0);
         fillBar.left = ((gaugeLayout->gauges[0].fillX + 0x6FF) << 4) + 8;
@@ -2361,25 +2457,6 @@ typedef struct GaugeLayoutView {
     u16 unmodeled_3E;
 } GaugeLayoutView;
 
-typedef struct DecodeBlock_2CE568 {
-    u8 unmodeled_0000[0x28];
-    u8 counterA[0x28];
-    u8 counterB[0xA30];
-    u8 slotsA[5][0x100];
-    u8 slotsB[14][0x100];
-    u8 unmodeled_1D80[0x60];
-    u8 statusA[0x100];
-    u8 statusB[0x100];
-    s32 busy;
-    u8 unmodeled_1FE4[0xC];
-    s16 rangeStart;
-    s16 rangeEnd;
-    u8 unmodeled_1FF4[1];
-    s8 ready;
-    s8 entryCount;
-    u8 unmodeled_1FF7[5];
-} DecodeBlock_2CE568;
-
 void decodeGaugeDrawB();
 
 /*
@@ -2395,24 +2472,24 @@ void decodeGaugeDrawB(void) {
     s32 activeGroup;
     s32 savedColorIndex;
 
-    seVoiceHeaderDraw((*(DecodeBlock_2CE568 *) &gDecodeBlock).statusB);
+    seVoiceHeaderDraw((*(DecodeBlockLocal *) &gDecodeBlock).statusB);
     boxLayout = (GaugeLayoutView *) gDecodeLayoutTable;
     statusBox.left = ((boxLayout->boxX + 0x6FF) << 4) + 8;
     statusBox.top = ((boxLayout->boxY + 0x71F) << 4) + 8;
     statusBox.right = ((boxLayout->boxX + boxLayout->boxWidth + 0x6FF) << 4) + 8;
     statusBox.bottom = ((boxLayout->boxY + boxLayout->boxHeight + 0x71F) << 4) + 8;
     func_0021B740((short *) &statusBox,
-                  (*(DecodeBlock_2CE568 *) &gDecodeBlock).rangeEnd -
-                      (*(DecodeBlock_2CE568 *) &gDecodeBlock).rangeStart + 1,
-                  14, decodeCounterGetStart((*(DecodeBlock_2CE568 *) &gDecodeBlock).counterB));
+                  (*(DecodeBlockLocal *) &gDecodeBlock).rangeEnd -
+                      (*(DecodeBlockLocal *) &gDecodeBlock).rangeStart + 1,
+                  14, decodeCounterGetStart((*(DecodeBlockLocal *) &gDecodeBlock).counterB));
     for (slotIndex = 0; slotIndex < 14; slotIndex++) {
-        func_002D8358((*(DecodeBlock_2CE568 *) &gDecodeBlock).slotsB[slotIndex]);
+        njStringDraw((*(DecodeBlockLocal *) &gDecodeBlock).slotsB[slotIndex]);
     }
-    if ((*(DecodeBlock_2CE568 *) &gDecodeBlock).busy != 0) {
+    if ((*(DecodeBlockLocal *) &gDecodeBlock).busy != 0) {
         return;
     }
     gaugeLayout = (GaugeLayoutView *) gDecodeLayoutTable;
-    activeGroup = decodeCounterGetEnd((*(DecodeBlock_2CE568 *) &gDecodeBlock).counterB);
+    activeGroup = decodeCounterGetEnd((*(DecodeBlockLocal *) &gDecodeBlock).counterB);
     savedColorIndex = xglFontGetColorIndex();
     fontQueueDepthTest(0);
     fillBar.left = ((gaugeLayout->fillX + 0x6FF) << 4) + 8;
@@ -2429,7 +2506,7 @@ void decodeGaugeDrawB(void) {
     xglFontSetColorIndex(savedColorIndex);
 }
 
-s32 func_002CE7E0();
+s32 decodeSoundObjectUpdate(void);
 void decodeOverlayPlanesDraw();
 
 void advanceState(void)
@@ -2441,15 +2518,78 @@ void advanceState(void)
   decodeGaugeDrawB();
   decodeOverlayPlanesDraw();
   tuState = (&D_005FA500);
-  if ((tuState->decodePhase == 2) && (func_002CE7E0() != 0))
+  if ((tuState->decodePhase == 2) && (decodeSoundObjectUpdate() != 0))
   {
     tuState->decodePhase = 3;
   }
-  func_002CE7E0();
+  decodeSoundObjectUpdate();
 }
 
-INCLUDE_ASM("asm/main/nonmatchings/tu388", func_002CE7E0);
+/* Lays out the decode sound object for D_005FA500.pendingCount and draws it when the decode phase or pending count asks for it; returns the ready flag. */
+s32 decodeSoundObjectUpdate(void) {
+    u8 soundObject[0x2B0];
+    s32 ready;
+    s32 lookupKey;
 
+    ready = 0;
+    seSoundObjectInit(soundObject);
+    switch (D_005FA500.pendingCount) {
+    case -3:
+        seObjectSetSetting31(soundObject, stateSlotKeyLookup(17));
+        ready = 0;
+        seSoundObjectLayout(soundObject, stateSlotKeyLookup(18));
+        break;
+    case -2:
+        break;
+    case -1:
+        seObjectSetSetting31(soundObject, stateSlotKeyLookup(17));
+        if ((s8) D_005FD005[0] >= 7) {
+            ready = 0;
+            /* kept: the (u64) argument width decides the cross-jump of cases 21/25. */
+            seSoundObjectLayout(soundObject, (u64) stateSlotKeyLookup(21));
+        } else {
+            lookupKey = 20;
+            goto loTail;
+        }
+        break;
+    case 1:
+        ready = 1;
+        if ((s8) D_005FD005[0] >= 7) {
+            seObjectSetSetting31(soundObject, stateSlotKeyLookup(17));
+            ready = 0;
+            seSoundObjectLayout(soundObject, stateSlotKeyLookup(22));
+        }
+        break;
+    case 2:
+        ready = 1;
+        if ((s8) D_005FD005[0] < 7) {
+            seObjectSetSetting31(soundObject, stateSlotKeyLookup(17));
+            ready = 0;
+            seSoundObjectLayout(soundObject, stateSlotKeyLookup(23));
+        }
+        break;
+    case 0:
+        seObjectSetSetting31(soundObject, stateSlotKeyLookup(17));
+        if ((s8) D_005FD005[0] >= 7) {
+            ready = 0;
+            seSoundObjectLayout(soundObject, (u64) stateSlotKeyLookup(25));
+        } else {
+            lookupKey = 24;
+        loTail:
+            ready = 0;
+            seSoundObjectLayout(soundObject, stateSlotKeyLookup(lookupKey));
+        }
+        break;
+    }
+    if (D_005FA500.decodePhase == 2) {
+        seSoundObjectDraw(soundObject);
+        return ready;
+    }
+    if (D_005FA500.pendingCount == -1 || D_005FA500.pendingCount == -3 || D_005FA500.pendingCount == 0) {
+        seSoundObjectDraw(soundObject);
+    }
+    return ready;
+}
 
 extern s32 gSceneSetupDone;
 
@@ -2552,7 +2692,7 @@ typedef struct {
 extern DecodeKeyRecord D_0053D9B0;
 extern unsigned char D_0053D9A8[];
 extern unsigned char D_0053D9C0[];
-extern s32 func_0030E3D0(s32, s32);
+extern s32 strcat(s32, s32);
 
 /*
  * Builds the CD path of record recordNumber from the format at D_0053D9A8, clears the JPEG buffers and starts
@@ -2576,8 +2716,8 @@ s32 decodeRecordRead(s32 recordNumber) {
         keyValue = D_0053D9B0.f_8;
         record->f_A = D_0053D9B0.f_A;
         record->f_8 = keyValue;
-        func_0030E3D0((s32) D_00402AA8, (s32) D_00402B28);
-        func_0030E3D0((s32) D_00402AA8, (s32) D_0053D9C0);
+        strcat((s32) D_00402AA8, (s32) D_00402B28);
+        strcat((s32) D_00402AA8, (s32) D_0053D9C0);
         memset(tuState->jpegSource, 0, 0x9800);
         memset(tuState->jpegDestination, 0, 0x25000);
         jpegDecodeStatus[0] = 0;
@@ -2646,7 +2786,7 @@ void decodeOverlayPlanesDraw(void) {
         njPlaneSubmitGsRecords(planes[2]);
         centerX = (positionTableB[16] + positionTableB[18] / 2) << 4;
         centerY = (positionTableB[17] + positionTableB[19] / 2) << 4;
-        ((void (*)(s32)) fontQueueColorState)(0x80562E2D);
+        fontQueueColorState(0x80562E2D);
         centerKeySlot = stateSlotKeyLookup(9);
         xglFontDrawRightAlignedHalfCell((centerX + 28664) & 0xfff8, (centerY + 29048) & 0xfff8, centerKeySlot, 16);
     }
@@ -2698,6 +2838,4 @@ static u8 D_005F676D[1014];
 static u8 D_005F6B63[15];
 static u8 D_005F6B72[14734];
 TuState D_005FA500;
-extern unsigned char decodeIndexCurrent[];
 unsigned char D_005FB018[32];
-extern unsigned char jpegDecodeStatus[];

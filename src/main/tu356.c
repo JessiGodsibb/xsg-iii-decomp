@@ -12,7 +12,7 @@ typedef struct RingCursor {
 
 /* Moves a ring cursor one step back (direction 0) or forward (direction 1), wrapping
    at either end. wide makes the step two entries long. */
-void func_002AB8D8(RingCursor *cursor, int direction, int wide) {
+void ringCursorMove(RingCursor *cursor, int direction, int wide) {
     int cursorStep = wide ? 2 : 1;
     int limit = cursor->limit;
     int newPosition;

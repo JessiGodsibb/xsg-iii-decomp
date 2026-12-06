@@ -1239,12 +1239,6 @@ void ACT_DrawShadowEnd(void) {
     nmlModelDirectSend(8, Tail_10, 3);
 }
 
-INCLUDE_ASM("asm/main/nonmatchings/XenoActorUnpack", func_0028D2C8);
-
-void tiCameraSolverDummy(void)
-{
-}
-
 u8 circleShadowPointFlags[16] = {
     2, 3, 1, 1, 1, 1, 1, 0,
     2, 3, 1, 1, 1, 1, 1, 0

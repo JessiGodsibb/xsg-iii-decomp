@@ -6,7 +6,8 @@ unsigned int xglClockDayTime2UInt(XglClock *clock_time);
 void xglClockUInt2DayTime(XglClock *clock_time, unsigned int elapsed);
 
 /* Where a file is read from (CdFilePosition.readMedium, CdStreamParam.readMedium). */
-#define CD_SOURCE_DISC 0
+#define SCE_SEEK_SET 0
+
 #define CD_SOURCE_HOST 1
 #define CD_SOURCE_HDD 2
 
@@ -58,7 +59,6 @@ struct CdStreamParam {
 #define CD_SECTOR_SHIFT 11
 
 int xglCdCheckFile(const char *path, void *positionRecord);
-
 void xglCdOpenDevice(void);
 int xglCdServiceIfPending(void);
 signed char xglCdGetServicePending(void);
@@ -78,7 +78,7 @@ extern u8 *buffer;
 int sceLseek(int descriptor, int offset, int whence);
 
 /* sceLseek origins (SDK sceio.h). */
-#define SCE_SEEK_SET 0
+
 #define SCE_SEEK_CUR 1
 #define SCE_SEEK_END 2
 
@@ -113,13 +113,13 @@ typedef struct CdArchiveEntry {
 } CdArchiveEntry;
 
 /* Events passed to a completion callback (int event, int eventValue). */
-#define CD_EVENT_LOOKUP 0 /* value: the path being looked up */
+
 #define CD_EVENT_SIZE 1
 #define CD_EVENT_PROGRESS 2
 #define CD_EVENT_DONE 4
 #define CD_EVENT_READ_ERROR (-2)
 /* xglCdSetCallback arguments that are not a callback address. */
-#define CD_CALLBACK_DEFAULT 0
+
 #define CD_CALLBACK_DUMMY 1
 #define CD_CALLBACK_KEEP (-1)
 /* xglCdReadFilePart result while another read is active. */
@@ -139,7 +139,7 @@ typedef struct CdArchiveEntry {
 /* CdArchiveEntry.readMedium of an archive slot that holds nothing. */
 #define CD_SOURCE_UNUSED 0xff
 /* CdDriverState.threadActivity: what the control thread is doing. */
-#define CD_STATE_IDLE 0
+
 #define CD_STATE_SYNC_READ 1
 #define CD_STATE_ASYNC_READ 2
 #define CD_STATE_STREAM 3
@@ -267,7 +267,7 @@ void xglCdDummyCallback(int event, int eventValue, int tag);
 int xglCdGetFilePosSub(CdArchiveEntry *entry, const char *path);
 /* Locates a file: in the archive slots first (the path then becomes the archive's own file name),
  * else by its name on the disc or the host. Fills the position record and returns it, or 0 when the
- * file is missing. The callback gets CD_EVENT_LOOKUP with the path and the current read tag. */
+ * file is missing. The callback gets SCE_SEEK_SET with the path and the current read tag. */
 CdFilePosition *xglCdGetFilePos(CdFilePosition *position, const char *name, CdCompletionCallback *notify);
 void hdd_error(void);
 int queue_next(void);
@@ -334,6 +334,7 @@ void extract(u32 *extractDestination, u32 *extractSource, int extractByteCount)
 }
 
 typedef int s32;
+
 typedef signed char s8;
 
 s32 xglCdStartQueuedRead(void) {
@@ -354,7 +355,7 @@ int queue_next(void)
     LW.completion_callback(CD_EVENT_DONE,
                            (LW.queue_tail - LW.queue_cursor) & CD_QUEUE_INDEX_MASK,
                            LW.callback_argument);
-    LW.threadActivity = CD_STATE_IDLE;
+    LW.threadActivity = SCE_SEEK_SET;
     return xglCdStartQueuedRead();
 }
 
@@ -374,7 +375,7 @@ void xglCdServiceRead(void)
     int transferred;
 
     switch (LW.read_poll_mode) {
-    case CD_SOURCE_DISC:
+    case SCE_SEEK_SET:
         if (xglCdDeviceHandle != 0) {
             if (xglCdServiceActive == 0) {
                 LW.completion_callback(CD_EVENT_PROGRESS_ASYNC,
@@ -468,14 +469,14 @@ void xglCdControlThread(void)
         }
     }
     switch (LW.threadActivity) {
-    case CD_STATE_IDLE:
+    case SCE_SEEK_SET:
     case CD_STATE_SYNC_READ:
         break;
     case CD_STATE_ASYNC_READ:
         xglCdServiceRead();
         break;
     default:
-        LW.threadActivity = CD_STATE_IDLE;
+        LW.threadActivity = SCE_SEEK_SET;
         break;
     }
     xglCdServiceActive = 0;
@@ -514,6 +515,7 @@ int xglClockReadBcd(XglClock *clock_time)
 }
 
 #define CLOCK_READ_ATTEMPTS 20
+
 void sceGsSyncV(int);
 
 /* Reads the clock, retrying up to CLOCK_READ_ATTEMPTS times while xglClockReadBcd fails. */
@@ -598,7 +600,7 @@ extern CdArchiveStorage D_0089B640;
 
 /* Where xglCdDiskCheck reads system.cnf; the buffer lies in the EE memory map. */
 #define CD_SYSTEM_CNF_BUFFER ((unsigned char *) 0x00A7F800)
-#define CD_DISK_STATE_UNKNOWN 0
+
 #define CD_DISK_STATE_IDENTIFIED 1
 #define CD_DISK_STATE_TRAY_CHANGED 2
 #define CD_DISC_FLAG_ARC10 1
@@ -608,7 +610,7 @@ extern CdArchiveStorage D_0089B640;
 #define CD_TRAY_CHECK 2
 #define CD_DISK_READY_COMPLETE 2
 #define CD_DISK_READY_NOT_READY 6
-#define CD_DISC_NONE 0
+
 #define CD_DISC_PS2_DVD 20
 #define CD_DISC_DETECT_END 5
 #define CD_CHECK_UNSUPPORTED (-1)
@@ -639,7 +641,7 @@ int xglCdDiskCheck(void)
     if (diskState != CD_DISK_STATE_IDENTIFIED) {
         trayStatus = func_002F8320();
         if (trayStatus == CD_STATUS_SHELL_OPEN) {
-            LW.disk_state = CD_DISK_STATE_UNKNOWN;
+            LW.disk_state = SCE_SEEK_SET;
             return CD_CHECK_SHELL_OPEN;
         }
         diskCode = sceCdDiskReady(1);
@@ -648,12 +650,12 @@ int xglCdDiskCheck(void)
                 || (trayStatus == 0 && diskCode == CD_DISK_READY_NOT_READY)) {
                 return CD_CHECK_SHELL_OPEN;
             }
-            LW.disk_state = CD_DISK_STATE_UNKNOWN;
+            LW.disk_state = SCE_SEEK_SET;
             return CD_CHECK_NOT_READY;
         }
-        LW.disk_state = CD_DISK_STATE_UNKNOWN;
+        LW.disk_state = SCE_SEEK_SET;
         diskCode = func_002F8260();
-        if (diskCode == CD_DISC_NONE) {
+        if (diskCode == SCE_SEEK_SET) {
             return 0;
         }
         if (diskCode != CD_DISC_PS2_DVD) {
@@ -694,7 +696,7 @@ int xglCdDiskCheck(void)
             return CD_CHECK_SHELL_OPEN;
         }
         if (func_002F8320() == CD_STATUS_SHELL_OPEN) {
-            LW.disk_state = CD_DISK_STATE_UNKNOWN;
+            LW.disk_state = SCE_SEEK_SET;
             return CD_CHECK_SHELL_OPEN;
         }
     }
@@ -724,7 +726,7 @@ void xglCdReset(void)
     for (i = 0; i < CD_STREAM_LIST_SIZE; i++) {
         xglCdStreamService.streams[i] = 0;
     }
-    LW.threadActivity = CD_STATE_IDLE;
+    LW.threadActivity = SCE_SEEK_SET;
     xglCdNotifyCallback = xglCdDefaultCallback;
     sceCdPause();
     sceCdSync(0);
@@ -735,7 +737,7 @@ CdCompletionCallback *xglCdSetCallback(int callback_address)
     CdCompletionCallback *old_callback = xglCdNotifyCallback;
 
     switch (callback_address) {
-    case CD_CALLBACK_DEFAULT:
+    case SCE_SEEK_SET:
         xglCdNotifyCallback = xglCdDefaultCallback;
         break;
     case CD_CALLBACK_DUMMY:
@@ -762,6 +764,7 @@ void xglCdSetReadTag(int readTag)
 #define CD_DIRECTORY_CACHE_SPLIT_1 50
 #define CD_DIRECTORY_CACHE_SPLIT_2 63
 #define CD_DIRECTORY_CACHE_UNUSED (-1)
+
 extern CdDirectoryCacheEntry xglCdDirectoryCache[CD_DIRECTORY_CACHE_ENTRIES];
 
 /* Clears the directory cache and points the archive slots at their parts of it. */
@@ -812,12 +815,239 @@ char *xglCdArcNameExpand(char *name, const unsigned char *nameRecord)
     return name - 1;
 }
 
-INCLUDE_ASM("asm/main/nonmatchings/xgl_cd", func_00187BD8);
+/* Depth of the directory record being expanded and the length of its name. */
+typedef struct ArcDirectoryLevel {
+    short depth;
+    short length;
+} ArcDirectoryLevel;
 
-INCLUDE_ASM("asm/main/nonmatchings/xgl_cd", func_00187E28);
+/* Where xglCdArcDirectoryWalk stands in the path: the number of its components, how many of them
+ * the directory records walked so far have matched, whether the current branch left the path and
+ * what remains of the path. */
+typedef struct ArcPathWalk {
+    unsigned char components;
+    unsigned char matched;
+    unsigned char diverged;
+    const char *rest;
+} ArcPathWalk;
 
-/* Splat labels of the callees and data that xglCdGetFilePos uses, at their X3 addresses. */
-int func_00187E28(CdArchiveEntry *entry, const char *path);
+/* Walks the directory records of an archive table along a backslash-separated path. Returns the record after the matched directory record, or 0 when the table ends first. */
+const unsigned char *xglCdArcDirectoryWalk(const unsigned char *record, const char *path) {
+    char directoryName[CD_PATH_MAX];
+    char *directoryLevelStart[ARC_DIRECTORY_DEPTH_MAX];
+    ArcDirectoryLevel current;
+    ArcPathWalk walk;
+    const char *cursor;
+    const char *matchedName;
+    const unsigned char *pathRestPos;
+    char pathRestChar;
+    char *nameEnd;
+    int recordFlags;
+    int recordPacked;
+    int recordLength;
+    int componentCount;
+    int componentCountNext;
+    char pathChar;
+
+    directoryLevelStart[0] = directoryName;
+    directoryName[0] = 0;
+    current.depth = 0;
+    current.length = 0;
+    walk.components = 0;
+    cursor = path;
+    componentCount = 0;
+    do {
+        do {
+            pathChar = *cursor++;
+        } while (pathChar != '\\' && pathChar != 0);
+        componentCountNext = componentCount + 1;
+        componentCount = componentCountNext;
+    } while (pathChar != 0);
+    walk.components = componentCountNext;
+    walk.rest = path;
+    walk.matched = 0;
+    walk.diverged = 0;
+    while ((recordFlags = *record) != 0) {
+        recordPacked = recordFlags & ARC_RECORD_TYPE_EXTENDED;
+        recordLength = recordFlags & ARC_RECORD_LENGTH_MASK;
+        if ((recordFlags & ARC_RECORD_EXTENDED) != 0) {
+            if (record[1] != 0) {
+                current.depth -= record[1];
+                if (current.depth < walk.matched) {
+                    break;
+                }
+                if (walk.matched == current.depth) {
+                    walk.diverged = 0;
+                }
+                directoryLevelStart[current.depth + 1][-1] = 0;
+            }
+            nameEnd = xglCdArcNameExpand(directoryLevelStart[current.depth], record + 2);
+            if (walk.diverged == 0) {
+                matchedName = directoryLevelStart[walk.matched];
+                pathRestPos = (const unsigned char *) walk.rest;
+                for (;;) {
+                    if (*matchedName == 0) {
+                        pathRestChar = *pathRestPos;
+                        if (pathRestChar == 0) {
+                            return record + recordLength;
+                        }
+                        if (pathRestChar == '\\') {
+                            walk.rest = (const char *) pathRestPos + 1;
+                            walk.matched++;
+                            break;
+                        }
+                    } else {
+                        pathRestChar = *pathRestPos;
+                    }
+                    /* kept: this empty do-while(0) is needed to match the original code; it has no meaning of its own. */
+                    do {
+                    } while (0);
+                    if ((unsigned char) *matchedName != *pathRestPos) {
+                        walk.diverged = 1;
+                        break;
+                    }
+                    matchedName++;
+                    pathRestPos++;
+                }
+            }
+            nameEnd[0] = '\\';
+            nameEnd[1] = 0;
+            current.length = nameEnd - directoryName;
+            current.depth++;
+            directoryLevelStart[current.depth] = nameEnd + 1;
+            record += recordLength;
+        } else {
+            record += recordLength + ARC_RECORD_HEADER_BYTES;
+            if (recordPacked != 0) {
+                record += ARC_RECORD_TYPE_EXTRA_BYTES;
+            }
+        }
+    }
+    return 0;
+}
+
+extern unsigned char xglCdArchiveTocBuffer[];
+/* Walks the directory records of an archive table for a backslash-separated path (see xglCdArcDirectoryWalk). */
+const unsigned char *xglCdArcDirectoryWalk(const unsigned char *record, const char *path);
+
+#define CD_NAME_HASH_SEED 0x6f6e6558
+
+/* Finds a file of an archive by its backslash-separated path. The directory part is hashed and
+ * looked up in the entry's directory cache; a miss walks the table for it and caches where its
+ * records start. Then the file records of that directory are compared by name and the entry gets
+ * the file's position and sizes. Returns 1 on a match, 0 when the file is not there. */
+int xglCdArcFileFind(CdArchiveEntry *entry, const char *path) {
+    char directoryPath[CD_PATH_MAX];
+    char expandedName[CD_PATH_MAX];
+    char *fileName = directoryPath;
+    char *dst = directoryPath;
+    const unsigned char *p;
+    const unsigned char *record = entry->archiveHeader + 1;
+    CdDirectoryCacheEntry *slot = 0;
+    unsigned int hash;
+    int i;
+    int nameLength;
+    int flags;
+    int packed;
+    int length;
+    char *end;
+    const char *left;
+    const char *right;
+    const unsigned char *nameRecord;
+    char c;
+    char *name;
+
+    do {
+        c = *path++;
+        *dst++ = c;
+        if (c == '\\') {
+            fileName = dst;
+        }
+    } while (c != 0);
+    fileName[-1] = 0;
+    p = (unsigned char *) directoryPath;
+    hash = CD_NAME_HASH_SEED;
+    for (; *p != 0; p++) {
+        hash = (hash << 13) + (hash + (hash << 7)) + *p;
+    }
+    for (i = 0;
+         i < entry->directoryCacheCount && entry->directoryCache[i].tocOffset != CD_DIRECTORY_CACHE_UNUSED &&
+         entry->directoryCache[i].hash != hash;
+         i++) {
+    }
+    if (entry->directoryCache[i].hash == hash) {
+        record = xglCdArchiveTocBuffer + entry->directoryCache[i].tocOffset;
+    } else {
+        if (i >= entry->directoryCacheCount) {
+            i = entry->directoryCacheNext;
+            entry->directoryCacheNext = i + 1;
+            if (entry->directoryCacheNext >= entry->directoryCacheCount) {
+                entry->directoryCacheNext = 0;
+            }
+        }
+        slot = &entry->directoryCache[i];
+        slot->hash = hash;
+    }
+    if (slot != 0) {
+        record = xglCdArcDirectoryWalk(record, directoryPath);
+        if (record == 0) {
+            return 0;
+        }
+        slot->tocOffset = record - xglCdArchiveTocBuffer;
+    }
+    for (nameLength = 0; fileName[nameLength] != 0; nameLength++) {
+    }
+    flags = *record;
+    if (flags != 0) {
+        packed = flags & ARC_RECORD_TYPE_EXTENDED;
+        length = flags & ARC_RECORD_LENGTH_MASK;
+        if ((flags & ARC_RECORD_EXTENDED) == 0) {
+            name = expandedName;
+            for (;;) {
+                length = flags & ARC_RECORD_LENGTH_MASK;
+                nameRecord = record + 1;
+                record += length;
+                end = xglCdArcNameExpand(name, nameRecord);
+                if (nameLength == end - name) {
+                    left = fileName;
+                    right = name;
+                    while (*left == *right) {
+                        if (*left == 0) {
+                            entry->file_lbn_offset = (record[2] << 16) + (record[1] << 8) + record[0];
+                            entry->stored_bytes =
+                                (record[6] << 24) + (record[5] << 16) + (record[4] << 8) + record[3];
+                            if ((entry->packed = packed) != 0) {
+                                entry->file_size = (record[9] << 16) + (record[8] << 8) + record[7];
+                            } else {
+                                entry->file_size = entry->stored_bytes;
+                            }
+                            return 1;
+                        }
+                        left++;
+                        right++;
+                    }
+                }
+                record += ARC_RECORD_HEADER_BYTES;
+                if (packed != 0) {
+                    record += ARC_RECORD_TYPE_EXTRA_BYTES;
+                }
+                flags = *record;
+                if (flags == 0) {
+                    break;
+                }
+                packed = flags & ARC_RECORD_TYPE_EXTENDED;
+                length = flags & ARC_RECORD_LENGTH_MASK;
+                if ((flags & ARC_RECORD_EXTENDED) != 0) {
+                    break;
+                }
+            }
+        }
+    }
+    return 0;
+}
+
+/* Finds a file of an archive by its backslash-separated path (see xglCdArcFileFind). */
+int xglCdArcFileFind(CdArchiveEntry *entry, const char *path);
 int sceOpen(const char *path, int flags, ...);
 int func_002F71F0(CdFilePosition *position, char *buffer);
 extern char D_00551188[4];
@@ -831,7 +1061,7 @@ extern const char xglCdSlotThreeArchivePath[];
 
 /* Locates a file: in the archive slots first (the path then becomes the archive's own file name),
  * else by its name on the disc or the host. Fills the position record and returns it, or 0 when the
- * file is missing. The callback gets CD_EVENT_LOOKUP with the path and the current read tag. */
+ * file is missing. The callback gets SCE_SEEK_SET with the path and the current read tag. */
 CdFilePosition *xglCdGetFilePos(CdFilePosition *position, const char *name, CdCompletionCallback *notify)
 {
     char resolvedPath[CD_PATH_MAX];
@@ -861,20 +1091,20 @@ CdFilePosition *xglCdGetFilePos(CdFilePosition *position, const char *name, CdCo
     }
     do {
         archiveEntry = &xglCdArchiveSlots[0].archiveEntry;
-        if (archiveEntry->readMedium != CD_SOURCE_UNUSED && func_00187E28(archiveEntry, name) != 0) {
+        if (archiveEntry->readMedium != CD_SOURCE_UNUSED && xglCdArcFileFind(archiveEntry, name) != 0) {
             name = xglCdSlotZeroArchivePath;
             position->readMedium = archiveEntry->readMedium;
             break;
         }
         archiveSlot = &D_0089B600;
         archiveEntry = &archiveSlot->archiveEntry;
-        if (archiveEntry->readMedium != CD_SOURCE_UNUSED && func_00187E28(archiveEntry, name) != 0) {
+        if (archiveEntry->readMedium != CD_SOURCE_UNUSED && xglCdArcFileFind(archiveEntry, name) != 0) {
             name = xglCdSlotOneArchivePath;
             position->readMedium = archiveEntry->readMedium;
         } else {
             archiveSlot = archiveSlot + 2;
             archiveEntry = &archiveSlot->archiveEntry;
-            if (archiveEntry->readMedium != CD_SOURCE_UNUSED && func_00187E28(archiveEntry, name) != 0) {
+            if (archiveEntry->readMedium != CD_SOURCE_UNUSED && xglCdArcFileFind(archiveEntry, name) != 0) {
                 name = xglCdSlotThreeArchivePath;
                 position->readMedium = archiveEntry->readMedium;
             } else {
@@ -893,7 +1123,7 @@ CdFilePosition *xglCdGetFilePos(CdFilePosition *position, const char *name, CdCo
     } else {
         pathWrite = resolvedPath;
         switch (position->readMedium) {
-        case CD_SOURCE_DISC:
+        case SCE_SEEK_SET:
             resolvedPath[0] = '\\';
             pathWrite = resolvedPath + 1;
             for (cursor = name; *cursor != 0; cursor++, pathWrite++) {
@@ -930,9 +1160,9 @@ CdFilePosition *xglCdGetFilePos(CdFilePosition *position, const char *name, CdCo
             break;
         }
     }
-    notify(CD_EVENT_LOOKUP, (int) lookupPath, xglCdReadTag);
+    notify(SCE_SEEK_SET, (int) lookupPath, xglCdReadTag);
     switch (position->readMedium) {
-    case CD_SOURCE_DISC:
+    case SCE_SEEK_SET:
         if (archiveEntry != 0) {
             position->lbn = archiveEntry->lbn + archiveEntry->file_lbn_offset;
             position->stored_bytes = archiveEntry->stored_bytes;
@@ -988,7 +1218,7 @@ int xglCdCheckFile(const char *path, void *positionRecord)
         return -1;
     }
     switch (position->readMedium) {
-    case CD_SOURCE_DISC:
+    case SCE_SEEK_SET:
         break;
     case CD_SOURCE_HOST:
     case CD_SOURCE_HDD:
@@ -1060,7 +1290,7 @@ int xglCdReadFilePart(const char *name, void *transferBuffer, int readOptions,
             return 0;
         }
     }
-    if (LW.threadActivity != CD_STATE_IDLE && readOptions != CD_READ_WHILE_BUSY) {
+    if (LW.threadActivity != SCE_SEEK_SET && readOptions != CD_READ_WHILE_BUSY) {
         return CD_READ_BUSY;
     }
     if (xglCdGetFilePos(&position, name, notify) == 0) {
@@ -1079,7 +1309,7 @@ int xglCdReadFilePart(const char *name, void *transferBuffer, int readOptions,
     LW.extract_source = transferBuffer;
     LW.read_poll_mode = medium;
     switch (medium) {
-    case CD_SOURCE_DISC:
+    case SCE_SEEK_SET:
     retry_cd:
         if (xglCdDeviceHandle != 0) {
             func_0015D000(xglCdDeviceHandle, position.lbn, 0);
@@ -1147,7 +1377,7 @@ int xglCdReadFilePart(const char *name, void *transferBuffer, int readOptions,
                 result = sceRead(LW.active_file_descriptor, LW.write_cursor, LW.remaining_bytes);
             }
             if (result < 0) {
-                LW.threadActivity = CD_STATE_IDLE;
+                LW.threadActivity = SCE_SEEK_SET;
                 return xglCdReadFilePart(name, transferBuffer, readOptions, notify, offset, length);
             }
             LW.write_cursor += result;
@@ -1170,7 +1400,7 @@ int xglCdReadFilePart(const char *name, void *transferBuffer, int readOptions,
         extract(LW.extract_destination, LW.extract_source, LW.extract_byte_count);
     }
     notify(CD_EVENT_DONE, 0, xglCdReadTag);
-    LW.threadActivity = CD_STATE_IDLE;
+    LW.threadActivity = SCE_SEEK_SET;
     return (position.file_size + CD_SECTOR_BYTES - 1) & -CD_SECTOR_BYTES;
 }
 
@@ -1186,7 +1416,7 @@ void xglCdReadCancel(int immediate)
     LW.queue_tail = LW.queue_cursor;
     if (LW.threadActivity == CD_STATE_SYNC_READ) {
         switch (LW.read_poll_mode) {
-        case CD_SOURCE_DISC:
+        case SCE_SEEK_SET:
             if (xglCdDeviceHandle != 0) {
                 if (immediate) {
                     ADXF_StopNw(xglCdDeviceHandle);
@@ -1205,7 +1435,7 @@ void xglCdReadCancel(int immediate)
         }
     } else if (LW.threadActivity == CD_STATE_ASYNC_READ) {
         switch (LW.read_poll_mode) {
-        case CD_SOURCE_DISC:
+        case SCE_SEEK_SET:
             if (xglCdDeviceHandle != 0) {
                 if (immediate) {
                     ADXF_StopNw(xglCdDeviceHandle);
@@ -1226,7 +1456,7 @@ void xglCdReadCancel(int immediate)
             break;
         }
     }
-    LW.threadActivity = CD_STATE_IDLE;
+    LW.threadActivity = SCE_SEEK_SET;
 }
 
 /* Services the stream list when xglCdStreamsActive is set. */
@@ -1391,7 +1621,7 @@ int xglCdArcInitSub1(CdArchiveEntry *archive_entry,
 
     archive_entry->archiveHeader = archiveHeader;
     archive_entry->lbn = file_position.lbn;
-    archive_entry->readMedium = CD_SOURCE_DISC;
+    archive_entry->readMedium = SCE_SEEK_SET;
 
     /* xglCdArcInitSub0 only reads its `archive_entry` argument's leading
      * word as an LBN, so the file position's own lbn field (the one
@@ -1452,7 +1682,6 @@ unsigned char *xglCdArcInitSub2(unsigned char *archive_data)
     return cursor;
 }
 
-extern unsigned char xglCdArchiveTocBuffer[];
 extern char xglCdArchiveFileName00[];
 extern char xglCdSlotThreeArchiveFileName[];
 void xglCdArcInit(void);

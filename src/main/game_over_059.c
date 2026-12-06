@@ -8,7 +8,7 @@
 extern unsigned char gGameOverSourceRecord[];
 
 extern GameOverTableEntry D_00319990[];
-extern GameOverTableEntry D_00552108;   /* scratch entry returned by func_001B5C68 */
+extern GameOverTableEntry D_00552108;   /* scratch entry returned by gameOverGetEntry */
 extern s32 D_00527940[];
 /* Overlay callees; no header owns them yet. */
 s32 func_A86A18(s32 slot);
@@ -52,7 +52,7 @@ s32 func_001B5C38(unsigned int slot, s32 value) {
 }
 
 /* Returns the 12-byte table entry for a 1-based id; ids 1..12 return a scratch copy with the key set from func_001B5B78. */
-GameOverTableEntry *func_001B5C68(s32 id) {
+GameOverTableEntry *gameOverGetEntry(s32 id) {
     if ((unsigned int)(id - 1) >= GAME_OVER_ENTRY_COUNT) {
         return 0;
     }

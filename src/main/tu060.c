@@ -350,7 +350,7 @@ s32 func_001B8FA0(void)
             failureCount++;
             continue;
         }
-        entry = func_001B5C68(entryId);
+        entry = gameOverGetEntry(entryId);
         if (entry == 0) {
             failureCount++;
             continue;
@@ -388,7 +388,7 @@ s32 func_001B8FA0(void)
         }
     }
 
-    entry = func_001B5C68(gameLoopRuntimeStorageGet()->cursorEntryId);
+    entry = gameOverGetEntry(gameLoopRuntimeStorageGet()->cursorEntryId);
     if (entry == 0) {
         failureCount++;
     } else {

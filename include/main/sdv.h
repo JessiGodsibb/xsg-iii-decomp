@@ -2,7 +2,7 @@
 #ifndef INCLUDE_MAIN_SDV_H
 #define INCLUDE_MAIN_SDV_H
 
-/* The camera pad override sdv fills (func_00193850) and the camera pad updates of xgl_camera.c read
+/* The camera pad override sdv fills (sdvSetCameraPadOverride) and the camera pad updates of xgl_camera.c read
  * instead of the pads while it is active; sdvInitSpecialWork clears it. */
 typedef struct CameraPadOverride {
     unsigned short held;

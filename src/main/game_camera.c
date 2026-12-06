@@ -422,11 +422,11 @@ struct CameraModeFlags {
     unsigned char cameraModeValue;
     unsigned char unmodeled_02[2];
 };
-void func_00260FD0(struct CameraModeFlags *flags);
+void cameraBlockLoadSources(struct CameraModeFlags *flags);
 u8 cameraEntryProbe(CameraEntry *cameraEntry);
 
 /* Camera transition: records the pending camera from the probe and copies the current slot's view
- * into its entry; when the camera changed, saves the pair of cameras and runs func_00260FD0 on its record. */
+ * into its entry; when the camera changed, saves the pair of cameras and runs cameraBlockLoadSources on its record. */
 void cameraTransitionUpdate(void) {
     CameraObject *cameraEntry;
     u8 *cameraSlotPair;
@@ -450,13 +450,13 @@ void cameraTransitionUpdate(void) {
             cameraBlock.savedFirst = 0;
         }
         /* the pair record is a u8 view of the same bytes; the definition is src/main/tu249.c:27 */
-        func_00260FD0((struct CameraModeFlags *) cameraSlotPair);
+        cameraBlockLoadSources((struct CameraModeFlags *) cameraSlotPair);
     }
 }
 
 void cameraViewClampDistance(unsigned char *view, float distance);
 void func_002662B0(unsigned char *view);
-void func_002660B8(unsigned char *motion);
+void objectAdvanceAlongPath(unsigned char *motion);
 void objectAdvanceToTarget(unsigned char *motion);
 void objectAdvanceRotated(unsigned char *motion);
 void objectAdvanceAndAim(unsigned char *motion);
@@ -470,7 +470,7 @@ void cameraObjectUpdate(CameraObject *cameraObject) {
     func_002662B0(cameraObject->cameraView);
     switch (cameraObject->motionKind) {
     case 1:
-        func_002660B8(cameraObject->motion);
+        objectAdvanceAlongPath(cameraObject->motion);
         break;
     case 2:
         objectAdvanceToTarget(cameraObject->motion);

@@ -21,14 +21,14 @@ typedef struct RoboBattleTable {
     int playerResult;                   /* +0x2830: returned by roboPlayerAliveScan */
     int enemyResult;                    /* +0x2834: returned by roboEnemyAliveScan */
     int orderCurrentUnit;               /* +0x2838 */
-    int resumeRequested;                /* +0x283C: set to 1 by roboResumeRequest with the resume action; read by func_00AA0910 */
+    int resumeRequested;                /* +0x283C: set to 1 by roboResumeRequest with the resume action; read by roboBattleMainLoop */
     int unk_2840;                       /* +0x2840 */
     int remainingEnemies;               /* +0x2844 */
     int secondaryCounter;               /* +0x2848 */
     int flag;                           /* +0x284C: returned by roboFlagGet */
     int serial;                         /* +0x2850: bumped by roboUnitTableSerialBump, returned by roboSerialGet */
     int unk_2854;                       /* +0x2854 */
-    int exitRequested;                  /* +0x2858: leave the ended battle (func_00AA0910, roboBattleExitRequest) */
+    int exitRequested;                  /* +0x2858: leave the ended battle (roboBattleMainLoop, roboBattleExitRequest) */
     int battleEnded;                    /* +0x285C */
 } RoboBattleTable;
 

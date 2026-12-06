@@ -1788,7 +1788,7 @@ static inline void waveSetTag(PacketEntry *tag, s32 word0, s32 word1, s32 word2,
     tag->word3 = word3;
 }
 
-f32 xglSin(f32 angle);
+float xglSin(float angle);
 
 /* Screen filter 11, SWELL2 in the game's filter name list.
  * Wave pass: advances the two 12-bit wave phases and sends a 16 x 14 grid of sprites whose corners
@@ -2247,7 +2247,7 @@ typedef unsigned int PacketQuadword __attribute__((mode(TI)));
 #define RADIAL_BLUR_PACKET ((PacketEntry *) XGL_SCRATCHPAD)
 #define RADIAL_BLUR_ENTRY(index) ((s64 *) (RADIAL_BLUR_PACKET + (index)))
 
-f32 xglCos(f32 angle);
+float xglCos(float angle);
 
 static inline void radialBlurCopySet(s32 blendFix, s32 blendMode, s32 left, s32 top, s32 right,
                                      s32 bottom) {
@@ -6184,7 +6184,7 @@ typedef struct BlurTintParams {
     u8 blendMode; /* +0x14 */
 } BlurTintParams;
 
-u64 func_003098D0(f32 value);
+u64 __fixunssfdi(f32 value);
 
 /* Screen filter 34, COLOR in the game's filter name list.
  * Draws a copy of the camera window tinted with the red, green and blue fields of tint into the display page. The
@@ -6214,10 +6214,10 @@ void filterColorDraw(BlurTintParams *tint, XglPacket *packet) {
     sceVif1PkOpenDirectHLCode(packet, 0);
     gifStateReset();
     drawBuffers = &gRenderStateBlock;
-    scissorLow = func_003098D0(camera->screen.window.vector.x);
-    scissorLow |= func_003098D0(camera->screen.window.vector.w) << 48;
-    scissorHigh = func_003098D0(camera->screen.window.vector.y) << 32;
-    scissorHigh |= func_003098D0(camera->screen.window.vector.z) << 16;
+    scissorLow = __fixunssfdi(camera->screen.window.vector.x);
+    scissorLow |= __fixunssfdi(camera->screen.window.vector.w) << 48;
+    scissorHigh = __fixunssfdi(camera->screen.window.vector.y) << 32;
+    scissorHigh |= __fixunssfdi(camera->screen.window.vector.z) << 16;
     gifStateAddReg(GS_SCISSOR_1, scissorLow | scissorHigh);
     gifStateAddReg(GS_TEXFLUSH, 0);
     gifStateAddReg(GS_FBA_1, 0);

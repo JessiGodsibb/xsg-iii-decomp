@@ -188,7 +188,7 @@ void xglPacketScratchBegin(void);
 void xglPacketScratchGetBatch(void **quadsOut, s32 **countOut);
 void xglPacketScratchFlush(void);
 void *memset(void *dst, int value, unsigned int size);
-unsigned long func_003098D0(f32 value);
+unsigned long __fixunssfdi(f32 value);
 
 /* The 50-doubleword GIF packet template that scratchTextureBatchEmit patches and copies out. */
 typedef struct ScratchPacket {
@@ -229,7 +229,7 @@ void scratchTextureBatchEmit(TextureRef *textureRef, ScreenOffset *quadOrigin, f
     }
     tintWord = gScratchPacketTemplate[12];
     gScratchPacketTemplate[40] = tintWord;
-    alphaByte = func_003098D0(intensity * 128.0f);
+    alphaByte = __fixunssfdi(intensity * 128.0f);
     gScratchPacketTemplate[22] = tintWord | (alphaByte << 24);
 
     memset(quadCoords, 0, 16);

@@ -1815,7 +1815,7 @@ typedef struct NativeMethodEntry {
 
 NativeMethodEntry *nativeMethodEntryFind(s32 index);
 
-void func_001B5C68(short methodSlot);
+void gameOverGetEntry(short methodSlot);
 
 s32 func_001CAFD8(s32 firstNativeArg, s32 secondNativeArg) {
     NativeMethodEntry *methodEntry;
@@ -1831,7 +1831,7 @@ s32 func_001CAFD8(s32 firstNativeArg, s32 secondNativeArg) {
     nativeArgs.thirdNativeArg = methodEntry->methodSlot;
     invokeResult = kindFourSlotCreate(&nativeArgs.firstNativeArg);
     if (invokeResult != 0) {
-        func_001B5C68(methodEntry->methodSlot);
+        gameOverGetEntry(methodEntry->methodSlot);
     }
     return invokeResult;
 }

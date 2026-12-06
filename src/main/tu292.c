@@ -30,7 +30,7 @@ typedef struct TextPacket5 {
     unsigned char packetBytes[5];
 } TextPacket5;
 
-void func_0030E3D0(s8 *dest, const void *source);
+void strcat(s8 *dest, const void *source);
 s8 *func_0030E4FC(s8 *, int);
 s8 *textSkipTag(s8 *text);
 s8 *textWriteKTag(s8 *packetOut, s8 *text);
@@ -58,7 +58,7 @@ void textDrawPacket(s8 *packetOut, s8 *textCursor, s8 *textEnd, s8 *window) {
         *(TextPacket60 *) packetOut = *(TextPacket60 *) textHeaderPacketMovie;
     }
     if ((*(unsigned char *) &gTextSingletonIdDraw) != 0) {
-        func_0030E3D0(packetOut, (const unsigned int *) &textDebugIdPacket);
+        strcat(packetOut, (const unsigned int *) &textDebugIdPacket);
     }
     packetOut = func_0030E4FC(packetOut, 0);
     if (textCursor < textEnd) {
@@ -125,12 +125,12 @@ void textDrawBracketTag(TextTemplate *packetOut, s8 *text) {
         *(TextPacket5 *) packetOut = *(TextPacket5 *) textMovieTemplatePacket;
     }
     if ((*(unsigned char *) &gTextSingletonIdDraw) != 0) {
-        func_0030E3D0((s8 *) packetOut, textDebugIdTemplate);
+        strcat((s8 *) packetOut, textDebugIdTemplate);
     }
     closeBracket = textFindCloseBracket(text);
     savedByte = *closeBracket;
     *closeBracket = 0;
-    func_0030E3D0((s8 *) packetOut, text);
+    strcat((s8 *) packetOut, text);
     *closeBracket = savedByte;
 }
 
@@ -292,7 +292,15 @@ void packetBufferSetCurrent(PacketEntry *writeCursor) {
     }
 }
 
-u32 func_00273308(u32 position, s32 mode, PacketSpanBuffer *buffer, s32 advance);
+typedef struct PacketSpanBufferView {
+    short unk00;
+    u8 windowMode;
+    u8 unk03;
+    u8 unk04;
+    u8 windowBytes[7];
+} PacketSpanBufferView;
+
+s8 *packetSpanAdvance(s8 *cursor, s8 *end, PacketSpanBufferView *view, s32 advance);
 void *memset(void *destination, int value, unsigned int count);
 
 u32 packetSpanUpdate(u32 position, s32 windowMode, PacketSpanBuffer *window, s32 advance) {
@@ -305,7 +313,7 @@ u32 packetSpanUpdate(u32 position, s32 windowMode, PacketSpanBuffer *window, s32
     windowStart = window->windowBytes;
     startPosition = position;
     window->unk04 = 0;
-    limit = func_00273308(position, windowMode, window, advance);
+    limit = (u32) packetSpanAdvance((s8 *) position, (s8 *) windowMode, (PacketSpanBufferView *) window, advance);
     if (window->windowMode == 0) {
         memset(windowStart, 0, 7);
     } else if (startPosition < limit) {
@@ -471,15 +479,56 @@ s8 *textWriteLRPacket(s8 *packetOut) {
     return func_0030E4FC(packetOut, 0);
 }
 
-INCLUDE_ASM("asm/main/nonmatchings/tu292", func_00273308);
+extern s8 *textScanTags(s8 *scanText, s8 *scanEnd, PacketSpanBufferView *windowView, s32 mode);
+s32 packetTableGet(s32 packetTableKey);
+extern s32 gPacketSpanStepTable[4];
 
-typedef struct PacketSpanBufferView {
-    short unk00;
-    u8 windowMode;
-    u8 unk03;
-    u8 unk04;
-    u8 windowBytes[7];
-} PacketSpanBufferView;
+/* Advances the text cursor over one window step: skips <w> tags, copies the text units into the window and
+ * returns the stop position. The window count unk00 is reduced by the table entry gPacketSpanStepTable[advance]. */
+s8 *packetSpanAdvance(s8 *cursor, s8 *end, PacketSpanBufferView *view, s32 advance) {
+    s32 currentChar;
+    extern s8 *textSkipTag(s8 * text);
+
+    if (view->unk03 != 0) {
+        return cursor;
+    }
+    if (cursor >= end) {
+        view->unk00 = 0;
+        return end;
+    }
+    view->unk00 -= *(unsigned short *) &gPacketSpanStepTable[advance];
+    if (advance == 2 && (short) view->unk00 > 0) {
+        view->unk00 = 0;
+    }
+    if (view->windowMode != 0 && (short) view->unk00 > 0) {
+        return cursor;
+    }
+    if (*cursor == 0) {
+        view->unk00 = 0;
+        return cursor;
+    }
+    do {
+        currentChar = *cursor;
+        if (currentChar == '<') {
+            if (cursor[1] == 'w') {
+                cursor = textSkipTag(cursor);
+            }
+        }
+        if (currentChar != '<' || *cursor != currentChar) {
+            cursor = (s8 *) xglFontCopyTextUnit(0, cursor, 0);
+            view->unk00 += packetTableGet(view->windowMode);
+        }
+        cursor = textScanTags(cursor, end, view, advance);
+        if (cursor >= end) {
+            view->unk00 = 0;
+            return end;
+        }
+    } while (view->windowMode == 0 || (view->unk00 <= 0 && view->unk03 == 0));
+    if (advance == 2 && (short) (unsigned short) view->unk00 > 0) {
+        view->unk00 = 0;
+    }
+    return cursor;
+}
 
 void packetEntryAppend(s32 wordToAppend);
 
@@ -641,7 +690,7 @@ u32 textEmptyWindowTag = 0;
 /* .data: the pointer table of textWindowTagWrite (entries point at the tables above). */
 const u32 *textWindowTagStrings[6] = { &textEmptyWindowTag, textWindowTagStrA, textWindowTagStrB, textWindowTagStrC, textWindowTagStrC, 0 };
 
-s32 D_003E3CF8[4] = {
+s32 gPacketSpanStepTable[4] = {
     20, 60, 20, 0
 };
 
@@ -650,6 +699,6 @@ s32 D_003E3D08[10] = {
     45, 150
 };
 
-u32 D_003E3D30[4] = { 0, 0, 0, 0 };
+u32 gMovieParams[4] = { 0, 0, 0, 0 };
 
 PacketEntry *packetWriteCursor = 0;

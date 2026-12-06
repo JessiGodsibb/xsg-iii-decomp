@@ -7,7 +7,7 @@
   "version": "2.96-ee-001003-1",
   "dir": "tool:ee-gcc2.96-realconv-lp7",
   "sha256": {
-   "cc1": "39753b8d82b797e34286cde19dd7ee0fc101b1f7e2ec930205eca81547abc237"
+   "cc1": "f34429986ff9cb2e1a6a6d1c22eb631e78de3dd88bf91267f9e06a0dcb08c7c0"
   },
   "source": "pinned release"
  },
@@ -50,7 +50,7 @@
       "version": "2.96-ee-001003-1",
       "dir": "tool:ee-gcc2.96-realconv-lp7",
       "sha256": {
-       "cc1": "39753b8d82b797e34286cde19dd7ee0fc101b1f7e2ec930205eca81547abc237"
+       "cc1": "f34429986ff9cb2e1a6a6d1c22eb631e78de3dd88bf91267f9e06a0dcb08c7c0"
       },
       "source": "pinned release"
      },
@@ -107,7 +107,7 @@
       "version": "2.96-ee-001003-1",
       "dir": "tool:ee-gcc2.96-realconv-lp7",
       "sha256": {
-       "cc1": "39753b8d82b797e34286cde19dd7ee0fc101b1f7e2ec930205eca81547abc237"
+       "cc1": "f34429986ff9cb2e1a6a6d1c22eb631e78de3dd88bf91267f9e06a0dcb08c7c0"
       },
       "source": "pinned release"
      },
@@ -172,7 +172,7 @@
       "version": "2.96-ee-001003-1",
       "dir": "tool:ee-gcc2.96-realconv-lp7",
       "sha256": {
-       "cc1": "39753b8d82b797e34286cde19dd7ee0fc101b1f7e2ec930205eca81547abc237"
+       "cc1": "f34429986ff9cb2e1a6a6d1c22eb631e78de3dd88bf91267f9e06a0dcb08c7c0"
       },
       "source": "pinned release"
      },
@@ -238,7 +238,7 @@
       "version": "2.96-ee-001003-1",
       "dir": "tool:ee-gcc2.96-realconv-lp7",
       "sha256": {
-       "cc1": "39753b8d82b797e34286cde19dd7ee0fc101b1f7e2ec930205eca81547abc237"
+       "cc1": "f34429986ff9cb2e1a6a6d1c22eb631e78de3dd88bf91267f9e06a0dcb08c7c0"
       },
       "source": "pinned release"
      },
@@ -299,7 +299,7 @@
       "version": "2.96-ee-001003-1",
       "dir": "tool:ee-gcc2.96-realconv-lp7",
       "sha256": {
-       "cc1": "39753b8d82b797e34286cde19dd7ee0fc101b1f7e2ec930205eca81547abc237"
+       "cc1": "f34429986ff9cb2e1a6a6d1c22eb631e78de3dd88bf91267f9e06a0dcb08c7c0"
       },
       "source": "pinned release"
      },
@@ -388,7 +388,7 @@
       "version": "2.96-ee-001003-1",
       "dir": "tool:ee-gcc2.96-realconv-lp7",
       "sha256": {
-       "cc1": "39753b8d82b797e34286cde19dd7ee0fc101b1f7e2ec930205eca81547abc237"
+       "cc1": "f34429986ff9cb2e1a6a6d1c22eb631e78de3dd88bf91267f9e06a0dcb08c7c0"
       },
       "source": "pinned release"
      },
@@ -456,7 +456,7 @@
       "version": "2.96-ee-001003-1",
       "dir": "tool:ee-gcc2.96-realconv-lp7",
       "sha256": {
-       "cc1": "39753b8d82b797e34286cde19dd7ee0fc101b1f7e2ec930205eca81547abc237"
+       "cc1": "f34429986ff9cb2e1a6a6d1c22eb631e78de3dd88bf91267f9e06a0dcb08c7c0"
       },
       "source": "pinned release"
      },
@@ -546,7 +546,7 @@
       "version": "2.96-ee-001003-1",
       "dir": "tool:ee-gcc2.96-realconv-lp7",
       "sha256": {
-       "cc1": "39753b8d82b797e34286cde19dd7ee0fc101b1f7e2ec930205eca81547abc237"
+       "cc1": "f34429986ff9cb2e1a6a6d1c22eb631e78de3dd88bf91267f9e06a0dcb08c7c0"
       },
       "source": "pinned release"
      },
@@ -607,7 +607,7 @@
       "version": "2.96-ee-001003-1",
       "dir": "tool:ee-gcc2.96-realconv-lp7",
       "sha256": {
-       "cc1": "39753b8d82b797e34286cde19dd7ee0fc101b1f7e2ec930205eca81547abc237"
+       "cc1": "f34429986ff9cb2e1a6a6d1c22eb631e78de3dd88bf91267f9e06a0dcb08c7c0"
       },
       "source": "pinned release"
      },
@@ -666,7 +666,7 @@
       "version": "2.96-ee-001003-1",
       "dir": "tool:ee-gcc2.96-realconv-lp7",
       "sha256": {
-       "cc1": "39753b8d82b797e34286cde19dd7ee0fc101b1f7e2ec930205eca81547abc237"
+       "cc1": "f34429986ff9cb2e1a6a6d1c22eb631e78de3dd88bf91267f9e06a0dcb08c7c0"
       },
       "source": "pinned release"
      },
@@ -728,7 +728,7 @@
       "version": "2.96-ee-001003-1",
       "dir": "tool:ee-gcc2.96-realconv-lp7",
       "sha256": {
-       "cc1": "39753b8d82b797e34286cde19dd7ee0fc101b1f7e2ec930205eca81547abc237"
+       "cc1": "f34429986ff9cb2e1a6a6d1c22eb631e78de3dd88bf91267f9e06a0dcb08c7c0"
       },
       "source": "pinned release"
      },
@@ -790,7 +790,7 @@
       "version": "2.96-ee-001003-1",
       "dir": "tool:ee-gcc2.96-realconv-lp7",
       "sha256": {
-       "cc1": "39753b8d82b797e34286cde19dd7ee0fc101b1f7e2ec930205eca81547abc237"
+       "cc1": "f34429986ff9cb2e1a6a6d1c22eb631e78de3dd88bf91267f9e06a0dcb08c7c0"
       },
       "source": "pinned release"
      },
@@ -854,7 +854,7 @@
       "version": "2.96-ee-001003-1",
       "dir": "tool:ee-gcc2.96-realconv-lp7",
       "sha256": {
-       "cc1": "39753b8d82b797e34286cde19dd7ee0fc101b1f7e2ec930205eca81547abc237"
+       "cc1": "f34429986ff9cb2e1a6a6d1c22eb631e78de3dd88bf91267f9e06a0dcb08c7c0"
       },
       "source": "pinned release"
      },
@@ -938,7 +938,7 @@
       "version": "2.96-ee-001003-1",
       "dir": "tool:ee-gcc2.96-realconv-lp7",
       "sha256": {
-       "cc1": "39753b8d82b797e34286cde19dd7ee0fc101b1f7e2ec930205eca81547abc237"
+       "cc1": "f34429986ff9cb2e1a6a6d1c22eb631e78de3dd88bf91267f9e06a0dcb08c7c0"
       },
       "source": "pinned release"
      },
@@ -1013,7 +1013,7 @@
       "version": "2.96-ee-001003-1",
       "dir": "tool:ee-gcc2.96-realconv-lp7",
       "sha256": {
-       "cc1": "39753b8d82b797e34286cde19dd7ee0fc101b1f7e2ec930205eca81547abc237"
+       "cc1": "f34429986ff9cb2e1a6a6d1c22eb631e78de3dd88bf91267f9e06a0dcb08c7c0"
       },
       "source": "pinned release"
      },
@@ -1081,7 +1081,7 @@
       "version": "2.96-ee-001003-1",
       "dir": "tool:ee-gcc2.96-realconv-lp7",
       "sha256": {
-       "cc1": "39753b8d82b797e34286cde19dd7ee0fc101b1f7e2ec930205eca81547abc237"
+       "cc1": "f34429986ff9cb2e1a6a6d1c22eb631e78de3dd88bf91267f9e06a0dcb08c7c0"
       },
       "source": "pinned release"
      },
@@ -1162,7 +1162,7 @@
       "version": "2.96-ee-001003-1",
       "dir": "tool:ee-gcc2.96-realconv-lp7",
       "sha256": {
-       "cc1": "39753b8d82b797e34286cde19dd7ee0fc101b1f7e2ec930205eca81547abc237"
+       "cc1": "f34429986ff9cb2e1a6a6d1c22eb631e78de3dd88bf91267f9e06a0dcb08c7c0"
       },
       "source": "pinned release"
      },
@@ -1222,7 +1222,7 @@
       "version": "2.96-ee-001003-1",
       "dir": "tool:ee-gcc2.96-realconv-lp7",
       "sha256": {
-       "cc1": "39753b8d82b797e34286cde19dd7ee0fc101b1f7e2ec930205eca81547abc237"
+       "cc1": "f34429986ff9cb2e1a6a6d1c22eb631e78de3dd88bf91267f9e06a0dcb08c7c0"
       },
       "source": "pinned release"
      },
@@ -1284,7 +1284,7 @@
       "version": "2.96-ee-001003-1",
       "dir": "tool:ee-gcc2.96-realconv-lp7",
       "sha256": {
-       "cc1": "39753b8d82b797e34286cde19dd7ee0fc101b1f7e2ec930205eca81547abc237"
+       "cc1": "f34429986ff9cb2e1a6a6d1c22eb631e78de3dd88bf91267f9e06a0dcb08c7c0"
       },
       "source": "pinned release"
      },
@@ -1350,7 +1350,7 @@
       "version": "2.96-ee-001003-1",
       "dir": "tool:ee-gcc2.96-realconv-lp7",
       "sha256": {
-       "cc1": "39753b8d82b797e34286cde19dd7ee0fc101b1f7e2ec930205eca81547abc237"
+       "cc1": "f34429986ff9cb2e1a6a6d1c22eb631e78de3dd88bf91267f9e06a0dcb08c7c0"
       },
       "source": "pinned release"
      },
@@ -1409,7 +1409,7 @@
       "version": "2.96-ee-001003-1",
       "dir": "tool:ee-gcc2.96-realconv-lp7",
       "sha256": {
-       "cc1": "39753b8d82b797e34286cde19dd7ee0fc101b1f7e2ec930205eca81547abc237"
+       "cc1": "f34429986ff9cb2e1a6a6d1c22eb631e78de3dd88bf91267f9e06a0dcb08c7c0"
       },
       "source": "pinned release"
      },
@@ -1488,7 +1488,7 @@
       "version": "2.96-ee-001003-1",
       "dir": "tool:ee-gcc2.96-realconv-lp7",
       "sha256": {
-       "cc1": "39753b8d82b797e34286cde19dd7ee0fc101b1f7e2ec930205eca81547abc237"
+       "cc1": "f34429986ff9cb2e1a6a6d1c22eb631e78de3dd88bf91267f9e06a0dcb08c7c0"
       },
       "source": "pinned release"
      },
@@ -1565,7 +1565,7 @@
       "version": "2.96-ee-001003-1",
       "dir": "tool:ee-gcc2.96-realconv-lp7",
       "sha256": {
-       "cc1": "39753b8d82b797e34286cde19dd7ee0fc101b1f7e2ec930205eca81547abc237"
+       "cc1": "f34429986ff9cb2e1a6a6d1c22eb631e78de3dd88bf91267f9e06a0dcb08c7c0"
       },
       "source": "pinned release"
      },
@@ -1627,7 +1627,7 @@
       "version": "2.96-ee-001003-1",
       "dir": "tool:ee-gcc2.96-realconv-lp7",
       "sha256": {
-       "cc1": "39753b8d82b797e34286cde19dd7ee0fc101b1f7e2ec930205eca81547abc237"
+       "cc1": "f34429986ff9cb2e1a6a6d1c22eb631e78de3dd88bf91267f9e06a0dcb08c7c0"
       },
       "source": "pinned release"
      },
@@ -1708,7 +1708,7 @@
       "version": "2.96-ee-001003-1",
       "dir": "tool:ee-gcc2.96-realconv-lp7",
       "sha256": {
-       "cc1": "39753b8d82b797e34286cde19dd7ee0fc101b1f7e2ec930205eca81547abc237"
+       "cc1": "f34429986ff9cb2e1a6a6d1c22eb631e78de3dd88bf91267f9e06a0dcb08c7c0"
       },
       "source": "pinned release"
      },
@@ -1771,7 +1771,7 @@
       "version": "2.96-ee-001003-1",
       "dir": "tool:ee-gcc2.96-realconv-lp7",
       "sha256": {
-       "cc1": "39753b8d82b797e34286cde19dd7ee0fc101b1f7e2ec930205eca81547abc237"
+       "cc1": "f34429986ff9cb2e1a6a6d1c22eb631e78de3dd88bf91267f9e06a0dcb08c7c0"
       },
       "source": "pinned release"
      },
@@ -1846,7 +1846,7 @@
       "version": "2.96-ee-001003-1",
       "dir": "tool:ee-gcc2.96-realconv-lp7",
       "sha256": {
-       "cc1": "39753b8d82b797e34286cde19dd7ee0fc101b1f7e2ec930205eca81547abc237"
+       "cc1": "f34429986ff9cb2e1a6a6d1c22eb631e78de3dd88bf91267f9e06a0dcb08c7c0"
       },
       "source": "pinned release"
      },
@@ -1905,7 +1905,7 @@
       "version": "2.96-ee-001003-1",
       "dir": "tool:ee-gcc2.96-realconv-lp7",
       "sha256": {
-       "cc1": "39753b8d82b797e34286cde19dd7ee0fc101b1f7e2ec930205eca81547abc237"
+       "cc1": "f34429986ff9cb2e1a6a6d1c22eb631e78de3dd88bf91267f9e06a0dcb08c7c0"
       },
       "source": "pinned release"
      },
@@ -1972,7 +1972,7 @@
       "version": "2.96-ee-001003-1",
       "dir": "tool:ee-gcc2.96-realconv-lp7",
       "sha256": {
-       "cc1": "39753b8d82b797e34286cde19dd7ee0fc101b1f7e2ec930205eca81547abc237"
+       "cc1": "f34429986ff9cb2e1a6a6d1c22eb631e78de3dd88bf91267f9e06a0dcb08c7c0"
       },
       "source": "pinned release"
      },
@@ -2037,7 +2037,7 @@
       "version": "2.96-ee-001003-1",
       "dir": "tool:ee-gcc2.96-realconv-lp7",
       "sha256": {
-       "cc1": "39753b8d82b797e34286cde19dd7ee0fc101b1f7e2ec930205eca81547abc237"
+       "cc1": "f34429986ff9cb2e1a6a6d1c22eb631e78de3dd88bf91267f9e06a0dcb08c7c0"
       },
       "source": "pinned release"
      },
@@ -2097,7 +2097,7 @@
       "version": "2.96-ee-001003-1",
       "dir": "tool:ee-gcc2.96-realconv-lp7",
       "sha256": {
-       "cc1": "39753b8d82b797e34286cde19dd7ee0fc101b1f7e2ec930205eca81547abc237"
+       "cc1": "f34429986ff9cb2e1a6a6d1c22eb631e78de3dd88bf91267f9e06a0dcb08c7c0"
       },
       "source": "pinned release"
      },
@@ -2158,7 +2158,7 @@
       "version": "2.96-ee-001003-1",
       "dir": "tool:ee-gcc2.96-realconv-lp7",
       "sha256": {
-       "cc1": "39753b8d82b797e34286cde19dd7ee0fc101b1f7e2ec930205eca81547abc237"
+       "cc1": "f34429986ff9cb2e1a6a6d1c22eb631e78de3dd88bf91267f9e06a0dcb08c7c0"
       },
       "source": "pinned release"
      },
@@ -2224,7 +2224,7 @@
       "version": "2.96-ee-001003-1",
       "dir": "tool:ee-gcc2.96-realconv-lp7",
       "sha256": {
-       "cc1": "39753b8d82b797e34286cde19dd7ee0fc101b1f7e2ec930205eca81547abc237"
+       "cc1": "f34429986ff9cb2e1a6a6d1c22eb631e78de3dd88bf91267f9e06a0dcb08c7c0"
       },
       "source": "pinned release"
      },
@@ -2284,7 +2284,7 @@
       "version": "2.96-ee-001003-1",
       "dir": "tool:ee-gcc2.96-realconv-lp7",
       "sha256": {
-       "cc1": "39753b8d82b797e34286cde19dd7ee0fc101b1f7e2ec930205eca81547abc237"
+       "cc1": "f34429986ff9cb2e1a6a6d1c22eb631e78de3dd88bf91267f9e06a0dcb08c7c0"
       },
       "source": "pinned release"
      },
@@ -2364,7 +2364,7 @@
       "version": "2.96-ee-001003-1",
       "dir": "tool:ee-gcc2.96-realconv-lp7",
       "sha256": {
-       "cc1": "39753b8d82b797e34286cde19dd7ee0fc101b1f7e2ec930205eca81547abc237"
+       "cc1": "f34429986ff9cb2e1a6a6d1c22eb631e78de3dd88bf91267f9e06a0dcb08c7c0"
       },
       "source": "pinned release"
      },
@@ -2441,7 +2441,7 @@
       "version": "2.96-ee-001003-1",
       "dir": "tool:ee-gcc2.96-realconv-lp7",
       "sha256": {
-       "cc1": "39753b8d82b797e34286cde19dd7ee0fc101b1f7e2ec930205eca81547abc237"
+       "cc1": "f34429986ff9cb2e1a6a6d1c22eb631e78de3dd88bf91267f9e06a0dcb08c7c0"
       },
       "source": "pinned release"
      },
@@ -2500,7 +2500,7 @@
       "version": "2.96-ee-001003-1",
       "dir": "tool:ee-gcc2.96-realconv-lp7",
       "sha256": {
-       "cc1": "39753b8d82b797e34286cde19dd7ee0fc101b1f7e2ec930205eca81547abc237"
+       "cc1": "f34429986ff9cb2e1a6a6d1c22eb631e78de3dd88bf91267f9e06a0dcb08c7c0"
       },
       "source": "pinned release"
      },
@@ -2559,7 +2559,7 @@
       "version": "2.96-ee-001003-1",
       "dir": "tool:ee-gcc2.96-realconv-lp7",
       "sha256": {
-       "cc1": "39753b8d82b797e34286cde19dd7ee0fc101b1f7e2ec930205eca81547abc237"
+       "cc1": "f34429986ff9cb2e1a6a6d1c22eb631e78de3dd88bf91267f9e06a0dcb08c7c0"
       },
       "source": "pinned release"
      },
@@ -2620,7 +2620,7 @@
       "version": "2.96-ee-001003-1",
       "dir": "tool:ee-gcc2.96-realconv-lp7",
       "sha256": {
-       "cc1": "39753b8d82b797e34286cde19dd7ee0fc101b1f7e2ec930205eca81547abc237"
+       "cc1": "f34429986ff9cb2e1a6a6d1c22eb631e78de3dd88bf91267f9e06a0dcb08c7c0"
       },
       "source": "pinned release"
      },
@@ -2683,7 +2683,7 @@
       "version": "2.96-ee-001003-1",
       "dir": "tool:ee-gcc2.96-realconv-lp7",
       "sha256": {
-       "cc1": "39753b8d82b797e34286cde19dd7ee0fc101b1f7e2ec930205eca81547abc237"
+       "cc1": "f34429986ff9cb2e1a6a6d1c22eb631e78de3dd88bf91267f9e06a0dcb08c7c0"
       },
       "source": "pinned release"
      },
@@ -2743,7 +2743,7 @@
       "version": "2.96-ee-001003-1",
       "dir": "tool:ee-gcc2.96-realconv-lp7",
       "sha256": {
-       "cc1": "39753b8d82b797e34286cde19dd7ee0fc101b1f7e2ec930205eca81547abc237"
+       "cc1": "f34429986ff9cb2e1a6a6d1c22eb631e78de3dd88bf91267f9e06a0dcb08c7c0"
       },
       "source": "pinned release"
      },
@@ -2811,7 +2811,7 @@
       "version": "2.96-ee-001003-1",
       "dir": "tool:ee-gcc2.96-realconv-lp7",
       "sha256": {
-       "cc1": "39753b8d82b797e34286cde19dd7ee0fc101b1f7e2ec930205eca81547abc237"
+       "cc1": "f34429986ff9cb2e1a6a6d1c22eb631e78de3dd88bf91267f9e06a0dcb08c7c0"
       },
       "source": "pinned release"
      },
@@ -2871,7 +2871,7 @@
       "version": "2.96-ee-001003-1",
       "dir": "tool:ee-gcc2.96-realconv-lp7",
       "sha256": {
-       "cc1": "39753b8d82b797e34286cde19dd7ee0fc101b1f7e2ec930205eca81547abc237"
+       "cc1": "f34429986ff9cb2e1a6a6d1c22eb631e78de3dd88bf91267f9e06a0dcb08c7c0"
       },
       "source": "pinned release"
      },
@@ -2936,7 +2936,7 @@
       "version": "2.96-ee-001003-1",
       "dir": "tool:ee-gcc2.96-realconv-lp7",
       "sha256": {
-       "cc1": "39753b8d82b797e34286cde19dd7ee0fc101b1f7e2ec930205eca81547abc237"
+       "cc1": "f34429986ff9cb2e1a6a6d1c22eb631e78de3dd88bf91267f9e06a0dcb08c7c0"
       },
       "source": "pinned release"
      },
@@ -3002,7 +3002,7 @@
       "version": "2.96-ee-001003-1",
       "dir": "tool:ee-gcc2.96-realconv-lp7",
       "sha256": {
-       "cc1": "39753b8d82b797e34286cde19dd7ee0fc101b1f7e2ec930205eca81547abc237"
+       "cc1": "f34429986ff9cb2e1a6a6d1c22eb631e78de3dd88bf91267f9e06a0dcb08c7c0"
       },
       "source": "pinned release"
      },
@@ -3064,7 +3064,7 @@
       "version": "2.96-ee-001003-1",
       "dir": "tool:ee-gcc2.96-realconv-lp7",
       "sha256": {
-       "cc1": "39753b8d82b797e34286cde19dd7ee0fc101b1f7e2ec930205eca81547abc237"
+       "cc1": "f34429986ff9cb2e1a6a6d1c22eb631e78de3dd88bf91267f9e06a0dcb08c7c0"
       },
       "source": "pinned release"
      },
@@ -3128,7 +3128,7 @@
       "version": "2.96-ee-001003-1",
       "dir": "tool:ee-gcc2.96-realconv-lp7",
       "sha256": {
-       "cc1": "39753b8d82b797e34286cde19dd7ee0fc101b1f7e2ec930205eca81547abc237"
+       "cc1": "f34429986ff9cb2e1a6a6d1c22eb631e78de3dd88bf91267f9e06a0dcb08c7c0"
       },
       "source": "pinned release"
      },
@@ -3204,7 +3204,7 @@
       "version": "2.96-ee-001003-1",
       "dir": "tool:ee-gcc2.96-realconv-lp7",
       "sha256": {
-       "cc1": "39753b8d82b797e34286cde19dd7ee0fc101b1f7e2ec930205eca81547abc237"
+       "cc1": "f34429986ff9cb2e1a6a6d1c22eb631e78de3dd88bf91267f9e06a0dcb08c7c0"
       },
       "source": "pinned release"
      },
@@ -3296,7 +3296,7 @@
       "version": "2.96-ee-001003-1",
       "dir": "tool:ee-gcc2.96-realconv-lp7",
       "sha256": {
-       "cc1": "39753b8d82b797e34286cde19dd7ee0fc101b1f7e2ec930205eca81547abc237"
+       "cc1": "f34429986ff9cb2e1a6a6d1c22eb631e78de3dd88bf91267f9e06a0dcb08c7c0"
       },
       "source": "pinned release"
      },
@@ -3365,7 +3365,7 @@
       "version": "2.96-ee-001003-1",
       "dir": "tool:ee-gcc2.96-realconv-lp7",
       "sha256": {
-       "cc1": "39753b8d82b797e34286cde19dd7ee0fc101b1f7e2ec930205eca81547abc237"
+       "cc1": "f34429986ff9cb2e1a6a6d1c22eb631e78de3dd88bf91267f9e06a0dcb08c7c0"
       },
       "source": "pinned release"
      },
@@ -3431,7 +3431,7 @@
       "version": "2.96-ee-001003-1",
       "dir": "tool:ee-gcc2.96-realconv-lp7",
       "sha256": {
-       "cc1": "39753b8d82b797e34286cde19dd7ee0fc101b1f7e2ec930205eca81547abc237"
+       "cc1": "f34429986ff9cb2e1a6a6d1c22eb631e78de3dd88bf91267f9e06a0dcb08c7c0"
       },
       "source": "pinned release"
      },
@@ -3490,7 +3490,7 @@
       "version": "2.96-ee-001003-1",
       "dir": "tool:ee-gcc2.96-realconv-lp7",
       "sha256": {
-       "cc1": "39753b8d82b797e34286cde19dd7ee0fc101b1f7e2ec930205eca81547abc237"
+       "cc1": "f34429986ff9cb2e1a6a6d1c22eb631e78de3dd88bf91267f9e06a0dcb08c7c0"
       },
       "source": "pinned release"
      },
@@ -3574,7 +3574,7 @@
       "version": "2.96-ee-001003-1",
       "dir": "tool:ee-gcc2.96-realconv-lp7",
       "sha256": {
-       "cc1": "39753b8d82b797e34286cde19dd7ee0fc101b1f7e2ec930205eca81547abc237"
+       "cc1": "f34429986ff9cb2e1a6a6d1c22eb631e78de3dd88bf91267f9e06a0dcb08c7c0"
       },
       "source": "pinned release"
      },
@@ -3638,7 +3638,7 @@
       "version": "2.96-ee-001003-1",
       "dir": "tool:ee-gcc2.96-realconv-lp7",
       "sha256": {
-       "cc1": "39753b8d82b797e34286cde19dd7ee0fc101b1f7e2ec930205eca81547abc237"
+       "cc1": "f34429986ff9cb2e1a6a6d1c22eb631e78de3dd88bf91267f9e06a0dcb08c7c0"
       },
       "source": "pinned release"
      },
@@ -3708,7 +3708,7 @@
       "version": "2.96-ee-001003-1",
       "dir": "tool:ee-gcc2.96-realconv-lp7",
       "sha256": {
-       "cc1": "39753b8d82b797e34286cde19dd7ee0fc101b1f7e2ec930205eca81547abc237"
+       "cc1": "f34429986ff9cb2e1a6a6d1c22eb631e78de3dd88bf91267f9e06a0dcb08c7c0"
       },
       "source": "pinned release"
      },
@@ -3767,7 +3767,7 @@
       "version": "2.96-ee-001003-1",
       "dir": "tool:ee-gcc2.96-realconv-lp7",
       "sha256": {
-       "cc1": "39753b8d82b797e34286cde19dd7ee0fc101b1f7e2ec930205eca81547abc237"
+       "cc1": "f34429986ff9cb2e1a6a6d1c22eb631e78de3dd88bf91267f9e06a0dcb08c7c0"
       },
       "source": "pinned release"
      },
@@ -3826,7 +3826,7 @@
       "version": "2.96-ee-001003-1",
       "dir": "tool:ee-gcc2.96-realconv-lp7",
       "sha256": {
-       "cc1": "39753b8d82b797e34286cde19dd7ee0fc101b1f7e2ec930205eca81547abc237"
+       "cc1": "f34429986ff9cb2e1a6a6d1c22eb631e78de3dd88bf91267f9e06a0dcb08c7c0"
       },
       "source": "pinned release"
      },
@@ -3897,7 +3897,7 @@
       "version": "2.96-ee-001003-1",
       "dir": "tool:ee-gcc2.96-realconv-lp7",
       "sha256": {
-       "cc1": "39753b8d82b797e34286cde19dd7ee0fc101b1f7e2ec930205eca81547abc237"
+       "cc1": "f34429986ff9cb2e1a6a6d1c22eb631e78de3dd88bf91267f9e06a0dcb08c7c0"
       },
       "source": "pinned release"
      },
@@ -3961,7 +3961,7 @@
       "version": "2.96-ee-001003-1",
       "dir": "tool:ee-gcc2.96-realconv-lp7",
       "sha256": {
-       "cc1": "39753b8d82b797e34286cde19dd7ee0fc101b1f7e2ec930205eca81547abc237"
+       "cc1": "f34429986ff9cb2e1a6a6d1c22eb631e78de3dd88bf91267f9e06a0dcb08c7c0"
       },
       "source": "pinned release"
      },
@@ -4030,7 +4030,7 @@
       "version": "2.96-ee-001003-1",
       "dir": "tool:ee-gcc2.96-realconv-lp7",
       "sha256": {
-       "cc1": "39753b8d82b797e34286cde19dd7ee0fc101b1f7e2ec930205eca81547abc237"
+       "cc1": "f34429986ff9cb2e1a6a6d1c22eb631e78de3dd88bf91267f9e06a0dcb08c7c0"
       },
       "source": "pinned release"
      },
@@ -4090,7 +4090,7 @@
       "version": "2.96-ee-001003-1",
       "dir": "tool:ee-gcc2.96-realconv-lp7",
       "sha256": {
-       "cc1": "39753b8d82b797e34286cde19dd7ee0fc101b1f7e2ec930205eca81547abc237"
+       "cc1": "f34429986ff9cb2e1a6a6d1c22eb631e78de3dd88bf91267f9e06a0dcb08c7c0"
       },
       "source": "pinned release"
      },
@@ -4155,7 +4155,7 @@
       "version": "2.96-ee-001003-1",
       "dir": "tool:ee-gcc2.96-realconv-lp7",
       "sha256": {
-       "cc1": "39753b8d82b797e34286cde19dd7ee0fc101b1f7e2ec930205eca81547abc237"
+       "cc1": "f34429986ff9cb2e1a6a6d1c22eb631e78de3dd88bf91267f9e06a0dcb08c7c0"
       },
       "source": "pinned release"
      },
@@ -4225,7 +4225,7 @@
       "version": "2.96-ee-001003-1",
       "dir": "tool:ee-gcc2.96-realconv-lp7",
       "sha256": {
-       "cc1": "39753b8d82b797e34286cde19dd7ee0fc101b1f7e2ec930205eca81547abc237"
+       "cc1": "f34429986ff9cb2e1a6a6d1c22eb631e78de3dd88bf91267f9e06a0dcb08c7c0"
       },
       "source": "pinned release"
      },
@@ -4248,7 +4248,7 @@
      "include_asm_files": [
       "asm/nonmatchings/ov02/calc/battleEntryNoop.s",
       "asm/nonmatchings/ov02/calc/battleEntrySlot.s",
-      "asm/nonmatchings/ov02/calc/func_00A98330.s",
+      "asm/nonmatchings/ov02/calc/battleEntriesLoadFromRecords.s",
       "asm/nonmatchings/ov02/calc/battleEntryLoadBase.s",
       "asm/nonmatchings/ov02/calc/unitSideInitEntry.s",
       "asm/nonmatchings/ov02/calc/battleEntryClearPools.s",
@@ -4297,7 +4297,7 @@
       "version": "2.96-ee-001003-1",
       "dir": "tool:ee-gcc2.96-realconv-lp7",
       "sha256": {
-       "cc1": "39753b8d82b797e34286cde19dd7ee0fc101b1f7e2ec930205eca81547abc237"
+       "cc1": "f34429986ff9cb2e1a6a6d1c22eb631e78de3dd88bf91267f9e06a0dcb08c7c0"
       },
       "source": "pinned release"
      },
@@ -4362,7 +4362,7 @@
       "version": "2.96-ee-001003-1",
       "dir": "tool:ee-gcc2.96-realconv-lp7",
       "sha256": {
-       "cc1": "39753b8d82b797e34286cde19dd7ee0fc101b1f7e2ec930205eca81547abc237"
+       "cc1": "f34429986ff9cb2e1a6a6d1c22eb631e78de3dd88bf91267f9e06a0dcb08c7c0"
       },
       "source": "pinned release"
      },
@@ -4386,7 +4386,7 @@
       "asm/nonmatchings/ov02/unit_cmd/unitPlayerCreate.s",
       "asm/nonmatchings/ov02/unit_cmd/unitEnemyCreate.s",
       "asm/nonmatchings/ov02/unit_cmd/unitCreate.s",
-      "asm/nonmatchings/ov02/unit_cmd/func_00A99390.s",
+      "asm/nonmatchings/ov02/unit_cmd/unitCreateActors.s",
       "asm/nonmatchings/ov02/unit_cmd/unitReleaseSoundAndResources.s",
       "asm/nonmatchings/ov02/unit_cmd/unitReleaseResources.s",
       "asm/nonmatchings/ov02/unit_cmd/unitTickCommandQueues.s",
@@ -4420,7 +4420,7 @@
       "asm/nonmatchings/ov02/unit_cmd/unitCmdSlotMotionStep.s",
       "asm/nonmatchings/ov02/unit_cmd/unitCmdWaitClearActive.s",
       "asm/nonmatchings/ov02/unit_cmd/unitCmdShortStep.s",
-      "asm/nonmatchings/ov02/unit_cmd/func_00A9A210.s",
+      "asm/nonmatchings/ov02/unit_cmd/unitCmdStartMotionSef.s",
       "asm/nonmatchings/ov02/unit_cmd/unitCmdStartCode.s",
       "asm/nonmatchings/ov02/unit_cmd/unitCmdPoseArrive.s",
       "asm/nonmatchings/ov02/unit_cmd/unitCmdClearActive.s",
@@ -4428,7 +4428,7 @@
       "asm/nonmatchings/ov02/unit_cmd/unitCmdSetupPhaseActor.s",
       "asm/nonmatchings/ov02/unit_cmd/unitCmdPlayCodeSound.s",
       "asm/nonmatchings/ov02/unit_cmd/unitCmdPlayOwnerSound.s",
-      "asm/nonmatchings/ov02/unit_cmd/func_00A9A8C0.s",
+      "asm/nonmatchings/ov02/unit_cmd/unitCmdPlayMotionAndWait.s",
       "asm/nonmatchings/ov02/unit_cmd/unitCmdResetPlacement.s"
      ],
      "accepted_asm_files": [],
@@ -4465,7 +4465,7 @@
       "version": "2.96-ee-001003-1",
       "dir": "tool:ee-gcc2.96-realconv-lp7",
       "sha256": {
-       "cc1": "39753b8d82b797e34286cde19dd7ee0fc101b1f7e2ec930205eca81547abc237"
+       "cc1": "f34429986ff9cb2e1a6a6d1c22eb631e78de3dd88bf91267f9e06a0dcb08c7c0"
       },
       "source": "pinned release"
      },
@@ -4528,7 +4528,7 @@
       "version": "2.96-ee-001003-1",
       "dir": "tool:ee-gcc2.96-realconv-lp7",
       "sha256": {
-       "cc1": "39753b8d82b797e34286cde19dd7ee0fc101b1f7e2ec930205eca81547abc237"
+       "cc1": "f34429986ff9cb2e1a6a6d1c22eb631e78de3dd88bf91267f9e06a0dcb08c7c0"
       },
       "source": "pinned release"
      },
@@ -4561,7 +4561,7 @@
       "asm/nonmatchings/ov02/kmisc/keysFindSegment.s",
       "asm/nonmatchings/ov02/kmisc/vectorRowsZero.s",
       "asm/nonmatchings/ov02/kmisc/vectorRowsInit.s",
-      "asm/nonmatchings/ov02/kmisc/func_00A9B5A8.s",
+      "asm/nonmatchings/ov02/kmisc/vectorRowsUpdate.s",
       "asm/nonmatchings/ov02/kmisc/scalarKeysInterpolate.s"
      ],
      "accepted_asm_files": [],
@@ -4598,7 +4598,7 @@
       "version": "2.96-ee-001003-1",
       "dir": "tool:ee-gcc2.96-realconv-lp7",
       "sha256": {
-       "cc1": "39753b8d82b797e34286cde19dd7ee0fc101b1f7e2ec930205eca81547abc237"
+       "cc1": "f34429986ff9cb2e1a6a6d1c22eb631e78de3dd88bf91267f9e06a0dcb08c7c0"
       },
       "source": "pinned release"
      },
@@ -4627,11 +4627,11 @@
       "asm/nonmatchings/ov02/ksprite/gsPacketAddLine3D.s",
       "asm/nonmatchings/ov02/ksprite/gsPacketAddStrip2D.s",
       "asm/nonmatchings/ov02/ksprite/gsPacketAddStrip3D.s",
-      "asm/nonmatchings/ov02/ksprite/func_00A9C330.s",
-      "asm/nonmatchings/ov02/ksprite/func_00A9C600.s",
-      "asm/nonmatchings/ov02/ksprite/func_00A9C918.s",
-      "asm/nonmatchings/ov02/ksprite/func_00A9CE98.s",
-      "asm/nonmatchings/ov02/ksprite/func_00A9D2E0.s",
+      "asm/nonmatchings/ov02/ksprite/gifAdDrawPrim.s",
+      "asm/nonmatchings/ov02/ksprite/gifAdDrawCameraPrim.s",
+      "asm/nonmatchings/ov02/ksprite/gifAdDrawQuadPrim.s",
+      "asm/nonmatchings/ov02/ksprite/gifAdDrawRectPrim.s",
+      "asm/nonmatchings/ov02/ksprite/gifAdDrawScreenQuad.s",
       "asm/nonmatchings/ov02/ksprite/gsPacketSetTexture.s",
       "asm/nonmatchings/ov02/ksprite/gsTextureTransfer.s",
       "asm/nonmatchings/ov02/ksprite/gsImageUpload.s"
@@ -4670,7 +4670,7 @@
       "version": "2.96-ee-001003-1",
       "dir": "tool:ee-gcc2.96-realconv-lp7",
       "sha256": {
-       "cc1": "39753b8d82b797e34286cde19dd7ee0fc101b1f7e2ec930205eca81547abc237"
+       "cc1": "f34429986ff9cb2e1a6a6d1c22eb631e78de3dd88bf91267f9e06a0dcb08c7c0"
       },
       "source": "pinned release"
      },
@@ -4697,13 +4697,13 @@
       "asm/nonmatchings/ov02/kaogura/soundSlotsShutdown.s",
       "asm/nonmatchings/ov02/kaogura/soundSlotJpegReadDone.s",
       "asm/nonmatchings/ov02/kaogura/soundConfirmStart.s",
-      "asm/nonmatchings/ov02/kaogura/func_00A9DA28.s",
+      "asm/nonmatchings/ov02/kaogura/soundCaptionSlotsUpdate.s",
       "asm/nonmatchings/ov02/kaogura/soundSetPaused.s",
-      "asm/nonmatchings/ov02/kaogura/func_00A9DD70.s",
+      "asm/nonmatchings/ov02/kaogura/soundSlotsDrawFrame.s",
       "asm/nonmatchings/ov02/kaogura/soundSlotStart.s",
       "asm/nonmatchings/ov02/kaogura/soundPlayMovieTrack.s",
       "asm/nonmatchings/ov02/kaogura/soundStopPrimarySlot.s",
-      "asm/nonmatchings/ov02/kaogura/func_00A9E1F8.s",
+      "asm/nonmatchings/ov02/kaogura/soundVoiceSlotStatusActive.s",
       "asm/nonmatchings/ov02/kaogura/soundSlotJpegLoad.s",
       "asm/nonmatchings/ov02/kaogura/soundSlotEnable.s",
       "asm/nonmatchings/ov02/kaogura/soundConfirmLoad.s",
@@ -4757,7 +4757,7 @@
       "version": "2.96-ee-001003-1",
       "dir": "tool:ee-gcc2.96-realconv-lp7",
       "sha256": {
-       "cc1": "39753b8d82b797e34286cde19dd7ee0fc101b1f7e2ec930205eca81547abc237"
+       "cc1": "f34429986ff9cb2e1a6a6d1c22eb631e78de3dd88bf91267f9e06a0dcb08c7c0"
       },
       "source": "pinned release"
      },
@@ -4816,7 +4816,7 @@
       "version": "2.96-ee-001003-1",
       "dir": "tool:ee-gcc2.96-realconv-lp7",
       "sha256": {
-       "cc1": "39753b8d82b797e34286cde19dd7ee0fc101b1f7e2ec930205eca81547abc237"
+       "cc1": "f34429986ff9cb2e1a6a6d1c22eb631e78de3dd88bf91267f9e06a0dcb08c7c0"
       },
       "source": "pinned release"
      },
@@ -4844,11 +4844,11 @@
       "asm/nonmatchings/ov02/movescript/moveScriptIsAttackEnded.s",
       "asm/nonmatchings/ov02/movescript/moveScriptEndAttack.s",
       "asm/nonmatchings/ov02/movescript/moveScriptUpdateVectors.s",
-      "asm/nonmatchings/ov02/movescript/func_00A9ED00.s",
-      "asm/nonmatchings/ov02/movescript/func_00A9EF60.s",
-      "asm/nonmatchings/ov02/movescript/func_00A9F190.s",
+      "asm/nonmatchings/ov02/movescript/moveScriptFindKeyRange.s",
+      "asm/nonmatchings/ov02/movescript/moveScriptPositionFromKeys.s",
+      "asm/nonmatchings/ov02/movescript/moveScriptRotationFromKeys.s",
       "asm/nonmatchings/ov02/movescript/moveScriptMotionAtFrameGet.s",
-      "asm/nonmatchings/ov02/movescript/func_00A9F4F0.s",
+      "asm/nonmatchings/ov02/movescript/moveScriptChooseMotion.s",
       "asm/nonmatchings/ov02/movescript/moveScriptSetMotion.s",
       "asm/nonmatchings/ov02/movescript/moveScriptAdvance.s",
       "asm/nonmatchings/ov02/movescript/moveScriptIsEnable.s",
@@ -4856,8 +4856,8 @@
       "asm/nonmatchings/ov02/movescript/moveScriptMotionNameGet.s",
       "asm/nonmatchings/ov02/movescript/moveScriptClampHeight.s",
       "asm/nonmatchings/ov02/movescript/moveScriptLastKeyHeight.s",
-      "asm/nonmatchings/ov02/movescript/func_00A9F8B8.s",
-      "asm/nonmatchings/ov02/movescript/func_00A9FC88.s",
+      "asm/nonmatchings/ov02/movescript/moveScriptChooseScript.s",
+      "asm/nonmatchings/ov02/movescript/moveScriptSetRange.s",
       "asm/nonmatchings/ov02/movescript/moveScriptDiffHeightGet.s",
       "asm/nonmatchings/ov02/movescript/moveScriptCategoryGet.s"
      ],
@@ -4895,7 +4895,7 @@
       "version": "2.96-ee-001003-1",
       "dir": "tool:ee-gcc2.96-realconv-lp7",
       "sha256": {
-       "cc1": "39753b8d82b797e34286cde19dd7ee0fc101b1f7e2ec930205eca81547abc237"
+       "cc1": "f34429986ff9cb2e1a6a6d1c22eb631e78de3dd88bf91267f9e06a0dcb08c7c0"
       },
       "source": "pinned release"
      },
@@ -4954,7 +4954,7 @@
       "version": "2.96-ee-001003-1",
       "dir": "tool:ee-gcc2.96-realconv-lp7",
       "sha256": {
-       "cc1": "39753b8d82b797e34286cde19dd7ee0fc101b1f7e2ec930205eca81547abc237"
+       "cc1": "f34429986ff9cb2e1a6a6d1c22eb631e78de3dd88bf91267f9e06a0dcb08c7c0"
       },
       "source": "pinned release"
      },
@@ -4975,10 +4975,10 @@
       "g_basis": "no gp-relative instruction in the whole overlay"
      },
      "include_asm_files": [
-      "asm/nonmatchings/ov02/robo_battle/func_00AA00F8.s",
+      "asm/nonmatchings/ov02/robo_battle/roboBattleStartup.s",
       "asm/nonmatchings/ov02/robo_battle/roboEnemyListBuild.s",
       "asm/nonmatchings/ov02/robo_battle/roboBattleRoundStart.s",
-      "asm/nonmatchings/ov02/robo_battle/func_00AA0910.s",
+      "asm/nonmatchings/ov02/robo_battle/roboBattleMainLoop.s",
       "asm/nonmatchings/ov02/robo_battle/roboSceneHookCall.s",
       "asm/nonmatchings/ov02/robo_battle/roboRemainingEnemiesGet.s",
       "asm/nonmatchings/ov02/robo_battle/roboRemainingEnemiesSet.s",
@@ -4990,7 +4990,7 @@
       "asm/nonmatchings/ov02/robo_battle/roboBattleUnitRegister.s",
       "asm/nonmatchings/ov02/robo_battle/roboBattleReserveReplace.s",
       "asm/nonmatchings/ov02/robo_battle/roboNoopStep.s",
-      "asm/nonmatchings/ov02/robo_battle/func_00AA0FC0.s",
+      "asm/nonmatchings/ov02/robo_battle/roboPlayerMoveFromPad.s",
       "asm/nonmatchings/ov02/robo_battle/roboBattleUnitGet.s",
       "asm/nonmatchings/ov02/robo_battle/roboBattleUnitSlot.s",
       "asm/nonmatchings/ov02/robo_battle/roboBattleActorFindByUnit.s",
@@ -5051,7 +5051,7 @@
       "version": "2.96-ee-001003-1",
       "dir": "tool:ee-gcc2.96-realconv-lp7",
       "sha256": {
-       "cc1": "39753b8d82b797e34286cde19dd7ee0fc101b1f7e2ec930205eca81547abc237"
+       "cc1": "f34429986ff9cb2e1a6a6d1c22eb631e78de3dd88bf91267f9e06a0dcb08c7c0"
       },
       "source": "pinned release"
      },
@@ -5074,7 +5074,7 @@
      "include_asm_files": [
       "asm/nonmatchings/ov02/robo_order/roboOrderGetCurrentUnit.s",
       "asm/nonmatchings/ov02/robo_order/roboOrderSetCurrentUnit.s",
-      "asm/nonmatchings/ov02/robo_order/func_00AA1928.s",
+      "asm/nonmatchings/ov02/robo_order/roboOrderCursorKey.s",
       "asm/nonmatchings/ov02/robo_order/roboOrderStart.s",
       "asm/nonmatchings/ov02/robo_order/roboOrderReset.s",
       "asm/nonmatchings/ov02/robo_order/roboOrderCursorOutOfRange.s",
@@ -5088,7 +5088,7 @@
       "asm/nonmatchings/ov02/robo_order/roboOrderGetCursor.s",
       "asm/nonmatchings/ov02/robo_order/roboOrderAdvance.s",
       "asm/nonmatchings/ov02/robo_order/roboOrderCompare.s",
-      "asm/nonmatchings/ov02/robo_order/func_00AA1FA0.s"
+      "asm/nonmatchings/ov02/robo_order/roboOrderBuild.s"
      ],
      "accepted_asm_files": [],
      "c_functions": [],
@@ -5124,7 +5124,7 @@
       "version": "2.96-ee-001003-1",
       "dir": "tool:ee-gcc2.96-realconv-lp7",
       "sha256": {
-       "cc1": "39753b8d82b797e34286cde19dd7ee0fc101b1f7e2ec930205eca81547abc237"
+       "cc1": "f34429986ff9cb2e1a6a6d1c22eb631e78de3dd88bf91267f9e06a0dcb08c7c0"
       },
       "source": "pinned release"
      },
@@ -5151,15 +5151,15 @@
       "asm/nonmatchings/ov02/robo/battleActorRemove.s",
       "asm/nonmatchings/ov02/robo/battleActorAttachUnitSide.s",
       "asm/nonmatchings/ov02/robo/battleActorDetachUnitSide.s",
-      "asm/nonmatchings/ov02/robo/func_00AA2698.s",
+      "asm/nonmatchings/ov02/robo/roboActorLoadModelResources.s",
       "asm/nonmatchings/ov02/robo/battleActorReleaseUnit.s",
-      "asm/nonmatchings/ov02/robo/func_00AA2A30.s",
+      "asm/nonmatchings/ov02/robo/roboActorBindGameOverEntry.s",
       "asm/nonmatchings/ov02/robo/battleActorResetToStart.s",
       "asm/nonmatchings/ov02/robo/battleActorApplyEntryFlags.s",
-      "asm/nonmatchings/ov02/robo/func_00AA2EC8.s",
+      "asm/nonmatchings/ov02/robo/roboActorSteerTowardTarget.s",
       "asm/nonmatchings/ov02/robo/battleActorRunCallback.s",
       "asm/nonmatchings/ov02/robo/battleActorRetireDeadSeq.s",
-      "asm/nonmatchings/ov02/robo/func_00AA33D0.s",
+      "asm/nonmatchings/ov02/robo/roboActorDrawTurnDebug.s",
       "asm/nonmatchings/ov02/robo/battleActorLabel.s",
       "asm/nonmatchings/ov02/robo/battleActorRequestSlotState.s",
       "asm/nonmatchings/ov02/robo/battleActorSetPosition.s",
@@ -5179,7 +5179,7 @@
       "asm/nonmatchings/ov02/robo/battleActorUpdate.s",
       "asm/nonmatchings/ov02/robo/battleActorTryStart.s",
       "asm/nonmatchings/ov02/robo/battleActorIsReady.s",
-      "asm/nonmatchings/ov02/robo/func_00AA3EF8.s",
+      "asm/nonmatchings/ov02/robo/roboActorMountWeapon.s",
       "asm/nonmatchings/ov02/robo/battleActorReleaseWeapon.s",
       "asm/nonmatchings/ov02/robo/battleActorHide.s",
       "asm/nonmatchings/ov02/robo/battleActorApplyModeFlags.s",
@@ -5230,7 +5230,7 @@
       "version": "2.96-ee-001003-1",
       "dir": "tool:ee-gcc2.96-realconv-lp7",
       "sha256": {
-       "cc1": "39753b8d82b797e34286cde19dd7ee0fc101b1f7e2ec930205eca81547abc237"
+       "cc1": "f34429986ff9cb2e1a6a6d1c22eb631e78de3dd88bf91267f9e06a0dcb08c7c0"
       },
       "source": "pinned release"
      },
@@ -5259,7 +5259,7 @@
       "asm/nonmatchings/ov02/robo_deadseq/roboDeadseqReleaseSlot.s",
       "asm/nonmatchings/ov02/robo_deadseq/roboDeadseqUpdatePlayer.s",
       "asm/nonmatchings/ov02/robo_deadseq/roboDeadseqUpdateEnemy.s",
-      "asm/nonmatchings/ov02/robo_deadseq/func_00AA4EB0.s",
+      "asm/nonmatchings/ov02/robo_deadseq/roboDeadseqUpdateUnit.s",
       "asm/nonmatchings/ov02/robo_deadseq/roboDeadseqNoop.s",
       "asm/nonmatchings/ov02/robo_deadseq/roboDeadseqFinish.s",
       "asm/nonmatchings/ov02/robo_deadseq/roboDeadseqNoneInProgress.s",
@@ -5300,7 +5300,7 @@
       "version": "2.96-ee-001003-1",
       "dir": "tool:ee-gcc2.96-realconv-lp7",
       "sha256": {
-       "cc1": "39753b8d82b797e34286cde19dd7ee0fc101b1f7e2ec930205eca81547abc237"
+       "cc1": "f34429986ff9cb2e1a6a6d1c22eb631e78de3dd88bf91267f9e06a0dcb08c7c0"
       },
       "source": "pinned release"
      },
@@ -5367,7 +5367,7 @@
       "version": "2.96-ee-001003-1",
       "dir": "tool:ee-gcc2.96-realconv-lp7",
       "sha256": {
-       "cc1": "39753b8d82b797e34286cde19dd7ee0fc101b1f7e2ec930205eca81547abc237"
+       "cc1": "f34429986ff9cb2e1a6a6d1c22eb631e78de3dd88bf91267f9e06a0dcb08c7c0"
       },
       "source": "pinned release"
      },
@@ -5427,7 +5427,7 @@
       "version": "2.96-ee-001003-1",
       "dir": "tool:ee-gcc2.96-realconv-lp7",
       "sha256": {
-       "cc1": "39753b8d82b797e34286cde19dd7ee0fc101b1f7e2ec930205eca81547abc237"
+       "cc1": "f34429986ff9cb2e1a6a6d1c22eb631e78de3dd88bf91267f9e06a0dcb08c7c0"
       },
       "source": "pinned release"
      },
@@ -5457,7 +5457,7 @@
       "asm/nonmatchings/ov02/robo_param/roboKeyRecordSecondStat.s",
       "asm/nonmatchings/ov02/robo_param/roboParamTouchEntry.s",
       "asm/nonmatchings/ov02/robo_param/roboParamGetScaledValue.s",
-      "asm/nonmatchings/ov02/robo_param/func_00AA69A8.s",
+      "asm/nonmatchings/ov02/robo_param/roboModeRollWait.s",
       "asm/nonmatchings/ov02/robo_param/roboParamPointsAreFixed.s",
       "asm/nonmatchings/ov02/robo_param/roboParamCanStartMode.s",
       "asm/nonmatchings/ov02/robo_param/roboModeCostGet.s",
@@ -5469,7 +5469,7 @@
       "asm/nonmatchings/ov02/robo_param/roboActorModeStart.s",
       "asm/nonmatchings/ov02/robo_param/roboActorModeEnd.s",
       "asm/nonmatchings/ov02/robo_param/roboModeEffectRelease.s",
-      "asm/nonmatchings/ov02/robo_param/func_00AA6E88.s",
+      "asm/nonmatchings/ov02/robo_param/roboKeyEntryValue.s",
       "asm/nonmatchings/ov02/robo_param/roboActorIsSettled.s",
       "asm/nonmatchings/ov02/robo_param/roboParamSumMatching.s",
       "asm/nonmatchings/ov02/robo_param/roboAttackBonusChanceGet.s"
@@ -5508,7 +5508,7 @@
       "version": "2.96-ee-001003-1",
       "dir": "tool:ee-gcc2.96-realconv-lp7",
       "sha256": {
-       "cc1": "39753b8d82b797e34286cde19dd7ee0fc101b1f7e2ec930205eca81547abc237"
+       "cc1": "f34429986ff9cb2e1a6a6d1c22eb631e78de3dd88bf91267f9e06a0dcb08c7c0"
       },
       "source": "pinned release"
      },
@@ -5535,7 +5535,7 @@
       "asm/nonmatchings/ov02/robo_attackseq/roboAttackSeqResetKeyRanges.s",
       "asm/nonmatchings/ov02/robo_attackseq/roboAttackSeqEnd.s",
       "asm/nonmatchings/ov02/robo_attackseq/roboAttackSeqSetState.s",
-      "asm/nonmatchings/ov02/robo_attackseq/func_00AA74F0.s",
+      "asm/nonmatchings/ov02/robo_attackseq/roboAttackSeqUpdateMoveVectors.s",
       "asm/nonmatchings/ov02/robo_attackseq/roboAttackSeqIsActive.s",
       "asm/nonmatchings/ov02/robo_attackseq/roboAttackSeqSaveStats.s",
       "asm/nonmatchings/ov02/robo_attackseq/roboAttackSeqRestoreStats.s"
@@ -5574,7 +5574,7 @@
       "version": "2.96-ee-001003-1",
       "dir": "tool:ee-gcc2.96-realconv-lp7",
       "sha256": {
-       "cc1": "39753b8d82b797e34286cde19dd7ee0fc101b1f7e2ec930205eca81547abc237"
+       "cc1": "f34429986ff9cb2e1a6a6d1c22eb631e78de3dd88bf91267f9e06a0dcb08c7c0"
       },
       "source": "pinned release"
      },
@@ -5601,7 +5601,7 @@
       "asm/nonmatchings/ov02/robo_attackseq_state/roboCommandSubmitSlot.s",
       "asm/nonmatchings/ov02/robo_attackseq_state/roboEmptyCallback.s",
       "asm/nonmatchings/ov02/robo_attackseq_state/roboStatusNone.s",
-      "asm/nonmatchings/ov02/robo_attackseq_state/func_00AA7C28.s",
+      "asm/nonmatchings/ov02/robo_attackseq_state/combatSessionBeginCommand.s",
       "asm/nonmatchings/ov02/robo_attackseq_state/roboRecordAddActor.s",
       "asm/nonmatchings/ov02/robo_attackseq_state/roboStateIsPrimaryReady.s",
       "asm/nonmatchings/ov02/robo_attackseq_state/roboStateIsSecondaryReady.s",
@@ -5614,22 +5614,22 @@
       "asm/nonmatchings/ov02/robo_attackseq_state/roboAttackSeqBeginAttackStart.s",
       "asm/nonmatchings/ov02/robo_attackseq_state/roboAttackSeqStartSwappedFlagsTwo.s",
       "asm/nonmatchings/ov02/robo_attackseq_state/roboAttackSpawnEffect.s",
-      "asm/nonmatchings/ov02/robo_attackseq_state/func_00AA8620.s",
-      "asm/nonmatchings/ov02/robo_attackseq_state/func_00AA88C0.s",
+      "asm/nonmatchings/ov02/robo_attackseq_state/roboAttackSeqApplyHit.s",
+      "asm/nonmatchings/ov02/robo_attackseq_state/roboAttackSeqDamageHit.s",
       "asm/nonmatchings/ov02/robo_attackseq_state/roboTargetStartVectorRows.s",
       "asm/nonmatchings/ov02/robo_attackseq_state/roboBattleClearMode.s",
       "asm/nonmatchings/ov02/robo_attackseq_state/roboActorsAreNear.s",
       "asm/nonmatchings/ov02/robo_attackseq_state/roboAttackSeqResetPending.s",
-      "asm/nonmatchings/ov02/robo_attackseq_state/func_00AA8E30.s",
+      "asm/nonmatchings/ov02/robo_attackseq_state/roboAttackSeqPlaceActors.s",
       "asm/nonmatchings/ov02/robo_attackseq_state/roboActorTableRelease.s",
       "asm/nonmatchings/ov02/robo_attackseq_state/roboAttackSeqPoll.s",
-      "asm/nonmatchings/ov02/robo_attackseq_state/func_00AA9608.s",
-      "asm/nonmatchings/ov02/robo_attackseq_state/func_00AA98D8.s",
-      "asm/nonmatchings/ov02/robo_attackseq_state/func_00AA9BF0.s",
-      "asm/nonmatchings/ov02/robo_attackseq_state/func_00AAA0F8.s",
+      "asm/nonmatchings/ov02/robo_attackseq_state/roboAttackSeqPlayActionEntry.s",
+      "asm/nonmatchings/ov02/robo_attackseq_state/roboAttackSeqStartEffects.s",
+      "asm/nonmatchings/ov02/robo_attackseq_state/roboAttackSeqUpdateMotion.s",
+      "asm/nonmatchings/ov02/robo_attackseq_state/roboAttackSeqUpdateTargets.s",
       "asm/nonmatchings/ov02/robo_attackseq_state/roboAttackSeqIsStartReady.s",
       "asm/nonmatchings/ov02/robo_attackseq_state/roboAttackSeqUpdateIdle.s",
-      "asm/nonmatchings/ov02/robo_attackseq_state/func_00AAA690.s",
+      "asm/nonmatchings/ov02/robo_attackseq_state/roboAttackSeqStartNextRound.s",
       "asm/nonmatchings/ov02/robo_attackseq_state/roboAttackSeqSelectState.s",
       "asm/nonmatchings/ov02/robo_attackseq_state/roboCommandSubmit.s",
       "asm/nonmatchings/ov02/robo_attackseq_state/roboRecordShowActors.s",
@@ -5637,7 +5637,7 @@
       "asm/nonmatchings/ov02/robo_attackseq_state/roboAttackSeqStartMoveScript.s",
       "asm/nonmatchings/ov02/robo_attackseq_state/roboAttackSeqStart.s",
       "asm/nonmatchings/ov02/robo_attackseq_state/roboAttackSeqSetupFlags.s",
-      "asm/nonmatchings/ov02/robo_attackseq_state/func_00AAB400.s"
+      "asm/nonmatchings/ov02/robo_attackseq_state/roboAttackSeqRetargetPlayer.s"
      ],
      "accepted_asm_files": [],
      "c_functions": [],
@@ -5673,7 +5673,7 @@
       "version": "2.96-ee-001003-1",
       "dir": "tool:ee-gcc2.96-realconv-lp7",
       "sha256": {
-       "cc1": "39753b8d82b797e34286cde19dd7ee0fc101b1f7e2ec930205eca81547abc237"
+       "cc1": "f34429986ff9cb2e1a6a6d1c22eb631e78de3dd88bf91267f9e06a0dcb08c7c0"
       },
       "source": "pinned release"
      },
@@ -5694,11 +5694,11 @@
       "g_basis": "no gp-relative instruction in the whole overlay"
      },
      "include_asm_files": [
-      "asm/nonmatchings/ov02/armed_trigger/func_00AAB628.s",
+      "asm/nonmatchings/ov02/armed_trigger/roboAttackSeqOutcomeCode.s",
       "asm/nonmatchings/ov02/armed_trigger/armedTriggerReset.s",
       "asm/nonmatchings/ov02/armed_trigger/armedTriggerRequestPoll.s",
       "asm/nonmatchings/ov02/armed_trigger/battleFlagPoll.s",
-      "asm/nonmatchings/ov02/armed_trigger/func_00AAB820.s"
+      "asm/nonmatchings/ov02/armed_trigger/armedTriggerSetMode.s"
      ],
      "accepted_asm_files": [],
      "c_functions": [],
@@ -5734,7 +5734,7 @@
       "version": "2.96-ee-001003-1",
       "dir": "tool:ee-gcc2.96-realconv-lp7",
       "sha256": {
-       "cc1": "39753b8d82b797e34286cde19dd7ee0fc101b1f7e2ec930205eca81547abc237"
+       "cc1": "f34429986ff9cb2e1a6a6d1c22eb631e78de3dd88bf91267f9e06a0dcb08c7c0"
       },
       "source": "pinned release"
      },
@@ -5794,7 +5794,7 @@
       "version": "2.96-ee-001003-1",
       "dir": "tool:ee-gcc2.96-realconv-lp7",
       "sha256": {
-       "cc1": "39753b8d82b797e34286cde19dd7ee0fc101b1f7e2ec930205eca81547abc237"
+       "cc1": "f34429986ff9cb2e1a6a6d1c22eb631e78de3dd88bf91267f9e06a0dcb08c7c0"
       },
       "source": "pinned release"
      },
@@ -5817,7 +5817,7 @@
      "include_asm_files": [
       "asm/nonmatchings/ov02/robo_cmd/queueReset.s",
       "asm/nonmatchings/ov02/robo_cmd/queueClearCommands.s",
-      "asm/nonmatchings/ov02/robo_cmd/func_00AABE68.s",
+      "asm/nonmatchings/ov02/robo_cmd/queueExecuteCurrent.s",
       "asm/nonmatchings/ov02/robo_cmd/queueGetCurrent.s",
       "asm/nonmatchings/ov02/robo_cmd/queueAdvance.s",
       "asm/nonmatchings/ov02/robo_cmd/queueRestartWithValue.s",
@@ -5876,7 +5876,7 @@
       "version": "2.96-ee-001003-1",
       "dir": "tool:ee-gcc2.96-realconv-lp7",
       "sha256": {
-       "cc1": "39753b8d82b797e34286cde19dd7ee0fc101b1f7e2ec930205eca81547abc237"
+       "cc1": "f34429986ff9cb2e1a6a6d1c22eb631e78de3dd88bf91267f9e06a0dcb08c7c0"
       },
       "source": "pinned release"
      },
@@ -5897,7 +5897,7 @@
       "g_basis": "no gp-relative instruction in the whole overlay"
      },
      "include_asm_files": [
-      "asm/nonmatchings/ov02/robo_history/func_00AACA68.s",
+      "asm/nonmatchings/ov02/robo_history/roboAgedEntriesFlagClear.s",
       "asm/nonmatchings/ov02/robo_history/unitCommandSlotActive.s",
       "asm/nonmatchings/ov02/robo_history/unitCommandSlotsReset.s",
       "asm/nonmatchings/ov02/robo_history/unitSetLinkedIndex.s",
@@ -5944,7 +5944,7 @@
       "version": "2.96-ee-001003-1",
       "dir": "tool:ee-gcc2.96-realconv-lp7",
       "sha256": {
-       "cc1": "39753b8d82b797e34286cde19dd7ee0fc101b1f7e2ec930205eca81547abc237"
+       "cc1": "f34429986ff9cb2e1a6a6d1c22eb631e78de3dd88bf91267f9e06a0dcb08c7c0"
       },
       "source": "pinned release"
      },
@@ -6009,7 +6009,7 @@
       "version": "2.96-ee-001003-1",
       "dir": "tool:ee-gcc2.96-realconv-lp7",
       "sha256": {
-       "cc1": "39753b8d82b797e34286cde19dd7ee0fc101b1f7e2ec930205eca81547abc237"
+       "cc1": "f34429986ff9cb2e1a6a6d1c22eb631e78de3dd88bf91267f9e06a0dcb08c7c0"
       },
       "source": "pinned release"
      },
@@ -6068,7 +6068,7 @@
       "version": "2.96-ee-001003-1",
       "dir": "tool:ee-gcc2.96-realconv-lp7",
       "sha256": {
-       "cc1": "39753b8d82b797e34286cde19dd7ee0fc101b1f7e2ec930205eca81547abc237"
+       "cc1": "f34429986ff9cb2e1a6a6d1c22eb631e78de3dd88bf91267f9e06a0dcb08c7c0"
       },
       "source": "pinned release"
      },
@@ -6091,21 +6091,21 @@
      "include_asm_files": [
       "asm/nonmatchings/ov02/robo_menu/battleSourceTableInit.s",
       "asm/nonmatchings/ov02/robo_menu/battleSourceTableInitWithCallback.s",
-      "asm/nonmatchings/ov02/robo_menu/func_00AAD2A0.s",
+      "asm/nonmatchings/ov02/robo_menu/battleSourceCallbacksRun.s",
       "asm/nonmatchings/ov02/robo_menu/seVoiceUpdateFlags.s",
       "asm/nonmatchings/ov02/robo_menu/entryCancelCurrent.s",
-      "asm/nonmatchings/ov02/robo_menu/func_00AAD490.s",
-      "asm/nonmatchings/ov02/robo_menu/func_00AAD5B8.s",
+      "asm/nonmatchings/ov02/robo_menu/roboActorStartEntry.s",
+      "asm/nonmatchings/ov02/robo_menu/battleSourceEntryEnd.s",
       "asm/nonmatchings/ov02/robo_menu/publishEntryRecordsAndSync.s",
       "asm/nonmatchings/ov02/robo_menu/entryDrainThenTeardown.s",
-      "asm/nonmatchings/ov02/robo_menu/func_00AAD680.s",
+      "asm/nonmatchings/ov02/robo_menu/battleMenuIsOpen.s",
       "asm/nonmatchings/ov02/robo_menu/entryStopWait.s",
       "asm/nonmatchings/ov02/robo_menu/entryTeardown.s",
       "asm/nonmatchings/ov02/robo_menu/battleEntryStartWithMode.s",
       "asm/nonmatchings/ov02/robo_menu/battleEntryStartDefault.s",
       "asm/nonmatchings/ov02/robo_menu/notifyOwnerHandle.s",
       "asm/nonmatchings/ov02/robo_menu/battleUnitSubmitQueuedValue.s",
-      "asm/nonmatchings/ov02/robo_menu/func_00AAD7F8.s",
+      "asm/nonmatchings/ov02/robo_menu/battleActorMotionSubmit.s",
       "asm/nonmatchings/ov02/robo_menu/requestOwnerMode1.s",
       "asm/nonmatchings/ov02/robo_menu/requestOwnerMode4.s",
       "asm/nonmatchings/ov02/robo_menu/actorOwnerHandleRelease.s",
@@ -6113,14 +6113,14 @@
       "asm/nonmatchings/ov02/robo_menu/battleSlotsAndVoiceClear.s",
       "asm/nonmatchings/ov02/robo_menu/publishEntryRecord.s",
       "asm/nonmatchings/ov02/robo_menu/publishEntryRecords.s",
-      "asm/nonmatchings/ov02/robo_menu/func_00AADBA0.s",
-      "asm/nonmatchings/ov02/robo_menu/func_00AADC40.s",
-      "asm/nonmatchings/ov02/robo_menu/func_00AADDA0.s",
-      "asm/nonmatchings/ov02/robo_menu/func_00AADE80.s",
-      "asm/nonmatchings/ov02/robo_menu/func_00AADFC8.s",
-      "asm/nonmatchings/ov02/robo_menu/func_00AAE040.s",
+      "asm/nonmatchings/ov02/robo_menu/battleEntryInfoFromOwner.s",
+      "asm/nonmatchings/ov02/robo_menu/battleEntryInfoFromActor.s",
+      "asm/nonmatchings/ov02/robo_menu/battleMenuCommandRun.s",
+      "asm/nonmatchings/ov02/robo_menu/battleActiveRecordsRebuild.s",
+      "asm/nonmatchings/ov02/robo_menu/battleSourceRecordCommitPending.s",
+      "asm/nonmatchings/ov02/robo_menu/battleSourceMarkUnitSlots.s",
       "asm/nonmatchings/ov02/robo_menu/battleSourceRecordRelease.s",
-      "asm/nonmatchings/ov02/robo_menu/func_00AAE158.s",
+      "asm/nonmatchings/ov02/robo_menu/battleSourceRecordClearSlots.s",
       "asm/nonmatchings/ov02/robo_menu/battleSourceIdListClear.s",
       "asm/nonmatchings/ov02/robo_menu/appendEntryRecord.s",
       "asm/nonmatchings/ov02/robo_menu/flushRecordList.s",
@@ -6128,34 +6128,34 @@
       "asm/nonmatchings/ov02/robo_menu/entryQueueFlushDefault.s",
       "asm/nonmatchings/ov02/robo_menu/entryQueueFlushSelected.s",
       "asm/nonmatchings/ov02/robo_menu/entryHookNoop.s",
-      "asm/nonmatchings/ov02/robo_menu/func_00AAE318.s",
-      "asm/nonmatchings/ov02/robo_menu/func_00AAE5A0.s",
-      "asm/nonmatchings/ov02/robo_menu/func_00AAE6C0.s",
-      "asm/nonmatchings/ov02/robo_menu/func_00AAE9B8.s",
-      "asm/nonmatchings/ov02/robo_menu/func_00AAEA78.s",
-      "asm/nonmatchings/ov02/robo_menu/func_00AAEC80.s",
-      "asm/nonmatchings/ov02/robo_menu/func_00AAEDA8.s",
-      "asm/nonmatchings/ov02/robo_menu/func_00AAEEE8.s",
-      "asm/nonmatchings/ov02/robo_menu/func_00AAF0B0.s",
-      "asm/nonmatchings/ov02/robo_menu/func_00AAF200.s",
-      "asm/nonmatchings/ov02/robo_menu/func_00AAF368.s",
+      "asm/nonmatchings/ov02/robo_menu/battleActionMenuOpen.s",
+      "asm/nonmatchings/ov02/robo_menu/battleActionTextRecordUpdate.s",
+      "asm/nonmatchings/ov02/robo_menu/roboTargetSelectByPad.s",
+      "asm/nonmatchings/ov02/robo_menu/battleCommandMenuBuild.s",
+      "asm/nonmatchings/ov02/robo_menu/battleCommandMenuPadStep.s",
+      "asm/nonmatchings/ov02/robo_menu/battleModeMenuOpen.s",
+      "asm/nonmatchings/ov02/robo_menu/battleRestartMenuPadStep.s",
+      "asm/nonmatchings/ov02/robo_menu/battleKeyMenuOpen.s",
+      "asm/nonmatchings/ov02/robo_menu/battleQueueRestartPadStep.s",
+      "asm/nonmatchings/ov02/robo_menu/battleReadySlotMenuOpen.s",
+      "asm/nonmatchings/ov02/robo_menu/battleActionKindPadStep.s",
       "asm/nonmatchings/ov02/robo_menu/entryPublishCurrent.s",
-      "asm/nonmatchings/ov02/robo_menu/func_00AAF690.s",
-      "asm/nonmatchings/ov02/robo_menu/func_00AAF918.s",
-      "asm/nonmatchings/ov02/robo_menu/func_00AAFB60.s",
-      "asm/nonmatchings/ov02/robo_menu/func_00AAFCC8.s",
+      "asm/nonmatchings/ov02/robo_menu/battleActionTargetPadStep.s",
+      "asm/nonmatchings/ov02/robo_menu/battleStateTableBuild.s",
+      "asm/nonmatchings/ov02/robo_menu/battleStrategyPadStep.s",
+      "asm/nonmatchings/ov02/robo_menu/battleEntryHandlerSelect.s",
       "asm/nonmatchings/ov02/robo_menu/battleResetToSlot.s",
       "asm/nonmatchings/ov02/robo_menu/startActorEntry.s",
       "asm/nonmatchings/ov02/robo_menu/entryRecordIsMarked.s",
       "asm/nonmatchings/ov02/robo_menu/setActorState.s",
-      "asm/nonmatchings/ov02/robo_menu/func_00AAFDF0.s",
+      "asm/nonmatchings/ov02/robo_menu/battleTextRecordAppend.s",
       "asm/nonmatchings/ov02/robo_menu/setBattleEntryRecord.s",
-      "asm/nonmatchings/ov02/robo_menu/func_00AAFF88.s",
-      "asm/nonmatchings/ov02/robo_menu/func_00AAFFD0.s",
+      "asm/nonmatchings/ov02/robo_menu/battleEntryStateFlush.s",
+      "asm/nonmatchings/ov02/robo_menu/battleTextRecordAppendTemplate.s",
       "asm/nonmatchings/ov02/robo_menu/setEntryRecordFromTemplate.s",
-      "asm/nonmatchings/ov02/robo_menu/func_00AB0180.s",
+      "asm/nonmatchings/ov02/robo_menu/battleUnitSnapshotFill.s",
       "asm/nonmatchings/ov02/robo_menu/actorSetOwnerMode.s",
-      "asm/nonmatchings/ov02/robo_menu/func_00AB0350.s"
+      "asm/nonmatchings/ov02/robo_menu/battleTargetPickByDirection.s"
      ],
      "accepted_asm_files": [],
      "c_functions": [],
@@ -6191,7 +6191,7 @@
       "version": "2.96-ee-001003-1",
       "dir": "tool:ee-gcc2.96-realconv-lp7",
       "sha256": {
-       "cc1": "39753b8d82b797e34286cde19dd7ee0fc101b1f7e2ec930205eca81547abc237"
+       "cc1": "f34429986ff9cb2e1a6a6d1c22eb631e78de3dd88bf91267f9e06a0dcb08c7c0"
       },
       "source": "pinned release"
      },
@@ -6214,8 +6214,8 @@
      "include_asm_files": [
       "asm/nonmatchings/ov02/battle_slot_ready/entryCompareKey.s",
       "asm/nonmatchings/ov02/battle_slot_ready/slotGetReadyValue.s",
-      "asm/nonmatchings/ov02/battle_slot_ready/func_00AB0768.s",
-      "asm/nonmatchings/ov02/battle_slot_ready/func_00AB07C0.s",
+      "asm/nonmatchings/ov02/battle_slot_ready/battleAnyReadySlotHasItems.s",
+      "asm/nonmatchings/ov02/battle_slot_ready/battleActorIsSelectable.s",
       "asm/nonmatchings/ov02/battle_slot_ready/battleUnitSetStatValue.s"
      ],
      "accepted_asm_files": [],
@@ -6252,7 +6252,7 @@
       "version": "2.96-ee-001003-1",
       "dir": "tool:ee-gcc2.96-realconv-lp7",
       "sha256": {
-       "cc1": "39753b8d82b797e34286cde19dd7ee0fc101b1f7e2ec930205eca81547abc237"
+       "cc1": "f34429986ff9cb2e1a6a6d1c22eb631e78de3dd88bf91267f9e06a0dcb08c7c0"
       },
       "source": "pinned release"
      },
@@ -6273,15 +6273,15 @@
       "g_basis": "no gp-relative instruction in the whole overlay"
      },
      "include_asm_files": [
-      "asm/nonmatchings/ov02/robo_pos/func_00AB0868.s",
-      "asm/nonmatchings/ov02/robo_pos/func_00AB0B30.s",
-      "asm/nonmatchings/ov02/robo_pos/func_00AB0BE8.s",
-      "asm/nonmatchings/ov02/robo_pos/func_00AB0CA8.s",
-      "asm/nonmatchings/ov02/robo_pos/func_00AB0D88.s",
-      "asm/nonmatchings/ov02/robo_pos/func_00AB0F20.s",
+      "asm/nonmatchings/ov02/robo_pos/roboPosPlaceRow.s",
+      "asm/nonmatchings/ov02/robo_pos/roboPosRollDistance.s",
+      "asm/nonmatchings/ov02/robo_pos/roboPosActorDistance.s",
+      "asm/nonmatchings/ov02/robo_pos/roboPosNearestEnemySlot.s",
+      "asm/nonmatchings/ov02/robo_pos/roboPosRecordFor.s",
+      "asm/nonmatchings/ov02/robo_pos/roboPosBaseDistance.s",
       "asm/nonmatchings/ov02/robo_pos/shuffleWordTable.s",
-      "asm/nonmatchings/ov02/robo_pos/func_00AB1010.s",
-      "asm/nonmatchings/ov02/robo_pos/func_00AB1100.s"
+      "asm/nonmatchings/ov02/robo_pos/roboPosCollectUnits.s",
+      "asm/nonmatchings/ov02/robo_pos/roboPosLayoutBattle.s"
      ],
      "accepted_asm_files": [],
      "c_functions": [],
@@ -6317,7 +6317,7 @@
       "version": "2.96-ee-001003-1",
       "dir": "tool:ee-gcc2.96-realconv-lp7",
       "sha256": {
-       "cc1": "39753b8d82b797e34286cde19dd7ee0fc101b1f7e2ec930205eca81547abc237"
+       "cc1": "f34429986ff9cb2e1a6a6d1c22eb631e78de3dd88bf91267f9e06a0dcb08c7c0"
       },
       "source": "pinned release"
      },
@@ -6376,7 +6376,7 @@
       "version": "2.96-ee-001003-1",
       "dir": "tool:ee-gcc2.96-realconv-lp7",
       "sha256": {
-       "cc1": "39753b8d82b797e34286cde19dd7ee0fc101b1f7e2ec930205eca81547abc237"
+       "cc1": "f34429986ff9cb2e1a6a6d1c22eb631e78de3dd88bf91267f9e06a0dcb08c7c0"
       },
       "source": "pinned release"
      },
@@ -6400,8 +6400,8 @@
       "asm/nonmatchings/ov02/robo_res/RgDispModelCreateIfMissing.s",
       "asm/nonmatchings/ov02/robo_res/RgDispModelBindRecord.s",
       "asm/nonmatchings/ov02/robo_res/RgDispModelBindNamed.s",
-      "asm/nonmatchings/ov02/robo_res/func_00AB1470.s",
-      "asm/nonmatchings/ov02/robo_res/func_00AB1570.s",
+      "asm/nonmatchings/ov02/robo_res/battleFileLoadNew.s",
+      "asm/nonmatchings/ov02/robo_res/battleFileLoadInto.s",
       "asm/nonmatchings/ov02/robo_res/RgDispModelFindByName.s",
       "asm/nonmatchings/ov02/robo_res/RgDispModelSetLocalByName.s",
       "asm/nonmatchings/ov02/robo_res/RgDispModelIsBusy.s",
@@ -6410,8 +6410,8 @@
       "asm/nonmatchings/ov02/robo_res/stringTableEntryGet.s",
       "asm/nonmatchings/ov02/robo_res/battleResultReset.s",
       "asm/nonmatchings/ov02/robo_res/battleResultActivate.s",
-      "asm/nonmatchings/ov02/robo_res/func_00AB17B0.s",
-      "asm/nonmatchings/ov02/robo_res/func_00AB1880.s"
+      "asm/nonmatchings/ov02/robo_res/battleResourceRetain.s",
+      "asm/nonmatchings/ov02/robo_res/battleResourceRelease.s"
      ],
      "accepted_asm_files": [],
      "c_functions": [],
@@ -6447,7 +6447,7 @@
       "version": "2.96-ee-001003-1",
       "dir": "tool:ee-gcc2.96-realconv-lp7",
       "sha256": {
-       "cc1": "39753b8d82b797e34286cde19dd7ee0fc101b1f7e2ec930205eca81547abc237"
+       "cc1": "f34429986ff9cb2e1a6a6d1c22eb631e78de3dd88bf91267f9e06a0dcb08c7c0"
       },
       "source": "pinned release"
      },
@@ -6511,7 +6511,7 @@
       "version": "2.96-ee-001003-1",
       "dir": "tool:ee-gcc2.96-realconv-lp7",
       "sha256": {
-       "cc1": "39753b8d82b797e34286cde19dd7ee0fc101b1f7e2ec930205eca81547abc237"
+       "cc1": "f34429986ff9cb2e1a6a6d1c22eb631e78de3dd88bf91267f9e06a0dcb08c7c0"
       },
       "source": "pinned release"
      },
@@ -6536,37 +6536,37 @@
       "asm/nonmatchings/ov02/robo_script/roboScriptStart.s",
       "asm/nonmatchings/ov02/robo_script/roboScriptRunThreads.s",
       "asm/nonmatchings/ov02/robo_script/roboScriptReleaseThreads.s",
-      "asm/nonmatchings/ov02/robo_script/func_00AB1AE8.s",
-      "asm/nonmatchings/ov02/robo_script/func_00AB1B80.s",
-      "asm/nonmatchings/ov02/robo_script/func_00AB1C48.s",
-      "asm/nonmatchings/ov02/robo_script/func_00AB1CA0.s",
+      "asm/nonmatchings/ov02/robo_script/roboScriptEnqueueRequest.s",
+      "asm/nonmatchings/ov02/robo_script/roboScriptWeaponCommandFlags.s",
+      "asm/nonmatchings/ov02/robo_script/roboThinkForUnit.s",
+      "asm/nonmatchings/ov02/robo_script/roboActorIsAlive.s",
       "asm/nonmatchings/ov02/robo_script/roboActorCompareOrder.s",
-      "asm/nonmatchings/ov02/robo_script/func_00AB1D58.s",
+      "asm/nonmatchings/ov02/robo_script/roboActorCompareActiveMode.s",
       "asm/nonmatchings/ov02/robo_script/roboActorCompareRank.s",
-      "asm/nonmatchings/ov02/robo_script/func_00AB1E28.s",
-      "asm/nonmatchings/ov02/robo_script/func_00AB1E90.s",
+      "asm/nonmatchings/ov02/robo_script/roboActorCompareHitRate.s",
+      "asm/nonmatchings/ov02/robo_script/roboActorComparePhysAttack.s",
       "asm/nonmatchings/ov02/robo_script/roboVmObjectSetValue.s",
       "asm/nonmatchings/ov02/robo_script/roboVmObjectReset.s",
-      "asm/nonmatchings/ov02/robo_script/func_00AB2000.s",
-      "asm/nonmatchings/ov02/robo_script/func_00AB2078.s",
-      "asm/nonmatchings/ov02/robo_script/func_00AB2148.s",
+      "asm/nonmatchings/ov02/robo_script/roboScriptNativeNoOp.s",
+      "asm/nonmatchings/ov02/robo_script/roboScriptNativeAddPoints.s",
+      "asm/nonmatchings/ov02/robo_script/roboScriptNativeStopWait.s",
       "asm/nonmatchings/ov02/robo_script/roboWaitMovieScript.s",
       "asm/nonmatchings/ov02/robo_script/roboVmDispatchFourArgs.s",
       "asm/nonmatchings/ov02/robo_script/roboVmDispatchKeyed.s",
       "asm/nonmatchings/ov02/robo_script/msgPutWait.s",
-      "asm/nonmatchings/ov02/robo_script/func_00AB2370.s",
-      "asm/nonmatchings/ov02/robo_script/func_00AB2450.s",
+      "asm/nonmatchings/ov02/robo_script/roboScriptNativeFindByKey.s",
+      "asm/nonmatchings/ov02/robo_script/roboMethodSearchTarget.s",
       "asm/nonmatchings/ov02/robo_script/roboVmUnitStoreResult.s",
-      "asm/nonmatchings/ov02/robo_script/func_00AB2A18.s",
+      "asm/nonmatchings/ov02/robo_script/roboScriptNativeSetUnitIndex.s",
       "asm/nonmatchings/ov02/robo_script/roboVmUnitGetValue.s",
-      "asm/nonmatchings/ov02/robo_script/func_00AB2B60.s",
-      "asm/nonmatchings/ov02/robo_script/func_00AB2BF0.s",
+      "asm/nonmatchings/ov02/robo_script/roboScriptNativeCanStartMode.s",
+      "asm/nonmatchings/ov02/robo_script/roboScriptNativeModeActive.s",
       "asm/nonmatchings/ov02/robo_script/roboVmUnitAddFlags.s",
       "asm/nonmatchings/ov02/robo_script/roboVmStartEntry.s",
       "asm/nonmatchings/ov02/robo_script/roboVmSeVoiceStart.s",
       "asm/nonmatchings/ov02/robo_script/roboWaitSeVoiceEnabled.s",
       "asm/nonmatchings/ov02/robo_script/roboVmSeVoiceStop.s",
-      "asm/nonmatchings/ov02/robo_script/func_00AB2E90.s"
+      "asm/nonmatchings/ov02/robo_script/roboScriptFirstLivingPartyIndex.s"
      ],
      "accepted_asm_files": [],
      "c_functions": [],
@@ -6602,7 +6602,7 @@
       "version": "2.96-ee-001003-1",
       "dir": "tool:ee-gcc2.96-realconv-lp7",
       "sha256": {
-       "cc1": "39753b8d82b797e34286cde19dd7ee0fc101b1f7e2ec930205eca81547abc237"
+       "cc1": "f34429986ff9cb2e1a6a6d1c22eb631e78de3dd88bf91267f9e06a0dcb08c7c0"
       },
       "source": "pinned release"
      },
@@ -6625,7 +6625,7 @@
      "include_asm_files": [
       "asm/nonmatchings/ov02/robo_unit_natives/roboUnitSetValue.s",
       "asm/nonmatchings/ov02/robo_unit_natives/roboSavedThreadSlotGet.s",
-      "asm/nonmatchings/ov02/robo_unit_natives/func_00AB2FC0.s",
+      "asm/nonmatchings/ov02/robo_unit_natives/roboVmSetVoiceOrigin.s",
       "asm/nonmatchings/ov02/robo_unit_natives/roboSeVoiceCurrentClear.s",
       "asm/nonmatchings/ov02/robo_unit_natives/roboSetAngles.s",
       "asm/nonmatchings/ov02/robo_unit_natives/roboVmSelectOrderUnit.s",
@@ -6666,7 +6666,7 @@
       "version": "2.96-ee-001003-1",
       "dir": "tool:ee-gcc2.96-realconv-lp7",
       "sha256": {
-       "cc1": "39753b8d82b797e34286cde19dd7ee0fc101b1f7e2ec930205eca81547abc237"
+       "cc1": "f34429986ff9cb2e1a6a6d1c22eb631e78de3dd88bf91267f9e06a0dcb08c7c0"
       },
       "source": "pinned release"
      },
@@ -6689,33 +6689,33 @@
      "include_asm_files": [
       "asm/nonmatchings/ov02/robo_think/roboStateTableInit.s",
       "asm/nonmatchings/ov02/robo_think/sbRegisterNativeOwner.s",
-      "asm/nonmatchings/ov02/robo_think/func_00AB3240.s",
-      "asm/nonmatchings/ov02/robo_think/func_00AB32C0.s",
+      "asm/nonmatchings/ov02/robo_think/roboDebugLog.s",
+      "asm/nonmatchings/ov02/robo_think/roboThinkActor.s",
       "asm/nonmatchings/ov02/robo_think/roboNoOp.s",
-      "asm/nonmatchings/ov02/robo_think/func_00AB34E8.s",
+      "asm/nonmatchings/ov02/robo_think/roboCollectSideTargets.s",
       "asm/nonmatchings/ov02/robo_think/roboStartCommandFlagged.s",
       "asm/nonmatchings/ov02/robo_think/roboStartCommandPlain.s",
-      "asm/nonmatchings/ov02/robo_think/func_00AB3618.s",
+      "asm/nonmatchings/ov02/robo_think/roboCollectAffordableWeapons.s",
       "asm/nonmatchings/ov02/robo_think/roboPairStatDelta.s",
-      "asm/nonmatchings/ov02/robo_think/func_00AB3780.s",
+      "asm/nonmatchings/ov02/robo_think/roboLevelDeltaChance.s",
       "asm/nonmatchings/ov02/robo_think/roboUnitOwnedStat.s",
       "asm/nonmatchings/ov02/robo_think/roboUnitOwnedStatMask.s",
-      "asm/nonmatchings/ov02/robo_think/func_00AB3948.s",
+      "asm/nonmatchings/ov02/robo_think/roboFindOwnedStatId.s",
       "asm/nonmatchings/ov02/robo_think/roboStartModeAction.s",
-      "asm/nonmatchings/ov02/robo_think/func_00AB3A30.s",
-      "asm/nonmatchings/ov02/robo_think/func_00AB3BE0.s",
-      "asm/nonmatchings/ov02/robo_think/func_00AB3CC8.s",
+      "asm/nonmatchings/ov02/robo_think/roboQueueWeaponCommands.s",
+      "asm/nonmatchings/ov02/robo_think/roboQueueRandomWeapon.s",
+      "asm/nonmatchings/ov02/robo_think/roboQueueAttackRoll.s",
       "asm/nonmatchings/ov02/robo_think/roboUnitCalcHitThreshold.s",
-      "asm/nonmatchings/ov02/robo_think/func_00AB3FE0.s",
+      "asm/nonmatchings/ov02/robo_think/roboAverageHitThreshold.s",
       "asm/nonmatchings/ov02/robo_think/roboUnitApplyFirstOwned.s",
       "asm/nonmatchings/ov02/robo_think/roboUnitRollAction.s",
-      "asm/nonmatchings/ov02/robo_think/func_00AB42C0.s",
-      "asm/nonmatchings/ov02/robo_think/func_00AB44D8.s",
+      "asm/nonmatchings/ov02/robo_think/roboHitRollBestTarget.s",
+      "asm/nonmatchings/ov02/robo_think/roboActorRollOwnedBonus.s",
       "asm/nonmatchings/ov02/robo_think/roboUnitTickStatusEffects.s",
-      "asm/nonmatchings/ov02/robo_think/func_00AB4738.s",
-      "asm/nonmatchings/ov02/robo_think/func_00AB47E8.s",
-      "asm/nonmatchings/ov02/robo_think/func_00AB48D0.s",
-      "asm/nonmatchings/ov02/robo_think/func_00AB49A0.s"
+      "asm/nonmatchings/ov02/robo_think/roboPickRandomTarget.s",
+      "asm/nonmatchings/ov02/robo_think/roboPickActiveTarget.s",
+      "asm/nonmatchings/ov02/robo_think/roboPickTargetByRank.s",
+      "asm/nonmatchings/ov02/robo_think/roboSelectTargetByMode.s"
      ],
      "accepted_asm_files": [],
      "c_functions": [],
@@ -6751,7 +6751,7 @@
       "version": "2.96-ee-001003-1",
       "dir": "tool:ee-gcc2.96-realconv-lp7",
       "sha256": {
-       "cc1": "39753b8d82b797e34286cde19dd7ee0fc101b1f7e2ec930205eca81547abc237"
+       "cc1": "f34429986ff9cb2e1a6a6d1c22eb631e78de3dd88bf91267f9e06a0dcb08c7c0"
       },
       "source": "pinned release"
      },
@@ -6773,30 +6773,30 @@
      },
      "include_asm_files": [
       "asm/nonmatchings/ov02/robo_state/roboBattleFlowInit.s",
-      "asm/nonmatchings/ov02/robo_state/func_00AB4B10.s",
-      "asm/nonmatchings/ov02/robo_state/func_00AB4CD0.s",
+      "asm/nonmatchings/ov02/robo_state/roboBattleFlowStep.s",
+      "asm/nonmatchings/ov02/robo_state/roboBattleFlowSetSoundActive.s",
       "asm/nonmatchings/ov02/robo_state/roboBattleFlowStubEnter.s",
-      "asm/nonmatchings/ov02/robo_state/func_00AB4D98.s",
+      "asm/nonmatchings/ov02/robo_state/roboBattleFlowAnimaBonusStep.s",
       "asm/nonmatchings/ov02/robo_state/roboBattleFlowTraceAttackIdle.s",
       "asm/nonmatchings/ov02/robo_state/roboBattleFlowFinishUnit.s",
       "asm/nonmatchings/ov02/robo_state/roboBattleFlowStubLeave.s",
       "asm/nonmatchings/ov02/robo_state/roboBattleFlowSetScriptIfActive.s",
-      "asm/nonmatchings/ov02/robo_state/func_00AB5270.s",
+      "asm/nonmatchings/ov02/robo_state/roboBattleFlowChargeNext.s",
       "asm/nonmatchings/ov02/robo_state/roboBattleFlowSetScriptOnIdle.s",
       "asm/nonmatchings/ov02/robo_state/roboBattleFlowRunSeqSetScript.s",
       "asm/nonmatchings/ov02/robo_state/roboBattleFlowSetScriptOnFlag.s",
-      "asm/nonmatchings/ov02/robo_state/func_00AB54C0.s",
-      "asm/nonmatchings/ov02/robo_state/func_00AB5708.s",
-      "asm/nonmatchings/ov02/robo_state/func_00AB58D0.s",
-      "asm/nonmatchings/ov02/robo_state/func_00AB5A00.s",
+      "asm/nonmatchings/ov02/robo_state/roboBattleFlowPlayerWin.s",
+      "asm/nonmatchings/ov02/robo_state/roboBattleFlowPlayerLose.s",
+      "asm/nonmatchings/ov02/robo_state/roboBattleFlowPlayerEscape.s",
+      "asm/nonmatchings/ov02/robo_state/roboBattleFlowAdvanceToLimits.s",
       "asm/nonmatchings/ov02/robo_state/roboBattleFlowSetState.s",
-      "asm/nonmatchings/ov02/robo_state/func_00AB5BA8.s",
+      "asm/nonmatchings/ov02/robo_state/roboBattleFlowEndTurnUnits.s",
       "asm/nonmatchings/ov02/robo_state/roboBattleFlowSkipRequested.s",
       "asm/nonmatchings/ov02/robo_state/roboBattleFlowResetSlots.s",
-      "asm/nonmatchings/ov02/robo_state/func_00AB5D10.s",
-      "asm/nonmatchings/ov02/robo_state/func_00AB5DE0.s",
-      "asm/nonmatchings/ov02/robo_state/func_00AB5EA0.s",
-      "asm/nonmatchings/ov02/robo_state/func_00AB6010.s",
+      "asm/nonmatchings/ov02/robo_state/roboBattleFlowDeadWaitStart.s",
+      "asm/nonmatchings/ov02/robo_state/roboBattleFlowDeadWaitTick.s",
+      "asm/nonmatchings/ov02/robo_state/roboBattleFlowSelectEndState.s",
+      "asm/nonmatchings/ov02/robo_state/roboBattleFlowReserveUnits.s",
       "asm/nonmatchings/ov02/robo_state/roboBattleFlowFinishAllUnits.s",
       "asm/nonmatchings/ov02/robo_state/scGetMovieScriptState.s",
       "asm/nonmatchings/ov02/robo_state/scWaitParseMovieScript.s"
@@ -6835,7 +6835,7 @@
       "version": "2.96-ee-001003-1",
       "dir": "tool:ee-gcc2.96-realconv-lp7",
       "sha256": {
-       "cc1": "39753b8d82b797e34286cde19dd7ee0fc101b1f7e2ec930205eca81547abc237"
+       "cc1": "f34429986ff9cb2e1a6a6d1c22eb631e78de3dd88bf91267f9e06a0dcb08c7c0"
       },
       "source": "pinned release"
      },
@@ -6856,14 +6856,14 @@
       "g_basis": "no gp-relative instruction in the whole overlay"
      },
      "include_asm_files": [
-      "asm/nonmatchings/ov02/robo_kaogura/func_00AB6298.s",
-      "asm/nonmatchings/ov02/robo_kaogura/func_00AB62E8.s",
-      "asm/nonmatchings/ov02/robo_kaogura/func_00AB63A0.s",
-      "asm/nonmatchings/ov02/robo_kaogura/func_00AB6460.s",
-      "asm/nonmatchings/ov02/robo_kaogura/func_00AB64E8.s",
-      "asm/nonmatchings/ov02/robo_kaogura/func_00AB65A8.s",
-      "asm/nonmatchings/ov02/robo_kaogura/func_00AB66B0.s",
-      "asm/nonmatchings/ov02/robo_kaogura/func_00AB66E0.s",
+      "asm/nonmatchings/ov02/robo_kaogura/roboScriptIndexRowGet.s",
+      "asm/nonmatchings/ov02/robo_kaogura/roboScriptSecondArgResolve.s",
+      "asm/nonmatchings/ov02/robo_kaogura/roboScriptThirdArgResolve.s",
+      "asm/nonmatchings/ov02/robo_kaogura/roboScriptSlotStart.s",
+      "asm/nonmatchings/ov02/robo_kaogura/roboBattleFirstTwoFind.s",
+      "asm/nonmatchings/ov02/robo_kaogura/roboScriptPairSoundPlay.s",
+      "asm/nonmatchings/ov02/robo_kaogura/roboNameEntryGet.s",
+      "asm/nonmatchings/ov02/robo_kaogura/roboNameListGet.s",
       "asm/nonmatchings/ov02/robo_kaogura/roboScriptApplySecond.s",
       "asm/nonmatchings/ov02/robo_kaogura/roboScriptApplyThird.s",
       "asm/nonmatchings/ov02/robo_kaogura/roboScriptBufferClear.s"
@@ -6902,7 +6902,7 @@
       "version": "2.96-ee-001003-1",
       "dir": "tool:ee-gcc2.96-realconv-lp7",
       "sha256": {
-       "cc1": "39753b8d82b797e34286cde19dd7ee0fc101b1f7e2ec930205eca81547abc237"
+       "cc1": "f34429986ff9cb2e1a6a6d1c22eb631e78de3dd88bf91267f9e06a0dcb08c7c0"
       },
       "source": "pinned release"
      },
@@ -6923,32 +6923,32 @@
       "g_basis": "no gp-relative instruction in the whole overlay"
      },
      "include_asm_files": [
-      "asm/nonmatchings/ov02/test/func_00AB6770.s",
-      "asm/nonmatchings/ov02/test/func_00AB67E0.s",
+      "asm/nonmatchings/ov02/test/fixedListAppend.s",
+      "asm/nonmatchings/ov02/test/fixedListAddUnique.s",
       "asm/nonmatchings/ov02/test/battleHookNoop.s",
-      "asm/nonmatchings/ov02/test/func_00AB6848.s",
-      "asm/nonmatchings/ov02/test/func_00AB6938.s",
-      "asm/nonmatchings/ov02/test/func_00AB69F0.s",
-      "asm/nonmatchings/ov02/test/func_00AB6B40.s",
-      "asm/nonmatchings/ov02/test/func_00AB6BF0.s",
-      "asm/nonmatchings/ov02/test/func_00AB6D28.s",
+      "asm/nonmatchings/ov02/test/battleStudiosCamerasReset.s",
+      "asm/nonmatchings/ov02/test/battleSoundWorkSetup.s",
+      "asm/nonmatchings/ov02/test/debugInit.s",
+      "asm/nonmatchings/ov02/test/debugExit.s",
+      "asm/nonmatchings/ov02/test/battleStartupRosterUpdate.s",
+      "asm/nonmatchings/ov02/test/battleStudioHoldApply.s",
       "asm/nonmatchings/ov02/test/roboRunStartupRequests.s",
       "asm/nonmatchings/ov02/test/roboUnitListReset.s",
       "asm/nonmatchings/ov02/test/roboSlotNoop.s",
-      "asm/nonmatchings/ov02/test/func_00AB7210.s",
+      "asm/nonmatchings/ov02/test/debugUnitsHpToOne.s",
       "asm/nonmatchings/ov02/test/roboUnitsRefreshActors.s",
       "asm/nonmatchings/ov02/test/roboCurrentUnitDisplacementClear.s",
       "asm/nonmatchings/ov02/test/roboCurrentUnitDisplacementSetFixed.s",
-      "asm/nonmatchings/ov02/test/func_00AB73F0.s",
+      "asm/nonmatchings/ov02/test/battleUnitsCheckAndSendTiming.s",
       "asm/nonmatchings/ov02/test/studioToggleCameraHold.s",
       "asm/nonmatchings/ov02/test/studioReleaseSoundHold.s",
       "asm/nonmatchings/ov02/test/studioToggleSceneHold.s",
       "asm/nonmatchings/ov02/test/studioUpdateNoop.s",
       "asm/nonmatchings/ov02/test/studioStepNoop.s",
-      "asm/nonmatchings/ov02/test/func_00AB74D0.s",
+      "asm/nonmatchings/ov02/test/studioTimerSampleAverage.s",
       "asm/nonmatchings/ov02/test/studioExitNoop.s",
-      "asm/nonmatchings/ov02/test/func_00AB7538.s",
-      "asm/nonmatchings/ov02/test/func_00AB7848.s"
+      "asm/nonmatchings/ov02/test/debugMainLoop.s",
+      "asm/nonmatchings/ov02/test/debugResidentReload.s"
      ],
      "accepted_asm_files": [],
      "c_functions": [],
@@ -6988,7 +6988,7 @@
       "version": "2.96-ee-001003-1",
       "dir": "tool:ee-gcc2.96-realconv-lp7",
       "sha256": {
-       "cc1": "39753b8d82b797e34286cde19dd7ee0fc101b1f7e2ec930205eca81547abc237"
+       "cc1": "f34429986ff9cb2e1a6a6d1c22eb631e78de3dd88bf91267f9e06a0dcb08c7c0"
       },
       "source": "pinned release"
      },
@@ -7087,7 +7087,7 @@
       "version": "2.96-ee-001003-1",
       "dir": "tool:ee-gcc2.96-realconv-lp7",
       "sha256": {
-       "cc1": "39753b8d82b797e34286cde19dd7ee0fc101b1f7e2ec930205eca81547abc237"
+       "cc1": "f34429986ff9cb2e1a6a6d1c22eb631e78de3dd88bf91267f9e06a0dcb08c7c0"
       },
       "source": "pinned release"
      },
@@ -7147,7 +7147,7 @@
       "version": "2.96-ee-001003-1",
       "dir": "tool:ee-gcc2.96-realconv-lp7",
       "sha256": {
-       "cc1": "39753b8d82b797e34286cde19dd7ee0fc101b1f7e2ec930205eca81547abc237"
+       "cc1": "f34429986ff9cb2e1a6a6d1c22eb631e78de3dd88bf91267f9e06a0dcb08c7c0"
       },
       "source": "pinned release"
      },
@@ -7243,7 +7243,7 @@
       "version": "2.96-ee-001003-1",
       "dir": "tool:ee-gcc2.96-realconv-lp7",
       "sha256": {
-       "cc1": "39753b8d82b797e34286cde19dd7ee0fc101b1f7e2ec930205eca81547abc237"
+       "cc1": "f34429986ff9cb2e1a6a6d1c22eb631e78de3dd88bf91267f9e06a0dcb08c7c0"
       },
       "source": "pinned release"
      },
@@ -7313,7 +7313,7 @@
       "version": "2.96-ee-001003-1",
       "dir": "tool:ee-gcc2.96-realconv-lp7",
       "sha256": {
-       "cc1": "39753b8d82b797e34286cde19dd7ee0fc101b1f7e2ec930205eca81547abc237"
+       "cc1": "f34429986ff9cb2e1a6a6d1c22eb631e78de3dd88bf91267f9e06a0dcb08c7c0"
       },
       "source": "pinned release"
      },
@@ -7407,7 +7407,7 @@
       "version": "2.96-ee-001003-1",
       "dir": "tool:ee-gcc2.96-realconv-lp7",
       "sha256": {
-       "cc1": "39753b8d82b797e34286cde19dd7ee0fc101b1f7e2ec930205eca81547abc237"
+       "cc1": "f34429986ff9cb2e1a6a6d1c22eb631e78de3dd88bf91267f9e06a0dcb08c7c0"
       },
       "source": "pinned release"
      },
@@ -7471,7 +7471,7 @@
       "version": "2.96-ee-001003-1",
       "dir": "tool:ee-gcc2.96-realconv-lp7",
       "sha256": {
-       "cc1": "39753b8d82b797e34286cde19dd7ee0fc101b1f7e2ec930205eca81547abc237"
+       "cc1": "f34429986ff9cb2e1a6a6d1c22eb631e78de3dd88bf91267f9e06a0dcb08c7c0"
       },
       "source": "pinned release"
      },
@@ -7553,7 +7553,7 @@
       "version": "2.96-ee-001003-1",
       "dir": "tool:ee-gcc2.96-realconv-lp7",
       "sha256": {
-       "cc1": "39753b8d82b797e34286cde19dd7ee0fc101b1f7e2ec930205eca81547abc237"
+       "cc1": "f34429986ff9cb2e1a6a6d1c22eb631e78de3dd88bf91267f9e06a0dcb08c7c0"
       },
       "source": "pinned release"
      },
@@ -7612,7 +7612,7 @@
       "version": "2.96-ee-001003-1",
       "dir": "tool:ee-gcc2.96-realconv-lp7",
       "sha256": {
-       "cc1": "39753b8d82b797e34286cde19dd7ee0fc101b1f7e2ec930205eca81547abc237"
+       "cc1": "f34429986ff9cb2e1a6a6d1c22eb631e78de3dd88bf91267f9e06a0dcb08c7c0"
       },
       "source": "pinned release"
      },
@@ -7672,7 +7672,7 @@
       "version": "2.96-ee-001003-1",
       "dir": "tool:ee-gcc2.96-realconv-lp7",
       "sha256": {
-       "cc1": "39753b8d82b797e34286cde19dd7ee0fc101b1f7e2ec930205eca81547abc237"
+       "cc1": "f34429986ff9cb2e1a6a6d1c22eb631e78de3dd88bf91267f9e06a0dcb08c7c0"
       },
       "source": "pinned release"
      },
@@ -7732,7 +7732,7 @@
       "version": "2.96-ee-001003-1",
       "dir": "tool:ee-gcc2.96-realconv-lp7",
       "sha256": {
-       "cc1": "39753b8d82b797e34286cde19dd7ee0fc101b1f7e2ec930205eca81547abc237"
+       "cc1": "f34429986ff9cb2e1a6a6d1c22eb631e78de3dd88bf91267f9e06a0dcb08c7c0"
       },
       "source": "pinned release"
      },
@@ -7802,7 +7802,7 @@
       "version": "2.96-ee-001003-1",
       "dir": "tool:ee-gcc2.96-realconv-lp7",
       "sha256": {
-       "cc1": "39753b8d82b797e34286cde19dd7ee0fc101b1f7e2ec930205eca81547abc237"
+       "cc1": "f34429986ff9cb2e1a6a6d1c22eb631e78de3dd88bf91267f9e06a0dcb08c7c0"
       },
       "source": "pinned release"
      },
@@ -7870,7 +7870,7 @@
       "version": "2.96-ee-001003-1",
       "dir": "tool:ee-gcc2.96-realconv-lp7",
       "sha256": {
-       "cc1": "39753b8d82b797e34286cde19dd7ee0fc101b1f7e2ec930205eca81547abc237"
+       "cc1": "f34429986ff9cb2e1a6a6d1c22eb631e78de3dd88bf91267f9e06a0dcb08c7c0"
       },
       "source": "pinned release"
      },
@@ -7934,7 +7934,7 @@
       "version": "2.96-ee-001003-1",
       "dir": "tool:ee-gcc2.96-realconv-lp7",
       "sha256": {
-       "cc1": "39753b8d82b797e34286cde19dd7ee0fc101b1f7e2ec930205eca81547abc237"
+       "cc1": "f34429986ff9cb2e1a6a6d1c22eb631e78de3dd88bf91267f9e06a0dcb08c7c0"
       },
       "source": "pinned release"
      },
@@ -8000,7 +8000,7 @@
       "version": "2.96-ee-001003-1",
       "dir": "tool:ee-gcc2.96-realconv-lp7",
       "sha256": {
-       "cc1": "39753b8d82b797e34286cde19dd7ee0fc101b1f7e2ec930205eca81547abc237"
+       "cc1": "f34429986ff9cb2e1a6a6d1c22eb631e78de3dd88bf91267f9e06a0dcb08c7c0"
       },
       "source": "pinned release"
      },
@@ -8078,7 +8078,7 @@
       "version": "2.96-ee-001003-1",
       "dir": "tool:ee-gcc2.96-realconv-lp7",
       "sha256": {
-       "cc1": "39753b8d82b797e34286cde19dd7ee0fc101b1f7e2ec930205eca81547abc237"
+       "cc1": "f34429986ff9cb2e1a6a6d1c22eb631e78de3dd88bf91267f9e06a0dcb08c7c0"
       },
       "source": "pinned release"
      },
@@ -8166,7 +8166,7 @@
       "version": "2.96-ee-001003-1",
       "dir": "tool:ee-gcc2.96-realconv-lp7",
       "sha256": {
-       "cc1": "39753b8d82b797e34286cde19dd7ee0fc101b1f7e2ec930205eca81547abc237"
+       "cc1": "f34429986ff9cb2e1a6a6d1c22eb631e78de3dd88bf91267f9e06a0dcb08c7c0"
       },
       "source": "pinned release"
      },
@@ -8239,7 +8239,7 @@
       "version": "2.96-ee-001003-1",
       "dir": "tool:ee-gcc2.96-realconv-lp7",
       "sha256": {
-       "cc1": "39753b8d82b797e34286cde19dd7ee0fc101b1f7e2ec930205eca81547abc237"
+       "cc1": "f34429986ff9cb2e1a6a6d1c22eb631e78de3dd88bf91267f9e06a0dcb08c7c0"
       },
       "source": "pinned release"
      },
@@ -8300,7 +8300,7 @@
       "version": "2.96-ee-001003-1",
       "dir": "tool:ee-gcc2.96-realconv-lp7",
       "sha256": {
-       "cc1": "39753b8d82b797e34286cde19dd7ee0fc101b1f7e2ec930205eca81547abc237"
+       "cc1": "f34429986ff9cb2e1a6a6d1c22eb631e78de3dd88bf91267f9e06a0dcb08c7c0"
       },
       "source": "pinned release"
      },

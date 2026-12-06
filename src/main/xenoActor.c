@@ -139,7 +139,7 @@ void xglCurSetTranslate(Vector4 *point);
 void xglCurMatrixGet(void *matrix);
 void tiDrawJointDrawAxes(void *matrix, float scale);
 int strcmp(unsigned char *entry, const char *name);
-void func_001975C8(void *block);
+void xglLightSetDefaults(void *block);
 void tiWordClearBits(void *block, int mask);
 void tiWordSetBits(void *block, int mask);
 
@@ -232,7 +232,7 @@ void XenoActorInit(XenoActor *actor) {
     memset(actor->partAlpha, 255, 256);
     actor->partFlags = 0;
     actor->partWeights = 0;
-    func_001975C8(&actor->light);
+    xglLightSetDefaults(&actor->light);
     /* kept: XenoActor.collision is the byte block of the MapCollisionObject (xenoActor.h, +0x6A0); func_002A70E8 takes that object. */
     func_002A70E8((MapCollisionObject *) actor->collision);
     actor->unmodeled_004 = 0;
@@ -508,7 +508,7 @@ void XenoActorSetFlagAll(int drawFlagMask) {
 extern int D_00551138;
 
 /* Sets the global flag D_00551138 (name unknown). */
-void func_0028DE30(void) {
+void actorSuppressFogThisFrame(void) {
     D_00551138 = 1;
 }
 
@@ -2299,10 +2299,10 @@ void XenoActorDoit(void) {
 
 void ACT_DrawShadowBegin(void);
 void ACT_DrawShadowEnd(void);
-void func_0028D2C8(XenoActor *actor);
+void actorDrawShadowByType(XenoActor *actor);
 
 /* Draws the root records of the active table (func_00290590), then their shadows when one has shadow mode 6 or 7
- * (ACT_DrawShadowBegin and ACT_DrawShadowEnd around func_0028D2C8). Clears D_00551138 at the end. */
+ * (ACT_DrawShadowBegin and ACT_DrawShadowEnd around actorDrawShadowByType). Clears D_00551138 at the end. */
 void XenoActorDisp(void) {
     int i;
     int drawShadows;
@@ -2326,7 +2326,7 @@ void XenoActorDisp(void) {
         for (i = 0; i < XenoActorPoolCount; i++) {
             actor = ((XenoActor **) XenoActorActiveTable)[i];
             if (actor != 0 && !(actor->attr & 0x8)) {
-                func_0028D2C8(actor);
+                actorDrawShadowByType(actor);
             }
         }
         ACT_DrawShadowEnd();

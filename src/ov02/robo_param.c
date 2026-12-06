@@ -108,8 +108,10 @@ typedef struct RoboModeInitial {
 } RoboModeInitial;
 
 const s32 gRoboTableBlock[12] = { 100, 0, 80, 2, 75, 2, 75, 3, 0, 100, 200, 300 };
+
 extern const RoboModeInitial gRoboModeInitialTable[];
 extern s32 gRoboModeCostTable[];
+
 const s32 gRoboAnimaPointBaseTable[6] = { 3, 1, 0, 0, 25, 0 };
 
 /* The current points of one level (BattleStats.currentPoints / ROBO_POINTS_PER_LEVEL is the level). */
@@ -117,7 +119,6 @@ const s32 gRoboAnimaPointBaseTable[6] = { 3, 1, 0, 0, 25, 0 };
 /* Entries of gRoboAnimaPointBaseTable ("s_anAnimaPointBaseTable" in its range assert), the base points gained at each
  * level. */
 #define ROBO_ANIMA_BASE_LEVEL_COUNT 4
-
 
 /* Adds anima points for amount to the actor's current points: the base of its level plus amount scaled by the pool bonus
  * (unit pool kind 0xD, subkind 1), over the rate of its current points. When the level went up, plays voice 0x22
@@ -144,7 +145,7 @@ void roboParamAddAnimaPoints(BattleActor *actor, s32 amount) {
             bonusScale = poolBonus + 100;
             /* JP: アニマブースト +%d％ scale:%d
              * EN: Anima boost +%d%% scale:%d */
-            func_001936F0("robo_param.euc.c", 0x65, "\245\242\245\313\245\336\245\326\241\274\245\271\245\310 +%d\241\363 scale:%d", poolBonus, bonusScale);
+            debugLogSourcePosition("robo_param.euc.c", 0x65, "\245\242\245\313\245\336\245\326\241\274\245\271\245\310 +%d\241\363 scale:%d", poolBonus, bonusScale);
         }
         /* A separate statement: with the sum written as the call argument, after the points read, 49 words differ. */
         pointsDelta = levelBasePoints + amount * bonusScale / levelRate / 100;
@@ -235,7 +236,14 @@ s32 roboParamGetScaledValue(BattleActor *actor) {
     return scaled / 100;
 }
 
-INCLUDE_ASM("asm/nonmatchings/ov02/robo_param", func_00AA69A8);
+/* The roll bias of rollStats (BattleStats.rollBias) times gRoboTableBlock at the actor's activeMode * 2, over 10;
+ * 0 without rollStats. */
+s32 roboModeRollWait(BattleActor *actor, BattleStats *rollStats) {
+    if (rollStats != 0) {
+        return rollStats->rollBias * gRoboTableBlock[ROBO_ACTOR_STATS(actor)->activeMode * 2] / 10;
+    }
+    return 0;
+}
 
 s32 saveStateIndexGet(void);
 
@@ -269,8 +277,6 @@ s32 roboParamCanStartMode(BattleActor *actor, s32 modeNumber) {
     }
     return 0;
 }
-
-extern s32 gRoboModeCostTable[];
 
 /* The cost of mode modeNumber from gRoboModeCostTable; unusedActor is not read. */
 s32 roboModeCostGet(BattleActor *unusedActor, s32 modeNumber) {
@@ -357,7 +363,7 @@ void roboActorModeStart(BattleActor *actor, s32 modeNumber) {
     zeroBasedMode = modeNumber - 1;
     if (zeroBasedMode >= ROBO_MODE_COUNT) {
         actorSlot = roboBattleUnitSlot(actor);
-        func_001936A8("1 <= lv && lv <= 3", "robo_param.euc.c", 0x125, "%d %s lv:%d", actorSlot, actor->messageParam, modeNumber);
+        assertFailedWithFormat("1 <= lv && lv <= 3", "robo_param.euc.c", 0x125, "%d %s lv:%d", actorSlot, actor->messageParam, modeNumber);
     }
     actorUnit = actor->battleUnit;
     battleStats = 0;
@@ -419,7 +425,48 @@ void roboModeEffectRelease(BattleActor *actor) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/ov02/robo_param", func_00AA6E88);
+/* The robo key entry; only its kind byte (+0x07) is modeled. */
+typedef struct RoboKeyEntry {
+    unsigned char unk_00[7];
+    signed char kind; /* +0x07 */
+} RoboKeyEntry;
+
+/* The value a robo key entry gives: the sequence index of the actor's unit (0 without a unit) by default, 200 for kind 3,
+ * and for kind 4 that index plus 10 when the actor's battleKey is below 18 or plus 100 otherwise. */
+s32 roboKeyEntryValue(BattleActor *actor, RoboKeyEntry *entry) {
+    BattleStats *battleStats;
+    BattleStats *unitStats;
+    s32 keyValue;
+
+    battleStats = 0;
+    if (actor->battleUnit != 0) {
+        battleStats = actor->battleUnit->stats;
+    }
+    keyValue = battleStats->sequenceIndex;
+    if (entry != 0) {
+        switch (entry->kind) {
+        case 3:
+            keyValue = 200;
+            break;
+        case 4:
+            if ((u32) actor->battleKey < 18) {
+                unitStats = 0;
+                if (actor->battleUnit != 0) {
+                    unitStats = actor->battleUnit->stats;
+                }
+                keyValue = unitStats->sequenceIndex + 10;
+            } else {
+                unitStats = 0;
+                if (actor->battleUnit != 0) {
+                    unitStats = actor->battleUnit->stats;
+                }
+                keyValue = unitStats->sequenceIndex + 100;
+            }
+            break;
+        }
+    }
+    return keyValue;
+}
 
 /* 1 when the unit's unk_8E is 3 or the actor is active (BattleActor.active); 0 otherwise. */
 s32 roboActorIsSettled(BattleActor *actor)

@@ -6371,7 +6371,7 @@ int sefRunEffectRecords(SefRunRecord *only) {
 }
 
 extern SefEntryTableShort sefEffectEntryTable;
-void func_001975C8(XenoLight *light);
+void xglLightSetDefaults(XenoLight *light);
 
 /* Partial view of one effect entry: its actor object at +0x1550 and its state at +0x1590. */
 typedef struct SefEffectEntryObjectView {
@@ -6389,7 +6389,7 @@ typedef struct CameraSelectFlags {
     unsigned long long unmodeled_c : 60;
 } CameraSelectFlags;
 
-/* Calls func_001975C8 on the light of every live effect entry (object set, state not 2) while cameraSelect is 0. */
+/* Calls xglLightSetDefaults on the light of every live effect entry (object set, state not 2) while cameraSelect is 0. */
 void sefUpdateEntryLights(void) {
     int index;
 
@@ -6398,7 +6398,7 @@ void sefUpdateEntryLights(void) {
             SefEffectEntryObjectView *entry = (SefEffectEntryObjectView *) &sefEffectEntryTable.effectEntries[index];
 
             if (entry->object != 0 && entry->state != 2) {
-                func_001975C8(&entry->object->light);
+                xglLightSetDefaults(&entry->object->light);
             }
         }
     }
@@ -6847,7 +6847,7 @@ f32 sefGetEntryScale(s32 id) {
 }
 
 extern s32 sefSetupPending;
-void func_001936F0(void *owner, s32 message, void *argument);
+void debugLogSourcePosition(void *owner, s32 message, void *argument);
 void sefSetSceneMode(s32 mode);
 
 /* Runs the pending setup callback (message 0x1709) when one is pending, then sets scene mode 1. */
@@ -6855,7 +6855,7 @@ void sefFlushPendingEffectSetup(void) {
     if (sefSetupPending != 0) {
         /* JP: sefInitEffectCf(void)をymInitTypeEffect(YMINIT_CF_TYPE)に変えてください
          * EN: Change sefInitEffectCf(void) to ymInitTypeEffect(YMINIT_CF_TYPE). */
-        func_001936F0("seft.euc.c", 0x1709, "sefInitEffectCf(void)\244\362ymInitTypeEffect(YMINIT_CF_TYPE)\244\313\312\321\244\250\244\306\244\257\244\300\244\265\244\244");
+        debugLogSourcePosition("seft.euc.c", 0x1709, "sefInitEffectCf(void)\244\362ymInitTypeEffect(YMINIT_CF_TYPE)\244\313\312\321\244\250\244\306\244\257\244\300\244\265\244\244");
     }
     sefSetSceneMode(1);
 }
@@ -6868,7 +6868,7 @@ void sefFlushPendingEffectTeardown(void) {
     if (sefTeardownPending != 0) {
         /* JP: sefDestroyEffectCf(void)をymDestroyEffect(void)に変えてください
          * EN: Change sefDestroyEffectCf(void) to ymDestroyEffect(void). */
-        func_001936F0("seft.euc.c", 0x1719, "sefDestroyEffectCf(void)\244\362ymDestroyEffect(void)\244\313\312\321\244\250\244\306\244\257\244\300\244\265\244\244");
+        debugLogSourcePosition("seft.euc.c", 0x1719, "sefDestroyEffectCf(void)\244\362ymDestroyEffect(void)\244\313\312\321\244\250\244\306\244\257\244\300\244\265\244\244");
         sefTeardownPending = 0;
     }
     sefResetEffectWorld();

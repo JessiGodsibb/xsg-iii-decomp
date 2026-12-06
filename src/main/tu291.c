@@ -106,8 +106,8 @@ s32 singletonPointInBounds(Vector4 *point) {
     return 1;
 }
 
-double func_00309EE0(double value, double factor);
-float func_0030A4E0(double value);
+double dpmul(double value, double factor);
+float dptofp(double value);
 f32 CheckDist2DXY(const Vector4 *fromPos, const Vector4 *toPos);
 void xglVectorNormal(Vector4 *dst, Vector4 *src);
 void xglVectorScale(Vector4 *dst, Vector4 *src, f32 scale);
@@ -132,8 +132,8 @@ s32 singletonBoxEdgeHit(Corner *edgePoint, s32 *edgeIndex, Corner *startPoint, s
     f32 *tp;
 
     bestDistance = 9999.0f;
-    scanPoint.x = func_0030A4E0(func_00309EE0(D_0055AB70[2].x + D_0055AB70[0].x, 0.5));
-    scanPoint.y = func_0030A4E0(func_00309EE0(D_0055AB70[2].y + D_0055AB70[0].y, 0.5));
+    scanPoint.x = dptofp(dpmul(D_0055AB70[2].x + D_0055AB70[0].x, 0.5));
+    scanPoint.y = dptofp(dpmul(D_0055AB70[2].y + D_0055AB70[0].y, 0.5));
     if (scanSide == 0 || scanSide == 2) {
         zIndex = 2;
         tp = (f32 *) &scanOffset;

@@ -198,7 +198,7 @@ s32 advanceScriptWait(BattleUnit *battleUnit) {
     return 0;
 }
 
-void func_0025CE58(void);
+void battleCameraResetFacing(void);
 
 void advanceFillCommand(BattleUnit *battleUnit, BattleCommand *command, s32 argument);
 
@@ -331,7 +331,7 @@ s32 advanceMenuUpdate(BattleUnit *battleUnit)
                 battleFlagClearB();
                 battlePendingCommit();
                 if (gAdvanceBlock.entry->flags & 1) {
-                    func_0025CE58();
+                    battleCameraResetFacing();
                 }
                 gAdvanceBlock.step = 0xB;
             } else {
@@ -374,7 +374,7 @@ s32 advanceMenuUpdate(BattleUnit *battleUnit)
                 battleFlagClearC();
                 battlePendingCommit();
                 if (gAdvanceBlock.entry->flags & 1) {
-                    func_0025CE58();
+                    battleCameraResetFacing();
                 }
                 gAdvanceBlock.step = 0xE;
             } else {

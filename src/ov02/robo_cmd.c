@@ -14,30 +14,34 @@
 #include "ov02/sound_effect.h"
 #include "main/runtime.h"
 
-typedef int s32;
-typedef unsigned int u32;
-typedef short s16;
-
 /* Command index limit of queueIsValidSlot and queueIsSlotEightCommand: the valid command indices are 0 to 17. */
 #define ROBO_COMMAND_INDEX_LIMIT 0x12
 
 /* .rodata: the named data of this file in address order (the strings and the table the asm function reads). */
 const char gQueueRoboName[8] = "pRobo";
+
 const char queueSourceFile[16] = "robo_cmd.euc.c";
+
 const char gQueueCommandCountAssert[24] = "0 < pRobo->Cmd.nNum";
+
 /* JP: 入力されてないのに実行しようとした %s
  * EN: Tried to execute %s although no input was given */
 const char gQueueNoInputFormat[40] ="\xc6" "\xfe" "\xce" "\xcf" "\xa4" "\xb5" "\xa4" "\xec" "\xa4" "\xc6" "\xa4" "\xca" "\xa4" "\xa4" "\xa4" "\xce" "\xa4" "\xcb" "\xbc" "\xc2" "\xb9" "\xd4" "\xa4" "\xb7" "\xa4" "\xe8" "\xa4" "\xa6" "\xa4" "\xc8" "\xa4" "\xb7" "\xa4" "\xbf" " %s";
+
 const char gQueueTargetName[8] = "pTarget";
+
 /* JP: 次の攻撃目標を設定し、攻撃
  * EN: Set the next attack target, then attack */
 const char gQueueTargetSetMessage[32] ="\xbc" "\xa1" "\xa4" "\xce" "\xb9" "\xb6" "\xb7" "\xe2" "\xcc" "\xdc" "\xc9" "\xb8" "\xa4" "\xf2" "\xc0" "\xdf" "\xc4" "\xea" "\xa4" "\xb7" "\xa1" "\xa2" "\xb9" "\xb6" "\xb7" "\xe2" "";
+
 const char gQueueZeroName[8] = "0";
+
 /* JP: 無効なコマンドをプッシュするのは禁止 %s %d
  * EN: Pushing an invalid command is forbidden: %s %d */
 const char gQueueInvalidPushFormat[56] ="\xcc" "\xb5" "\xb8" "\xfa" "\xa4" "\xca" "\xa5" "\xb3" "\xa5" "\xde" "\xa5" "\xf3" "\xa5" "\xc9" "\xa4" "\xf2" "\xa5" "\xd7" "\xa5" "\xc3" "\xa5" "\xb7" "\xa5" "\xe5" "\xa4" "\xb9" "\xa4" "\xeb" "\xa4" "\xce" "\xa4" "\xcf" "\xb6" "\xd8" "\xbb" "\xdf" " %s %d";
-/* jtbl_00ABAE60 (72 bytes at 0xABAE60) is the jump table of the asm function func_00AABE68: not C. */
+
 const char gQueueCommandLimitAssert[48] = "pRobo->Cmd.nNum < (int)NUM_OF(pRobo->Cmd.aCmd)";
+
 /* JP: %s コマンド追加限界 %d
  * EN: %s command queue limit %d */
 const char gQueueCommandLimitAssertFormat[24] ="%s \xa5" "\xb3" "\xa5" "\xde" "\xa5" "\xf3" "\xa5" "\xc9" "\xc4" "\xc9" "\xb2" "\xc3" "\xb8" "\xc2" "\xb3" "\xa6" " %d";
@@ -63,7 +67,98 @@ void queueClearCommands(BattleActor *commandUnit) {
     commandUnit->commandIndex = 0;
 }
 
-INCLUDE_ASM("asm/nonmatchings/ov02/robo_cmd", func_00AABE68);
+s32 roboDeadseqIsDone(void *unit);
+void roboCommandSubmitFromHome(BattleActor *commandUnit);
+void queueRunPrimaryAction();
+void queueRunSecondaryAction();
+void queueCommitWithMode(BattleActor *commandUnit, s32 commitMode);
+void queueCommitWithEvent(BattleActor *commandUnit);
+void queueSkipCurrent(BattleActor *commandUnit);
+void queueRunTertiaryAction(BattleActor *commandUnit);
+void queueCommitAndActivate(BattleActor *commandUnit);
+
+/* Runs the current command of the unit's queue once an execution is requested. Command ids 6 to 11 go to the target path
+ * (the primary action, or the home submit once the target unit is done); the others go to their commit, skip or secondary
+ * handler. */
+void queueExecuteCurrent(BattleActor *commandUnit) {
+    extern s32 roboBattleFlowSetState(s32, const char *, s32);
+    void *targetRobo;
+    s32 commandId;
+
+    if (commandUnit == 0) {
+        assertFailed(gQueueRoboName, queueSourceFile, 51);
+    }
+    if (commandUnit->execRequested == 0) {
+        return;
+    }
+    if (queueIsExhausted(commandUnit) != 0) {
+        commandUnit->execRequested = 0;
+    }
+    if (commandUnit->execRequested == 0) {
+        return;
+    }
+    if (commandUnit->commandCount <= 0) {
+        assertFailedWithFormat(gQueueCommandCountAssert, queueSourceFile, 62, gQueueNoInputFormat,
+                      commandUnit->messageParam);
+    }
+    commandId = queueGetCurrent(commandUnit);
+    if ((u32) (commandId - 6) < 6) {
+        targetRobo = roboBattleUnitGet(commandUnit->unitIndex, queueSourceFile, 67);
+        if (targetRobo == 0) {
+            assertFailed(gQueueTargetName, queueSourceFile, 69);
+        }
+        if (commandUnit->unk_26C != 0) {
+            if (roboDeadseqIsDone(targetRobo) == 0) {
+                return;
+            }
+            commandUnit->unitIndex = commandUnit->unk_270;
+            commandUnit->unk_270 = -1;
+            commandUnit->unk_26C = 0;
+            roboCommandSubmitFromHome(commandUnit);
+            roboBattleFlowSetState(2, queueSourceFile, 81);
+            debugLogSourcePosition(queueSourceFile, 82, gQueueTargetSetMessage);
+            return;
+        }
+        queueRunPrimaryAction(commandUnit);
+        return;
+    }
+    switch ((u32) commandId) {
+    case 5:
+        queueCommitWithEvent(commandUnit);
+        return;
+    case 15:
+        queueRunSecondaryAction(commandUnit, 0);
+        return;
+    case 16:
+        queueRunSecondaryAction(commandUnit, 1);
+        return;
+    case 17:
+        queueRunSecondaryAction(commandUnit, 2);
+        return;
+    case 12:
+        queueCommitWithMode(commandUnit, 1);
+        return;
+    case 13:
+        queueCommitWithMode(commandUnit, 2);
+        return;
+    case 14:
+        queueCommitWithMode(commandUnit, 3);
+        return;
+    case 1:
+        queueSkipCurrent(commandUnit);
+        return;
+    case 18:
+        queueRunTertiaryAction(commandUnit);
+        return;
+    case 4:
+        queueCommitAndActivate(commandUnit);
+        return;
+    default:
+        assertFailedWithFormat(gQueueZeroName, queueSourceFile, 132, gQueueInvalidPushFormat,
+                      commandUnit->messageParam, commandId);
+        return;
+    }
+}
 
 /* The command at commandIndex, or 0 when the index is past the end of the queue. */
 s32 queueGetCurrent(BattleActor *commandUnit) {
@@ -102,13 +197,13 @@ void queuePush(BattleActor *commandUnit, s32 commandId) {
     s32 *countPtr;
 
     if (commandUnit->commandCount >= (s32) (sizeof(commandUnit->commands) / sizeof(commandUnit->commands[0]))) {
-        func_001936A8(gQueueCommandLimitAssert, queueSourceFile, 0xA8, gQueueCommandLimitAssertFormat,
+        assertFailedWithFormat(gQueueCommandLimitAssert, queueSourceFile, 0xA8, gQueueCommandLimitAssertFormat,
                       commandUnit->messageParam, commandId);
     }
     if (commandUnit->execRequested != 0) {
         /* JP: すでにbExecRequestが来ています。入力をスキップしました
          * EN: bExecRequest is already set; the input was skipped. */
-        func_001936F0(queueSourceFile, 0xAB, "\244\271\244\307\244\313bExecRequest\244\254\315\350\244\306\244\244\244\336\244\271\241\243\306\376\316\317\244\362\245\271\245\255\245\303\245\327\244\267\244\336\244\267\244\277");
+        debugLogSourcePosition(queueSourceFile, 0xAB, "\244\271\244\307\244\313bExecRequest\244\254\315\350\244\306\244\244\244\336\244\271\241\243\306\376\316\317\244\362\245\271\245\255\245\303\245\327\244\267\244\336\244\267\244\277");
         return;
     }
     if ((u32) (commandId - ROBO_COMMAND_WEAPON_FIRST) < ROBO_COMMAND_WEAPON_COUNT) {
@@ -116,13 +211,13 @@ void queuePush(BattleActor *commandUnit, s32 commandId) {
         if (info.hasTech == 0) {
             /* JP: %s cmd:%d 対応する技を持っていません。入力をスキップしました
              * EN: %s cmd:%d: the unit has no matching technique; the input was skipped. */
-            func_001936F0(queueSourceFile, 0xB4, "%s cmd:%d \302\320\261\376\244\271\244\353\265\273\244\362\273\375\244\303\244\306\244\244\244\336\244\273\244\363\241\243\306\376\316\317\244\362\245\271\245\255\245\303\245\327\244\267\244\336\244\267\244\277", commandUnit->messageParam, commandId);
+            debugLogSourcePosition(queueSourceFile, 0xB4, "%s cmd:%d \302\320\261\376\244\271\244\353\265\273\244\362\273\375\244\303\244\306\244\244\244\336\244\273\244\363\241\243\306\376\316\317\244\362\245\271\245\255\245\303\245\327\244\267\244\336\244\267\244\277", commandUnit->messageParam, commandId);
             return;
         }
         if (info.affordable == 0) {
             /* JP: %s %s cost:%d エネルギーが足りません。入力をスキップしました
              * EN: %s %s cost:%d: not enough energy; the input was skipped. */
-            func_001936F0(queueSourceFile, 0xB9, "%s %s cost:%d \245\250\245\315\245\353\245\256\241\274\244\254\302\255\244\352\244\336\244\273\244\363\241\243\306\376\316\317\244\362\245\271\245\255\245\303\245\327\244\267\244\336\244\267\244\277", commandUnit->messageParam, info.name,
+            debugLogSourcePosition(queueSourceFile, 0xB9, "%s %s cost:%d \245\250\245\315\245\353\245\256\241\274\244\254\302\255\244\352\244\336\244\273\244\363\241\243\306\376\316\317\244\362\245\271\245\255\245\303\245\327\244\267\244\336\244\267\244\277", commandUnit->messageParam, info.name,
                           info.cost);
             return;
         }
@@ -149,12 +244,11 @@ void queuePop(BattleActor *commandUnit) {
     }
 }
 
-
 void queueAssertNotEmptyAndFlag(BattleActor *commandUnit) {
     if (queueIsEmpty(commandUnit) != 0) {
         /* JP: コマンドが空なのに終了させようとしています
          * EN: Tried to end the command although the queue is empty. */
-        func_001936F0(queueSourceFile, 0xD3, "\245\263\245\336\245\363\245\311\244\254\266\365\244\312\244\316\244\313\275\252\316\273\244\265\244\273\244\350\244\246\244\310\244\267\244\306\244\244\244\336\244\271");
+        debugLogSourcePosition(queueSourceFile, 0xD3, "\245\263\245\336\245\363\245\311\244\254\266\365\244\312\244\316\244\313\275\252\316\273\244\265\244\273\244\350\244\246\244\310\244\267\244\306\244\244\244\336\244\271");
     }
     commandUnit->execRequested = 1;
 }
@@ -195,13 +289,13 @@ void queueRunSecondaryAction(void) {
 }
 
 void roboActorModeStart(void *, s32);
-void func_00AAB820(s32, void *, void *, const char *, s32);
+void armedTriggerSetMode(s32, void *, void *, const char *, s32);
 
 void queueCommitWithMode(BattleActor *commandUnit, s32 commitMode) {
     extern void roboBattleFlowSetState(s32, const char *, s32);
     void *primaryUnit;
     primaryUnit = roboBattleUnitGet(commandUnit->unitIndex, queueSourceFile, 0x100);
-    func_00AAB820(0x16, commandUnit, primaryUnit, queueSourceFile, 0x100);
+    armedTriggerSetMode(0x16, commandUnit, primaryUnit, queueSourceFile, 0x100);
     seStartDefaultVoice(0x24);
     roboActorModeStart(commandUnit, commitMode);
     publishEntryRecords();
@@ -216,7 +310,7 @@ void queueCommitWithEvent(BattleActor *commandUnit) {
 
     seStartDefaultVoice(0x25);
     primaryUnit = roboBattleUnitGet(commandUnit->unitIndex, queueSourceFile, 0x112);
-    func_00AAB820(0x16, commandUnit, primaryUnit, queueSourceFile, 0x112);
+    armedTriggerSetMode(0x16, commandUnit, primaryUnit, queueSourceFile, 0x112);
     battleActorSetDispatchMode(commandUnit, 1);
     battleActorSpawnEvent(commandUnit, commandUnit, ROBO_EFFECT_CATEGORY, 0x13);
     battleActorStateSet(commandUnit, 3, 0, 0);
@@ -243,7 +337,7 @@ void queueCommitAndActivate(BattleActor *commandUnit) {
     extern void roboBattleFlowSetState(s32, const char *, s32);
     void *primaryUnit;
     primaryUnit = roboBattleUnitGet(commandUnit->unitIndex, queueSourceFile, 0x137);
-    func_00AAB820(0x1B, commandUnit, primaryUnit, queueSourceFile, 0x137);
+    armedTriggerSetMode(0x1B, commandUnit, primaryUnit, queueSourceFile, 0x137);
     battleActorSetDispatchMode(commandUnit, 1);
     roboBattleFlowSetState(0xC, queueSourceFile, 0x13B);
     queueAdvance(commandUnit);
@@ -289,7 +383,6 @@ s16 queueGetSlotValue(BattleActor *commandUnit, s32 slotId) {
     return stats->weapons[queueSlotValueIndices[parameterIndex]];
 }
 
-
 s32 queueGetTechNumber(BattleActor *commandUnit, s32 commandId) {
     s16 *normalTechs;
     s32 techIndex;
@@ -330,7 +423,72 @@ s32 roboCommandWeaponFirstGet(BattleActor *unusedActor) {
     return ROBO_COMMAND_WEAPON_FIRST;
 }
 
-INCLUDE_ASM("asm/nonmatchings/ov02/robo_cmd", queueGetCommandInfo);
+s32 roboModeRollWait(BattleActor *commandUnit, CombatCommand *touchEntry);
+extern const char gQueueUnknownNameText[];
+extern const char gQueueOrzName[];
 
-const char gQueueDummyName[8] = "dummy";
+/* Fills info for a command: its tech number and cost (with the cost of the queued commands, so it is affordable when the
+ * unit's ep covers both), then its name and second text from the slot value, the eight-command table or the chunked text. */
+void queueGetCommandInfo(BattleActor *commandUnit, int commandId, RoboCommandInfo *commandDetails) {
+    s32 techNumber;
+    s32 sumCost;
+    s32 totalCost;
+    s32 weaponEntryId;
+    s32 queueIndex;
+    BattleUnitSide *unitSide;
+    BattleStats *unitRecord;
+
+    techNumber = queueGetTechNumber(commandUnit, commandId);
+    memset(commandDetails, 0, sizeof(*commandDetails));
+    if (techNumber == 0) {
+        return;
+    }
+    sumCost = 0;
+    for (queueIndex = 0; queueIndex < commandUnit->commandCount; queueIndex++) {
+        sumCost += roboModeRollWait(
+            commandUnit, roboParamTouchEntry(queueGetTechNumber(commandUnit, commandUnit->commands[queueIndex])));
+    }
+    commandDetails->hasTech = 1;
+    commandDetails->cost = roboModeRollWait(commandUnit, roboParamTouchEntry(queueGetTechNumber(commandUnit, commandId)));
+    totalCost = sumCost + commandDetails->cost;
+    unitSide = commandUnit->battleUnit;
+    unitRecord = unitSide != 0 ? unitSide->stats : 0;
+    if (unitRecord->ep >= totalCost) {
+        commandDetails->affordable = 1;
+    }
+    commandDetails->name = gQueueUnknownNameText;
+    commandDetails->secondText = gQueueOrzName;
+    if (queueIsValidSlot(commandUnit->battleKey, commandId) != 0) {
+        weaponEntryId = queueGetSlotValue(commandUnit, commandId);
+        if (weaponEntryId == 0) {
+            return;
+        }
+        commandDetails->name = battleTemplateEntryTextGet(weaponEntryId, 0);
+        commandDetails->secondText = battleChunkedEntryTextGet(techNumber, 0);
+    } else if (queueIsSlotEightCommand(commandUnit->battleKey, commandId) != 0) {
+        switch ((u32) commandUnit->battleKey) {
+        case 13:
+            commandDetails->name = stringTableEntryGet(98);
+            break;
+        case 15:
+            commandDetails->name = stringTableEntryGet(99);
+            break;
+        case 14:
+            commandDetails->name = stringTableEntryGet(100);
+            break;
+        case 16:
+            commandDetails->name = stringTableEntryGet(101);
+            break;
+        default:
+            break;
+        }
+        commandDetails->secondText = battleChunkedEntryTextGet(techNumber, 0);
+    } else {
+        commandDetails->name = battleChunkedEntryTextGet(techNumber, 0);
+        commandDetails->secondText = battleChunkedEntryTextGet(techNumber, 1);
+    }
+}
+
+const char gQueueUnknownNameText[8] = "dummy";
+
 const char gQueueOrzName[8] = "orz";

@@ -184,7 +184,7 @@ void streamSlotHandlerInstall(StreamSlotOwner *owner, StreamEvent *event);
 void func_0027D188();
 void func_0027D1E8();
 void func_0027D2B0();
-void func_0027D360();
+void actorSteerTowardTarget();
 void func_0027D4B8();
 void func_0027D590();
 void func_0027D770();
@@ -245,7 +245,7 @@ void streamSubjectBuildHandlers(StreamSubject *subject) {
             setSlotHandler((u8 *) subject->table, handlerIndex * 8 + 16, (s32) actorStepRate, recordEntry);
             break;
         case 15:
-            setSlotHandler((u8 *) subject->table, handlerIndex * 8 + 16, (s32) func_0027D360, recordEntry);
+            setSlotHandler((u8 *) subject->table, handlerIndex * 8 + 16, (s32) actorSteerTowardTarget, recordEntry);
             break;
         case 16:
             setSlotHandler((u8 *) subject->table, handlerIndex * 8 + 16, (s32) func_0027D4B8, recordEntry);
@@ -447,7 +447,231 @@ float streamGroundHeightGet(ScanEntry *probe) {
     return groundY;
 }
 
-INCLUDE_ASM("asm/main/nonmatchings/tu299", func_0027E0F8);
+typedef struct SlotPushTarget {
+    unsigned char unk_00[0x10];
+    Vector4 push; /* +0x10 */
+} SlotPushTarget;
+
+typedef struct SlotOwner {
+    unsigned char unk_00[0x1C];
+    SlotPushTarget *target; /* +0x1C */
+    unsigned char unk_20[0x5C - 0x20];
+    s32 hitHandle; /* +0x5C */
+} SlotOwner;
+
+typedef struct SlotEntry {
+    u32 flags;        /* +0x00 */
+    ScanEntry *shape; /* +0x04 */
+    SlotOwner *owner; /* +0x08 */
+    unsigned char unk_0C[0x4];
+} SlotEntry;
+
+void *memset(void *destination, int value, unsigned int count);
+s32 xzSegmentRangeTest(Vector4 *, Vector4 *, Vector4 *, Vector4 *);
+s32 xzBoxSegmentPush(Vector4 *segment, Vector4 *point, f32 *box, Vector4 *start, Vector4 *center, f32 radius);
+s32 actorIdGet(void);
+void actorIdSet(s32 actorId);
+
+static inline void sefAddVector(Vector4 *outputVector, const Vector4 *leftVector,
+                                const Vector4 *rightVector) {
+    __asm__ __volatile__("lqc2 vf1, 0(%5)\n"
+                         "lqc2 vf2, 0(%6)\n"
+                         "vadd.xyz vf1, vf1, vf2\n"
+                         "sqc2 vf1, 0(%4)\n"
+                         : "=m"(outputVector->x), "=m"(outputVector->y), "=m"(outputVector->z),
+                           "=m"(outputVector->w)
+                         : "r"(outputVector), "r"(leftVector), "r"(rightVector)
+                         : "memory");
+}
+
+static inline void sefSubVector(Vector4 *outputVector, const Vector4 *minuend, const Vector4 *subtrahend) {
+    __asm__ __volatile__("lqc2 vf1, 0(%5)\n"
+                         "lqc2 vf2, 0(%6)\n"
+                         "vsub.xyz vf1, vf1, vf2\n"
+                         "sqc2 vf1, 0(%4)\n"
+                         : "=m"(outputVector->x), "=m"(outputVector->y), "=m"(outputVector->z),
+                           "=m"(outputVector->w)
+                         : "r"(outputVector), "r"(minuend), "r"(subtrahend)
+                         : "memory");
+}
+
+static inline void sefScaleVector(Vector4 *outputVector, const Vector4 *vector, float scale) {
+    __asm__ __volatile__("lqc2 vf1, 0(%5)\n"
+                         "mfc1 $8, %6\n"
+                         "qmtc2.ni $8, vf2\n"
+                         "vmulx.xyz vf1, vf1, vf2x\n"
+                         "sqc2 vf1, 0(%4)\n"
+                         : "=m"(outputVector->x), "=m"(outputVector->y), "=m"(outputVector->z),
+                           "=m"(outputVector->w)
+                         : "r"(outputVector), "r"(vector), "f"(scale), "m"(*vector)
+                         : "$8", "memory");
+}
+
+static inline void sefAccumulateVector(Vector4 *outputVector, const Vector4 *addend) {
+    __asm__ __volatile__("lqc2 vf1, 0(%4)\n"
+                         "lqc2 vf2, 0(%5)\n"
+                         "vadd.xyz vf1, vf1, vf2\n"
+                         "sqc2 vf1, 0(%4)\n"
+                         : "=m"(outputVector->x), "=m"(outputVector->y), "=m"(outputVector->z),
+                           "=m"(outputVector->w)
+                         : "r"(outputVector), "r"(addend)
+                         : "memory");
+}
+
+// outputVector.xyz += addend.xyz (VU0 vadd.xyz); the w component is stored back unchanged.
+static inline void sefAddAssignVector(Vector4 *outputVector, const Vector4 *addend) {
+    __asm__ __volatile__("lqc2 vf1, 0(%4)\n"
+                         "lqc2 vf2, 0(%5)\n"
+                         "vadd.xyz vf1, vf1, vf2\n"
+                         "sqc2 vf1, 0(%4)\n"
+                         : "+m"(outputVector->x), "+m"(outputVector->y), "+m"(outputVector->z),
+                           "+m"(outputVector->w)
+                         : "r"(outputVector), "r"(addend)
+                         : "memory");
+}
+
+// target->push.xyz -= subtrahend.xyz (VU0 vsub.xyz).
+static inline void sefSubPushVector(SlotPushTarget *target, const Vector4 *subtrahend) {
+    __asm__ __volatile__("lqc2 vf1, 0(%4)\n"
+                         "lqc2 vf2, 0(%5)\n"
+                         "vsub.xyz vf1, vf1, vf2\n"
+                         "sqc2 vf1, 0(%4)\n"
+                         : "=m"(target->push.x), "=m"(target->push.y), "=m"(target->push.z),
+                           "=m"(target->push.w)
+                         : "r"(&target->push), "r"(subtrahend)
+                         : "memory");
+}
+
+// Slide query for a stream subject: tests the slot shapes (kind 0 segment, kind 1 box) that the subject moves
+// through and accumulates their push into pushSum; when any slot hit, out = dir + pushSum.
+void slideSweepSlotPush(Vector4 *out, StreamSubject *subject, Vector4 *dir) {
+    AlignedVector4 slidePosition;
+    union {
+        AlignedVector4 vector;
+        s32 words[4];
+    } segmentView;
+    AlignedVector4 scaledPush;
+    AlignedVector4 hitPoint;
+    AlignedVector4 pushSum;
+    f32 boxParams[4];
+    SlotEntry *slot;
+    ScanEntry *shape;
+    s32 slotIndex;
+    s32 hitCount;
+    s32 actorId;
+    s32 ignoredSlotIndex;
+    StreamTypeInfo *subjectTypeInfo;
+    u32 subjectFlags;
+    f32 hitScale;
+    f32 radius;
+    f32 height;
+    SlotOwner *targetOwner;
+    SlotPushTarget *pushTarget;
+    AlignedVector4 *pushSumPtr;
+    AlignedVector4 *scaledPtr;
+
+    hitCount = 0;
+    pushSumPtr = &pushSum;
+    memset(pushSumPtr, 0, 16);
+    height = subject->actorState->value14;
+    radius = subject->actorState->value10;
+    ignoredSlotIndex = -1;
+    actorId = actorIdGet();
+    subjectFlags = subject->streamFlags->flags;
+    subjectTypeInfo = subject->loader->typeInfo;
+    if ((subjectFlags & 0x40010000) != 0x40000000) {
+        return;
+    }
+    if (subjectFlags & 0x80000000) {
+        ignoredSlotIndex = ((subjectFlags & 0xFF00) >> 8) - 1;
+    }
+    sefAddVector(&slidePosition, (Vector4 *) subject->actorState->positionBlock, dir);
+    hitScale = 1.0f;
+    slot = (SlotEntry *) slotBindingFetch(0);
+    scaledPtr = &scaledPush;
+    for (slotIndex = 0; slotIndex < 128; slotIndex++, slot++) {
+        if ((slot->flags & 0x10000000) == 0) {
+            continue;
+        }
+        if ((slot->flags & 0xF) != 1) {
+            continue;
+        }
+        if ((slot->flags & 0x10000) != 0) {
+            continue;
+        }
+        if ((slot->flags & 0x40000000) != 0) {
+            if (slotIndex < actorId) {
+                if ((slot->flags & 0x500000) == 0) {
+                    if ((slot->flags & 0x300000) == 0) {
+                        continue;
+                    }
+                }
+            }
+            if (slotIndex == ignoredSlotIndex) {
+                continue;
+            }
+        }
+        if (slotIndex == subject->packetHandle) {
+            continue;
+        }
+        shape = slot->shape;
+        if (shape->center.y + shape->value14 < slidePosition.y) {
+            continue;
+        }
+        if (slidePosition.y + height < shape->center.y) {
+            continue;
+        }
+        if (shape->kind == 0) {
+            segmentView.vector.z = radius + shape->radius;
+            if (xzSegmentRangeTest(&segmentView.vector, &hitPoint, &slidePosition, &shape->center) == 0) {
+                continue;
+            }
+        } else if (shape->kind == 1) {
+            boxParams[0] = shape->radius;
+            boxParams[1] = shape->value54;
+            boxParams[2] = shape->value18;
+            boxParams[3] = radius + shape->value1C;
+            if (xzBoxSegmentPush(&segmentView.vector, &hitPoint, boxParams, &slidePosition, &shape->center, radius) == 0) {
+                continue;
+            }
+        } else {
+            continue;
+        }
+        subject->loader->hitSlot = slotIndex + 1;
+        if ((slot->flags & 0x40300000) != 0x40000000) {
+            segmentView.words[1] = 0;
+            sefAccumulateVector(pushSumPtr, &segmentView.vector);
+            sefAccumulateVector(&slidePosition, &segmentView.vector);
+            hitCount++;
+        } else {
+            targetOwner = slot->owner;
+            pushTarget = targetOwner->target;
+            segmentView.words[1] = 0;
+            if ((slot->flags & 0x500000) != 0) {
+                sefScaleVector(scaledPtr, &segmentView.vector, hitScale);
+                sefAccumulateVector(pushSumPtr, scaledPtr);
+                sefAccumulateVector(&slidePosition, scaledPtr);
+                hitCount++;
+            } else {
+                if ((slot->flags & 0x80000000) != 0 &&
+                    ((slot->flags & 0xFF00) >> 8) - 1 == subject->packetHandle) {
+                    sefScaleVector(scaledPtr, &segmentView.vector, hitScale);
+                } else {
+                    targetOwner->hitHandle = subject->packetHandle;
+                    sefScaleVector(scaledPtr, &segmentView.vector, subjectTypeInfo->scale);
+                    sefAccumulateVector(pushSumPtr, scaledPtr);
+                    hitCount++;
+                    sefScaleVector(scaledPtr, &segmentView.vector, pushTarget->push.w);
+                }
+                sefSubPushVector(pushTarget, scaledPtr);
+            }
+        }
+    }
+    if (hitCount != 0) {
+        sefAddVector(out, dir, pushSumPtr);
+    }
+    actorIdSet(subject->packetHandle);
+}
 
 typedef struct RadiusEntry {
     unsigned char unk_00[0x4];
@@ -582,10 +806,10 @@ void streamSweepPosition(SweepBlock *sweepBlock) {
 
 f32 MMathCalcLength(const Vector4 *vector);
 void MMathNormalizeVector2(Vector4 *destination, const Vector4 *source);
-float func_0030A4E0(double value);
+float dptofp(double value);
 
 /* Writes slideDisplacement only when the dot product of the unit direction with offset (x and z) is
- * negative. The scale is |dot| - 0.2 through func_0030A4E0, clamped to [0.2, 0.8]. */
+ * negative. The scale is |dot| - 0.2 through dptofp, clamped to [0.2, 0.8]. */
 void streamSlideDisplacementGet(Vector4 *slideDisplacement, const Vector4 *direction, const Vector4 *offset) {
     Vector4 unitDirection;
     Vector4 scaledOffset;
@@ -607,7 +831,7 @@ void streamSlideDisplacementGet(Vector4 *slideDisplacement, const Vector4 *direc
         if (dotMagnitude < 0.0) {
             dotMagnitude = 0.0 - dotMagnitude;
         }
-        dot = func_0030A4E0(dotMagnitude - 0.2f);
+        dot = dptofp(dotMagnitude - 0.2f);
         if (0.8f < dot) {
             dot = 0.8f;
         }
@@ -638,7 +862,220 @@ void streamSlideDisplacementGet(Vector4 *slideDisplacement, const Vector4 *direc
     }
 }
 
-INCLUDE_ASM("asm/main/nonmatchings/tu299", func_0027E838);
+typedef struct ActorColliderTable {
+    unsigned char unmodeled_00[0x4];
+    Vector4 *points; /* +0x04 */
+} ActorColliderTable;
+
+typedef struct ActorSlideState {
+    unsigned char unmodeled_00[0x10];
+    f32 radius; /* +0x10 */
+    f32 height; /* +0x14 */
+    unsigned char unmodeled_18[0x20 - 0x18];
+    Vector4 position; /* +0x20 */
+    unsigned char unmodeled_30[0x54 - 0x30];
+    f32 yaw; /* +0x54 */
+    unsigned char unmodeled_58[0x6AC - 0x58];
+    u32 slideSegments; /* +0x6AC: high half and low half index the collider points */
+    unsigned char unmodeled_6B0[0x6BC - 0x6B0];
+    ActorColliderTable *colliderTable; /* +0x6BC */
+    unsigned char unmodeled_6C0[0x4];
+    u32 mapFlags; /* +0x6C4 */
+} ActorSlideState;
+
+typedef struct SlideProbeHit {
+    ScanEntry *entry; /* +0x00 */
+    f32 localX;       /* +0x04 */
+    f32 localZ;       /* +0x08 */
+} SlideProbeHit;
+
+void projectPointOntoSegment(Vector4 *projected, Vector4 *segmentEndpointA, Vector4 *segmentEndpointB, Vector4 *point);
+s32 sceneBit1Get(void);
+s32 mapFlagTestBit3(s32 mapFlagIndex);
+void func_002A5D40(s32, Vector4 *, Vector4 *, ActorSlideState *);
+float xglSin(float angle);
+float xglCos(float angle);
+
+// outputVector.xyz += addend.xyz (VU0 vadd.xyz), same operation as sefAddAssignVector with a separate output spelling.
+static inline void sefAddSlideSumVector(Vector4 *outputVector, const Vector4 *addend) {
+    __asm__ __volatile__("lqc2 vf1, 0(%4)\n"
+                         "lqc2 vf2, 0(%5)\n"
+                         "vadd.xyz vf1, vf1, vf2\n"
+                         "sqc2 vf1, 0(%6)\n"
+                         : "=m"(outputVector->x), "=m"(outputVector->y), "=m"(outputVector->z),
+                           "=m"(outputVector->w)
+                         : "r"(outputVector), "r"(addend), "r"(outputVector)
+                         : "memory");
+}
+
+/* Resolves actor movement dir against active slot bindings: accumulates slide and push displacements,
+ * pushes slot targets back, records the first non-slide hit, clamps out to the length of dir, and applies
+ * map-flag adjustment (func_002A5D40). Returns 1 when at least one collision occurred. */
+s32 actorSlideMove(Vector4 *out, ActorSlideState *actor, Vector4 *dir, SlideProbeHit *hit) {
+    AlignedVector4 slidePosition;
+    union {
+        AlignedVector4 vector;
+        s32 words[4];
+    } segment;
+    AlignedVector4 scaledPush;
+    AlignedVector4 hitPoint;
+    AlignedVector4 pushSum;
+    AlignedVector4 slideSum;
+    union {
+        AlignedVector4 vector;
+        s32 words[4];
+    } slideDir;
+    f32 boxParams[4];
+    union {
+        s32 value;
+        f32 floatValue;
+    } scanCursor;
+    union {
+        s32 value;
+        f32 floatValue;
+    } scanKind;
+    s32 hitCount;
+    s32 hasSlide;
+    ScanEntry *hitEntry;
+    SlotOwner *owner;
+    SlotPushTarget *target;
+    SlotOwner *slideOwner;
+    SlotPushTarget *slideTarget;
+    u32 slidePointPair;
+    f32 scale;
+    f32 radius;
+    f32 height;
+    f32 pushDot;
+    f32 dirLength;
+    f32 outLength;
+    u32 mapFlags;
+    s32 mapFlagIndex;
+
+    memset(&pushSum, 0, 16);
+    /* kept: the self store decides the sched1 order around the memset. */
+    {
+        f32 pushKeep = pushSum.x;
+        pushSum.x = pushKeep;
+    }
+    memset(&slideSum, 0, 16);
+    scanCursor.value = 0;
+    hitCount = 0;
+    scanKind.value = 0;
+    hasSlide = 0;
+    height = actor->height;
+    radius = actor->radius;
+    sefAddVector(&slidePosition, &actor->position, dir);
+    hit->entry = 0;
+    slidePointPair = actor->slideSegments;
+    if (slidePointPair != 0) {
+        if (actor->colliderTable != 0) {
+            projectPointOntoSegment(&slideDir.vector, &actor->colliderTable->points[slidePointPair & 0xFFFF],
+                                    &actor->colliderTable->points[slidePointPair >> 16], &actor->position);
+            slideDir.words[1] = 0;
+            sefSubVector(&slideDir.vector, &actor->position, &slideDir.vector);
+            hasSlide = 1;
+            MMathNormalizeVector2(&slideDir.vector, &slideDir.vector);
+        }
+    }
+    scale = 1.0f;
+    while ((hitEntry = (ScanEntry *) slotBindingScanNext(&scanCursor.value, &scanKind.value)) != 0) {
+        if (hitEntry->center.y + hitEntry->value14 < slidePosition.y) {
+            continue;
+        }
+        if (slidePosition.y + height < hitEntry->center.y) {
+            continue;
+        }
+        if (hitEntry->kind == 0) {
+            segment.vector.z = radius + hitEntry->radius;
+            if (xzSegmentRangeTest(&segment.vector, &hitPoint, &slidePosition, &hitEntry->center) == 0) {
+                continue;
+            }
+        } else if (hitEntry->kind == 1) {
+            boxParams[0] = hitEntry->radius;
+            boxParams[1] = hitEntry->value54;
+            boxParams[2] = hitEntry->value18;
+            boxParams[3] = radius + hitEntry->value1C;
+            if (xzBoxSegmentPush(&segment.vector, &hitPoint, boxParams, &slidePosition, &hitEntry->center, radius) == 0) {
+                continue;
+            }
+        } else {
+            continue;
+        }
+        if (scanKind.value == 0) {
+            segment.words[1] = 0;
+            if (hasSlide != 0) {
+                streamSlideDisplacementGet(&segment.vector, &segment.vector, &slideDir.vector);
+            }
+            sefAddSlideSumVector(&slideSum, &segment.vector);
+            sefAddAssignVector(&slidePosition, &segment.vector);
+            hitCount++;
+        } else if (scanKind.value == 2) {
+            slideOwner = (SlotOwner *) slotBindingFetch(scanCursor.value - 1)->runtime;
+            slideTarget = slideOwner->target;
+            if (slideTarget != 0) {
+                segment.words[1] = 0;
+                if (hasSlide != 0) {
+                    streamSlideDisplacementGet(&segment.vector, &segment.vector, &slideDir.vector);
+                }
+                sefAddSlideSumVector(&slideSum, &segment.vector);
+                sefAddAssignVector(&slidePosition, &segment.vector);
+                hitCount++;
+            }
+        } else {
+            owner = (SlotOwner *) slotBindingFetch(scanCursor.value - 1)->runtime;
+            target = owner->target;
+            if (target != 0) {
+                segment.words[1] = 0;
+                if (scanKind.value == 3) {
+                    sefScaleVector(&scaledPush, &segment.vector, scale);
+                    sefSubPushVector(target, &scaledPush);
+                } else {
+                    if (sceneBit1Get() == 0) {
+                        sefScaleVector(&scaledPush, &segment.vector, target->push.w);
+                        sefAddAssignVector(&pushSum, &scaledPush);
+                        sefAddAssignVector(&slidePosition, &scaledPush);
+                        hitCount++;
+                    }
+                    sefScaleVector(&scaledPush, &segment.vector, scale - target->push.w);
+                    sefSubPushVector(target, &scaledPush);
+                }
+                owner->hitHandle = 1000;
+            }
+        }
+        if (hit->entry == 0) {
+            if (scanKind.value != 0) {
+                hit->entry = hitEntry;
+                hit->localX = -hitPoint.x * xglSin(actor->yaw) + -hitPoint.z * xglCos(actor->yaw);
+                hit->localZ = hitPoint.x * xglSin(hitEntry->value54) + hitPoint.z * xglCos(hitEntry->value54);
+            }
+        }
+    }
+    if (hitCount != 0) {
+        pushDot = dir->x * pushSum.x + dir->z * pushSum.z;
+        dirLength = MMathCalcLength(dir);
+        if (pushDot < 0.0f) {
+            Vu0SefAddVectorXYZ(out, dir, &pushSum);
+            sefAddAssignVector(out, &slideSum);
+        } else {
+            Vu0SefAddVectorXYZ(out, dir, &slideSum);
+        }
+        outLength = MMathCalcLength(out);
+        if (dirLength != 0.0f) {
+            if (dirLength < outLength) {
+                MMathNormalizeVector2(&segment.vector, out);
+                sefScaleVector(out, &segment.vector, dirLength);
+            }
+        }
+    }
+    mapFlags = actor->mapFlags;
+    if ((mapFlags & 0xFFFFFF00) == 0x200) {
+        mapFlagIndex = mapFlags & 0xF;
+        if (mapFlagTestBit3(mapFlagIndex) != 0) {
+            func_002A5D40(mapFlagIndex, out, out, actor);
+        }
+    }
+    return hitCount != 0;
+}
 
 s32 pendingCountGet();
 
@@ -1416,12 +1853,12 @@ void func_00280580(void) {
 }
 
 /* kept apart: +0x1C is pendingLoad here, queuedLoad in StreamLoader */
-typedef struct StreamLoaderPendingView {
+typedef struct StreamBindingLoader {
     unsigned char unk_00[0x1C];
     StreamLoadRequest *pendingLoad; /* +0x1C */
     unsigned char unk_20[0x4];
     StreamLoadRequest *activeLoad; /* +0x24 */
-} StreamLoaderPendingView;
+} StreamBindingLoader;
 
 /* kept apart: record head (StreamRecordHead) at +0x10 and its record-machine fields differ from StreamBounds */
 /* kept apart: record head at +0x00 and record table fields differ from StreamSubject */
@@ -1583,7 +2020,7 @@ typedef struct StreamWalkSubject {
     StreamActorState *actorState;  /* +0xA0 */
     unsigned char unk_a4[0x4];
     StreamFlagBlock *streamFlags; /* +0xA8 */
-    StreamLoaderPendingView *loader;  /* +0xAC */
+    StreamBindingLoader *loader;  /* +0xAC */
     s32 packetHandle;             /* +0xB0: packet handle of the record builder */
     Vector4 *records;             /* +0xB4: record table */
 } StreamWalkSubject;
@@ -1783,13 +2220,13 @@ void func_00280B28(void) {
     }
 }
 
-typedef struct StreamSubBlockView {
+typedef struct StreamSubBlockAlt {
     s16 count; /* +0x00 */
     s16 index; /* +0x02 */
     unsigned char unk_04[0xC];
-} StreamSubBlockView;
+} StreamSubBlockAlt;
 
-/* kept apart: StreamSubBlockView at +0x50 differs from StreamBounds subBlock */
+/* kept apart: StreamSubBlockAlt at +0x50 differs from StreamBounds subBlock */
 typedef struct StreamEntry {
     DoublewordAlignedVector4 head; /* +0x00 */
     s32 rangeEnd;                  /* +0x10 */
@@ -1799,7 +2236,7 @@ typedef struct StreamEntry {
 } StreamEntry;
 
 /* kept apart: record head at +0x00 and entry fields differ from StreamSubject */
-typedef struct StreamEntrySubject {
+typedef struct StreamScanSubject {
     DoublewordAlignedVector4 head00; /* +0x00: entry head copied by the state machine */
     unsigned char unk_10[0x40];
     f32 value50; /* +0x50 */
@@ -1812,7 +2249,7 @@ typedef struct StreamEntrySubject {
     s32 rangeStart; /* +0x70 */
     unsigned char unk_74[0x80 - 0x74];
     StreamBounds *bounds;          /* +0x80 */
-    StreamSubBlockView *subBlockPtr;   /* +0x84 */
+    StreamSubBlockAlt *subBlockPtr;   /* +0x84 */
     StreamActorRequest *request;          /* +0x88 */
     StreamLoadRequest *cachedLoadRequest; /* +0x8C: cached by streamCacheEntryReady */
     unsigned char unk_90[0xC];
@@ -1823,17 +2260,17 @@ typedef struct StreamEntrySubject {
     StreamLoader *loader; /* +0xAC */
     s32 packetHandle;            /* +0xB0: packet handle of the record builder */
     StreamEntry *entries;        /* +0xB4 */
-} StreamEntrySubject;
+} StreamScanSubject;
 
 /* Stream entry handler: a state machine on bounds->state (0..5, 14) that copies entries[index].head into the
  * subject and writes the mode, state and range records. */
 void func_002810F0(void) {
     StreamSubject *subject;
-    StreamEntrySubject *view;
+    StreamScanSubject *view;
     StreamEntry *entry;
 
     subject = (StreamSubject *) actorStateGet();
-    view = (StreamEntrySubject *) subject;
+    view = (StreamScanSubject *) subject;
     view->subBlockPtr = &view->bounds->subBlock;
     switch (view->bounds->state) {
     case 0:
@@ -1930,12 +2367,6 @@ void func_002810F0(void) {
 }
 
 /* kept apart: +0x1C is pendingLoad here, queuedLoad in StreamLoader */
-typedef struct StreamBindingLoader {
-    unsigned char unk_00[0x1C];
-    StreamLoadRequest *pendingLoad; /* +0x1C */
-    unsigned char unk_20[0x4];
-    StreamLoadRequest *activeLoad; /* +0x24 */
-} StreamBindingLoader;
 
 /* kept apart: StreamSubBlock at +0x50 and record fields differ from StreamBounds */
 typedef struct StreamBindingBounds {
@@ -2177,10 +2608,10 @@ typedef struct StreamProbeSubject {
 } StreamProbeSubject;
 
 s32 func_002861C8(void *, void *, void *, void *);
-s32 func_002863F8(void *, void *, void *, void *, f32);
+s32 pathGridFindExitCentroid(void *, void *, void *, void *, f32);
 
 /* Stream probe handler on bounds->state (0..3): state 0 writes the mode record; state 1 waits for
- * func_002861C8, state 2 for func_002863F8 (then writes the header record); state 3 returns to 1 when the
+ * func_002861C8, state 2 for pathGridFindExitCentroid (then writes the header record); state 3 returns to 1 when the
  * recorded position is outside isOutsideRadiusXZ. */
 void func_002817E8(void *actor) {
     StreamProbeSubject *subject;
@@ -2213,7 +2644,7 @@ void func_002817E8(void *actor) {
         StreamFlagRecord *flags;
         StreamActorState *targetState = subject->targetActor;
         StreamActorState *actorState = subject->actorState;
-        if (func_002863F8(subject, targetState->positionBlock, actorState->positionBlock, actorState->collision, 2.0f) !=
+        if (pathGridFindExitCentroid(subject, targetState->positionBlock, actorState->positionBlock, actorState->collision, 2.0f) !=
             0) {
             StreamRecordHeader *record;
 
@@ -2248,38 +2679,7 @@ void streamNoOpB(void) {
 
 }
 
-typedef struct StreamSubBlockAlt {
-    s16 count; /* +0x00 */
-    s16 index; /* +0x02 */
-    unsigned char unk_04[0xC];
-} StreamSubBlockAlt;
-
 /* kept apart: record head at +0x00 and scan fields differ from StreamSubject */
-typedef struct StreamScanSubject {
-    DoublewordAlignedVector4 head00; /* +0x00: entry head copied by the state machine */
-    unsigned char unk_10[0x40];
-    f32 value50; /* +0x50 */
-    unsigned char unk_54[0x8];
-    f32 value5C;      /* +0x5C */
-    f32 value60;      /* +0x60 */
-    s32 recordFormat; /* +0x64: 1 and 0x3E8 select the record variants */
-    unsigned char unk_68[0x4];
-    s32 rangeEnd;   /* +0x6C */
-    s32 rangeStart; /* +0x70 */
-    unsigned char unk_74[0x80 - 0x74];
-    StreamBounds *bounds;          /* +0x80 */
-    StreamSubBlockAlt *subBlockPtr;   /* +0x84 */
-    StreamActorRequest *request;          /* +0x88 */
-    StreamLoadRequest *cachedLoadRequest; /* +0x8C: cached by streamCacheEntryReady */
-    unsigned char unk_90[0xC];
-    StreamActorState *targetActor; /* +0x9C */
-    StreamActorState *actorState;  /* +0xA0 */
-    unsigned char unk_a4[0x4];
-    StreamFlagBlock *streamFlags;            /* +0xA8: flag word, bit 30 and bit 31 are set/cleared by the writers */
-    StreamLoader *loader; /* +0xAC */
-    s32 packetHandle;            /* +0xB0: packet handle of the record builder */
-    StreamEntry *entries;        /* +0xB4 */
-} StreamScanSubject;
 
 typedef struct StreamSlotCursor {
     s16 slot;         /* +0x00 */

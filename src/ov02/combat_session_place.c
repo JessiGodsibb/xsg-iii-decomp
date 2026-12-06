@@ -140,7 +140,7 @@ void combatSessionStartEvent(CombatSession *session)
     commandId = session->attackers[0].commandId;
     if (command->moveFlags & 0x400) {
         if (command->kind == 2 && (unsigned int) (commandId - 0x41) < 4) {
-            func_0025D2D8();
+            battleCameraSetupSpecialMove();
         }
         return;
     }
@@ -148,7 +148,7 @@ void combatSessionStartEvent(CombatSession *session)
     case 2:
         if (command->actionKind == 1) {
             if (command->flags & 8) {
-                func_0025D0B8(defenderSlot);
+                textSubmitBandEntryWithFallback1500(defenderSlot);
             } else {
                 textSubmitBandEntry1500(defenderSlot);
             }
@@ -156,7 +156,7 @@ void combatSessionStartEvent(CombatSession *session)
         }
         if (command->actionKind == 6) {
             if (command->flags & 8) {
-                func_0025CD08(attackerSlot, defenderSlot);
+                textSubmitIndexOrRandomEntry(attackerSlot, defenderSlot);
             } else {
                 textSubmitIndexEntry(attackerSlot, defenderSlot);
             }
@@ -165,7 +165,7 @@ void combatSessionStartEvent(CombatSession *session)
         /* fall through */
     case 3:
         if (command->flags & 8) {
-            func_0025D130(defenderSlot);
+            textSubmitBandEntryWithFallback1830(defenderSlot);
         } else {
             textSubmitBandEntry1830(defenderSlot);
         }
@@ -174,7 +174,7 @@ void combatSessionStartEvent(CombatSession *session)
         if (attacker->targetingFlags & 0x80) {
             textSubmitScoredEntry(attackerSlot, defenderSlot);
         } else if (command->flags & 8) {
-            func_0025CD08(attackerSlot, defenderSlot);
+            textSubmitIndexOrRandomEntry(attackerSlot, defenderSlot);
         } else if (command->flags & 4) {
             textSubmitBandEntry1830(defenderSlot);
         } else if (command->flags & 0x20) {

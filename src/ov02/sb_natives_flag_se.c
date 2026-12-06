@@ -23,7 +23,7 @@ s32 sbNativeFlagReset(void) {
     return 1;
 }
 
-s32 func_002C3590(s32, s32, s32);
+s32 seVoiceTextStart(s32, s32, s32);
 s32 seVoiceEnable();
 
 /* VM native: starts a voice text at (argument 1, argument 2) for the keyed entry named by argument 3, then enables the voice. */
@@ -37,7 +37,7 @@ s32 sbNativeSeVoicePlay(struct SbThread *thread) {
     textY = vmArgGet(thread, 2);
     entryKey = vmArgGet(thread, 3);
     textSource = vmKeyedEntryGet(thread, entryKey);
-    func_002C3590(textX, textY, textSource);
+    seVoiceTextStart(textX, textY, textSource);
     seVoiceEnable();
     return 1;
 }

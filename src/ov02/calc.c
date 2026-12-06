@@ -10,7 +10,7 @@
 #include "ov02/battle_unit_equip.h"
 #include "ov02/battle_unit_steps.h"
 
-void battleEntryApplyKeyFixup(BattleStats *entry, int keyA, int keyB);
+void battleEntryApplyKeyFixup(BattleStats *combinedStats, int primaryKey, int secondaryKey);
 void *memset(void *destination, int value, unsigned int count);
 
 /* Keys below BATTLE_UNIT_COUNT live in pool A (10 entries); the others in pool B (5 entries). */
@@ -28,12 +28,70 @@ BattleStats * battleEntrySlot(int key) {
     return gBattleKeySlots + (key - 1);
 }
 
-INCLUDE_ASM("asm/nonmatchings/ov02/calc", func_00A98330);
+/* The record battleRecord14Get returns: three weapon keys, then the armor, accessories, frame, generator and cpu keys. */
+typedef struct BattleRecord14 {
+    u16 weapons[3];     /* +0x00 */
+    u16 armor;          /* +0x06 */
+    u16 accessories[3]; /* +0x08 */
+    u16 frame;          /* +0x0E */
+    u16 generator;      /* +0x10 */
+    u16 cpu;            /* +0x12 */
+} BattleRecord14;
+
+u8 *battleRecord14Get(s32 entryNumber);
+
+/* kept: one unaligned member; the alignment 1 of the struct gives lwl/lwr. */
+typedef struct ExpWord {
+    UnalignedU32 expValue;
+} ExpWord;
+
+/* Loads the battle stats of keys 1..17: each slot is set up by battleEntryLoadBase, the experience record takes the
+ * form's exp value and growth halves, the slot takes the equip keys, and each weapon key is resolved to its template joint. */
+void battleEntriesLoadFromRecords(void) {
+    BattleStats *battleUnitStats;
+    ExpRecord *expRecord;
+    u16 *formHalves;
+    BattleRecord14 *equipKeys;
+    s32 key;
+    s32 i;
+    u16 weaponKey;
+    s16 weaponKeySigned;
+
+    for (key = 1; key < 18; key++) {
+        battleUnitStats = battleEntrySlot(key);
+        battleFormEntryGet(key);
+        expRecord = expRecordGet(key);
+        battleEntryLoadBase(battleUnitStats, key);
+        expRecord->expToNext = ((ExpWord *) battleWordEntryGet(battleUnitStats->expLevel))->expValue;
+        formHalves = (u16 *) battleFormEntryGet(key);
+        for (i = 0; i < 11; i++) {
+            /* kept: formHalves[i] compiles differently from this byte-offset read. */
+            expRecord->growth[i] = *(u16 *) ((u8 *) formHalves + (i << 1));
+        }
+        equipKeys = (BattleRecord14 *) battleRecord14Get(key);
+        for (i = 0; i < 3; i++) {
+            weaponKey = equipKeys->weapons[i];
+            battleUnitStats->weapons[i] = weaponKey;
+            weaponKeySigned = (s16) weaponKey;
+            if (weaponKeySigned != 0) {
+                battleUnitStats->joints[i] = battleTemplateEntryGet(weaponKeySigned)->joint;
+            }
+        }
+        battleUnitStats->weapons[3] = 0;
+        battleUnitStats->armor = equipKeys->armor;
+        for (i = 0; i < 3; i++) {
+            battleUnitStats->accessories[i] = equipKeys->accessories[i];
+        }
+        battleUnitStats->frame = equipKeys->frame;
+        battleUnitStats->generator = equipKeys->generator;
+        battleUnitStats->cpu = equipKeys->cpu;
+        battleUnitStats->unk_8E = 3;
+    }
+}
 
 /* Bytes of the character record batUnitRecordGet returns: the head of a pool entry, which the code reads as the unit's
  * BattleStats. */
 #define BATTLE_BASE_RECORD_BYTES 0x38
-
 /* BattleStats.motionFlags bit that sets mode number 1 (BattleStats.modeNumber) in the new entry. */
 #define BATTLE_BASE_FLAG_MODE_ONE 0x20
 
@@ -151,7 +209,112 @@ void battleEntryCopy(BattleStats *keySlot, BattleStats *ownerPoolEntry)
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/ov02/calc", battleEntryApplyKeyFixup);
+/* Combines the stats of primaryKey and secondaryKey (primaryKey twice, halved, when secondaryKey is 0) into entry. The
+ * attack and defence stats are clamped to 0..999, the hit, evade, roll and crit rates to 0..99. Then the flags that
+ * primaryKey's exp record has and whose pool entry has an odd physAttack are set in entry's exp record. */
+void battleEntryApplyKeyFixup(BattleStats *combinedStats, int primaryKey, int secondaryKey) {
+    BattleStats *primarySlot;
+    BattleStats *secondarySlot;
+    BattleStats *primarySlotAgain;
+    ExpRecord *expRecord;
+    s32 combinedRate;
+    s32 expFlagId;
+
+    if (secondaryKey != 0) {
+        primarySlot = battleEntrySlot(primaryKey);
+        secondarySlot = battleEntrySlot(secondaryKey);
+        combinedStats->physAttack = combinedStats->physAttack + (primarySlot->physAttack + secondarySlot->physAttack);
+        primarySlot = battleEntrySlot(primaryKey);
+        secondarySlot = battleEntrySlot(secondaryKey);
+        combinedStats->magAttack = combinedStats->magAttack + (primarySlot->magAttack + secondarySlot->magAttack);
+        primarySlot = battleEntrySlot(primaryKey);
+        secondarySlot = battleEntrySlot(secondaryKey);
+        combinedStats->physDefence = combinedStats->physDefence + (primarySlot->physDefence + secondarySlot->physDefence);
+        primarySlot = battleEntrySlot(primaryKey);
+        secondarySlot = battleEntrySlot(secondaryKey);
+        combinedStats->magDefence = combinedStats->magDefence + (primarySlot->magDefence + secondarySlot->magDefence);
+    } else {
+        primarySlot = battleEntrySlot(primaryKey);
+        primarySlotAgain = battleEntrySlot(primaryKey);
+        combinedStats->physAttack = combinedStats->physAttack + (primarySlot->physAttack + primarySlotAgain->physAttack / 2);
+        primarySlot = battleEntrySlot(primaryKey);
+        primarySlotAgain = battleEntrySlot(primaryKey);
+        combinedStats->magAttack = combinedStats->magAttack + (primarySlot->magAttack + primarySlotAgain->magAttack / 2);
+        primarySlot = battleEntrySlot(primaryKey);
+        primarySlotAgain = battleEntrySlot(primaryKey);
+        combinedStats->physDefence = combinedStats->physDefence + (primarySlot->physDefence + primarySlotAgain->physDefence / 2);
+        primarySlot = battleEntrySlot(primaryKey);
+        primarySlotAgain = battleEntrySlot(primaryKey);
+        combinedStats->magDefence = combinedStats->magDefence + (primarySlot->magDefence + primarySlotAgain->magDefence / 2);
+    }
+
+    if (combinedStats->physAttack < 0) {
+        combinedStats->physAttack = 0;
+    } else if (combinedStats->physAttack >= 1000) {
+        combinedStats->physAttack = 999;
+    }
+    if (combinedStats->magAttack < 0) {
+        combinedStats->magAttack = 0;
+    } else if (combinedStats->magAttack >= 1000) {
+        combinedStats->magAttack = 999;
+    }
+    if (combinedStats->physDefence < 0) {
+        combinedStats->physDefence = 0;
+    } else if (combinedStats->physDefence >= 1000) {
+        combinedStats->physDefence = 999;
+    }
+    if (combinedStats->magDefence < 0) {
+        combinedStats->magDefence = 0;
+    } else if (combinedStats->magDefence >= 1000) {
+        combinedStats->magDefence = 999;
+    }
+
+    primarySlot = battleEntrySlot(primaryKey);
+    combinedRate = combinedStats->hitRate + primarySlot->hitRate;
+    if (combinedRate < 0) {
+        combinedRate = 0;
+    } else if (combinedRate >= 100) {
+        combinedRate = 99;
+    }
+    combinedStats->hitRate = combinedRate;
+    primarySlot = battleEntrySlot(primaryKey);
+    combinedRate = combinedStats->evadeRate + primarySlot->evadeRate;
+    if (combinedRate < 0) {
+        combinedRate = 0;
+    } else if (combinedRate >= 100) {
+        combinedRate = 99;
+    }
+    combinedStats->evadeRate = combinedRate;
+    primarySlot = battleEntrySlot(primaryKey);
+    combinedRate = combinedStats->rollBias + primarySlot->rollBias;
+    if (combinedRate < 0) {
+        combinedRate = 0;
+    } else if (combinedRate >= 100) {
+        combinedRate = 99;
+    }
+    combinedStats->rollBias = combinedRate;
+    primarySlot = battleEntrySlot(primaryKey);
+    combinedRate = combinedStats->critRate + primarySlot->critRate;
+    if (combinedRate < 0) {
+        combinedRate = 0;
+    } else if (combinedRate >= 100) {
+        combinedRate = 99;
+    }
+    combinedStats->critRate = combinedRate;
+
+    expRecord = expRecordGet(combinedStats->lookupKey);
+    memset((u8 *) expRecord + BATTLE_BASE_RECORD_BYTES, 0, 15);
+    for (expFlagId = 1; expFlagId < 120; expFlagId++) {
+        if (expRecordFlagIsSet(primaryKey, expFlagId) != 0) {
+            if (((u16) ((BattleStats *) battlePoolEntryGet(expFlagId))->physAttack & 1) != 0) {
+                expRecordFlagSet(combinedStats->lookupKey, expFlagId);
+            }
+        }
+    }
+
+    primarySlot = battleEntrySlot(primaryKey);
+    combinedStats->expLevel = primarySlot->expLevel;
+}
 
 /* Attaches the pool entry of every key from 1 to 17 to a local owner and copies it. */
 void calcPara2Org(void)

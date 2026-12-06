@@ -196,14 +196,14 @@ s32 sbNativeArgTripleCall(s32 vm) {
     return 1;
 }
 
-/* VM native: applies func_00A95580 to the command pointer (argument 1) with the field of argument 2. */
+/* VM native: applies combatCommandFieldSelect to the command pointer (argument 1) with the field of argument 2. */
 void sbNativeArgPairApply(s32 vm) {
     s32 command;
     s32 field;
 
     command = vmArgGet(vm, 1);
     field = vmArgGet(vm, 2);
-    func_00A95580((CombatCommand *) command, field);
+    combatCommandFieldSelect((CombatCommand *) command, field);
 }
 
 /* VM native: boostGaugeGetField(gaugeIndex, gaugeFieldId) on arguments 1 and 2; the result is not used. */

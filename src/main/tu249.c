@@ -1,6 +1,6 @@
 #include "common.h"
-
 #include "shared.h"
+
 typedef float f32;
 
 /* Clamps valueToClamp to the closed range [lowerBound, upperBound]. tu248.c clamps yaw and pitch with it. */
@@ -24,7 +24,28 @@ void cameraBlockClear(void) {
     memset(D_0055A810, 0, 8);
 }
 
-INCLUDE_ASM("asm/main/nonmatchings/tu249", func_00260FD0);
+extern void *gCameraSourcePointers[];
+extern s32 D_0055A820[4];
+extern s32 D_0055A830[4];
+extern f32 gCameraTargetFloat;
+
+typedef struct CameraBlockState {
+    s32 blockIndex;
+    f32 frame;
+} CameraBlockState;
+
+/* The camera block state at D_0055A810 (a sized array in this file, so the view is a macro). */
+#define gCameraBlock (*(CameraBlockState *) D_0055A810)
+
+/* Copies the camera sources into the camera block: the block index, the frame value zeroed, the two source
+ * vectors and the float source at index 2. */
+void cameraBlockLoadSources(s32 blockIndex) {
+    gCameraBlock.frame = 0.0f;
+    *(Vector4 *) D_0055A820 = *(Vector4 *) gCameraSourcePointers[0];
+    *(Vector4 *) D_0055A830 = *(Vector4 *) gCameraSourcePointers[1];
+    gCameraBlock.blockIndex = blockIndex;
+    gCameraTargetFloat = *(f32 *) gCameraSourcePointers[2];
+}
 
 typedef struct CameraBlock {
     unsigned char curveKind;  /* +0x00: the curve passed to cameraCurveProgress */
@@ -43,10 +64,8 @@ typedef struct CameraSlotPointers {
     f32 *cameraFloatSlot;
 } CameraSlotPointers;
 
-extern void *gCameraSourcePointers[];
 s32 D_0055A820[4];
 s32 D_0055A830[4];
-extern f32 D_00551398;
 
 #define cameraSlots (*(CameraSlotPointers *) gCameraSourcePointers)
 #define cameraActiveBlock (*(CameraBlock **) D_0055A810)
@@ -82,7 +101,7 @@ void cameraBlockUpdate(void) {
     }
     vector3fLerp(cameraSlots.lookAt, (struct Vector3f *) D_0055A820, cameraSlots.lookAt, curveT);
     cameraAnglesLerp(cameraSlots.angles, (f32 *) D_0055A830, cameraSlots.angles, curveT);
-    floatLerp(cameraSlots.cameraFloatSlot, D_00551398, *cameraSlots.cameraFloatSlot, curveT);
+    floatLerp(cameraSlots.cameraFloatSlot, gCameraTargetFloat, *cameraSlots.cameraFloatSlot, curveT);
     if (cameraActiveBlock->curveKind != 8) {
         return;
     }

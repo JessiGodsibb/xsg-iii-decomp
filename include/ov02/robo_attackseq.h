@@ -40,10 +40,10 @@ typedef struct RoboAttackSeq {
     CombatCommand *tech;
     const char *attackName;             /* 0x14: the %s of roboAttackSeqStartMoveScript's failure message */
     int bonusState;                     /* 0x18: 0 undecided, 1 no bonus (set when a record state is posted), 2 bonus granted */
-    unsigned int unk_1C;                /* 0x1C: 0..2, selects the result of func_00AAB628 */
+    unsigned int unk_1C;                /* 0x1C: 0..2, selects the result of roboAttackSeqOutcomeCode */
     int unk_20;                         /* 0x20: roboAttackSeqStartSwappedFlagsOne and roboAttackSeqStartSwappedFlagsTwo clear it with the role exchange */
     int startRequested;                 /* 0x24 */
-    /* 0x28: roboAttackSeqUpdateBonus sets 10 and roboCommandSubmit clears it; func_00AAA0F8 decrements it while positive,
+    /* 0x28: roboAttackSeqUpdateBonus sets 10 and roboCommandSubmit clears it; roboAttackSeqUpdateTargets decrements it while positive,
      * then calls roboAttackSeqIsStartReady, which requires it to be <= 0. */
     int startDelayFrames;
     int targetScriptPending;            /* 0x2C: set by roboAttackSeqBeginTargetScript; the hit state restarts the target's script */
@@ -64,7 +64,7 @@ typedef struct RoboAttackSeq {
     unsigned char unmodeled_60[0x8];
     int roundsDone;                     /* 0x68: roboAttackSeqUpdateBonus selects state 5 while it is below bonusRoundsGranted */
     int bonusLevel;                     /* 0x6C: roboAttackSeqUpdateBonus needs 2 or more for a bonus roll, 3 for two rounds */
-    int bonusRoundsGranted;             /* 0x70: 1 or 2; func_00AAB628 returns 2 for 1 and 3 for 2 */
+    int bonusRoundsGranted;             /* 0x70: 1 or 2; roboAttackSeqOutcomeCode returns 2 for 1 and 3 for 2 */
     unsigned char unmodeled_74[0x4];
     float moveDistance;                 /* 0x78: MoveScriptParam.distance, 0 or 80 */
     int hasSavedStats;                  /* 0x7C: set by roboAttackSeqSaveStats, cleared by roboAttackSeqRestoreStats */

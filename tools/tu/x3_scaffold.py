@@ -53,7 +53,7 @@ DATA_SECTIONS = (".data", ".rodata", ".lit4", ".sdata", ".sbss", ".bss")
 SPLAT_TYPE = {".data": "data", ".rodata": "rodata", ".lit4": "lit4", ".sdata": "sdata",
               ".sbss": "sbss", ".bss": "bss"}
 
-CC1_SHA = "39753b8d82b797e34286cde19dd7ee0fc101b1f7e2ec930205eca81547abc237"
+CC1_SHA = "f34429986ff9cb2e1a6a6d1c22eb631e78de3dd88bf91267f9e06a0dcb08c7c0"
 AS_SWAP_SHA = "448143a3f1f7ecd4fffb79ea3e641afa36863895366873f93462028535f95494"
 AS_PLAIN_SHA = "8c55ab9beeb4834c6cc0e841379b81930e329496f85893e8607d5b772c2b51ff"
 COMPILER_ID = "ee-gcc2_96-realconv-lp7"

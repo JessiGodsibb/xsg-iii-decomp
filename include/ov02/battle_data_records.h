@@ -1,3 +1,4 @@
+/* header_harvest: hand-maintained (its types and prototypes are written by hand; the harvest would drop them). */
 #ifndef INCLUDE_OV02_BATTLE_DATA_RECORDS_H
 #define INCLUDE_OV02_BATTLE_DATA_RECORDS_H
 

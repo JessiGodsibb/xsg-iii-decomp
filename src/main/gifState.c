@@ -1622,7 +1622,7 @@ void gifStateDrawCustomEchoBlur(XglPacket *packet, int echoPattern, int echoAlph
  * into the display page, moved by offset[] * i and with the alpha fix alphaFix.
  */
 void gifStateDrawOffsetCopies(XglPacket *packet, f32 *offsetPerCopy, int maxCopyIndex, int alphaFix) {
-    extern u64 func_003098D0(f32 value);
+    extern u64 __fixunssfdi(f32 value);
     int i;
     f32 scale;
     u64 cornerX;
@@ -1661,14 +1661,14 @@ void gifStateDrawOffsetCopies(XglPacket *packet, f32 *offsetPerCopy, int maxCopy
         gifStateAddReg(GS_RGBAQ, GIF_RGBAQ_NEUTRAL);
         gifStateAddReg(GS_PRIM, GS_SET_PRIM(6, 0, 1, 0, 1, 0, 1, 0, 0));
         gifStateAddReg(GS_UV, GS_SET_UV(0, 0));
-        cornerX = func_003098D0(((f32) gifStateOriginX + offsetPerCopy[0] * scale) * 16.0f - 8.0f);
-        cornerY = func_003098D0(((f32) gifStateOriginY + offsetPerCopy[1] * scale) * 16.0f - 9.0f);
+        cornerX = __fixunssfdi(((f32) gifStateOriginX + offsetPerCopy[0] * scale) * 16.0f - 8.0f);
+        cornerY = __fixunssfdi(((f32) gifStateOriginY + offsetPerCopy[1] * scale) * 16.0f - 9.0f);
         gifStateAddReg(GS_XYZF2, GS_SET_XYZ(cornerX, cornerY, 0));
         gifStateAddReg(GS_UV, GS_SET_UV(GIF_STATE_WIDTH << 4, GIF_STATE_HEIGHT << 4));
         cornerX =
-            func_003098D0(((f32) (gifStateOriginX + GIF_STATE_WIDTH) + offsetPerCopy[0] * scale) * 16.0f - 8.0f);
+            __fixunssfdi(((f32) (gifStateOriginX + GIF_STATE_WIDTH) + offsetPerCopy[0] * scale) * 16.0f - 8.0f);
         cornerY =
-            func_003098D0(((f32) (gifStateOriginY + GIF_STATE_HEIGHT) + offsetPerCopy[1] * scale) * 16.0f - 9.0f);
+            __fixunssfdi(((f32) (gifStateOriginY + GIF_STATE_HEIGHT) + offsetPerCopy[1] * scale) * 16.0f - 9.0f);
         gifStateAddReg(GS_XYZF2, GS_SET_XYZ(cornerX, cornerY, 0));
         gifStateFlush();
         sceVif1PkCloseDirectHLCode(packet);

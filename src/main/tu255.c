@@ -71,8 +71,8 @@ s32 scriptObjectSetCount(struct SbThread *vm) {
     return 1;
 }
 
-double func_00309EE0(double value, double factor);
-float func_0030A4E0(double value);
+double dpmul(double value, double factor);
+float dptofp(double value);
 void objectSetVecA(float x, float y, float z);
 
 /* Native "Pos": camera position from three script values, each scaled by 0.01. */
@@ -81,9 +81,9 @@ s32 scriptCameraSetPosition(struct SbThread *vm) {
     float y;
     float z;
 
-    x = func_0030A4E0(func_00309EE0((float) vmArgGet(vm, 1), 0.01));
-    y = func_0030A4E0(func_00309EE0((float) vmArgGet(vm, 2), 0.01));
-    z = func_0030A4E0(func_00309EE0((float) vmArgGet(vm, 3), 0.01));
+    x = dptofp(dpmul((float) vmArgGet(vm, 1), 0.01));
+    y = dptofp(dpmul((float) vmArgGet(vm, 2), 0.01));
+    z = dptofp(dpmul((float) vmArgGet(vm, 3), 0.01));
     objectSetVecA(x, y, z);
     return 1;
 }
@@ -95,8 +95,8 @@ s32 scriptCameraSetAngleYZ(struct SbThread *vm) {
     float angleY;
     float angleZ;
 
-    angleY = func_0030A4E0(func_00309EE0((float) vmArgGet(vm, 1), 0.01));
-    angleZ = func_0030A4E0(func_00309EE0((float) vmArgGet(vm, 2), 0.01));
+    angleY = dptofp(dpmul((float) vmArgGet(vm, 1), 0.01));
+    angleZ = dptofp(dpmul((float) vmArgGet(vm, 2), 0.01));
     cameraScriptSetAngleYZ(angleY, angleZ);
     return 1;
 }
@@ -109,9 +109,9 @@ s32 scriptCameraSetAngleXYZ(struct SbThread *vm) {
     float angleY;
     float angleZ;
 
-    angleX = func_0030A4E0(func_00309EE0((float) vmArgGet(vm, 1), 0.01));
-    angleY = func_0030A4E0(func_00309EE0((float) vmArgGet(vm, 2), 0.01));
-    angleZ = func_0030A4E0(func_00309EE0((float) vmArgGet(vm, 3), 0.01));
+    angleX = dptofp(dpmul((float) vmArgGet(vm, 1), 0.01));
+    angleY = dptofp(dpmul((float) vmArgGet(vm, 2), 0.01));
+    angleZ = dptofp(dpmul((float) vmArgGet(vm, 3), 0.01));
     cameraScriptSetAngles(angleX, angleY, angleZ);
     return 1;
 }
@@ -122,7 +122,7 @@ void cameraScriptSetLevel(float level);
 s32 scriptCameraSetLength(struct SbThread *vm) {
     float length;
 
-    length = func_0030A4E0(func_00309EE0((float) vmArgGet(vm, 1), 0.01));
+    length = dptofp(dpmul((float) vmArgGet(vm, 1), 0.01));
     cameraScriptSetLevel(length);
     return 1;
 }
@@ -133,7 +133,7 @@ void objectEnableValueA(float value);
 s32 scriptCameraLockX(struct SbThread *vm) {
     float lockValue;
 
-    lockValue = func_0030A4E0(func_00309EE0((float) vmArgGet(vm, 1), 0.01));
+    lockValue = dptofp(dpmul((float) vmArgGet(vm, 1), 0.01));
     objectEnableValueA(lockValue);
     return 1;
 }
@@ -144,7 +144,7 @@ void objectEnableValueB(float value);
 s32 scriptCameraLockY(struct SbThread *vm) {
     float lockValue;
 
-    lockValue = func_0030A4E0(func_00309EE0((float) vmArgGet(vm, 1), 0.01));
+    lockValue = dptofp(dpmul((float) vmArgGet(vm, 1), 0.01));
     objectEnableValueB(lockValue);
     return 1;
 }
@@ -155,7 +155,7 @@ void objectEnableValueC(float value);
 s32 scriptCameraLockZ(struct SbThread *vm) {
     float lockValue;
 
-    lockValue = func_0030A4E0(func_00309EE0((float) vmArgGet(vm, 1), 0.01));
+    lockValue = dptofp(dpmul((float) vmArgGet(vm, 1), 0.01));
     objectEnableValueC(lockValue);
     return 1;
 }
@@ -168,9 +168,9 @@ s32 scriptCameraSetAct(struct SbThread *vm) {
     float y;
     float z;
 
-    x = func_0030A4E0(func_00309EE0((float) vmArgGet(vm, 1), 0.01));
-    y = func_0030A4E0(func_00309EE0((float) vmArgGet(vm, 2), 0.01));
-    z = func_0030A4E0(func_00309EE0((float) vmArgGet(vm, 3), 0.01));
+    x = dptofp(dpmul((float) vmArgGet(vm, 1), 0.01));
+    y = dptofp(dpmul((float) vmArgGet(vm, 2), 0.01));
+    z = dptofp(dpmul((float) vmArgGet(vm, 3), 0.01));
     objectSetVecB(x, y, z);
     return 1;
 }
@@ -184,10 +184,10 @@ s32 scriptCameraSetLimit(struct SbThread *vm) {
     float limitC;
     float limitD;
 
-    limitA = func_0030A4E0(func_00309EE0((float) vmArgGet(vm, 1), 0.01));
-    limitB = func_0030A4E0(func_00309EE0((float) vmArgGet(vm, 2), 0.01));
-    limitC = func_0030A4E0(func_00309EE0((float) vmArgGet(vm, 3), 0.01));
-    limitD = func_0030A4E0(func_00309EE0((float) vmArgGet(vm, 4), 0.01));
+    limitA = dptofp(dpmul((float) vmArgGet(vm, 1), 0.01));
+    limitB = dptofp(dpmul((float) vmArgGet(vm, 2), 0.01));
+    limitC = dptofp(dpmul((float) vmArgGet(vm, 3), 0.01));
+    limitD = dptofp(dpmul((float) vmArgGet(vm, 4), 0.01));
     cameraScriptSetRotationB(limitA, limitB, limitC, limitD);
     return 1;
 }
@@ -196,7 +196,7 @@ void cameraScriptSetAngle30(float value);
 
 /* Native "Pers": one scaled value passed to cameraScriptSetAngle30. */
 s32 scriptCameraSetPerspective(struct SbThread *vm) {
-    cameraScriptSetAngle30(func_0030A4E0(func_00309EE0((float) vmArgGet(vm, 1), 0.01)));
+    cameraScriptSetAngle30(dptofp(dpmul((float) vmArgGet(vm, 1), 0.01)));
     return 1;
 }
 
@@ -204,7 +204,7 @@ void cameraScriptSetRadius(float radius);
 
 /* Native "Front": one scaled value passed to cameraScriptSetRadius. */
 s32 scriptCameraSetFront(struct SbThread *vm) {
-    cameraScriptSetRadius(func_0030A4E0(func_00309EE0((float) vmArgGet(vm, 1), 0.01)));
+    cameraScriptSetRadius(dptofp(dpmul((float) vmArgGet(vm, 1), 0.01)));
     return 1;
 }
 
@@ -228,10 +228,10 @@ s32 scriptCameraSetFocusA(struct SbThread *vm) {
     unsigned char byte5;
     unsigned char byte6;
 
-    paramValue = func_0030A4E0(func_00309EE0((float) vmArgGet(vm, 1), 0.01));
+    paramValue = dptofp(dpmul((float) vmArgGet(vm, 1), 0.01));
     byte4 = vmArgGet(vm, 2);
     byte5 = vmArgGet(vm, 3);
-    paramExtra = func_0030A4E0(func_00309EE0((float) vmArgGet(vm, 4), 0.01));
+    paramExtra = dptofp(dpmul((float) vmArgGet(vm, 4), 0.01));
     byte6 = vmArgGet(vm, 5);
     /* the original call passes (slot, value, byte4, byte5, byte6, extra); the definition is src/main/tu258.c:54 */
     ((void (*)(s32, float, s32, s32, s32, float)) cameraScriptSetParamSlot)(0, paramValue, byte4, byte5, byte6, paramExtra);
@@ -246,10 +246,10 @@ s32 scriptCameraSetFocusB(struct SbThread *vm) {
     unsigned char byte5;
     unsigned char byte6;
 
-    paramValue = func_0030A4E0(func_00309EE0((float) vmArgGet(vm, 1), 0.01));
+    paramValue = dptofp(dpmul((float) vmArgGet(vm, 1), 0.01));
     byte4 = vmArgGet(vm, 2);
     byte5 = vmArgGet(vm, 3);
-    paramExtra = func_0030A4E0(func_00309EE0((float) vmArgGet(vm, 4), 0.01));
+    paramExtra = dptofp(dpmul((float) vmArgGet(vm, 4), 0.01));
     byte6 = vmArgGet(vm, 5);
     /* the original call passes (slot, value, byte4, byte5, byte6, extra); the definition is src/main/tu258.c:54 */
     ((void (*)(s32, float, s32, s32, s32, float)) cameraScriptSetParamSlot)(1, paramValue, byte4, byte5, byte6, paramExtra);
@@ -271,7 +271,7 @@ void cameraSetFloatState(float cameraFloatNudge);
 /* Native "RotZ": one script value scaled by 0.01 and then by a degrees-to-radians factor. */
 void scriptCameraSetRotZ(struct SbThread *vm) {
     cameraSetFloatState(
-        func_0030A4E0(func_00309EE0(func_00309EE0((float) vmArgGet(vm, 1), 0.01), 0.017453279346227646)));
+        dptofp(dpmul(dpmul((float) vmArgGet(vm, 1), 0.01), 0.017453279346227646)));
 }
 
 struct CameraModeFlags {
@@ -283,7 +283,7 @@ struct CameraModeFlags {
 s32 VM_PLUGIN_CNT_GET();
 void cameraSetMode(s32 mode);
 void cameraTablesClear(void);
-void func_00260FD0(struct CameraModeFlags *flags);
+void cameraBlockLoadSources(struct CameraModeFlags *flags);
 static struct CameraModeFlags D_005513A8;
 
 /* Native "Cfcam": sets the camera mode and its optional value (D_005513A8);
@@ -309,6 +309,6 @@ s32 scriptCameraConfig(struct SbThread *vm) {
     } else {
         D_005513A8.cameraModeValue = 0;
     }
-    func_00260FD0(&D_005513A8);
+    cameraBlockLoadSources(&D_005513A8);
     return 1;
 }

@@ -761,7 +761,7 @@ typedef struct EventItemList {
 s32 xglCdDriveStatusFifthBitSet(void);
 void xenoActorEventLoadEffectCd(EventItemFile *file, s32 *state);
 void xenoActorEventLoadEffectFile(EventItemFile *file, s32 *state);
-char *func_0030E3D0(char *destination, const char *source);
+char *strcat(char *destination, const char *source);
 
 /*
  * Loads the files of an event item list: CM_* and PS2* files are skipped; the e/c/p actor files
@@ -794,7 +794,7 @@ s32 xenoActorLoadEventItemList(s32 diskPosition, EventItemList *eventList) {
         } else if (xglCdDriveStatusFifthBitSet()) {
             diskPosition = xenoActorLoadItemFile(diskPosition, file->name, *fileSize);
         } else {
-            func_0030E3D0(hostPath, file->name);
+            strcat(hostPath, file->name);
             diskPosition = xenoActorLoadItemResources(diskPosition, hostPath, *fileSize);
         }
         file++;

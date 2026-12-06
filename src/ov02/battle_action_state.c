@@ -312,7 +312,7 @@ void blockSubmitPlain(XenoActor *actor, s32 value, s32 style);
 
 void blockSubmitWithLevel(XenoActor *actor, s32 value, s32 style, s32 level);
 
-void func_002ACD50(s32 value);
+void sceneSetFlagClearsPlanes(s32 value);
 
 static inline s32 hitAbs(s32 amount)
 {
@@ -375,7 +375,7 @@ void unitShowTurnDamage(BattleUnit *unit, s32 shownValue, s32 displayMode)
         hitRecord.kindWord = (hitRecord.kindWord & 0xFF00) | reactionKind;
         blockSubmitWithLevel(unit->motionActor, -shownValue, 0, reactionLevel);
     }
-    func_002ACD50(1);
+    sceneSetFlagClearsPlanes(1);
     hitRecord.kindWord |= 0x400;
     monsQueueReaction(0, &hitRecord);
 }

@@ -25,7 +25,7 @@ void sdvInitSpecialWork(void)
 
 /* Sets the camera pad override: the buttons and the four stick axes the camera pad updates read
  * instead of the pads; active is stored last. */
-void func_00193850(int held, int pressed, int repeated, int rightX, int rightY, int leftX, int leftY)
+void sdvSetCameraPadOverride(int held, int pressed, int repeated, int rightX, int rightY, int leftX, int leftY)
 {
     sdvSpecialBuf.held = held;
     sdvSpecialBuf.pressed = pressed;

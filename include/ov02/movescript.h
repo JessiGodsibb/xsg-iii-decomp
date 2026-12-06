@@ -29,7 +29,7 @@ typedef enum MoveScriptMotion {
 typedef struct MoveScript {
     unsigned char nTotalFrame;          /* +0x00 */
     unsigned char attackEndFrame;       /* +0x01: 0 when the script has none */
-    unsigned char baseDistance;         /* +0x02: func_00A9FC88 divides MoveScriptParam.distance by it */
+    unsigned char baseDistance;         /* +0x02: moveScriptSetRange divides MoveScriptParam.distance by it */
     unsigned char positionKeyCount;     /* +0x03 */
     unsigned char directionKeyCount;    /* +0x04 */
     unsigned char motionKeyCount;       /* +0x05 */
@@ -59,14 +59,19 @@ typedef struct MoveScriptPlayer {
     Vector4 position;                   /* 0x00: copy of *pParam->pPos */
     Vector4 targetPosition;             /* 0x10: copy of *pParam->pTargetPos */
     Vector4 lookRotation;               /* 0x20: from position to targetPosition */
-    unsigned char unmodeled_30[0x70 - 0x30]; /* 0x30: the matrix of position and lookRotation.y */
+    Matrix4 lookMatrix;                 /* 0x30: the matrix of position and lookRotation.y */
     Matrix4 inverseMatrix;              /* 0x70 */
     Vector4 vectors[4];                 /* 0xB0: copies of gDefaultSpringOffset until moveScriptUpdateVectors */
     float mirrorSign;                   /* 0xF0: when negative, moveScriptMotionAtFrameGet exchanges motions 4 and 5 (mirrored move) */
-    unsigned char unmodeled_F4[0x110 - 0xF4];
+    unsigned char unmodeled_F4[0x100 - 0xF4];
+    float scriptWeight;                 /* 0x100: cleared by moveScriptSetRange */
+    MoveScript *pScripts;               /* 0x104: first script of the base block, set by blockResolveFourOffsets */
+    signed char *positionKeys;          /* 0x108 */
+    signed char *directionKeys;         /* 0x10C */
     const unsigned char *motionKeys;    /* 0x110: MoveScript.motionKeyCount (frame, motion) byte pairs */
     const MoveScript *pMVS;             /* 0x114 */
-    unsigned char unmodeled_118[8];
+    int category;                       /* 0x118: the category of the chosen script */
+    int scriptIndex;                    /* 0x11C: index of the chosen script within its category */
     float currentFrame;                 /* 0x120 */
     int motion;                         /* 0x124: MoveScriptMotion */
     int attackEnded;                    /* 0x128 */
@@ -86,8 +91,8 @@ int moveScriptIsAttackEnded(MoveScriptPlayer *pPl);
 void moveScriptUpdateVectors(MoveScriptPlayer *pPl, const Vector4 *position, const Vector4 *rotation,
                              const Vector4 *targetPosition);
 int moveScriptDiffHeightGet(float difference);
-int func_00A9EF60(MoveScriptPlayer *pPl, Vector4 *out);
-int func_00A9F190(MoveScriptPlayer *pPl, Vector4 *out);
-int func_00A9F4F0(MoveScriptPlayer *pPl, int *motionIndex);
+int moveScriptPositionFromKeys(MoveScriptPlayer *pPl, Vector4 *out);
+int moveScriptRotationFromKeys(MoveScriptPlayer *pPl, Vector4 *out);
+int moveScriptChooseMotion(MoveScriptPlayer *pPl, int *motionIndex);
 
 #endif /* INCLUDE_OV02_MOVESCRIPT_H */

@@ -267,6 +267,8 @@ segments:
       - [0x145280, c, gs_packet_setup]
       - [0x145CB0, c, distance]
       - [0x145E60, c, tu262]
+      - [0x146CB0, c, tu110]
+      - [0x146D70, c, tu111]
       - [0x1475A8, c, tu263]
       - [0x147B30, c, tu264]
       - [0x148108, c, tu265]
@@ -310,6 +312,7 @@ segments:
       - [0x16B608, c, tu322]
       - [0x16C228, c, tu323]
       - [0x16C308, c, XenoActorUnpack]
+      - [0x16E2C8, c, tu107]
       - [0x16E350, c, xenoActor]
       - [0x172D88, c, xeno_actor_set]
       - [0x172EE0, c, tu327]
@@ -404,6 +407,7 @@ segments:
       - [0x2C4460, data, tu252]
       - [0x2C45C0, data, tu257]
       - [0x2C4710, data, tu262]
+      - [0x2C4820, data, tu111]
       - [0x2C4830, data, tu264]
       - [0x2C4850, data, tu270]
       - [0x2C48C0, data, tu278]
@@ -556,10 +560,12 @@ segments:
       - [0x411C00, rodata, tu257]
       - [0x411CB8, rodata, gs_packet_setup]
       - [0x411CC0, rodata, tu262]
+      - [0x411CD0, rodata, tu111]
       - [0x411CF0, rodata, tu264]
       - [0x411D00, rodata, tu265]
       - [0x411D38, rodata, tu292]
       - [0x411E70, rodata, tu253]
+      - [0x411E88, rodata, tu110]
       - [0x411E90, rodata, tu274]
       - [0x411EA0, rodata, tu282]
       - [0x4120A0, rodata, tu060]
@@ -671,6 +677,7 @@ segments:
       - [0x4208E8, rodata, XenoActorUnpack]
       - [0x420910, rodata, xenoActor]
       - [0x420AD0, rodata, xenoActorLight]
+      - [0x420CA0, rodata, tu107]
       - [0x420CC8, rodata, xgl_debug_file_004]
       - [0x420D40, rodata, xgl_font]
       - [0x421170, rodata, pad]
@@ -723,6 +730,7 @@ segments:
       - [0x4302A8, lit4, tu258]
       - [0x4302B8, lit4, gs_packet_setup]
       - [0x4302DC, lit4, tu262]
+      - [0x4302E8, lit4, tu111]
       - [0x4302FC, lit4, tu263]
       - [0x43030C, lit4, tu264]
       - [0x430318, lit4, tu265]
@@ -862,7 +870,7 @@ segments:
       - [0x431818, sdata, tu252]
       - [0x431820, sdata, tu257]
       - [0x431844, sdata, tu258]
-      - [0x431848, sdata, tu262]
+      - [0x431848, sdata, tu111]
       - [0x431850, sdata, tu264]
       - [0x431858, sdata, tu265]
       - [0x431860, sdata, tu278]
@@ -982,7 +990,7 @@ segments:
       - { type: sbss, vram: 0x0055139C, name: tu252 }
       - { type: sbss, vram: 0x005513A8, name: tu255 }
       - { type: sbss, vram: 0x005513AC, name: gs_packet_setup }
-      - { type: sbss, vram: 0x005513B8, name: tu262 }
+      - { type: sbss, vram: 0x005513B8, name: tu111 }
       - { type: sbss, vram: 0x005513C0, name: tu278 }
       - { type: sbss, vram: 0x005513C8, name: tu236 }
       - { type: sbss, vram: 0x005513CC, name: tu142 }
@@ -1048,7 +1056,7 @@ segments:
       - { type: bss, vram: 0x0055A810, name: tu249 }
       - { type: bss, vram: 0x0055A840, name: tu252 }
       - { type: bss, vram: 0x0055A850, name: gs_packet_setup }
-      - { type: bss, vram: 0x0055A860, name: tu262 }
+      - { type: bss, vram: 0x0055A860, name: tu111 }
       - { type: bss, vram: 0x0055A890, name: tu264 }
       - { type: bss, vram: 0x0055A8A0, name: tu265 }
       - { type: bss, vram: 0x0055AAF0, name: rg_singleton_id }

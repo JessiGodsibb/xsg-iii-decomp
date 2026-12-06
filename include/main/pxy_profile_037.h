@@ -1,3 +1,4 @@
+/* header_harvest: hand-maintained (its types and prototypes are written by hand; the harvest would drop them). */
 #ifndef INCLUDE_MAIN_PXY_PROFILE_037_H
 #define INCLUDE_MAIN_PXY_PROFILE_037_H
 

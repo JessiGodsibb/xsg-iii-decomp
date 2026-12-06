@@ -385,6 +385,24 @@ def plain_bss_allocations(unit, unit_text, ctus, registry, recorded):
     return out
 
 
+def restore_plain_allocations(unit, text):
+    """Undo plain (record-less) allocator substitutions left by an earlier carve.
+
+    A fresh splat script names no `build/c/<unit>/<tu>.allocated.o`, so this is a
+    no-op for configure. A worker sandbox starts from the published, already
+    carved script (2026-12-04 overlay data pass): without this the plain
+    allocation regex finds no raw `.text` input and the carve report has no
+    allocated_object. The raw input is the TU's `build/src` object when the
+    script still names it, otherwise its scaffold object (the restore_bss_inputs
+    default).
+    """
+    def raw(match):
+        name = match.group(1)
+        published = f"build/src/{unit}/{name}.o"
+        return (published if published + "(" in text else f"build/scaffold/src/{unit}/{name}.o") + "("
+    return re.sub(r"build/c/" + re.escape(unit) + r"/([\w-]+)\.allocated(?:\.carved)?\.o\(", raw, text)
+
+
 def restore_bss_inputs(unit, text, ctus, record_path):
     """Undo the prior generated .text substitution before an idempotent re-carve."""
     if not Path(record_path).is_file():
@@ -589,6 +607,7 @@ def main():
     ld = unit_dir / f"{unit}.ld"
     text = data_carve.ovl_restore(ld.read_text())
     text = restore_bss_inputs(unit, text, ctus, BSS_RECORD)
+    text = restore_plain_allocations(unit, text)
     if "ovl-tu: bss bytes of the file image" not in text:
         text = fix_bss(text, unit)
         ld.write_text(text)

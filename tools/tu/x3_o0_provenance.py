@@ -19,6 +19,7 @@ import json
 import re
 import struct
 import subprocess
+import os
 import sys
 from collections import Counter, defaultdict
 from pathlib import Path
@@ -27,14 +28,15 @@ ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
 from tools.tu.x3_calibrate import ElfObject  # noqa: E402
 
-X1 = Path('/home/pc/xenosaga1-port/xenosaga-i-decomp')
+# The sibling X1 tree sits next to this project's port directory (override with X1_ROOT).
+X1 = Path(os.environ.get('X1_ROOT') or ROOT.parents[1] / 'xenosaga1-port/xenosaga-i-decomp')
 X1_ELF = X1 / 'game/extracted-iso/SLUS_204.69'
 X2_ELF = ROOT / 'game/extracted-iso/SLUS_213.89'
 OUT = ROOT / '.work/x3-o0-provenance'
 REPORT = ROOT / 'reports/x3-o0-provenance.md'
 HOMOLOGS = ROOT / 'config/symbols/x1-o0-homologs.json'
 MAP = ROOT / '.work/tu-migration/map-main/tu-map-main.json'
-CC = ROOT / '.work/toolchains/ee-gcc2.96-realconv-lp7-fsv17-v1/bin'
+CC = ROOT / '.work/toolchains/ee-gcc2.96-realconv-lp7-fsv18-v1/bin'
 AS = ROOT / '.work/toolchains/ee-legacy-binutils-la29-vsqrt-nolabel-laimm-swap-v1/bin/ee-as'
 LO, HI = 0x1a75a8, 0x1d5440
 TEXT_LO, TEXT_HI = 0x120000, 0x2b3740

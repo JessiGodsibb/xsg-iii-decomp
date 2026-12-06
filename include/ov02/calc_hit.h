@@ -9,7 +9,7 @@
 /* A command record (Combatant.command). */
 typedef struct CombatCommand {
     u8 unmodeled_00[4];
-    u16 readyFlags;                     /* +0x04: not sure; tested by vpadMenuBuild and func_00A86F00; ITEM_NOT_SELLABLE */
+    u16 readyFlags;                     /* +0x04: not sure; tested by vpadMenuBuild and battleEntryEquip; ITEM_NOT_SELLABLE */
     union {                             /* +0x06 */
         struct {
             u8 flags;                   /* +0x06: BATTLE_SLOT_* (ov02/battle_data_records.h) */

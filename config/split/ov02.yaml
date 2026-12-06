@@ -205,6 +205,7 @@ segments:
       - [0x3B7E0, rodata, ov02/robo_attackseq]
       - [0x3B870, rodata, ov02/robo_attackseq_state]
       - [0x3BB90, rodata, ov02/debug_camera]
+      - [0x3BD30, rodata, ov02/armed_trigger]
       - [0x3BDA0, rodata, ov02/robo_cmd]
       - [0x3C010, rodata, ov02/robo_history]
       - [0x3C048, rodata, ov02/robo_map]

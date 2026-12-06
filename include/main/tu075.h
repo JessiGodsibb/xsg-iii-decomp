@@ -5,6 +5,23 @@ typedef int s32;
 
 typedef float f32;
 
+/* Per-model state block at +0x150 of a display-model slot (rg_dispmodel.c, 0x230 bytes per slot). */
+typedef struct RgDispModelState {
+    unsigned char unk_00[0x08];
+    s32 bitmapId; /* +0x08 */
+    unsigned char unk_0C[0x10 - 0x0C];
+    s32 playMode;      /* +0x10, compared with 10 */
+    s32 rndLimit;  /* +0x14 */
+    s32 rndOffset; /* +0x18 */
+    s32 movieFlagByte;  /* +0x1C */
+    unsigned char unk_20[0x24 - 0x20];
+    s32 movieHandle; /* +0x24 */
+    unsigned char unk_28[0x2C - 0x28];
+    f32 threshold;         /* +0x2C */
+    s32 proximityCooldown; /* +0x30 */
+    f32 scaledThreshold;   /* +0x34, threshold * 0.08f */
+} RgDispModelState;
+
 typedef struct RgDispActor {
     unsigned char unk_00[0x24];
     union { /* +0x24: kept as a union: alias set 0 decides the emitted reloads */

@@ -552,7 +552,7 @@ void func_001C4620(SpawnActor *spawnActor) {
     }
 }
 
-s32 *func_001B5C68(s32 kind);
+s32 *gameOverGetEntry(s32 kind);
 
 void emitterSlotAttachActors(SpawnActor *owner);
 void emitterStartMode1(SpawnActor *owner, s32 emitterKind);
@@ -628,7 +628,7 @@ SpawnActor *func_001C4778(void) {
     XenoActorSetSelector(actorModel, 0);
     emitterStartMode1(spawnActor, -1);
     spawnState->value = gGameLoopView->unk_10C;
-    tableEntry = func_001B5C68(gGameLoopView->unk_10C);
+    tableEntry = gameOverGetEntry(gGameLoopView->unk_10C);
     spawnState->word08 = 0;
     spawnState->unk_18 = gGameLoopView->scaleFactor * 0.16666667f;
     spawnState->valueAux = *tableEntry;
@@ -699,7 +699,7 @@ s32 func_001C4A80(SpawnActor *spawnActor) {
         spawnActor->flags &= ~0x100;
     }
     spawnState->value = typeId;
-    tableEntry = func_001B5C68(typeId);
+    tableEntry = gameOverGetEntry(typeId);
     spawnState->word08 = 0;
     spawnState->unk_92 = 0;
     spawnState->unk_90 = 0;

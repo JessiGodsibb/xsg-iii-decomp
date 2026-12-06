@@ -152,7 +152,7 @@ extern const char gDumpLineEnd[];
 
 int sceOpen(const char *path, int flags, ...);
 
-extern int func_0030E3D0();
+extern int strcat();
 
 int sceClose(int descriptor);
 
@@ -285,20 +285,20 @@ void battleCountersDump(s32 fileNumber) {
             } else {
                 sprintf(gDumpCell, ",,,");
             }
-            func_0030E3D0(gDumpLine, gDumpCell);
+            strcat(gDumpLine, gDumpCell);
             if (i < SLOT_NUMBER_COUNT && (counterRecord->body.etherUses[i] & BATTLE_COUNTER_OWNED_FLAG)) {
                 sprintf(gDumpCell, "%s,%d,,", battleSlotEntryTextGet(i + 1, 0), counterRecord->body.etherUses[i] & BATTLE_COUNTER_USE_MASK);
             } else {
                 sprintf(gDumpCell, ",,,");
             }
-            func_0030E3D0(gDumpLine, gDumpCell);
+            strcat(gDumpLine, gDumpCell);
             if (i < ACTION_KEY_NUMBER_COUNT && (counterRecord->body.specialUses[i] & BATTLE_COUNTER_OWNED_FLAG)) {
                 sprintf(gDumpCell, "%s,%d,,", battleActionEntryTextGet(i + 1, 0), counterRecord->body.specialUses[i] & BATTLE_COUNTER_USE_MASK);
             } else {
                 sprintf(gDumpCell, ",,,");
             }
-            func_0030E3D0(gDumpLine, gDumpCell);
-            func_0030E3D0(gDumpLine, gDumpLineEnd);
+            strcat(gDumpLine, gDumpCell);
+            strcat(gDumpLine, gDumpLineEnd);
             dumpWriteText(fd, gDumpLine);
         }
 

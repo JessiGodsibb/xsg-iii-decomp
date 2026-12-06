@@ -2,7 +2,6 @@
 #include "main/xgl_dma.h"
 #include "shared.h"
 #include "main/xgl_2.h"
-
 #include "quadword.h"
 
 /* Row-major 4x4 float matrix. */
@@ -889,7 +888,63 @@ void xglMatrixTrans(Matrix *translatedMatrix, Matrix *matrix, const Vector4 *tra
     }
 }
 
-INCLUDE_ASM("asm/main/nonmatchings/xgl_2", xglMatrixRotV);
+/* Cosine of angle: the VU0 cosine micro entry D_E8 evaluated on the angle moved into vf4. */
+static inline float xglCosOfAngle(float angle) {
+    float result;
+
+    __asm__ __volatile__("ctc2.i %1, $vi27\n\t"
+                         "vnop\n\t"
+                         "qmtc2.ni %2, $vf4\n\t"
+                         "vcallmsr $vi27\n\t"
+                         "qmfc2.i %0, $vf1"
+                         : "=r"(result)
+                         : "r"((u32) D_E8 >> 3), "r"(angle));
+    return result;
+}
+
+/* Sine of angle: the VU0 sine micro entry D_20 evaluated on the angle moved into vf4. */
+static inline float xglSinOfAngle(float angle) {
+    float result;
+
+    __asm__ __volatile__("ctc2.i %1, $vi27\n\t"
+                         "vnop\n\t"
+                         "qmtc2.ni %2, $vf4\n\t"
+                         "vcallmsr $vi27\n\t"
+                         "qmfc2.i %0, $vf1"
+                         : "=r"(result)
+                         : "r"((u32) D_20 >> 3), "r"(angle));
+    return result;
+}
+
+/* Multiplies source by the axis-angle rotation of angle about axis (the Rodrigues form written out per element) into destination. */
+void xglMatrixRotV(Matrix *destination, Matrix *source, Vector4 *axis, float angle) {
+    Vector4 oneMinusCosAxis;
+    Vector4 sinAxis;
+    Matrix rotation;
+
+    /* Scaled axis terms: (1 - cos) * axis and sin * axis. */
+    xglVectorScaleXYZ(&oneMinusCosAxis, axis, 1.0f - xglCosOfAngle(angle));
+    xglVectorScaleXYZ(&sinAxis, axis, xglSinOfAngle(angle));
+
+    rotation.elements[0] = oneMinusCosAxis.x * axis->x + xglCosOfAngle(angle);
+    rotation.elements[1] = oneMinusCosAxis.y * axis->x + sinAxis.z;
+    rotation.elements[2] = oneMinusCosAxis.z * axis->x - sinAxis.y;
+    rotation.elements[3] = 0.0f;
+    rotation.elements[4] = oneMinusCosAxis.x * axis->y - sinAxis.z;
+    rotation.elements[5] = oneMinusCosAxis.y * axis->y + xglCosOfAngle(angle);
+    rotation.elements[6] = oneMinusCosAxis.z * axis->y + sinAxis.x;
+    rotation.elements[7] = 0.0f;
+    rotation.elements[8] = oneMinusCosAxis.x * axis->z + sinAxis.y;
+    rotation.elements[9] = oneMinusCosAxis.y * axis->z - sinAxis.x;
+    rotation.elements[10] = oneMinusCosAxis.z * axis->z + xglCosOfAngle(angle);
+    rotation.elements[11] = 0.0f;
+    rotation.elements[12] = 0.0f;
+    rotation.elements[13] = 0.0f;
+    rotation.elements[14] = 0.0f;
+    rotation.elements[15] = 1.0f;
+
+    xglMatrixMul(destination->rows, source->rows, rotation.rows);
+}
 
 void xglMatrixRotX(Matrix4 destination, Matrix4 source, float angle)
 {
@@ -1329,7 +1384,7 @@ void xglGeometryInit(void)
 }
 
 /* Wraps an angle into [-pi, pi). */
-float func_00197168(float angle)
+float xglWrapAngleSigned(float angle)
 {
     while (angle < -3.1415927f) {
         angle += 6.2831855f;
@@ -1341,7 +1396,7 @@ float func_00197168(float angle)
 }
 
 /* Wraps an angle into [0, 2 pi). */
-float func_001971E8(float angle)
+float xglWrapAnglePositive(float angle)
 {
     while (angle < 0.0f) {
         angle += 6.2831855f;
@@ -1352,7 +1407,7 @@ float func_001971E8(float angle)
     return angle;
 }
 
-/* The rotation that turns the z axis from from towards to (see func_00197328). */
+/* The rotation that turns the z axis from from towards to (see xglDirectionToRotation). */
 void xglVectorLookRotation(Vector4 *rotation, const Vector4 *from, const Vector4 *to)
 {
     float dx;
@@ -1367,9 +1422,8 @@ void xglVectorLookRotation(Vector4 *rotation, const Vector4 *from, const Vector4
     rotation->w = 1.0f;
 }
 
-
 /* The rotation that turns the z axis towards direction: y angle around, x angle up (negated), w = 1. */
-void func_00197328(Vector4 *rotation, const Vector4 *direction)
+void xglDirectionToRotation(Vector4 *rotation, const Vector4 *direction)
 {
     float x;
     float z;
@@ -1383,7 +1437,7 @@ void func_00197328(Vector4 *rotation, const Vector4 *direction)
     rotation->w = 1.0f;
 }
 
-int func_001973D0(float value, float reference, float tolerance)
+int xglWithinTolerance(float value, float reference, float tolerance)
 {
     return __builtin_fabsf(value - reference) < __builtin_fabsf(tolerance);
 }

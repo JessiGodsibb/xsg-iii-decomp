@@ -177,29 +177,29 @@ s32 sbNativeNpcDistance(void *thread) {
     return (s32) (distance * 100.0f);
 }
 
-double func_00309EE0(double a, double b);
-float func_0030A4E0(double a);
+double dpmul(double a, double b);
+float dptofp(double a);
 void movieAuxSetA(f32 newValueA);
 s32 sbNativeHearReserve();
 
-/* Script native "HearReserve" (D_003E4120[2] tag): argument 1, through func_00309EE0 and func_0030A4E0, becomes aux value A. */
+/* Script native "HearReserve" (D_003E4120[2] tag): argument 1, through dpmul and dptofp, becomes aux value A. */
 s32 sbNativeHearReserve(void *thread) {
     float reserveValue;
 
     reserveValue = vmArgGet(thread, 1);
-    movieAuxSetA(func_0030A4E0(func_00309EE0(reserveValue, 0.01)));
+    movieAuxSetA(dptofp(dpmul(reserveValue, 0.01)));
     return 1;
 }
 
 void movieAuxSetB(f32 newValueB);
 s32 sbNativeScaleReserve();
 
-/* Script native "ScaleReserve" (D_003E4120[3]): argument 1, through func_00309EE0 and func_0030A4E0, becomes aux value B. */
+/* Script native "ScaleReserve" (D_003E4120[3]): argument 1, through dpmul and dptofp, becomes aux value B. */
 s32 sbNativeScaleReserve(void *thread) {
     float reserveValue;
 
     reserveValue = vmArgGet(thread, 1);
-    movieAuxSetB(func_0030A4E0(func_00309EE0(reserveValue, 0.01)));
+    movieAuxSetB(dptofp(dpmul(reserveValue, 0.01)));
     return 1;
 }
 
@@ -607,7 +607,21 @@ void movieRegisterNatives(void) {
     sbNativeOwnerAdd(D_00530F88, D_003E4180);
 }
 
-INCLUDE_ASM("asm/main/nonmatchings/tu282", func_0026C620);
+s32 memset();
+extern unsigned char effectSlotTable[];
+void movieAuxClear(void);
+static void movieEffectSlotsClear(void);
+
+/* Clears the movie effect slots and the movie aux block. */
+void movieEffectReset(void) {
+    movieEffectSlotsClear();
+}
+
+/* Clears the movie effect slot table and the movie aux block. */
+static void movieEffectSlotsClear(void) {
+    memset(effectSlotTable, 0, 0x17B0);
+    movieAuxClear();
+}
 
 void movieModeToggle(void);
 void movieUpdateOverlay();
@@ -665,10 +679,8 @@ s32 movieOverlayDraw(void) {
     }
 }
 
-s32 func_0026C638();
-
 void movieLayerShutdown(void) {
-    func_0026C638();
+    movieEffectSlotsClear();
 }
 
 /* kept apart from MovieSlot: the same slot read from +0x10 (tagFlags at +0x00 here), so the field offsets differ. The entry = effectSlotTable + 0x10 + k * 0xD0. */
@@ -1059,7 +1071,7 @@ void objectPositionSetLocal(struct ObjectPosition *position, f32 originX, f32 or
 void fontStateMarkDirty(struct FontRecord *font);
 unsigned char D_0055C740[288];
 
-/* Places the movie layer D_0055C740 for keyedEntry: its X comes from originX through func_00309EE0 and dpsub, and its Y is 224, reduced by the span of the range fields when the layer 176 bytes earlier is enabled. */
+/* Places the movie layer D_0055C740 for keyedEntry: its X comes from originX through dpmul and dpsub, and its Y is 224, reduced by the span of the range fields when the layer 176 bytes earlier is enabled. */
 void movieLayerPlace(s32 keyedEntry) {
     f32 originX;
     f32 originY;
@@ -1070,12 +1082,12 @@ void movieLayerPlace(s32 keyedEntry) {
     layer = (struct MovieLayerState *) D_0055C740;
     movieLayerSetupForEntry(layer, keyedEntry);
     objectPositionGetOrigin(&originX, &originY, (struct ObjectPosition *) layer);
-    objectPositionSetLocal((struct ObjectPosition *) layer, func_0030A4E0(dpsub(256.0, func_00309EE0(fptodp(originX), 0.5))), 224.0f);
+    objectPositionSetLocal((struct ObjectPosition *) layer, dptofp(dpsub(256.0, dpmul(fptodp(originX), 0.5))), 224.0f);
     if (((struct MovieLayerState *) ((u8 *) layer - 176))->layerFlags & 1) {
         rangeBlock = (f32 *) ((u8 *) layer - 5200);
         rangeSpan = (*(f32 *) ((u8 *) rangeBlock + 5244) - *(f32 *) ((u8 *) rangeBlock + 5060)) + 20.0f;
         if (0.0f < rangeSpan) {
-            objectPositionSetLocal((struct ObjectPosition *) layer, func_0030A4E0(dpsub(256.0, func_00309EE0(fptodp(originX), 0.5))),
+            objectPositionSetLocal((struct ObjectPosition *) layer, dptofp(dpsub(256.0, dpmul(fptodp(originX), 0.5))),
                                    224.0f - rangeSpan);
         }
     }
@@ -1726,12 +1738,12 @@ s32 movieStatePhaseIs3(void) {
 void movieOriginRemap(f32 *originOut, f32 *originIn) {
     switch (*(s8 *) D_0055C688) {
     case 1:
-        originOut[0] = func_0030A4E0(dpsub(256.0, func_00309EE0(fptodp(originIn[0]), 0.5)));
+        originOut[0] = dptofp(dpsub(256.0, dpmul(fptodp(originIn[0]), 0.5)));
         originOut[1] = 50.0f;
         break;
     case 2:
-        originOut[0] = func_0030A4E0(dpsub(256.0, func_00309EE0(fptodp(originIn[0]), 0.5)));
-        originOut[1] = func_0030A4E0(dpsub(224.0, func_00309EE0(fptodp(originIn[1]), 0.5)));
+        originOut[0] = dptofp(dpsub(256.0, dpmul(fptodp(originIn[0]), 0.5)));
+        originOut[1] = dptofp(dpsub(224.0, dpmul(fptodp(originIn[1]), 0.5)));
         break;
     }
 }
@@ -1748,12 +1760,12 @@ typedef struct MovieLiteral5 {
 } MovieLiteral5;
 
 extern const unsigned char D_00531048[8];
-char *func_0030E3D0(char *destination, const char *source);
+char *strcat(char *destination, const char *source);
 
-/* Writes the 5-byte literal of D_00531048 at pathBuffer, then appends pathSuffix (func_0030E3D0). */
+/* Writes the 5-byte literal of D_00531048 at pathBuffer, then appends pathSuffix (strcat). */
 void movieNameSetPrefix(char *pathBuffer, const char *pathSuffix) {
     *(MovieLiteral5 *) pathBuffer = *(MovieLiteral5 *) D_00531048;
-    func_0030E3D0(pathBuffer, pathSuffix);
+    strcat(pathBuffer, pathSuffix);
 }
 
 extern unsigned char D_004B3787[];

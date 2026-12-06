@@ -156,7 +156,7 @@ int soundDriverPlay(int key, int level, int fadeOutStep, int fadeInStep) {
         fadeInStep = SOUND_DEFAULT_FADE_STEP;
     }
     if (key != 0) {
-        lookup = func_001B6DA0(key);
+        lookup = xcKeyRecordName(key);
         if (lookup == 0) {
             key = 0;
         }

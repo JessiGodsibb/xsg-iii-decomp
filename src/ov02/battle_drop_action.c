@@ -82,7 +82,7 @@ void XenoActorReleaseChild(XenoActor *actor, XenoActor *child);
 
 int xglCdReadQueuedCount(int mode);
 
-void func_0028DE30(void);
+void actorSuppressFogThisFrame(void);
 
 void sefReleaseUnflaggedRecords(void);
 
@@ -173,7 +173,7 @@ s32 battleDropActionUpdate(Combatant *attacker)
                 gDropActionStep++;
                 /* fall through */
             case 6:
-                func_0028DE30();
+                actorSuppressFogThisFrame();
                 monsApplyHits(attacker);
                 if (monsActionReady(attacker) == 0) {
                     break;
@@ -270,7 +270,7 @@ s32 battleDropRequestConsume(void) {
 #define UNIT_FLAG_DROP_FIRST 0x20
 
 char *strcpy(char *destination, const char *source);
-char *func_0030E3D0(char *destination, const char *source);
+char *strcat(char *destination, const char *source);
 static char battleDropMessage[128];
 static int gDropMessageFrames;
 
@@ -298,8 +298,8 @@ void battleUnitRollFirstDrop(BattleUnit *battleUnit, int percent)
         battleInventoryAddOne(category, itemId);
         strcpy(battleDropMessage, stringTableGet(36));
         recordName = battleRecordNameByKind(category, itemId);
-        func_0030E3D0(battleDropMessage, recordName);
-        func_0030E3D0(battleDropMessage, stringTableGet(37));
+        strcat(battleDropMessage, recordName);
+        strcat(battleDropMessage, stringTableGet(37));
     } else {
         strcpy(battleDropMessage, stringTableGet(38));
     }

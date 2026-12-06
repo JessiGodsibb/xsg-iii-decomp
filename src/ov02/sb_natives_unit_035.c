@@ -15,7 +15,7 @@ struct XenoLight;
 static DoublewordVector4 runtimePos;
 static DoublewordVector4 runtimeDir;
 static XenoLight lightBlock;
-void func_001975C8(XenoLight *light);
+void xglLightSetDefaults(XenoLight *light);
 void pxyModelRenderStateLoadLight(XenoLight *light);
 
 struct BattleUnit;
@@ -109,7 +109,7 @@ int initLight(void)
     XenoLight *light;
 
     light = lightBlockGet();
-    func_001975C8(light);
+    xglLightSetDefaults(light);
     pxyModelRenderStateLoadLight(light);
     return 1;
 }

@@ -1,6 +1,9 @@
 #include "common.h"
+
 typedef unsigned char u8;
+
 typedef int s32;
+
 #include "main/xc_decode.h"
 
 extern unsigned char D_00402858[];
@@ -118,6 +121,11 @@ typedef struct SeScriptSlot {
     s32 enabled;
 } SeScriptSlot;
 
+typedef struct SeScriptPlacement {
+    short slot;
+    short index;
+} SeScriptPlacement;
+
 typedef struct SeScriptBlock {
     s32 percent;
     s32 bankCount;
@@ -127,11 +135,14 @@ typedef struct SeScriptBlock {
     SeScriptSlot bankSlots[30];
     u8 unmodeled_44C[0x54];
     s32 listedSlots[30];
+    SeScriptPlacement recordPlacements[512];
+    SeScriptPlacement flagPlacements[512];
+    s32 placedRecords[512];
 } SeScriptBlock;
 
-void func_002C8128(SeScriptBlock *block, s32 bufferOffset, s32 unused, s32 slot);
+/* Scans one DBF script bank from the IOP transfer buffer, updates per-record flags in D_00402858 and * placement tables in block, and writes the slot summary fields for bankSlots[slot]. */ void seScriptBankScan(SeScriptBlock *block, s32 bufferOffset, s32 unused, s32 slot);
 
-/* Refreshes the script block from the IOP transfer buffer: each slot (func_002C8128) with its record base, placed
+/* Refreshes the script block from the IOP transfer buffer: each slot (seScriptBankScan) with its record base, placed
  * totals and percentage, the list of slots with placed savedRecords, and at 100% the completion flags in D_00402858. */
 void scriptBlockRefresh(SeScriptBlock *scriptBlock) {
     s32 bankRecordOffsets[32];
@@ -159,7 +170,7 @@ void scriptBlockRefresh(SeScriptBlock *scriptBlock) {
     if (scriptBlock->bankCount > 0) {
         do {
             scriptBlock->bankSlots[i].placedBefore = placedSoFar;
-            func_002C8128(scriptBlock, bankRecordOffsets[i], recordsBeforeSlot, i);
+            seScriptBankScan(scriptBlock, bankRecordOffsets[i], recordsBeforeSlot, i);
             placedSoFar += scriptBlock->bankSlots[i].placedCount;
             recordsBeforeSlot += scriptBlock->bankSlots[i].scriptRecordCount;
             scriptBlock->scriptRecordTotal += scriptBlock->bankSlots[i].scriptRecordCount;
@@ -196,7 +207,146 @@ void seIopTransferBufferFree(void) {
     memPoolFree(gSeIopTransferBuffer);
 }
 
-INCLUDE_ASM("asm/main/nonmatchings/tu380", func_002C8128);
+extern s32 masterFlagValueGet(void);
+
+/* Stores one word at scriptSlotBase + byteOffset inside a script slot record (raw layout write). */
+static inline void seScriptSlotStoreWord(u8 *scriptSlotBase, s32 byteOffset, s32 value) {
+    *(s32 *) (scriptSlotBase + byteOffset) = value;
+}
+
+/* Stores one pointer at scriptSlotBase + byteOffset inside a script slot record (raw layout write). */
+static inline void seScriptSlotStorePtr(u8 *scriptSlotBase, s32 byteOffset, void *value) {
+    *(void **) (scriptSlotBase + byteOffset) = value;
+}
+
+/* Scans one DBF script bank from the IOP transfer buffer, updates per-record flags in D_00402858 and
+ * placement tables in block, and writes the slot summary fields for bankSlots[slot]. */
+void seScriptBankScan(SeScriptBlock *block, s32 bufferOffset, s32 unused, s32 slot) {
+    s32 recordCount;
+    char *bankBytes;
+    s32 keyWord;
+    s32 slotByteOffset;
+    char *recordStatusByte;
+    s32 placed;
+    s32 tier;
+    s32 index;
+    s32 limit;
+    s32 flagValue;
+    unsigned int flagBit;
+    s32 done;
+    s32 slotHeadOffset;
+    s32 slotCountsOffset;
+    u8 *enabledBasePtr;
+    u8 *placedBasePtr;
+
+    bankBytes = (char *) gSeIopTransferBuffer + bufferOffset;
+    slotByteOffset = slot * 36;
+    {
+        u8 *slotBasePtr;
+        char *recordFlags;
+        s32 enabledByteOffset;
+        u8 *countBasePtr;
+        char *bankRecordBytes;
+        s32 wordBase;
+
+        slotBasePtr = (u8 *) &block->bankCount;
+        keyWord = 0;
+        flagValue = slotByteOffset + 48;
+        block->bankSlots[slot].enabled = 0;
+        enabledByteOffset = flagValue;
+        placed = 0;
+        recordCount = 0;
+        countBasePtr = (u8 *) &block->listedSlotCount;
+        bankRecordBytes = bankBytes;
+        wordBase = 0;
+        goto scan;
+        for (;;) {
+            index = 0;
+        scan:
+            if (bankRecordBytes[0] != 'D' || bankRecordBytes[1] != 'B' || bankRecordBytes[2] != 'F') {
+                goto finish;
+            }
+            index = tableGetWord((s32 *) bankBytes, wordBase * 4 + 1);
+            block->recordPlacements[index].slot = slot;
+            block->recordPlacements[index].index = recordCount;
+            if (recordCount == 0) {
+                keyWord = func_002C7C50((s32) bankBytes, 3);
+            }
+            done = 0;
+            tier = 0;
+            enabledBasePtr = (u8 *) &block->bankCount;
+            do {
+                limit = tableGetWord((s32 *) bankBytes, wordBase * 4 + 15 + tier);
+                if (limit >= 0) {
+                    flagValue = masterFlagValueGet();
+                    if (flagValue >= limit) {
+                        recordStatusByte = (char *) &D_00402858[index];
+                        flagBit = 2 << tier;
+                        if ((*recordStatusByte & flagBit) == 0) {
+                            *recordStatusByte |= flagBit;
+                            if ((*recordStatusByte & 1) == 0) {
+                                *recordStatusByte |= 1;
+                            }
+                        }
+                        if (done == 0) {
+                            block->flagPlacements[index].slot = slot;
+                            block->flagPlacements[index].index = placed;
+                            block->placedRecords[block->placedTotal + placed] = index;
+                            done = 1;
+                            placed++;
+                        }
+                        recordFlags = (char *) &D_00402858[index];
+                        if ((*recordFlags & 1) != 0) {
+                            seScriptSlotStoreWord(enabledBasePtr, enabledByteOffset, 1);
+                        }
+                    } else {
+                        if (limit == 0x200) {
+                            recordStatusByte = (char *) &D_00402858[index];
+                            if ((*recordStatusByte & 0xE) != 0) {
+                                if (done == 0) {
+                                    block->flagPlacements[index].slot = slot;
+                                    block->flagPlacements[index].index = placed;
+                                    block->placedRecords[block->placedTotal + placed] = index;
+                                    done = 1;
+                                    placed++;
+                                }
+                                if ((*recordStatusByte & 1) != 0) {
+                                    seScriptSlotStoreWord(enabledBasePtr, enabledByteOffset, 1);
+                                }
+                            }
+                        }
+                    }
+                } else {
+                    if (recordCount > 0) {
+                        recordStatusByte = (char *) &D_00402858[index];
+                        if ((*recordStatusByte & 0xE) != 0) {
+                            *recordStatusByte |= 0x10;
+                        }
+                    }
+                }
+                tier++;
+            } while (tier < 3);
+            bankRecordBytes += 208;
+            wordBase += 13;
+            recordCount++;
+        }
+    finish:
+        placedBasePtr = (u8 *) &block->scriptRecordTotal;
+        slotCountsOffset = slot * 36 + 32;
+        slotHeadOffset = slot * 36 + 16;
+        {
+            u8 *tailFirstBasePtr = (u8 *) &block->placedTotal;
+            u8 *tailSecondBasePtr = (u8 *) &block->bankSlots[0].keyWord;
+
+            seScriptSlotStoreWord(countBasePtr, slotCountsOffset, recordCount);
+            seScriptSlotStoreWord(placedBasePtr, slotCountsOffset, placed);
+            seScriptSlotStoreWord(placedBasePtr, slotHeadOffset, 0);
+            seScriptSlotStorePtr(slotBasePtr, slotHeadOffset, (void *) keyWord);
+            seScriptSlotStoreWord(tailFirstBasePtr, slotHeadOffset, 0);
+            seScriptSlotStoreWord(tailSecondBasePtr, slotHeadOffset, 0);
+        }
+    }
+}
 
 s32 seIopTransferBufferGet(void) {
     return gSeIopTransferBuffer;

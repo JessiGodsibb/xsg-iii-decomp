@@ -361,7 +361,7 @@ int slotModelTopPointGet(Vector4 *origin, SpawnerSlot *slot) {
     return 1;
 }
 
-void func_0027B128(s32);
+void slotReclaimChannel(s32);
 void func_0027B1C8(s32);
 
 /* For the slot kinds with a child handle, selects one of two child states; returns 1 for those kinds. */
@@ -380,7 +380,7 @@ s32 slotChildStateSelect(SpawnerSlot *slot, s32 useAlternate) {
     case 256:
     case 512:
         if (useAlternate != 0) {
-            func_0027B128(slot->handle);
+            slotReclaimChannel(slot->handle);
         } else {
             func_0027B1C8(slot->handle);
         }

@@ -21,7 +21,7 @@
 
 extern s8 gVPadSlotIds[];
 s32 scenePlaneSelect(s32 mode);
-s32 func_002AC498();
+s32 mrPackModeBAppendLatchRecords();
 s32 sceneStateDispatch();
 
 extern VPadMenuSlot battleSlotRecords[];
@@ -63,7 +63,7 @@ void buildActiveSlotTable(BattleUnit *battleUnit)
         previousEntry = entryNumber;
     }
     while (previousEntry < 0x58);
-    func_002AC498(battleSlotRecords, activeSlotCount);
+    mrPackModeBAppendLatchRecords(battleSlotRecords, activeSlotCount);
     scenePlaneSelect(2);
     sceneStateDispatch(targetingSlotGet(battleUnit, BATTLE_MENU_ITEM)->line);
 }
@@ -124,7 +124,7 @@ void vpadSlotMenuBuild(BattleUnit *battleUnit)
         previousEntry = entryNumber;
     }
     while (previousEntry < 0x57);
-    func_002AC498(battleSlotRecords, activeSlotCount);
+    mrPackModeBAppendLatchRecords(battleSlotRecords, activeSlotCount);
     scenePlaneSelect(3);
     sceneStateDispatch(targetingSlotGet(battleUnit, BATTLE_MENU_SLOT)->line);
 }
@@ -186,7 +186,7 @@ void vpadBattleSlotMenuBuild(BattleUnit *battleUnit)
         previousEntry = entryNumber;
     }
     while (previousEntry < 0x40);
-    func_002AC498(battleSlotRecords, activeSlotCount);
+    mrPackModeBAppendLatchRecords(battleSlotRecords, activeSlotCount);
     scenePlaneSelect(5);
     sceneStateDispatch(targetingSlotGet(battleUnit, BATTLE_MENU_BATTLE_SLOT)->line);
 }
@@ -219,7 +219,7 @@ typedef struct BattleSlotLevelRecord {
 /* The action menu lines (vpadActionMenuBuild). */
 extern BattleSlotLevelRecord gVPadActionSlots[];
 
-s32 func_002AC520();
+s32 mrPackModeBAppendWideRecords();
 
 /* Builds the action menu: each held action key (ids 1..0x36) becomes a line. Ids 0x11 and 0x15 take the slot
  * level, the others the clamped level. */
@@ -251,7 +251,7 @@ void vpadActionMenuBuild(BattleUnit *battleUnit)
             lineCount++;
         }
     }
-    func_002AC520(gVPadActionSlots, lineCount);
+    mrPackModeBAppendWideRecords(gVPadActionSlots, lineCount);
     scenePlaneSelect(4);
     sceneStateDispatch(targetingSlotGet(battleUnit, BATTLE_MENU_ACTION)->line);
 }
@@ -357,7 +357,7 @@ void buildSmallSlotTable(BattleUnit *battleUnit)
         keyIndex += 1;
     }
     while (keyIndex < 7);
-    func_002AC498(battleSlotRecords, smallSlotCount);
+    mrPackModeBAppendLatchRecords(battleSlotRecords, smallSlotCount);
     scenePlaneSelect(4);
 }
 

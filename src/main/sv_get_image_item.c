@@ -34,12 +34,12 @@ void *sefLightSetActiveGet(void)
 }
 
 /* Default-reset routine of tu030 (asm); takes the light set to reset. */
-void func_001975C8(XglLightSet *lightSet);
+void xglLightSetDefaults(XglLightSet *lightSet);
 extern XglLightSet D_0076D4E0;
 
 void sefLightSetsResetDefault(void)
 {
-    func_001975C8(&sefActiveLightSet);
+    xglLightSetDefaults(&sefActiveLightSet);
     D_0076D4E0 = sefActiveLightSet;
 }
 

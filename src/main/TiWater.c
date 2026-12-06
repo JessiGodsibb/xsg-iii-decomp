@@ -276,7 +276,7 @@ static inline unsigned int tiWaterCoordinate(float centre, float span) {
     return (unsigned int) ((centre - span * 0.5f) * 16.0f - 8.0f);
 }
 
-u64 func_003098D0(f32 value);
+u64 __fixunssfdi(f32 value);
 extern u16 gRenderStateBlock[];
 
 /* Fills the water GIF state template (frame, texture, two coordinate highs) and sends it in a VIF1 direct packet
@@ -314,12 +314,12 @@ void tiWaterSendStateTemplate(void) {
         u64 scissor;
         u64 y1;
         u64 y0;
-        scissor = func_003098D0(camera->screen.window.vector.x + 1.0f);
-        y1 = func_003098D0(camera->screen.window.vector.w - 1.0f);
+        scissor = __fixunssfdi(camera->screen.window.vector.x + 1.0f);
+        y1 = __fixunssfdi(camera->screen.window.vector.w - 1.0f);
         scissor |= y1 << 48;
-        y0 = func_003098D0(camera->screen.window.vector.y + 1.0f);
+        y0 = __fixunssfdi(camera->screen.window.vector.y + 1.0f);
         y0 <<= 32;
-        y0 |= func_003098D0(camera->screen.window.vector.z - 1.0f) << 16;
+        y0 |= __fixunssfdi(camera->screen.window.vector.z - 1.0f) << 16;
         scissor |= y0;
         gifStateAddReg(GS_SCISSOR_1, scissor);
     }

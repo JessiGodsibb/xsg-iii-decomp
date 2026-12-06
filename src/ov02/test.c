@@ -7,13 +7,41 @@
 #include "ov02/robo_battle_table.h"
 #include "ov02/battle_noop_callbacks.h"
 
-INCLUDE_ASM("asm/nonmatchings/ov02/test", func_00AB6770);
+extern const char gListCountAssertText[48];
+extern const char gTestSourceFile[];
 
-INCLUDE_ASM("asm/nonmatchings/ov02/test", func_00AB67E0);
+/* Fixed-size list of 16 entries and its count. */
+struct FixedList {
+    s32 anList[16];
+    s32 nListNum;
+};
 
-typedef int s32;
-typedef float f32;
-typedef unsigned char u8;
+/* Appends value to the list; asserts when the list is already full. */
+void fixedListAppend(struct FixedList *fixedList, s32 appendValue) {
+    s32 appendIndex;
+    s32 *storedCount;
+
+    if (fixedList->nListNum >= 16) {
+        assertFailed(gListCountAssertText, gTestSourceFile, 1005);
+    }
+    storedCount = &fixedList->nListNum;
+    appendIndex = *storedCount;
+    fixedList->anList[appendIndex] = appendValue;
+    *storedCount = appendIndex + 1;
+}
+
+/* Adds value to the list unless it is already there: returns 0 when it was found, otherwise appends it and returns 1. */
+s32 fixedListAddUnique(struct FixedList *fixedList, s32 appendValue) {
+    s32 i;
+
+    for (i = 0; i < fixedList->nListNum; i++) {
+        if (fixedList->anList[i] == appendValue) {
+            return 0;
+        }
+    }
+    fixedListAppend(fixedList, appendValue);
+    return 1;
+}
 
 /* Robo unit record: the slot index at +0xE4. */
 struct RoboCommandUnit {
@@ -36,24 +64,346 @@ void battleHookNoop(void) {
 
 }
 
-INCLUDE_ASM("asm/nonmatchings/ov02/test", func_00AB6848);
+#include "main/battle_shared.h"
+#include "main/xgl_2.h"
 
-INCLUDE_ASM("asm/nonmatchings/ov02/test", func_00AB6938);
+void xglStudioReset(void);
+void setCurrentStudio(s32 studioIndex);
+void xglStudioMainCameraInit(void);
+void xglCameraSetPadPort(XglCamera *camera, int padPort);
+void xglCameraInit(XglCamera *camera);
+void xglCameraMove(XglCamera *camera);
+void xglRenderIoBegin(void);
 
-INCLUDE_ASM("asm/nonmatchings/ov02/test", func_00AB69F0);
+/* Resets the four studios and their cameras, then sets camera 0's travel view. */
+void battleStudiosCamerasReset(void) {
+    s32 studioIndex;
+    XglCamera *camera;
+    XglCamera *mainCamera;
 
-INCLUDE_ASM("asm/nonmatchings/ov02/test", func_00AB6B40);
+    xglStudioReset();
+    for (studioIndex = 0; studioIndex < 4; studioIndex++) {
+        setCurrentStudio(studioIndex);
+        xglStudioMainCameraInit();
+        camera = xglStudioGetCamera2(0);
+        camera->cameraState = 2;
+        xglCameraSetPadPort(camera, 0);
+        camera = xglStudioGetCamera2(1);
+        xglCameraInit(camera);
+        xglCameraMove(camera);
+        xglCameraSetPadPort(camera, 0);
+        camera->cameraState = 2;
+    }
+    xglRenderIoBegin();
+    mainCamera = xglStudioGetCamera2(0);
+    mainCamera->cameraState = 4;
+    mainCamera->travel.position.y = 2.0f;
+    mainCamera->travel.position.z = 6.0f;
+    mainCamera->travel.rotation.x = 0.0f;
+    mainCamera->travel.rotation.y = 0.0f;
+    mainCamera->travel.rotation.z = 0.0f;
+    mainCamera->travel.position.x = 0.0f;
+    mainCamera->travel.fov = 0.8726647f;
+}
 
-INCLUDE_ASM("asm/nonmatchings/ov02/test", func_00AB6BF0);
+/* One block from 0xAB83A0: gStudioHoldState, gRoboStartupStage and gBattleArmedTriggerRequest are labels inside it (the
+   last two are not 8-aligned, so they cannot be objects of their own). */
+typedef struct StudioStartupBlock {
+    s32 soundWorkMemory;
+    s32 unk04;
+    int studioHoldState[3];             /* +0x08: gStudioHoldState */
+    int roboStartupStage[8];            /* +0x14: gRoboStartupStage */
+    s32 armedTriggerRequest[5];         /* +0x34: gBattleArmedTriggerRequest */
+} StudioStartupBlock;
 
-INCLUDE_ASM("asm/nonmatchings/ov02/test", func_00AB6D28);
+extern StudioStartupBlock gStudioStartupBlock;
+extern const char gMemModuleName[];
+void *poolBlockAlloc(int size);
+void soundWorkSource(s32 a, s32 b, s32 c);
+u32 soundWorkBufferSize(u32 size);
+
+/* Calls the three battle setup helpers with the unit-table handle; asserts when the handle is missing. */
+void battleSoundWorkSetup(void) {
+    s32 soundSourceId;
+    s32 soundWorkMemory;
+    s32 secondWorkMemory;
+    u32 firstWorkLength;
+    u32 secondWorkLength;
+    StudioStartupBlock *startup = &gStudioStartupBlock;
+
+    soundWorkMemory = (s32) poolBlockAlloc(0x100000);
+    startup->soundWorkMemory = soundWorkMemory;
+    if (soundWorkMemory == 0) {
+        assertFailed(gMemModuleName, gTestSourceFile, 1092);
+    }
+    for (soundSourceId = 0; soundSourceId < 4; soundSourceId++) {
+        soundWorkSource(soundSourceId, 0, 0);
+    }
+    firstWorkLength = soundWorkBufferSize(12);
+    soundWorkSource(0, soundWorkMemory, firstWorkLength);
+    secondWorkMemory = soundWorkMemory + firstWorkLength;
+    secondWorkLength = soundWorkBufferSize(3);
+    soundWorkSource(1, secondWorkMemory, secondWorkLength);
+}
+
+extern const char gDebugInitFunctionName[];
+extern int gStudioHoldState[];
+void debugLogSourcePosition(const char *file, s32 line, const char *format, ...);
+s32 poolInit(s32 base, s32 size);
+s32 xglCdReadQueueClear(void);
+void xglRenderLockClear(void);
+void xglCullingEnable(void);
+void sefResetEffectSystem(void);
+void monsValueSet(s32 newMonsValue);
+void battleInit(void);
+void scriptImageBlocksAlloc(void);
+void sbNativeOwnersInit(void);
+void cameraInit(void);
+void bgmInitEntry(void);
+void sbRegisterNativeOwner(void);
+void battleSendCommandAndWait(void);
+unsigned char *XenoActorPoolInitDefault(void);
+void battleCurrentRosterIndexSet(s32 index);
+FormationRecord *partyRecordTableGet(void);
+FormationRecord *enemyRecordTableGet(void);
+void *memset(void *dest, int value, unsigned int size);
+
+/* Battle overlay init: pools, subsystems and the default formation records, then the studio and battle status blocks. */
+void debugInit(void) {
+    s32 initialStatus;
+    FormationRecord *partyRecords;
+    FormationRecord *enemyRecords;
+
+    initialStatus = 1;
+    debugLogSourcePosition(gTestSourceFile, 1110, gDebugInitFunctionName);
+    poolInit(0x00E00000, 0x01200000);
+    xglCdReadQueueClear();
+    battleStudiosCamerasReset();
+    xglRenderLockClear();
+    xglCullingEnable();
+    sefResetEffectSystem();
+    monsValueSet(38);
+    battleInit();
+    scriptImageBlocksAlloc();
+    sbNativeOwnersInit();
+    cameraInit();
+    bgmInitEntry();
+    sbRegisterNativeOwner();
+    battleSendCommandAndWait();
+    XenoActorPoolInitDefault();
+    xglSleep();
+    partyRecords = partyRecordTableGet();
+    enemyRecords = enemyRecordTableGet();
+    partyRecords[0].entryId = 13;
+    partyRecords[1].entryId = 16;
+    partyRecords[2].entryId = 15;
+    enemyRecords[0].entryId = 134;
+    enemyRecords[1].entryId = 137;
+    enemyRecords[2].entryId = 131;
+    enemyRecords[3].entryId = 0;
+    enemyRecords[4].entryId = 0;
+    battleSoundWorkSetup();
+    memset(gStudioHoldState, 0, 0x38);
+    gSbThreadBlock.threadFlags = initialStatus;
+    gSbThreadBlock.threadMode = 0;
+    gSbThreadBlock.unk_00 = 0;
+    battleCurrentRosterIndexSet(1);
+    gBattleStatusBlock.statusWords[0] = initialStatus;
+    gBattleStatusBlock.statusWords[6] = initialStatus;
+}
+
+#include "ov02/scene_load.h"
+
+void XenoActorReleaseAll();
+void xglCullingDisable();
+void xglRenderClearFrame();
+void xglSleep();
+void poolBlockFree();
+void soundSlotStop(int soundSlotNumber);
+extern const char gDebugExitFunctionName[];
+
+/* DebugExit::XenoActorDestroy(): clears the studio hold block and the thread flags, releases the actors and
+ * the render state, stops sound slot 0 and frees the startup pool block. */
+void debugExit(void) {
+    s32 frames;
+    s32 totalSeconds;
+    s32 seconds;
+    s32 minutes;
+    s32 hours;
+
+    debugLogSourcePosition(gTestSourceFile, 0x4AD, gDebugExitFunctionName);
+    frames = roboFlagGet();
+    totalSeconds = frames / 30;
+    /* kept: the unused seconds, minutes and hours splits decide the emitted order. */
+    seconds = totalSeconds % 60;
+    minutes = totalSeconds / 60 % 60;
+    hours = totalSeconds / 3600;
+    gSbThreadBlock.threadFlags = 0;
+    memset(gStudioHoldState, 0, 0x38);
+    xglSleep();
+    XenoActorReleaseAll();
+    xglCullingDisable();
+    xglRenderClearFrame();
+    soundSlotStop(0);
+    poolBlockFree(gStudioStartupBlock.soundWorkMemory);
+    gStudioStartupBlock.soundWorkMemory = 0;
+}
+
+void assertFailed(const char *message, const char *file, int line);
+void publishEntryRecords(void);
+s32 roboParamCurrentModeCost(void *unit);
+s32 battleCurrentRosterEntryCountGet(void);
+s32 battleCurrentRosterEntryIdGet(s32 index);
+void battleRosterEntryIdAdd(s32 rosterId);
+
+/* Robo startup stage 3 selects the thread mode or flags; the roster is topped up to 17 when armed. */
+/* Selects the thread mode or flags from the startup stage; with exactly three roster entries, adds each missing id from 13 to 16. */
+void battleStartupRosterUpdate(void) {
+    s32 startupStage;
+    s32 rosterCount;
+    s32 presentRosterMask;
+    s32 rosterIndex;
+    s32 rosterId;
+    s32 rosterBit;
+
+    gSbThreadBlock.threadFlags = 1;
+    startupStage = gStudioHoldState[6];
+    gSbThreadBlock.threadMode = 0;
+    switch (startupStage) {
+    case 1:
+        gSbThreadBlock.threadFlags = 9;
+        break;
+    case 2:
+        gSbThreadBlock.threadMode = 2;
+        break;
+    case 3:
+        gSbThreadBlock.threadMode = 3;
+        break;
+    }
+    if (gStudioHoldState[3] == 1 || gStudioHoldState[13] == 0) {
+        return;
+    }
+    rosterCount = battleCurrentRosterEntryCountGet();
+    if (rosterCount == 3) {
+        presentRosterMask = 0;
+        rosterIndex = 0;
+        while (rosterIndex < rosterCount) {
+            presentRosterMask |= 1 << (battleCurrentRosterEntryIdGet(rosterIndex) - 13);
+            rosterIndex++;
+        }
+        for (rosterId = 13; rosterId < 17; rosterId++) {
+            rosterBit = 1 << (rosterId - 13);
+            if ((presentRosterMask & rosterBit) == 0) {
+                battleRosterEntryIdAdd(rosterId);
+            }
+        }
+    }
+}
+
+extern const char gNameAndTagFormat[];
+
+struct OvTextRow {
+    const char *text;
+    int id;
+};
+
+/* A text block: an index into rows, a title, the row table, and two callbacks. */
+struct OvTextBlock {
+    int selectedRow;
+    const char *title;
+    const struct OvTextRow *rows;
+    int rowCount;
+    void (*onEnter)();
+    void (*onExit)();
+};
+
+extern struct OvTextBlock gHitMenuBlock;
+extern struct OvTextBlock gControlMenuBlock;
+
+/* Debug studio pass over the battle units: prints the hit menu line when hold 5 is set, applies hold 12 (restore HP and EP,
+ * clear points), hold 7 (mode cost) and hold 3 (flag, then return), otherwise the control menu row. */
+void battleStudioHoldApply(void) {
+    BattleActor *battleActor;
+    s32 battleUnitId;
+    s32 unitsSeen;
+
+    if (gStudioHoldState[5] != 0) {
+        debugLogSourcePosition(gTestSourceFile, 1281, gNameAndTagFormat, gHitMenuBlock.title,
+                      gHitMenuBlock.rows[gHitMenuBlock.selectedRow].text);
+    }
+    if (gStudioHoldState[12] != 0) {
+        for (battleUnitId = 0; battleUnitId < 13; battleUnitId++) {
+            battleActor = roboBattleUnitGet(battleUnitId, gTestSourceFile, 1287);
+            if (battleActorHasUnitHandle(battleActor) != 0) {
+                ROBO_ACTOR_STATS(battleActor)->hp = ROBO_ACTOR_STATS(battleActor)->maxHp;
+                ROBO_ACTOR_STATS(battleActor)->ep = ROBO_ACTOR_STATS(battleActor)->maxEp;
+                ROBO_ACTOR_STATS(battleActor)->currentPoints = 0;
+            }
+        }
+    }
+    if (gStudioHoldState[7] == 1) {
+        for (battleUnitId = 0; battleUnitId < 13; battleUnitId++) {
+            battleActor = roboBattleUnitGet(battleUnitId, gTestSourceFile, 1301);
+            if (battleActorHasUnitHandle(battleActor) != 0) {
+                battleActor->actorFlags |= 0x40000;
+                ROBO_ACTOR_STATS(battleActor)->currentPoints = roboParamCurrentModeCost(battleActor);
+            }
+        }
+    }
+    if (gStudioHoldState[3] == 1) {
+        for (battleUnitId = 0; battleUnitId < 13; battleUnitId++) {
+            battleActor = roboBattleUnitGet(battleUnitId, gTestSourceFile, 1314);
+            if (battleActorHasUnitHandle(battleActor) != 0) {
+                ROBO_ACTOR_STATS(battleActor)->unk_8E = 0;
+                battleActor->actorFlags |= 0x100000;
+            }
+        }
+        return;
+    }
+    switch (gControlMenuBlock.rows[gControlMenuBlock.selectedRow].id) {
+    case 0:
+        unitsSeen = 0;
+        for (battleUnitId = 0; battleUnitId < 13; battleUnitId++) {
+            battleActor = roboBattleUnitGet(battleUnitId, gTestSourceFile, 1327);
+            if (battleActorHasUnitHandle(battleActor) != 0) {
+                ROBO_ACTOR_STATS(battleActor)->unk_8E = ++unitsSeen == 1 ? 3 : 0;
+            }
+        }
+        break;
+    case 1:
+        for (battleUnitId = 0; battleUnitId < 4; battleUnitId++) {
+            battleActor = roboBattleUnitGet(battleUnitId, gTestSourceFile, 1337);
+            if (battleActorHasUnitHandle(battleActor) != 0) {
+                ROBO_ACTOR_STATS(battleActor)->unk_8E = 3;
+            }
+        }
+        break;
+    case 2:
+        for (battleUnitId = 0; battleUnitId < 13; battleUnitId++) {
+            battleActor = roboBattleUnitGet(battleUnitId, gTestSourceFile, 1346);
+            if (battleActorHasUnitHandle(battleActor) != 0) {
+                ROBO_ACTOR_STATS(battleActor)->unk_8E = 3;
+            }
+        }
+        break;
+    case 3:
+        for (battleUnitId = 0; battleUnitId < 13; battleUnitId++) {
+            battleActor = roboBattleUnitGet(battleUnitId, gTestSourceFile, 1355);
+            if (battleActorHasUnitHandle(battleActor) != 0) {
+                ROBO_ACTOR_STATS(battleActor)->unk_8E = 0;
+                battleActor->actorFlags |= 0x100000;
+            }
+        }
+        break;
+    }
+}
 
 extern int gRoboStartupStage[];
 int xglCdReadQueuedCount();
-void poolBlockFree();
+
 #include "main/xc_decode.h"
+
 void runWithStateBlockOnce();
-void xglSleep();
 
 /* Loads the three robo startup files into the pool once the startup stage is 2, waits for the disc
  * reads, then frees the handles. The original frees the first handle twice and never frees the second one
@@ -93,11 +443,23 @@ void roboSlotNoop(void) {
 
 }
 
-INCLUDE_ASM("asm/nonmatchings/ov02/test", func_00AB7210);
+/* Debug test: sets the HP of every battle unit with at least 2 HP to 1, then publishes the entry records. */
+void debugUnitsHpToOne(void) {
+    int battleUnitIndex;
+    BattleActor *unitActor;
 
-extern const char gTestSourceFile[];
+    for (battleUnitIndex = 0; battleUnitIndex < ROBO_BATTLE_UNIT_COUNT; battleUnitIndex++) {
+        unitActor = roboBattleUnitGet(battleUnitIndex, gTestSourceFile, 0x588);
+        if (battleActorHasUnitHandle(unitActor) != 0) {
+            if (ROBO_ACTOR_STATS(unitActor)->hp >= 2) {
+                ROBO_ACTOR_STATS(unitActor)->hp = 1;
+            }
+        }
+    }
+    publishEntryRecords();
+}
+
 int battleActorPostResetEvents(void *unitActor);
-void publishEntryRecords(void);
 
 /* Posts the reset events and status effects of every battle unit, then publishes the entry records. */
 void roboUnitsRefreshActors(void) {
@@ -115,7 +477,7 @@ void roboUnitsRefreshActors(void) {
     publishEntryRecords();
 }
 
-int func_00AA1928();
+int roboOrderCursorKey();
 
 /* Clears the offsets of the primary slot of the current unit to zero. */
 f32 roboCurrentUnitDisplacementClear(void) {
@@ -123,7 +485,7 @@ f32 roboCurrentUnitDisplacementClear(void) {
     struct RoboUnitDisplacement *primarySlotDisplacement;
     int currentUnitId;
 
-    currentUnitId = func_00AA1928();
+    currentUnitId = roboOrderCursorKey();
     currentCommandUnit = roboBattleUnitGet(currentUnitId, gTestSourceFile, 0x5AA);
     primarySlotDisplacement = roboBattleUnitGet(currentCommandUnit->primarySlot, gTestSourceFile, 0x5AB);
     if (primarySlotDisplacement != 0) {
@@ -141,7 +503,7 @@ void roboCurrentUnitDisplacementSetFixed(void)
     struct RoboUnitDisplacement *primarySlotDisplacement;
     int currentUnitId;
 
-    currentUnitId = func_00AA1928();
+    currentUnitId = roboOrderCursorKey();
     currentCommandUnit = roboBattleUnitGet(currentUnitId, gTestSourceFile, 0x5B7);
     primarySlotDisplacement = roboBattleUnitGet(currentCommandUnit->primarySlot, gTestSourceFile, 0x5B8);
     if (primarySlotDisplacement != 0)
@@ -152,7 +514,18 @@ void roboCurrentUnitDisplacementSetFixed(void)
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/ov02/test", func_00AB73F0);
+/* Looks up every battle unit slot and checks its handle. Then the studio hold timing is handed to the scratchpad. */
+extern s32 gStudioHoldTiming[];
+void scratchpadSendCmd0A(void *timingBlock);
+
+void battleUnitsCheckAndSendTiming(void) {
+    int battleUnitIndex;
+
+    for (battleUnitIndex = 0; battleUnitIndex < ROBO_BATTLE_UNIT_COUNT; battleUnitIndex++) {
+        battleActorHasUnitHandle(roboBattleUnitGet(battleUnitIndex, gTestSourceFile, 0x5C8));
+    }
+    scratchpadSendCmd0A(gStudioHoldTiming);
+}
 
 /* The studio flag block at gStudioHoldState: sceneHoldFlag and cameraHoldFlag are toggled by the functions below. */
 struct StudioHoldState {
@@ -160,15 +533,6 @@ struct StudioHoldState {
     int sceneHoldFlag;
     int cameraHoldFlag;
 };
-
-/* The studio camera: the value at +0x04 is set to 4 when the camera hold is released. */
-struct StudioCamera {
-    unsigned char unk_00[0x4];
-    int cameraState;
-};
-
-extern int gStudioHoldState[];
-struct StudioCamera *xglStudioGetCamera2(int);
 
 /* Toggles the camera hold; releasing it sets the camera state to 4. */
 void studioToggleCameraHold(void)
@@ -184,8 +548,6 @@ void studioToggleCameraHold(void)
         xglStudioGetCamera2(0)->cameraState = 4;
     }
 }
-
-void soundSlotStop(int soundSlotNumber);
 
 /* Stops sound slot 0. */
 void studioReleaseSoundHold(void) {
@@ -211,36 +573,198 @@ void studioStepNoop(void) {
 
 }
 
-INCLUDE_ASM("asm/nonmatchings/ov02/test", func_00AB74D0);
+extern s32 gStudioTimerSlots[];
+
+/* Averages the eight samples: each step halves the running sum (the sign of the sum rounds the halving toward zero)
+ * and keeps the low 17 bits signed. The old timer count decides whether the average is stored in the halfword
+ * gStudioStartupBlock.unk04. */
+/* Averages the eight samples: each step halves the running sum (the sign of the sum rounds the halving toward zero)
+ * and keeps the low 17 bits, sign extended. The old timer count decides whether the average is stored in the halfword
+ * gStudioStartupBlock.unk04. */
+/* Averages the eight samples: each step halves the running sum (the sign of the sum rounds the halving toward zero)
+ * and keeps the low 17 bits signed. The old timer count decides whether the average is stored in the halfword
+ * gStudioStartupBlock.unk04. */
+void studioTimerSampleAverage(s32 unusedFirst, s32 unusedSecond, s16 *samples) {
+    s32 average;
+    s32 oldTimerCount;
+    s32 i;
+    s32 runningTotal;
+
+    average = samples[0];
+    /* kept: the empty do/while(0) decides the emitted order of the sample loop. */
+    do {
+    } while (0);
+    for (i = 1; i < 8; i++) {
+        runningTotal = average + samples[i];
+        average = (s32) ((runningTotal + ((unsigned int) runningTotal >> 31)) << 15) >> 16;
+    }
+    oldTimerCount = gStudioTimerSlots[0];
+    gStudioTimerSlots[0] = oldTimerCount + 1;
+    if ((oldTimerCount & 8) != 0) {
+        *(s16 *) &gStudioStartupBlock.unk04 = average;
+    }
+}
 
 /* Does nothing. */
 void studioExitNoop(void) {
 
 }
 
-INCLUDE_ASM("asm/nonmatchings/ov02/test", func_00AB7538);
+#include "main/tu055.h"
 
-INCLUDE_ASM("asm/nonmatchings/ov02/test", func_00AB7848);
+extern struct OvTextBlock gMainLoopMenuBlock;
+extern struct OvTextBlock gEncounterMenuBlock;
+extern struct OvTextBlock gMvsSelectMenuBlock;
+extern struct OvTextBlock gFullHpAtStartMenuBlock;
+extern struct OvTextBlock gPcPlusOneMenuBlock;
+extern struct OvTextBlock gLinkRateMenuBlock;
+extern struct OvTextBlock gAnimaAwakeningMenuBlock;
+extern struct OvTextBlock gCursorMemoryMenuBlock;
+extern struct OvTextBlock gSubtitlesMenuBlock;
+extern struct OvTextBlock gEnemyAddMenuBlock;
+extern unsigned char gXglMcAgedEntries[];
+extern const char gLoopCountFormat[];
+void debugResidentReload(void);
+void roboBattleStartup(void);
+void roboBattleMainLoop(void);
+void bgmResetState(void);
+void seNoOpCallback(void);
+void roboBattleStateReset(void);
+void battleShutdown(void);
+void entryQueueFlushSelected(s32 flags);
 
-/* A text row: a string and the id it stands for. */
-struct OvTextRow {
-    const char *text;
-    int id;
+/* Typed view of the studio hold/stage/armed-trigger block so armedTriggerRequest uses its own alias set. */
+enum RoboArmedTrigger {
+    ROBO_ARMED_TRIGGER_NONE = 0
 };
 
-/* A text block: an index into rows, a title, the row table, and two callbacks. */
-struct OvTextBlock {
-    int selectedRow;
-    const char *title;
-    const struct OvTextRow *rows;
-    int rowCount;
-    void (*onEnter)();
-    void (*onExit)();
+struct StudioLoopBlock {
+    int hold[3];
+    int stage[8];
+    enum RoboArmedTrigger armed[5];
 };
+
+/* The studio loop: every pass shows the three hold values, refreshes the robo startup stages and the aged-entry bytes from
+ * the selected rows of the menu blocks, runs the scene steps and counts the passes. */
+/* The studio loop: every pass shows the three hold values, refreshes the robo startup stages and the aged-entry bytes from
+ * the selected rows of the menu blocks, runs the scene steps and counts the passes. */
+void debugMainLoop(void) {
+    SceneScriptBlock *sceneScript;
+    struct OvTextBlock *hitMenu;
+    struct OvTextBlock *mainLoopMenu;
+    struct OvTextBlock *linkRateMenu;
+    struct OvTextBlock *mvsSelectMenu;
+    struct OvTextBlock *fullHpMenu;
+    struct OvTextBlock *pcPlusOneMenu;
+    struct OvTextBlock *encounterMenu;
+    struct OvTextBlock *animaMenu;
+    struct OvTextBlock *enemyAddMenu;
+    struct OvTextBlock *cursorMemoryMenu;
+    struct OvTextBlock *subtitlesMenu;
+    int *holdValues;
+    u8 *agedEntries;
+    struct StudioLoopBlock *studioLoop;
+    s32 resumeAction;
+    s32 linkRateId;
+    s32 fullHpId;
+    s32 pcPlusOneId;
+    s32 one;
+    one = 1;
+    holdValues = gStudioHoldState;
+    debugInit();
+    sceneScript = &gSceneScriptHandlerBlock[0];
+    hitMenu = &gHitMenuBlock;
+    mainLoopMenu = &gMainLoopMenuBlock;
+    linkRateMenu = &gLinkRateMenuBlock;
+    mvsSelectMenu = &gMvsSelectMenuBlock;
+    fullHpMenu = &gFullHpAtStartMenuBlock;
+    pcPlusOneMenu = &gPcPlusOneMenuBlock;
+    agedEntries = gXglMcAgedEntries;
+    encounterMenu = &gEncounterMenuBlock;
+    animaMenu = &gAnimaAwakeningMenuBlock;
+    enemyAddMenu = &gEnemyAddMenuBlock;
+    cursorMemoryMenu = &gCursorMemoryMenuBlock;
+    subtitlesMenu = &gSubtitlesMenuBlock;
+    /* kept: the do/goto loop top and the one local decide the emitted order. */
+    do {
+    loop:
+        sceneScript->color_r = 112;
+        sceneScript->color_b = 48;
+        sceneScript->color_g = 48;
+        sceneScript->color_a = 0x80;
+        debugLogSourcePosition(gTestSourceFile, 1939, gLoopCountFormat, holdValues[0], holdValues[1], holdValues[2]);
+        bgmResetState();
+        seNoOpCallback();
+        roboBattleStateReset();
+    } while (0);
+    if (holdValues[3] != one && battleAlwaysTrue() == 0) {
+        battleShutdown();
+        return debugExit();
+    }
+    studioLoop = (struct StudioLoopBlock *) gStudioHoldState;
+    studioLoop->stage[2] = hitMenu->rows[hitMenu->selectedRow].id;
+    studioLoop->stage[0] = mainLoopMenu->rows[mainLoopMenu->selectedRow].id;
+    studioLoop->stage[6] = mvsSelectMenu->rows[mvsSelectMenu->selectedRow].id;
+    linkRateId = linkRateMenu->rows[linkRateMenu->selectedRow].id;
+    fullHpId = fullHpMenu->rows[fullHpMenu->selectedRow].id;
+    pcPlusOneId = pcPlusOneMenu->rows[pcPlusOneMenu->selectedRow].id;
+    studioLoop->stage[1] = linkRateId;
+    studioLoop->stage[3] = encounterMenu->rows[encounterMenu->selectedRow].id;
+    studioLoop->armed[1] = (enum RoboArmedTrigger) fullHpId;
+    studioLoop->stage[4] = animaMenu->rows[animaMenu->selectedRow].id;
+    studioLoop->armed[2] = (enum RoboArmedTrigger) pcPlusOneId;
+    studioLoop->stage[5] = enemyAddMenu->rows[enemyAddMenu->selectedRow].id;
+    agedEntries[70] = cursorMemoryMenu->rows[cursorMemoryMenu->selectedRow].id;
+    agedEntries[63] = subtitlesMenu->rows[subtitlesMenu->selectedRow].id;
+    poolBlockWalkReport();
+    battleStartupRosterUpdate();
+    roboBattleStartup();
+    battleStudioHoldApply();
+    roboBattleMainLoop();
+    battleShutdown();
+    xglSleep();
+    roboRunStartupRequests();
+    entryQueueFlushSelected(1);
+    soundSlotStop(0);
+    debugResidentReload();
+    resumeAction = gSbThreadBlock.resumeAction;
+    if (resumeAction == one) {
+        studioLoop->hold[1]++;
+    }
+    if (resumeAction == 2) {
+        studioLoop->hold[2]++;
+    }
+    studioLoop->hold[0]++;
+    goto loop;
+}
+
+extern u8 gSceneMode0File[];
+extern const char gResidentReloadText[];
+void sefResetEffectWorld(void);
+s32 sbBaseBlockIdGet(void);
+
+/* Loads the scene-mode file and the base block through the load command, then waits until the disc reads finish. */
+void debugResidentReload(void) {
+    XcLoadCommand loadCommand;
+
+    debugLogSourcePosition(gTestSourceFile, 0x7D7, gResidentReloadText);
+    sefResetEffectWorld();
+    xcBlockClear(&loadCommand);
+    loadCommand.key = 0x4000001;
+    loadCommand.buffer = gSceneMode0File;
+    loadCommand.channel = 0;
+    loadCommand.completionCallback = 0;
+    xcLoadFile(&loadCommand);
+    loadCommand.key = 0x6020001;
+    loadCommand.buffer = (void *) sbBaseBlockIdGet();
+    xcLoadFile(&loadCommand);
+    while (xglCdReadQueuedCount(0) != 0) {
+        xglSleep();
+    }
+}
 
 void tu356HeadEmpty();
-void func_002AB8D8();
-
+void ringCursorMove();
 extern const struct OvTextRow gHitRows[];
 extern const char gForcedEvadeText[];
 extern const char gForcedGuardText[];
@@ -290,13 +814,6 @@ extern const char gAgingAutoText[];
 extern const char gResultScreenOffText[];
 extern const char gMainLoopTitleText[];
 extern const char gListCountAssertText[];
-extern const char gTestSourceFile[];
-extern const char gMemModuleName[];
-extern const char gDebugInitFunctionName[];
-extern const char gDebugExitFunctionName[];
-extern const char gNameAndTagFormat[];
-extern const char gLoopCountFormat[];
-extern const char gResidentReloadText[];
 
 const struct OvTextRow gHitRows[3] = {
     { gNormalText, 0 },
@@ -518,41 +1035,31 @@ const char gLoopCountFormat[24] = "Loop:%d(W:%d L:%d)";
  * EN: Reload resident resources */
 const char gResidentReloadText[24] = "\276\357\303\363\245\352\245\275\241\274\245\271\306\311\244\337\304\276\244\267";
 
-/* One block from 0xAB83A0: gStudioHoldState, gRoboStartupStage and gBattleArmedTriggerRequest are labels inside it (the
-   last two are not 8-aligned, so they cannot be objects of their own). */
-typedef struct StudioStartupBlock {
-    s32 unk00;
-    s32 unk04;
-    int studioHoldState[3];             /* +0x08: gStudioHoldState */
-    int roboStartupStage[8];            /* +0x14: gRoboStartupStage */
-    s32 armedTriggerRequest[5];         /* +0x34: gBattleArmedTriggerRequest */
-} StudioStartupBlock;
-
 StudioStartupBlock gStudioStartupBlock = { 0, 0, { 0 }, { 0 }, { 0, 1, 0, 0, 0 } };
 
-struct OvTextBlock gHitMenuBlock = { 0, gHitTitleText, gHitRows, 3, tu356HeadEmpty, func_002AB8D8 };
+struct OvTextBlock gHitMenuBlock = { 0, gHitTitleText, gHitRows, 3, tu356HeadEmpty, ringCursorMove };
 
-struct OvTextBlock gEncounterMenuBlock = { 0, gEncounterTitleText, gEncounterRows, 4, tu356HeadEmpty, func_002AB8D8 };
+struct OvTextBlock gEncounterMenuBlock = { 0, gEncounterTitleText, gEncounterRows, 4, tu356HeadEmpty, ringCursorMove };
 
-struct OvTextBlock gMvsSelectMenuBlock = { 0, gMvsSelectTitleText, gMvsSelectRows, 3, tu356HeadEmpty, func_002AB8D8 };
+struct OvTextBlock gMvsSelectMenuBlock = { 0, gMvsSelectTitleText, gMvsSelectRows, 3, tu356HeadEmpty, ringCursorMove };
 
-struct OvTextBlock gFullHpAtStartMenuBlock = { 0, gFullHpAtStartTitleText, gFullHpAtStartRows, 2, tu356HeadEmpty, func_002AB8D8 };
+struct OvTextBlock gFullHpAtStartMenuBlock = { 0, gFullHpAtStartTitleText, gFullHpAtStartRows, 2, tu356HeadEmpty, ringCursorMove };
 
-struct OvTextBlock gPcPlusOneMenuBlock = { 1, gPcPlusOneTitleText, gPcPlusOneRows, 2, tu356HeadEmpty, func_002AB8D8 };
+struct OvTextBlock gPcPlusOneMenuBlock = { 1, gPcPlusOneTitleText, gPcPlusOneRows, 2, tu356HeadEmpty, ringCursorMove };
 
-struct OvTextBlock gControlMenuBlock = { 0, gControlTitleText, gControlRows, 4, tu356HeadEmpty, func_002AB8D8 };
+struct OvTextBlock gControlMenuBlock = { 0, gControlTitleText, gControlRows, 4, tu356HeadEmpty, ringCursorMove };
 
-struct OvTextBlock gLinkRateMenuBlock = { 0, gLinkRateTitleText, gLinkRateRows, 2, tu356HeadEmpty, func_002AB8D8 };
+struct OvTextBlock gLinkRateMenuBlock = { 0, gLinkRateTitleText, gLinkRateRows, 2, tu356HeadEmpty, ringCursorMove };
 
-struct OvTextBlock gAnimaAwakeningMenuBlock = { 0, gAnimaAwakeningTitleText, gAnimaAwakeningRows, 2, tu356HeadEmpty, func_002AB8D8 };
+struct OvTextBlock gAnimaAwakeningMenuBlock = { 0, gAnimaAwakeningTitleText, gAnimaAwakeningRows, 2, tu356HeadEmpty, ringCursorMove };
 
-struct OvTextBlock gCursorMemoryMenuBlock = { 0, gCursorMemoryTitleText, gCursorMemoryRows, 2, tu356HeadEmpty, func_002AB8D8 };
+struct OvTextBlock gCursorMemoryMenuBlock = { 0, gCursorMemoryTitleText, gCursorMemoryRows, 2, tu356HeadEmpty, ringCursorMove };
 
-struct OvTextBlock gSubtitlesMenuBlock = { 0, gSubtitlesTitleText, gSubtitlesRows, 2, tu356HeadEmpty, func_002AB8D8 };
+struct OvTextBlock gSubtitlesMenuBlock = { 0, gSubtitlesTitleText, gSubtitlesRows, 2, tu356HeadEmpty, ringCursorMove };
 
-struct OvTextBlock gEnemyAddMenuBlock = { 0, gEnemyAddTitleText, gEnemyAddRows, 5, tu356HeadEmpty, func_002AB8D8 };
+struct OvTextBlock gEnemyAddMenuBlock = { 0, gEnemyAddTitleText, gEnemyAddRows, 5, tu356HeadEmpty, ringCursorMove };
 
-struct OvTextBlock gMainLoopMenuBlock = { 0, gMainLoopTitleText, gMainLoopRows, 3, tu356HeadEmpty, func_002AB8D8 };
+struct OvTextBlock gMainLoopMenuBlock = { 0, gMainLoopTitleText, gMainLoopRows, 3, tu356HeadEmpty, ringCursorMove };
 
 s32 gStudioHoldTiming[2] = { 60, 2 };
 

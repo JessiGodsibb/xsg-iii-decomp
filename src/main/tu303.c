@@ -1,4 +1,5 @@
 #include "common.h"
+#include "shared.h"
 
 typedef int s32;
 
@@ -12,13 +13,6 @@ s32 segmentsCrossXZ();
 s32 hasMotionSolverWork(void) {
     return segmentsCrossXZ() != 0;
 }
-
-typedef struct Vector4 {
-    f32 x;
-    f32 y;
-    f32 z;
-    f32 w;
-} Vector4;
 
 s32 isSquaredDistanceOrdered(Vector4 *origin, Vector4 *pointA, Vector4 *pointB, Vector4 *pointC) {
     f32 squaredDistances[4];
@@ -249,7 +243,226 @@ void storeValueWithSceneBit(s32 sceneValue) {
     gScenePair[1] = secondary_value;
 }
 
-INCLUDE_ASM("asm/main/nonmatchings/tu303", func_00284F50);
+typedef struct MotionProbeModel {
+    unsigned char unmodeled_00[0x10];
+    f32 radius; /* +0x10 */
+    unsigned char unmodeled_14[0x0C];
+    DoublewordAlignedVector4 position; /* +0x20 */
+    unsigned char unmodeled_30[0x24];
+    f32 angle; /* +0x54 */
+} MotionProbeModel;
+
+s32 isPointNearSegmentXZ(Vector4 *segmentStart, Vector4 *segmentEnd, Vector4 *point, f32 radius);
+s32 xzDotWithinLimit(Vector4 *firstDirection, Vector4 *secondDirection, f32 threshold);
+Vector4 *MMathNormalizeVector2(Vector4 *destination, const Vector4 *source);
+
+// destination.xyz = left.xyz - right.xyz (VU0 vsub.xyz); destination.w is left.w.
+static inline void vectorSubtractXYZ(Vector4 *destination, Vector4 *left, Vector4 *right) {
+    __asm__ __volatile__("lqc2 $vf1,0(%5)\n"
+                         "lqc2 $vf2,0(%6)\n"
+                         "vsub.xyz $vf1,$vf1,$vf2\n"
+                         "sqc2 $vf1,0(%4)\n"
+                         : "=m"(destination->x), "=m"(destination->y), "=m"(destination->z),
+                           "=m"(destination->w)
+                         : "r"(destination), "r"(left), "r"(right));
+}
+
+// Motion probe test: returns 1 when the model satisfies the probe picked by motionRecord->motionState (0..12),
+// 0 otherwise; scale stretches the probe forward by the model angle (states 2 and 12).
+s32 motionProbeTest(MotionProbeModel *model, Vector4 *probeOrigin, f32 scale) {
+    MotionRecord *motionRecord;
+    DoublewordAlignedVector4 direction;
+    DoublewordAlignedVector4 facing;
+    DoublewordAlignedVector4 probe;
+    DoublewordAlignedVector4 heading;
+
+    motionRecord = (MotionRecord *) gScenePair[0];
+    if (gScenePair[1] != 0) {
+        return 0;
+    }
+    switch (motionRecord->motionState) {
+    case 0:
+        return 0;
+    case 1:
+        direction.x = model->position.x - probeOrigin->x;
+        direction.z = model->position.z - probeOrigin->z;
+        direction.y = direction.w = 0.0f;
+        if (!isCoordinateInRange(motionRecord, &model->position)) {
+            break;
+        }
+        if (!((s32 (*)(MotionRecord *, Vector4 *, Vector4 *, Vector4 *)) hasMotionSolverWork)(
+                motionRecord, (Vector4 *) motionRecord + 1, &model->position, probeOrigin)) {
+            break;
+        }
+        probe.x = motionRecord->sin_value;
+        probe.y = 0.0f;
+        probe.z = motionRecord->cos_value;
+        probe.w = 1.0f;
+        facing = probe;
+        MMathNormalizeVector2(&direction, &direction);
+        if (xzDotWithinLimit(&facing, &direction, motionRecord->half_angle_weight)) {
+            return 1;
+        }
+        break;
+    case 2:
+        if (!isObjectFlagged(motionRecord)) {
+            break;
+        }
+        direction.x = ((f32 (*)(f32)) xglSin)(model->angle);
+        direction.z = xglCos(model->angle);
+        direction.y = direction.w = 0.0f;
+        probe = model->position;
+        probe.x += direction.x * scale;
+        probe.z += direction.z * scale;
+        if (!isCoordinateInRange(motionRecord, &model->position)) {
+            return 0;
+        }
+        if (!((s32 (*)(MotionRecord *, Vector4 *, Vector4 *, Vector4 *)) hasMotionSolverWork)(
+                motionRecord, (Vector4 *) motionRecord + 1, &model->position, &probe)) {
+            break;
+        }
+        heading.x = motionRecord->sin_value;
+        heading.y = 0.0f;
+        heading.z = motionRecord->cos_value;
+        heading.w = 1.0f;
+        facing = heading;
+        if (xzDotWithinLimit(&facing, &direction, motionRecord->half_angle_weight)) {
+            return 1;
+        }
+        break;
+    case 12:
+        if (!isCoordinateInRange(motionRecord, &model->position)) {
+            return 0;
+        }
+        if (!isPointNearSegmentXZ((Vector4 *) motionRecord, (Vector4 *) motionRecord + 1, &model->position,
+                                  model->radius)) {
+            break;
+        }
+        if (isPointNearSegmentXZ((Vector4 *) motionRecord, (Vector4 *) motionRecord + 1, probeOrigin, model->radius)) {
+            return 0;
+        }
+        probe.x = motionRecord->sin_value;
+        probe.y = 0.0f;
+        probe.z = motionRecord->cos_value;
+        probe.w = 1.0f;
+        heading = probe;
+        direction.x = ((f32 (*)(f32)) xglSin)(model->angle);
+        direction.z = xglCos(model->angle);
+        direction.y = direction.w = 0.0f;
+        probe = model->position;
+        probe.x += direction.x * scale;
+        probe.z += direction.z * scale;
+        if (xzDotWithinLimit(&heading, &direction, motionRecord->half_angle_weight)) {
+            return 1;
+        }
+        break;
+    case 3:
+        if (!isCoordinateInRange(motionRecord, &model->position)) {
+            return 0;
+        }
+        if (isSquaredDistanceOrdered((Vector4 *) motionRecord, (Vector4 *) motionRecord + 1, &model->position, probeOrigin)) {
+            return 1;
+        }
+        break;
+    case 4:
+        if (!isCoordinateInRange(motionRecord, &model->position)) {
+            return 0;
+        }
+        if (!isObjectFlagged(motionRecord)) {
+            break;
+        }
+        if (isSquaredDistanceAtLeast((Vector4 *) motionRecord, (Vector4 *) motionRecord + 1, &model->position)) {
+            return 1;
+        }
+        break;
+    case 5:
+        if (!isObjectFlagged(motionRecord)) {
+            break;
+        }
+        if (!isCoordinateInRange(motionRecord, &model->position)) {
+            return 0;
+        }
+        if (!isSquaredDistanceAtLeast((Vector4 *) motionRecord, (Vector4 *) motionRecord + 1, &model->position)) {
+            break;
+        }
+        vectorSubtractXYZ(&heading, (Vector4 *) motionRecord, &model->position);
+        MMathNormalizeVector2(&heading, &heading);
+        direction.x = ((f32 (*)(f32)) xglSin)(model->angle);
+        direction.z = xglCos(model->angle);
+        direction.y = direction.w = 0.0f;
+        if (xzDotWithinLimit(&heading, &direction, motionRecord->half_angle_weight)) {
+            return 1;
+        }
+        break;
+    case 6:
+        if (!isCoordinateInRange(motionRecord, &model->position)) {
+            return 0;
+        }
+        if (isSquaredDistanceAtLeast((Vector4 *) motionRecord, (Vector4 *) motionRecord + 1, &model->position)) {
+            return 1;
+        }
+        break;
+    case 7:
+        if (!isCoordinateInRange(motionRecord, &model->position)) {
+            return 0;
+        }
+        if (isPointNearMirroredSegmentOnly((Vector4 *) motionRecord, (Vector4 *) motionRecord + 1, &model->position,
+                                           probeOrigin)) {
+            return 1;
+        }
+        break;
+    case 9:
+        if (!isCoordinateInRange(motionRecord, &model->position)) {
+            return 0;
+        }
+        if (isPointNearMirroredSegment((Vector4 *) motionRecord, (Vector4 *) motionRecord + 1, &model->position)) {
+            return 1;
+        }
+        break;
+    case 8:
+        if (!isObjectFlagged(motionRecord)) {
+            break;
+        }
+        if (!isCoordinateInRange(motionRecord, &model->position)) {
+            return 0;
+        }
+        if (!isPointNearMirroredSegment((Vector4 *) motionRecord, (Vector4 *) motionRecord + 1, &model->position)) {
+            break;
+        }
+        probe.x = motionRecord->sin_value;
+        probe.y = 0.0f;
+        probe.z = motionRecord->cos_value;
+        probe.w = 1.0f;
+        heading = probe;
+        direction.x = ((f32 (*)(f32)) xglSin)(model->angle);
+        direction.z = xglCos(model->angle);
+        direction.y = direction.w = 0.0f;
+        if (xzDotWithinLimit(&heading, &direction, motionRecord->half_angle_weight)) {
+            return 1;
+        }
+        break;
+    case 10:
+        if (!isCoordinateInRange(motionRecord, &model->position)) {
+            return 0;
+        }
+        if (isSquaredDistanceOrdered((Vector4 *) motionRecord, (Vector4 *) motionRecord + 1, probeOrigin, &model->position)) {
+            return 1;
+        }
+        break;
+    case 11:
+        if (!isCoordinateInRange(motionRecord, &model->position)) {
+            return 0;
+        }
+        if (isPointNearMirroredSegmentOnly((Vector4 *) motionRecord, (Vector4 *) motionRecord + 1, probeOrigin,
+                                           &model->position)) {
+            return 1;
+        }
+        break;
+    default:
+        return 0;
+    }
+    return 0;
+}
 
 s32 segmentsCrossXZ(Vector4 *start, Vector4 *end, Vector4 *otherStart, Vector4 *otherEnd) {
     Vector4 dir1;

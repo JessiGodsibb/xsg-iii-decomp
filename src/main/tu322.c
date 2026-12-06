@@ -1,9 +1,111 @@
 #include "common.h"
-
 #include "main/ee_stdarg.h"
 #include "main/tu007.h"
 #include "main/xgl_render.h"
-INCLUDE_ASM("asm/main/nonmatchings/tu322", func_0028A608);
+
+typedef struct DebugTestEntry {
+    const char *title;
+    void (*start)(void);
+    int (*update)(void);
+    void (*finish)(void);
+} DebugTestEntry;
+
+typedef struct DebugTestMenu {
+    DebugTestEntry entries[1];
+} DebugTestMenu;
+
+extern const void *const gEffectTestMenuRows[8];
+extern const char kEffectTestNowLoadingText[];
+extern const char D_0053C308[];
+extern const char D_0053C320[];
+extern char D_00550E50[];
+extern PadRecord PadData;
+extern s32 gChannelTableEnabled;
+void xglSleep(void);
+void xglRenderClearFrame(void);
+void xglRenderIoBegin(void);
+void channelTableDebugPrintf(int x, int y, const char *format, ...);
+void channelTableDebugPrintfUnconditional(int x, int y, const char *format, ...);
+
+/* Effect-test menu: the pad selects an entry (gEffectTestMenuRows rows of four words), the entry's start handler
+   runs on pressed 0x20 and its update handler runs every frame until it returns zero. */
+#define MENU_ROW(i) (((const DebugTestEntry *) gEffectTestMenuRows)[i])
+
+// Effect-test menuEntries loop: pad bits 0x1000/0x4000 move the selection, pressed 0x20 starts the selected row (MENU_ROW),
+// its update runs each frame until it returns 0; pressed 0x40 returns.
+void effectTestMenuRun(void) {
+    const DebugTestEntry *menuEntries = (const DebugTestEntry *) gEffectTestMenuRows;
+    int (*const *rowUpdates)(void);
+    int (*const *runRowUpdates)(void);
+    void (*const *startHandler)(void);
+    int selected = 0;
+    int isRunning = 0;
+    int i;
+
+    xglRenderClearFrame();
+    gEnvFlags.color.red = 0;
+    gEnvFlags.color.green = 0x40;
+    gEnvFlags.color.blue = 0x80;
+    gEnvFlags.color.alpha = 0;
+    xglRenderIoBegin();
+    while (1) {
+        if (isRunning == 0) {
+            if (PadData.repeated & 0x1000) {
+                selected--;
+                if (selected < 0) {
+                    selected++;
+                }
+            }
+            rowUpdates = &menuEntries[0].update;
+            if (PadData.repeated & 0x4000) {
+                selected++;
+                if (rowUpdates[selected * 4] == 0) {
+                    selected--;
+                }
+            }
+            if (PadData.pressed & 0x20) {
+                startHandler = &MENU_ROW(selected).start;
+                if (*startHandler != 0) {
+                    channelTableDebugPrintfUnconditional(170, 210, kEffectTestNowLoadingText);
+                    xglSleep();
+                    xglSleep();
+                    (*startHandler)();
+                }
+                isRunning = 1;
+            }
+            channelTableDebugPrintfUnconditional(15, 15, D_0053C308);
+            channelTableDebugPrintfUnconditional(20, selected * 8 + 38, D_00550E50);
+            channelTableDebugPrintfUnconditional(5, 215, D_0053C320);
+            if (menuEntries->update != 0) {
+                i = 0;
+                do {
+                    channelTableDebugPrintf(30, i * 8 + 38, MENU_ROW(i).title);
+                    i++;
+                } while (MENU_ROW(i).update != 0);
+            }
+            if (PadData.pressed & 0x40) {
+                return;
+            }
+        } else {
+            const DebugTestMenu *runMenu = (const DebugTestMenu *) gEffectTestMenuRows;
+            runRowUpdates = &menuEntries[0].update;
+            if (runRowUpdates[selected * 4] != 0) {
+                if (runRowUpdates[selected * 4]() == 0) {
+                    if (runMenu->entries[selected].finish != 0) {
+                        runMenu->entries[selected].finish();
+                    }
+                    gChannelTableEnabled = 1;
+                    gEnvFlags.color.green = 0x40;
+                    gEnvFlags.color.blue = 0x80;
+                    gEnvFlags.color.red = 0;
+                    gEnvFlags.color.alpha = 0;
+                    isRunning = 0;
+                }
+            }
+        }
+        xglSleep();
+    }
+}
 
 typedef struct DebugTextPrefix {
     char prefixBytes[14];
@@ -11,9 +113,7 @@ typedef struct DebugTextPrefix {
 
 typedef int s32;
 
-extern s32 gChannelTableEnabled;
 extern const unsigned int channelTableDebugPrefix[4];
-
 int vsprintf(char *buffer, const char *format, va_list formatArgs);
 void xglFontDebugPrintf(s32 x, s32 y, const char *text);
 void *memset();
@@ -208,23 +308,14 @@ void channelTableEnterChild(void) {
     gChannelTableSet.selected = selectedSlot + 1;
 }
 
-extern PadRecord PadData;
 extern char channelTableFormatName[];
-
 extern char D_00550E60[];
-
 extern const unsigned int channelTableMenuPrefix[6];
-
 extern const char channelTableFormatTwoStrings[8];
-
 extern const char channelTableFormatHex[8];
-
 extern const char channelTableFormatFloat[8];
-
 extern const char channelTableLabelOn[8];
-
 extern const char channelTableLabelOff[8];
-
 extern const char channelTableFormatInt[8];
 
 /* Channel table menu, run once per frame: the pad moves the cursor and runs the record handlers,
@@ -400,9 +491,9 @@ void movieTestInit();
 void movieTestUpdate();
 void movieReleaseActors();
 
-/* The effect-test menu entry read by func_0028A608: its title, three handlers and the selection word
+/* The effect-test menu entry read by effectTestMenuRun: its title, three handlers and the selection word
  * (D_0053C2BC is its second word). */
-const void *const D_0053C2B8[8] = {
+const void *const gEffectTestMenuRows[8] = {
     D_0053C2D8, movieTestInit, movieTestUpdate, movieReleaseActors, &D_00550E48, 0, 0, 0
 };
 
@@ -410,7 +501,7 @@ const void *const D_0053C2B8[8] = {
  * EN:  1. Screen effect test */
 const char D_0053C2D8[32] = " 1. \xb2" "\xe8" "\xcc" "\xcc" "\xa5" "\xa8" "\xa5" "\xd5" "\xa5" "\xa7" "\xa5" "\xaf" "\xa5" "\xc8" "\xa5" "\xc6" "\xa5" "\xb9" "\xa5" "\xc8" "";
 
-const char D_0053C2F8[16] = "now loading...";
+const char kEffectTestNowLoadingText[16] = "now loading...";
 
 /* JP: ＴＥＳＴ　ＭＥＮＵ
  * EN: TEST MENU */

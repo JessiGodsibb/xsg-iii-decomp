@@ -29,9 +29,9 @@ f32 cameraYawOpposite(void) {
 #define YAW_FULL_TURN 6.2831855f      /* 2 * pi */
 #define DEBUG_CAMERA_FOCUS 12.0f
 
-float func_001971E8(float angle);
+float xglWrapAnglePositive(float angle);
 void xglCameraSetPadPort(XglCamera *camera, int port);
-void func_00193850(int held, int pressed, int repeated, int rightX, int rightY, int leftX, int leftY);
+void sdvSetCameraPadOverride(int held, int pressed, int repeated, int rightX, int rightY, int leftX, int leftY);
 
 /* Debug camera pad handling on port 0: triangle snaps the yaw to the nearest 30 degree step, square zeroes
  * the pitch, and the remaining buttons and sticks drive the camera through the pad override. */
@@ -45,7 +45,7 @@ void debugCameraUpdate(void) {
     pad = *(PadRecordUnaligned *) padGetPortData(0);
     camera->cameraState = 2;
     if (pad.pressed & PAD_TRIANGLE) {
-        yaw = func_001971E8(camera->travel.rotation.y);
+        yaw = xglWrapAnglePositive(camera->travel.rotation.y);
         for (snapYaw = 0.0f; snapYaw < YAW_FULL_TURN; snapYaw += YAW_SNAP_STEP) {
             if (__builtin_fabsf(yaw - snapYaw) < YAW_SNAP_TOLERANCE) {
                 camera->travel.rotation.y = snapYaw;
@@ -63,7 +63,7 @@ void debugCameraUpdate(void) {
     pad.pressed &= ~DEBUG_CAMERA_RESERVED_BUTTONS;
     pad.repeated &= ~DEBUG_CAMERA_RESERVED_BUTTONS;
     xglCameraSetPadPort(camera, 1);
-    func_00193850(pad.held, pad.pressed, pad.repeated, pad.rightX, pad.rightY, pad.leftX, pad.leftY);
+    sdvSetCameraPadOverride(pad.held, pad.pressed, pad.repeated, pad.rightX, pad.rightY, pad.leftX, pad.leftY);
 }
 
 /* Names of the camera entries (activeEntryGet returns the one at gActiveEntryIndex). */

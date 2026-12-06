@@ -1,10 +1,10 @@
 #include "common.h"
 #include "main/xc_decode.h"
 #include "main/xgl_jpeg.h"
-
 #include "gs.h"
 #include "main/xgl_direct_queue.h"
 #include "main/xgl_2.h"
+
 void xglPacketTextureTrans(void *texture);
 void nmlPacketGsInit(void);
 void xglDirectQueueSubmitRef(void);
@@ -71,10 +71,81 @@ void xglJpegDecodeImage(JpegDecodeRequest *jpegRequest) {
     poolBlockFree(bitstreamBuffer);
 }
 
-INCLUDE_ASM("asm/main/nonmatchings/tu389", func_002CF1A0);
-
 void *xglPacketGetCurrent(void);
 void sceVif1PkRefLoadImage(void *packet, u16 basePointer, int psm, int bufferWidth, const void *data, int quadwordCount, int, int, int, int);
+
+typedef struct ImageUploadRequest {
+    s32 unmodeled_00[2];
+    const u8 *imageData;
+    s32 width;
+    s32 height;
+} ImageUploadRequest;
+
+/* Uploads the image in two horizontal halves; each half is loaded into the GS with a VIF1 image packet and drawn as a
+ * textured sprite with a 512x512 PSMCT24 texture at VRAM base 14336. */
+void xglImageUploadHalves(ImageUploadRequest *request) {
+    GsQueueRecord *writeCursor;
+    GsQueueRecord *queueWriteStart;
+    void *imagePacket;
+    s32 halfHeight;
+    s32 imageWidth;
+    s32 halfQuadwordCount;
+    s32 texBufferWidth;
+    s32 uploadHalf;
+
+    halfHeight = request->height / 2;
+    imageWidth = request->width;
+    halfQuadwordCount = (imageWidth * halfHeight) / 4;
+    imagePacket = xglPacketGetCurrent();
+    for (uploadHalf = 0; uploadHalf < 2; uploadHalf++) {
+        texBufferWidth = imageWidth / 64 + 1;
+        sceVif1PkRefLoadImage(imagePacket, 14336, 0, texBufferWidth & 0xffff,
+                              request->imageData + uploadHalf * halfQuadwordCount * 16, halfQuadwordCount, 0, 0, imageWidth,
+                              halfHeight);
+        nmlPacketGsInit();
+        writeCursor = &xglDirectQueueBuffer[QUEUE_COUNT];
+        queueWriteStart = writeCursor;
+        writeCursor->registerValue = 0;
+        writeCursor->registerAddress = GS_TEXFLUSH;
+        writeCursor++;
+        writeCursor->registerValue = GS_SET_TEX0(14336, texBufferWidth, 1, 9, 9, 1, 0, 0, 0, 0, 0, 0);
+        writeCursor->registerAddress = GS_TEX0_1;
+        writeCursor++;
+        writeCursor->registerValue = GS_SET_SCISSOR(0, 0x1ff, 0, 0x1bf);
+        writeCursor->registerAddress = GS_SCISSOR_1;
+        writeCursor++;
+        writeCursor->registerValue = GS_SET_TEST(0, 0, 0, 1, 1, 0, 1, 2);
+        writeCursor->registerAddress = GS_TEST_1;
+        writeCursor++;
+        writeCursor->registerValue = GS_SET_ALPHA(0, 1, 0, 1, 0x80);
+        writeCursor->registerAddress = GS_ALPHA_1;
+        writeCursor++;
+        writeCursor->registerValue = GS_PRIM_TEXTURED_SPRITE;
+        writeCursor->registerAddress = GS_PRIM;
+        writeCursor++;
+        writeCursor->registerValue = GS_SET_CLAMP(1, 1, 0, 0, 0, 0);
+        writeCursor->registerAddress = GS_CLAMP_1;
+        writeCursor++;
+        writeCursor->registerValue = GS_SET_RGBAQ(0x80, 0x80, 0x80, 0x80, 0);
+        writeCursor->registerAddress = GS_RGBAQ;
+        writeCursor++;
+        writeCursor->registerValue = GS_SET_UV(0, 0);
+        writeCursor->registerAddress = GS_UV;
+        writeCursor++;
+        writeCursor->registerValue = GS_SET_XYZ(0x7000, ((uploadHalf * halfHeight) << 4) + 0x7200, 1);
+        writeCursor->registerAddress = 0x0D;
+        writeCursor++;
+        writeCursor->registerValue = GS_SET_UV(imageWidth << 4, halfHeight << 4);
+        writeCursor->registerAddress = GS_UV;
+        writeCursor++;
+        writeCursor->registerValue =
+            GS_SET_XYZ((imageWidth << 4) + 0x7000, ((uploadHalf * halfHeight + halfHeight) << 4) + 0x7200, 1);
+        writeCursor->registerAddress = GS_XYZ2;
+        writeCursor++;
+        QUEUE_COUNT = QUEUE_COUNT + (((u32) writeCursor - (u32) queueWriteStart) >> 4);
+        xglDirectQueueSubmitRef();
+    }
+}
 
 /* Loads a width x height image of 4-byte texels from imageData into the GS with a VIF1 image packet, then queues a
  * TEXFLUSH record. The buffer width is in 64-texel units (width / 64 + 1); 14336 is the VRAM base of the load. */
@@ -101,15 +172,15 @@ typedef struct FloatPoint {
     float y;
 } FloatPoint;
 
-u64 func_003098D0(float value);
+u64 __fixunssfdi(float value);
 
 /* Packs a point as GS XYZ2 with the 16x fixed-point offsets 1792/1824 (0x700/0x720) and stores it with its address. */
 static inline void queuePointRecord(GsQueueRecord *queueRecord, const FloatPoint *point, u64 gsRegister, u64 mask) {
     u64 packedX;
     u64 packedY;
 
-    packedX = func_003098D0((point->x + 1792.0f) * 16.0f);
-    packedY = func_003098D0((point->y + 1824.0f) * 16.0f);
+    packedX = __fixunssfdi((point->x + 1792.0f) * 16.0f);
+    packedY = __fixunssfdi((point->y + 1824.0f) * 16.0f);
     queueRecord->registerValue = packedX | (packedY << 16) | mask;
     queueRecord->registerAddress = gsRegister;
 }

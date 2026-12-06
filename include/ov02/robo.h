@@ -52,7 +52,7 @@ typedef struct BattleActor {
     VectorRows vectorRows;              /* +0x60: cleared by vectorRowsZero */
     struct XenoActor *members[WPN_EQU_MAX]; /* +0x90 */
     BattleUnitSide *battleUnit;         /* +0xA0 */
-    int unitSefHandle;                  /* +0xA4 */
+    void *unitSefHandle;                /* +0xA4 */
     unsigned char unk_A8[0x04];
     int battleKey;                     /* +0xAC: the actor key */
     int entryKey;                       /* +0xB0: the key of the actor's table entry (battleActorInit) */

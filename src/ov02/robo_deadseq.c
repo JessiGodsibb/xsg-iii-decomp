@@ -13,14 +13,8 @@
 #include "ov02/sound_effect.h"
 #include "main/tu240.h"
 
-typedef int s32;
-typedef unsigned short u16;
-typedef unsigned int u32;
-typedef unsigned char u8;
-
 #include "ov02/robo_battle.h"
 #include "ov02/robo_battle_table.h"
-
 /* Enemy death sequence timer thresholds: the voice and effect at 15, the last motion and the finish at 50. */
 #define ROBO_DEADSEQ_ENEMY_EFFECT_TIME 15.0f
 #define ROBO_DEADSEQ_ENEMY_FINISH_TIME 50.0f
@@ -28,7 +22,6 @@ typedef unsigned char u8;
 /* The type of its definition in main/xgl_2.c; not declared in xgl_2.h: that header redefines the struct XglCamera of
  * main/tu237.h, and main/filter.c needs a u32 declaration (1 byte differs with this one). */
 unsigned short xglSRand(void);
-
 void roboDeadseqSetMotion(BattleActor *robo, s32 motionIndex);
 
 /* Sets the actor's callback to motion 0 of roboMotionIdTable. */
@@ -101,10 +94,10 @@ void roboDeadseqReleaseSlot(BattleActor *robo) {
 
 extern const char gRoboDeadseqThinkName[];
 extern const char gRoboDeadseqSourceFile[];
-s32 func_00AAB820(s32, void *, void *, const char *, s32);
-s32 func_001EA050(s32 effectHandle);
-s32 func_001973D0(float value, float reference, float tolerance);
-void func_00AB6460(BattleActor *actor, s32 motionIndex);
+s32 armedTriggerSetMode(s32, void *, void *, const char *, s32);
+s32 sefEffectObjectIsFlagged(s32 effectHandle);
+s32 xglWithinTolerance(float value, float reference, float tolerance);
+void roboScriptSlotStart(BattleActor *actor, s32 motionIndex);
 void roboDeadseqFinish(BattleActor *robo);
 
 /* The death sequence of a player, a state machine: deadSeqState is the state (0 start, 1 wait, 2 motion watch).
@@ -112,17 +105,17 @@ void roboDeadseqFinish(BattleActor *robo);
 void roboDeadseqUpdatePlayer(BattleActor *robo)
 {
     if (robo->deadSeqState == 0) {
-        if (func_001EA050(robo->unk_230[1]) == 0) {
-            func_00AB1AE8(gRoboDeadseqThinkName, 5, robo, 0, 0);
+        if (sefEffectObjectIsFlagged(robo->unk_230[1]) == 0) {
+            roboScriptEnqueueRequest(gRoboDeadseqThinkName, 5, robo, 0, 0);
             battleActorSoundStart(robo, 8);
             robo->sequencePhase = 2;
             if (soundSlotsAllFree() != 0) {
-                func_00AAB820(0x17, robo, roboBattleUnitGet(robo->unitIndex, gRoboDeadseqSourceFile, 0x81),
+                armedTriggerSetMode(0x17, robo, roboBattleUnitGet(robo->unitIndex, gRoboDeadseqSourceFile, 0x81),
                               gRoboDeadseqSourceFile, 0x81);
                 battleActorApplyPendingHalfTurn(robo);
                 battleActorSetDispatchMode(robo, 1);
                 battleActorRequestSlotState(robo);
-                func_00AB6460(robo, (xglSRand() & 1) + 2);
+                roboScriptSlotStart(robo, (xglSRand() & 1) + 2);
             }
             robo->deadSeqState = 1;
         }
@@ -133,7 +126,7 @@ void roboDeadseqUpdatePlayer(BattleActor *robo)
             robo->deadSeqState = 2;
         }
     } else if (robo->deadSeqState == 2) {
-        if (func_001973D0(robo->ratioShadow, robo->ratio, 0.05f) != 0) {
+        if (xglWithinTolerance(robo->ratioShadow, robo->ratio, 0.05f) != 0) {
             roboDeadseqSetMotion(robo, 4);
             roboDeadseqFinish(robo);
         }
@@ -147,7 +140,7 @@ void roboDeadseqUpdateEnemy(BattleActor *robo)
 {
     if (robo->deadSeqState == 0) {
         robo->sequencePhase = ROBO_DEADSEQ_PHASE_RUNNING;
-        func_00AB1AE8(gRoboDeadseqThinkName, 5, robo, 0, 0);
+        roboScriptEnqueueRequest(gRoboDeadseqThinkName, 5, robo, 0, 0);
         robo->deadSeqState = 1;
     } else if (robo->deadSeqState == 1) {
         if (robo->deadSeqTimer >= ROBO_DEADSEQ_ENEMY_EFFECT_TIME) {
@@ -178,7 +171,98 @@ void roboDeadseqUpdateEnemy(BattleActor *robo)
     robo->deadSeqTimer += xglCameraGetDefaultScale();
 }
 
-INCLUDE_ASM("asm/nonmatchings/ov02/robo_deadseq", func_00AA4EB0);
+extern const char gRoboDeadseqSkipFormat[48];
+extern const float gRoboDeadseqHeightOffsets[4];
+extern const AlignedVector4 gDefaultSpringOffset;
+/* Prototypes of the callees of roboDeadseqUpdateUnit that no header of this TU declares (declared from their asm). */
+s32 roboKeyEntryValue(BattleActor *robo, s32 mode);
+void pxyObjectResetWord1B4(void *state);
+s32 entryStopWait(s32 mode);
+void entryTeardown(void);
+void roboSetActive(s32 active);
+s32 roboAttackSeqIsStartReady(void);
+s32 roboDeadseqAnyMotionFlagged(void);
+
+/* Death sequence update of a unit (motion callback 3 of roboMotionIdTable). State 0 starts the sequence, or skips it to
+ * state 2 while another unit is in the 0x80 death; state 1 waits for the motion to end and releases the slot; state 2
+ * holds. The timer advances on every update that does not return. */
+void roboDeadseqUpdateUnit(BattleActor *robo) {
+    AlignedVector4 heightOffset;
+    BattleActor *otherRobo;
+    DoublewordAlignedVector4 *motionPosition;
+    s32 battleSlotIndex;
+    s32 currentState = robo->deadSeqState;
+    s32 nextState;
+    const DoublewordVector4 *heightOffsetTable;
+    u64 heightLowWord;
+    u64 heightHighWord;
+
+    if (currentState == 0) {
+        if (roboAttackSeqIsStartReady() == 0) {
+            return;
+        }
+        if (sefEffectObjectIsFlagged(robo->unk_230[1]) != 0) {
+            return;
+        }
+        if (roboDeadseqAnyMotionFlagged() != 0) {
+            debugLogSourcePosition(gRoboDeadseqSourceFile, 0xEF, gRoboDeadseqSkipFormat, robo->messageParam);
+            roboDeadseqReleaseSlot(robo);
+            roboDeadseqSetMotion(robo, 4);
+            roboDeadseqFinish(robo);
+            robo->deadSeqState = 2;
+            return;
+        }
+        robo->sequencePhase = 2;
+        roboSetActive(0);
+        entryTeardown();
+        soundGroupOnClearFlag();
+        entryStopWait(0);
+        battleActorSetDispatchMode(robo, 1);
+        if (robo->battleKey == 0xAF) {
+            /* battleKey 0xAF: the position is set from gRoboDeadseqHeightOffsets. */
+            heightOffsetTable = (const DoublewordVector4 *) gRoboDeadseqHeightOffsets;
+            heightLowWord = heightOffsetTable->words[0];
+            heightHighWord = heightOffsetTable->words[1];
+            robo->actorFlags |= 8;
+            ((u64 *) &heightOffset)[0] = heightLowWord;
+            ((u64 *) &heightOffset)[1] = heightHighWord;
+            battleActorSetPosition(robo, &heightOffset);
+            battleActorSetRotation(robo, &gDefaultSpringOffset);
+            pxyObjectResetWord1B4(roboBattleStateBlockGet());
+            motionPosition = &(robo->battleUnit != 0 ? robo->battleUnit->motionActor : 0)->position;
+            motionPosition->x = heightOffset.x;
+            motionPosition->y = heightOffset.y;
+            motionPosition->z = heightOffset.z;
+        }
+        for (battleSlotIndex = 0; battleSlotIndex < ROBO_BATTLE_UNIT_COUNT; battleSlotIndex++) {
+            otherRobo = roboBattleUnitGet(battleSlotIndex, gRoboDeadseqSourceFile, 0x125);
+            if (battleActorHasUnitHandle(otherRobo) != 0 && robo != otherRobo) {
+                battleActorReset(otherRobo);
+            }
+        }
+        roboScriptEnqueueRequest(gRoboDeadseqThinkName, 5, robo, 0, 0);
+        if (xglWithinTolerance(robo->ratioShadow, 0.0f, 0.1f) != 0) {
+            battleActorApplyModeFlags(robo, 3);
+        }
+        vectorRowsZero(&robo->vectorRows);
+        battleActorSpawnEvent(robo, 0, roboKeyEntryValue(robo, 0), 10);
+        battleActorSoundStart(robo, 8);
+        battleActorStateSet(robo, 32, 0, 0);
+        nextState = 1;
+    } else if (currentState == 1 && robo->motionEnded != 0 && soundSlotsAllFree() != 0) {
+        roboDeadseqReleaseSlot(robo);
+        entryStopWait(1);
+        soundGroupOffSetFlag();
+        roboDeadseqSetMotion(robo, 4);
+        roboDeadseqFinish(robo);
+        nextState = 2;
+    } else {
+        robo->deadSeqTimer += xglCameraGetDefaultScale();
+        return;
+    }
+    robo->deadSeqState = nextState;
+    robo->deadSeqTimer += xglCameraGetDefaultScale();
+}
 
 /* Does nothing. */
 void roboDeadseqNoop(void) {
@@ -239,21 +323,24 @@ void roboDeadseqSetMotion(BattleActor *robo, s32 motionIndex) {
     robo->callback = callback;
 }
 
-/* .rodata: the name strings, the Shift-JIS text of func_00AA4EB0, its float constants and the motion table, in address order. */
-void func_00AA4EB0(BattleActor *robo);
+/* The death sequence update of a unit (the motion callback 3 of roboMotionIdTable): deadSeqState 0 starts the sequence, * 1 waits for the motion to end and releases the slot, 2 holds; the timer advances on every update that does not return. */ void roboDeadseqUpdateUnit(BattleActor *robo);
 
 const char gRoboDeadseqThinkName[8] = "think";
+
 const char gRoboDeadseqSourceFile[24] = "robo_deadseq.euc.c";
+
 /* JP: 同時発生のため特殊死亡をスキップ %s
  * EN: Skipping the special death because of a simultaneous occurrence %s */
 const char gRoboDeadseqSkipFormat[48] = "\xc6" "\xb1" "\xbb" "\xfe" "\xc8" "\xaf" "\xc0" "\xb8" "\xa4" "\xce" "\xa4" "\xbf" "\xa4" "\xe1" "\xc6" "\xc3" "\xbc" "\xec" "\xbb" "\xe0" "\xcb" "\xb4" "\xa4" "\xf2" "\xa5" "\xb9" "\xa5" "\xad" "\xa5" "\xc3" "\xa5" "\xd7" " %s";
+
 const float gRoboDeadseqHeightOffsets[4] = {
     0.0f, -15.0f, -90.0f, 0.0f
 };
+
 void (* const roboMotionIdTable[8])(BattleActor *) = {
     roboDeadseqReset,
     roboDeadseqUpdatePlayer,
     roboDeadseqUpdateEnemy,
-    func_00AA4EB0,
+    roboDeadseqUpdateUnit,
     roboDeadseqNoop
 };

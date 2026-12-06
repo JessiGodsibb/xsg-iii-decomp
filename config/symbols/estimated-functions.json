@@ -4224,7 +4224,7 @@
      1
     ],
     [
-     "func_00A98330",
+     "battleEntriesLoadFromRecords",
      11109168,
      388,
      1
@@ -4380,7 +4380,7 @@
      1
     ],
     [
-     "func_00A99390",
+     "unitCreateActors",
      11113360,
      188,
      1
@@ -4584,7 +4584,7 @@
      1
     ],
     [
-     "func_00A9A210",
+     "unitCmdStartMotionSef",
      11117072,
      652,
      1
@@ -4632,7 +4632,7 @@
      1
     ],
     [
-     "func_00A9A8C0",
+     "unitCmdPlayMotionAndWait",
      11118784,
      100,
      1
@@ -4758,7 +4758,7 @@
      1
     ],
     [
-     "func_00A9B5A8",
+     "vectorRowsUpdate",
      11122088,
      812,
      1
@@ -4818,31 +4818,31 @@
      1
     ],
     [
-     "func_00A9C330",
+     "gifAdDrawPrim",
      11125552,
      720,
      1
     ],
     [
-     "func_00A9C600",
+     "gifAdDrawCameraPrim",
      11126272,
      792,
      1
     ],
     [
-     "func_00A9C918",
+     "gifAdDrawQuadPrim",
      11127064,
      1404,
      1
     ],
     [
-     "func_00A9CE98",
+     "gifAdDrawRectPrim",
      11128472,
      1092,
      1
     ],
     [
-     "func_00A9D2E0",
+     "gifAdDrawScreenQuad",
      11129568,
      604,
      1
@@ -4902,7 +4902,7 @@
      1
     ],
     [
-     "func_00A9DA28",
+     "soundCaptionSlotsUpdate",
      11131432,
      736,
      1
@@ -4914,7 +4914,7 @@
      1
     ],
     [
-     "func_00A9DD70",
+     "soundSlotsDrawFrame",
      11132272,
      572,
      1
@@ -4938,7 +4938,7 @@
      1
     ],
     [
-     "func_00A9E1F8",
+     "soundVoiceSlotStatusActive",
      11133432,
      40,
      1
@@ -5112,19 +5112,19 @@
      1
     ],
     [
-     "func_00A9ED00",
+     "moveScriptFindKeyRange",
      11136256,
      604,
      1
     ],
     [
-     "func_00A9EF60",
+     "moveScriptPositionFromKeys",
      11136864,
      556,
      1
     ],
     [
-     "func_00A9F190",
+     "moveScriptRotationFromKeys",
      11137424,
      584,
      1
@@ -5136,7 +5136,7 @@
      1
     ],
     [
-     "func_00A9F4F0",
+     "moveScriptChooseMotion",
      11138288,
      468,
      1
@@ -5184,13 +5184,13 @@
      1
     ],
     [
-     "func_00A9F8B8",
+     "moveScriptChooseScript",
      11139256,
      972,
      1
     ],
     [
-     "func_00A9FC88",
+     "moveScriptSetRange",
      11140232,
      520,
      1
@@ -5226,7 +5226,7 @@
      1
     ],
     [
-     "func_00AA00F8",
+     "roboBattleStartup",
      11141368,
      1368,
      1
@@ -5244,7 +5244,7 @@
      1
     ],
     [
-     "func_00AA0910",
+     "roboBattleMainLoop",
      11143440,
      668,
      1
@@ -5316,7 +5316,7 @@
      1
     ],
     [
-     "func_00AA0FC0",
+     "roboPlayerMoveFromPad",
      11145152,
      712,
      1
@@ -5484,7 +5484,7 @@
      1
     ],
     [
-     "func_00AA1928",
+     "roboOrderCursorKey",
      11147560,
      96,
      1
@@ -5568,7 +5568,7 @@
      1
     ],
     [
-     "func_00AA1FA0",
+     "roboOrderBuild",
      11149216,
      708,
      1
@@ -5610,7 +5610,7 @@
      1
     ],
     [
-     "func_00AA2698",
+     "roboActorLoadModelResources",
      11151000,
      772,
      1
@@ -5622,7 +5622,7 @@
      1
     ],
     [
-     "func_00AA2A30",
+     "roboActorBindGameOverEntry",
      11151920,
      856,
      1
@@ -5640,7 +5640,7 @@
      1
     ],
     [
-     "func_00AA2EC8",
+     "roboActorSteerTowardTarget",
      11153096,
      1140,
      1
@@ -5658,7 +5658,7 @@
      1
     ],
     [
-     "func_00AA33D0",
+     "roboActorDrawTurnDebug",
      11154384,
      456,
      1
@@ -5778,7 +5778,7 @@
      1
     ],
     [
-     "func_00AA3EF8",
+     "roboActorMountWeapon",
      11157240,
      896,
      1
@@ -5922,7 +5922,7 @@
      1
     ],
     [
-     "func_00AA4EB0",
+     "roboDeadseqUpdateUnit",
      11161264,
      712,
      1
@@ -6102,7 +6102,7 @@
      1
     ],
     [
-     "func_00AA69A8",
+     "roboModeRollWait",
      11168168,
      96,
      1
@@ -6174,7 +6174,7 @@
      1
     ],
     [
-     "func_00AA6E88",
+     "roboKeyEntryValue",
      11169416,
      128,
      1
@@ -6234,7 +6234,7 @@
      1
     ],
     [
-     "func_00AA74F0",
+     "roboAttackSeqUpdateMoveVectors",
      11171056,
      496,
      1
@@ -6294,7 +6294,7 @@
      1
     ],
     [
-     "func_00AA7C28",
+     "combatSessionBeginCommand",
      11172904,
      120,
      1
@@ -6372,13 +6372,13 @@
      1
     ],
     [
-     "func_00AA8620",
+     "roboAttackSeqApplyHit",
      11175456,
      668,
      1
     ],
     [
-     "func_00AA88C0",
+     "roboAttackSeqDamageHit",
      11176128,
      896,
      1
@@ -6408,7 +6408,7 @@
      1
     ],
     [
-     "func_00AA8E30",
+     "roboAttackSeqPlaceActors",
      11177520,
      1800,
      1
@@ -6426,25 +6426,25 @@
      1
     ],
     [
-     "func_00AA9608",
+     "roboAttackSeqPlayActionEntry",
      11179528,
      720,
      1
     ],
     [
-     "func_00AA98D8",
+     "roboAttackSeqStartEffects",
      11180248,
      788,
      1
     ],
     [
-     "func_00AA9BF0",
+     "roboAttackSeqUpdateMotion",
      11181040,
      1284,
      1
     ],
     [
-     "func_00AAA0F8",
+     "roboAttackSeqUpdateTargets",
      11182328,
      1084,
      1
@@ -6462,7 +6462,7 @@
      1
     ],
     [
-     "func_00AAA690",
+     "roboAttackSeqStartNextRound",
      11183760,
      880,
      1
@@ -6510,13 +6510,13 @@
      1
     ],
     [
-     "func_00AAB400",
+     "roboAttackSeqRetargetPlayer",
      11187200,
      552,
      1
     ],
     [
-     "func_00AAB628",
+     "roboAttackSeqOutcomeCode",
      11187752,
      156,
      1
@@ -6540,7 +6540,7 @@
      1
     ],
     [
-     "func_00AAB820",
+     "armedTriggerSetMode",
      11188256,
      936,
      1
@@ -6582,7 +6582,7 @@
      1
     ],
     [
-     "func_00AABE68",
+     "queueExecuteCurrent",
      11189864,
      792,
      1
@@ -6726,7 +6726,7 @@
      1
     ],
     [
-     "func_00AACA68",
+     "roboAgedEntriesFlagClear",
      11192936,
      16,
      1
@@ -6882,7 +6882,7 @@
      1
     ],
     [
-     "func_00AAD2A0",
+     "battleSourceCallbacksRun",
      11195040,
      260,
      1
@@ -6900,13 +6900,13 @@
      1
     ],
     [
-     "func_00AAD490",
+     "roboActorStartEntry",
      11195536,
      292,
      1
     ],
     [
-     "func_00AAD5B8",
+     "battleSourceEntryEnd",
      11195832,
      132,
      1
@@ -6924,7 +6924,7 @@
      1
     ],
     [
-     "func_00AAD680",
+     "battleMenuIsOpen",
      11196032,
      44,
      1
@@ -6966,7 +6966,7 @@
      1
     ],
     [
-     "func_00AAD7F8",
+     "battleActorMotionSubmit",
      11196408,
      364,
      1
@@ -7014,37 +7014,37 @@
      1
     ],
     [
-     "func_00AADBA0",
+     "battleEntryInfoFromOwner",
      11197344,
      160,
      1
     ],
     [
-     "func_00AADC40",
+     "battleEntryInfoFromActor",
      11197504,
      348,
      1
     ],
     [
-     "func_00AADDA0",
+     "battleMenuCommandRun",
      11197856,
      220,
      1
     ],
     [
-     "func_00AADE80",
+     "battleActiveRecordsRebuild",
      11198080,
      324,
      1
     ],
     [
-     "func_00AADFC8",
+     "battleSourceRecordCommitPending",
      11198408,
      120,
      1
     ],
     [
-     "func_00AAE040",
+     "battleSourceMarkUnitSlots",
      11198528,
      144,
      1
@@ -7056,7 +7056,7 @@
      1
     ],
     [
-     "func_00AAE158",
+     "battleSourceRecordClearSlots",
      11198808,
      124,
      1
@@ -7104,67 +7104,67 @@
      1
     ],
     [
-     "func_00AAE318",
+     "battleActionMenuOpen",
      11199256,
      644,
      1
     ],
     [
-     "func_00AAE5A0",
+     "battleActionTextRecordUpdate",
      11199904,
      288,
      1
     ],
     [
-     "func_00AAE6C0",
+     "roboTargetSelectByPad",
      11200192,
      756,
      1
     ],
     [
-     "func_00AAE9B8",
+     "battleCommandMenuBuild",
      11200952,
      188,
      1
     ],
     [
-     "func_00AAEA78",
+     "battleCommandMenuPadStep",
      11201144,
      516,
      1
     ],
     [
-     "func_00AAEC80",
+     "battleModeMenuOpen",
      11201664,
      296,
      1
     ],
     [
-     "func_00AAEDA8",
+     "battleRestartMenuPadStep",
      11201960,
      316,
      1
     ],
     [
-     "func_00AAEEE8",
+     "battleKeyMenuOpen",
      11202280,
      456,
      1
     ],
     [
-     "func_00AAF0B0",
+     "battleQueueRestartPadStep",
      11202736,
      332,
      1
     ],
     [
-     "func_00AAF200",
+     "battleReadySlotMenuOpen",
      11203072,
      360,
      1
     ],
     [
-     "func_00AAF368",
+     "battleActionKindPadStep",
      11203432,
      580,
      1
@@ -7176,25 +7176,25 @@
      1
     ],
     [
-     "func_00AAF690",
+     "battleActionTargetPadStep",
      11204240,
      644,
      1
     ],
     [
-     "func_00AAF918",
+     "battleStateTableBuild",
      11204888,
      584,
      1
     ],
     [
-     "func_00AAFB60",
+     "battleStrategyPadStep",
      11205472,
      360,
      1
     ],
     [
-     "func_00AAFCC8",
+     "battleEntryHandlerSelect",
      11205832,
      72,
      1
@@ -7224,7 +7224,7 @@
      1
     ],
     [
-     "func_00AAFDF0",
+     "battleTextRecordAppend",
      11206128,
      200,
      1
@@ -7236,13 +7236,13 @@
      1
     ],
     [
-     "func_00AAFF88",
+     "battleEntryStateFlush",
      11206536,
      72,
      1
     ],
     [
-     "func_00AAFFD0",
+     "battleTextRecordAppendTemplate",
      11206608,
      248,
      1
@@ -7254,7 +7254,7 @@
      1
     ],
     [
-     "func_00AB0180",
+     "battleUnitSnapshotFill",
      11207040,
      336,
      1
@@ -7266,7 +7266,7 @@
      1
     ],
     [
-     "func_00AB0350",
+     "battleTargetPickByDirection",
      11207504,
      888,
      1
@@ -7284,13 +7284,13 @@
      1
     ],
     [
-     "func_00AB0768",
+     "battleAnyReadySlotHasItems",
      11208552,
      84,
      1
     ],
     [
-     "func_00AB07C0",
+     "battleActorIsSelectable",
      11208640,
      52,
      1
@@ -7302,37 +7302,37 @@
      1
     ],
     [
-     "func_00AB0868",
+     "roboPosPlaceRow",
      11208808,
      708,
      1
     ],
     [
-     "func_00AB0B30",
+     "roboPosRollDistance",
      11209520,
      180,
      1
     ],
     [
-     "func_00AB0BE8",
+     "roboPosActorDistance",
      11209704,
      188,
      1
     ],
     [
-     "func_00AB0CA8",
+     "roboPosNearestEnemySlot",
      11209896,
      224,
      1
     ],
     [
-     "func_00AB0D88",
+     "roboPosRecordFor",
      11210120,
      404,
      1
     ],
     [
-     "func_00AB0F20",
+     "roboPosBaseDistance",
      11210528,
      88,
      1
@@ -7344,13 +7344,13 @@
      1
     ],
     [
-     "func_00AB1010",
+     "roboPosCollectUnits",
      11210768,
      240,
      1
     ],
     [
-     "func_00AB1100",
+     "roboPosLayoutBattle",
      11211008,
      436,
      1
@@ -7392,13 +7392,13 @@
      1
     ],
     [
-     "func_00AB1470",
+     "battleFileLoadNew",
      11211888,
      252,
      1
     ],
     [
-     "func_00AB1570",
+     "battleFileLoadInto",
      11212144,
      240,
      1
@@ -7452,13 +7452,13 @@
      1
     ],
     [
-     "func_00AB17B0",
+     "battleResourceRetain",
      11212720,
      208,
      1
     ],
     [
-     "func_00AB1880",
+     "battleResourceRelease",
      11212928,
      148,
      1
@@ -7536,25 +7536,25 @@
      1
     ],
     [
-     "func_00AB1AE8",
+     "roboScriptEnqueueRequest",
      11213544,
      152,
      1
     ],
     [
-     "func_00AB1B80",
+     "roboScriptWeaponCommandFlags",
      11213696,
      196,
      1
     ],
     [
-     "func_00AB1C48",
+     "roboThinkForUnit",
      11213896,
      88,
      1
     ],
     [
-     "func_00AB1CA0",
+     "roboActorIsAlive",
      11213984,
      80,
      1
@@ -7566,7 +7566,7 @@
      1
     ],
     [
-     "func_00AB1D58",
+     "roboActorCompareActiveMode",
      11214168,
      104,
      1
@@ -7578,13 +7578,13 @@
      1
     ],
     [
-     "func_00AB1E28",
+     "roboActorCompareHitRate",
      11214376,
      104,
      1
     ],
     [
-     "func_00AB1E90",
+     "roboActorComparePhysAttack",
      11214480,
      104,
      1
@@ -7602,19 +7602,19 @@
      1
     ],
     [
-     "func_00AB2000",
+     "roboScriptNativeNoOp",
      11214848,
      116,
      1
     ],
     [
-     "func_00AB2078",
+     "roboScriptNativeAddPoints",
      11214968,
      204,
      1
     ],
     [
-     "func_00AB2148",
+     "roboScriptNativeStopWait",
      11215176,
      64,
      1
@@ -7644,13 +7644,13 @@
      1
     ],
     [
-     "func_00AB2370",
+     "roboScriptNativeFindByKey",
      11215728,
      220,
      1
     ],
     [
-     "func_00AB2450",
+     "roboMethodSearchTarget",
      11215952,
      1312,
      1
@@ -7662,7 +7662,7 @@
      1
     ],
     [
-     "func_00AB2A18",
+     "roboScriptNativeSetUnitIndex",
      11217432,
      216,
      1
@@ -7674,13 +7674,13 @@
      1
     ],
     [
-     "func_00AB2B60",
+     "roboScriptNativeCanStartMode",
      11217760,
      144,
      1
     ],
     [
-     "func_00AB2BF0",
+     "roboScriptNativeModeActive",
      11217904,
      144,
      1
@@ -7716,7 +7716,7 @@
      1
     ],
     [
-     "func_00AB2E90",
+     "roboScriptFirstLivingPartyIndex",
      11218576,
      172,
      1
@@ -7734,7 +7734,7 @@
      1
     ],
     [
-     "func_00AB2FC0",
+     "roboVmSetVoiceOrigin",
      11218880,
      116,
      1
@@ -7782,13 +7782,13 @@
      1
     ],
     [
-     "func_00AB3240",
+     "roboDebugLog",
      11219520,
      128,
      1
     ],
     [
-     "func_00AB32C0",
+     "roboThinkActor",
      11219648,
      540,
      1
@@ -7800,7 +7800,7 @@
      1
     ],
     [
-     "func_00AB34E8",
+     "roboCollectSideTargets",
      11220200,
      220,
      1
@@ -7818,7 +7818,7 @@
      1
     ],
     [
-     "func_00AB3618",
+     "roboCollectAffordableWeapons",
      11220504,
      224,
      1
@@ -7830,7 +7830,7 @@
      1
     ],
     [
-     "func_00AB3780",
+     "roboLevelDeltaChance",
      11220864,
      220,
      1
@@ -7848,7 +7848,7 @@
      1
     ],
     [
-     "func_00AB3948",
+     "roboFindOwnedStatId",
      11221320,
      164,
      1
@@ -7860,19 +7860,19 @@
      1
     ],
     [
-     "func_00AB3A30",
+     "roboQueueWeaponCommands",
      11221552,
      428,
      1
     ],
     [
-     "func_00AB3BE0",
+     "roboQueueRandomWeapon",
      11221984,
      228,
      1
     ],
     [
-     "func_00AB3CC8",
+     "roboQueueAttackRoll",
      11222216,
      552,
      1
@@ -7884,7 +7884,7 @@
      1
     ],
     [
-     "func_00AB3FE0",
+     "roboAverageHitThreshold",
      11223008,
      296,
      1
@@ -7902,13 +7902,13 @@
      1
     ],
     [
-     "func_00AB42C0",
+     "roboHitRollBestTarget",
      11223744,
      536,
      1
     ],
     [
-     "func_00AB44D8",
+     "roboActorRollOwnedBonus",
      11224280,
      316,
      1
@@ -7920,25 +7920,25 @@
      1
     ],
     [
-     "func_00AB4738",
+     "roboPickRandomTarget",
      11224888,
      172,
      1
     ],
     [
-     "func_00AB47E8",
+     "roboPickActiveTarget",
      11225064,
      228,
      1
     ],
     [
-     "func_00AB48D0",
+     "roboPickTargetByRank",
      11225296,
      204,
      1
     ],
     [
-     "func_00AB49A0",
+     "roboSelectTargetByMode",
      11225504,
      280,
      1
@@ -7950,13 +7950,13 @@
      1
     ],
     [
-     "func_00AB4B10",
+     "roboBattleFlowStep",
      11225872,
      448,
      1
     ],
     [
-     "func_00AB4CD0",
+     "roboBattleFlowSetSoundActive",
      11226320,
      188,
      1
@@ -7968,7 +7968,7 @@
      1
     ],
     [
-     "func_00AB4D98",
+     "roboBattleFlowAnimaBonusStep",
      11226520,
      828,
      1
@@ -7998,7 +7998,7 @@
      1
     ],
     [
-     "func_00AB5270",
+     "roboBattleFlowChargeNext",
      11227760,
      372,
      1
@@ -8022,25 +8022,25 @@
      1
     ],
     [
-     "func_00AB54C0",
+     "roboBattleFlowPlayerWin",
      11228352,
      580,
      1
     ],
     [
-     "func_00AB5708",
+     "roboBattleFlowPlayerLose",
      11228936,
      456,
      1
     ],
     [
-     "func_00AB58D0",
+     "roboBattleFlowPlayerEscape",
      11229392,
      300,
      1
     ],
     [
-     "func_00AB5A00",
+     "roboBattleFlowAdvanceToLimits",
      11229696,
      260,
      1
@@ -8052,7 +8052,7 @@
      1
     ],
     [
-     "func_00AB5BA8",
+     "roboBattleFlowEndTurnUnits",
      11230120,
      164,
      1
@@ -8070,25 +8070,25 @@
      1
     ],
     [
-     "func_00AB5D10",
+     "roboBattleFlowDeadWaitStart",
      11230480,
      208,
      1
     ],
     [
-     "func_00AB5DE0",
+     "roboBattleFlowDeadWaitTick",
      11230688,
      188,
      1
     ],
     [
-     "func_00AB5EA0",
+     "roboBattleFlowSelectEndState",
      11230880,
      364,
      1
     ],
     [
-     "func_00AB6010",
+     "roboBattleFlowReserveUnits",
      11231248,
      468,
      1
@@ -8112,49 +8112,49 @@
      1
     ],
     [
-     "func_00AB6298",
+     "roboScriptIndexRowGet",
      11231896,
      80,
      1
     ],
     [
-     "func_00AB62E8",
+     "roboScriptSecondArgResolve",
      11231976,
      180,
      1
     ],
     [
-     "func_00AB63A0",
+     "roboScriptThirdArgResolve",
      11232160,
      188,
      1
     ],
     [
-     "func_00AB6460",
+     "roboScriptSlotStart",
      11232352,
      136,
      1
     ],
     [
-     "func_00AB64E8",
+     "roboBattleFirstTwoFind",
      11232488,
      188,
      1
     ],
     [
-     "func_00AB65A8",
+     "roboScriptPairSoundPlay",
      11232680,
      260,
      1
     ],
     [
-     "func_00AB66B0",
+     "roboNameEntryGet",
      11232944,
      44,
      1
     ],
     [
-     "func_00AB66E0",
+     "roboNameListGet",
      11232992,
      44,
      1
@@ -8178,13 +8178,13 @@
      1
     ],
     [
-     "func_00AB6770",
+     "fixedListAppend",
      11233136,
      108,
      1
     ],
     [
-     "func_00AB67E0",
+     "fixedListAddUnique",
      11233248,
      92,
      1
@@ -8196,37 +8196,37 @@
      1
     ],
     [
-     "func_00AB6848",
+     "battleStudiosCamerasReset",
      11233352,
      236,
      1
     ],
     [
-     "func_00AB6938",
+     "battleSoundWorkSetup",
      11233592,
      180,
      1
     ],
     [
-     "func_00AB69F0",
+     "debugInit",
      11233776,
      336,
      1
     ],
     [
-     "func_00AB6B40",
+     "debugExit",
      11234112,
      172,
      1
     ],
     [
-     "func_00AB6BF0",
+     "battleStartupRosterUpdate",
      11234288,
      308,
      1
     ],
     [
-     "func_00AB6D28",
+     "battleStudioHoldApply",
      11234600,
      1016,
      1
@@ -8250,7 +8250,7 @@
      1
     ],
     [
-     "func_00AB7210",
+     "debugUnitsHpToOne",
      11235856,
      160,
      1
@@ -8274,7 +8274,7 @@
      1
     ],
     [
-     "func_00AB73F0",
+     "battleUnitsCheckAndSendTiming",
      11236336,
      96,
      1
@@ -8310,7 +8310,7 @@
      1
     ],
     [
-     "func_00AB74D0",
+     "studioTimerSampleAverage",
      11236560,
      96,
      1
@@ -8322,13 +8322,13 @@
      1
     ],
     [
-     "func_00AB7538",
+     "debugMainLoop",
      11236664,
      784,
      1
     ],
     [
-     "func_00AB7848",
+     "debugResidentReload",
      11237448,
      160,
      1
@@ -24864,7 +24864,7 @@
      2
     ],
     [
-     "func_00168380",
+     "soundVoiceGetLevel",
      1475456,
      56,
      2
@@ -25524,7 +25524,7 @@
      2
     ],
     [
-     "func_00169F58",
+     "soundVoiceSetSampleCallback",
      1482584,
      76,
      2
@@ -30786,13 +30786,13 @@
      2
     ],
     [
-     "func_00187BD8",
+     "xglCdArcDirectoryWalk",
      1604568,
      592,
      2
     ],
     [
-     "func_00187E28",
+     "xglCdArcFileFind",
      1605160,
      800,
      2
@@ -31362,7 +31362,7 @@
      2
     ],
     [
-     "func_0018EC68",
+     "soundStopChannel",
      1633384,
      132,
      2
@@ -31422,7 +31422,7 @@
      2
     ],
     [
-     "func_0018F118",
+     "soundChannelLookup",
      1634584,
      120,
      2
@@ -31932,19 +31932,19 @@
      2
     ],
     [
-     "func_001936A8",
+     "assertFailedWithFormat",
      1652392,
      72,
      2
     ],
     [
-     "func_001936F0",
+     "debugLogSourcePosition",
      1652464,
      64,
      2
     ],
     [
-     "func_00193730",
+     "assertWarnFormatted",
      1652528,
      60,
      2
@@ -31974,7 +31974,7 @@
      2
     ],
     [
-     "func_00193850",
+     "sdvSetCameraPadOverride",
      1652816,
      48,
      2
@@ -32580,13 +32580,13 @@
      2
     ],
     [
-     "func_00197168",
+     "xglWrapAngleSigned",
      1667432,
      124,
      2
     ],
     [
-     "func_001971E8",
+     "xglWrapAnglePositive",
      1667560,
      124,
      2
@@ -32598,13 +32598,13 @@
      2
     ],
     [
-     "func_00197328",
+     "xglDirectionToRotation",
      1667880,
      168,
      2
     ],
     [
-     "func_001973D0",
+     "xglWithinTolerance",
      1668048,
      40,
      2
@@ -32670,7 +32670,7 @@
      2
     ],
     [
-     "func_001975C8",
+     "xglLightSetDefaults",
      1668552,
      696,
      2
@@ -32784,7 +32784,7 @@
      2
     ],
     [
-     "func_00198E48",
+     "xglLightPackDebugSpot",
      1674824,
      464,
      2
@@ -32796,7 +32796,7 @@
      2
     ],
     [
-     "func_00199030",
+     "xglLightPackDebugDirectional",
      1675312,
      276,
      2
@@ -32892,13 +32892,13 @@
      2
     ],
     [
-     "func_00199BE0",
+     "xglRenderCopyDisplayToWork",
      1678304,
      256,
      2
     ],
     [
-     "func_00199CE0",
+     "xglRenderVSyncCallback",
      1678560,
      156,
      2
@@ -32916,7 +32916,7 @@
      2
     ],
     [
-     "func_00199FE8",
+     "xglRenderBuildDrawEnv",
      1679336,
      512,
      2
@@ -32988,7 +32988,7 @@
      2
     ],
     [
-     "func_0019A7C0",
+     "xglRenderBuildMovieFrame",
      1681344,
      828,
      2
@@ -33042,7 +33042,7 @@
      2
     ],
     [
-     "func_0019AC98",
+     "xglRenderMovieModeSwitch",
      1682584,
      316,
      2
@@ -33408,7 +33408,7 @@
      2
     ],
     [
-     "func_0019CF80",
+     "debugDrawChar",
      1691520,
      1144,
      2
@@ -33444,7 +33444,7 @@
      2
     ],
     [
-     "func_0019D990",
+     "nmlFrameClearGrey",
      1694096,
      612,
      2
@@ -33462,7 +33462,7 @@
      2
     ],
     [
-     "func_0019DF00",
+     "nmlFrameClearBlack",
      1695488,
      580,
      2
@@ -34080,13 +34080,13 @@
      2
     ],
     [
-     "func_001A0ED0",
+     "pxyDrawSlotSortBatch",
      1707728,
      620,
      2
     ],
     [
-     "func_001A1140",
+     "pxyDrawSlotAppendBatch",
      1708352,
      160,
      2
@@ -34134,7 +34134,7 @@
      2
     ],
     [
-     "func_001A3638",
+     "pxyModelEnqueue",
      1717816,
      1880,
      2
@@ -34248,7 +34248,7 @@
      2
     ],
     [
-     "func_001AA1B0",
+     "pxyRenderModelBatches",
      1745328,
      976,
      2
@@ -35340,7 +35340,7 @@
      2
     ],
     [
-     "func_001B5C68",
+     "gameOverGetEntry",
      1793128,
      176,
      2
@@ -35424,7 +35424,7 @@
      2
     ],
     [
-     "func_001B6118",
+     "xglCdReadQueueContains",
      1794328,
      272,
      2
@@ -35544,7 +35544,7 @@
      2
     ],
     [
-     "func_001B6DA0",
+     "xcKeyRecordName",
      1797536,
      116,
      2
@@ -40440,7 +40440,7 @@
      2
     ],
     [
-     "func_001E9F48",
+     "sefKeyTableSetMode",
      2006856,
      124,
      2
@@ -40458,7 +40458,7 @@
      2
     ],
     [
-     "func_001EA050",
+     "sefEffectObjectIsFlagged",
      2007120,
      84,
      2
@@ -47322,7 +47322,7 @@
      2
     ],
     [
-     "func_00245C70",
+     "GtestActorStep",
      2382960,
      880,
      2
@@ -49026,7 +49026,7 @@
      2
     ],
     [
-     "func_0025A600",
+     "MMathCubicBSplinePoint",
      2467328,
      284,
      2
@@ -49752,7 +49752,7 @@
      2
     ],
     [
-     "func_0025CD08",
+     "textSubmitIndexOrRandomEntry",
      2477320,
      148,
      2
@@ -49770,7 +49770,7 @@
      2
     ],
     [
-     "func_0025CE58",
+     "battleCameraResetFacing",
      2477656,
      220,
      2
@@ -49800,13 +49800,13 @@
      2
     ],
     [
-     "func_0025D0B8",
+     "textSubmitBandEntryWithFallback1500",
      2478264,
      120,
      2
     ],
     [
-     "func_0025D130",
+     "textSubmitBandEntryWithFallback1830",
      2478384,
      160,
      2
@@ -49842,7 +49842,7 @@
      2
     ],
     [
-     "func_0025D2D8",
+     "battleCameraSetupSpecialMove",
      2478808,
      132,
      2
@@ -49878,7 +49878,7 @@
      2
     ],
     [
-     "func_0025D518",
+     "battleChatterPlay",
      2479384,
      208,
      2
@@ -50454,7 +50454,7 @@
      2
     ],
     [
-     "func_00260FD0",
+     "cameraBlockLoadSources",
      2494416,
      128,
      2
@@ -50604,7 +50604,7 @@
      2
     ],
     [
-     "func_00262278",
+     "segmentTableSelect",
      2499192,
      320,
      2
@@ -50634,7 +50634,7 @@
      2
     ],
     [
-     "func_00262970",
+     "segmentRecordSetPoint",
      2500976,
      156,
      2
@@ -50646,7 +50646,7 @@
      2
     ],
     [
-     "func_00262AD0",
+     "segmentEndpointKey",
      2501328,
      940,
      2
@@ -51252,7 +51252,7 @@
      2
     ],
     [
-     "func_00265CB0",
+     "scriptCameraSetOffset",
      2514096,
      192,
      2
@@ -51318,7 +51318,7 @@
      2
     ],
     [
-     "func_002660B8",
+     "objectAdvanceAlongPath",
      2515128,
      336,
      2
@@ -51690,7 +51690,7 @@
      2
     ],
     [
-     "func_00268938",
+     "textMeasureLines",
      2525496,
      236,
      2
@@ -51780,7 +51780,7 @@
      2
     ],
     [
-     "func_00269280",
+     "followSlotTagsDraw",
      2527872,
      728,
      2
@@ -52116,7 +52116,7 @@
      2
     ],
     [
-     "func_0026A878",
+     "textStepLayout",
      2533496,
      528,
      2
@@ -52386,9 +52386,15 @@
      2
     ],
     [
-     "func_0026C620",
+     "movieEffectReset",
      2541088,
-     64,
+     24,
+     2
+    ],
+    [
+     "movieEffectSlotsClear",
+     2541112,
+     40,
      2
     ],
     [
@@ -52800,13 +52806,13 @@
      2
     ],
     [
-     "func_0026F370",
+     "singletonPulseFrameWrite",
      2552688,
      908,
      2
     ],
     [
-     "func_0026F700",
+     "singletonInsetFrameWrite",
      2553600,
      612,
      2
@@ -52818,37 +52824,43 @@
      2
     ],
     [
-     "func_0026F9B0",
+     "singletonFadePacketFromAmount",
      2554288,
-     192,
+     80,
      2
     ],
     [
-     "func_0026FA70",
+     "singletonFadePacketAppend",
+     2554368,
+     112,
+     2
+    ],
+    [
+     "singletonFontTexturePrepare",
      2554480,
      92,
      2
     ],
     [
-     "func_0026FAD0",
+     "singletonIdBoxWrite",
      2554576,
      1364,
      2
     ],
     [
-     "func_00270028",
+     "singletonIdQuadWrite",
      2555944,
      960,
      2
     ],
     [
-     "func_002703E8",
+     "singletonBoxCommandSend",
      2556904,
      504,
      2
     ],
     [
-     "func_002705E0",
+     "singletonIdQuadPacketWrite",
      2557408,
      364,
      2
@@ -52860,7 +52872,7 @@
      2
     ],
     [
-     "func_00270C88",
+     "singletonBackdropPacketSend",
      2559112,
      1528,
      2
@@ -52920,7 +52932,7 @@
      2
     ],
     [
-     "func_00271780",
+     "singletonIdOverlayWrite",
      2561920,
      1444,
      2
@@ -53124,7 +53136,7 @@
      2
     ],
     [
-     "func_00273308",
+     "packetSpanAdvance",
      2568968,
      432,
      2
@@ -53280,7 +53292,7 @@
      2
     ],
     [
-     "func_00274108",
+     "scratchBatchAppendText",
      2572552,
      968,
      2
@@ -53310,7 +53322,7 @@
      2
     ],
     [
-     "func_00274C08",
+     "scratchBatchAppendFade",
      2575368,
      1128,
      2
@@ -53412,7 +53424,7 @@
      2
     ],
     [
-     "func_00276E40",
+     "segmentFindPath",
      2584128,
      2260,
      2
@@ -53460,13 +53472,13 @@
      2
     ],
     [
-     "func_00278010",
+     "trackProbeActorStep",
      2588688,
      1200,
      2
     ],
     [
-     "func_002784C0",
+     "pointContactProbe",
      2589888,
      2340,
      2
@@ -53508,13 +53520,13 @@
      2
     ],
     [
-     "func_00279370",
+     "pointSegmentsTick",
      2593648,
      540,
      2
     ],
     [
-     "func_00279590",
+     "pointSegmentInit",
      2594192,
      920,
      2
@@ -53688,7 +53700,7 @@
      2
     ],
     [
-     "func_0027A8C0",
+     "slotRunCallbacks",
      2599104,
      444,
      2
@@ -53802,7 +53814,7 @@
      2
     ],
     [
-     "func_0027B128",
+     "slotReclaimChannel",
      2601256,
      156,
      2
@@ -54150,7 +54162,7 @@
      2
     ],
     [
-     "func_0027D360",
+     "actorSteerTowardTarget",
      2610016,
      164,
      2
@@ -54216,7 +54228,7 @@
      2
     ],
     [
-     "func_0027E0F8",
+     "slideSweepSlotPush",
      2613496,
      1016,
      2
@@ -54240,7 +54252,7 @@
      2
     ],
     [
-     "func_0027E838",
+     "actorSlideMove",
      2615352,
      1360,
      2
@@ -54666,7 +54678,7 @@
      2
     ],
     [
-     "func_00284F50",
+     "motionProbeTest",
      2641744,
      1460,
      2
@@ -54762,7 +54774,7 @@
      2
     ],
     [
-     "func_002863F8",
+     "pathGridFindExitCentroid",
      2647032,
      1064,
      2
@@ -55620,7 +55632,7 @@
      2
     ],
     [
-     "func_0028A608",
+     "effectTestMenuRun",
      2663944,
      568,
      2
@@ -55806,7 +55818,7 @@
      2
     ],
     [
-     "func_0028D2C8",
+     "actorDrawShadowByType",
      2675400,
      124,
      2
@@ -55908,7 +55920,7 @@
      2
     ],
     [
-     "func_0028DE30",
+     "actorSuppressFogThisFrame",
      2678320,
      12,
      2
@@ -58620,7 +58632,7 @@
      2
     ],
     [
-     "func_002AB8D8",
+     "ringCursorMove",
      2799832,
      100,
      2
@@ -58656,7 +58668,7 @@
      2
     ],
     [
-     "func_002ABB48",
+     "sceneWordBlockReset",
      2800456,
      40,
      2
@@ -58716,7 +58728,7 @@
      2
     ],
     [
-     "func_002AC328",
+     "mrPackModeAAppendRecords",
      2802472,
      132,
      2
@@ -58734,13 +58746,13 @@
      2
     ],
     [
-     "func_002AC498",
+     "mrPackModeBAppendLatchRecords",
      2802840,
      136,
      2
     ],
     [
-     "func_002AC520",
+     "mrPackModeBAppendWideRecords",
      2802976,
      140,
      2
@@ -58794,19 +58806,19 @@
      2
     ],
     [
-     "func_002ACA80",
+     "vpadActionEntriesSet",
      2804352,
      48,
      2
     ],
     [
-     "func_002ACAB0",
+     "vpadChannelsSetEnabled",
      2804400,
      52,
      2
     ],
     [
-     "func_002ACAE8",
+     "vpadSetSubMode",
      2804456,
      256,
      2
@@ -58848,7 +58860,7 @@
      2
     ],
     [
-     "func_002ACD50",
+     "sceneSetFlagClearsPlanes",
      2805072,
      80,
      2
@@ -59256,7 +59268,7 @@
      2
     ],
     [
-     "func_002AFA68",
+     "hudSlotPanelsDraw",
      2816616,
      3252,
      2
@@ -59748,7 +59760,7 @@
      2
     ],
     [
-     "func_002B8188",
+     "planeGroupFrameIndicatorDraw",
      2851208,
      1352,
      2
@@ -59778,7 +59790,7 @@
      2
     ],
     [
-     "func_002B8C38",
+     "sceneWindowSlotsSync",
      2853944,
      484,
      2
@@ -59856,7 +59868,7 @@
      2
     ],
     [
-     "func_002B9F60",
+     "sceneWindowAdvance",
      2858848,
      256,
      2
@@ -59970,7 +59982,7 @@
      2
     ],
     [
-     "func_002BB450",
+     "effectPoolModeSet",
      2864208,
      152,
      2
@@ -60072,7 +60084,7 @@
      2
     ],
     [
-     "func_002BD160",
+     "screenProbeIsOnScreen",
      2871648,
      172,
      2
@@ -60180,7 +60192,7 @@
      2
     ],
     [
-     "func_002BE480",
+     "hudGaugeBarDraw",
      2876544,
      1788,
      2
@@ -60384,7 +60396,7 @@
      2
     ],
     [
-     "func_002C2630",
+     "digitReadoutDraw",
      2893360,
      1928,
      2
@@ -60408,7 +60420,7 @@
      2
     ],
     [
-     "func_002C3590",
+     "seVoiceTextStart",
      2897296,
      212,
      2
@@ -60948,7 +60960,7 @@
      2
     ],
     [
-     "func_002C8128",
+     "seScriptBankScan",
      2916648,
      872,
      2
@@ -61704,19 +61716,19 @@
      2
     ],
     [
-     "func_002CD4D8",
+     "decodeNameRowsFill",
      2938072,
      436,
      2
     ],
     [
-     "func_002CD690",
+     "decodeCounterSpanUpdate",
      2938512,
      316,
      2
     ],
     [
-     "func_002CD7D0",
+     "decodeDetailRowsFill",
      2938832,
      480,
      2
@@ -61770,7 +61782,7 @@
      2
     ],
     [
-     "func_002CE7E0",
+     "decodeSoundObjectUpdate",
      2942944,
      484,
      2
@@ -61842,7 +61854,7 @@
      2
     ],
     [
-     "func_002CF1A0",
+     "xglImageUploadHalves",
      2945440,
      676,
      2
@@ -61944,7 +61956,7 @@
      2
     ],
     [
-     "func_002D0828",
+     "njPlaneDrawFontCellQuad",
      2951208,
      1376,
      2
@@ -62058,7 +62070,7 @@
      2
     ],
     [
-     "func_002D2FA8",
+     "njPlaneDrawRangeIndicator",
      2961320,
      1140,
      2
@@ -62490,7 +62502,7 @@
      2
     ],
     [
-     "func_002D6978",
+     "njStringReset",
      2976120,
      92,
      2
@@ -62538,7 +62550,7 @@
      2
     ],
     [
-     "func_002D6AA8",
+     "njStringSetTint",
      2976424,
      120,
      2
@@ -62550,13 +62562,13 @@
      2
     ],
     [
-     "func_002D6B28",
+     "njStringCountLines",
      2976552,
      120,
      2
     ],
     [
-     "func_002D6BA0",
+     "njStringLayoutAll",
      2976672,
      112,
      2
@@ -62574,37 +62586,37 @@
      2
     ],
     [
-     "func_002D8358",
+     "njStringDraw",
      2982744,
      256,
      2
     ],
     [
-     "func_002D8458",
+     "njStringDrawStyle",
      2983000,
      624,
      2
     ],
     [
-     "func_002D86C8",
+     "njStringDrawLine",
      2983624,
      524,
      2
     ],
     [
-     "func_002D88D8",
+     "njStringDrawNumber",
      2984152,
      296,
      2
     ],
     [
-     "func_002D8A00",
+     "njStringDrawIcons",
      2984448,
      304,
      2
     ],
     [
-     "func_002D8B30",
+     "njStringResetWindow",
      2984752,
      92,
      2
@@ -62640,7 +62652,7 @@
      2
     ],
     [
-     "func_002D8C80",
+     "njStringSetTintB",
      2985088,
      120,
      2
@@ -62676,13 +62688,13 @@
      2
     ],
     [
-     "func_002DAA08",
+     "njStringDrawWindow",
      2992648,
      1244,
      2
     ],
     [
-     "func_002DAEE8",
+     "njStringDrawWindowIcons",
      2993896,
      408,
      2
@@ -62694,7 +62706,7 @@
      2
     ],
     [
-     "func_002DB120",
+     "eventViewerTestOpen",
      2994464,
      80,
      2
@@ -62706,43 +62718,43 @@
      2
     ],
     [
-     "func_002DB1D0",
+     "eventViewerTestStepMenu",
      2994640,
      160,
      2
     ],
     [
-     "func_002DB270",
+     "eventViewerTestDrawMenu",
      2994800,
      416,
      2
     ],
     [
-     "func_002DB410",
+     "eventViewerTestSetup",
      2995216,
      860,
      2
     ],
     [
-     "func_002DB770",
+     "eventViewerTestExit",
      2996080,
      152,
      2
     ],
     [
-     "func_002DB808",
+     "eventViewerTestFrame",
      2996232,
      280,
      2
     ],
     [
-     "func_002DB920",
+     "eventViewerTestInput",
      2996512,
      940,
      2
     ],
     [
-     "counterNoop",
+     "seVoiceCounterNoop",
      2997456,
      8,
      2
@@ -62772,7 +62784,7 @@
      2
     ],
     [
-     "func_002DBD80",
+     "seVoiceEnvelopePanelOpen",
      2997632,
      368,
      2
@@ -62784,7 +62796,7 @@
      2
     ],
     [
-     "func_002DBF28",
+     "seVoiceEnvelopeBarsDraw",
      2998056,
      344,
      2
@@ -62796,13 +62808,13 @@
      2
     ],
     [
-     "func_002DC0A0",
+     "seVoiceEnvelopeRowsInit",
      2998432,
      152,
      2
     ],
     [
-     "func_002DC138",
+     "seVoiceEnvelopePanelInit",
      2998584,
      436,
      2
@@ -62814,19 +62826,19 @@
      2
     ],
     [
-     "func_002DC3D0",
+     "seVoiceEnvelopeCountActive",
      2999248,
      116,
      2
     ],
     [
-     "func_002DC448",
+     "seVoiceEnvelopeObjectsUpdate",
      2999368,
      340,
      2
     ],
     [
-     "func_002DC5A0",
+     "seVoiceEnvelopeRowsRefresh",
      2999712,
      500,
      2
@@ -62838,13 +62850,13 @@
      2
     ],
     [
-     "func_002DC860",
+     "seVoiceEnvelopeRowsDraw",
      3000416,
      212,
      2
     ],
     [
-     "func_002DC938",
+     "seVoiceEnvelopePanelDraw",
      3000632,
      992,
      2
@@ -62880,7 +62892,7 @@
      2
     ],
     [
-     "func_002DCDB8",
+     "seVoiceEnvelopeObjectPlace",
      3001784,
      184,
      2
@@ -62898,13 +62910,13 @@
      2
     ],
     [
-     "func_002DCE80",
+     "seVoiceEnvelopeRowDraw",
      3001984,
      964,
      2
     ],
     [
-     "func_002DD248",
+     "seVoiceEnvelopeHeaderDraw",
      3002952,
      592,
      2
@@ -62916,7 +62928,7 @@
      2
     ],
     [
-     "func_002DD4A8",
+     "panelStateReset",
      3003560,
      324,
      2
@@ -62934,19 +62946,19 @@
      2
     ],
     [
-     "func_002DD600",
+     "panelEntryRefresh",
      3003904,
      908,
      2
     ],
     [
-     "func_002DD990",
+     "panelDecodeUpdate",
      3004816,
      1644,
      2
     ],
     [
-     "func_002DE000",
+     "panelVoiceListAdvance",
      3006464,
      612,
      2
@@ -62964,7 +62976,7 @@
      2
     ],
     [
-     "func_002DE2A8",
+     "panelRecordInit",
      3007144,
      528,
      2
@@ -62976,19 +62988,19 @@
      2
     ],
     [
-     "func_002DE4C8",
+     "panelVoiceLoopStep",
      3007688,
      412,
      2
     ],
     [
-     "func_002DE668",
+     "panelRecordTextSet",
      3008104,
      288,
      2
     ],
     [
-     "func_002DE788",
+     "panelSlotDraw",
      3008392,
      1040,
      2
@@ -63006,13 +63018,13 @@
      2
     ],
     [
-     "func_002DEC98",
+     "panelSlotStringsRefresh",
      3009688,
      892,
      2
     ],
     [
-     "func_002DF018",
+     "panelBlockDraw",
      3010584,
      788,
      2
@@ -63030,13 +63042,13 @@
      2
     ],
     [
-     "func_002DF350",
+     "panelBoxSubmitGs",
      3011408,
      1300,
      2
     ],
     [
-     "func_002DF868",
+     "panelCellLabelDraw",
      3012712,
      312,
      2
@@ -63048,7 +63060,7 @@
      2
     ],
     [
-     "func_002DFA28",
+     "panelFramePlace",
      3013160,
      484,
      2
@@ -63060,19 +63072,19 @@
      2
     ],
     [
-     "func_002DFD48",
+     "panelJpegPathBuild",
      3013960,
      252,
      2
     ],
     [
-     "func_002DFE48",
+     "decodeFindKeyRow",
      3014216,
      108,
      2
     ],
     [
-     "func_002DFEB8",
+     "decodeIdInList",
      3014328,
      68,
      2
@@ -63108,13 +63120,13 @@
      2
     ],
     [
-     "func_002E00B8",
+     "decodeCountStreamRecords",
      3014840,
      212,
      2
     ],
     [
-     "func_002E0190",
+     "decodeReadMvdRecord",
      3015056,
      360,
      2
@@ -63126,13 +63138,13 @@
      2
     ],
     [
-     "func_002E0368",
+     "decodeSetSlotRow",
      3015528,
      140,
      2
     ],
     [
-     "func_002E03F8",
+     "decodeSetupPlanes",
      3015672,
      656,
      2
@@ -63144,13 +63156,13 @@
      2
     ],
     [
-     "func_002E06C0",
+     "decodeRefreshSlotList",
      3016384,
      404,
      2
     ],
     [
-     "func_002E0858",
+     "decodeDrawViewer",
      3016792,
      580,
      2
@@ -63168,7 +63180,7 @@
      2
     ],
     [
-     "func_002E0B68",
+     "decodeRefreshResultActor",
      3017576,
      192,
      2
@@ -63192,7 +63204,7 @@
      2
     ],
     [
-     "func_002E0D40",
+     "decodeReleaseActor",
      3018048,
      84,
      2
@@ -63228,7 +63240,7 @@
      2
     ],
     [
-     "func_002E0EE0",
+     "decodeLoadSlotResources",
      3018464,
      496,
      2
@@ -63246,19 +63258,19 @@
      2
     ],
     [
-     "func_002E1158",
+     "decodeLinkResources",
      3019096,
      424,
      2
     ],
     [
-     "func_002E1300",
+     "decodeActorSetup",
      3019520,
      292,
      2
     ],
     [
-     "func_002E1428",
+     "decodeStepVoiceCounter",
      3019816,
      112,
      2
@@ -63270,19 +63282,19 @@
      2
     ],
     [
-     "func_002E1520",
+     "decodeRaySphereHit",
      3020064,
      468,
      2
     ],
     [
-     "func_002E16F8",
+     "decodeSaveCamera",
      3020536,
      128,
      2
     ],
     [
-     "func_002E1778",
+     "decodeInitViewerCamera",
      3020664,
      304,
      2
@@ -63294,19 +63306,19 @@
      2
     ],
     [
-     "func_002E1DE0",
+     "decodeRestoreCamera",
      3022304,
      80,
      2
     ],
     [
-     "func_002E1E30",
+     "decodeDrawCounters",
      3022384,
      904,
      2
     ],
     [
-     "func_002E21B8",
+     "decodeSetLightSet",
      3023288,
      748,
      2
@@ -63318,13 +63330,13 @@
      2
     ],
     [
-     "func_002E24B8",
+     "decodeDrawTitles",
      3024056,
      544,
      2
     ],
     [
-     "func_002E26D8",
+     "decodeRebuildSlotGrid",
      3024600,
      456,
      2
@@ -63342,31 +63354,31 @@
      2
     ],
     [
-     "func_002E28C8",
+     "timingPanelsInit",
      3025096,
      832,
      2
     ],
     [
-     "func_002E2C08",
+     "timingRowsRefresh",
      3025928,
      584,
      2
     ],
     [
-     "func_002E2E50",
+     "timingActiveRowsCount",
      3026512,
      112,
      2
     ],
     [
-     "func_002E2EC0",
+     "timingFrameUpdate",
      3026624,
      1036,
      2
     ],
     [
-     "func_002E32D0",
+     "timingPanelDraw",
      3027664,
      1356,
      2
@@ -63378,7 +63390,7 @@
      2
     ],
     [
-     "func_002E3850",
+     "sceneEnter",
      3029072,
      340,
      2
@@ -63396,7 +63408,7 @@
      2
     ],
     [
-     "func_002E39D0",
+     "cursorReset",
      3029456,
      68,
      2
@@ -63420,7 +63432,7 @@
      2
     ],
     [
-     "func_002E3A60",
+     "cursorFrameUpdate",
      3029600,
      548,
      2
@@ -63432,7 +63444,7 @@
      2
     ],
     [
-     "func_002E3D60",
+     "sceneDispatchFrame",
      3030368,
      788,
      2
@@ -63444,13 +63456,13 @@
      2
     ],
     [
-     "func_002E4090",
+     "packAppendCallsModeA",
      3031184,
      100,
      2
     ],
     [
-     "func_002E40F8",
+     "packAppendCallsModeB",
      3031288,
      100,
      2
@@ -63462,7 +63474,7 @@
      2
     ],
     [
-     "func_002E4178",
+     "packSetModeAndArm",
      3031416,
      244,
      2
@@ -63474,7 +63486,7 @@
      2
     ],
     [
-     "func_002E4290",
+     "sceneSlotRecordApply",
      3031696,
      644,
      2
@@ -63522,13 +63534,13 @@
      2
     ],
     [
-     "func_002E45D0",
+     "packDispatchUpdate",
      3032528,
      148,
      2
     ],
     [
-     "func_002E4668",
+     "planeRingSetup",
      3032680,
      400,
      2
@@ -63540,55 +63552,55 @@
      2
     ],
     [
-     "func_002E4820",
+     "planeRingSetFlag0001",
      3033120,
      52,
      2
     ],
     [
-     "func_002E4858",
+     "planeRingSetFlagGroup",
      3033176,
      320,
      2
     ],
     [
-     "func_002E4998",
+     "planeRingSetFlag0002",
      3033496,
      52,
      2
     ],
     [
-     "func_002E49D0",
+     "planeRingSetFlag0008",
      3033552,
      52,
      2
     ],
     [
-     "func_002E4A08",
+     "planeRingSetFlag0010",
      3033608,
      80,
      2
     ],
     [
-     "func_002E4A58",
+     "planeRingSetFlag0020",
      3033688,
      52,
      2
     ],
     [
-     "func_002E4A90",
+     "planeRingSetFlag0040",
      3033744,
      52,
      2
     ],
     [
-     "func_002E4AC8",
+     "planeRingSetFlag0080",
      3033800,
      52,
      2
     ],
     [
-     "func_002E4B00",
+     "planeRingSetFlag0100",
      3033856,
      80,
      2
@@ -63600,7 +63612,7 @@
      2
     ],
     [
-     "func_002E4B68",
+     "slotUsedFlagsClearAll",
      3033960,
      64,
      2
@@ -63618,19 +63630,19 @@
      2
     ],
     [
-     "func_002E4E38",
+     "planeRingInit",
      3034680,
      460,
      2
     ],
     [
-     "func_002E5008",
+     "planeRingResetStrings",
      3035144,
      432,
      2
     ],
     [
-     "func_002E51B8",
+     "planeRingSetOrigin",
      3035576,
      40,
      2
@@ -63642,31 +63654,31 @@
      2
     ],
     [
-     "func_002E51F0",
+     "planeRingUpdateSpans",
      3035632,
      1196,
      2
     ],
     [
-     "func_002E56A0",
+     "planeRingDrawCursor",
      3036832,
      612,
      2
     ],
     [
-     "func_002E5908",
+     "planeRingSubmitFrame",
      3037448,
      1352,
      2
     ],
     [
-     "func_002E5E50",
+     "planeRingSubmitSpanSprite",
      3038800,
      300,
      2
     ],
     [
-     "func_002E5F80",
+     "planeRingSubmitRows",
      3039104,
      968,
      2
@@ -63690,7 +63702,7 @@
      2
     ],
     [
-     "func_002E63B0",
+     "valueTableStorePrefix",
      3040176,
      192,
      2
@@ -63756,7 +63768,7 @@
      2
     ],
     [
-     "func_002E6580",
+     "layoutDrawCounterBox",
      3040640,
      552,
      2
@@ -63798,13 +63810,13 @@
      2
     ],
     [
-     "func_002E6880",
+     "layoutDrawCaptionBox",
      3041408,
      312,
      2
     ],
     [
-     "func_002E69B8",
+     "planeRingSetFlag2000",
      3041720,
      52,
      2
@@ -68646,7 +68658,7 @@
      2
     ],
     [
-     "func_003098D0",
+     "__fixunssfdi",
      3184848,
      296,
      2
@@ -68694,7 +68706,7 @@
      2
     ],
     [
-     "func_00309EE0",
+     "dpmul",
      3186400,
      684,
      2
@@ -68730,7 +68742,7 @@
      2
     ],
     [
-     "func_0030A4E0",
+     "dptofp",
      3187936,
      84,
      2
@@ -69024,7 +69036,7 @@
      2
     ],
     [
-     "func_0030D308",
+     "qsort",
      3199752,
      2540,
      2
@@ -69138,7 +69150,7 @@
      2
     ],
     [
-     "func_0030E3D0",
+     "strcat",
      3204048,
      300,
      2

@@ -1,3 +1,4 @@
+/* header_harvest: hand-maintained (no TU of the harvest generates it; the sources include it directly). */
 #ifndef SCE_SIF_H
 #define SCE_SIF_H
 

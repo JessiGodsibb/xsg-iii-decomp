@@ -130,7 +130,6 @@ void unitSetStatusBits(BattleActor *actor, s32 mask)
 
 }
 
-
 /* Starts the motion on the actor's motion actor and on those weapons in members that have
  * rsrc[XAct_Rsrc_XAP], then sets the end action and the chain motion. The float must be the third parameter: with it
  * last the wrappers below swap two saved registers (12 words). Codegen device: motionEndMargin is cleared before
@@ -142,7 +141,7 @@ s32 battleActorStartMotion(BattleActor *actor, s32 mode, float channelValue, s32
 
   if (actor->battleUnit == 0 || actor->battleUnit->motionActor == 0)
   {
-    func_001936A8("RACTOR(pRobo)", "robo_motion.euc.c", 0x82, "%s:%d", callerFile, callerLine);
+    assertFailedWithFormat("RACTOR(pRobo)", "robo_motion.euc.c", 0x82, "%s:%d", callerFile, callerLine);
   }
   unitClearStatusBits(actor, -2);
   unitSetStatusBits(actor, 2);
@@ -150,7 +149,7 @@ s32 battleActorStartMotion(BattleActor *actor, s32 mode, float channelValue, s32
   {
     /* JP: 緊急事態＞XHRが無い!! %d bic:%d name:%s
      * EN: Emergency: XHR is missing!! %d bic:%d name:%s */
-    func_001936A8("RACTOR(pRobo)->rsrc[XAct_Rsrc_XHR]", "robo_motion.euc.c", 0x8C, "\266\333\265\336\273\366\302\326\241\344XHR\244\254\314\265\244\244!! %d bic:%d name:%s",
+    assertFailedWithFormat("RACTOR(pRobo)->rsrc[XAct_Rsrc_XHR]", "robo_motion.euc.c", 0x8C, "\266\333\265\336\273\366\302\326\241\344XHR\244\254\314\265\244\244!! %d bic:%d name:%s",
                   roboBattleUnitSlot(actor), actor->battleKey, actor->messageParam);
   }
   XenoActorSetChannelValue(battleActorMotionActor(actor), channelValue);
@@ -164,7 +163,7 @@ s32 battleActorStartMotion(BattleActor *actor, s32 mode, float channelValue, s32
       {
         /* JP: XAPはあるのにXHRが無い!! %d bic:%d name:%s
          * EN: XAP is present but XHR is missing!! %d bic:%d name:%s */
-        func_001936A8("RWEAPON(pRobo,i)->rsrc[XAct_Rsrc_XHR]", "robo_motion.euc.c", 0x94, "XAP\244\317\244\242\244\353\244\316\244\313XHR\244\254\314\265\244\244!! %d bic:%d name:%s",
+        assertFailedWithFormat("RWEAPON(pRobo,i)->rsrc[XAct_Rsrc_XHR]", "robo_motion.euc.c", 0x94, "XAP\244\317\244\242\244\353\244\316\244\313XHR\244\254\314\265\244\244!! %d bic:%d name:%s",
                       roboBattleUnitSlot(actor), actor->battleKey, actor->messageParam);
       }
       XenoActorSetMode(actor->members[memberIndex], mode);
@@ -186,7 +185,7 @@ void battleActorStartExtMotion(BattleActor *actor, const char *callerFile, int c
 
   if (actor->battleUnit == 0 || actor->battleUnit->motionActor == 0)
   {
-    func_001936A8("RACTOR(pRobo)", "robo_motion.euc.c", 0xA9, "%s:%d", callerFile, callerLine);
+    assertFailedWithFormat("RACTOR(pRobo)", "robo_motion.euc.c", 0xA9, "%s:%d", callerFile, callerLine);
   }
   unitClearStatusBits(actor, -2);
   unitSetStatusBits(actor, 2);
@@ -194,12 +193,12 @@ void battleActorStartExtMotion(BattleActor *actor, const char *callerFile, int c
   {
     /* JP: 緊急事態＞XHRが無い!! %d bic:%d name:%s
      * EN: Emergency: XHR is missing!! %d bic:%d name:%s */
-    func_001936A8("RACTOR(pRobo)->rsrc[XAct_Rsrc_XHR]", "robo_motion.euc.c", 0xB3, "\266\333\265\336\273\366\302\326\241\344XHR\244\254\314\265\244\244!! %d bic:%d name:%s",
+    assertFailedWithFormat("RACTOR(pRobo)->rsrc[XAct_Rsrc_XHR]", "robo_motion.euc.c", 0xB3, "\266\333\265\336\273\366\302\326\241\344XHR\244\254\314\265\244\244!! %d bic:%d name:%s",
                   roboBattleUnitSlot(actor), actor->battleKey, actor->messageParam);
   }
   if (battleActorMotionActor(actor)->rsrc[XAct_Rsrc_5] == 0)
   {
-    func_001936A8("RACTOR(pRobo)->rsrc[XAct_Rsrc_XAP_Ext1]", "robo_motion.euc.c", 0xB4, "bic:%d name:%s", actor->battleKey,
+    assertFailedWithFormat("RACTOR(pRobo)->rsrc[XAct_Rsrc_XAP_Ext1]", "robo_motion.euc.c", 0xB4, "bic:%d name:%s", actor->battleKey,
                   actor->messageParam);
   }
   XenoActorSetChannelValue(battleActorMotionActor(actor), channelValue);
@@ -221,7 +220,7 @@ s32 battleActorStartMotionLoop(BattleActor *actor, s32 mode, float channelValue,
 {
   if (actor->battleUnit == 0 || actor->battleUnit->motionActor == 0)
   {
-    func_001936A8("RACTOR(pRobo)", "robo_motion.euc.c", 0xCA, "%s:%d", callerFile, callerLine);
+    assertFailedWithFormat("RACTOR(pRobo)", "robo_motion.euc.c", 0xCA, "%s:%d", callerFile, callerLine);
   }
   return battleActorStartMotion(actor, mode, channelValue, 0, BATTLE_MOTION_END_LOOP, callerFile, callerLine);
 }
@@ -230,7 +229,7 @@ s32 battleActorStartMotionHold(BattleActor *actor, s32 mode, float channelValue,
 {
   if (actor->battleUnit == 0 || actor->battleUnit->motionActor == 0)
   {
-    func_001936A8("RACTOR(pRobo)", "robo_motion.euc.c", 0xD2, "%s:%d", callerFile, callerLine);
+    assertFailedWithFormat("RACTOR(pRobo)", "robo_motion.euc.c", 0xD2, "%s:%d", callerFile, callerLine);
   }
   return battleActorStartMotion(actor, mode, channelValue, 0, BATTLE_MOTION_END_HOLD, callerFile, callerLine);
 }
@@ -240,12 +239,148 @@ s32 battleActorStartMotionChain(BattleActor *actor, s32 mode, float channelValue
 {
   if (actor->battleUnit == 0 || actor->battleUnit->motionActor == 0)
   {
-    func_001936A8("RACTOR(pRobo)", "robo_motion.euc.c", 0xDA, "%s:%d", callerFile, callerLine);
+    assertFailedWithFormat("RACTOR(pRobo)", "robo_motion.euc.c", 0xDA, "%s:%d", callerFile, callerLine);
   }
   return battleActorStartMotion(actor, mode, channelValue, chainMotion, BATTLE_MOTION_END_CHAIN, callerFile, callerLine);
 }
 
-INCLUDE_ASM("asm/nonmatchings/ov02/robo_motion", battleActorStateSet);
+s32 battleActorIsReady(BattleActor *actor);
+
+/* Sets actorState to nextActorState and starts that state's motion: states 13..19 hold motion nextActorState+6, states 20..26
+ * chain to motion nextActorState-1; the rest are the cases of the switch. The channel value is 5.0 while the old state is 7..12. */
+void battleActorStateSet(BattleActor *actor, int nextActorState, const char *callerFile, int callerLine)
+{
+  float channelValue = (actor->actorState >= 7 && actor->actorState <= 12) ? 5.0f : 0.0f;
+
+  actor->actorState = nextActorState;
+  if (nextActorState >= 13 && nextActorState <= 19)
+  {
+    battleActorStartMotionHold(actor, nextActorState + 6, 0.0f, callerFile, callerLine);
+  }
+  else if (nextActorState >= 20 && nextActorState <= 26)
+  {
+    battleActorStartMotionChain(actor, nextActorState - 1, 5.0f, 2, callerFile, callerLine);
+  }
+  else if ((unsigned int)nextActorState <= 34)
+  {
+    switch (nextActorState)
+    {
+    case 1:
+      if (battleActorIsReady(actor))
+      {
+        battleActorStartMotionLoop(actor, 1, 0.0f, callerFile, callerLine);
+      }
+      else
+      {
+        battleActorStartMotionLoop(actor, 0, 0.0f, callerFile, callerLine);
+      }
+      break;
+    case 2:
+      if (battleActorIsReady(actor))
+      {
+        battleActorStartMotionLoop(actor, 1, 5.0f, callerFile, callerLine);
+      }
+      else
+      {
+        battleActorStartMotionLoop(actor, 0, 5.0f, callerFile, callerLine);
+      }
+      break;
+    /* kept: the case bodies stay separate (5, 3 and 11, 12): a merged label changes the emitted switch */
+    case 5:
+      battleActorStartMotionChain(actor, 7, 0.0f, 1, callerFile, callerLine);
+      break;
+    case 3:
+      battleActorStartMotionChain(actor, 7, 0.0f, 1, callerFile, callerLine);
+      break;
+    case 4:
+      if (battleActorIsReady(actor))
+      {
+        battleActorStartMotionChain(actor, 8, 0.0f, 2, callerFile, callerLine);
+      }
+      else
+      {
+        battleActorStartMotionChain(actor, 8, 0.0f, 1, callerFile, callerLine);
+      }
+      break;
+    case 6:
+      battleActorStartMotionHold(actor, 2, 0.0f, callerFile, callerLine);
+      break;
+    case 7:
+      battleActorStartMotionHold(actor, 3, channelValue, callerFile, callerLine);
+      break;
+    case 8:
+      battleActorStartMotionHold(actor, 4, channelValue, callerFile, callerLine);
+      break;
+    case 9:
+      battleActorStartMotionHold(actor, 5, channelValue, callerFile, callerLine);
+      break;
+    case 10:
+      battleActorStartMotionHold(actor, 6, channelValue, callerFile, callerLine);
+      break;
+    case 11:
+      battleActorStartMotionHold(actor, 3, channelValue, callerFile, callerLine);
+      break;
+    case 12:
+      battleActorStartMotionHold(actor, 3, channelValue, callerFile, callerLine);
+      break;
+    case 27:
+      battleActorStartExtMotion(actor, callerFile, callerLine, 0.0f);
+      break;
+    case 28:
+      if (battleActorIsReady(actor))
+      {
+        battleActorStartMotionChain(actor, 10, 0.0f, 2, callerFile, callerLine);
+      }
+      else
+      {
+        battleActorStartMotionChain(actor, 10, 0.0f, 1, callerFile, callerLine);
+      }
+      break;
+    case 29:
+      if (battleActorIsReady(actor))
+      {
+        battleActorStartMotionChain(actor, 14, 0.0f, 1, callerFile, callerLine);
+      }
+      else
+      {
+        battleActorStartMotionChain(actor, 11, 0.0f, 1, callerFile, callerLine);
+      }
+      break;
+    case 30:
+      if (battleActorIsReady(actor))
+      {
+        battleActorStartMotionChain(actor, 15, 0.0f, 1, callerFile, callerLine);
+      }
+      else
+      {
+        battleActorStartMotionChain(actor, 12, 0.0f, 1, callerFile, callerLine);
+      }
+      break;
+    case 31:
+      if (battleActorIsReady(actor))
+      {
+        battleActorStartMotionChain(actor, 16, 0.0f, 1, callerFile, callerLine);
+      }
+      else
+      {
+        battleActorStartMotionChain(actor, 13, 0.0f, 1, callerFile, callerLine);
+      }
+      break;
+    case 32:
+      battleActorStartMotionHold(actor, 17, 0.0f, callerFile, callerLine);
+      break;
+    case 0:
+    case 33:
+      break;
+    case 34:
+      /* kept: the do-while(0) body makes this call a jal with the shared epilogue (sibcall otherwise) */
+      do
+      {
+        battleActorStartMotionHold(actor, 6, 0.0f, callerFile, callerLine);
+      } while (0);
+    }
+  }
+}
 
 /* Resets the move script player, clears the state event flag and sets the target the actor moves to. */
 void battleActorStateReset(BattleActor *actor, const Vector4 *stateTarget)
@@ -255,7 +390,6 @@ void battleActorStateReset(BattleActor *actor, const Vector4 *stateTarget)
   actor->stateTarget = stateTarget;
   actor->facesScriptTarget = 0;
 }
-
 
 /* Runs the actor's move script: moves and turns the actor by it, changes the actor state with the script's motion and
  * ends states 6..12 when the script has finished; while facesScriptTarget is set, keeps the actor facing the script's target.
@@ -272,12 +406,12 @@ void battleActorUpdateMoveScript(BattleActor *actor)
   {
     if (moveScriptIsEnable(player) != 0 && actor->stateTarget != 0)
     {
-      if (func_00A9EF60(player, &scriptPosition) != 0)
+      if (moveScriptPositionFromKeys(player, &scriptPosition) != 0)
       {
         battleActorSetPosition(actor, &scriptPosition);
       }
       moveScriptUpdateVectors(player, &actor->position, &actor->rotation, actor->stateTarget);
-      if (func_00A9F190(player, &scriptPosition) != 0)
+      if (moveScriptRotationFromKeys(player, &scriptPosition) != 0)
       {
         scriptPosition.x = actor->rotation.x;
         battleActorSetRotation(actor, &scriptPosition);
@@ -292,7 +426,7 @@ void battleActorUpdateMoveScript(BattleActor *actor)
           }
         }
       }
-      else if (moveScriptIsAttackEnded(player) == 0 && func_00A9F4F0(player, &motionIndex) != 0)
+      else if (moveScriptIsAttackEnded(player) == 0 && moveScriptChooseMotion(player, &motionIndex) != 0)
       {
         scriptState = gMoveScriptActorStates[motionIndex];
         if (scriptState != 0 && actor->actorState != scriptState)

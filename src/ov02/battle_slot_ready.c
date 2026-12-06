@@ -6,9 +6,13 @@
 #include "ov02/battle_inventory.h"
 
 typedef signed char s8;
+
 typedef int s32;
+
 typedef float f32;
+
 typedef unsigned short u16;
+
 typedef unsigned char u8;
 
 /* Sort key read by entryCompareKey: a float at +4 of the entry. */
@@ -44,16 +48,40 @@ s32 slotGetReadyValue(s32 entryNumber, s32 *readyValue) {
     return isReady;
 }
 
-INCLUDE_ASM("asm/nonmatchings/ov02/battle_slot_ready", func_00AB0768);
+#include "ov02/robo.h"
+#include "main/battle_shared.h"
 
-INCLUDE_ASM("asm/nonmatchings/ov02/battle_slot_ready", func_00AB07C0);
+/* Returns 1 when some battle slot 1..64 is ready with a nonzero item count, else 0. */
+s32 battleAnyReadySlotHasItems(void) {
+    s32 slotNumber;
+    s32 readyValue;
+
+    for (slotNumber = 1; slotNumber < 65; slotNumber++) {
+        if (slotGetReadyValue(slotNumber, &readyValue) && readyValue > 0) {
+            return 1;
+        }
+    }
+    return 0;
+}
+
+/* Returns 1 unless gSbThreadBlock.threadFlags has bit 0x2 set or the actor's battle unit faces away
+ * (BATTLE_UNIT_FACING_AWAY). */
+s32 battleActorIsSelectable(BattleActor *actor) {
+    if (!(gSbThreadBlock.threadFlags & 2)) {
+        if (!(actor->battleUnit->targetingFlags & BATTLE_UNIT_FACING_AWAY)) {
+            return 1;
+        }
+    }
+    return 0;
+}
 
 void unitSetCommandTarget();
 
-/* Stores the stat value in the battle unit when the slot entry targets through commandArgA; always runs unitSetCommandTarget first. */
-void battleUnitSetStatValue(s32 battleUnit, s32 battleStatIndex, s32 battleStatValue) {
+/* Stores the stat value in the battle unit when the slot entry targets through commandArgA. unitSetCommandTarget
+ * always runs first. */
+void battleUnitSetStatValue(BattleActor *battleUnit, s32 battleStatIndex, s32 battleStatValue) {
     unitSetCommandTarget();
     if (battleSlotGet(battleStatIndex)->flags & BATTLE_SLOT_TARGETS_ARG_A) {
-        battleActorStoreAndRefresh((BattleActor *) battleUnit, battleStatValue);
+        battleActorStoreAndRefresh(battleUnit, battleStatValue);
     }
 }

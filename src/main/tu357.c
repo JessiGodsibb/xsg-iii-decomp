@@ -2,7 +2,7 @@
 #include "main/tu174.h"
 #include "main/tu175.h"
 
-void func_002DB120(void);
+void eventViewerTestOpen(void);
 
 typedef int s32;
 #include "main/tu362.h"
@@ -10,17 +10,17 @@ typedef int s32;
 s32 seReturnFalse(void);
 void seNoop(void);
 void xglSleep(void);
-extern void (*D_00550F84)(void);
+extern void (*gRenderCallback)(void);
 
-/* Installs func_002DB120 as the pending-step hook and runs it until it returns non-zero,
+/* Installs eventViewerTestOpen as the pending-step hook and runs it until it returns non-zero,
    calling seReturnFalse/seNoop and xglSleep between tries. */
 void func_002AB950(void) {
     s32 hookResult;
 
-    D_00550F84 = func_002DB120;
+    gRenderCallback = eventViewerTestOpen;
     do {
         /* kept: the slot is declared void (*)(void) but the hook returns s32 */
-        hookResult = ((s32 (*)(void)) D_00550F84)();
+        hookResult = ((s32 (*)(void)) gRenderCallback)();
         if (seReturnFalse()) {
             seNoop();
         }
@@ -78,7 +78,7 @@ extern f32 sceneTimer;
 void mcModuleReset(void);
 void sceneFrameUpdate(void);
 void mcClearSetupStatus(void);
-void func_002ABB48(void);
+void sceneWordBlockReset(void);
 void sceneDrawLayers(void);
 void sceneFlagsClearSlots(void);
 void slotMenuPlanesReset(void);
@@ -148,7 +148,7 @@ void sceneSystemsInit(void)
     sceneSharedModeSet(0);
     sineWavesReset();
     sceneFrameUpdate();
-    func_002ABB48();
+    sceneWordBlockReset();
     gGameLoopCallbacks[0] = sceneDrawLayers;
 }
 
@@ -163,7 +163,7 @@ void sceneHookRunStep(void) {
 }
 
 /* Resets the scene word block at 0xF50..0xF70 to its start-of-scene values. */
-void func_002ABB48(void) {
+void sceneWordBlockReset(void) {
     gSceneState.sceneWordF5C = 1;
     gSceneState.counterB = 0;
     gSceneState.sceneWordF50 = 0;
@@ -337,7 +337,7 @@ void xglFontFlush(void);
 void xglFontDrawMaskedDefault(void);
 void xglFontDrawMaskedWith(s32 value);
 s32 xglFontGetAlphaScale(void);
-void xglFontSetAlphaScale(s32 value);
+void xglFontSetAlphaScale(s32 alphaScale);
 void slotSetWordA(s32 slot, s32 value);
 s32 slotGetWordA(s32 slot);
 void sceneDispatchGroupUpdate(void);
@@ -347,7 +347,7 @@ void effectPoolPlanePass(void);
 void fallbackSlotDraw(s32 mode);
 void effectPoolClearHeads(void);
 void mrPackTickModeBOff(void);
-void func_002AFA68(s32 mode);
+void hudSlotPanelsDraw(s32 mode);
 void slotPreviewsDraw(void);
 void menuWepSpPanelGlowDraw(s32 slot);
 void mrPackModeBDraw(void);
@@ -356,7 +356,7 @@ void drawGaugeMenuDraw(void);
 void auxSlotMarkerTexts(void);
 void planeSlotsDraw(void);
 void markerSlotTexts(void);
-void func_002C2630(void);
+void digitReadoutDraw(void);
 void seVoiceSlotsRelease(void);
 void seVoiceCursorDrawStatusPanel(s32 mode);
 void seVoiceUpdate(void);
@@ -404,7 +404,7 @@ void sceneDrawLayers(void) {
     if ((gSceneState.sceneFlags & 0x1) != 0 && gSceneState.mask != 0) {
         mrPackTickModeBOff();
     }
-    func_002AFA68(0);
+    hudSlotPanelsDraw(0);
     if ((gSceneState.sceneFlags & 0x2000) != 0 && gSceneState.mask != 0) {
         slotPreviewsDraw();
     }
@@ -434,7 +434,7 @@ void sceneDrawLayers(void) {
         planeSlotsDraw();
         markerSlotTexts();
     }
-    func_002C2630();
+    digitReadoutDraw();
     if ((gSceneState.sceneFlags & 0x10) != 0 && gSceneState.mask != 0) {
         s32 savedAlpha = xglFontGetAlphaScale();
         xglFontSetAlphaScale((u8) gSceneState.sceneWordF58);
@@ -489,7 +489,7 @@ void mrPackClearPendingFlag(void);
 void mrPackModeAAppendEntry(PackCall *call);
 
 /* Calls mrPackModeAAppendEntry for each PackQuad record, passing a PackCall built from it. */
-void func_002AC328(PackQuad *records, s32 count) {
+void mrPackModeAAppendRecords(PackQuad *records, s32 count) {
     PackCall call;
     s32 i;
 
@@ -565,7 +565,7 @@ void mrPackClearStatusLatch(void);
 void mrPackModeBAppendEntry(void *call);
 
 /* Calls mrPackModeBAppendEntry for each record, passing a PackCallLatch built from it with a cleared status latch. */
-void func_002AC498(PackLatchRecord *records, s32 count) {
+void mrPackModeBAppendLatchRecords(PackLatchRecord *records, s32 count) {
     PackCallLatch call;
     s32 i;
 
@@ -599,7 +599,7 @@ typedef struct PackCallWide {
 } PackCallWide;
 
 /* Calls mrPackModeBAppendEntry for each PackRecord5, passing a PackCallWide built from it. */
-void func_002AC520(PackRecord5 *records, s32 count) {
+void mrPackModeBAppendWideRecords(PackRecord5 *records, s32 count) {
     PackCallWide call;
     s32 i;
 
@@ -795,7 +795,7 @@ void counterSetNonNegative(s32 counterAmount) {
 }
 
 /* Sets or clears flag 0x2000 and stores bitOn in headWord. */
-void func_002ACA80(s32 bitOn) {
+void vpadActionEntriesSet(s32 bitOn) {
     if (bitOn != 0) {
         gSceneState.sceneFlags |= 0x2000;
     } else {
@@ -805,7 +805,7 @@ void func_002ACA80(s32 bitOn) {
 }
 
 /* Sets or clears flag 0x1. */
-void func_002ACAB0(s32 bitOn) {
+void vpadChannelsSetEnabled(s32 bitOn) {
     if (bitOn != 0) {
         gSceneState.sceneFlags |= 0x1;
         return;
@@ -816,7 +816,7 @@ void func_002ACAB0(s32 bitOn) {
 
 
 /* Sets or clears the 0x200/0x400/0x800 slot flag for mode 1..3; mode 4 sets or clears all three. */
-void func_002ACAE8(s32 mode, s32 bitOn) {
+void vpadSetSubMode(s32 mode, s32 bitOn) {
     if (mode == 4) {
         if (bitOn != 0) {
             gSceneState.sceneFlags |= 0xE00;
@@ -890,7 +890,7 @@ void stateFlag0020Set(s32 bitOn)
     gSceneState.sceneFlags &= 0xFFDF;
 }
 
-void func_002BB450(s32 enable);
+void effectPoolModeSet(s32 enable);
 
 void stateFlag0040Set(s32 bitOn)
 {
@@ -900,7 +900,7 @@ void stateFlag0040Set(s32 bitOn)
         return;
     }
     gSceneState.sceneFlags &= 0xFFBF;
-    func_002BB450(bitOn);
+    effectPoolModeSet(bitOn);
 }
 
 void stateFlag0080Set(s32 bitOn)
@@ -914,7 +914,7 @@ void stateFlag0080Set(s32 bitOn)
 }
 
 /* Sets flag 0x100; clearing it also runs planeSlotsReset. */
-void func_002ACD50(s32 bitOn) {
+void sceneSetFlagClearsPlanes(s32 bitOn) {
     if (bitOn != 0) {
         gSceneState.sceneFlags |= 0x100;
         return;

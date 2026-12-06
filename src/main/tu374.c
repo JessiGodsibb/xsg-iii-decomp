@@ -19,7 +19,7 @@ typedef struct SeVoiceState {
     f32 y;                              /* +0x04: -1.0f until set */
     u8 unk_08[0x10 - 0x08];
     u8 planeHostState[0x110 - 0x10];          /* +0x10: passed to planeHostInit, planeHostSetWordE0 and planeHostSetWordE4 */
-    u8 voiceEntry[0x210 - 0x110];       /* +0x110: passed to njStringSetCounter and func_002D8358 */
+    u8 voiceEntry[0x210 - 0x110];       /* +0x110: passed to njStringSetCounter and njStringDraw */
     s32 unk_210;
     u8 *textSource;                     /* the text seVoiceLayoutText lays out */
     u8 *textNext;                       /* the text after the last voice mark */
@@ -248,23 +248,23 @@ finish:
     return (maxLineWidth < lineWidth) ? lineWidth : maxLineWidth;
 }
 
-void func_002D6978(u8 *text);
-void func_002D6AA8(u8 *text, u64 color);
+void njStringReset(u8 *text);
+void njStringSetTint(u8 *text, u64 color);
 void njStringSetZoom(u8 *text, s32 zoomX, s32 zoomY);
 void njStringSetFlags(u8 *text, s32 styleFlags);
 void njStringSetPosition(u8 *text, f32 x, f32 y);
 
 /* Starts a voice text at (x, y): stores the requested x and the placement, clamps a negative x to 0 for the box,
  * lays out the box strings and points the text source at textSource. */
-void func_002C3590(s32 x, s32 y, u8 *textSource) {
+void seVoiceTextStart(s32 x, s32 y, u8 *textSource) {
     gVoiceState.requestedX = x;
     gVoiceState.y = (f32) y;
     if (x < 0) {
         x = 0;
     }
     gVoiceState.x = (f32) x;
-    func_002D6978(gVoiceState.voiceEntry);
-    func_002D6AA8(gVoiceState.voiceEntry, 0x80808080);
+    njStringReset(gVoiceState.voiceEntry);
+    njStringSetTint(gVoiceState.voiceEntry, 0x80808080);
     njStringSetZoom(gVoiceState.voiceEntry, 15, 15);
     njStringSetFlags(gVoiceState.voiceEntry, 12);
     njStringSetPosition(gVoiceState.voiceEntry, gVoiceState.x + 15.0f, gVoiceState.y + 4.0f);
@@ -363,7 +363,7 @@ void seVoiceLayoutBox(void) {
 s32 seVoiceHeaderDraw(void *);
 s32 njPlaneSpawnPair(s32, s32, s8);
 s32 njStringSetCounter(void *, void *);
-s32 func_002D8358(void *);
+s32 njStringDraw(void *);
 
 s32 seVoiceUpdate(void)
 {
@@ -379,7 +379,7 @@ s32 seVoiceUpdate(void)
     seVoiceLayoutBox();
     seVoiceHeaderDraw(voiceState->planeHostState);
     njStringSetCounter(voiceEntry, voiceState->stringBuffer);
-    func_002D8358(voiceEntry);
+    njStringDraw(voiceEntry);
     voiceStatus = voiceState->voiceFlags[1];
     if (voiceStatus != 0)
     {
@@ -451,7 +451,7 @@ typedef struct SeVoiceLabel {
 } SeVoiceLabel;
 
 u8 *sceneLinkLookupEntry(s32 index);
-long long func_003098D0(f32 value);
+long long __fixunssfdi(f32 value);
 s32 njPlaneDrawTextRecordCentred(void *spec);
 
 /* Draws one voice label by kind: kinds 1 to 9 set the colour and the scene link text of a single line; kinds 10
@@ -551,36 +551,36 @@ void seVoiceLabelDraw(SeVoiceLabel label) {
         njPlaneDrawTextRecordCentred(&shadow);
         break;
     case 12:
-        func_002D6978(labelText[0]);
+        njStringReset(labelText[0]);
         njStringSetPosition(labelText[0], (f32) label.draw.x, (f32) label.draw.y);
-        func_002D6AA8(labelText[0], ((unsigned long long) func_003098D0(label.draw.alpha) << 24) | 0x808080);
+        njStringSetTint(labelText[0], ((unsigned long long) __fixunssfdi(label.draw.alpha) << 24) | 0x808080);
         njStringSetFlags(labelText[0], 0x88C);
         njStringSetCounter(labelText[0], sceneLinkLookupEntry(0x1c));
-        func_002D8358(labelText[0]);
+        njStringDraw(labelText[0]);
         break;
     case 13:
-        func_002D6978(labelText[1]);
+        njStringReset(labelText[1]);
         njStringSetPosition(labelText[1], (f32) label.draw.x, (f32) label.draw.y);
-        func_002D6AA8(labelText[1], ((unsigned long long) func_003098D0(label.draw.alpha) << 24) | 0x808080);
+        njStringSetTint(labelText[1], ((unsigned long long) __fixunssfdi(label.draw.alpha) << 24) | 0x808080);
         njStringSetFlags(labelText[1], 0x88C);
         njStringSetCounter(labelText[1], sceneLinkLookupEntry(0x1d));
-        func_002D8358(labelText[1]);
+        njStringDraw(labelText[1]);
         break;
     case 14:
-        func_002D6978(labelText[2]);
+        njStringReset(labelText[2]);
         njStringSetPosition(labelText[2], (f32) label.draw.x, (f32) label.draw.y);
-        func_002D6AA8(labelText[2], ((unsigned long long) func_003098D0(label.draw.alpha) << 24) | 0x808080);
+        njStringSetTint(labelText[2], ((unsigned long long) __fixunssfdi(label.draw.alpha) << 24) | 0x808080);
         njStringSetFlags(labelText[2], 0x88C);
         njStringSetCounter(labelText[2], sceneLinkLookupEntry(0x1e));
-        func_002D8358(labelText[2]);
+        njStringDraw(labelText[2]);
         break;
     case 15:
-        func_002D6978(labelText[3]);
+        njStringReset(labelText[3]);
         njStringSetPosition(labelText[3], (f32) label.draw.x, (f32) label.draw.y);
-        func_002D6AA8(labelText[3], ((unsigned long long) func_003098D0(label.draw.alpha) << 24) | 0x808080);
+        njStringSetTint(labelText[3], ((unsigned long long) __fixunssfdi(label.draw.alpha) << 24) | 0x808080);
         njStringSetFlags(labelText[3], 0x88C);
         njStringSetCounter(labelText[3], sceneLinkLookupEntry(0x1f));
-        func_002D8358(labelText[3]);
+        njStringDraw(labelText[3]);
         break;
     }
 }
@@ -1021,7 +1021,7 @@ void xglFontSetDigitStep(s32 step);
 s32 xglFontGetColorIndex(void);
 s32 xglFontGetStateMask(void);
 void xglFontSetColorIndex(s32 colorIndex);
-s32 func_002D6BA0(u8 *text);
+s32 njStringLayoutAll(u8 *text);
 void njStringSetAlpha(u8 *text, s32 alpha);
 void njPlaneSetMode(NjPlane *plane, s32 mode);
 void *func_00A84758(s32 characterId);
@@ -1094,11 +1094,11 @@ void seVoiceCursorDrawStatusPanel(s8 compact)
         lineOffset = 0;
     }
     kindName = 0;
-    func_002D6978(valueText);
+    njStringReset(valueText);
     njStringSetZoom(valueText, 15, 15);
     njStringSetAlpha(valueText, seVoiceCursor->alpha);
     njStringSetFlags(valueText, 0x80C);
-    func_002D6978(labelText);
+    njStringReset(labelText);
     njStringSetZoom(labelText, 15, 15);
     njStringSetAlpha(labelText, seVoiceCursor->alpha);
     njStringSetFlags(labelText, 0x80C);
@@ -1169,9 +1169,9 @@ void seVoiceCursorDrawStatusPanel(s8 compact)
     fontQueueRectTwoColors(frame, alpha << 24, 0, 0x1010);
 
     njStringSetPosition(valueText, SE_VOICE_LAYOUT_X(1), SE_VOICE_LAYOUT_Y(1));
-    func_002D6AA8(valueText, SE_VOICE_COLOR(0x808080));
+    njStringSetTint(valueText, SE_VOICE_COLOR(0x808080));
     njStringSetCounter(valueText, gFallbackSlotRecord.title);
-    func_002D8358(valueText);
+    njStringDraw(valueText);
 
     if (characterKindWord != 0) {
         s32 kindMask = *characterKindWord;
@@ -1195,40 +1195,40 @@ void seVoiceCursorDrawStatusPanel(s8 compact)
         }
     }
     njStringSetPosition(valueText, SE_VOICE_LAYOUT_X(11), SE_VOICE_LAYOUT_Y(11) + lineOffset);
-    func_002D6AA8(valueText, SE_VOICE_COLOR(0x808080));
+    njStringSetTint(valueText, SE_VOICE_COLOR(0x808080));
     njStringSetCounter(valueText, kindName);
-    func_002D8358(valueText);
+    njStringDraw(valueText);
 
     njStringSetPosition(labelText, SE_VOICE_LAYOUT_X(29), SE_VOICE_LAYOUT_Y(29));
-    func_002D6AA8(labelText, SE_VOICE_COLOR(0x545934));
+    njStringSetTint(labelText, SE_VOICE_COLOR(0x545934));
     njStringSetCounter(labelText, sceneLinkLookupEntry(0x2C));
-    func_002D8358(labelText);
+    njStringDraw(labelText);
 
     njStringSetPosition(valueText, SE_VOICE_LAYOUT_X(32), SE_VOICE_LAYOUT_Y(32));
-    func_002D6AA8(valueText, SE_VOICE_COLOR(0x545934));
+    njStringSetTint(valueText, SE_VOICE_COLOR(0x545934));
     njStringSetCounter(valueText, sceneLinkLookupEntry(0x2E));
-    func_002D8358(valueText);
+    njStringDraw(valueText);
     njStringSetPosition(valueText, SE_VOICE_LAYOUT_X(33), SE_VOICE_LAYOUT_Y(32));
-    func_002D6AA8(valueText, SE_VOICE_COLOR(0x545934));
+    njStringSetTint(valueText, SE_VOICE_COLOR(0x545934));
     njStringSetCounter(valueText, sceneLinkLookupEntry(0x30));
-    func_002D8358(valueText);
+    njStringDraw(valueText);
     njStringSetPosition(valueText, SE_VOICE_LAYOUT_X(32), SE_VOICE_LAYOUT_Y(33));
-    func_002D6AA8(valueText, SE_VOICE_COLOR(0x545934));
+    njStringSetTint(valueText, SE_VOICE_COLOR(0x545934));
     njStringSetCounter(valueText, sceneLinkLookupEntry(0x2F));
-    func_002D8358(valueText);
+    njStringDraw(valueText);
     njStringSetPosition(valueText, SE_VOICE_LAYOUT_X(33), SE_VOICE_LAYOUT_Y(33));
-    func_002D6AA8(valueText, SE_VOICE_COLOR(0x545934));
+    njStringSetTint(valueText, SE_VOICE_COLOR(0x545934));
     njStringSetCounter(valueText, sceneLinkLookupEntry(0x2D));
-    func_002D8358(valueText);
+    njStringDraw(valueText);
 
     njStringSetPosition(valueText, SE_VOICE_LAYOUT_X(31), SE_VOICE_LAYOUT_Y(31));
-    func_002D6AA8(valueText, SE_VOICE_COLOR(0x545934));
+    njStringSetTint(valueText, SE_VOICE_COLOR(0x545934));
     njStringSetCounter(valueText, sceneLinkLookupEntry(0x2D));
-    func_002D8358(valueText);
+    njStringDraw(valueText);
     njStringSetPosition(valueText, SE_VOICE_LAYOUT_X(31) + 55.0f, SE_VOICE_LAYOUT_Y(31));
-    func_002D6AA8(valueText, SE_VOICE_COLOR(0x808080));
+    njStringSetTint(valueText, SE_VOICE_COLOR(0x808080));
     njStringSetCounter(valueText, pageNames[seVoiceCursor->page]);
-    func_002D8358(valueText);
+    njStringDraw(valueText);
 
     if (characterStats != 0) {
         u8 missingName[2] = "-";
@@ -1239,18 +1239,18 @@ void seVoiceCursorDrawStatusPanel(s8 compact)
         }
         njStringSetZoom(valueText, 14, 14);
         njStringSetPosition(valueText, SE_VOICE_LAYOUT_X(26) + 16.0f, SE_VOICE_LAYOUT_Y(26) - 5.0f);
-        func_002D6AA8(valueText, SE_VOICE_COLOR(0x808080));
+        njStringSetTint(valueText, SE_VOICE_COLOR(0x808080));
         njStringSetCounter(valueText, itemName);
-        func_002D8358(valueText);
+        njStringDraw(valueText);
 
         itemName = commandStatByKind(characterStats->itemIndex[1] - 1, characterStats->itemVariant[1]);
         if (itemName == 0) {
             itemName = missingName;
         }
         njStringSetPosition(valueText, SE_VOICE_LAYOUT_X(27) + 16.0f, SE_VOICE_LAYOUT_Y(27) - 5.0f);
-        func_002D6AA8(valueText, SE_VOICE_COLOR(0x808080));
+        njStringSetTint(valueText, SE_VOICE_COLOR(0x808080));
         njStringSetCounter(valueText, itemName);
-        func_002D8358(valueText);
+        njStringDraw(valueText);
 
         if (compact == 0) {
             itemName = commandStatByKind(characterStats->itemIndex[2] - 1, characterStats->itemVariant[2]);
@@ -1258,9 +1258,9 @@ void seVoiceCursorDrawStatusPanel(s8 compact)
                 itemName = missingName;
             }
             njStringSetPosition(valueText, SE_VOICE_LAYOUT_X(28) + 16.0f, SE_VOICE_LAYOUT_Y(28) - 5.0f);
-            func_002D6AA8(valueText, SE_VOICE_COLOR(0x808080));
+            njStringSetTint(valueText, SE_VOICE_COLOR(0x808080));
             njStringSetCounter(valueText, itemName);
-            func_002D8358(valueText);
+            njStringDraw(valueText);
         }
     }
 
@@ -1296,7 +1296,7 @@ void seVoiceCursorDrawStatusPanel(s8 compact)
     xglFontDrawStringScaled(SE_VOICE_TEXT_X_SHIFTED(9, seVoiceCursorStartPos[4]), SE_VOICE_TEXT_Y_BELOW(9, lineOffset), ":", 13);
     xglFontDrawStringScaled(SE_VOICE_TEXT_X_SHIFTED(10, seVoiceCursorStartPos[4]), SE_VOICE_TEXT_Y_BELOW(10, lineOffset), ":", 13);
     xglFontDrawStringScaled(SE_VOICE_TEXT_X_SHIFTED(25, seVoiceCursorStartPos[4]), SE_VOICE_TEXT_Y(25), ":", 13);
-    xglFontDrawStringScaled(CELL_GS_X_SNAPPED((s32) (SE_VOICE_LAYOUT_X(29) + func_002D6BA0(labelText) + 4.0f)), SE_VOICE_TEXT_Y_BELOW(29, 6), ":", 13);
+    xglFontDrawStringScaled(CELL_GS_X_SNAPPED((s32) (SE_VOICE_LAYOUT_X(29) + njStringLayoutAll(labelText) + 4.0f)), SE_VOICE_TEXT_Y_BELOW(29, 6), ":", 13);
     xglFontDrawStringScaled(SE_VOICE_TEXT_X_SHIFTED(31, seVoiceCursorStartPos[4]), SE_VOICE_TEXT_Y_BELOW(31, 6), ":", 13);
 
     fontQueueColorState(SE_VOICE_COLOR(0x808080));
@@ -1527,7 +1527,7 @@ void seVoiceBankUpdateRing(void) {
 }
 
 s32 njPlaneDrawGlyph();
-s32 func_002D0828();
+s32 njPlaneDrawFontCellQuad();
 
 void seVoiceBankRelease(void)
 {
@@ -1540,14 +1540,14 @@ void seVoiceBankRelease(void)
   njPlaneDrawGlyph(gSeVoiceBank.planeRecords[1], 0x25, 0);
   njPlaneDrawGlyph(gSeVoiceBank.planeRecords[2], 0x25, 0);
   njPlaneDrawGlyph(gSeVoiceBank.planeRecords[3], 0x25, 0);
-  func_002D0828(gSeVoiceBank.planeRecords[4], 0x26, 0);
-  func_002D0828(gSeVoiceBank.planeRecords[5], 0x26, 0);
-  func_002D0828(gSeVoiceBank.planeRecords[6], 0x26, 0);
-  func_002D0828(gSeVoiceBank.planeRecords[7], 0x26, 0);
-  func_002D0828(gSeVoiceBank.planeRecords[8], 0x26, 0);
-  func_002D0828(gSeVoiceBank.planeRecords[9], 0x26, 0);
-  func_002D0828(gSeVoiceBank.planeRecords[10], 0x26, 0);
-  func_002D0828(gSeVoiceBank.planeRecords[11], 0x26, 0);
+  njPlaneDrawFontCellQuad(gSeVoiceBank.planeRecords[4], 0x26, 0);
+  njPlaneDrawFontCellQuad(gSeVoiceBank.planeRecords[5], 0x26, 0);
+  njPlaneDrawFontCellQuad(gSeVoiceBank.planeRecords[6], 0x26, 0);
+  njPlaneDrawFontCellQuad(gSeVoiceBank.planeRecords[7], 0x26, 0);
+  njPlaneDrawFontCellQuad(gSeVoiceBank.planeRecords[8], 0x26, 0);
+  njPlaneDrawFontCellQuad(gSeVoiceBank.planeRecords[9], 0x26, 0);
+  njPlaneDrawFontCellQuad(gSeVoiceBank.planeRecords[10], 0x26, 0);
+  njPlaneDrawFontCellQuad(gSeVoiceBank.planeRecords[11], 0x26, 0);
 }
 
 void seVoiceSetCurrent(s32 voiceId) {

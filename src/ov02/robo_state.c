@@ -11,24 +11,33 @@
 #include "ov02/robo_attackseq.h"
 
 typedef signed char s8;
+
 typedef int s32;
+
 typedef unsigned char u8;
 
-/* Battle flow block at gRoboBattleFlowState (0xB0 bytes). */
 typedef struct RoboBattleFlowState {
-    u8 unk_00[0x14];
-    s32 flowPhase;                  /* 0x14 */
-    s32 flowSlots[3];                   /* 0x18 */
-    s32 active;                     /* 0x24 */
+    s32 stateFrames;           /* 0x00 */
+    s32 isStartState;          /* 0x04 */
+    s32 isStartStateCopy;      /* 0x08 */
+    const void *enterCallback; /* 0x0C */
+    const void *leaveCallback; /* 0x10 */
+    s32 flowPhase;             /* 0x14 */
+    s32 flowSlots[3];          /* 0x18 */
+    s32 active;                /* 0x24 */
     u8 unk_28[0x88];
 } RoboBattleFlowState;
 
 static RoboBattleFlowState gRoboBattleFlowState;
 
 const s32 gRoboBonusLevelThresholds[4] = { 80, 95, 100, 0 };
+
 const char gRoboBattleFlowSourceFile[24] = "robo_state.euc.c";
+
 const char gRoboBonusLevelAssertMessage[24] = "1 <= nBonusLevel";
+
 const char gRoboAnimaBonusFormat[24] = "%s ANIMA BONUS point:%d";
+
 /* JP: 演出スキップ
  * EN: Effect skip */
 const char gRoboEffectSkipText[16] = "\261\351\275\320\245\271\245\255\245\303\245\327";
@@ -44,16 +53,205 @@ void roboBattleFlowInit(void) {
     gRoboBattleFlowState.flowPhase = 0;
 }
 
-INCLUDE_ASM("asm/nonmatchings/ov02/robo_state", func_00AB4B10);
+#include "ov02/robo_res.h"
+#include "quadword.h"
+#include "main/battle_shared.h"
 
-INCLUDE_ASM("asm/nonmatchings/ov02/robo_state", func_00AB4CD0);
+/* Flow step: runs the enter callback, dispatches the movie script state, then runs the leave callback and the
+ * per-unit update for the flow. */
+void roboBattleFlowStep(s32 voiceFlags) {
+    extern s32 scGetMovieScriptState(void);
+    extern void roboBattleFlowResetSlots(void);
+    extern void roboBattleFlowDeadWaitStart(void);
+    extern void roboBattleFlowDeadWaitTick(void);
+    extern void roboBattleFlowSelectEndState(void);
+    extern void roboBattleFlowReserveUnits(void);
+    extern void roboBattleFlowFinishAllUnits(void);
+    extern s32 roboOrderAdvanceDefault(void);
+    extern void roboBattleFlowEndTurnUnits(void);
+    extern void roboBattleTurnBegin(void);
+    extern void roboScriptRunThreads(void);
+    extern void battleSourceCallbacksRun(void *slot);
+    extern void seVoiceUpdateFlags(s32 flags);
+    extern s32 roboOrderCursorKey(void);
+    extern void queueExecuteCurrent(BattleActor * unit);
+    extern void *roboBattleUnitGet(u32 unitId, const char *file, s32 line);
+    RoboBattleFlowState *flow = &gRoboBattleFlowState;
+
+    ((void (*)(void *)) flow->enterCallback)(flow);
+    if (scGetMovieScriptState() == 1) {
+        roboBattleFlowResetSlots();
+    }
+    if (scGetMovieScriptState() == 2) {
+        roboBattleFlowDeadWaitStart();
+    }
+    if (scGetMovieScriptState() == 3) {
+        roboBattleFlowDeadWaitTick();
+    }
+    if (scGetMovieScriptState() == 4) {
+        roboBattleFlowSelectEndState();
+    }
+    ((void (*)(void *)) flow->leaveCallback)(flow);
+    if (scGetMovieScriptState() == 5) {
+        roboBattleFlowReserveUnits();
+    }
+    if (scGetMovieScriptState() == 6) {
+        roboBattleFlowFinishAllUnits();
+    }
+    if (scGetMovieScriptState() == 7) {
+        if (flow->isStartState != 0) {
+            if (roboOrderAdvanceDefault() != 0) {
+                roboBattleFlowEndTurnUnits();
+            }
+            flow->flowPhase = 0;
+            roboBattleTurnBegin();
+        }
+    }
+    roboScriptRunThreads();
+    if (scGetMovieScriptState() == 0) {
+        if (flow->isStartState != 0 && flow->active != 0) {
+            battleSourceCallbacksRun(voiceFlags);
+        } else {
+            battleSourceCallbacksRun(flow->unk_28 + 8);
+        }
+    }
+    seVoiceUpdateFlags(voiceFlags);
+    if (flow->isStartStateCopy != 0) {
+        queueExecuteCurrent(roboBattleUnitGet(roboOrderCursorKey(), gRoboBattleFlowSourceFile, 193));
+    }
+}
+
+/* Releases the sound slots and resets playback when resetSound is set, else marks the flow active for the unit. */
+void roboBattleFlowSetSoundActive(s32 resetSound) {
+    extern s32 roboOrderCursorKey();
+    extern void *roboBattleUnitGet(u32 unitId, const char *file, s32 line);
+    extern void soundSlotRelease(s32 slot);
+    extern void soundResetPlayback(void);
+    extern void armedTriggerSetMode(s32 mode, BattleActor * actor, BattleActor * target, const char *file, s32 line);
+    RoboBattleFlowState *flow = &gRoboBattleFlowState;
+    BattleActor *actor;
+    s32 unitId;
+
+    unitId = roboOrderCursorKey();
+    actor = roboBattleUnitGet(unitId, gRoboBattleFlowSourceFile, 201);
+    if (resetSound != 0) {
+        soundSlotRelease(0);
+        soundSlotRelease(1);
+        soundResetPlayback();
+        flow->active = 0;
+    } else {
+        armedTriggerSetMode(1, actor, roboBattleUnitGet(actor->unitIndex, gRoboBattleFlowSourceFile, 215),
+                      gRoboBattleFlowSourceFile, 215);
+        flow->active = 1;
+    }
+}
 
 /* Does nothing. */
 void roboBattleFlowStubEnter(void) {
 
 }
 
-INCLUDE_ASM("asm/nonmatchings/ov02/robo_state", func_00AB4D98);
+/* Battle phase step 4D98: phase 0 releases the sound, phase 15 spends the bonus modes of the units, then the phase counts up
+ * (phase 20 on a skip request, phase 50 turns the battle begin, every call adds one). */
+void roboBattleFlowAnimaBonusStep(s32 *flowStep) {
+    extern unsigned short xglSRand(void);
+    extern s32 roboSecondaryCounterGet(void);
+    extern void roboBattleTurnBegin(void);
+    extern void entrySetCodeAndFlush(s32 bonusLevel);
+    extern int roboParamCanStartMode(BattleActor * actor, s32 startActionMode);
+    extern s32 roboModeCostGet(BattleActor * actor, s32 startActionMode);
+    extern void roboParamAdjustCurrent(BattleActor * actor, s32 delta);
+    extern void seReleaseIfReady(void);
+    extern void publishEntryRecordsAndSync(void);
+    extern s32 battleActorHasUnitHandle(BattleActor * actor);
+    extern void *roboBattleUnitGet(u32 unitId, const char *file, s32 line);
+    extern void armedTriggerSetMode(s32 startActionMode, BattleActor * actor, BattleActor * targetActor, const char *file, s32 line);
+    extern s32 roboBattleFlowSkipRequested(void);
+    BattleActor *actor;
+    BattleActor *targetActor;
+    BattleUnit *battle;
+    unsigned short roll;
+    s32 maxModeNumber;
+    s32 bonusLevel;
+    s32 startActionMode;
+    s32 cost;
+    u32 secondaryCounter;
+    s32 i;
+
+    if (*flowStep == 0) {
+        armedTriggerSetMode(24, 0, 0, gRoboBattleFlowSourceFile, 232);
+        seReleaseIfReady();
+    }
+    if (*flowStep == 15) {
+        if ((gSbThreadBlock.threadFlags & 8) != 0) {
+            maxModeNumber = 0;
+            for (i = 0; i < 4; i++) {
+                actor = roboBattleUnitGet(i, gRoboBattleFlowSourceFile, 245);
+                if (battleActorHasUnitHandle(actor) != 0) {
+                    battle = actor->battleUnit;
+                    if (maxModeNumber < (battle != 0 ? battle->stats : 0)->modeNumber) {
+                        maxModeNumber = (battle != 0 ? battle->stats : 0)->modeNumber;
+                    }
+                }
+            }
+            if (maxModeNumber > 0) {
+                roll = xglSRand() % 100;
+                bonusLevel = 1;
+                if (roll >= gRoboBonusLevelThresholds[0]) {
+                    bonusLevel = roll < gRoboBonusLevelThresholds[1] ? 2 : 3;
+                }
+                if (maxModeNumber < bonusLevel) {
+                    bonusLevel = maxModeNumber;
+                }
+                if (bonusLevel <= 0) {
+                    assertFailed(gRoboBonusLevelAssertMessage, gRoboBattleFlowSourceFile, 263);
+                }
+                entrySetCodeAndFlush(bonusLevel);
+                for (i = 0; i < 4; i++) {
+                    targetActor = roboBattleUnitGet(i, gRoboBattleFlowSourceFile, 269);
+                    if (battleActorHasUnitHandle(targetActor) != 0) {
+                        startActionMode = 3;
+                        if (!roboParamCanStartMode(targetActor, 3)) {
+                            startActionMode = 2;
+                            if (!roboParamCanStartMode(targetActor, 2)) {
+                                startActionMode = roboParamCanStartMode(targetActor, 1) != 0;
+                            }
+                        }
+                        cost = roboModeCostGet(targetActor, (startActionMode + bonusLevel) < 4 ? (startActionMode + bonusLevel) : 3);
+                        cost -= roboModeCostGet(targetActor, startActionMode);
+                        debugLogSourcePosition(gRoboBattleFlowSourceFile, 286, gRoboAnimaBonusFormat,
+                                      targetActor->messageParam, cost);
+                        roboParamAdjustCurrent(targetActor, cost);
+                    }
+                }
+            }
+        }
+        secondaryCounter = roboSecondaryCounterGet();
+        switch (secondaryCounter) {
+        case 3:
+            battleEntryStartDefault(stringTableEntryGet(58));
+            break;
+        case 1:
+            battleEntryStartDefault(stringTableEntryGet(59));
+            break;
+        case 2:
+            battleEntryStartDefault(stringTableEntryGet(60));
+            break;
+        }
+        publishEntryRecordsAndSync();
+    }
+    if (*flowStep < 50) {
+        if (*flowStep >= 20) {
+            if (roboBattleFlowSkipRequested() != 0) {
+                debugLogSourcePosition(gRoboBattleFlowSourceFile, 315, gRoboEffectSkipText);
+                *flowStep = 50;
+            }
+        }
+    } else {
+        roboBattleTurnBegin();
+    }
+    (*flowStep)++;
+}
 
 s32 roboAttackSeqIsActive();
 
@@ -67,17 +265,18 @@ void roboBattleFlowTraceAttackIdle(void) {
 }
 
 #include "ov02/robo_battle.h"
-s32 func_00AA1928();
-s32 battleActorIsStateActive(BattleActor *actor);
-s32 func_00AAD490(BattleActor *currentBattleUnit);
 
-/* Finishes the current unit: clears its commands, runs func_00AAD490 and sets the state to 0. */
+s32 roboOrderCursorKey();
+s32 battleActorIsStateActive(BattleActor *actor);
+s32 roboActorStartEntry(BattleActor *currentBattleUnit);
+
+/* Finishes the current unit: clears its commands, runs roboActorStartEntry and sets the state to 0. */
 void roboBattleFlowFinishUnit(void) {
     extern void roboBattleFlowSetState(s32 level, const char *file, s32 line);
     BattleActor *currentBattleUnit;
     s32 currentUnitId;
 
-    currentUnitId = func_00AA1928();
+    currentUnitId = roboOrderCursorKey();
     currentBattleUnit = roboBattleUnitGet(currentUnitId, gRoboBattleFlowSourceFile, 0x155);
     if (battleActorHasUnitHandle(currentBattleUnit) == 0) {
         assertFailed("RoboIsEnable(pRobo)", gRoboBattleFlowSourceFile, 0x157);
@@ -86,7 +285,7 @@ void roboBattleFlowFinishUnit(void) {
         return;
     }
     queueClearCommands(currentBattleUnit);
-    func_00AAD490(currentBattleUnit);
+    roboActorStartEntry(currentBattleUnit);
     roboBattleFlowSetState(0, gRoboBattleFlowSourceFile, 0x15F);
 }
 
@@ -95,12 +294,11 @@ void roboBattleFlowStubLeave(void) {
 
 }
 
-/* Forward declarations for the flow state table below (functions defined later in this file, or asm). */
-void func_00AB4D98(void);
-void func_00AB5270(void);
-void func_00AB54C0(void);
-void func_00AB5708(void);
-void func_00AB58D0(void);
+void roboBattleFlowAnimaBonusStep(s32 *phase);
+void roboBattleFlowChargeNext(void);
+void roboBattleFlowPlayerWin(s32 *phase);
+void roboBattleFlowPlayerLose(s32 *phase);
+void roboBattleFlowPlayerEscape(s32 *phase);
 void roboBattleFlowSetScriptIfActive(void);
 void roboBattleFlowSetScriptOnIdle(void);
 void roboBattleFlowRunSeqSetScript(void);
@@ -122,44 +320,64 @@ extern const char gRoboStateNamePlayerEscape[];
 /* JP: イベントにつなぐため演出スキップ
  * EN: Effect skip to connect to the next event */
 const char gRoboEventEffectSkipText[40] = "\245\244\245\331\245\363\245\310\244\313\244\304\244\312\244\260\244\277\244\341\261\351\275\320\245\271\245\255\245\303\245\327";
+
 /* JP: ユーザー入力による演出スキップ
  * EN: Effect skip by user input */
 const char gRoboUserEffectSkipText[32] = "\245\346\241\274\245\266\241\274\306\376\316\317\244\313\244\350\244\353\261\351\275\320\245\271\245\255\245\303\245\327";
+
 const float gRoboFlowPositionDeltas[4] = { 0.0f, 0.0f, 50.0f, -75.0f };
+
 const float gRoboFlowPositionLimits[4] = { 0.0f, 0.0f, 75.0f, 75.0f };
+
 const void *const gRoboBattleFlowStateTable[40] = {
     roboBattleFlowStubEnter, roboBattleFlowStubLeave, gRoboStateNameInput,
-    func_00AB4D98, roboBattleFlowStubLeave, gRoboStateNameBattleStart,
+    roboBattleFlowAnimaBonusStep, roboBattleFlowStubLeave, gRoboStateNameBattleStart,
     roboBattleFlowTraceAttackIdle, roboBattleFlowStubLeave, gRoboStateNameAttackWait,
     roboBattleFlowFinishUnit, roboBattleFlowStubLeave, gRoboStateNameMotionStandWait,
     roboBattleFlowStubLeave, roboBattleFlowStubLeave, gRoboStateNameWait,
     roboBattleFlowSetScriptIfActive, roboBattleFlowStubLeave, gRoboStateNameMotionStandNext,
-    func_00AB5270, roboBattleFlowStubLeave, gRoboStateNameChargeNext,
+    roboBattleFlowChargeNext, roboBattleFlowStubLeave, gRoboStateNameChargeNext,
     roboBattleFlowSetScriptOnIdle, roboBattleFlowStubLeave, gRoboStateNameFadeCompleteNext,
     roboBattleFlowRunSeqSetScript, roboBattleFlowStubLeave, gRoboStateNameAttackFinalNext,
     roboBattleFlowSetScriptOnFlag, roboBattleFlowStubLeave, gRoboStateNameKaoguraCompleteNext,
-    roboBattleFlowStubLeave, func_00AB54C0, gRoboStateNamePlayerWin,
-    roboBattleFlowStubLeave, func_00AB5708, gRoboStateNamePlayerLose,
-    roboBattleFlowStubLeave, func_00AB58D0, gRoboStateNamePlayerEscape,
+    roboBattleFlowStubLeave, roboBattleFlowPlayerWin, gRoboStateNamePlayerWin,
+    roboBattleFlowStubLeave, roboBattleFlowPlayerLose, gRoboStateNamePlayerLose,
+    roboBattleFlowStubLeave, roboBattleFlowPlayerEscape, gRoboStateNamePlayerEscape,
     0
 };
+
 const char gRoboStateNamePlayerEscape[24] = "state_player_escape";
+
 const char gRoboStateNamePlayerLose[24] = "state_player_lose";
+
 const char gRoboStateNamePlayerWin[24] = "state_player_win";
+
 const char gRoboStateNameKaoguraCompleteNext[32] = "state_kaogura_complete_next";
+
 const char gRoboStateNameAttackFinalNext[24] = "state_attack_final_next";
+
 const char gRoboStateNameFadeCompleteNext[32] = "state_fade_complete_next";
+
 const char gRoboStateNameChargeNext[24] = "state_charge_next";
+
 const char gRoboStateNameMotionStandNext[24] = "state_motion_stand_next";
+
 const char gRoboStateNameWait[16] = "state_wait";
+
 const char gRoboStateNameMotionStandWait[24] = "state_motion_stand_wait";
+
 const char gRoboStateNameAttackWait[24] = "state_attack_wait";
+
 const char gRoboStateNameBattleStart[24] = "state_battle_start";
+
 const char gRoboStateNameInput[16] = "state_input";
+
 const char gRoboStateAssertMessage[24] = "eState < RSTATE_NUM";
+
 /* JP: 全員行動終了。リスト更新
  * EN: All units have finished acting. Updating the list. */
 const char gRoboAllUnitsDoneText[32] = "\301\264\260\367\271\324\306\260\275\252\316\273\241\243\245\352\245\271\245\310\271\271\277\267";
+
 const char gRoboReserveRequestFormat[16] = "reserver req %d";
 
 extern s32 gMovieScriptState;
@@ -170,7 +388,7 @@ void roboBattleFlowSetScriptIfActive(void) {
     BattleActor *currentBattleUnit;
     s32 currentUnitId;
 
-    currentUnitId = func_00AA1928();
+    currentUnitId = roboOrderCursorKey();
     currentBattleUnit = roboBattleUnitGet(currentUnitId, gRoboBattleFlowSourceFile, 0x16D);
     if (battleActorHasUnitHandle(currentBattleUnit) == 0) {
         assertFailed("RoboIsEnable(pRobo)", gRoboBattleFlowSourceFile, 0x16F);
@@ -181,7 +399,49 @@ void roboBattleFlowSetScriptIfActive(void) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/ov02/robo_state", func_00AB5270);
+/* Battle unit step: applies the unit's flag and stat effects, then clears the flag bits and restarts the flow state. */
+void roboBattleFlowChargeNext(void) {
+    extern s32 roboOrderCursorKey(void);
+    extern long long sefActorFlagsGet(struct XenoActor * actor);
+    extern s32 roboParamGetScaledValue(BattleActor * actor);
+    extern void actorOwnerHandleRelease(BattleActor * actor, s32 scaledValue, s32 zero, s32 one);
+    extern void counterBlockIncrementCharge(void);
+    extern void battleEpAddClamped(BattleActor * actor, s32 delta);
+    extern void battleHpAddClamped(BattleActor * actor, s32 delta);
+    extern void battleActorPostResetEvents(BattleActor * actor);
+    extern s32 gMovieScriptState;
+    BattleActor *actor;
+    BattleStats *battleStats;
+    s32 poolBonus;
+    u64 motionFlags;
+    s32 scaledValue;
+
+    actor = roboBattleUnitGet(roboOrderCursorKey(), gRoboBattleFlowSourceFile, 379);
+    motionFlags =
+        ((u64) (sefActorFlagsGet(actor->battleUnit != 0 ? actor->battleUnit->motionActor : 0) << 0x20)) >> 0x20;
+    if (motionFlags & 1) {
+        if ((actor->actorFlags & 0x20000) == 0) {
+            scaledValue = roboParamGetScaledValue(actor);
+            actorOwnerHandleRelease(actor, scaledValue, 0, 1);
+            counterBlockIncrementCharge();
+            actor->battleUnit->targetingFlags |= 0x2000;
+            battleStats = actor->battleUnit != 0 ? actor->battleUnit->stats : 0;
+            battleEpAddClamped(actor, -battleStats->maxEp);
+            battleHpAddClamped(actor, scaledValue);
+            if (unitPoolBonusGet(actor->battleUnit, 13, 4, &poolBonus) != 0) {
+                calcStatReset(actor->battleUnit, 0, -1);
+                calcStatReset(actor->battleUnit, 1, -1);
+                battleActorPostResetEvents(actor);
+            }
+            publishEntryRecords();
+        }
+    }
+    if (motionFlags & 2) {
+        actor->actorFlags &= ~0x20000;
+        gMovieScriptState = 1;
+        roboBattleFlowSetState(0, gRoboBattleFlowSourceFile, 421);
+    }
+}
 
 s32 entryQueueHasItems();
 
@@ -214,17 +474,242 @@ void roboBattleFlowSetScriptOnFlag(void) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/ov02/robo_state", func_00AB54C0);
+/* Battle phase step: the first phase either asserts on the flag word or sets up the units; the later phases skip,
+ * flush the entry queue or resume once the phase reaches 60, and every call counts the phase up. */
+void roboBattleFlowPlayerWin(s32 *flowStep) {
+    extern s32 roboBattleFlowSkipRequested(void);
+    extern void roboSetActive(s32 active);
+    extern void entryDrainThenTeardown(void);
+    extern s32 roboOrderCursorKey(void);
+    extern void *roboBattleUnitGet(u32 unitId, const char *file, s32 line);
+    extern int roboCurrentIsPlayer(BattleActor * actor);
+    extern s32 battleActorHasUnitHandle(BattleActor * actor);
+    extern void armedTriggerSetMode(s32 mode, BattleActor * actor, BattleActor * target, const char *file, s32 line);
+    extern void battleActorSetPosition(BattleActor * actor, const Vector4 *src);
+    extern void battleActorSetDispatchMode(BattleActor * actor, s32 mode);
+    extern void battleActorHide(BattleActor * actor);
+    extern void battleActorApplyModeFlags(BattleActor * actor, s32 actionFlags);
+    extern void battleActorStateSet(BattleActor * actor, s32 state, const char *file, s32 line);
+    extern void entryQueueFlushDefault(void);
+    extern void roboResumeRequest(s32 request);
+    BattleActor *actor;
+    Vector4 pos;
+    s32 i;
 
-INCLUDE_ASM("asm/nonmatchings/ov02/robo_state", func_00AB5708);
+    if (*flowStep == 0) {
+        if ((gSbThreadBlock.threadFlags & 4) != 0) {
+            debugLogSourcePosition(gRoboBattleFlowSourceFile, 463, gRoboEventEffectSkipText);
+            *flowStep = 60;
+        } else {
+            roboSetActive(1);
+            actor = 0;
+            entryDrainThenTeardown();
+            if (roboOrderCursorKey() != -1) {
+                actor = roboBattleUnitGet(roboOrderCursorKey(), gRoboBattleFlowSourceFile, 473);
+                if (roboCurrentIsPlayer(actor) == 0) {
+                    actor = 0;
+                }
+            }
+            if (actor == 0) {
+                for (i = 0; i < 13; i++) {
+                    actor = roboBattleUnitGet(i, gRoboBattleFlowSourceFile, 482);
+                    if (battleActorHasUnitHandle(actor) != 0) {
+                        break;
+                    }
+                }
+            }
+            armedTriggerSetMode(25, actor, 0, gRoboBattleFlowSourceFile, 489);
+            for (i = 0; i < 4; i++) {
+                actor = roboBattleUnitGet(i, gRoboBattleFlowSourceFile, 493);
+                if (battleActorHasUnitHandle(actor) != 0) {
+                    QuadwordCopy(&pos, &actor->homePosition);
+                    pos.y = 0.0f;
+                    battleActorStateReset(actor, 0);
+                    battleActorSetPosition(actor, &pos);
+                    battleActorSetDispatchMode(actor, 1);
+                    battleActorHide(actor);
+                    battleActorApplyModeFlags(actor, 0);
+                    battleActorStateSet(actor, 1, 0, 0);
+                }
+            }
+        }
+    } else if (*flowStep >= 30) {
+        if (*flowStep < 40) {
+            if (roboBattleFlowSkipRequested() != 0) {
+                debugLogSourcePosition(gRoboBattleFlowSourceFile, 520, gRoboUserEffectSkipText);
+                *flowStep = 60;
+            }
+        } else if (*flowStep < 60) {
+            if (*flowStep == 50) {
+                entryQueueFlushDefault();
+            }
+        } else {
+            roboResumeRequest(1);
+            roboBattleFlowSetState(4, gRoboBattleFlowSourceFile, 532);
+        }
+    }
+    (*flowStep)++;
+}
 
-INCLUDE_ASM("asm/nonmatchings/ov02/robo_state", func_00AB58D0);
+/* Battle phase step: the first phase activates the flow, drains the entries, picks the target and resets the units;
+ * later phases count up to 60 and then resume and set state 4. */
+void roboBattleFlowPlayerLose(s32 *flowStep) {
+    extern void roboSetActive(s32 active);
+    extern void entryDrainThenTeardown(void);
+    extern s32 roboOrderCursorKey(void);
+    extern void *roboBattleUnitGet(u32 unitId, const char *file, s32 line);
+    extern s32 roboCurrentIsEnemy(BattleActor * actor);
+    extern s32 battleActorHasUnitHandle(BattleActor * actor);
+    extern void armedTriggerSetMode(s32 mode, BattleActor * actor, BattleActor * target, const char *file, s32 line);
+    extern void battleActorSetPosition(BattleActor * actor, const Vector4 *src);
+    extern void battleActorSetDispatchMode(BattleActor * actor, s32 mode);
+    extern void battleActorHide(BattleActor * actor);
+    extern void battleActorApplyModeFlags(BattleActor * actor, s32 actionFlags);
+    extern void battleActorStateSet(BattleActor * actor, s32 state, const char *file, s32 line);
+    extern void roboResumeRequest(s32 request);
+    BattleActor *actor;
+    Vector4 pos;
+    s32 i;
 
-INCLUDE_ASM("asm/nonmatchings/ov02/robo_state", func_00AB5A00);
+    if (*flowStep == 0) {
+        roboSetActive(1);
+        actor = 0;
+        entryDrainThenTeardown();
+        if (roboOrderCursorKey() != -1) {
+            actor = roboBattleUnitGet(roboOrderCursorKey(), gRoboBattleFlowSourceFile, 551);
+            if (roboCurrentIsEnemy(actor) == 0) {
+                actor = 0;
+            }
+        }
+        if (actor == 0) {
+            for (i = 0; i < 13; i++) {
+                actor = roboBattleUnitGet(i, gRoboBattleFlowSourceFile, 560);
+                if (battleActorHasUnitHandle(actor) != 0) {
+                    break;
+                }
+            }
+        }
+        armedTriggerSetMode(26, actor, 0, gRoboBattleFlowSourceFile, 567);
+        for (i = 4; i < 13; i++) {
+            actor = roboBattleUnitGet(i, gRoboBattleFlowSourceFile, 571);
+            if (battleActorHasUnitHandle(actor) != 0) {
+                QuadwordCopy(&pos, &actor->homePosition);
+                pos.y = 0.0f;
+                battleActorStateReset(actor, 0);
+                battleActorSetPosition(actor, &pos);
+                battleActorSetDispatchMode(actor, 1);
+                battleActorHide(actor);
+                battleActorApplyModeFlags(actor, 0);
+                battleActorStateSet(actor, 1, 0, 0);
+            }
+        }
+        (*flowStep)++;
+    } else if (*flowStep < 60) {
+        padGetPortData(0);
+        (*flowStep)++;
+    } else {
+        roboResumeRequest(2);
+        roboBattleFlowSetState(4, gRoboBattleFlowSourceFile, 598);
+    }
+}
 
-INCLUDE_ASM("asm/nonmatchings/ov02/robo_state", roboBattleFlowSetState);
+/* Phase 0 drains the entry queue and starts the default entry, then sets up the four battle units; later phases step
+ * the phase counter up to 30, then resume and set state 4. */
+void roboBattleFlowPlayerEscape(s32 *flowStep) {
+    extern void entryDrainThenTeardown(void);
+    extern void roboResumeRequest(s32 request);
+    BattleActor *actor;
+    Vector4 homeCopy;
+    s32 i;
 
-INCLUDE_ASM("asm/nonmatchings/ov02/robo_state", func_00AB5BA8);
+    if (*flowStep == 0) {
+        entryDrainThenTeardown();
+        battleEntryStartDefault(stringTableEntryGet(40));
+        for (i = 0; i < 4; i++) {
+            actor = roboBattleUnitGet(i, gRoboBattleFlowSourceFile, 618);
+            if (battleActorHasUnitHandle(actor) != 0) {
+                battleActorApplyPendingHalfTurn(actor);
+                QuadwordCopy(&homeCopy, &actor->homeRotation.vector);
+                vectorRowsInit(&actor->vectorRows, gRoboFlowPositionDeltas, 2, &homeCopy, 1.0f);
+                battleActorSetDispatchMode(actor, 1);
+                battleActorStateSet(actor, 34, 0, 0);
+            }
+        }
+        *flowStep = 1;
+    } else if (*flowStep < 30) {
+        *flowStep = *flowStep + 1;
+    } else {
+        roboResumeRequest(3);
+        roboBattleFlowSetState(4, gRoboBattleFlowSourceFile, 638);
+    }
+}
+
+/* Phase 0 gathers the four battle units: each unit with a handle gets its pending half turn applied, its vector rows
+ * initialized and its dispatch mode set. Later phases step the phase counter up to 21, then resume and set state 4. */
+void roboBattleFlowAdvanceToLimits(s32 *flowStep) {
+    extern void roboResumeRequest(s32 request);
+    BattleActor *actor;
+    Vector4 homeCopy;
+    s32 i;
+
+    if (*flowStep == 0) {
+        for (i = 0; i < 4; i++) {
+            actor = roboBattleUnitGet(i, gRoboBattleFlowSourceFile, 655);
+            if (battleActorHasUnitHandle(actor) != 0) {
+                battleActorApplyPendingHalfTurn(actor);
+                QuadwordCopy(&homeCopy, &actor->homeRotation.vector);
+                vectorRowsInit(&actor->vectorRows, gRoboFlowPositionLimits, 2, &homeCopy, 1.0f);
+                battleActorSetDispatchMode(actor, 1);
+            }
+        }
+        *flowStep = 1;
+    } else if (*flowStep < 21) {
+        *flowStep = *flowStep + 1;
+    } else {
+        roboResumeRequest(4);
+        roboBattleFlowSetState(4, gRoboBattleFlowSourceFile, 674);
+    }
+}
+
+/* Sets the flow state: stores the table row of level (enter and leave callbacks) and clears the counter. The two
+ * flags are set only for level 0. */
+void roboBattleFlowSetState(s32 level, const char *file, s32 line) {
+    RoboBattleFlowState *flow = &gRoboBattleFlowState;
+
+    if ((unsigned int) level >= 13) {
+        assertFailed(gRoboStateAssertMessage, gRoboBattleFlowSourceFile, 711);
+    }
+    flow->stateFrames = 0;
+    flow->enterCallback = gRoboBattleFlowStateTable[level * 3];
+    /* kept: the parenthesized [1] of the table row decides the emitted load (level * 3 + 1 is not STRICT). */
+    flow->leaveCallback = (&gRoboBattleFlowStateTable[level * 3])[1];
+    if (level == 0) {
+        flow->isStartState = 1;
+        flow->isStartStateCopy = 1;
+    } else {
+        flow->isStartState = 0;
+        flow->isStartStateCopy = 0;
+    }
+}
+
+/* Clears the 0x8000 flag of each battle unit, applies its pending half turn, then ends the turn. */
+void roboBattleFlowEndTurnUnits(void) {
+    extern void battleActiveRecordsRebuild(void);
+    extern void roboUnitTableSerialBump(void);
+    s32 i;
+    BattleActor *actor;
+
+    debugLogSourcePosition(gRoboBattleFlowSourceFile, 0x2E1, gRoboAllUnitsDoneText);
+    for (i = 0; i < 13; i++) {
+        actor = roboBattleUnitGet(i, gRoboBattleFlowSourceFile, 0x2E4);
+        if (battleActorHasUnitHandle(actor) != 0) {
+            actor->actorFlags &= ~0x8000;
+            battleActorApplyPendingHalfTurn(actor);
+        }
+    }
+    battleActiveRecordsRebuild();
+    roboUnitTableSerialBump();
+}
 
 s32 padPressedAll(PadRecord *padPortData, s32 mask);
 
@@ -249,13 +734,184 @@ void roboBattleFlowResetSlots(void) {
     flow->flowPhase = 2;
 }
 
-INCLUDE_ASM("asm/nonmatchings/ov02/robo_state", func_00AB5D10);
+/* The battle flow block from +0x14 on, for the dead-seq wait of roboBattleFlowDeadSeqWait. */
+typedef struct RoboBattleDeadWait {
+    unsigned char unmodeled_00[0x14];
+    s32 flowPhase;
+    s32 waitPhase;
+    BattleActor *waitActor;
+    float waitTimer;
+} RoboBattleDeadWait;
 
-INCLUDE_ASM("asm/nonmatchings/ov02/robo_state", func_00AB5DE0);
+/* Starts the dead sequence wait for the current unit when no dead sequence is in progress. */
+void roboBattleFlowDeadWaitStart(void) {
+    extern s32 roboOrderCursorKey(void);
+    extern s32 roboDeadseqNoneInProgress(void);
+    extern s32 battleActorTryStart(BattleActor * actor);
+    extern void battleActorUpdate(BattleActor * actor);
+    RoboBattleDeadWait *wait;
+    BattleActor *actor;
 
-INCLUDE_ASM("asm/nonmatchings/ov02/robo_state", func_00AB5EA0);
+    wait = (RoboBattleDeadWait *) &gRoboBattleFlowState;
+    if (roboDeadseqNoneInProgress() != 0) {
+        actor = roboBattleUnitGet(roboOrderCursorKey(), gRoboBattleFlowSourceFile, 0x31D);
+        if (roboOrderCursorKey() != -1) {
+            battleActorUpdate(roboBattleUnitGet(roboOrderCursorKey(), gRoboBattleFlowSourceFile, 0x321));
+        }
+        if (battleActorTryStart(actor) != 0) {
+            wait->waitPhase = 1;
+            wait->waitActor = actor;
+            wait->waitTimer = 50.0f;
+            wait->flowPhase = 3;
+        } else {
+            gRoboBattleFlowState.flowPhase = 4;
+        }
+    }
+}
 
-INCLUDE_ASM("asm/nonmatchings/ov02/robo_state", func_00AB6010);
+/* Runs the dead-seq wait of the battle flow block: the timer shrinks by the camera scale, then the dead sequence starts. */
+void roboBattleFlowDeadWaitTick(void) {
+    extern float xglCameraGetDefaultScale(void);
+    extern s32 roboDeadseqNoneInProgress(void);
+    extern void roboDeadseqStart(BattleActor * actor);
+    RoboBattleDeadWait *wait;
+    BattleActor *actor;
+    float scale;
+    float timer;
+
+    wait = (RoboBattleDeadWait *) &gRoboBattleFlowState;
+    if (wait->waitPhase == 1) {
+        scale = xglCameraGetDefaultScale();
+        timer = wait->waitTimer - scale;
+        wait->waitTimer = timer;
+        if (timer <= 0.0f) {
+            actor = wait->waitActor;
+            if (ROBO_ACTOR_STATS(actor)->hp == 0) {
+                roboDeadseqStart(actor);
+            }
+            wait->waitPhase = 2;
+        }
+    }
+    if (wait->waitPhase == 2) {
+        if (roboDeadseqNoneInProgress() != 0) {
+            gRoboBattleFlowState.flowPhase = 4;
+        }
+    }
+}
+
+/* Starts the dead-seq wait for the units that have no pending record; the flagged units pick the next flow state. */
+void roboBattleFlowSelectEndState(void) {
+    extern void battleActorRetireDeadSeq(BattleActor * actor);
+    extern void *roboBattleUnitGet(u32 battleSlotIndex, const char *callerFile, s32 callerLine);
+    extern s32 gMovieScriptState;
+    s32 i;
+    s32 flaggedFront;
+    s32 flaggedBack;
+    BattleActor *actor;
+
+    flaggedFront = 0;
+    flaggedBack = 0;
+    for (i = 0; i < 13; i++) {
+        battleActorRetireDeadSeq(roboBattleUnitGet(i, gRoboBattleFlowSourceFile, 0x359));
+    }
+    for (i = 0; i < 13; i++) {
+        actor = roboBattleUnitGet(i, gRoboBattleFlowSourceFile, 0x35D);
+        if ((*(u64 *) &actor->messageParam & 0x40100000000ULL) == 0x100000000ULL) {
+            if (i < 4) {
+                flaggedFront = 1;
+            } else {
+                flaggedBack = 1;
+            }
+        }
+    }
+    if (flaggedFront == 0) {
+        gMovieScriptState = 8;
+        roboBattleFlowSetState(11, gRoboBattleFlowSourceFile, 0x371);
+    } else if (flaggedBack == 0) {
+        gMovieScriptState = 8;
+        roboBattleFlowSetState(10, gRoboBattleFlowSourceFile, 0x37A);
+    } else {
+        gMovieScriptState = 5;
+        roboBattleFlowSetState(0, gRoboBattleFlowSourceFile, 0x383);
+    }
+}
+
+/* The battle unit's motion actor, at +0x2B4 of the BattleUnit the actor points to. */
+typedef struct RoboBattleUnitMotion {
+    unsigned char unmodeled_00[0x2B4];
+    void *motionActor;
+} RoboBattleUnitMotion;
+
+/* Sorts the battle units with a motion actor into the front and back counters, then records the flagged units. */
+void roboBattleFlowReserveUnits(void) {
+    extern void roboBattleEndedClear(void);
+    extern void battleSourceIdListClear(void);
+    extern void *roboBattleUnitGet(u32 battleSlotIndex, const char *callerFile, s32 callerLine);
+    extern void roboActorBindGameOverEntry(BattleActor * actor);
+    extern void appendEntryRecord(void *record);
+    extern void flushRecordList(void);
+    extern void debugLogSourcePosition(const char *file, s32 line, const char *format, ...);
+    extern const char gRoboReserveRequestFormat[];
+    extern s32 gMovieScriptState;
+    s32 i;
+    s32 battleSlot;
+    s32 remainingFront;
+    s32 remainingBack;
+    BattleActor *actor;
+
+    roboBattleEndedClear();
+    remainingFront = 3;
+    remainingBack = 5;
+    for (i = 0; i < 13; i++) {
+        BattleActor *scanned;
+
+        scanned = roboBattleUnitGet(i, gRoboBattleFlowSourceFile, 915);
+        if (scanned != 0 && scanned->battleUnit != 0 &&
+            ((RoboBattleUnitMotion *) scanned->battleUnit)->motionActor != 0) {
+            if (i < 4) {
+                remainingFront--;
+            } else {
+                remainingBack--;
+            }
+        }
+    }
+    battleSourceIdListClear();
+    i = 0;
+    for (;;) {
+        if (i >= 4) {
+            break;
+        }
+        actor = roboBattleUnitGet(i, gRoboBattleFlowSourceFile, 931);
+        battleSlot = i;
+        i++;
+        if (remainingFront <= 0) {
+            break;
+        }
+        if ((*(unsigned long long *) &actor->messageParam & 0x40300000000ULL) == 0x100000000ULL) {
+            remainingFront--;
+            debugLogSourcePosition(gRoboBattleFlowSourceFile, 938, gRoboReserveRequestFormat, battleSlot);
+            roboActorBindGameOverEntry(actor);
+            appendEntryRecord(actor);
+        }
+    }
+    i = 4;
+    while (i < 13) {
+        actor = roboBattleUnitGet(i, gRoboBattleFlowSourceFile, 948);
+        battleSlot = i;
+        i++;
+        if (remainingBack <= 0) {
+            break;
+        }
+        if ((*(unsigned long long *) &actor->messageParam & 0x40300000000ULL) == 0x100000000ULL) {
+            remainingBack--;
+            debugLogSourcePosition(gRoboBattleFlowSourceFile, 955, gRoboReserveRequestFormat, battleSlot);
+            roboActorBindGameOverEntry(actor);
+            appendEntryRecord(actor);
+        }
+    }
+    flushRecordList();
+    gMovieScriptState = 6;
+}
 
 void roboBattleEndedSet();
 s32 RgDispModelIsBusy();
@@ -287,6 +943,3 @@ s32 scGetMovieScriptState(void);
 s32 scWaitParseMovieScript(void) {
     return scGetMovieScriptState() == 0;
 }
-
-/* .bss: the uninitialized data of this file, in address order. */
-static RoboBattleFlowState gRoboBattleFlowState;

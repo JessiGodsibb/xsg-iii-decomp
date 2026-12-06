@@ -17,6 +17,13 @@ typedef struct RoboScriptSlot {
     s32 thirdArg;
 } RoboScriptSlot;
 
+typedef struct RoboIndexRow {
+    s32 battleKey;
+    s32 pairIndex;
+    s32 secondArg;
+    s32 thirdArg;
+} RoboIndexRow;
+
 /* Literals named by the pointer tables, defined below in address order. */
 extern const char gKaoguraNameEve06[];
 extern const char gKaoguraNameEve05[];
@@ -270,7 +277,7 @@ const RoboScriptSlot gRoboScriptSlotTable[16] = {
     { 0, 0, 4, 9 }
 };
 
-const s32 gRoboKaoguraIndexMap[4][4] = {
+const RoboIndexRow gRoboKaoguraIndexMap[4] = {
     { 13, 0, 1, 5 },
     { 15, 1, 7, 20 },
     { 14, 2, 5, 15 },
@@ -306,41 +313,172 @@ const s32 gRoboKaoguraThirdArgTable[8][2] = {
 
 const char gRoboKaoguraThirdArgAssertMessage[32] = "(0 <= nMode) && (nMode < 2)";
 
-INCLUDE_ASM("asm/nonmatchings/ov02/robo_kaogura", func_00AB6298);
-INCLUDE_ASM("asm/nonmatchings/ov02/robo_kaogura", func_00AB62E8);
-INCLUDE_ASM("asm/nonmatchings/ov02/robo_kaogura", func_00AB63A0);
-INCLUDE_ASM("asm/nonmatchings/ov02/robo_kaogura", func_00AB6460);
-INCLUDE_ASM("asm/nonmatchings/ov02/robo_kaogura", func_00AB64E8);
-INCLUDE_ASM("asm/nonmatchings/ov02/robo_kaogura", func_00AB65A8);
-INCLUDE_ASM("asm/nonmatchings/ov02/robo_kaogura", func_00AB66B0);
-INCLUDE_ASM("asm/nonmatchings/ov02/robo_kaogura", func_00AB66E0);
+#include "ov02/robo.h"
+
+/* Returns the index-map row whose battleKey is the actor's, or 0 when the actor is null or no row has that key. */
+const RoboIndexRow *roboScriptIndexRowGet(const BattleActor *actor) {
+    const RoboIndexRow *row;
+    s32 i;
+
+    if (actor != 0) {
+        for (i = 0; i < 4; i++) {
+            row = &gRoboKaoguraIndexMap[i];
+            if (row->battleKey == actor->battleKey) {
+                return row;
+            }
+        }
+    }
+    return 0;
+}
+
+#include "ov02/kaogura.h"
+#include "ov02/robo_battle.h"
+
+s32 saveProgressTierGet(void);
+
+/* Resolves the second script argument: the key's row of gRoboKaoguraSecondArgTable gives the value for the save progress
+ * tier. A key with no row stays as it is. */
+s32 roboScriptSecondArgResolve(s32 scriptArg) {
+    s32 progressTier;
+    s32 i;
+
+    progressTier = saveProgressTierGet();
+    if (!((unsigned int) progressTier < 4)) {
+        assertFailed(gRoboKaoguraSecondArgAssertMessage, gRoboKaoguraSourceFile, 164);
+    }
+    for (i = 0; i < 2; i++) {
+        if (gRoboKaoguraSecondArgTable[i][0] == scriptArg) {
+            scriptArg = gRoboKaoguraSecondArgTable[i][progressTier];
+            break;
+        }
+    }
+    return scriptArg;
+}
+
+/* Resolves the third script argument: the key's row of gRoboKaoguraThirdArgTable gives the value for the save progress
+ * group (tier / 2). A key with no row stays as it is. */
+s32 roboScriptThirdArgResolve(s32 scriptArg) {
+    s32 progressGroup;
+    s32 i;
+
+    progressGroup = saveProgressTierGet() / 2;
+    if (!((unsigned int) progressGroup < 2)) {
+        assertFailed(gRoboKaoguraThirdArgAssertMessage, gRoboKaoguraSourceFile, 195);
+    }
+    for (i = 0; i < 8; i++) {
+        if (gRoboKaoguraThirdArgTable[i][0] == scriptArg) {
+            scriptArg = gRoboKaoguraThirdArgTable[i][progressGroup];
+            break;
+        }
+    }
+    return scriptArg;
+}
+
+const SoundSlotImage *roboScriptApplySecond(s32 scriptArg);
+const char **roboScriptApplyThird(s32 scriptArg);
+
+/* Starts the sound of a script slot of the actor: the slot is (battleKey - 13) * 4 + slot in gRoboScriptSlotTable, and its
+ * second and third arguments go to soundSlotStart. */
+void roboScriptSlotStart(const BattleActor *actor, s32 slot) {
+    s32 unitKeyIndex;
+    s32 scriptSlotIndex;
+    const RoboScriptSlot *scriptSlot;
+    const SoundSlotImage *resolvedSecond;
+    const char **resolvedThird;
+
+    unitKeyIndex = actor->battleKey - 13;
+    scriptSlotIndex = unitKeyIndex * 4 + slot;
+    if ((unsigned int) scriptSlotIndex < 16) {
+        scriptSlot = &gRoboScriptSlotTable[scriptSlotIndex];
+        resolvedSecond = roboScriptApplySecond(scriptSlot->secondArg);
+        resolvedThird = roboScriptApplyThird(scriptSlot->thirdArg);
+        soundSlotStart(0, resolvedSecond, resolvedThird, 2);
+    }
+}
+
+s32 memset();
+
+/* Finds the first two battle units among the four unit slots that have a unit handle and whose active flag is 0. The
+ * outputs get the first and second of them, or 0 when there are fewer. */
+void roboBattleFirstTwoFind(BattleActor **first, BattleActor **second) {
+    BattleActor *candidates[4];
+    BattleActor **nextCandidate;
+    BattleActor *unit;
+    s32 unitSlot;
+
+    memset(candidates, 0, sizeof(candidates));
+    nextCandidate = candidates;
+    for (unitSlot = 0; unitSlot < 4; unitSlot++) {
+        unit = roboBattleUnitGet(unitSlot, gRoboKaoguraSourceFile, 227);
+        if (battleActorHasUnitHandle(unit) && unit->active == 0) {
+            *nextCandidate++ = unit;
+        }
+    }
+    *first = candidates[0];
+    *second = candidates[1];
+}
+
+void soundSlotSetCaptionName(s32 slot, const char **captionName);
+
+/* Starts the sounds of a pair of actors from their script rows. The first row plays its second and third arguments; when
+ * the second actor has a row too, both play their second argument and the caption comes from the pair code. */
+void roboScriptPairSoundPlay(const BattleActor *first, const BattleActor *second) {
+    const RoboIndexRow *firstRow;
+    const RoboIndexRow *secondRow;
+    const SoundSlotImage *resolvedSecond;
+    const char **resolvedThird;
+
+    firstRow = roboScriptIndexRowGet(first);
+    secondRow = roboScriptIndexRowGet(second);
+    if (firstRow == 0) {
+        return;
+    }
+    if (secondRow == 0) {
+        resolvedSecond = roboScriptApplySecond(firstRow->secondArg);
+        resolvedThird = roboScriptApplyThird(firstRow->thirdArg);
+        soundSlotStart(0, resolvedSecond, resolvedThird, 2);
+        return;
+    }
+    resolvedSecond = roboScriptApplySecond(firstRow->secondArg);
+    soundSlotStart(0, resolvedSecond, 0, 2);
+    resolvedSecond = roboScriptApplySecond(secondRow->secondArg);
+    soundSlotStart(1, resolvedSecond, 0, 1);
+    resolvedThird = roboScriptApplyThird(gRoboKaoguraPairCodes[firstRow->pairIndex][secondRow->pairIndex]);
+    soundSlotSetCaptionName(0, resolvedThird);
+}
+
+/* Returns the entry of gRoboKaoguraEntryTable for index 1..21, or 0 when out of range. */
+const RoboNameEntry *roboNameEntryGet(s32 entryIndex) {
+    if ((unsigned int) (entryIndex - 1) < 21) {
+        return &gRoboKaoguraEntryTable[entryIndex];
+    }
+    return 0;
+}
+
+/* Returns the name pointer of gRoboKaoguraNamePtrTable for index 1..34, or 0 when out of range. */
+const char *const *roboNameListGet(s32 nameIndex) {
+    if ((unsigned int) (nameIndex - 1) < 34) {
+        return &gRoboKaoguraNamePtrTable[nameIndex];
+    }
+    return 0;
+}
 
 /* The size of the script buffer that roboScriptBufferClear zeroes. */
 #define ROBO_SCRIPT_BUFFER_BYTES 0x44
 
-s32 func_00AB62E8();
-s32 func_00AB66B0(s32);
+const RoboNameEntry *roboNameEntryGet(s32 entryIndex);
 
-/* Applies the second script argument: resolves it with func_00AB62E8 and passes it to func_00AB66B0. */
-void roboScriptApplySecond(void) {
-    s32 resolvedSecondArg;
-
-    resolvedSecondArg = func_00AB62E8();
-    func_00AB66B0(resolvedSecondArg);
+/* Applies the second script argument: resolves it with roboScriptSecondArgResolve and passes it to roboNameEntryGet. */
+const SoundSlotImage *roboScriptApplySecond(s32 scriptArg) {
+    return (const SoundSlotImage *) roboNameEntryGet(roboScriptSecondArgResolve(scriptArg));
 }
 
-s32 func_00AB63A0();
-s32 func_00AB66E0(s32);
+const char *const *roboNameListGet(s32 nameIndex);
 
-/* Applies the third script argument: resolves it with func_00AB63A0 and passes it to func_00AB66E0. */
-void roboScriptApplyThird(void) {
-    s32 resolvedThirdArg;
-
-    resolvedThirdArg = func_00AB63A0();
-    func_00AB66E0(resolvedThirdArg);
+/* Applies the third script argument: resolves it with roboScriptThirdArgResolve and passes it to roboNameListGet. */
+const char **roboScriptApplyThird(s32 scriptArg) {
+    return (const char **) roboNameListGet(roboScriptThirdArgResolve(scriptArg));
 }
-
-s32 memset();
 
 /* Zeroes the script buffer. */
 void roboScriptBufferClear(void *scriptBuffer) {

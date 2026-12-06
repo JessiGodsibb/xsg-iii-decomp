@@ -153,7 +153,7 @@ typedef struct SefEffectObject {
     Vector4 resetVector40;          /* +0x40: zero vector */
     union {
         Vector4 resetVector50;      /* +0x50: zero vector */
-        s32 resetVector50Word;                 /* +0x50: first word, tested as a flag by func_001EA050 */
+        s32 resetVector50Word;                 /* +0x50: first word, tested as a flag by sefEffectObjectIsFlagged */
     };
     Vector4 resetVector60;          /* +0x60: (1, 1, 1, 1) */
     Vector4 resetVector70;          /* +0x70: (1, 1, 1, 1) */
@@ -621,7 +621,7 @@ extern s32 D_004749E0[];
 void scKeyTableReset(s32 mode);
 
 /* Calls scKeyTableReset(mode), then sets the three D_004749E0 words: mode 1 clears them all, mode 2 clears word 2 and sets words 0 and 1, any other mode sets them all. */
-void func_001E9F48(s32 mode) {
+void sefKeyTableSetMode(s32 mode) {
     scKeyTableReset(mode);
     switch (mode) {
     case 1:
@@ -677,7 +677,7 @@ s32 objectHasFlag5E();
 s32 func_001F7870();
 
 /* Returns nonzero when an effect object has its word50 flag or its record flag set; actors use objectHasFlag5E. */
-s32 func_001EA050(SefEffectObject *effectObject) {
+s32 sefEffectObjectIsFlagged(SefEffectObject *effectObject) {
     s32 isFlagged;
 
     isFlagged = 0;

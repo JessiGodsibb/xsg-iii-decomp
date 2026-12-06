@@ -89,13 +89,90 @@ float xglCos(float angle)
         : "+r"(angleBits) : "r"((u32)&D_E8 >> 3) : "$f0", "memory");
 }
 
-void func_001975C8();
+void xglLightSetDefaults();
 
 void xglLightPrepare(void) {
-    func_001975C8();
+    xglLightSetDefaults();
 }
 
-INCLUDE_ASM("asm/main/nonmatchings/xgl_light_030", func_001975C8);
+/* X2 xglLightSetClear, inlined: clears the 18 quadwords of a light set. */
+#define XglLightSetClear(lightSet) \
+    __asm__ __volatile__( \
+        "sq $0, 0x0(%0)\n" "sq $0, 0x10(%0)\n" "sq $0, 0x20(%0)\n" "sq $0, 0x30(%0)\n" \
+        "sq $0, 0x40(%0)\n" "sq $0, 0x50(%0)\n" "sq $0, 0x60(%0)\n" "sq $0, 0x70(%0)\n" \
+        "sq $0, 0x80(%0)\n" "sq $0, 0x90(%0)\n" "sq $0, 0xA0(%0)\n" "sq $0, 0xB0(%0)\n" \
+        "sq $0, 0xC0(%0)\n" "sq $0, 0xD0(%0)\n" "sq $0, 0xE0(%0)\n" "sq $0, 0xF0(%0)\n" \
+        "sq $0, 0x100(%0)\n" "sq $0, 0x110(%0)\n" \
+        : \
+        : "r" (lightSet) \
+        : "memory")
+
+extern s32 gXglLightDefaultsCached;
+extern XglLightSet gXglLightDefaultSet;
+
+/* The light set with a 4-aligned view direction: the copy into the cache tests the pointers' alignment at run time,
+ * while the copy out of the 16-aligned cache is a plain doubleword loop. */
+typedef struct XglLightSetPlain {
+    XglFVector directions[6];
+    Vector4 viewDirection;
+    XglFVector colors[6];
+    Vector4 ambientColor;
+    Vector4 ambientColorLower;
+    Vector4 shadows[3];
+    XglFVector pointPositions[3];
+    XglFVector pointColors[3];
+} XglLightSetPlain;
+
+extern s32 xglLightBankValid;
+void cfeDirectionFromAngles(float *direction, const float *angles);
+
+/* Fills the light set with the default lights on the first call (the result is cached in gXglLightDefaultSet) and copies that cache on later calls. */
+void xglLightSetDefaults(XglLightSet *lightSet) {
+    int i;
+
+    if (gXglLightDefaultsCached == 0) {
+        XglLightSetClear(lightSet);
+        /* kept: the chained stores decide the emitted order. */
+        lightSet->colors[0][0] = lightSet->colors[0][1] = lightSet->colors[0][2] = 0.8f;
+        lightSet->colors[1][0] = lightSet->colors[1][1] = lightSet->colors[1][2] = 0.5f;
+        lightSet->colors[2][0] = lightSet->colors[2][1] = lightSet->colors[2][2] = 0.5f;
+        lightSet->ambientColor.x = lightSet->ambientColor.y = lightSet->ambientColor.z = 0.25f;
+        lightSet->ambientColorLower.x = lightSet->ambientColorLower.y = lightSet->ambientColorLower.z = 0.25f;
+        lightSet->directions[3][0] = lightSet->directions[4][0] = lightSet->directions[5][0] = 1.5707964f;
+        lightSet->viewDirection.x = 1.5707964f;
+        lightSet->directions[0][0] = -0.69828880f;
+        lightSet->directions[0][1] = 0.53120846f;
+        lightSet->directions[0][3] = 1.0f;
+        lightSet->directions[1][0] = 2.3561945f;
+        lightSet->directions[1][1] = 1.2733574f;
+        lightSet->directions[1][3] = 1.0f;
+        lightSet->directions[2][0] = 0.34906587f;
+        lightSet->directions[2][1] = 3.7866313f;
+        lightSet->directions[2][3] = 1.0f;
+        /* The seven angle vectors (six directions, then the view direction) are converted in place. */
+        for (i = 0; i < 7; i++) {
+            cfeDirectionFromAngles((float *) ((Vector4 *) lightSet + i),
+                                   (float *) ((Vector4 *) lightSet + i));
+        }
+        lightSet->pointPositions[0][0] = lightSet->pointPositions[0][1] = lightSet->pointPositions[0][2] =
+            lightSet->pointPositions[0][3] = 0.0f;
+        lightSet->pointPositions[1][0] = lightSet->pointPositions[1][1] = lightSet->pointPositions[1][2] =
+            lightSet->pointPositions[1][3] = 0.0f;
+        lightSet->pointPositions[2][0] = lightSet->pointPositions[2][1] = lightSet->pointPositions[2][2] =
+            lightSet->pointPositions[2][3] = 0.0f;
+        lightSet->pointColors[0][0] = lightSet->pointColors[0][1] = lightSet->pointColors[0][2] =
+            lightSet->pointColors[0][3] = 0.0f;
+        lightSet->pointColors[1][0] = lightSet->pointColors[1][1] = lightSet->pointColors[1][2] =
+            lightSet->pointColors[1][3] = 0.0f;
+        lightSet->pointColors[2][0] = lightSet->pointColors[2][1] = lightSet->pointColors[2][2] =
+            lightSet->pointColors[2][3] = 0.0f;
+        *(XglLightSetPlain *) &gXglLightDefaultSet = *(XglLightSetPlain *) lightSet;
+        gXglLightDefaultsCached = 1;
+    } else {
+        *lightSet = gXglLightDefaultSet;
+    }
+    xglLightBankValid = 0;
+}
 
 /* A light pack: the pack a light slot holds is its address. Only the fields the light readers use are named. */
 typedef struct XglLightPack {
@@ -203,7 +280,6 @@ typedef struct XglLightCurve {
 #define LIGHT_CURVE_FIXED_ONE 256.0f
 #define LIGHT_CURVE_KEY_WEIGHT 0.2f
 
-
 /* Samples the curve at *cursor at time and moves *cursor past it. */
 f32 xglLightPackSampleCurve(XglLightStreamWord **cursor, f32 time)
 {
@@ -228,11 +304,10 @@ f32 xglLightPackSampleCurve(XglLightStreamWord **cursor, f32 time)
     return result;
 }
 
-
 /* One light entry of a pack: its channel types select how each of the 20 values is produced. */
 typedef struct XglLightEntry {
     u8 unmodeled_00[0x4];
-    s32 entryType;          /* 0x04: XGL_LIGHT_* (below XGL_LIGHT_SLOT_TYPES: ambient and global keys) */
+    s32 entryType;          /* 0x04: XGL_LIGHT_* (below XGL_LIGHT_POINT: ambient and global keys) */
     u8 unmodeled_08[0x8];
     u8 channelTypes[20];    /* 0x10 */
     u8 unmodeled_24[0xC];
@@ -519,7 +594,6 @@ int xglLightConeColor(Vector4 *color, Vector4 *lightDirection, XglLightKey *key,
     return 0;
 }
 
-extern s32 xglLightBankValid;
 /* The global colour scale of the light bank. */
 extern Vector4 xglLightColorScale;
 
@@ -535,19 +609,20 @@ void xglLightBankReset(void) {
 }
 
 /* Light key types of a light pack entry. The first group sets the ambient and global parts of the light
- * set; from XGL_LIGHT_SLOT_TYPES on a key lights the receiver through the six light slots or is one of the
+ * set; from XGL_LIGHT_POINT on a key lights the receiver through the six light slots or is one of the
  * three point lights. */
 #define XGL_LIGHT_AMBIENT 1
 #define XGL_LIGHT_AMBIENT_SKY 2
-#define XGL_LIGHT_AMBIENT_POINT 3
+#define XGL_LIGHT_POINTS 3
+
 #define XGL_LIGHT_AMBIENT_BOX 4
-#define XGL_LIGHT_AMBIENT_SPOT 6
+
 #define XGL_LIGHT_AMBIENT_CONE 7
 #define XGL_LIGHT_DIRECTIONAL 8
 #define XGL_LIGHT_COLOR_SCALE 9
 #define XGL_LIGHT_SHADOW_DIRECTION 10
 #define XGL_LIGHT_SHADOW_POINT 11
-#define XGL_LIGHT_SLOT_TYPES 19
+
 #define XGL_LIGHT_POINT 19
 #define XGL_LIGHT_SLOT_POINT 20
 #define XGL_LIGHT_SLOT_BOX 21
@@ -555,21 +630,8 @@ void xglLightBankReset(void) {
 #define XGL_LIGHT_SLOT_CONE 24
 #define XGL_LIGHT_SLOT_POINT_ALT 35
 /* The light set holds three point lights; their colour is scaled to the GS range. */
-#define XGL_LIGHT_POINTS 3
+
 #define XGL_LIGHT_POINT_COLOR_SCALE 128.0f
-
-/* X2 xglLightSetClear, inlined: clears the 18 quadwords of a light set. */
-#define XglLightSetClear(lightSet) \
-    __asm__ __volatile__( \
-        "sq $0, 0x0(%0)\n" "sq $0, 0x10(%0)\n" "sq $0, 0x20(%0)\n" "sq $0, 0x30(%0)\n" \
-        "sq $0, 0x40(%0)\n" "sq $0, 0x50(%0)\n" "sq $0, 0x60(%0)\n" "sq $0, 0x70(%0)\n" \
-        "sq $0, 0x80(%0)\n" "sq $0, 0x90(%0)\n" "sq $0, 0xA0(%0)\n" "sq $0, 0xB0(%0)\n" \
-        "sq $0, 0xC0(%0)\n" "sq $0, 0xD0(%0)\n" "sq $0, 0xE0(%0)\n" "sq $0, 0xF0(%0)\n" \
-        "sq $0, 0x100(%0)\n" "sq $0, 0x110(%0)\n" \
-        : \
-        : "r" (lightSet) \
-        : "memory")
-
 /* The key's rotation (Z, Y, X; zero angles skipped) on a fresh matrix stack. */
 #define XGL_LIGHT_KEY_ROTATION(key) \
     { \
@@ -598,7 +660,7 @@ extern const DoublewordAlignedVector4 xglLightKeyAxisTemplate;
 void pxySetColorScale(Vector4 *color);
 
 /* Builds the light set of a receiver from the keys of a light pack. The keys
- * before XGL_LIGHT_SLOT_TYPES set the colour scale, the ambient colours, the view and shadow directions and
+ * before XGL_LIGHT_POINT set the colour scale, the ambient colours, the view and shadow directions and
  * add point, cone, spot and box light to the ambient colours; the later keys fill the three point lights and
  * the six strongest light slots, which end up as the set's directions and colours. */
 void xglLightPackBuildLightSet(XglLightPack *pack, XglLightSet *lightSet, Vector4 *receiver)
@@ -613,7 +675,7 @@ void xglLightPackBuildLightSet(XglLightPack *pack, XglLightSet *lightSet, Vector
     for (i = 0; i < pack->lightEntryCount; i++) {
         XglLightEntry *entry = (XglLightEntry *)((u8 *)pack + entryOffsets[i]);
 
-        if (entry->entryType < XGL_LIGHT_SLOT_TYPES) {
+        if (entry->entryType < XGL_LIGHT_POINT) {
             XglLightKey *key = &((XglLightKey *)((u8 *)pack + pack->keyOffset))[i];
             DoublewordAlignedVector4 axisDir = xglLightKeyAxisTemplate;
             Vector4 pointColor;
@@ -644,7 +706,7 @@ void xglLightPackBuildLightSet(XglLightPack *pack, XglLightSet *lightSet, Vector
                 xglMatrixStackMulVector(&axisDir, &axisDir);
                 xglVectorCopy(&lightSet->viewDirection, &axisDir);
                 break;
-            case XGL_LIGHT_AMBIENT_POINT:
+            case XGL_LIGHT_POINTS:
                 lightColor = &pointColor;
                 lit = xglLightPointColor(lightColor, key, receiver);
             /* kept: the cone, spot and box cases jump here because the original has one copy of this tail for
@@ -661,7 +723,7 @@ void xglLightPackBuildLightSet(XglLightPack *pack, XglLightSet *lightSet, Vector
                 lightColor = &coneColor;
                 lit = xglLightConeColor(lightColor, &coneDirection, key, receiver);
                 goto addAmbientLight;
-            case XGL_LIGHT_AMBIENT_SPOT:
+            case LIGHT_SLOT_COUNT:
                 lightColor = &spotColor;
                 lit = xglLightSpotColor(lightColor, &spotDirection, key, receiver);
                 goto addAmbientLight;
@@ -699,7 +761,7 @@ void xglLightPackBuildLightSet(XglLightPack *pack, XglLightSet *lightSet, Vector
         for (i = 0; i < pack->lightEntryCount; i++) {
             XglLightEntry *entry = (XglLightEntry *)((u8 *)pack + entryOffsets[i]);
 
-            if (entry->entryType >= XGL_LIGHT_SLOT_TYPES) {
+            if (entry->entryType >= XGL_LIGHT_POINT) {
                 XglLightKey *key = &((XglLightKey *)((u8 *)pack + pack->keyOffset))[i];
                 Vector4 pointColor;
                 Vector4 pointDirection;

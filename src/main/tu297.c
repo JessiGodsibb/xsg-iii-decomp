@@ -3,7 +3,7 @@
 #include "vu0_macro.h"
 #include "main/undulate.h"
 /* One value of the scratchpad block at 0x70000000 (the effect work area). */
-#define SEF_SCRATCHPAD(type, offset) (*(type *) (0x70000000 + (offset)))
+#define SPAD(type, offset) (*(type *) (0x70000000 + (offset)))
 
 typedef float f32;
 
@@ -67,34 +67,36 @@ typedef struct TrackActor {
 
 /* Record of 0xB0 bytes in the table at gPointSegmentTable. */
 typedef struct PointSegment {
-    Vector4 pendingVector;  /* +0x00: copied in when the pending bit 0x400 is set */
+    Vector4 pendingVector; /* +0x00: copied in when the pending bit 0x400 is set */
     u8 unk_10[0x20 - 0x10];
-    Vector4 anchor;         /* +0x20 */
-    u8 unk_30[0x40 - 0x30];
-    s32 fromPoint;          /* +0x40 */
-    s32 toPoint;            /* +0x44 */
-    s32 pendingToPoint;     /* +0x48 */
-    s32 linkedSegment;      /* +0x4C */
-    s32 anchorA;            /* +0x50 */
-    s32 anchorB;            /* +0x54 */
-    s32 anchorC;            /* +0x58 */
+    Vector4 anchor; /* +0x20 */
+    u8 unk_30[0x38 - 0x30];
+    s32 valueA;         /* +0x38 */
+    s32 valueB;         /* +0x3C */
+    s32 fromPoint;      /* +0x40 */
+    s32 toPoint;        /* +0x44 */
+    s32 pendingToPoint; /* +0x48 */
+    s32 linkedSegment;  /* +0x4C */
+    s32 anchorA;        /* +0x50 */
+    s32 anchorB;        /* +0x54 */
+    s32 anchorC;        /* +0x58 */
     u8 unk_5C[0x68 - 0x5C];
-    s16 limit;              /* +0x68 */
-    s16 cursorA;            /* +0x6A */
-    s16 indexOffset;        /* +0x6C */
-    s16 cursorB;            /* +0x6E */
-    s16 startKey;            /* +0x70 */
-    s16 endKey;              /* +0x72 */
-    s16 waitTicks;           /* +0x74 */
-    s16 cursorF;            /* +0x76 */
-    s32 cursorWord;         /* +0x78 */
-    f32 scale;              /* +0x7C */
-    s32 segmentBits;        /* +0x80: read as a 64-bit word by the length and scale paths */
-    s16 cursorG;            /* +0x84 */
-    s16 trackIndex;         /* +0x86 */
+    s16 limit;       /* +0x68 */
+    s16 cursorA;     /* +0x6A */
+    s16 indexOffset; /* +0x6C */
+    s16 cursorB;     /* +0x6E */
+    s16 startKey;    /* +0x70 */
+    s16 endKey;      /* +0x72 */
+    s16 waitTicks;   /* +0x74 */
+    s16 cursorF;     /* +0x76 */
+    s32 cursorWord;  /* +0x78 */
+    f32 scale;       /* +0x7C */
+    s32 segmentBits; /* +0x80: read as a 64-bit word by the length and scale paths */
+    s16 cursorG;     /* +0x84 */
+    s16 trackIndex;  /* +0x86 */
     u8 unk_88[0x90 - 0x88];
-    u8 subRecord[0x14];     /* +0x90 */
-    s32 subRecordWord;      /* +0xA4 */
+    u8 subRecord[0x14]; /* +0x90 */
+    s32 subRecordWord;  /* +0xA4 */
     u8 unk_A8[0x08];
 } PointSegment;
 
@@ -256,8 +258,6 @@ typedef struct ScratchBody {
     s16 *lists[2];
 } ScratchBody;
 
-#define SPAD(type, offset) (*(type *) (0x70000000 + (offset)))
-
 typedef union {
     Vector4 v;
     s32 words[4];
@@ -296,7 +296,7 @@ s32 probeSegmentBlocked(SegmentDesc *segmentDesc, u32 probeFlags) {
     ScratchBody *listView;
     ScratchWork *scratch;
 
-    scratch = &SEF_SCRATCHPAD(ScratchWork, 0x0);
+    scratch = &SPAD(ScratchWork, 0x0);
     sysWords = (s32 *) gSysHandle[0];
     records = (EdgeRecord *) (sysWords + 4);
     scratch->records = records;
@@ -540,7 +540,7 @@ f32 func_00276398(TrackActorFloodProbe *actor) {
     SysBlock *sysBlock;
     ProbeWork *scratch;
 
-    scratch = &SEF_SCRATCHPAD(ProbeWork, 0x0);
+    scratch = &SPAD(ProbeWork, 0x0);
     sysBlock = (SysBlock *) gSysHandle[0];
     oldGeneration = scratch->generation;
     /* kept: the scratch vertex block is the TrackKey view the probe walk reads */
@@ -813,7 +813,257 @@ void trackActorTick(TrackActor *actor) {
     }
 }
 
-INCLUDE_ASM("asm/main/nonmatchings/tu297", func_00276E40);
+typedef struct PathSysHeader {
+    u16 nodeCount;
+    u8 unmodeled_02[2];
+    Vector4 *points;
+    u8 unmodeled_08[8];
+    EdgeRecord records[1];
+} PathSysHeader;
+
+typedef union PathEdge {
+    s16 value;
+    u16 bits;
+} PathEdge;
+
+typedef struct PathScratch {
+    s16 *listA;        /* +0x00 */
+    s16 *listB;        /* +0x04 */
+    s16 *parentsInit;  /* +0x08 */
+    s16 *countsInit;   /* +0x0C */
+    u8 *visitedInit;   /* +0x10 */
+    Vector4 *pathInit; /* +0x14 */
+    u8 unmodeled_18[8];
+    s16 *counts;         /* +0x20 */
+    EdgeRecord *records; /* +0x24 */
+    Vector4 *points;     /* +0x28 */
+    Vector4 *path;       /* +0x2C */
+    u8 unmodeled_30[4];
+    u8 *visited;   /* +0x34 */
+    s16 *lists[2]; /* +0x38 */
+    s16 *parents;  /* +0x40 */
+} PathScratch;
+
+/* destination = midpoint of source and addend: (source - addend) * 0.5 + addend. */
+static inline void setMidpoint(Vector4 *destination, Vector4 *source, Vector4 *addend) {
+    Vu0SubVectorXYZ12(destination, source, addend);
+    xglVectorScaleAddXYZ(destination, destination, 0.5f, addend);
+}
+
+/*
+ * Breadth-first search of the segment's edge graph from recordA to recordB in the
+ * scratchpad, then the edge-midpoint path and XZ string pulling (probeCrossesEdgeXZ).
+ * Writes the waypoints and node indices to outPoints and outNodes and returns their
+ * count, or -1 when there is no path or the scratch overflows.
+ */
+s32 segmentFindPath(SegmentDesc *segment, Vector4 **outPoints, s16 **outNodes) {
+    s32 *sysBase;
+    EdgeRecord *edgeRecords;
+    s16 nodeTarget;
+    s16 nodeStart;
+    s16 *nodeList0;
+    s16 *nodeList1;
+    s32 listOrder[2];
+    s32 listRead;
+    s32 listWrite;
+    s16 searchDepth;
+    s16 edgeIndex;
+    s16 j;
+    s16 k;
+    /* walkCount: next-frontier size during the search, then the last path index while pulling (kept: one variable, the emitted order needs it) */
+    s16 walkCount;
+    s32 waypointCount;
+    s16 headIndex;
+    s32 maxDepth;
+    s32 targetFound;
+    s32 frontierEmpty;
+    s16 *levelCounts;
+    s16 *nodeParents;
+    s16 *frontierCursor;
+    EdgeRecord *edgeRecord;
+    s16 neighbourNode;
+    ScratchBody *scratchBody;
+    PathScratch *pathScratch;
+
+    pathScratch = &SPAD(PathScratch, 0x0);
+    sysBase = (s32 *) gSysHandle[0];
+    edgeRecords = (EdgeRecord *) (sysBase + 4);
+    pathScratch->records = edgeRecords;
+    nodeStart = segment->recordA - edgeRecords;
+    nodeTarget = segment->recordB - edgeRecords;
+    pathScratch->points = (Vector4 *) sysBase[1];
+    pathScratch->lists[0] = pathScratch->listA;
+    pathScratch->lists[1] = pathScratch->listB;
+    pathScratch->parents = pathScratch->parentsInit;
+    pathScratch->counts = pathScratch->countsInit;
+    pathScratch->visited = pathScratch->visitedInit;
+    pathScratch->path = pathScratch->pathInit;
+
+    for (j = 0; j < ((PathSysHeader *) gSysHandle[0])->nodeCount; j++) {
+        pathScratch->parents[j] = 1000;
+    }
+
+    levelCounts = pathScratch->counts;
+    nodeList0 = pathScratch->lists[0];
+    nodeParents = pathScratch->parents;
+    listOrder[0] = 0;
+    listOrder[1] = 1;
+    levelCounts[0] = 1;
+    nodeList0[0] = nodeStart;
+    nodeParents[nodeStart] = 0;
+    searchDepth = 1;
+    maxDepth = ((u32) 0x70004000 - (u32) pathScratch->path) >> 4;
+    maxDepth -= 2;
+    if (nodeStart != nodeTarget) {
+        for (;;) {
+            targetFound = 0;
+            frontierEmpty = 1;
+            scratchBody = (ScratchBody *) ((u8 *) pathScratch + 8);
+            listRead = listOrder[0];
+            listWrite = listOrder[1];
+            frontierCursor = scratchBody->lists[listRead];
+            walkCount = 0;
+            nodeList1 = scratchBody->lists[listWrite];
+            for (j = 0; j < pathScratch->counts[listRead]; j++) {
+                edgeRecord = &pathScratch->records[*frontierCursor];
+                for (k = 0; k < 3; k++) {
+                    neighbourNode = edgeRecord->tags[k];
+                    if (neighbourNode != -1) {
+                        if (searchDepth < nodeParents[neighbourNode]) {
+                            nodeParents[neighbourNode] = searchDepth;
+                            nodeList1[walkCount++] = edgeRecord->tags[k];
+                            frontierEmpty = 0;
+                            if (nodeTarget == edgeRecord->tags[k]) {
+                                targetFound = 1;
+                            }
+                        }
+                    }
+                }
+                frontierCursor++;
+            }
+            if (frontierEmpty || targetFound) {
+                break;
+            }
+            if (maxDepth < searchDepth) {
+                return -1;
+            }
+            searchDepth++;
+            pathScratch->counts[listOrder[1]] = walkCount;
+            listOrder[1] = listOrder[0];
+            listOrder[0]++;
+            listOrder[0] &= 1;
+        }
+        if (maxDepth < searchDepth || !targetFound) {
+            return -1;
+        }
+        pathScratch->path[0] = *segment->fromPoint;
+        levelCounts[0] = searchDepth + 1;
+        nodeList0[0] = nodeStart;
+        nodeList0[searchDepth] = nodeTarget;
+        (pathScratch->path + searchDepth)[1] = *segment->toPoint;
+        nodeList1 = pathScratch->lists[1];
+        ((Vector4Words *) pathScratch->path)->v.w = 1.0f;
+        (pathScratch->path + searchDepth)[1].w = 1.0f;
+        while (searchDepth > 0) {
+            edgeRecord = &pathScratch->records[nodeList0[searchDepth]];
+            for (k = 0; k < 3; k++) {
+                if (edgeRecord->tags[k] != -1 && nodeParents[edgeRecord->tags[k]] < searchDepth) {
+                    PathEdge *edgeSlotPtr = (PathEdge *) nodeList1;
+                    nodeList0[searchDepth - 1] = edgeRecord->tags[k];
+                    edgeSlotPtr[searchDepth].value = k;
+                    if (k == 0) {
+                        setMidpoint(&pathScratch->path[searchDepth], &pathScratch->points[edgeRecord->pointA],
+                                    &pathScratch->points[edgeRecord->pointB]);
+                    } else if (k == 1) {
+                        setMidpoint(&pathScratch->path[searchDepth], &pathScratch->points[edgeRecord->pointB],
+                                    &pathScratch->points[edgeRecord->pointC]);
+                    } else if (k == 2) {
+                        setMidpoint(&pathScratch->path[searchDepth], &pathScratch->points[edgeRecord->pointC],
+                                    &pathScratch->points[edgeRecord->pointA]);
+                    }
+                    pathScratch->path[searchDepth].w = 0.5f;
+                    break;
+                }
+            }
+            searchDepth--;
+        }
+        pathScratch->counts[0]++;
+        pointScratchSet(0.2f, 0.8f);
+        if (pathScratch->counts[0] >= 3) {
+            walkCount = pathScratch->counts[0] - 1;
+            pathScratch->counts[1] = pathScratch->counts[0] - 1;
+            if (walkCount > 0) {
+                do {
+                    for (searchDepth = walkCount - 2; searchDepth >= 0; searchDepth--) {
+                        targetFound = 0;
+                        for (j = walkCount - 1; j >= searchDepth; j--) {
+                            edgeRecord = &pathScratch->records[nodeList0[j]];
+                            edgeIndex = nodeList1[j];
+                            if (edgeIndex == 0) {
+                                if (!probeCrossesEdgeXZ(&pathScratch->path[walkCount], &pathScratch->path[searchDepth],
+                                                        &pathScratch->points[edgeRecord->pointA],
+                                                        &pathScratch->points[edgeRecord->pointB])) {
+                                    targetFound = 1;
+                                    break;
+                                }
+                            } else if (edgeIndex == 1) {
+                                if (!probeCrossesEdgeXZ(&pathScratch->path[walkCount], &pathScratch->path[searchDepth],
+                                                        &pathScratch->points[edgeRecord->pointB],
+                                                        &pathScratch->points[edgeRecord->pointC])) {
+                                    targetFound = 1;
+                                    break;
+                                }
+                            } else if (edgeIndex == 2) {
+                                if (!probeCrossesEdgeXZ(&pathScratch->path[walkCount], &pathScratch->path[searchDepth],
+                                                        &pathScratch->points[edgeRecord->pointC],
+                                                        &pathScratch->points[edgeRecord->pointA])) {
+                                    targetFound = 1;
+                                    break;
+                                }
+                            }
+                        }
+                        if (targetFound) {
+                            break;
+                        }
+                    }
+                    if (targetFound) {
+                        s16 idx;
+                        pathScratch->counts[1]--;
+                        idx = pathScratch->counts[1];
+                        pathScratch->path[idx] = pathScratch->path[searchDepth + 1];
+                        nodeParents[idx] = nodeList0[searchDepth + 1];
+                    }
+                    walkCount = searchDepth + 1;
+                    targetFound = 0;
+                } while (walkCount > 0);
+            }
+            pathScratch->counts[1]--;
+            headIndex = pathScratch->counts[1];
+            nodeParents[headIndex] = nodeStart;
+            pathScratch->path[headIndex] = pathScratch->path[0];
+            nodeParents[pathScratch->counts[0] - 1] = nodeTarget;
+        } else {
+            pathScratch->counts[1] = 0;
+            nodeParents[0] = nodeStart;
+            nodeParents[1] = nodeTarget;
+        }
+    } else {
+        pathScratch->path[0] = *segment->fromPoint;
+        pathScratch->path[1] = *segment->toPoint;
+        nodeList0[0] = nodeTarget;
+        nodeList0[1] = nodeTarget;
+        ((Vector4Words *) pathScratch->path)->v.w = 1.0f;
+        ((Vector4Words *) pathScratch->path)[1].v.w = 1.0f;
+        pathScratch->parents[0] = nodeTarget;
+        pathScratch->parents[1] = nodeTarget;
+        pathScratch->counts[0] = 2;
+        pathScratch->counts[1] = 0;
+    }
+    *outPoints = &pathScratch->path[pathScratch->counts[1]];
+    *outNodes = &pathScratch->parents[pathScratch->counts[1]];
+    waypointCount = pathScratch->counts[0] - pathScratch->counts[1];
+    return (waypointCount > segment->maxNodes - 2) ? -1 : waypointCount;
+}
 
 /* kept apart: +0x80 is stateFlags here and trackFlags in TrackActor (both s32) */
 typedef struct TrackActorPhase {
@@ -912,11 +1162,11 @@ typedef struct TrackActorReseed {
     u32 extraFlags; /* +0xA4 */
 } TrackActorReseed;
 
-s32 func_00276E40();
+/* * Breadth-first pathfinder over the segment's edge graph in the scratchpad work * area, followed by edge-midpoint path construction and XZ string-pulling with * probeCrossesEdgeXZ. Writes the resulting point and node pointers to outPoints * and outNodes and returns the waypoint count (or -1 on failure / overflow). */ s32 segmentFindPath(SegmentDesc *segment, Vector4 **outPoints, s16 **outNodes);
 
 /*
  * Re-seeds the actor track when stateFlags 0x20000 is set: copies the keys that
- * func_00276E40 returns, resets the cursors and ticks trackActorTick six times.
+ * segmentFindPath returns, resets the cursors and ticks trackActorTick six times.
  * When the lookup fails (-1) it clears the cursors and sets extraFlags 0x800.
  * Always returns 1.
  */
@@ -934,7 +1184,7 @@ s32 trackActorReseed(TrackActorReseed *actor) {
         actor->cursor = 0;
         actor->lastCursor = 0;
         actor->cursorB = 0;
-        keyCount = func_00276E40(actor, &keyLookup.keys, &keyLookup.indices);
+        keyCount = segmentFindPath(actor, &keyLookup.keys, &keyLookup.indices);
         if (keyCount != -1) {
             for (i = 0; i < keyCount; i++) {
                 actor->track[i] = keyLookup.keys[i];
@@ -1214,16 +1464,16 @@ s32 streamSchedulerTick(void) {
         srcDAddr = slotTableBase + cursorOffset;
         srcEAddr = 0x7000050C + cursorOffset;
         slotAddr = (0x7000051B + cursorOffset) & -16;
-        SEF_SCRATCHPAD(s32, 0x00) = 0x70000058;
-        SEF_SCRATCHPAD(s32, 0x04) = 0x700002B0;
-        SEF_SCRATCHPAD(s32, 0x0C) = srcDAddr;
-        SEF_SCRATCHPAD(s32, 0x10) = srcEAddr;
-        SEF_SCRATCHPAD(s32, 0x18) = (cursorValue + 15) & -16;
-        SEF_SCRATCHPAD(ScratchHalf, 0x1E).bits = 0xFF;
-        SEF_SCRATCHPAD(s32, 0x50) = (*(StreamSched *) &D_005C11C0).scratchA;
-        SEF_SCRATCHPAD(s32, 0x54) = (*(StreamSched *) &D_005C11C0).scratchB;
-        SEF_SCRATCHPAD(s32, 0x08) = slotTableBase;
-        SEF_SCRATCHPAD(s32, 0x14) = slotAddr;
+        SPAD(s32, 0x00) = 0x70000058;
+        SPAD(s32, 0x04) = 0x700002B0;
+        SPAD(s32, 0x0C) = srcDAddr;
+        SPAD(s32, 0x10) = srcEAddr;
+        SPAD(s32, 0x18) = (cursorValue + 15) & -16;
+        SPAD(ScratchHalf, 0x1E).bits = 0xFF;
+        SPAD(s32, 0x50) = (*(StreamSched *) &D_005C11C0).scratchA;
+        SPAD(s32, 0x54) = (*(StreamSched *) &D_005C11C0).scratchB;
+        SPAD(s32, 0x08) = slotTableBase;
+        SPAD(s32, 0x14) = slotAddr;
         (*(StreamSched *) &D_005C11C0).slotAddr = slotAddr;
         return 1;
     }
@@ -1330,9 +1580,475 @@ void func_00277F70(TrackActor *actor) {
     }
 }
 
-INCLUDE_ASM("asm/main/nonmatchings/tu297", func_00278010);
+typedef struct MotionPoint {
+    union {
+        f32 x;
+        u8 xBytes[4];
+    };
+    union {
+        f32 y;
+        u8 yBytes[4];
+    };
+    union {
+        f32 z;
+        u8 zBytes[4];
+    };
+    union {
+        f32 w;
+        u8 wBytes[4];
+    };
+} MotionPoint;
 
-INCLUDE_ASM("asm/main/nonmatchings/tu297", func_002784C0);
+typedef struct TrackMotion {
+    MotionPoint origin; /* +0x00 */
+    MotionPoint anchor; /* +0x10 */
+    u8 unmodeled_20[0xC];
+    union {
+        f32 mode; /* +0x2C */
+        s32 modeWord;
+    };
+    f32 dirX; /* +0x30 */
+    u8 unmodeled_34[4];
+    f32 dirZ; /* +0x38 */
+    union {
+        f32 sign; /* +0x3C */
+        s32 signWord;
+    };
+    MotionPoint current; /* +0x40: w is the step timer */
+} TrackMotion;
+
+typedef struct TrackProbeActor {
+    u8 unmodeled_00[0x30];
+    TrackOwnerView *owner; /* +0x30 */
+    u8 unmodeled_34[0xC];
+    MotionPoint *position; /* +0x40 */
+    u8 unmodeled_44[0x10];
+    TrackMotion *motion; /* +0x54 */
+    s16 *keyOut;         /* +0x58 */
+    u8 unmodeled_5C[0x1C];
+    union {
+        s32 flags;
+        u32 flagBits;
+    }; /* +0x78 */
+} TrackProbeActor;
+
+typedef struct CollisionRequest {
+    s32 value;
+    u8 unmodeled_04[6];
+    s16 mode;
+    u8 unmodeled_0C[0x10];
+    s32 base;
+} CollisionRequest;
+
+/*
+ * One step of a track probe actor: moves its motion point along the signed direction,
+ * probes the ground under it with UnduCheck (groundY, -1000 when nothing is hit) and
+ * updates keyOut and the flags, then flips the sign and advances the mode and step counter.
+ */
+void trackProbeActorStep(TrackProbeActor *actor) {
+    DoublewordAlignedVector4 moveStep;
+    f32 groundY;
+    s32 keyBase;
+    s32 flagWord;
+
+    keyBase = ((CollisionRequest *) D_005C11C0)->base + 0x10;
+    if (actor->motion->mode == 3.0f) {
+        actor->motion->current.x -=
+            actor->motion->dirX * actor->motion->sign * (16.0f - actor->motion->current.w);
+        actor->motion->current.z -=
+            actor->motion->dirZ * actor->motion->sign * (16.0f - actor->motion->current.w);
+    } else if (actor->motion->mode == 1.0f) {
+        actor->motion->current.x +=
+            actor->motion->dirX * actor->motion->sign * (2.0f * (7.0f - actor->motion->current.w));
+        actor->motion->current.z +=
+            actor->motion->dirZ * actor->motion->sign * (2.0f * (7.0f - actor->motion->current.w));
+    } else {
+        actor->motion->current.x += actor->motion->dirX * actor->motion->sign * actor->motion->current.w;
+        actor->motion->current.z += actor->motion->dirZ * actor->motion->sign * actor->motion->current.w;
+    }
+    moveStep = (DoublewordAlignedVector4){actor->motion->current.x - actor->position->x, 0.0f,
+                                       actor->motion->current.z - actor->position->z, 1.0f};
+    {
+        DoublewordAlignedVector4 probe;
+        probe = (DoublewordAlignedVector4){actor->position->x, actor->position->y, actor->position->z, 1.0f};
+        ((CollisionRequest *) D_005C11C0)->mode = 0x4001;
+        ((CollisionRequest *) D_005C11C0)->value = actor->owner->ownerValue;
+        groundY = ((LookupFn) UnduCheck)(&probe, &moveStep, D_005C11C0);
+        ((CollisionRequest *) D_005C11C0)->mode = 0x4003;
+    }
+    if (groundY != -1000.0f) {
+        actor->motion->current.y = groundY;
+        actor->motion->origin = actor->motion->current;
+        flagWord = actor->flags;
+        *actor->keyOut = (u32) (((CollisionRequest *) D_005C11C0)->value - keyBase) >> 4;
+        actor->flags = (flagWord | 0x10000) & ~0x40000;
+    } else {
+        actor->flags |= 0x40000;
+    }
+    if (actor->motion->mode == 2.0f) {
+        if ((s32) actor->motion->current.w & 1) {
+            if (!(actor->flags & 0x40000000) && groundY != -1000.0f) {
+                actor->flags |= 0x40000000;
+            }
+        } else if (actor->flags >= 0 && groundY != -1000.0f) {
+            actor->flags |= 0x80000000;
+        }
+    }
+    actor->motion->sign = -actor->motion->sign;
+    actor->motion->current.w += 1.0f;
+    if (actor->motion->current.w > 10.0f) {
+        if (actor->motion->mode == 1.0f) {
+            actor->motion->current = actor->motion->anchor;
+            actor->motion->mode = 2.0f;
+            actor->motion->current.w = 1.0f;
+        } else if (actor->motion->mode == 2.0f) {
+            actor->motion->current.x = actor->position->x + actor->motion->dirX * -5.0f;
+            actor->motion->current.y = actor->position->y;
+            actor->motion->current.z = actor->position->z + actor->motion->dirZ * -5.0f;
+            actor->motion->mode = 3.0f;
+            actor->motion->current.w = 6.0f;
+            actor->flags = (actor->flags & ~0xFFF) | ((actor->flags & 0xFFF) + 1);
+        } else if (actor->motion->mode == 3.0f) {
+            actor->motion->current.w = 1.0f;
+            actor->flags |= 0x200000;
+        }
+    }
+}
+
+/* Block a contact segment writes into: contact point, direction, offset and normal vectors. */
+typedef union ScratchView {
+    Vector4 vector;
+    s32 words[4];
+} ScratchView;
+
+typedef struct ContactOutput {
+    u8 unk_00[0x10];
+    Vector4 contact;         /* +0x10 */
+    ScratchView direction; /* +0x20 */
+    ScratchView offset;    /* +0x30 */
+    ScratchView normal;    /* +0x40 */
+} ContactOutput;
+
+/* kept apart: the contact pass reads +0x30 as the owner and +0x54/+0x58 as the output and writeback blocks */
+typedef struct PointContactSegment {
+    u8 unk_00[0x20];
+    f32 headingX; /* +0x20 */
+    u8 unk_24[0x4];
+    f32 headingZ; /* +0x28 */
+    u8 unk_2C[0x4];
+    TrackOwner *owner; /* +0x30 */
+    u8 unk_34[0x4];
+    Vector4 *pointRef; /* +0x38 */
+    u8 unk_3C[0x4];
+    Vector4 *fromPoint; /* +0x40 */
+    Vector4 *toPoint;   /* +0x44 */
+    u8 unk_48[0x4];
+    Vector4 *linkedPoints; /* +0x4C */
+    u8 unk_50[0x4];
+    ContactOutput *output; /* +0x54 */
+    s16 *writeback;        /* +0x58 */
+    u8 unk_5C[0x4];
+    f32 radius; /* +0x60 */
+    u8 unk_64[0x6E - 0x64];
+    s16 cursorB;    /* +0x6E */
+    s16 trackPoint; /* +0x70 */
+    u8 unk_72[0x76 - 0x72];
+    s16 sideSign; /* +0x76 */
+    u32 flags;    /* +0x78 */
+    u8 unk_7C[0x4];
+    s32 segmentBits; /* +0x80 */
+    u8 unk_84[0xB0 - 0x84];
+} PointContactSegment;
+
+typedef struct PointContactChannel {
+    u8 unk_00[0x0C];
+    f32 radius; /* +0x0C */
+    u8 unk_10[0x20 - 0x10];
+    s32 pointCount;  /* +0x20 */
+    Vector4 *points; /* +0x24 */
+    u8 unk_28[0x2C - 0x28];
+    s32 active; /* +0x2C */
+    u8 unk_30[0x10];
+} PointContactChannel;
+
+static PointSegment *gPointSegmentTable;
+static ChannelEntry *gStreamChannelTable;
+
+#define contactSegmentAt(index) ((PointContactSegment *) ((index) * sizeof(PointContactSegment) + (s32) gPointSegmentTable))
+#define contactSegmentIn(table, index) ((PointContactSegment *) ((index) * sizeof(PointContactSegment) + (s32) (table)))
+#define contactChannelAt(index) ((PointContactChannel *) ((index) * sizeof(PointContactChannel) + (s32) gStreamChannelTable))
+
+typedef struct PointSegmentTableView {
+    PointSegment *records;
+} PointSegmentTableView;
+
+#define pointSegmentTableView() (((PointSegmentTableView *) &gPointSegmentTable)->records)
+
+/* libgcc double-to-float truncation (dptofp), called by address in the original */
+
+extern f32 dptofp(double);
+
+/*
+ * Finds the nearest contact segment or channel of a PointContactSegment node within
+ * its radius, writes the node output (normal, direction, offset, contact point) and the
+ * writeback slot, then applies the flag transitions and calls trackProbeActorStep for a contact.
+ */
+void pointContactProbe(PointContactSegment *node) {
+    s32 contactFound = 0;
+    s32 bestSegment = -1;
+    s32 bestChannel = -1;
+    s32 index;
+    f32 bestScore;
+    f32 bestDot;
+    f32 pointDistSq = 0.0f;
+    u32 flags;
+    PointSegment *table;
+    ContactOutput *output;
+    PointContactSegment *segment;
+    PointContactChannel *channel;
+    Vector4 scratch;
+    f32 deltaZ;
+    f32 heightDist;
+    f32 headingDot;
+    f32 radiusSq;
+    double absYDelta;
+    Vector4 *other;
+    Vector4 *from;
+    u32 phaseBits;
+
+    pointScratchSet(0.0f, 1.0f);
+    bestScore = 10000.0f;
+    if (!(node->segmentBits & 0x1000)) {
+        return;
+    }
+    flags = node->flags;
+    if (flags & 0x100000) {
+        return;
+    }
+    if (flags & 0x40000) {
+        contactFound = 1;
+    } else {
+        bestDot = 0.0f;
+        for (index = 0; index < 32; index++) {
+            f32 deltaX;
+            f32 planarDistSq;
+
+            table = gPointSegmentTable;
+            segment = contactSegmentIn(table, index);
+            if (!(segment->segmentBits & 0x1000)) {
+                continue;
+            }
+            if (node == segment) {
+                continue;
+            }
+            if (node->toPoint == segment->fromPoint) {
+                continue;
+            }
+            other = segment->fromPoint;
+            from = node->fromPoint;
+            deltaX = other->x - from->x;
+            absYDelta = other->y - from->y;
+            if (absYDelta < 0.0) {
+                absYDelta = 0.0 - absYDelta;
+            }
+            heightDist = dptofp(absYDelta);
+            deltaZ = other->z - from->z;
+            planarDistSq = deltaX * deltaX + deltaZ * deltaZ;
+            if (node->owner->radius + segment->owner->radius < heightDist) {
+                continue;
+            }
+            if (!(planarDistSq < 64.0f)) {
+                continue;
+            }
+            headingDot = node->headingX * segment->headingX + node->headingZ * segment->headingZ;
+            if (bestDot < headingDot) {
+                continue;
+            }
+            radiusSq = (node->radius + segment->radius) * (node->radius + segment->radius);
+            flags = node->flags;
+            if (flags & 0x20000) {
+                pointDistSq = segmentPointDistanceSquaredXZ((Vector4 *) node->output, from, other, &scratch);
+                if (pointDistSq < radiusSq) {
+                    node->flags = (u16) node->flags;
+                    flags = node->flags;
+                    table = pointSegmentTableView();
+                } else {
+                    flags = node->flags;
+                    table = gPointSegmentTable;
+                }
+                from = node->fromPoint;
+            }
+            if (flags & 0x10000) {
+                pointDistSq = segmentPointDistanceSquaredXZ((Vector4 *) node->output, from,
+                                                      contactSegmentIn(table, index)->fromPoint, &scratch);
+            } else if (node->cursorB != 0) {
+                pointDistSq = segmentPointDistanceSquaredXZ(&node->linkedPoints[node->trackPoint], from,
+                                                      contactSegmentIn(table, index)->fromPoint, &scratch);
+            } else {
+                pointDistSq = segmentPointDistanceSquaredXZ(node->toPoint, from,
+                                                      contactSegmentIn(table, index)->fromPoint, &scratch);
+            }
+            if (!(pointDistSq < radiusSq)) {
+                continue;
+            }
+            flags = node->flags;
+            if (!(flags & 0x30000) && planarDistSq < bestScore) {
+                bestSegment = index;
+                bestScore = planarDistSq;
+                node->output->normal.vector.x = deltaX;
+                node->output->normal.vector.z = deltaZ;
+                node->output->normal.words[1] = 0;
+                if (pointDistSq == bestDot) {
+                    node->output->direction.vector.x = -deltaZ;
+                    node->output->direction.vector.z = deltaX;
+                } else {
+                    node->output->direction.vector.x = scratch.x;
+                    node->output->direction.vector.z = scratch.z;
+                }
+            }
+            contactFound = 1;
+        }
+        for (index = 0; (u32) index < (u32) D_005C11C0[15]; index++) {
+            f32 deltaX;
+            f32 planarDistSq;
+            Vector4 *other;
+
+            channel = contactChannelAt(index);
+            if (!(channel->active & 0x1000)) {
+                continue;
+            }
+            if (node->toPoint == channel->points) {
+                continue;
+            }
+            other = channel->points;
+            from = node->fromPoint;
+            deltaX = other->x - from->x;
+            deltaZ = other->z - from->z;
+            planarDistSq = deltaX * deltaX + deltaZ * deltaZ;
+            if (!(planarDistSq < 64.0f)) {
+                continue;
+            }
+            radiusSq = (node->radius + channel->radius) * (node->radius + channel->radius);
+            flags = node->flags;
+            if (flags & 0x20000) {
+                pointDistSq = segmentPointDistanceSquaredXZ((Vector4 *) node->output, from, other, &scratch);
+                if (pointDistSq < radiusSq) {
+                    node->flags = (u16) node->flags;
+                    flags = node->flags;
+                    from = node->fromPoint;
+                } else {
+                    flags = node->flags;
+                    from = node->fromPoint;
+                }
+            }
+            if (flags & 0x10000) {
+                pointDistSq = segmentPointDistanceSquaredXZ((Vector4 *) node->output, from,
+                                                      contactChannelAt(index)->points, &scratch);
+            } else if (node->cursorB != 0) {
+                pointDistSq = segmentPointDistanceSquaredXZ(&node->linkedPoints[node->trackPoint], from,
+                                                      contactChannelAt(index)->points, &scratch);
+            } else {
+                pointDistSq = segmentPointDistanceSquaredXZ(node->toPoint, from, contactChannelAt(index)->points,
+                                                      &scratch);
+            }
+            if (!(pointDistSq < radiusSq)) {
+                continue;
+            }
+            flags = node->flags;
+            if (!(flags & 0x30000) && planarDistSq < bestScore) {
+                bestChannel = index;
+                bestScore = planarDistSq;
+                node->output->normal.vector.x = deltaX;
+                node->output->normal.vector.z = deltaZ;
+                output = node->output;
+                output->normal.words[1] = 0;
+                if (pointDistSq == output->normal.vector.y) {
+                    node->output->direction.vector.x = -deltaZ;
+                    node->output->direction.vector.z = deltaX;
+                } else {
+                    node->output->direction.vector.x = scratch.x;
+                    node->output->direction.vector.z = scratch.z;
+                }
+            }
+            contactFound = 1;
+        }
+        if (bestChannel != -1) {
+            PointContactChannel *best = contactChannelAt(bestChannel);
+
+            node->output->contact = *best->points;
+            if (best->pointCount == 0) {
+                s32 firstPoint = D_005C11C0[7] + 16;
+
+                node->writeback[1] = (u32) -firstPoint >> 4;
+            } else {
+                node->writeback[1] = 30000;
+            }
+            node->output->direction.words[1] = 0;
+            MMathNormalizeVector2(&scratch, &node->output->direction.vector);
+            node->output->direction.vector.x = scratch.x;
+            node->output->direction.vector.z = scratch.z;
+            node->output->direction.vector.w = 1.0f;
+            xglVectorScaleXYZ(&scratch, &scratch, node->radius * 1.2f);
+            node->output->offset.vector.x = scratch.x;
+            node->output->offset.vector.z = ((ScratchView *) &scratch)->vector.z;
+            node->output->offset.vector.w = node->sideSign;
+            node->sideSign = -node->sideSign;
+            MMathNormalizeVector2(&node->output->normal.vector, &node->output->normal.vector);
+            node->output->normal.vector.x = contactChannelAt(bestChannel)->points->x;
+            node->output->normal.vector.y = contactChannelAt(bestChannel)->points->y;
+            node->output->normal.vector.z = contactChannelAt(bestChannel)->points->z;
+            node->output->normal.vector.w = 6.0f;
+        } else if (bestSegment != -1) {
+            PointContactSegment *best = contactSegmentAt(bestSegment);
+            s32 firstPoint;
+
+            node->output->contact = *best->fromPoint;
+            firstPoint = D_005C11C0[7] + 16;
+            node->writeback[1] = ((u32) best->pointRef - firstPoint) >> 4;
+            node->output->direction.words[1] = 0;
+            MMathNormalizeVector2(&scratch, &node->output->direction.vector);
+            node->output->direction.vector.x = scratch.x;
+            node->output->direction.vector.z = scratch.z;
+            node->output->direction.vector.w = 1.0f;
+            xglVectorScaleXYZ(&scratch, &scratch, node->radius * 1.2f);
+            node->output->offset.vector.x = scratch.x;
+            node->output->offset.vector.z = ((ScratchView *) &scratch)->vector.z;
+            node->output->offset.vector.w = node->sideSign;
+            node->sideSign = -node->sideSign;
+            MMathNormalizeVector2(&node->output->normal.vector, &node->output->normal.vector);
+            node->output->normal.vector.x = contactSegmentAt(bestSegment)->fromPoint->x;
+            node->output->normal.vector.y = contactSegmentAt(bestSegment)->fromPoint->y;
+            node->output->normal.vector.z = contactSegmentAt(bestSegment)->fromPoint->z;
+            node->output->normal.vector.w = 6.0f;
+        }
+        flags = node->flags;
+    }
+    if (contactFound) {
+        if (!(flags & 0x20000)) {
+            trackProbeActorStep((TrackProbeActor *) node);
+            flags = node->flags;
+        }
+    } else if (flags & 0x10000) {
+        node->flags = flags | 0x80000;
+        flags = node->flags;
+    } else if (flags & 0x20000) {
+        node->flags = flags & 0xF000;
+        flags = node->flags;
+    }
+    phaseBits = flags & 0xFFF;
+    if (flags & 0xFFFF0000) {
+        if (phaseBits >= 2) {
+            node->flags = (flags | 0x100000) & 0xFFFFF000;
+            flags = node->flags;
+        }
+    } else {
+        node->flags = flags & 0xF000;
+        flags = node->flags;
+    }
+    if (flags & 0x200000) {
+        node->flags = flags & 0xFFFF;
+    }
+}
 
 typedef struct TrackPose {
     DoublewordAlignedVector4 position;
@@ -1644,9 +2360,238 @@ void pointSegmentClearFlags(s32 pointSegmentIndex) {
     gPointSegmentTable[pointSegmentIndex].segmentBits = 0;
 }
 
-INCLUDE_ASM("asm/main/nonmatchings/tu297", func_00279370);
+void pointContactProbe(PointContactSegment *node);
 
-INCLUDE_ASM("asm/main/nonmatchings/tu297", func_00279590);
+/*
+ * One tick of the point segment table: syncs the owner state of the stream channels,
+ * then advances each live segment (reseed, tick, flags) and runs the contact probe
+ * pointContactProbe, the aim and the cursor step on the live list.
+ */
+void pointSegmentsTick(void) {
+    s16 liveList[32];
+    s16 liveCount;
+    s32 i;
+
+    if (streamSchedulerTick() == 0) {
+        return;
+    }
+    for (i = 0; i < (u32) D_005C11C0[15]; i++) {
+        trackActorSyncOwnerState((TrackActor *) &gStreamChannelTable[i]);
+    }
+    for (i = 0, liveCount = 0; i < 32; i++) {
+        PointSegment *segment = &gPointSegmentTable[i];
+
+        if (!(segment->segmentBits & 2)) {
+            continue;
+        }
+        if (!(segment->segmentBits & 1)) {
+            continue;
+        }
+        func_002779A8((TrackActorLinked *) segment);
+        if (segment->valueA == 0 || segment->valueB == 0) {
+            continue;
+        }
+        if (segment->segmentBits & 0x20000) {
+            if (D_005C11C0[12] >= i) {
+                trackActorReseed((TrackActorReseed *) segment);
+                D_005C11C0[12] += 32;
+            } else {
+                segment->subRecordWord |= 0x4000;
+                continue;
+            }
+        } else {
+            if (segment->segmentBits & 0x10000000) {
+                func_00277718((TrackActorPhase *) segment);
+            }
+            if (segment->segmentBits & 0x100000) {
+                trackActorTick((TrackActor *) segment);
+            }
+        }
+        func_00277F70((TrackActor *) segment);
+        if (segment->cursorWord & 0x100000) {
+            segment->cursorWord = segment->cursorWord & 0xFFFF;
+            segment->segmentBits |= 0x20000;
+        }
+        liveCount++;
+        liveList[liveCount - 1] = i;
+    }
+    for (i = 0; i < liveCount; i++) {
+        PointSegment *segment = &gPointSegmentTable[liveList[i]];
+
+        pointContactProbe(segment);
+        func_00278DE8((TrackActorAim *) segment);
+        func_00277E48((TrackActorCursorStep *) segment);
+    }
+}
+
+typedef struct TrackOwnerFull {
+    u8 unk_00[0x20];
+    f32 positionX; /* +0x20 */
+    u8 unk_24[0x6A0 - 0x24];
+    s32 ownerValue; /* +0x6A0 */
+    u8 unk_6A4[0x6CC - 0x6A4];
+    f32 boundRadius; /* +0x6CC */
+} TrackOwnerFull;
+
+typedef struct PointSegmentFull {
+    Vector4 origin; /* +0x00 */
+    u8 unk_10[0x20 - 0x10];
+    f32 resetValues[4];      /* +0x20 */
+    TrackOwnerFull *owner;   /* +0x30 */
+    Vector4 *link;           /* +0x34 */
+    s32 valueA;              /* +0x38 */
+    s32 valueB;              /* +0x3C */
+    Vector4 *fromPoint;      /* +0x40 */
+    Vector4 *toPoint;        /* +0x44 */
+    Vector4 *pendingToPoint; /* +0x48 */
+    s32 linkedSegment;       /* +0x4C */
+    u8 unk_50[0x5C - 0x50];
+    f32 rangeSquared;  /* +0x5C */
+    f32 radius;        /* +0x60 */
+    f32 radiusSquared; /* +0x64 */
+    s16 limit;         /* +0x68 */
+    s16 cursorA;       /* +0x6A */
+    u8 unk_6C[0x6E - 0x6C];
+    s16 cursorB;      /* +0x6E */
+    s16 cursor;       /* +0x70 */
+    s16 lastCursor;   /* +0x72 */
+    s16 cursorC;      /* +0x74 */
+    s16 initialized;  /* +0x76 */
+    s32 flags;        /* +0x78 */
+    f32 scale;        /* +0x7C */
+    s32 segmentBits;  /* +0x80 */
+    s16 cursorMirror; /* +0x84 */
+    s16 trackIndex;   /* +0x86 */
+    u8 unk_88[0x90 - 0x88];
+    struct {
+        f32 x; /* +0x90 */
+        f32 y; /* +0x94 */
+        f32 z; /* +0x98 */
+        u8 unk_0C[0x14 - 0x0C];
+        s32 flags; /* +0xA4 */
+        u8 unk_18[0x20 - 0x18];
+    } subRecord; /* +0x90 */
+} PointSegmentFull;
+
+typedef struct ChannelEntryFull {
+    u8 unk_00[0x20];
+    s32 linkedValue;      /* +0x20 */
+    Vector4 *linkedPoint; /* +0x24 */
+    u8 unk_28[0x2C - 0x28];
+    s32 active; /* +0x2C */
+    u8 unk_30[0x10];
+} ChannelEntryFull;
+
+typedef struct PointSegmentPoolView {
+    PointSegmentFull *records;
+} PointSegmentPoolView;
+
+/* The PointSegment table viewed as its full records (see PointSegmentFull). */
+static inline PointSegmentFull *pointSegmentRecords(void) {
+    return ((PointSegmentPoolView *) &gPointSegmentTable)->records;
+}
+
+typedef union PointSegmentSource {
+    s32 index;
+    struct {
+        Vector4 *point;
+        s32 value;
+    } link;
+} PointSegmentSource;
+
+/*
+ * Fills point segment index from owner. The high nibble of kind selects how the
+ * link is read from linkArg: 0x10 a point copied to the origin, 0x20 an optional owner, 0x30 a
+ * point pair, 0x40 a linked segment index, 0x50 a stream channel entry.
+ */
+void pointSegmentInit(s32 index, TrackOwnerFull *owner, void *linkArg, u32 kind, f32 radius) {
+    PointSegmentFull *linked;
+    TrackOwnerFull *otherOwner;
+    f32 zero;
+    PointSegmentFull *table;
+    ChannelEntryFull *channel;
+
+    if ((kind & 0xF0) == 0x10) {
+        pointSegmentRecords()[index].rangeSquared = owner->boundRadius * owner->boundRadius;
+        pointSegmentRecords()[index].fromPoint = (Vector4 *) &owner->positionX;
+        pointSegmentRecords()[index].owner = owner;
+        pointSegmentRecords()[index].radius = owner->boundRadius;
+        UnduCheck(linkArg, 0, D_005C11C0);
+        table = pointSegmentRecords();
+        table[index].valueB = D_005C11C0[0];
+        table[index].origin = *(Vector4 *) linkArg;
+        table[index].radiusSquared = radius * radius;
+        table[index].toPoint = (Vector4 *) &table[index];
+        table[index].valueA = owner->ownerValue;
+    } else if ((kind & 0xF0) == 0x20) {
+        pointSegmentRecords()[index].rangeSquared = owner->boundRadius * owner->boundRadius;
+        pointSegmentRecords()[index].fromPoint = (Vector4 *) &owner->positionX;
+        pointSegmentRecords()[index].valueA = owner->ownerValue;
+        pointSegmentRecords()[index].radius = owner->boundRadius;
+        pointSegmentRecords()[index].owner = owner;
+        otherOwner = linkArg;
+        if (otherOwner != 0) {
+            pointSegmentRecords()[index].link = (Vector4 *) otherOwner;
+            pointSegmentRecords()[index].toPoint = (Vector4 *) &otherOwner->positionX;
+            pointSegmentRecords()[index].valueB = otherOwner->ownerValue;
+        } else {
+            pointSegmentRecords()[index].link = 0;
+        }
+        pointSegmentRecords()[index].radiusSquared = radius * radius;
+    } else if ((kind & 0xF0) == 0x40) {
+        table = pointSegmentRecords();
+        linked = &table[*(s32 *) linkArg];
+        pointSegmentRecords()[index].fromPoint = (Vector4 *) &owner->positionX;
+        pointSegmentRecords()[index].rangeSquared = owner->boundRadius * owner->boundRadius;
+        pointSegmentRecords()[index].valueA = owner->ownerValue;
+        pointSegmentRecords()[index].radius = owner->boundRadius;
+        pointSegmentRecords()[index].toPoint = linked->fromPoint;
+        pointSegmentRecords()[index].valueB = linked->valueA;
+        pointSegmentRecords()[index].owner = owner;
+        *(s32 *) &pointSegmentRecords()[index].link = (s32) linked;
+        pointSegmentRecords()[index].radiusSquared = radius * radius;
+    } else if ((kind & 0xF0) == 0x30) {
+        pointSegmentRecords()[index].fromPoint = (Vector4 *) &owner->positionX;
+        pointSegmentRecords()[index].owner = owner;
+        pointSegmentRecords()[index].toPoint = ((PointSegmentSource *) linkArg)->link.point;
+        pointSegmentRecords()[index].valueB = (s32) ((Vector4 **) linkArg)[1];
+        pointSegmentRecords()[index].rangeSquared = owner->boundRadius * owner->boundRadius;
+        pointSegmentRecords()[index].radius = owner->boundRadius;
+        pointSegmentRecords()[index].valueA = owner->ownerValue;
+        pointSegmentRecords()[index].radiusSquared = radius * radius;
+    } else if ((kind & 0xF0) == 0x50) {
+        channel = &((ChannelEntryFull *) gStreamChannelTable)[(s32) * (Vector4 **) linkArg];
+        pointSegmentRecords()[index].fromPoint = (Vector4 *) &owner->positionX;
+        pointSegmentRecords()[index].rangeSquared = owner->boundRadius * owner->boundRadius;
+        pointSegmentRecords()[index].valueB = channel->linkedValue;
+        pointSegmentRecords()[index].radius = owner->boundRadius;
+        pointSegmentRecords()[index].toPoint = channel->linkedPoint;
+        pointSegmentRecords()[index].valueA = owner->ownerValue;
+        pointSegmentRecords()[index].owner = owner;
+        *(s32 *) &pointSegmentRecords()[index].link = (s32) channel;
+        pointSegmentRecords()[index].radiusSquared = radius * radius;
+    }
+    pointSegmentRecords()[index].initialized = 1;
+    pointSegmentRecords()[index].segmentBits = kind | 0x20002;
+    pointSegmentRecords()[index].subRecord.flags = 0x4000;
+    zero = 0.0f;
+    pointSegmentRecords()[index].cursor = 0;
+    pointSegmentRecords()[index].lastCursor = 0;
+    pointSegmentRecords()[index].cursorB = 0;
+    pointSegmentRecords()[index].flags = 0;
+    pointSegmentRecords()[index].cursorA = 0;
+    pointSegmentRecords()[index].cursorC = 0;
+    pointSegmentRecords()[index].cursorMirror = 0;
+    pointSegmentRecords()[index].trackIndex = 0;
+    pointSegmentRecords()[index].resetValues[2] = zero;
+    pointSegmentRecords()[index].resetValues[3] = zero;
+    pointSegmentRecords()[index].resetValues[1] = zero;
+    pointSegmentRecords()[index].resetValues[0] = zero;
+    pointSegmentRecords()[index].subRecord.z = zero;
+    pointSegmentRecords()[index].subRecord.y = zero;
+    pointSegmentRecords()[index].subRecord.x = zero;
+    pointSegmentRecords()[index].scale = 0.5f;
+}
 
 typedef struct PointSegmentLocal {
     u8 unk_00[0x40];

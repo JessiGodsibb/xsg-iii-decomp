@@ -11,8 +11,8 @@ typedef int s32;
 
 s32 vmArgGet(s32 vm, s32 argIndex);
 void cameraValueApply(Vector4 *angles, s32 a, s32 b);
-float func_0030A4E0(double value);
-double func_00309EE0(double lhs, double rhs);
+float dptofp(double value);
+double dpmul(double lhs, double rhs);
 
 typedef float f32;
 
@@ -23,9 +23,9 @@ s32 effcamNativeLook(s32 vm) {
     s32 effcamFlag;
     s32 effcamIndex;
 
-    scaledValues.x = func_0030A4E0(func_00309EE0((f32) vmArgGet(vm, 1), 0.01));
-    scaledValues.y = func_0030A4E0(func_00309EE0((f32) vmArgGet(vm, 2), 0.01));
-    scaledValues.z = func_0030A4E0(func_00309EE0((f32) vmArgGet(vm, 3), 0.01));
+    scaledValues.x = dptofp(dpmul((f32) vmArgGet(vm, 1), 0.01));
+    scaledValues.y = dptofp(dpmul((f32) vmArgGet(vm, 2), 0.01));
+    scaledValues.z = dptofp(dpmul((f32) vmArgGet(vm, 3), 0.01));
     scaledValues.w = 1.0f;
     angles = scaledValues;
     effcamFlag = vmArgGet(vm, 4);
@@ -69,8 +69,8 @@ s32 effcamNativeAngXY(s32 vm) {
     s32 effcamFlag;
     s32 effcamIndex;
 
-    scaledValues.x = func_0030A4E0(func_00309EE0(func_00309EE0((f32) vmArgGet(vm, 1), 0.01), 0.017453279346227646));
-    scaledValues.y = func_0030A4E0(func_00309EE0(func_00309EE0((f32) vmArgGet(vm, 2), 0.01), 0.017453279346227646));
+    scaledValues.x = dptofp(dpmul(dpmul((f32) vmArgGet(vm, 1), 0.01), 0.017453279346227646));
+    scaledValues.y = dptofp(dpmul(dpmul((f32) vmArgGet(vm, 2), 0.01), 0.017453279346227646));
     scaledValues.z = 0.0f;
     scaledValues.w = 1.0f;
     angles = scaledValues;
@@ -88,7 +88,7 @@ s32 effcamNativeAngZ(s32 vm) {
     s32 effcamFlag;
     s32 effcamIndex;
 
-    angleZ = func_0030A4E0(func_00309EE0(func_00309EE0((f32) vmArgGet(vm, 1), 0.01), 0.017453279346227646));
+    angleZ = dptofp(dpmul(dpmul((f32) vmArgGet(vm, 1), 0.01), 0.017453279346227646));
     effcamFlag = vmArgGet(vm, 2);
     effcamIndex = vmArgGet(vm, 3);
     cameraFadeSet(angleZ, effcamFlag, effcamIndex);
@@ -104,9 +104,9 @@ s32 effcamNativePos(s32 vm) {
     s32 effcamFlag;
     s32 effcamIndex;
 
-    scaledValues.x = func_0030A4E0(func_00309EE0((f32) vmArgGet(vm, 1), 0.01));
-    scaledValues.y = func_0030A4E0(func_00309EE0((f32) vmArgGet(vm, 2), 0.01));
-    scaledValues.z = func_0030A4E0(func_00309EE0((f32) vmArgGet(vm, 3), 0.01));
+    scaledValues.x = dptofp(dpmul((f32) vmArgGet(vm, 1), 0.01));
+    scaledValues.y = dptofp(dpmul((f32) vmArgGet(vm, 2), 0.01));
+    scaledValues.z = dptofp(dpmul((f32) vmArgGet(vm, 3), 0.01));
     scaledValues.w = 1.0f;
     angles = scaledValues;
     effcamFlag = vmArgGet(vm, 4);
@@ -124,9 +124,9 @@ s32 effcamNativePosCircle(s32 vm) {
     s32 effcamFlag;
     s32 effcamIndex;
 
-    scaledValues.x = func_0030A4E0(func_00309EE0((f32) vmArgGet(vm, 1), 0.01));
-    scaledValues.y = func_0030A4E0(func_00309EE0((f32) vmArgGet(vm, 2), 0.01));
-    scaledValues.z = func_0030A4E0(func_00309EE0((f32) vmArgGet(vm, 3), 0.01));
+    scaledValues.x = dptofp(dpmul((f32) vmArgGet(vm, 1), 0.01));
+    scaledValues.y = dptofp(dpmul((f32) vmArgGet(vm, 2), 0.01));
+    scaledValues.z = dptofp(dpmul((f32) vmArgGet(vm, 3), 0.01));
     scaledValues.w = 1.0f;
     angles = scaledValues;
     effcamFlag = vmArgGet(vm, 4);

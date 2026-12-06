@@ -1,3 +1,4 @@
+/* header_harvest: hand-maintained (no TU of the harvest generates it; the sources include it directly). */
 #ifndef INCLUDE_OV04_MAIN_CALLS_H
 #define INCLUDE_OV04_MAIN_CALLS_H
 
@@ -23,8 +24,8 @@ void XenoActorRelease(struct XenoActor *actor);
 /* Finds the payload of a loaded resource file; *payload points at its header. */
 int xcLocatePayload(void *payload, void *source);
 void XenoActorResetSolverBodies(struct XenoActor *actor);
-void gsFlagBlockASet(int enabled);
-void gsFlagBlockBSet(int enabled);
+void gsFlagBlockASet(s32 enabled);
+void gsFlagBlockBSet(s32 enabled);
 
 void pxySetColorScale(Vector4 *color);
 void xglMatrixStackRotZ(float angle);
@@ -61,18 +62,18 @@ void cameraComputeAngles(Vector4 *fromPos);
 void gsFadeBandDrawA(void);
 void gsFadeOverlayDrawB(void);
 void xglRenderClearFrame(void);
-void xglFontQueueTextureBind(void *fontBuffer);
+void xglFontQueueTextureBind(u8 *fontBuffer);
 void xglFontSetColorIndex(int index);
 void xglFontSetColorScale(int scale);
 int xglFontGetColorIndex(void);
 void xglDirectQueueSubmitRef(void);
 void xglDirectQueueDefer(int sendFlag, int key);
-void movieSetFlagByte(const char *name, const char *file, int value);
+void movieSetFlagByte(s32 movieSlotId, s32 movieSlotByteOffset, s32 movieFlagValue);
 void blendStateResetMode(TextStep *step, s32 mode);
 s32 xglCdReadQueueClear(void);
 s32 poolInit(s32, s32);
 void xcLoadTablesReset(void);
-void xglPadSetRepeat(int port, int mask, int delay, int interval);
+void xglPadSetRepeat(int port, unsigned short mask, int delay, int interval);
 void xglPacketInitDoubleBuffer(u32 packetBase, u32 packetHalfSize, float reservePercent);
 unsigned char *XenoActorPoolInitDefault(void);
 void tiGlobalCollClearHandle(void);
@@ -88,7 +89,7 @@ unsigned short xglFontGetFlags(void);
 void xglCameraInit(XglCamera *camera);
 void xglCameraMove(XglCamera *camera);
 void xglCameraSetPadPort(XglCamera *camera, int port);
-void setCurrentStudio(int studio);
+void setCurrentStudio(s32 studio_index);
 void movieBegin(void);
 void movieShutdown(void);
 void movieStepIfActive(void);

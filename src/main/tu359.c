@@ -622,12 +622,12 @@ void wavePlaneDraw(void) {
     }
 }
 
-s32 func_002BB450(s32);
+s32 effectPoolModeSet(s32);
 s32 effectPoolSetTails(s32);
 
 void slotValueSetEnabled(s32 actorHandle, s32 level) {
     effectPoolSetTails(level);
-    func_002BB450(actorHandle);
+    effectPoolModeSet(actorHandle);
 }
 
 SlotLevelEntry gSlotLevelTable[10];

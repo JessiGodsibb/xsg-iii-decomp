@@ -1,5 +1,4 @@
 #include "common.h"
-
 #include "shared.h"
 #include "main/tu118.h"
 #include "main/tu279.h"
@@ -7,6 +6,9 @@
 
 /* One value of the scratchpad block at 0x70000000 (the effect work area). */
 #define SEF_SCRATCHPAD(type, offset) (*(type *) (0x70000000 + (offset)))
+/* One value of the scratchpad block at 0x70000000 (the effect work area). */
+#define SEF_SCRATCHPAD(type, offset) (*(type *) (0x70000000 + (offset)))
+
 typedef unsigned char u8;
 
 typedef signed char s8;
@@ -18,7 +20,7 @@ typedef float f32;
 typedef unsigned int u32;
 
 extern u8 gTextStepCounter;
-extern f32 D_003E3D30[];
+extern f32 gMovieParams[];
 extern s32 gTextLabelBox[8];
 extern u8 gTextLineBuffer[16];
 
@@ -87,8 +89,7 @@ void textStepCounterAdvance(void) {
     gTextStepCounter += 1;
 }
 
-
-extern const u8 D_00550890;
+extern const u8 gMovieFlagBlock;
 
 typedef struct ByteCell {
     u8 value;
@@ -109,8 +110,8 @@ void textStepInitDefaults(TextStep *textStep) {
     textStep->tagB = 0x786c6448;
     textStep->secondaryScale = 1.0f;
     textStep->baseScale = 0.0f;
-    /* kept: a plain read of D_00550890 does not match the byte view */
-    textStep->packetBuffer[2] = ((const ByteCell *) &D_00550890)->value;
+    /* kept: a plain read of gMovieFlagBlock does not match the byte view */
+    textStep->packetBuffer[2] = ((const ByteCell *) &gMovieFlagBlock)->value;
     textStep->tertiaryScale = 1.0f;
     textStep->printOffsetX = 16;
     textStep->printOffsetY = 6;
@@ -148,7 +149,7 @@ void stepStateResetWindow(TextStep *textStep);
 void stepStateSetFirstTag(TextStep *textStep, s32 firstTag);
 void stepStateSetSecondTag(TextStep *textStep, s32 secondTag);
 void textStepBindTags();
-void func_0026A878();
+void textStepLayout(TextStep *textStep, s32 mode);
 void textStepPeekMode();
 void textDrawModeSet();
 s8 *textSkipNewlines(s8 *windowStart, s8 index);
@@ -175,7 +176,7 @@ void stepStateSetup(TextStep *textStep, s32 textSource, s32 requestedMode) {
     if (resolvedMode == 0) {
         textStepPeekMode(&resolvedMode, textStep, textStep->textStart);
     }
-    func_0026A878(textStep, resolvedMode);
+    textStepLayout(textStep, resolvedMode);
     textStepBindTags(textStep, textStep->textStart);
     textStepUpdateActiveRow(textStep);
     stepStateResetWindow(textStep);
@@ -397,9 +398,9 @@ typedef union GsQueueSlot {
     u64 words[2];
 } GsQueueSlot;
 
-void func_002705E0(GsQueueSlot *queue, s32 *count, void *a2, s32 flag);
+void singletonIdQuadPacketWrite(GsQueueSlot *queue, s32 *count, void *a2, s32 flag);
 
-/* Queues a GS TEX1_1 register write, then calls func_002705E0 with the frame bit of gTextStepCounter. */
+/* Queues a GS TEX1_1 register write, then calls singletonIdQuadPacketWrite with the frame bit of gTextStepCounter. */
 void textGsQueueTexReset(GsQueueSlot *gsQueue, s32 *queueCount, void *drawArg) {
     s32 frameBit;
 
@@ -407,7 +408,7 @@ void textGsQueueTexReset(GsQueueSlot *gsQueue, s32 *queueCount, void *drawArg) {
     gsQueue[*queueCount].words[1] = GS_TEX1_1;
     gsQueue[*queueCount].words[0] = 0;
     *queueCount += 1;
-    func_002705E0(gsQueue, queueCount, drawArg, frameBit);
+    singletonIdQuadPacketWrite(gsQueue, queueCount, drawArg, frameBit);
 }
 
 void textFlushCallback(void) {
@@ -559,7 +560,6 @@ void stepStateSetHold(TextStep *textStep, s8 hold) {
 }
 
 extern char gTextMarkerChars[];
-
 s8 *func_0030EF98(s8 *text, char *accept);
 void slotBindOwner();
 
@@ -575,8 +575,72 @@ void textStepBindTags(TextStepWithPosition *textStep, s8 *text) {
     }
 }
 
-INCLUDE_ASM("asm/main/nonmatchings/tu278", func_0026A878);
+/* The movie-active byte follows the byte read by textStepInitDefaults. */
+typedef struct MovieFlagBlock {
+    u8 first;
+    u8 movieActive;
+} MovieFlagBlock;
 
+void textMeasureLines(f32 *offsetX, f32 *offsetY, s8 *textStart);
+s32 fontMeasureString(void *text);
+s32 func_0030E4FC(s32, s32);
+
+/* Lays out one text step: its print offsets, the label width when the step has a label, and the rectangle.
+ * explicitRow 0 keeps the row from the text flags; any other value is the row itself. */
+/* Lays out one text step: its print offsets, the label width when the step has a label, and the rectangle.
+ * explicitRow 0 keeps the row from the text flags; any other value is the row itself. */
+void textStepLayout(TextStep *textStep, s32 explicitRow) {
+    s8 *labelText;
+    s32 closeBracket;
+    s32 width;
+    s32 flags;
+
+    if (textStep->textFlags & 1) {
+        textStep->printOffsetX = 16;
+        textStep->printOffsetY = 8;
+    } else {
+        textStep->printOffsetX = 16;
+        textStep->printOffsetY = 6;
+    }
+    textMeasureLines(&textStep->offsetX, &textStep->offsetY, textStep->textStart);
+    if (textStep->textFlags & 1) {
+        labelText = (s8 *) textStep->labelLength;
+        if (labelText != 0) {
+            closeBracket = func_0030E4FC((s32) labelText, ']');
+            *(s8 *) closeBracket = 0;
+            width = fontMeasureString((s8 *) textStep->labelLength);
+            *(s8 *) closeBracket = ']';
+            if (textStep->offsetX < (f32) width) {
+                textStep->offsetX = (f32) width;
+            }
+        }
+    }
+    textStep->offsetX = textStep->offsetX + (f32) (textStep->printOffsetX * 2);
+    flags = textStep->textFlags;
+    if (explicitRow == 0) {
+        if (flags & 1) {
+            if (((MovieFlagBlock *) &gMovieFlagBlock)->movieActive == 0 && 2.0f < textStep->offsetY) {
+                textStep->offsetY = 2.0f;
+            }
+        } else if ((flags & 0xc0) == 0) {
+            textStep->offsetY = 3.0f;
+        }
+    } else {
+        textStep->offsetY = (f32) explicitRow;
+    }
+    textStep->offsetY = textStep->offsetY * 27.0f + (f32) (textStep->printOffsetY * 2);
+    if (flags & 0x100) {
+        textStep->offsetX = textStep->offsetX + 11.0f;
+    }
+    if ((textStep->textFlags & 1) && textStep->labelLength != 0) {
+        textStep->offsetY = textStep->offsetY + 25.0f;
+    }
+    if ((flags & 0xc1) == 0) {
+        textStep->rectTop = 433.0f - textStep->offsetY;
+    }
+    textStep->rectRight = textStep->rectLeft + textStep->offsetX;
+    textStep->rectBottom = textStep->rectTop + textStep->offsetY;
+}
 
 typedef struct PacketSpanBuffer {
     u8 unk00[2];
@@ -585,8 +649,6 @@ typedef struct PacketSpanBuffer {
     u8 unk04;
     u8 windowBytes[7];
 } PacketSpanBuffer;
-
-s32 func_0030E4FC(s32, s32);
 
 /* Scans the packet span of the text without keeping it: a requested index replaces the mode. */
 void textStepPeekMode(u8 *resolvedMode, TextStepWithPosition *textStep, s8 *textStart) {
@@ -610,7 +672,6 @@ s32 textFindLineBreak(TextStep *textStep);
 void stepStateQueueFlush(TextStep *textStep);
 void stepStateLayoutText(TextStep *textStep);
 void stepStateDrawText(TextStep *textStep);
-
 void textStepDrawPath(TextStepWithPosition *textStep);
 void setMovieParams(s32, f32, f32);
 
@@ -650,7 +711,7 @@ static f32 D_005513C0;
 void rgSingletonIDDrawBox();
 void func_0026F160();
 void func_0026F220();
-void func_0026F9B0();
+void singletonFadePacketFromAmount();
 
 /* Draws the step: the movie callback for textFlags 0x40, the 0x80 path (func_0026F160 / func_0026F220), or the default path. */
 void textStepDrawPath(TextStepWithPosition *textStep) {
@@ -658,7 +719,7 @@ void textStepDrawPath(TextStepWithPosition *textStep) {
 
     if (textStep->textFlags & 0x40) {
         D_005513C0 = textStep->tertiaryScale * textStep->secondaryScale;
-        scratchBatchQueueCallback(func_0026F9B0, &D_005513C0);
+        scratchBatchQueueCallback(singletonFadePacketFromAmount, &D_005513C0);
         return;
     }
     holdFlag = textStep->textFlags & 0x80;
@@ -726,7 +787,7 @@ void stepStateQueueFlush(TextStep *textStep) {
     scratchBatchQueueCallback(textFlushCallback, textStep);
 }
 
-void func_00269280(s8 *, s8 *);
+void followSlotTagsDraw(s8 *, s8 *);
 s32 scratchHeaderPrintText(s32, s32);
 void textDrawPacket(s32, s8 *, s8 *, u8 *);
 s32 textDrawBracketTag(s32, s32);
@@ -741,7 +802,7 @@ void stepStateLayoutText(TextStep *textStep) {
         textDrawBracketTag(labelOffset, textStep->labelLength);
     }
     scratchHeaderPrintText(0x70000000, labelOffset);
-    func_00269280(textStep->windowStart, textStep->cursor);
+    followSlotTagsDraw(textStep->windowStart, textStep->cursor);
 }
 
 void stepStateDrawText(TextStep *textStep) {
@@ -763,10 +824,10 @@ void stepStateDrawText(TextStep *textStep) {
             gTextLabelBox[5] = textY;
             scratchBatchQueueCallback(rgSingletonIDBoxPacket, gTextLabelBox);
         }
-        xglFontPrint((s32) (D_003E3D30[0] + 25.0f), (s32) (D_003E3D30[1] + -16.0f), 0xFFFFFF, 0x70000000);
+        xglFontPrint((s32) (gMovieParams[0] + 25.0f), (s32) (gMovieParams[1] + -16.0f), 0xFFFFFF, 0x70000000);
     }
     textDrawPacket(0x70000000, textStep->windowStart, textStep->cursor, textStep->text);
-    xglFontPrint((s32) (textStep->printOffsetX + D_003E3D30[0]), (s32) (textStep->printOffsetY + D_003E3D30[1] + 4.0f), 0xFFFFFF, 0x70000000);
+    xglFontPrint((s32) (textStep->printOffsetX + gMovieParams[0]), (s32) (textStep->printOffsetY + gMovieParams[1] + 4.0f), 0xFFFFFF, 0x70000000);
     if (textStep->textFlags & 0x800) {
         textDrawFlagSet(0);
         scratchBatchQueueCallback(rgSingletonIDDisable, 0);
@@ -780,4 +841,3 @@ f32 gTextRowScale = 0.0370370373f;
 u8 gTextStepCounter = 0;
 
 char gTextMarkerChars[] = "<k";
-

@@ -139,7 +139,7 @@ struct XenoActor {
     float alphaScale;                       /* +0x134: distance fade factor of the draw xglFontCmdAlpha (measured from X3 asm) */
     float fadeRadius;                       /* +0x138: radius override of the camera fade, 0 = use the pack sphere */
     float unmodeled_13c;                    /* +0x13C */
-    XenoLight light;                        /* +0x140: the light set the actor init defaults (func_001975C8) */
+    XenoLight light;                        /* +0x140: the light set the actor init defaults (xglLightSetDefaults) */
     float color[4];                         /* +0x2C0 */
     float colorBlock[3];                    /* +0x2D0 */
     unsigned char unmodeled_2dc[0x4];

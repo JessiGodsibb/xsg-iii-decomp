@@ -7,11 +7,9 @@
 
 /* Sends a sound driver command (0xA0nn0000 group) for a channel with one argument. */
 int func_00180978(int channel, unsigned int command, int argument);
-int func_0018EC68(int channel);
+int soundStopChannel(int channel);
 void func_0018E4C0(char *path, const char *dirName, const char *fileName, const char *ext);
-
 /* >>> CHUNK se_bank_load */
-
 int soundDriverReset(void);
 int korgEvagAllUnitsSoundOff(void);
 
@@ -35,15 +33,19 @@ typedef union SoundControl {
 } SoundControl;
 
 typedef signed char s8;
+
 typedef int s32;
+
 extern unsigned char gSeBankFileExt[];
 extern s32 D_004C7040[];
 extern unsigned char gSeBankDirName[];
 
 /* Ids below SOUND_RANGE_IDS take their channel range from the range set of the current song. */
 #define SOUND_RANGE_IDS 0x100
-#define SOUND_RANGE_SET_COUNT 3
+#define SOUND_SONG_3 3
+
 #define SOUND_RANGE_BOUNDARIES 32 /* boundaries per range set */
+
 /* The range set (row of the range table) of each song number. */
 extern unsigned char soundSongRangeSet[];
 
@@ -52,7 +54,7 @@ extern unsigned char soundSongRangeSet[];
  * id & 0xFF. A nonzero `range` (first << 16 | count) gives the range relative to that start. */
 void func_0018E6F0(int id, int kind, int group, unsigned int range)
 {
-    unsigned short boundaries[SOUND_RANGE_SET_COUNT][SOUND_RANGE_BOUNDARIES] = {
+    unsigned short boundaries[SOUND_SONG_3][SOUND_RANGE_BOUNDARIES] = {
         { 0x001, 0x013, 0x020, 0x02B, 0x100, 0x118, 0x130, 0x040, 0x042, 0x046, 0x04A, 0x04E,
           0x052, 0x056, 0x05A, 0x05E, 0x060, 0x080, 0x0A0, 0x0AF, 0x0B9, 0x0EC, 0x0FF },
         { 0x001, 0x013, 0x020, 0x02B, 0x060, 0x078, 0x090, 0x040, 0x0A8, 0x0C0, 0x0D8, 0x0F0,
@@ -138,7 +140,8 @@ void func_0018E870(int slot, void *bank, int numbered)
 /* Bank slots that share their channels, as byte pairs (first and last slot of a group); the list ends with a
  * first slot of 0. */
 extern unsigned char soundBankGroups[];
-#define SOUND_BANK_GROUP_BYTES 2
+
+#define SOUND_BANK_SONG_2 2
 
 /* The first word of a single bank file ("ps2_"); a bank list starts with the byte size of its offset table. */
 #define SOUND_BANK_SINGLE_MAGIC 0x5F327370
@@ -165,12 +168,12 @@ void seBankInstall(int id, void *bankAddress)
 
     slot = id & 0xFF;
     if (bankAddress == 0) {
-        func_0018EC68(slot);
+        soundStopChannel(slot);
         return;
     }
     header = bankAddress;
     if (header[0] == SOUND_BANK_SINGLE_MAGIC) {
-        func_0018EC68(slot);
+        soundStopChannel(slot);
         func_0018E870(slot, bankAddress, id <= SOUND_RANGE_IDS);
         return;
     }
@@ -185,7 +188,7 @@ void seBankInstall(int id, void *bankAddress)
         if (current < next) {
             if (gSoundRecordBlock.current_song == 0) {
                 if (slot < groupFirst || groupLast < slot) {
-                    for (i = 0; soundBankGroups[i] != 0; i += SOUND_BANK_GROUP_BYTES) {
+                    for (i = 0; soundBankGroups[i] != 0; i += SOUND_BANK_SONG_2) {
                         first = soundBankGroups[i];
                         if (slot >= first) {
                             last = soundBankGroups[i + 1];
@@ -197,11 +200,11 @@ void seBankInstall(int id, void *bankAddress)
                         }
                     }
                     for (i = groupFirst; i <= groupLast; i++) {
-                        func_0018EC68(i);
+                        soundStopChannel(i);
                     }
                 }
             } else {
-                func_0018EC68(slot);
+                soundStopChannel(slot);
             }
             func_0018E870(slot, current, 0);
         }
@@ -215,14 +218,31 @@ void func_001801C0();
 void seBankLoadNumbered(s32 id, const char *number) {
     s8 name[0x100];
 
-    func_0018EC68(id);
+    soundStopChannel(id);
     if (number != 0) {
         func_0018E4C0(name, gSeBankDirName, number, gSeBankFileExt);
         func_001801C0(id, name, D_004C7040[0], 0x20000, 0, 0);
     }
 }
 
-INCLUDE_ASM("asm/main/nonmatchings/sound_driver", seBankBusy);
+int func_0017EDF0(int id);
+
+/* Reports the load state of sound bank `id`: 0 when idle or finished (status 0 or 2),
+ * -2 on error (status 3), otherwise the raw status returned by func_0017EDF0. */
+int seBankBusy(int id) {
+    int status = func_0017EDF0(id);
+
+    if (status == 0) {
+        return 0;
+    } else if (status == 2) {
+        return 0;
+    } else if (status == 3) {
+        /* kept: the errorCode local decides how the two returns are scheduled. */
+        int errorCode = -2;
+        return errorCode;
+    }
+    return status;
+}
 
 void seVoiceStart(unsigned int voice, unsigned int volume, unsigned int pan);
 extern const char gSeMasterBankPath[];
@@ -241,7 +261,7 @@ int func_0017DAF0(int channel);
 
 /* Stops one channel (after func_00180978 command 0xA0001100), or for a negative id every channel
  * from 4 (id -1) or 7 (any other negative id) up to 47. */
-int func_0018EC68(int channel)
+int soundStopChannel(int channel)
 {
     int i;
 
@@ -296,8 +316,11 @@ void soundDriverNoop(void) {
 /* The group of each of the first SOUND_CUE_GROUP_SLOTS cue slots: starting a cue stops the channels that play a cue of
  * its group (group 0: every cue channel). */
 #define SOUND_CUE_GROUP_SLOTS 0x40
+
 extern unsigned char soundCueGroupTable[SOUND_CUE_GROUP_SLOTS];
-#define SOUND_CUE_RECORD_BYTES 4
+
+#define SOUND_BANK_SONG_4 4
+
 /* Cue ids from SOUND_CUE_UPDATE_FIRST on below SOUND_CUE_UPDATE_END only change the volume and pan of their slot. */
 #define SOUND_CUE_UPDATE_FIRST 0x101
 #define SOUND_CUE_UPDATE_END 0x140
@@ -306,7 +329,6 @@ extern unsigned char soundCueGroupTable[SOUND_CUE_GROUP_SLOTS];
 /* A pan of 0xFF centres the channel. */
 #define SOUND_PAN_CENTRE 0xFF
 /* Channel handles returned for a started cue. */
-#define SOUND_CHANNEL_HANDLE 0x100
 
 /* Driver calls for one channel; each returns 0 or a negative error code. */
 int func_0017E790(int channel, int bank, int program, int key, int index);
@@ -347,11 +369,11 @@ int func_0018EDD8(int id, int volume, int pan)
         }
         if (id >= SOUND_CUE_UPDATE_FIRST) {
             if (volume >= 0) {
-                gSoundCueVolumeTable[(id & 0xFF) * SOUND_CUE_RECORD_BYTES] = volume;
+                gSoundCueVolumeTable[(id & 0xFF) * SOUND_BANK_SONG_4] = volume;
                 func_0017E9E0(slot, volume);
             }
             if (pan >= 0) {
-                gSoundCueVolumeTable[(id & 0xFF) * SOUND_CUE_RECORD_BYTES + 1] = pan;
+                gSoundCueVolumeTable[(id & 0xFF) * SOUND_BANK_SONG_4 + 1] = pan;
                 func_0017EA50(slot, pan);
             }
             return id;
@@ -402,7 +424,7 @@ int func_0018EDD8(int id, int volume, int pan)
     } else {
         func_0017EA50(channel, pan);
     }
-    return channel + SOUND_CHANNEL_HANDLE;
+    return channel + SOUND_RANGE_IDS;
 }
 
 s32 seVoiceStartDriver(s32 voice) {
@@ -430,7 +452,26 @@ void soundIdVoicesReset(int id)
     }
 }
 
-INCLUDE_ASM("asm/main/nonmatchings/sound_driver", func_0018F118);
+/* Looks up a sound channel by key: keys below 256 match a channel counter and return channel + 256; larger keys
+ * return the state of channel key & 0xFF. Returns 0 when nothing matches. */
+s32 soundChannelLookup(s32 key) {
+    s32 channel;
+    u32 channelIndex;
+
+    if (key > 0) {
+        if (key < 256) {
+            for (channel = 1; channel < SOUND_CHANNEL_COUNT; channel++) {
+                if (gSoundRecordBlock.channelStates[channel].bytes.counter == key) {
+                    return channel + 256;
+                }
+            }
+        } else {
+            channelIndex = key & 0xFF;
+            return gSoundRecordBlock.channelStates[channelIndex].bytes.state;
+        }
+    }
+    return 0;
+}
 
 void soundDriverSetOutputMode(s32 outputSelect) {
     if (outputSelect != 0) {
@@ -452,28 +493,8 @@ void soundChannelsReset(void)
 }
 
 /* <<< CHUNK se_bank_load */
-
 /* >>> CHUNK sound_driver */
-
 int seVolumeCurve(int level);
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 extern SoundControl soundCtrl;
 void soundSlotStartFile(int soundSlotNumber, const char *fileKey);
 void ADXT_SetLpFlg(int id, int value);
@@ -608,19 +629,6 @@ void soundSlotStop(int soundSlotNumber) {
 
 /* The sound block at gSoundRecordBlock (splat label; the slot records start at +0x630, the table the
  * lookup in main/tu019 reads). */
-
-
-
-
-
-
-
-
-
-
-
-
-
 int func_00167CB8(int id);
 void soundSlotCreate(int soundSlotNumber);
 
@@ -804,7 +812,7 @@ void soundDriverSetStreamMode(s32 streamEnable) {
 /* SoundChannelState.state values, per soundApplySettings. */
 #define SOUND_CHANNEL_STARTING 0 /* next pass: playing */
 #define SOUND_CHANNEL_PLAYING 1  /* cleared when the counter is 0 or func_0017ECA8 reports it done */
-#define SOUND_CHANNEL_STOPPING 2 /* func_0017E970 stops it, then playing with counter 0 */
+
 #define SOUND_CHANNEL_PLAYING_IDLE (SOUND_CHANNEL_PLAYING << 8)
 
 int seVolumeRampStep(VolumeRamp *ramp);
@@ -852,7 +860,7 @@ void soundApplySettings(void)
                     channel->word = 0;
                 }
                 break;
-            case SOUND_CHANNEL_STOPPING:
+            case SOUND_BANK_SONG_2:
                 func_0017E970(i);
                 channel->word = SOUND_CHANNEL_PLAYING_IDLE;
                 break;
@@ -874,24 +882,26 @@ typedef struct SoundSongPair {
     int key;
     int value;
 } SoundSongPair;
+
 #define SOUND_PAIR_END -1
 #define SOUND_SONG_PAIRS 48
+
 /* The pair table func_0017D348 takes: the keys, then the values. */
 typedef struct SoundSongPairTable {
     int key[SOUND_SONG_PAIRS];
     int value[SOUND_SONG_PAIRS];
 } SoundSongPairTable;
+
 /* The pair list of each song number. */
 extern SoundSongPair *soundSongPairLists[];
 void func_0017D348(SoundSongPairTable *table);
+
 /* Song 3 stops the channels with SOUND_STOP_SONG3 (when it starts or ends), other changes with SOUND_STOP_OTHER. */
-#define SOUND_SONG_3 3
+
 #define SOUND_STOP_SONG3 -1
 #define SOUND_STOP_OTHER -2
 /* The songs with a swapped channel bank. */
 #define SOUND_BANK_SONG_1 1
-#define SOUND_BANK_SONG_2 2
-#define SOUND_BANK_SONG_4 4
 
 /* Switches to song `song`: stops the channels, passes the song's pair list on as a table and, for the
  * songs with a swapped bank (1, 2 and 4), saves the live bank of the old song and restores the
@@ -906,9 +916,9 @@ void soundSongSelect(int song)
         return;
     }
     if (song == SOUND_SONG_3 || gSoundRecordBlock.current_song == SOUND_SONG_3) {
-        func_0018EC68(SOUND_STOP_SONG3);
+        soundStopChannel(SOUND_STOP_SONG3);
     } else {
-        func_0018EC68(SOUND_STOP_OTHER);
+        soundStopChannel(SOUND_STOP_OTHER);
     }
     pair = soundSongPairLists[song];
     memset(&table, 0, sizeof(table));
@@ -991,12 +1001,13 @@ typedef struct SoundIopSetup {
     int unmodeled_04[4];
     int workAddress;     /* +0x14 */
 } SoundIopSetup;
+
 #define SOUND_IOP_WORK_SIZE 0x35100
 #define SOUND_IOP_WORK_ADDRESS 0x1D9000
 /* No song loaded. */
 #define SOUND_SONG_NONE 0xFF
 /* The slot records of the record block. */
-#define SOUND_SLOT_RECORDS 4
+
 extern unsigned char D_0089BF00[];
 void func_00166B30(int value);
 void func_0015F8C8(int value);
@@ -1043,7 +1054,7 @@ void func_0018FD58(void)
     for (channel = 1; channel < SOUND_CHANNEL_COUNT; channel++) {
         gSoundRecordBlock.channelStates[channel].word = 0;
     }
-    for (slot = 0; slot < SOUND_SLOT_RECORDS; slot++) {
+    for (slot = 0; slot < SOUND_BANK_SONG_4; slot++) {
         gSoundRecordBlock.soundSlotRecords[slot].voiceWork.voiceWorkBuffer = 0;
         gSoundRecordBlock.soundSlotRecords[slot].voiceWork.voiceWorkSize = 0;
         gSoundRecordBlock.soundSlotRecords[slot].driver_id = 0;

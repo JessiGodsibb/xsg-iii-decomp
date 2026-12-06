@@ -32,8 +32,9 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
-X1_ROOT = Path('/home/pc/xenosaga1-port/xenosaga-i-decomp')
-X2_ROOT = Path('/home/pc/xenosaga2-port/xenosga-ii-decomp')
+# The sibling X1 and X2 trees sit next to this project's port directory (override with X1_ROOT / X2_ROOT).
+X1_ROOT = Path(os.environ.get('X1_ROOT') or ROOT.parents[1] / 'xenosaga1-port/xenosaga-i-decomp')
+X2_ROOT = Path(os.environ.get('X2_ROOT') or ROOT.parents[1] / 'xenosaga2-port/xenosga-ii-decomp')
 SOURCE_ROOTS = dict(X1=X1_ROOT, X2=X2_ROOT)
 OUT = ROOT / '.work/x3-calibrate'
 CC_TU = ROOT / 'tools/tu/cc_tu.sh'
@@ -43,7 +44,7 @@ ANNOTATIONS = (('main', 'SLUS_213.89', 'annotations/slus_213.89_annotations.csv'
                ('ov04', 'OV04.OVL', 'annotations/overlays/ov04_annotations.csv'))
 AS_SWAP = '.work/toolchains/ee-legacy-binutils-la29-vsqrt-nolabel-laimm-swap-v1/bin/ee-as'
 AS_NO_SWAP = '.work/toolchains/ee-legacy-binutils-la29-vsqrt-nolabel-laimm-v1/bin/ee-as'
-CC_FSV12 = '.work/toolchains/ee-gcc2.96-realconv-lp7-fsv17-v1/bin'   # the contract cc1 (name kept; fsv17 since 2026-11-27)
+CC_FSV12 = '.work/toolchains/ee-gcc2.96-realconv-lp7-fsv18-v1/bin'   # the contract cc1 (name kept; fsv17 since 2026-11-27)
 # name -> (compiler dir, assembler, assembler -g, -G rule). None keeps the source TU's own value.
 CONTRACTS = {
     'x1': (CC_FSV12, AS_SWAP, None, None),

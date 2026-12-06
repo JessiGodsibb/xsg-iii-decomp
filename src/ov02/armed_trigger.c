@@ -10,12 +10,13 @@
 #include "main/runtime.h"
 
 typedef int s32;
+
 typedef struct ArmedTrigger {
     AlignedVector4 vectors[4];              /* +0x00: copies of gDefaultSpringOffset after arming is reset */
     float unk_40;                           /* +0x40: 0 after a reset */
     float unk_44;                           /* +0x44: 0 after a reset */
-    s32 unk_48;                             /* +0x48: -1 after a reset */
-    s32 unk_4C;                             /* +0x4C: -1 after a reset */
+    s32 firstActorTblIndex;                             /* +0x48: -1 after a reset */
+    s32 secondActorTblIndex;                             /* +0x4C: -1 after a reset */
     s32 armed;
     s32 active;
     unsigned char unk_58[0x60 - 0x58];      /* the reset clears 0x60 bytes */
@@ -28,7 +29,7 @@ extern s32 gBattleArmedTriggerRequest;
 void battleEnterModeOne(void);
 void debugCameraUpdate(void);
 
-s32 func_00AAB628(void) {
+s32 roboAttackSeqOutcomeCode(void) {
     RoboAttackSeq *attackSeq;
     s32 resultCode;
 
@@ -78,19 +79,19 @@ void armedTriggerReset(void) {
     camera->travel.position.z = 6.0f;
     camera->travel.fov = ARMED_TRIGGER_CAMERA_FOV;
     battleEnterModeOne();
-    /* Last vector first: ascending order was compiled and differs by 8 words. */
+    /* kept: last vector first decides the emitted order. */
     gBattleArmedTrigger.vectors[3] = gDefaultSpringOffset;
     gBattleArmedTrigger.vectors[2] = gDefaultSpringOffset;
     gBattleArmedTrigger.vectors[1] = gDefaultSpringOffset;
     gBattleArmedTrigger.vectors[0] = gDefaultSpringOffset;
-    /* Chained: separate assignments were compiled and differ by 8 words. */
+    /* kept: the chained assignment decides the emitted order. */
     gBattleArmedTrigger.unk_40 = gBattleArmedTrigger.unk_44 = 0.0f;
-    gBattleArmedTrigger.unk_48 = gBattleArmedTrigger.unk_4C = -1;
+    gBattleArmedTrigger.firstActorTblIndex = gBattleArmedTrigger.secondActorTblIndex = -1;
 }
 
 void armedTriggerRequestPoll(void)
 {
-    /* Held in a local so the address is formed ahead of the test: with direct member access the function is 13 words, not 16. */
+    /* kept: the local pointer forms the address before the test (direct member access changes the emitted order). */
     ArmedTrigger *trigger = &gBattleArmedTrigger;
 
     if (gBattleArmedTriggerRequest != 0) {
@@ -115,7 +116,119 @@ void battleFlagPoll(void) {
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/ov02/armed_trigger", func_00AAB820);
+s32 roboUnitTblIndexFind(BattleActor *actor);
+s32 textSubmitEntryWithScale(void);
+s32 textSetupSlotBlock(s32 a, s32 b);
+s32 textSubmitEntry2028(s32 a);
+s32 textSubmitEntry2198(s32 a);
+s32 battleChatterPlay(s32 a, s32 b);
+s32 textSubmitRandomClearA(s32 a, s32 b);
+s32 textSubmitBattleModeLine(void);
+s32 textSubmitFixedClearA(s32 a, s32 b);
+s32 textSubmitFixedSetB(s32 a, s32 b);
+s32 textSubmitRandomClearB(s32 a, s32 b);
+s32 textSubmitRandomSetC(s32 a, s32 b);
+s32 textSubmitSelectedActors(void);
+s32 stateSetModeAndMark(s32 a);
+s32 textSubmitValueEntry(s32 a);
+s32 textPlayDefaultTable(void);
+s32 textPlayTableSizeA(s32 a);
+s32 textPlayTableSizeB(s32 a);
+s32 textPlayTableSizeC(s32 a);
+s32 textPlayTableSizeD(s32 a);
+s32 textPlayTableSizeE(s32 a);
+s32 textPlayTableSizeF(s32 a);
 
-/* .bss: the uninitialized data of this file, in address order. */
-static ArmedTrigger gBattleArmedTrigger;
+/* Stores the armed mode and the table indices of the two battle actors in gBattleArmedTrigger, then submits the
+ * text action that the mode selects. */
+void armedTriggerSetMode(s32 armMode, BattleActor *firstActor, BattleActor *secondActor) {
+    ArmedTrigger *trigger = &gBattleArmedTrigger;
+
+    trigger->firstActorTblIndex = roboUnitTblIndexFind(firstActor);
+    trigger->secondActorTblIndex = roboUnitTblIndexFind(secondActor);
+    trigger->armed = armMode;
+    switch (armMode) {
+    case 1:
+        textSetupSlotBlock(trigger->firstActorTblIndex, trigger->secondActorTblIndex);
+        return;
+    case 2:
+        battleChatterPlay(trigger->firstActorTblIndex, trigger->secondActorTblIndex);
+        return;
+    case 3:
+        battleChatterPlay(trigger->firstActorTblIndex, trigger->secondActorTblIndex);
+        return;
+    case 4:
+        textSubmitRandomClearA(trigger->firstActorTblIndex, trigger->secondActorTblIndex);
+        return;
+    case 5:
+        textSubmitRandomSetC(trigger->firstActorTblIndex, trigger->secondActorTblIndex);
+        return;
+    case 6:
+        textSubmitRandomClearB(trigger->firstActorTblIndex, trigger->secondActorTblIndex);
+        return;
+    case 7:
+        textSubmitBattleModeLine();
+        return;
+    case 8:
+        textSubmitSelectedActors();
+        return;
+    case 9:
+        textSubmitBattleModeLine();
+        return;
+    case 10:
+        battleChatterPlay(trigger->firstActorTblIndex, trigger->secondActorTblIndex);
+        textSubmitBattleModeLine();
+        return;
+    case 11:
+        stateSetModeAndMark(trigger->firstActorTblIndex);
+        return;
+    case 12:
+        textSubmitFixedClearA(trigger->firstActorTblIndex, trigger->secondActorTblIndex);
+        return;
+    case 13:
+        textSubmitFixedSetB(trigger->firstActorTblIndex, trigger->secondActorTblIndex);
+        return;
+    case 14:
+        textSubmitEntry2028(trigger->firstActorTblIndex);
+        return;
+    case 15:
+        textSubmitEntry2028(trigger->firstActorTblIndex);
+        return;
+    case 16:
+        textSubmitEntry2028(trigger->firstActorTblIndex);
+        return;
+    case 17:
+        textSubmitValueEntry(trigger->firstActorTblIndex);
+        return;
+    case 18:
+        textPlayDefaultTable();
+        return;
+    case 19:
+        textPlayTableSizeA(trigger->firstActorTblIndex);
+        return;
+    case 20:
+        textPlayTableSizeB(trigger->secondActorTblIndex);
+        return;
+    case 21:
+        textPlayTableSizeC(trigger->secondActorTblIndex);
+        return;
+    case 22:
+        textSubmitEntry2198(trigger->firstActorTblIndex);
+        return;
+    case 23:
+        textSubmitEntry2028(trigger->firstActorTblIndex);
+        return;
+    case 24:
+        textSubmitEntryWithScale();
+        return;
+    case 25:
+        textPlayTableSizeD(trigger->firstActorTblIndex);
+        return;
+    case 26:
+        textPlayTableSizeE(trigger->firstActorTblIndex);
+        return;
+    case 27:
+        textPlayTableSizeF(trigger->firstActorTblIndex);
+        break;
+    }
+}

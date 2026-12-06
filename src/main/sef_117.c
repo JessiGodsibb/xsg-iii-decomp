@@ -36,7 +36,7 @@ void sefEffectFlagSet(s32 flag);
 void sefNoiseInit(void);
 void func_001E7268(void);
 void sefClearEntryTable(void);
-void func_001E9F48(s32 value);
+void sefKeyTableSetMode(s32 value);
 void sefResetEffectSystem(void);
 
 /*
@@ -77,7 +77,7 @@ void sefResetEffectSystem(void) {
     sefNoiseInit();
     func_001E7268();
     sefClearEntryTable();
-    func_001E9F48(0);
+    sefKeyTableSetMode(0);
     sefDrawEnabled = 1;
 }
 
@@ -140,7 +140,7 @@ void sefSetSceneMode(s32 sceneMode) {
     s64 studioFlags;
     s64 sceneModeBits;
 
-    func_001E9F48(0);
+    sefKeyTableSetMode(0);
     D_00551050 = 0;
     filePath = 0;
     D_00551058 = 0;

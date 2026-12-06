@@ -7,10 +7,10 @@ void subObjectTextSetColor(s32 textOwner) {
     njStringSetColor(textOwner + 0xD0);
 }
 
-s32 func_002D6AA8(s32);
+s32 njStringSetTint(s32);
 
 void subObjectTextSetStyle(s32 textOwner) {
-    func_002D6AA8(textOwner + 0xD0);
+    njStringSetTint(textOwner + 0xD0);
 }
 
 s32 njStringSetAlpha(s32);

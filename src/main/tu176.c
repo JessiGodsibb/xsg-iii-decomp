@@ -289,11 +289,11 @@ void mcFileListScrollStep(McFileList *fileList, u16 step)
 }
 
 s32 drawEntrySetPosition();
-s32 func_002BE480(s32);
+s32 hudGaugeBarDraw(s32);
 
 void tableSelectValue(s32 drawEntry) {
     drawEntrySetPosition();
-    func_002BE480(drawEntry);
+    hudGaugeBarDraw(drawEntry);
 }
 
 

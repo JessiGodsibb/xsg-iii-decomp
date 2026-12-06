@@ -198,14 +198,14 @@ static s32 gSoundFlagC;
 extern SoundDriver gSoundDriver[];
 s32 memPoolAlloc(s32);
 s32 messageTextGet(s32);
-s32 seVoiceStatusReset();
-s32 sineWavesReset();
+void seVoiceStatusReset(void);
+void sineWavesReset(void);
 void func_002D6180(void);
 void stateSendTablePacket();
 s32 soundTableValueGet();
 void func_002D67C0(void);
 s32 memset();
-s32 xglPadSetRepeat(s32, s32, s32, s32);
+void xglPadSetRepeat(int port, unsigned short mask, int delay, int interval);
 
 void soundDriverInit(void) {
     gSoundDriver[0].setupStep = 4;
@@ -588,7 +588,7 @@ s32 xglFontGetColorIndex();
 void soundPlaneObjectDraw();
 void xglFontFreeBuffer();
 s32 xglFontSetColorIndex(s32 colorIndex);
-u32 sineWaveValue32();
+u8 sineWaveValue32(void);
 void fontDrawRotatedSpriteU143(s16 *position, s32 mode, s32 width, s32 height);
 void stateObjectInitPlane(PlaneObject *planeObject);
 void func_002D5658(PlaneObject *planeObject);
@@ -752,8 +752,8 @@ void stateObjectEnd(void) {
 }
 
 s32 njPlaneSetOrigin(s32 *, f32, f32);
-void func_002D6978(void *string);
-void func_002D6AA8(void *string, u64 colour);
+void njStringReset(void *string);
+void njStringSetTint(void *string, u64 colour);
 s32 njPlaneInit();
 
 /* Initialises one plane object: its position, the four plane slots (origins and tints) and the three string blocks. */
@@ -792,17 +792,17 @@ void func_002D4A10(PlaneObject *planeObject) {
     njPlaneInit(planeSlot2);
     njPlaneSetTint(planeSlot2, zero, zero, zero);
     njPlaneSetOrigin(planeSlot2, 26.0f, 10.0f);
-    func_002D6978(planeObject->strings[0]);
-    func_002D6AA8(planeObject->strings[0], 0x80808080);
+    njStringReset(planeObject->strings[0]);
+    njStringSetTint(planeObject->strings[0], 0x80808080);
     njStringSetZoom((NjString *) planeObject->strings[0], 0xF, 0xF);
     njStringSetFlags((NjString *) planeObject->strings[0], 0xC);
-    func_002D6978(planeObject->strings[1]);
-    func_002D6AA8(planeObject->strings[1], 0x80808080);
+    njStringReset(planeObject->strings[1]);
+    njStringSetTint(planeObject->strings[1], 0x80808080);
     njStringSetZoom((NjString *) planeObject->strings[1], 0xF, 0xF);
     njStringSetFlags((NjString *) planeObject->strings[1], 0xC);
     stringC = planeObject->strings[2];
-    func_002D6978(stringC);
-    func_002D6AA8(stringC, 0x80808080);
+    njStringReset(stringC);
+    njStringSetTint(stringC, 0x80808080);
     njStringSetZoom((NjString *) stringC, 0xE, 0xE);
     njStringSetFlags((NjString *) stringC, 0xC);
     planeObject->isLeftShifted = 0;
@@ -856,7 +856,7 @@ s32 njPlaneDrawGlyph();
 
 
 
-void xglFontDrawStringScaled(s32 x, s32 y, s32 text, s32 scale);
+s32 xglFontDrawStringScaled(s32 startX, s32 startY, s8 *text, s32 scale);
 s32 xglFontDrawRightAligned16(s32 x, s32 y, s32 text, s32 size);
 void fontQueueRectTwoColors(FontRect *rect, u32 first, u32 second, u32 nibbles);
 void statePlaneDrawCursor(s32 cursorX, s32 cursorY, s32 selected);
@@ -864,7 +864,7 @@ void njPlaneTintVectorSetRgba(void *frame, s32 a, s32 b, s32 c, s32 d);
 void xglFontQueueLineScaled(u64 start, u64 end, void *frame);
 s32 commandStatByKind(s32 a, s32 b);
 void xglDirectQueueAppendTextureTrans(s32 value);
-void func_002D8358(NjString *string);
+void njStringDraw(NjString *string);
 s32 njPlaneSetOffset(s32 *, f32, f32);
 s32 njPlaneSubmitGsRecords();
 
@@ -976,17 +976,17 @@ void soundPlaneObjectDraw(PlaneObjectThird *planeObject) {
     } else {
         njStringSetCounter((NjString *) planeObject->strings[0], soundTableValueGet(9));
     }
-    func_002D8358((NjString *) planeObject->strings[0]);
+    njStringDraw((NjString *) planeObject->strings[0]);
     njStringSetPosition((NjString *) planeObject->strings[1], x + 109, y + 74);
     if (planeObject->flags & 4) {
         njStringSetCounter((NjString *) planeObject->strings[1], commandStatByKind(record[3], record[4]));
     } else {
         njStringSetCounter((NjString *) planeObject->strings[1], soundTableValueGet(9));
     }
-    func_002D8358((NjString *) planeObject->strings[1]);
+    njStringDraw((NjString *) planeObject->strings[1]);
     njStringSetPosition((NjString *) planeObject->strings[2], x + 28, y + 3);
     njStringSetCounter((NjString *) planeObject->strings[2], record[1]);
-    func_002D8358((NjString *) planeObject->strings[2]);
+    njStringDraw((NjString *) planeObject->strings[2]);
     njPlaneSetOffset(&planeObject->planeSlots[3].plane, x + 13, y + 29);
     ((void (*)(NjPlane *)) njPlaneSubmitGsRecords)(&planeObject->planeSlots[3].plane);
     ((void (*)(NjPlane *, f32, f32)) njPlaneSetOffset)(&planeObject->planeSlots[4].plane, x + 15, y + 31);
@@ -1076,7 +1076,7 @@ void statePlaneDrawCursor(s32 cursorX, s32 cursorY, s32 selected)
   njPlaneDrawGlyph(&transformA[0], 0x1F, 0);
 }
 
-void func_002D8B30(NjString *string);
+void njStringResetWindow(NjString *string);
 
 /* Sets up the text layout block: its string and its two planes, and the cached origins of the text panel. */
 void func_002D58D0(void) {
@@ -1087,7 +1087,7 @@ void func_002D58D0(void) {
     string = &gSoundDriver[0].textLayoutString;
     planeA = &gSoundDriver[0].textLayoutPlaneA;
     planeB = &gSoundDriver[0].textLayoutPlaneB;
-    func_002D8B30(string);
+    njStringResetWindow(string);
     njStringSetZoomB(string, 15, 15);
     njStringSetFlagsB(string, 100);
     njStringSetVisibleLineSpan(string, 5);
@@ -1171,7 +1171,7 @@ void func_002D59E0(void) {
     /* kept: the 16-bit word at +0x106 is past NjString's last named field (njString.h has none there). */
     *(s16 *) ((u8 *) &gSoundDriver[0].textLayoutString + 0x106) = -1;
     njStringSetText(&gSoundDriver[0].textLayoutString, recordWords[6]);
-    func_002DAA08(&gSoundDriver[0].textLayoutString);
+    njStringDrawWindow(&gSoundDriver[0].textLayoutString);
     njPlaneSetOffset(&gSoundDriver[0].textLayoutPlaneA, gSoundDriver[0].cachedPositionA[0] + 307.0f,
                      gSoundDriver[0].cachedPositionA[1]);
     njPlaneSubmitGsRecords(&gSoundDriver[0].textLayoutPlaneA);
@@ -1194,21 +1194,21 @@ void func_002D5C80(void) {
     gSoundDriver[0].layoutMarginA = 233.0f;
     gSoundDriver[0].layoutMarginB = 324.0f;
     yOffset = 18.0f;
-    func_002D6978((NjString *) gSoundDriver[0].layoutStrings[0]);
+    njStringReset((NjString *) gSoundDriver[0].layoutStrings[0]);
     njStringSetFlags((NjString *) gSoundDriver[0].layoutStrings[0], 524);
-    func_002D6AA8((NjString *) gSoundDriver[0].layoutStrings[0], 0x80808080u);
+    njStringSetTint((NjString *) gSoundDriver[0].layoutStrings[0], 0x80808080u);
     njStringSetPosition((NjString *) gSoundDriver[0].layoutStrings[0],
                         gSoundDriver[0].layoutX + 71.0f, gSoundDriver[0].layoutY + yOffset);
-    func_002D6978((NjString *) gSoundDriver[0].layoutStrings[1]);
+    njStringReset((NjString *) gSoundDriver[0].layoutStrings[1]);
     njStringSetFlags((NjString *) gSoundDriver[0].layoutStrings[1], 12);
-    func_002D6AA8((NjString *) gSoundDriver[0].layoutStrings[1], 0x80808080u);
+    njStringSetTint((NjString *) gSoundDriver[0].layoutStrings[1], 0x80808080u);
     njStringSetPosition((NjString *) gSoundDriver[0].layoutStrings[1],
                         gSoundDriver[0].layoutX + 74.0f, gSoundDriver[0].layoutY + yOffset);
     njStringSetZoom((NjString *) gSoundDriver[0].layoutStrings[1], 8, 16);
     njStringSetCounter((NjString *) gSoundDriver[0].layoutStrings[1], (s32) D_00550F20);
-    func_002D6978((NjString *) gSoundDriver[0].layoutStrings[2]);
+    njStringReset((NjString *) gSoundDriver[0].layoutStrings[2]);
     njStringSetFlags((NjString *) gSoundDriver[0].layoutStrings[2], 12);
-    func_002D6AA8((NjString *) gSoundDriver[0].layoutStrings[2], 0x80808080u);
+    njStringSetTint((NjString *) gSoundDriver[0].layoutStrings[2], 0x80808080u);
     njStringSetPosition((NjString *) gSoundDriver[0].layoutStrings[2],
                         gSoundDriver[0].layoutX + 84.0f, gSoundDriver[0].layoutY + yOffset);
     njStringSetCounter((NjString *) gSoundDriver[0].layoutStrings[2], soundTableValueGet(14));
@@ -1259,9 +1259,9 @@ void func_002D5E28(void) {
     xglFontDrawStringScaled(fontGsX(textX) & 0xfff8, fontGsY(textY) & 0xfff8, value, 16);
     fontQueueColorState(stateMask);
     xglFontSetColorIndex(colorIndex);
-    func_002D88D8((NjString *) gSoundDriver[0].layoutStrings[0], gSoundDriver[0].selectedRecordIndex + 1);
-    func_002D8358((NjString *) gSoundDriver[0].layoutStrings[1]);
-    func_002D8358((NjString *) gSoundDriver[0].layoutStrings[2]);
+    njStringDrawNumber((NjString *) gSoundDriver[0].layoutStrings[0], gSoundDriver[0].selectedRecordIndex + 1);
+    njStringDraw((NjString *) gSoundDriver[0].layoutStrings[1]);
+    njStringDraw((NjString *) gSoundDriver[0].layoutStrings[2]);
 }
 
 void soundTableClear(void)

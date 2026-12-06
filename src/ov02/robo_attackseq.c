@@ -154,13 +154,95 @@ void roboAttackSeqSetState(BattleActor *targetActor, s32 flag) {
 const int gRoboAttackSeqFullWeights[4] = {
     128, 128, 128, 128
 };
+
 const int gRoboAttackSeqMaskTable[20] = {
     128, 0, 0, 128, 0, 128, 0, 128,
     0, 0, 128, 128, 128, 128, 0, 128,
     128, 0, 128, 128
 };
 
-INCLUDE_ASM("asm/nonmatchings/ov02/robo_attackseq", func_00AA74F0);
+float xglPointLengthXZ(Vector4 *from, Vector4 *to);
+void xglVectorScaleXYZ(Vector4 *scaledVector, const Vector4 *vector, float scale);
+
+typedef union RoboAttackWeightsBlock {
+    int entries[4];
+    u64 words[2];
+} RoboAttackWeightsBlock;
+
+typedef union RoboAttackMaskBlock {
+    int entries[20];
+    u64 words[10];
+} RoboAttackMaskBlock;
+
+/* The move script position and target position, copied as one block. */
+typedef struct RoboAttackEndpoints {
+    DoublewordAlignedVector4 start;
+    DoublewordAlignedVector4 end;
+} RoboAttackEndpoints;
+
+/* Scratch block of the attack sequence's position step: two positions, the weight block copied from the state
+ * table, the scaled offset, the base vector and the sum. */
+typedef struct RoboAttackStepScratch {
+    DoublewordAlignedVector4
+        unk_00[2]; /* 0x00: not read by this function (the original's frame keeps 32 bytes below the block) */
+    RoboAttackEndpoints endpoints; /* 0x00: the attack actor's move script position and target position */
+    RoboAttackWeightsBlock fullWeights;    /* 0x20: gRoboAttackSeqFullWeights */
+    RoboAttackMaskBlock maskTable;         /* 0x30: gRoboAttackSeqMaskTable */
+    DoublewordAlignedVector4 offsetVector; /* 0x80: start - end, scaled */
+    DoublewordAlignedVector4 baseVector;   /* 0x90: the end vector with height 0.1 */
+    DoublewordAlignedVector4 sumVector;    /* 0xA0: base + offset */
+} RoboAttackStepScratch;
+
+/* Computes the attack move vectors of the active attack sequence when its callback is set and the attacker move script is enabled: the offset toward the end point scaled to 30 units, and the base and sum vectors lifted in six steps of 10. */
+void roboAttackSeqUpdateMoveVectors(void) {
+    BattleActor *attackActor;
+    RoboAttackStepScratch stepScratch;
+    f32 endpointDistance;
+    s32 i;
+
+    attackActor = (BattleActor *) roboAttackSeqGetState();
+    if (((RoboAttackSeq *) attackActor)->handler.callback != 0) {
+        attackActor = ((RoboAttackSeq *) attackActor)->attackActor;
+        if (attackActor->moveScript.enabled != 0) {
+            memset(&stepScratch.endpoints.start, 0, 16);
+            stepScratch.endpoints.start.w = 1.0f;
+            memset(&stepScratch.endpoints.end, 0, 16);
+            stepScratch.endpoints.end.w = 1.0f;
+            attackActor = (BattleActor *) &attackActor->moveScript;
+            stepScratch.endpoints = *(const RoboAttackEndpoints *) attackActor;
+            endpointDistance = xglPointLengthXZ(&stepScratch.endpoints.start, &stepScratch.endpoints.end);
+            if (!(0.0f < endpointDistance)) {
+                return;
+            }
+            stepScratch.fullWeights = *(const RoboAttackWeightsBlock *) gRoboAttackSeqFullWeights;
+            stepScratch.maskTable = *(const RoboAttackMaskBlock *) gRoboAttackSeqMaskTable;
+            __asm__ __volatile__("lqc2 vf3, 0(%0)\n\t"
+                                 "lqc2 vf2, 0(%1)\n\t"
+                                 "vsub.xyz vf2, vf2, vf3\n\t"
+                                 "sqc2 vf2, 0(%2)"
+                                 :
+                                 : "r"(&stepScratch.endpoints.end), "r"(&stepScratch.endpoints.start),
+                                   "r"(&stepScratch.offsetVector)
+                                 : "memory");
+            xglVectorScaleXYZ(&stepScratch.offsetVector, &stepScratch.offsetVector, 30.0f / endpointDistance);
+            stepScratch.offsetVector.y = 0.0f;
+            stepScratch.baseVector = stepScratch.endpoints.end;
+            stepScratch.baseVector.y = 0.1f;
+            __asm__ __volatile__("lqc2 vf3, 0(%0)\n\t"
+                                 "lqc2 vf2, 0(%2)\n\t"
+                                 "vadd.xyz vf2, vf2, vf3\n\t"
+                                 "sqc2 vf2, 0(%1)"
+                                 :
+                                 : "r"(&stepScratch.offsetVector), "r"(&stepScratch.sumVector),
+                                   "r"(&stepScratch.baseVector)
+                                 : "memory");
+            for (i = 0; i < 6; i++) {
+                stepScratch.baseVector.y += 10.0f;
+                stepScratch.sumVector.y += 10.0f;
+            }
+        }
+    }
+}
 
 /* Nonzero while the attack sequence is in the callback phase. */
 s32 roboAttackSeqIsActive(void) {
@@ -202,6 +284,3 @@ void roboAttackSeqRestoreStats(void) {
         attackSeq->hasSavedStats = 0;
     }
 }
-
-/* .bss: the uninitialized data of this file, in address order. */
-static RoboAttackSeq gRoboAttackSeq;

@@ -243,7 +243,7 @@ void fontDrawRectOfCell(u16 x, u16 y, int cell) {
     fontDrawRectCell(&rect, cell);
 }
 
-extern u16 D_004C8398[];
+extern u16 gRenderDepthBase[];
 
 /* Draws a 16 x 16 pixel textured sprite at (x, y); coordinates are 12.4 fixed point (256 = 16 pixels). */
 void fontDrawSprite16(u16 x, u16 y) {
@@ -254,7 +254,7 @@ void fontDrawSprite16(u16 x, u16 y) {
     gifStart = gifCursor = &xglDirectQueueBuffer[xglDirectQueueCount];
     GIF_PUT(
         gifCursor,
-        GS_SET_TEX0(0, 0, GS_PSMT8, 0, 0, 0, 0, (D_004C8398[5] << 5) + 816, GS_PSMCT32, 0, 0, 1),
+        GS_SET_TEX0(0, 0, GS_PSMT8, 0, 0, 0, 0, (gRenderDepthBase[5] << 5) + 816, GS_PSMCT32, 0, 0, 1),
         GS_TEX2_1);
     GIF_PUT(gifCursor, GS_PRIM_TEXTURED_SPRITE, GS_PRIM);
     GIF_PUT(gifCursor, GS_SET_CLAMP(2, 2, 212, 227, 135, 150), GS_CLAMP_1);
@@ -275,7 +275,7 @@ void fontDrawSprite17(u16 x, u16 y) {
     gifStart = gifCursor = &xglDirectQueueBuffer[xglDirectQueueCount];
     GIF_PUT(
         gifCursor,
-        GS_SET_TEX0(0, 0, GS_PSMT8, 0, 0, 0, 0, (D_004C8398[5] << 5) + 908, GS_PSMCT32, 0, 0, 1),
+        GS_SET_TEX0(0, 0, GS_PSMT8, 0, 0, 0, 0, (gRenderDepthBase[5] << 5) + 908, GS_PSMCT32, 0, 0, 1),
         GS_TEX2_1);
     GIF_PUT(gifCursor, GS_PRIM_TEXTURED_SPRITE, GS_PRIM);
     GIF_PUT(gifCursor, GS_SET_CLAMP(2, 2, 727, 743, 154, 170), GS_CLAMP_1);
@@ -300,7 +300,7 @@ void fontDrawPanelFrame(TiFramePos *pos, u16 offsetX, u16 offsetY) {
     gifStart = gifCursor = &xglDirectQueueBuffer[xglDirectQueueCount];
     GIF_PUT(
         gifCursor,
-        GS_SET_TEX0(0, 0, GS_PSMT8, 0, 0, 0, 0, (D_004C8398[5] << 5) + 816, GS_PSMCT32, 0, 0, 1),
+        GS_SET_TEX0(0, 0, GS_PSMT8, 0, 0, 0, 0, (gRenderDepthBase[5] << 5) + 816, GS_PSMCT32, 0, 0, 1),
         GS_TEX2_1);
     GIF_PUT(gifCursor, GS_SET_CLAMP(2, 2, 180, 195, 119, 134), GS_CLAMP_1);
     GIF_PUT(gifCursor, GS_SET_PRIM(5, 1, 1, 0, 1, 0, 1, 0, 0), GS_PRIM);
@@ -383,8 +383,8 @@ void fontDrawPanelFrame(TiFramePos *pos, u16 offsetX, u16 offsetY) {
 
 typedef float f32;
 
-extern f32 xglSin(f32);
-extern f32 xglCos(f32);
+float xglSin(float angle);
+float xglCos(float angle);
 
 void drawRotatedSquare(u16 *origin, u16 drawSize, int tileColumn, f32 angle);
 

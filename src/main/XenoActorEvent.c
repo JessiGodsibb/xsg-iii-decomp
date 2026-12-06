@@ -686,7 +686,7 @@ typedef struct XglCdBlockStreamLocal {
 
 char *strcpy();
 void sprintf();
-void func_0030E3D0();
+void strcat();
 s32 strlen(char *name);
 
 /* Opens the event file path: strips its extension, plays evt\<name> through sprintf, then resets the block-stream state and cached path for the .xev file. */
@@ -712,7 +712,7 @@ void xenoActorEventOpenFile(char *path) {
     if (*charCursor == '.') {
         *charCursor = 0;
     }
-    func_0030E3D0(eventFileName, ".xev");
+    strcat(eventFileName, ".xev");
     pathLength = strlen(eventFileName);
     gXglCdBlockStreamLocal.unk_3F1C = 1;
     gXglCdBlockStreamLocal.readOffset = 0;

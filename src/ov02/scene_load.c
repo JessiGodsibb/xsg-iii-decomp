@@ -314,7 +314,7 @@ void battleStepAwaitPartyLoad(struct SaveStack *saveStack);
 /* Frames battleStepStartFrameWait waits before it sends the scratchpad parameters. */
 #define BATTLE_START_WAIT_FRAMES 60
 
-void func_00A98330(void);
+void battleEntriesLoadFromRecords(void);
 
 void func_1D1300(void);
 
@@ -332,7 +332,7 @@ void battleInit(void) {
     battleDataSectionsLoad();
     battleSceneDone = 0;
     expRecordsInit();
-    func_00A98330();
+    battleEntriesLoadFromRecords();
     battleCountersClear();
     sbClearVmTables();
     func_1D1300();
@@ -485,18 +485,18 @@ void battleStepWaitFrames(struct SaveStack *saveStack) {
     battleStackSetSlot(saveStack, 0, framesLeft - 1);
 }
 
-void func_00A9DD70(void);
+void soundSlotsDrawFrame(void);
 int sbImageLinkImports(void *key);
 void battleStepBuildFormation(struct SaveStack *saveStack);
 
-/* Resets the sound slots, installs func_00A9DD70 as the script handler and starts the battle script image. The
+/* Resets the sound slots, installs soundSlotsDrawFrame as the script handler and starts the battle script image. The
  * step never leaves when the script imports do not link. */
 void battleStepSceneScript(struct SaveStack *saveStack) {
     void *scriptKey;
 
     soundSlotSystemReset();
     soundSlotsInit();
-    gSceneScriptHandlerBlock->scriptHandler = func_00A9DD70;
+    gSceneScriptHandlerBlock->scriptHandler = soundSlotsDrawFrame;
     scriptKey = sbScriptImageGet();
     if (sbImageLinkImports(scriptKey) == 0) {
         for (;;) {
@@ -567,7 +567,7 @@ void battleStepPlaceUnits(struct SaveStack *saveStack) {
     battleStackSetSuccessorStep(saveStack, battleStepShowUnits);
 }
 
-void func_002ABB48(void);
+void sceneWordBlockReset(void);
 
 void battleStepAwaitSounds(struct SaveStack *saveStack);
 
@@ -584,7 +584,7 @@ void battleStepShowUnits(struct SaveStack *saveStack) {
 
     gBattleReadyCountBase = monsReadyCountGet();
     xglStudioMainCameraEnable();
-    func_002ABB48();
+    sceneWordBlockReset();
 
     if (battleStartModeGet() & 4) {
         eventFlag = 0x3A;

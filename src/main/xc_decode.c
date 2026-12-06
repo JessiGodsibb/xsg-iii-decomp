@@ -37,7 +37,7 @@ typedef struct XcKeyRecord {
     u32 key;                        /* +0x00: key bits selected by XC_KEY_ID_MASK */
     const char **indexedTable;      /* +0x04: string table; entry 0 is the key's prefix */
     const char *suffix;             /* +0x08: appended after the name; returned by func_001B6EB8 */
-    s16 maxIndex;                   /* +0x0C: func_001B6DA0 accepts it, func_001B6CA8's search stops before it */
+    s16 maxIndex;                   /* +0x0C: xcKeyRecordName accepts it, func_001B6CA8's search stops before it */
     unsigned char unmodeled_0E[2];  /* +0x0E */
     s32 appendText;                    /* +0x10: nonzero appends the packed text in func_001B6E18 */
 } XcKeyRecord;
@@ -71,7 +71,7 @@ void xcLoadTablesReset(void) {
 
 /* Prints the movie-play label for a key into D_00557848 via sprintf (the table string at the key and the suffix, with defaults for missing entries) and returns the buffer. */
 char *func_001B6C28(u32 key) {
-    char *name = (char *)func_001B6DA0(key);
+    char *name = (char *)xcKeyRecordName(key);
     char *extra = (char *)func_001B6EB8(key);
 
     sprintf(D_00557848, D_005307F0, key, name ? name : D_00530808, extra ? extra : D_005505C8);
@@ -106,7 +106,7 @@ int func_001B6CA8(const char *name, unsigned int key) {
 }
 
 /* Looks up the record whose key matches the id bits of key and returns its table string at the index in the low 16 bits; 0 when key is 0, unmatched or past maxIndex. */
-char *func_001B6DA0(int key) {
+char *xcKeyRecordName(int key) {
     u32 id = key & XC_KEY_ID_MASK;
     s32 index = key & XC_KEY_INDEX_MASK;
     u32 i;
@@ -129,7 +129,7 @@ char *func_001B6DA0(int key) {
 
 extern char D_00557888[];
 char *strcpy(char *destination, const char *source);
-char *func_0030E3D0(char *destination, const char *source);
+char *strcat(char *destination, const char *source);
 void *xcMpeg2PlayPacked(void);
 
 /* Copies the first string of the key record's table into D_00557888 and appends the packed text when the record flag at +0x10 is set; returns the buffer, or 0 when key is 0 or unmatched. */
@@ -148,7 +148,7 @@ char *func_001B6E18(unsigned int key) {
             buffer = D_00557888;
             strcpy(buffer, record->indexedTable[0]);
             if (record->appendText != 0) {
-                func_0030E3D0(buffer, (char *)xcMpeg2PlayPacked());
+                strcat(buffer, (char *)xcMpeg2PlayPacked());
             }
             return buffer;
         }
@@ -194,10 +194,10 @@ s32 func_001B6F18(char *buffer, s32 key) {
             }
             strcpy(buffer, record->indexedTable[0]);
             if (record->appendText != 0) {
-                func_0030E3D0(buffer, (char *)xcMpeg2PlayPacked());
+                strcat(buffer, (char *)xcMpeg2PlayPacked());
             }
-            func_0030E3D0(buffer, record->indexedTable[index]);
-            func_0030E3D0(buffer, record->suffix);
+            strcat(buffer, record->indexedTable[index]);
+            strcat(buffer, record->suffix);
             return (s32)buffer;
         }
         record++;
@@ -224,10 +224,10 @@ int func_001B6FF8(char *buffer, int key, char *suffix) {
             }
             strcpy(buffer, record->indexedTable[0]);
             if (record->appendText != 0) {
-                func_0030E3D0(buffer, (char *)xcMpeg2PlayPacked());
+                strcat(buffer, (char *)xcMpeg2PlayPacked());
             }
-            func_0030E3D0(buffer, suffix);
-            func_0030E3D0(buffer, record->suffix);
+            strcat(buffer, suffix);
+            strcat(buffer, record->suffix);
             return (s32)buffer;
         }
         record++;

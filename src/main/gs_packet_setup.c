@@ -470,7 +470,7 @@ void xglPacketScratchAddQuad(long long quadwordHigh, long long quadwordLow)
 /* .data, autodata: the hook tables and flag words of this file, in address order. */
 s32 D_004C83A8[] = { 0, 0, 0 };
 
-int D_004C83D0[] = { 0 };
+int gRoboSceneHookTable[] = { 0 };
 
 void *gifStateModeHook[] = { 0, 0, 0, 0 };
 

@@ -8,6 +8,6 @@
 
 /* void: roboDeadseqUpdateEnemy matches only with it (with int its first state store takes v1); no caller reads a
  * result. */
-void func_00AB1AE8(const char *name, int mode, BattleActor *actor, int arg3, int arg4);
+void roboScriptEnqueueRequest(const char *name, int mode, BattleActor *actor, int arg3, int arg4);
 
 #endif

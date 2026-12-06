@@ -25,7 +25,7 @@
 #include "ov02/calc.h"
 #include "ov02/battle_drops.h"
 
-void func_002ACD50(int value);
+void sceneSetFlagClearsPlanes(int value);
 
 /* Applies the statuses of the command to the target with one roll for all its bits. */
 void calcStatAtk(Combatant *attacker, CombatTarget *hitTarget)
@@ -69,7 +69,7 @@ void calcStatAtk(Combatant *attacker, CombatTarget *hitTarget)
     if (row == 0) {
         if (hitTarget->unit->stats->unk_24 & mask) {
             sceneStateFlush(hitTarget->unit->motionActor, 1);
-            func_002ACD50(1);
+            sceneSetFlagClearsPlanes(1);
             return;
         }
         if (hitTarget->unit->stats->unk_28 & mask) {

@@ -20,7 +20,7 @@ void xglFontQueueLineScaled(u64 start, u64 end, NjRowTransform *transform);
 void njPlaneDrawBoxBlend(NjPlane *plane, s32 a, s32 b, s32 c);
 s32 fontQueueColorState(s32 colour);
 s32 sceneLinkLookupEntry(s32 index);
-void xglFontDrawStringScaled(s32 x, s32 y, s32 text, s32 size);
+s32 xglFontDrawStringScaled(s32 startX, s32 startY, s8 *text, s32 scale);
 
 /* Draws the two-panel header at (panelX, panelY): two plane slots, five pairs of transform rows and label text id 12. */
 void drawTwoPanelHeader(s32 panelX, s32 panelY) {
@@ -244,7 +244,7 @@ typedef struct NjPlaneRegistryView {
 
 #define gNjPlaneRegistryView (*(NjPlaneRegistryView *) gNjPlaneRegistryStorage)
 
-void func_002D6AA8(void *string, u64 color);
+void njStringSetTint(void *string, u64 color);
 void njStringSetCounter(void *string, s32 value);
 void njStringSetFlags(void *string, s32 flags);
 void njStringSetPosition(void *string, f32 x, f32 y);
@@ -288,19 +288,19 @@ void selectPanelRefresh(void) {
 
     njStringSetPosition(&gNjPlaneRegistryView.text[0][0], gNjPlaneRegistryView.headerX + 16.0f,
                         gSelectRowY[0] - 22.0f);
-    func_002D6AA8(&gNjPlaneRegistryView.text[0][0], 0x80656565);
+    njStringSetTint(&gNjPlaneRegistryView.text[0][0], 0x80656565);
     njStringSetCounter(&gNjPlaneRegistryView.text[0][0],
                        gNjPlaneRegistryView.currentSelectEntry->firstActive);
     njStringSetPosition(&gNjPlaneRegistryView.text[0][1], gNjPlaneRegistryView.headerX + 16.0f,
                         gSelectRowY[1] - 22.0f);
-    func_002D6AA8(&gNjPlaneRegistryView.text[0][1], 0x80656565);
+    njStringSetTint(&gNjPlaneRegistryView.text[0][1], 0x80656565);
     njStringSetCounter(&gNjPlaneRegistryView.text[0][1],
                        gNjPlaneRegistryView.currentSelectEntry->secondActive);
     njStringSetPosition(&gNjPlaneRegistryView.text[0][2],
                         gNjPlaneRegistryView.headerX + gNjPlaneRegistryView.originX * 0.5f,
                         gSelectRowY[0]);
     njStringSetFlags(&gNjPlaneRegistryView.text[0][2], 0x88C);
-    func_002D6AA8(&gNjPlaneRegistryView.text[0][2], 0x80656565);
+    njStringSetTint(&gNjPlaneRegistryView.text[0][2], 0x80656565);
     njStringSetCounter(&gNjPlaneRegistryView.text[0][2],
                        gNjPlaneRegistryView.currentSelectEntry->counters[firstSelector]);
     gNjPlaneRegistryView.entries[0].pick =
@@ -309,7 +309,7 @@ void selectPanelRefresh(void) {
                         gNjPlaneRegistryView.headerX + gNjPlaneRegistryView.originX * 0.5f,
                         gSelectRowY[1]);
     njStringSetFlags(&gNjPlaneRegistryView.text[0][3], 0x88C);
-    func_002D6AA8(&gNjPlaneRegistryView.text[0][3], 0x80656565);
+    njStringSetTint(&gNjPlaneRegistryView.text[0][3], 0x80656565);
     njStringSetCounter(&gNjPlaneRegistryView.text[0][3],
                        gNjPlaneRegistryView.currentSelectEntry->counters[secondSelector]);
     gNjPlaneRegistryView.entries[1].pick =
@@ -318,7 +318,7 @@ void selectPanelRefresh(void) {
 
 s32 sineWaveValue16(void);
 void njPlaneDrawRectTwoColors(NjPlane *plane);
-void func_002D8358(void *p);
+void njStringDraw(void *p);
 void fontDrawRotatedSpriteU143(unsigned short *pos, s32 mode, s32 w, s32 h);
 extern s32 gSelectArrowRowY[];
 
@@ -385,12 +385,12 @@ void wavePanelDraw(void) {
     }
 
     if (gNjPlaneRegistryView.currentSelectEntry->firstActive != 0) {
-        func_002D8358(&gNjPlaneRegistryView.text[0][0]);
-        func_002D8358(&gNjPlaneRegistryView.text[0][2]);
+        njStringDraw(&gNjPlaneRegistryView.text[0][0]);
+        njStringDraw(&gNjPlaneRegistryView.text[0][2]);
     }
     if (gNjPlaneRegistryView.currentSelectEntry->secondActive != 0) {
-        func_002D8358(&gNjPlaneRegistryView.text[0][1]);
-        func_002D8358(&gNjPlaneRegistryView.text[0][3]);
+        njStringDraw(&gNjPlaneRegistryView.text[0][1]);
+        njStringDraw(&gNjPlaneRegistryView.text[0][3]);
     }
 }
 

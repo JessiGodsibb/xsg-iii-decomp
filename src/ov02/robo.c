@@ -34,12 +34,19 @@
 #include "ov02/robo_param.h"
 
 typedef signed char s8;
+
 typedef int s32;
+
 typedef short s16;
+
 typedef long long s64;
+
 typedef unsigned long long u64;
+
 typedef unsigned int u32;
+
 typedef float f32;
+
 typedef unsigned char u8;
 
 /* Effect ids of the status effects: the first set bit of each stat group's table, and the 0x4000 bit (0x1A, posted at
@@ -47,10 +54,8 @@ typedef unsigned char u8;
 #define ROBO_EFFECT_STATUS_GROUP0 0x1C
 #define ROBO_EFFECT_STATUS_GROUP1 0x1D
 #define ROBO_EFFECT_STATUS_BIT_4000 0x1A
-
 /* The effect group id packs the category above this shift and the event below it. */
 #define SEF_GROUP_ID_CATEGORY_SHIFT 0xC
-
 /* The share of max HP, in percent, that a start action with startAction 1 takes from the unit. */
 #define BATTLE_START_HP_PERCENT 0x50
 
@@ -71,7 +76,9 @@ s32 battleActorHasUnitHandle(BattleActor *actor) {
 
 /* Status effect bit tables: the first set bit of each stat group shows an effect. */
 const s32 gStatusEffectBits0[6] = { 8, 16, 32, 64, 128, 256 };
+
 const s32 gStatusEffectBits1[6] = { 0x40, 0x80, 0x100, 0x200, 0x400, 0x136 };
+
 const char gBattleSourceFile[16] = "robo.euc.c";
 
 /* True when the battle slot holds a battle actor with a unit handle; slot -1 is none. */
@@ -83,16 +90,15 @@ s32 battleSlotHasUnitHandle(s32 battleSlotIndex) {
     return 1;
 }
 
-
 /* Initialises the battle actor of the given key from its table entry. */
 void battleActorInit(BattleActor *actor, s32 battleKey) {
     GameOverTableEntry *gameOverEntry;
 
-    gameOverEntry = func_001B5C68(battleKey);
+    gameOverEntry = gameOverGetEntry(battleKey);
     if (gameOverEntry == 0) {
         /* JP: BIC:%dは無効なインデックスです
          * EN: BIC:%d is an invalid index */
-        func_001936A8("pBICInfo", gBattleSourceFile, 0x3F, "BIC:%d\244\317\314\265\270\372\244\312\245\244\245\363\245\307\245\303\245\257\245\271\244\307\244\271", battleKey);
+        assertFailedWithFormat("pBICInfo", gBattleSourceFile, 0x3F, "BIC:%d\244\317\314\265\270\372\244\312\245\244\245\363\245\307\245\303\245\257\245\271\244\307\244\271", battleKey);
     }
     memset(actor, 0, sizeof(BattleActor));
     actor->battleKey = battleKey;
@@ -209,45 +215,166 @@ void battleActorDetachUnitSide(BattleActor *actor) {
 }
 
 const char gBattleImageTypeName[8] = "image";
+
 /* JP: リソース取得に失敗 %s chr:0x%X
  * EN: Resource acquisition failed %s chr:0x%X */
 const char gBattleResourceFailedFormat[32] = "\245\352\245\275\241\274\245\271\274\350\306\300\244\313\274\272\307\324 %s chr:0x%X";
+
 const char gBattleMdlAssertMessage[32] = "pAct->rsrc[XAct_Rsrc_MDL]";
+
 /* JP: PXYが見つかりません %s
  * EN: PXY not found %s */
 const char gBattlePxyNotFoundFormat[24] = "PXY\244\254\270\253\244\304\244\253\244\352\244\336\244\273\244\363 %s";
+
 const char gBattleTexAssertMessage[32] = "pAct->rsrc[XAct_Rsrc_TEX]";
+
 /* JP: TXYが見つかりません %s
  * EN: TXY not found %s */
 const char gBattleTxyNotFoundFormat[24] = "TXY\244\254\270\253\244\304\244\253\244\352\244\336\244\273\244\363 %s";
+
 const char gBattleXhrAssertMessage[32] = "pAct->rsrc[XAct_Rsrc_XHR]";
+
 /* JP: XHRが見つかりません %s
  * EN: XHR not found %s */
 const char gBattleXhrNotFoundFormat[24] = "XHR\244\254\270\253\244\304\244\253\244\352\244\336\244\273\244\363 %s";
+
 const char gBattleEpfAssertMessage[32] = "pAct->rsrc[XAct_Rsrc_EPF]";
+
 /* JP: EPFが見つかりません %s
  * EN: EPF not found %s */
 const char gBattleEpfNotFoundFormat[24] = "EPF\244\254\270\253\244\304\244\253\244\352\244\336\244\273\244\363 %s";
+
 const char gBattlePayloadAssert[16] = "bSuccess";
+
 const char gBattlePvSoundName[8] = "pvSound";
+
 /* JP: キャラ常駐SEが見つかりません %s
  * EN: Character-resident SE not found %s */
 const char gBattleCharSeNotFoundFormat[32] = "\245\255\245\343\245\351\276\357\303\363SE\244\254\270\253\244\304\244\253\244\352\244\336\244\273\244\363 %s";
+
 const char gBattleXapAssertMessage[32] = "pAct->rsrc[XAct_Rsrc_XAP]";
+
 /* JP: XAPが見つかりません %s
  * EN: XAP not found %s */
 const char gBattleXapNotFoundFormat[24] = "XAP\244\254\270\253\244\304\244\253\244\352\244\336\244\273\244\363 %s";
+
 const char gBattleUnoAssertMessage[16] = "uno != - 1";
+
 /* JP: ユニットに空きがありません %s
  * EN: No free unit slot %s */
 const char gBattleNoFreeUnitFormat[32] = "\245\346\245\313\245\303\245\310\244\313\266\365\244\255\244\254\244\242\244\352\244\336\244\273\244\363 %s";
+
 const char gBattlePDeadName[8] = "pDead";
+
 const char gBattleWeaponKeyFormat[24] = "wpn:0x%X key:0x%X";
 
-INCLUDE_ASM("asm/nonmatchings/ov02/robo", func_00AA2698);
+/* Callees of the actor builders that this file does not declare yet (their return values are unused here). */
+struct XenoActor *XenoActorAlloc(void);
+int xcLocatePayload(XcPayloadLinks **payload, u8 *source);
+void seBindObjectSound(BattleActor *actor, void *section);
+void battleResourceRetain(s32 sectionAddress);
+void roboActorMountWeapon(BattleActor *actor, s32 slot);
+
+/* Builds the battle actor's motion actor from its table entries: the chr resources, the payload sections and the sound,
+ * then loads the weapon slots of the unit. */
+void roboActorLoadModelResources(BattleActor *actor) {
+    s32 slot;
+    s32 chrResource;
+    s32 secondRecordChr;
+    s32 firstSectionAddress;
+    s32 secondSectionAddress;
+    s32 thirdSectionAddress;
+    s32 secondMissing;
+    s32 thirdMissing;
+    void *unitSectionAddress;
+    XenoActor *motionActor;
+    XcPayloadLinks *payloadBlock;
+    XcPayloadLinks *payload;
+
+    motionActor = XenoActorAlloc();
+    chrResource = RgDispModelFindByName(actor->entryKey);
+    if (chrResource == 0) {
+        assertFailedWithFormat(gBattleImageTypeName, gBattleSourceFile, 0xED, gBattleResourceFailedFormat,
+                      actor->messageParam, actor->entryKey);
+    }
+    actor->battleUnit->motionActor = motionActor;
+    actor->actorFlags |= 2;
+    itemLinksLoadFromChr(motionActor, chrResource);
+    if (motionActor->rsrc[XAct_Rsrc_MDL] == 0) {
+        assertFailedWithFormat(gBattleMdlAssertMessage, gBattleSourceFile, 0xF5, gBattlePxyNotFoundFormat,
+                      actor->messageParam);
+    }
+    if (motionActor->rsrc[XAct_Rsrc_TEX] == 0) {
+        assertFailedWithFormat(gBattleTexAssertMessage, gBattleSourceFile, 0xF6, gBattleTxyNotFoundFormat,
+                      actor->messageParam);
+    }
+    if (motionActor->rsrc[XAct_Rsrc_XHR] == 0) {
+        assertWarnFormatted(gBattleXhrAssertMessage, gBattleSourceFile, 0xF8, gBattleXhrNotFoundFormat,
+                      actor->messageParam);
+    }
+    if (motionActor->rsrc[XAct_Rsrc_EntryTableC] == 0) {
+        assertWarnFormatted(gBattleEpfAssertMessage, gBattleSourceFile, 0xF9, gBattleEpfNotFoundFormat,
+                      actor->messageParam);
+    }
+    if (actor->secondRecordKey != 0) {
+        secondRecordChr = RgDispModelFindByName(actor->secondRecordKey);
+        if (xcLocatePayload(&payloadBlock, (u8 *) secondRecordChr) == 0) {
+            assertFailed(gBattlePayloadAssert, gBattleSourceFile, 0x101);
+        }
+        payload = payloadBlock;
+        if (payload->firstPresent != 0) {
+            firstSectionAddress = (s32) payload + payload->firstOffset;
+        } else {
+            firstSectionAddress = 0;
+        }
+        secondMissing = payload->secondPresent == 0;
+        motionActor->rsrc[XAct_Rsrc_XAP] = (void *) firstSectionAddress;
+        if (secondMissing == 0) {
+            secondSectionAddress = (s32) payload + payload->secondOffset;
+        } else {
+            secondSectionAddress = 0;
+        }
+        thirdMissing = payload->thirdPresent == 0;
+        actor->unitSefHandle = (void *) secondSectionAddress;
+        if (thirdMissing == 0) {
+            thirdSectionAddress = (s32) payload + payload->thirdOffset;
+        } else {
+            thirdSectionAddress = 0;
+        }
+        if (thirdSectionAddress == 0) {
+            assertWarnFormatted(gBattlePvSoundName, gBattleSourceFile, 0x108, gBattleCharSeNotFoundFormat,
+                          actor->messageParam);
+        } else {
+            seBindObjectSound(actor, (void *) thirdSectionAddress);
+        }
+    }
+    if (motionActor->rsrc[XAct_Rsrc_XAP] == 0) {
+        assertWarnFormatted(gBattleXapAssertMessage, gBattleSourceFile, 0x10F, gBattleXapNotFoundFormat,
+                      actor->messageParam);
+    }
+    XenoActorRebuildBuffers(motionActor);
+    xenoActorSetShadowB2Flag(motionActor);
+    motionActor->shadowKind = 0;
+    unitSectionAddress = actor->unitSefHandle;
+    motionActor->unmodeled_0a0 = 0.5f;
+    motionActor->drawFlags &= ~4;
+    battleResourceRetain(unitSectionAddress);
+    slot = 0;
+    do {
+        if (ROBO_ACTOR_STATS(actor)->weapons[slot] != 0) {
+            roboActorMountWeapon(actor, slot);
+        }
+        slot = slot + 1;
+    } while (slot < 4);
+    if (roboCurrentIsPlayer(actor) != 0) {
+        unitTblSet(0, actor->battleUnit);
+        return;
+    }
+    unitTblSet(1, actor->battleUnit);
+}
 
 void XenoActorRelease(struct XenoActor *);
-s32 func_00AB1880(s32);
+s32 battleResourceRelease(s32);
 
 /* Releases the actor's unit: its sound slot for a player, its unit table entry, its sef handle and its motion actor. */
 void battleActorReleaseUnit(BattleActor *actor) {
@@ -259,9 +386,9 @@ void battleActorReleaseUnit(BattleActor *actor) {
         unitSoundSlotRelease(actor->battleUnit);
     }
     unitTblRemove(actor->battleUnit);
-    releasedSefHandle = actor->unitSefHandle;
+    releasedSefHandle = (s32) actor->unitSefHandle;
     if (releasedSefHandle != 0) {
-        func_00AB1880(releasedSefHandle);
+        battleResourceRelease(releasedSefHandle);
         actor->unitSefHandle = 0;
     }
     unitSide = actor->battleUnit;
@@ -275,7 +402,77 @@ void battleActorReleaseUnit(BattleActor *actor) {
     actor->actorFlags &= ~2;
 }
 
-INCLUDE_ASM("asm/nonmatchings/ov02/robo", func_00AA2A30);
+void RgDispModelBindNamed(s32 modelKey, s32 bindKey);
+
+/* Binds the actor's model, the payloads and the weapon models of its unit slot, then copies the home position and rotation of the found unit. */
+void roboActorBindGameOverEntry(BattleActor *actor) {
+    GameOverTableEntry *gameOverEntry;
+    BattleActor *candidate;
+    BattleActor *deadUnit;
+    s32 freeSlot;
+    s32 i;
+
+    deadUnit = 0;
+    gameOverEntry = gameOverGetEntry(actor->battleKey);
+    battleActorAttachUnitSide(actor);
+    if (roboCurrentIsPlayer(actor) != 0) {
+        freeSlot = -1;
+        for (i = 0; i < 3; i++) {
+            if (unitTblEntryGet(i) == 0) {
+                freeSlot = i;
+                break;
+            }
+        }
+        if (freeSlot == -1) {
+            assertFailedWithFormat(gBattleUnoAssertMessage, gBattleSourceFile, 356, gBattleNoFreeUnitFormat,
+                          actor->messageParam);
+        }
+        for (i = 0; i < 4; i++) {
+            candidate = roboBattleUnitGet(i, gBattleSourceFile, 360);
+            if ((*(s64 *) &candidate->messageParam & ((s64) 0x8800 << 27)) == ((s64) 0x8000 << 27)) {
+                deadUnit = candidate;
+                break;
+            }
+        }
+        if (deadUnit == 0) {
+            assertFailed(gBattlePDeadName, gBattleSourceFile, 369);
+        }
+        RgDispModelBindNamed(gameOverEntry->key, 0xCF010100 + freeSlot);
+        RgDispModelBindNamed(gameOverEntry->secondRecordKey, 0xCF020000 + freeSlot);
+        if (ROBO_ACTOR_STATS(actor)->weapons[0] != 0) {
+            debugLogSourcePosition(gBattleSourceFile, 376, gBattleWeaponKeyFormat,
+                          RgBxxGetAltTexBase(ROBO_ACTOR_STATS(actor)->weapons[0]), 0xCF010200 + freeSlot * 16);
+            RgDispModelBindNamed(RgBxxGetAltTexBase(ROBO_ACTOR_STATS(actor)->weapons[0]),
+                                 0xCF010200 + freeSlot * 16);
+        }
+        if (ROBO_ACTOR_STATS(actor)->weapons[1] != 0) {
+            debugLogSourcePosition(gBattleSourceFile, 381, gBattleWeaponKeyFormat,
+                          RgBxxGetAltTexBase(ROBO_ACTOR_STATS(actor)->weapons[1]), 0xCF010201 + freeSlot * 16);
+            RgDispModelBindNamed(RgBxxGetAltTexBase(ROBO_ACTOR_STATS(actor)->weapons[1]),
+                                 0xCF010201 + freeSlot * 16);
+        }
+    } else {
+        for (i = 4; i < 13; i++) {
+            candidate = roboBattleUnitGet(i, gBattleSourceFile, 390);
+            if ((*(s64 *) &candidate->messageParam & ((s64) 0x8800 << 27)) == ((s64) 0x8000 << 27)) {
+                deadUnit = candidate;
+                break;
+            }
+        }
+        if (deadUnit == 0) {
+            assertFailed(gBattlePDeadName, gBattleSourceFile, 399);
+        }
+    }
+    deadUnit->actorFlags |= 0x40;
+    QuadwordCopy(&actor->homePosition, &deadUnit->homePosition);
+    QuadwordCopy(&actor->homeRotation, &deadUnit->homeRotation);
+    battleActorSetPosition(actor, &deadUnit->homePosition);
+    battleActorSetDispatchMode(actor, 1);
+    actor->unitIndex = deadUnit->unitIndex;
+    actor->ratioShadow = 1.0f;
+    actor->ratio = 1.0f;
+    actor->actorFlags |= 0x20;
+}
 
 /* Resets the actor to its first motion, clears its commands and sets state 1 (placeholder name, see the report). */
 void battleActorResetToStart(BattleActor *actor) {
@@ -314,12 +511,12 @@ void battleActorApplyEntryFlags(BattleActor *actor)
     if (unitSefFlags & 0x10)
     {
       unitSetStatusBits(actor, 1);
-      func_001936F0(gBattleSourceFile, 0x1D7, "%s MOTOFF", actor->messageParam);
+      debugLogSourcePosition(gBattleSourceFile, 0x1D7, "%s MOTOFF", actor->messageParam);
     }
     if (unitSefFlags & 8)
     {
       unitClearStatusBits(actor, -2);
-      func_001936F0(gBattleSourceFile, 0x1DB, "%s MOTON", actor->messageParam);
+      debugLogSourcePosition(gBattleSourceFile, 0x1DB, "%s MOTON", actor->messageParam);
     }
     if (unitSefFlags & 0x10000000)
     {
@@ -328,12 +525,129 @@ void battleActorApplyEntryFlags(BattleActor *actor)
   }
 }
 
-const double gBattleSettleRatio = 0.3;
+/* The alias-set-0 view of a vector of the unit's motion actor: the stores through it make cc1 reload the unit pointer. */
+#define UNIT_ACTOR_VIEW(unitActor, field) ((DoublewordVector4 *) &(unitActor)->field)
+/* The motion actor of the actor's unit, null without a unit. */
+#define ROBO_UNIT_ACTOR(actor) ((actor)->battleUnit != 0 ? (actor)->battleUnit->motionActor : 0)
+
+float xglWrapAngleSigned(float angle);
+float xglWrapAnglePositive(float angle);
+s32 xglWithinTolerance(float value, float reference, float tolerance);
+float dptofp(double value);
+double dpmul(double lhs, double rhs);
+s32 vectorRowsUpdate(Vector4 *rows, Vector4 *push, float scale);
+void battleActorHandleMotionEnd(BattleActor *actor);
+void battleActorSetTargetRotation(BattleActor *actor, const Vector4 *newTargetRotation);
+void xglVectorLength(float *length, const Vector4 *vector);
+s32 scKeyRangeSample(struct XenoActor *actor, s32 key);
+
+/* Largest turn per frame of the facing angle, 20 degrees. */
+#define BATTLE_ACTOR_TURN_LIMIT 0.34906587f
+
+/* Moves the actor's rotation and position one frame towards their targets, copies them to the unit's motion actor and
+ * smooths ratio towards ratioShadow */
+void roboActorSteerTowardTarget(BattleActor *actor) {
+    Vector4 pushOffset;
+    Vector4 stepVector;
+    float distanceToTarget;
+    float turnStep;
+    float ratioStep;
+    BattleActor *targetActor;
+    struct XenoActor *positionXActor;
+    struct XenoActor *positionYActor;
+    struct XenoActor *positionZActor;
+    struct XenoActor *rotationXActor;
+    struct XenoActor *rotationYActor;
+    s32 i;
+
+    roboBattleUnitSlot(actor);
+    if (actor->battleUnit == 0) {
+        return;
+    }
+    if (actor->battleUnit->motionActor == 0) {
+        return;
+    }
+    if ((actor->actorFlags & 4) != 0 && actor->unitIndex != -1) {
+        targetActor = roboBattleUnitGet(actor->unitIndex, gBattleSourceFile, 0x1EE);
+        if (battleActorHasUnitHandle(targetActor) != 0) {
+            xglVectorLookRotation(&pushOffset, &actor->position, &targetActor->position);
+            QuadwordCopy(&stepVector, &actor->targetRotation);
+            stepVector.y = pushOffset.y;
+            battleActorSetTargetRotation(actor, &stepVector);
+        }
+    }
+    turnStep = dptofp(dpmul(
+        dptofp(dpmul(xglWrapAngleSigned(actor->targetRotation.y - actor->rotation.y), 0.3)), 0.3));
+    if (turnStep < -BATTLE_ACTOR_TURN_LIMIT) {
+        turnStep = -BATTLE_ACTOR_TURN_LIMIT;
+    } else if (BATTLE_ACTOR_TURN_LIMIT < turnStep) {
+        turnStep = BATTLE_ACTOR_TURN_LIMIT;
+    }
+    actor->rotation.y = xglWrapAnglePositive(actor->rotation.y + turnStep);
+    Vu0SubVectorXYZ(&stepVector, &actor->targetPosition, &actor->position);
+    stepVector.w = 1.0f;
+    xglVectorLength(&distanceToTarget, &stepVector);
+    xglVectorScaleXYZ(&stepVector, &stepVector, 0.3f);
+    Vu0AddVectorXYZ(&actor->position, &stepVector, &actor->position);
+    if (vectorRowsUpdate(&actor->vectorRows, &pushOffset, xglCameraGetDefaultScale()) != 0) {
+        Vu0AddVectorXYZ(&actor->position, &actor->position, &pushOffset);
+        Vu0AddVectorXYZ(&actor->targetPosition, &actor->targetPosition, &pushOffset);
+    }
+    if ((actor->actorFlags & 8) == 0) {
+        moveScriptClampHeight(&actor->position);
+        moveScriptClampHeight(&actor->targetPosition);
+    }
+    positionXActor = ROBO_UNIT_ACTOR(actor);
+    UNIT_ACTOR_VIEW(positionXActor, position)->vector.x = actor->position.x;
+    positionYActor = ROBO_UNIT_ACTOR(actor);
+    UNIT_ACTOR_VIEW(positionYActor, position)->vector.y = actor->position.y;
+    positionZActor = ROBO_UNIT_ACTOR(actor);
+    UNIT_ACTOR_VIEW(positionZActor, position)->vector.z = actor->position.z;
+    rotationXActor = ROBO_UNIT_ACTOR(actor);
+    UNIT_ACTOR_VIEW(rotationXActor, rotation)->vector.x = actor->rotation.x;
+    rotationYActor = ROBO_UNIT_ACTOR(actor);
+    UNIT_ACTOR_VIEW(rotationYActor, rotation)->vector.y = actor->rotation.y;
+
+    ratioStep = 0.15f;
+    battleActorHandleMotionEnd(actor);
+    if (xglWithinTolerance(actor->ratioShadow, actor->ratio, ratioStep) != 0) {
+        actor->ratio = actor->ratioShadow;
+    } else if (actor->ratioShadow < actor->ratio) {
+        actor->ratio -= ratioStep;
+        if (actor->ratio < actor->ratioShadow) {
+            actor->ratio = actor->ratioShadow;
+        }
+    } else {
+        actor->ratio += ratioStep;
+        if (actor->ratioShadow < actor->ratio) {
+            actor->ratio = actor->ratioShadow;
+        }
+    }
+    if (xglWithinTolerance(actor->ratio, 1.0f, 0.1f) != 0) {
+        ROBO_UNIT_ACTOR(actor)->drawFlags &= ~0x10000;
+        ROBO_UNIT_ACTOR(actor)->alpha = actor->ratio;
+        for (i = 0; i < WPN_EQU_MAX; i++) {
+            if (actor->members[i] != 0) {
+                actor->members[i]->drawFlags &= ~0x10000;
+                actor->members[i]->alpha = actor->ratio;
+            }
+        }
+    } else {
+        ROBO_UNIT_ACTOR(actor)->drawFlags |= 0x10000;
+        ROBO_UNIT_ACTOR(actor)->alpha = actor->ratio;
+        for (i = 0; i < WPN_EQU_MAX; i++) {
+            if (actor->members[i] != 0) {
+                actor->members[i]->drawFlags |= 0x10000;
+                actor->members[i]->alpha = actor->ratio;
+            }
+        }
+    }
+    scKeyRangeSample(ROBO_UNIT_ACTOR(actor), actor->battleKey);
+}
+
 const char gBattleTurnDebugFormat[48] = "Turn:%d Tar:%d Act:%d Mot:%d/%d F:%g(%d/%d)";
 const char gBattleAnimPackNullFormat[40] = "Turn:%d Tar:%d Act:%d AnimPack==NULL";
 const char gBattleEnAnDebugFormat[32] = "EN:%d/%d AN:%d/%d use:%d";
-
-INCLUDE_ASM("asm/nonmatchings/ov02/robo", func_00AA2EC8);
 
 /* Runs the actor's motion callback while its unit has a motion actor. */
 void battleActorRunCallback(BattleActor *actor) {
@@ -355,9 +669,62 @@ void battleActorRetireDeadSeq(BattleActor *actor)
     }
 }
 
-INCLUDE_ASM("asm/nonmatchings/ov02/robo", func_00AA33D0);
+static u64 gBattleDebugTextBuffer[32];
+
+/* Formats the debug text of the actor into gBattleDebugTextBuffer: its motion slot and keys when the unit has keys, otherwise the animation pack line, then the energy and cost line. */
+void roboActorDrawTurnDebug(BattleActor *actor) {
+    s32 rangeStart;
+    s32 rangeEnd;
+    XenoActor *unitMotion;
+    XenoActor *rangeMotion;
+    XenoActor *slotMotion;
+    XenoActor *currentSlotMotion;
+    XenoActor *keyMotion;
+    XenoActor *frameMotion;
+    s32 keyBits;
+    s32 updateCount;
+    s32 unitIndex;
+    s32 actorState;
+    s16 currentSlot;
+    s32 cost;
+    char *debugText;
+    char *debugBuffer;
+    const char *turnFormat;
+
+    if (battleActorHasUnitHandle(actor) == 0) {
+        return;
+    }
+    unitMotion = actor->battleUnit != 0 ? actor->battleUnit->motionActor : 0;
+    if (unitMotion->motionKeys[1] != 0) {
+        rangeMotion = actor->battleUnit != 0 ? actor->battleUnit->motionActor : 0;
+        slotMotion = actor->battleUnit != 0 ? actor->battleUnit->motionActor : 0;
+        XenoActorGetSlotRange(rangeMotion, 0, slotMotion->currentMotionSlot, &rangeStart, &rangeEnd);
+        debugText = (char *) gBattleDebugTextBuffer;
+        turnFormat = gBattleTurnDebugFormat;
+        updateCount = actor->updateFrameCount;
+        unitIndex = actor->unitIndex;
+        actorState = actor->actorState;
+        currentSlotMotion = actor->battleUnit != 0 ? actor->battleUnit->motionActor : 0;
+        currentSlot = currentSlotMotion->currentMotionSlot;
+        keyMotion = actor->battleUnit != 0 ? actor->battleUnit->motionActor : 0;
+        keyBits = *(s32 *) &keyMotion->motionKeys[1]->rangeMin;
+        frameMotion = actor->battleUnit != 0 ? actor->battleUnit->motionActor : 0;
+        sprintf(debugText, turnFormat, updateCount, unitIndex, actorState, currentSlot, keyBits,
+                frameMotion->frame, rangeStart, rangeEnd);
+    } else {
+        sprintf(gBattleDebugTextBuffer, gBattleAnimPackNullFormat, actor->updateFrameCount, actor->unitIndex,
+                actor->actorState);
+    }
+    cost = roboParamCurrentModeCost(actor);
+    debugBuffer = (char *) gBattleDebugTextBuffer;
+    sprintf(debugBuffer, gBattleEnAnDebugFormat, (actor->battleUnit != 0 ? actor->battleUnit->stats : 0)->ep,
+            (actor->battleUnit != 0 ? actor->battleUnit->stats : 0)->maxEp,
+            (actor->battleUnit != 0 ? actor->battleUnit->stats : 0)->currentPoints, cost,
+            (actor->battleUnit != 0 ? actor->battleUnit->stats : 0)->activeMode);
+}
 
 static char gBattleLabelBuffer[32];
+
 /* Formats the actor's slot and battle key into gBattleLabelBuffer and returns it (name kept, see the report). */
 char *battleActorLabel(BattleActor *actor) {
     s32 labelSlot;
@@ -403,8 +770,6 @@ void battleActorSetTargetRotation(BattleActor *actor, const Vector4 *newTargetRo
     QuadwordCopy(&actor->targetRotation, newTargetRotation);
 }
 
-void xglVectorLength(float *length, const Vector4 *vector);
-
 /* Sets actorFlags bit 0x4; with turnToTarget, turns the rotation's y towards the battle actor at the actor's unitIndex. */
 void battleActorFaceTargetUnit(BattleActor *actor, s32 turnToTarget)
 {
@@ -432,8 +797,6 @@ void battleActorSetDispatchMode(BattleActor *actor, s32 isStarting) {
     battleActorSetTargetRotation(actor, &actor->homeRotation.vector);
 }
 
-float func_00197168(float angle);
-
 /* Minimum length of a battle actor's offset vector, the xglVectorLength threshold. */
 #define BATTLE_ACTOR_MOVE_EPSILON 0.1f
 
@@ -449,9 +812,9 @@ s32 battleActorIsMoving(BattleActor *actor) {
         return 1;
     }
     Vu0SubVectorXYZ(&delta, &actor->targetRotation, &actor->rotation);
-    delta.x = func_00197168(delta.x);
-    delta.y = func_00197168(delta.y);
-    delta.z = func_00197168(delta.z);
+    delta.x = xglWrapAngleSigned(delta.x);
+    delta.y = xglWrapAngleSigned(delta.y);
+    delta.z = xglWrapAngleSigned(delta.z);
     delta.w = 1.0f;
     xglVectorLength(&length, &delta);
     if (length > BATTLE_ACTOR_MOVE_EPSILON) {
@@ -576,9 +939,9 @@ void battleActorApplyPendingHalfTurn(BattleActor *actor) {
 }
 
 void battleEpAddClamped(BattleActor *actor, s32 delta);
-s32 func_00AADBA0();
-s32 func_00AADFC8();
-s32 func_00AAE040();
+s32 battleEntryInfoFromOwner();
+s32 battleSourceRecordCommitPending();
+s32 battleSourceMarkUnitSlots();
 
 /* Begins the actor's entry: faces its target, clears targetingFlags bit 0x2000, adds its max EP, clears the commands and
  * publishes the entry records. */
@@ -596,12 +959,12 @@ void battleActorBeginEntry(BattleActor *actor) {
     battleEpAddClamped(actor, battleEntry->maxEp);
     queueClearCommands(actor);
     publishEntryRecords();
-    func_00AADBA0(actor);
-    func_00AADFC8(actor);
-    func_00AAE040(actor->unitIndex);
+    battleEntryInfoFromOwner(actor);
+    battleSourceRecordCommitPending(actor);
+    battleSourceMarkUnitSlots(actor->unitIndex);
 }
 
-void func_00AAE158(void *);
+void battleSourceRecordClearSlots(void *);
 
 /* Per-frame update: counts down the running mode's wait, shows the member actors 0 and 1, and sets actorFlags 0x8000. */
 void battleActorUpdate(BattleActor *actor) {
@@ -631,37 +994,45 @@ void battleActorUpdate(BattleActor *actor) {
         childActorB->drawFlags &= ~ACTOR_STATE_HIDDEN;
     }
     battleActorSetDispatchMode(actor, 0);
-    func_00AAE158(actor);
+    battleSourceRecordClearSlots(actor);
     actor->actorFlags |= 0x8000;
     publishEntryRecords();
     actor->updateFrameCount += 1;
 }
 
 const char gBattleMountDebugFormat[16] = "%s MOUNT:%d";
+
 const char gBattleRweaponAssertMessage[40] = "RWEAPON(pParent,nActorIndex) == NULL";
+
 /* JP: リソース取得に失敗 %s biw:0x%X
  * EN: Resource acquisition failed %s biw:0x%X */
 const char gBattleBiwResourceFailedFormat[32] = "\245\352\245\275\241\274\245\271\274\350\306\300\244\313\274\272\307\324 %s biw:0x%X";
+
 /* JP: PXYが見つかりません biw:0x%X
  * EN: PXY not found biw:0x%X */
 const char gBattleBiwPxyNotFoundFormat[32] = "PXY\244\254\270\253\244\304\244\253\244\352\244\336\244\273\244\363 biw:0x%X";
+
 /* JP: TXYが見つかりません biw:0x%X
  * EN: TXY not found biw:0x%X */
 const char gBattleBiwTxyNotFoundFormat[32] = "TXY\244\254\270\253\244\304\244\253\244\352\244\336\244\273\244\363 biw:0x%X";
+
 /* JP: XHRが見つかりません biw:0x%X
  * EN: XHR not found biw:0x%X */
 const char gBattleBiwXhrNotFoundFormat[32] = "XHR\244\254\270\253\244\304\244\253\244\352\244\336\244\273\244\363 biw:0x%X";
+
 /* JP: EPFが見つかりません biw:0x%X
  * EN: EPF not found biw:0x%X */
 const char gBattleBiwEpfNotFoundFormat[32] = "EPF\244\254\270\253\244\304\244\253\244\352\244\336\244\273\244\363 biw:0x%X";
+
 const char gBattleXapExt1AssertMessage[32] = "pAct->rsrc[XAct_Rsrc_XAP_Ext1]";
+
 /* JP: XAPが見つかりません biw:0x%X
  * EN: XAP not found biw:0x%X */
 const char gBattleBiwXapNotFoundFormat[32] = "XAP\244\254\270\253\244\304\244\253\244\352\244\336\244\273\244\363 biw:0x%X";
 
 void battleActorPostStartEvent(BattleActor *actor);
 s32 roboSetActive(s32);
-s32 func_00AAB820(s32, void *, void *, const char *, s32);
+s32 armedTriggerSetMode(s32, void *, void *, const char *, s32);
 s32 entryTeardown();
 s32 battleUnitSubmitQueuedValue(void *, s32, s32);
 
@@ -685,7 +1056,7 @@ s32 battleActorTryStart(BattleActor *actor) {
         battleActorSetPosition(actor, &actor->homePosition);
         battleActorSetDispatchMode(actor, 1);
         targetRoboUnit = roboBattleUnitGet(actor->unitIndex, gBattleSourceFile, 0x3F6);
-        func_00AAB820(0x10, actor, targetRoboUnit, gBattleSourceFile, 0x3F6);
+        armedTriggerSetMode(0x10, actor, targetRoboUnit, gBattleSourceFile, 0x3F6);
         startEntryText = stringTableEntryGet(startAction + 0x32);
         battleEntryStartDefault(startEntryText);
         if (startAction == 1) {
@@ -722,7 +1093,134 @@ s32 battleActorIsReady(BattleActor *actor) {
     return isReady;
 }
 
-INCLUDE_ASM("asm/nonmatchings/ov02/robo", func_00AA3EF8);
+s32 RgBxxGetAltTexBase(s32 id);
+void xenoActorSetShadowB2Flag(struct XenoActor *actor);
+void XenoActorAttachChildToJoint(XenoActor *parent, XenoActor *child, s32 joint);
+
+/* Builds the weapon motion actor of one slot from the weapon chr model and its payload sections (slot 3 uses the fixed payload at 0x00A19000) and stores it in members[slot]. */
+void roboActorMountWeapon(BattleActor *actor, s32 slot) {
+    XenoActor *weaponMotionActor;
+    BattleUnit *battleUnit;
+    BattleStats *jointStats;
+    BattleStats *weaponStats;
+    XenoActor *unitMotion;
+    XcPayloadLinks *payloadBlock;
+    XcPayloadLinks *payload;
+    s16 jointId;
+    s16 weaponId;
+    s32 altTexBase;
+    s32 chrResource;
+    s32 payloadFound;
+    s32 firstSectionAddress;
+    s32 secondSectionAddress;
+    s32 thirdSectionAddress;
+    s32 entrySectionAddress;
+    s32 xapSectionAddress;
+    s32 drawFlags;
+
+    weaponMotionActor = XenoActorAlloc();
+    battleUnit = actor->battleUnit;
+    jointStats = 0;
+    if (battleUnit != 0) {
+        jointStats = battleUnit->stats;
+    }
+    jointId = jointStats->joints[slot];
+    weaponStats = battleUnit != 0 ? battleUnit->stats : 0;
+    weaponId = weaponStats->weapons[slot];
+    debugLogSourcePosition(gBattleSourceFile, 0x42A, gBattleMountDebugFormat, actor->messageParam, slot);
+    if (actor->members[slot] != 0) {
+        assertFailed(gBattleRweaponAssertMessage, gBattleSourceFile, 0x42B);
+    }
+    if (slot == 3) {
+        payloadFound = xcLocatePayload(&payloadBlock, (u8 *) 0x00A19000);
+    } else {
+        altTexBase = RgBxxGetAltTexBase(weaponId);
+        chrResource = RgDispModelFindByName(altTexBase);
+        if (chrResource == 0) {
+            assertFailedWithFormat(gBattleImageTypeName, gBattleSourceFile, 0x435, gBattleBiwResourceFailedFormat,
+                          actor->messageParam, weaponId);
+        }
+        payloadFound = xcLocatePayload(&payloadBlock, (u8 *) chrResource);
+    }
+    if (payloadFound == 0) {
+        assertFailed(gBattlePayloadAssert, gBattleSourceFile, 0x43A);
+    }
+    payload = payloadBlock;
+    if (payload->firstPresent != 0) {
+        firstSectionAddress = (s32) payload + payload->firstOffset;
+    } else {
+        firstSectionAddress = 0;
+    }
+    weaponMotionActor->rsrc[XAct_Rsrc_MDL] = (void *) firstSectionAddress;
+    if (payload->secondPresent != 0) {
+        secondSectionAddress = (s32) payload + payload->secondOffset;
+    } else {
+        secondSectionAddress = 0;
+    }
+    weaponMotionActor->rsrc[XAct_Rsrc_TEX] = (void *) secondSectionAddress;
+    if (payload->thirdPresent != 0) {
+        thirdSectionAddress = (s32) payload + payload->thirdOffset;
+    } else {
+        thirdSectionAddress = 0;
+    }
+    weaponMotionActor->rsrc[XAct_Rsrc_XHR] = (void *) thirdSectionAddress;
+    if (payload->fourthPresent != 0) {
+        entrySectionAddress = (s32) payload + payload->fourthOffset;
+    } else {
+        entrySectionAddress = 0;
+    }
+    weaponMotionActor->rsrc[XAct_Rsrc_EntryTableC] = (void *) entrySectionAddress;
+    if (weaponMotionActor->rsrc[XAct_Rsrc_MDL] == 0) {
+        assertFailedWithFormat(gBattleMdlAssertMessage, gBattleSourceFile, 0x441, gBattleBiwPxyNotFoundFormat,
+                      weaponId);
+    }
+    if (weaponMotionActor->rsrc[XAct_Rsrc_TEX] == 0) {
+        assertFailedWithFormat(gBattleTexAssertMessage, gBattleSourceFile, 0x442, gBattleBiwTxyNotFoundFormat,
+                      weaponId);
+    }
+    if (weaponMotionActor->rsrc[XAct_Rsrc_XHR] == 0) {
+        assertWarnFormatted(gBattleXhrAssertMessage, gBattleSourceFile, 0x443, gBattleBiwXhrNotFoundFormat,
+                      weaponId);
+    }
+    if (weaponMotionActor->rsrc[XAct_Rsrc_EntryTableC] == 0) {
+        assertWarnFormatted(gBattleEpfAssertMessage, gBattleSourceFile, 0x444, gBattleBiwEpfNotFoundFormat,
+                      weaponId);
+    }
+    payload = payloadBlock;
+    if (slot == 3) {
+        weaponMotionActor->rsrc[XAct_Rsrc_XAP] = 0;
+        unitMotion = 0;
+        if (actor->battleUnit != 0) {
+            unitMotion = actor->battleUnit->motionActor;
+        }
+        weaponMotionActor->rsrc[XAct_Rsrc_5] = unitMotion->rsrc[XAct_Rsrc_5];
+        if (weaponMotionActor->rsrc[XAct_Rsrc_5] == 0) {
+            assertWarnFormatted(gBattleXapExt1AssertMessage, gBattleSourceFile, 0x44A, gBattleBiwXapNotFoundFormat,
+                          weaponId);
+        }
+    } else {
+        if (payload->fifthPresent != 0) {
+            xapSectionAddress = (s32) payload + payload->fifthOffset;
+        } else {
+            xapSectionAddress = 0;
+        }
+        weaponMotionActor->rsrc[XAct_Rsrc_XAP] = (void *) xapSectionAddress;
+        weaponMotionActor->rsrc[XAct_Rsrc_5] = 0;
+        if (xapSectionAddress == 0) {
+            assertWarnFormatted(gBattleXapAssertMessage, gBattleSourceFile, 0x44E, gBattleBiwXapNotFoundFormat,
+                          weaponId);
+        }
+    }
+    XenoActorRebuildBuffers(weaponMotionActor);
+    xenoActorSetShadowB2Flag(weaponMotionActor);
+    weaponMotionActor->shadowKind = 0;
+    drawFlags = weaponMotionActor->drawFlags & ~4;
+    weaponMotionActor->unmodeled_0a0 = 0.5f;
+    weaponMotionActor->drawFlags = drawFlags;
+    actor->members[slot] = weaponMotionActor;
+    XenoActorAttachChildToJoint(actor->battleUnit != 0 ? actor->battleUnit->motionActor : 0,
+                                (XenoActor *) ((s32 *) actor->members)[slot], jointId);
+}
 
 /* The unit's motion actor, or 0 while the actor has no unit. */
 static inline struct XenoActor *battleActorMotionActor(BattleActor *actor) {
@@ -804,17 +1302,12 @@ void battleActorReset(BattleActor *actor) {
     battleActorPostResetEvents(actor);
 }
 
-extern const char gBattlePayloadAssert[];   /* "bSuccess" */
-/* Not declared in main/xc_decode.h: the definition's envelope parameter type (XcBlockEnvelope) is private to xc_decode.c,
- * and each caller reads the payload through its own view (XcPayloadLinks here; PayloadBlock, XcPayloadSections and others
- * elsewhere), so the pointee types differ between TUs. */
-int xcLocatePayload(XcPayloadLinks **payload, u8 *source);
+extern const char gBattlePayloadAssert[];
 
 /* Fixed address of the payload handed to xcLocatePayload. */
 #define BATTLE_PAYLOAD_ADDRESS 0x00980000
 
 /* the assert's format: no extended motion, with the BIC key and name */
-
 /* Applies the action entry's weapon data to the actor and attaches the sections of the fixed payload: the first is
  * the extended motion, the second the result data, the third is the extended sound.
  * extMotion and resultData are pointers: stored as ints the function differs by 17 words, because the next section's
@@ -845,19 +1338,19 @@ void battleActorAttachActionPayload(BattleActor *actor, s32 actionNumber) {
     if (battleActorMotionActor(actor)->rsrc[XAct_Rsrc_XHR] == 0) {
         /* JP: XHRが無い bic:%d name:%s
          * EN: XHR missing bic:%d name:%s */
-        func_001936A8("RACTOR(pRobo)->rsrc[XAct_Rsrc_XHR]", gBattleSourceFile, 0x4BD, "XHR\244\254\314\265\244\244 bic:%d name:%s",
+        assertFailedWithFormat("RACTOR(pRobo)->rsrc[XAct_Rsrc_XHR]", gBattleSourceFile, 0x4BD, "XHR\244\254\314\265\244\244 bic:%d name:%s",
                       actor->battleKey, actor->messageParam);
     }
     if (actor->extMotion == 0) {
         /* JP: 拡張モーションが無い bic:%d name:%s
          * EN: Extended motion missing bic:%d name:%s */
-        func_001936A8("pRobo->pExtMotion", gBattleSourceFile, 0x4BE, "\263\310\304\245\245\342\241\274\245\267\245\347\245\363\244\254\314\265\244\244 bic:%d name:%s",
+        assertFailedWithFormat("pRobo->pExtMotion", gBattleSourceFile, 0x4BE, "\263\310\304\245\245\342\241\274\245\267\245\347\245\363\244\254\314\265\244\244 bic:%d name:%s",
                       actor->battleKey, actor->messageParam);
     }
     if (extSound == 0) {
         /* JP: サウンドが見つかりません
          * EN: Sound not found */
-        func_00193730("pExtSound", gBattleSourceFile, 0x4C1, "\245\265\245\246\245\363\245\311\244\254\270\253\244\304\244\253\244\352\244\336\244\273\244\363");
+        assertWarnFormatted("pExtSound", gBattleSourceFile, 0x4C1, "\245\265\245\246\245\363\245\311\244\254\270\253\244\304\244\253\244\352\244\336\244\273\244\363");
     } else {
         seSetSoundStateValue(extSound);
     }
@@ -887,7 +1380,7 @@ void battleActorFinishEntry(BattleActor *actor) {
         childActorB->drawFlags |= ACTOR_STATE_HIDDEN;
     }
     if (actor->resultData == 0) {
-        func_00193730("pRobo->pExtEffect", gBattleSourceFile, 0x4DB, gBattleResultEventArgument, actor->messageParam);
+        assertWarnFormatted("pRobo->pExtEffect", gBattleSourceFile, 0x4DB, gBattleResultEventArgument, actor->messageParam);
     }
     battleResultActivate(actor->resultData);
 }
@@ -958,7 +1451,6 @@ void battleActorPostEvent(BattleActor *actor, s32 category, s32 event) {
 }
 
 #define STATUS_EFFECT_BITS0_COUNT 6
-#define STATUS_EFFECT_BITS1_COUNT 5
 
 /* Starts the status effects of the unit: one for the first set bit of each table, and one for bit 0x4000. */
 void battleActorSpawnStatusEffects(BattleActor *actor) {
@@ -973,7 +1465,7 @@ void battleActorSpawnStatusEffects(BattleActor *actor) {
     if (calcStatGet(actor->battleUnit, 0, 0x4000) != 0) {
         battleActorSpawnEvent(actor, actor, ROBO_EFFECT_CATEGORY, ROBO_EFFECT_STATUS_BIT_4000);
     }
-    for (i = 0; i < STATUS_EFFECT_BITS1_COUNT; i++) {
+    for (i = 0; i < ENEMY_STAGGER_SLOTS; i++) {
         if (calcStatGet(actor->battleUnit, 1, gStatusEffectBits1[i]) != 0) {
             battleActorSpawnEvent(actor, actor, ROBO_EFFECT_CATEGORY, ROBO_EFFECT_STATUS_GROUP1);
             break;
@@ -1013,7 +1505,3 @@ void battleActorHandleCommand(BattleActor *actor, CombatCommand *command) {
     }
     unitSoundStartRecord(actor->battleUnit, command);
 }
-
-/* .bss: the uninitialized data of this file, in address order. */
-static u64 gBattleDebugTextBuffer[32];
-static char gBattleLabelBuffer[32];

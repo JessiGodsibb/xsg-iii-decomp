@@ -740,7 +740,7 @@ void func_002A7798(MapRecordSetProbeState *set, MapRecordBlock *block, MapRecord
 
 double fptodp(float value);
 double func_00309E20(double lhs, double rhs);
-float func_0030A4E0(double value);
+float dptofp(double value);
 
 /*
  * Sweeps the probe's block list. Blocks whose flag (keep id - 1) is off are skipped. For the others, up to three attempts
@@ -776,7 +776,7 @@ void func_002A78E0(MapRecordSetProbeState *set, MapRecord *result) {
             if (origin->vector.y < block->yMin - 0.01f || block->yMax + 0.01f < origin->vector.y ||
                 set->passZ < block->zMin - set->probeRadius || block->zMax + set->probeRadius < set->passZ ||
                 set->passX < block->xMin - set->probeRadius || block->xMax + set->probeRadius < set->passX) {
-                sampleFraction = func_0030A4E0(func_00309E20(fptodp(sampleFraction), 0.35));
+                sampleFraction = dptofp(func_00309E20(fptodp(sampleFraction), 0.35));
                 continue;
             }
             if (!undulateFlagActive(blockIndex)) {
@@ -1778,7 +1778,7 @@ f32 func_002A9920(MapRecordSet *set, MapCollisionObject *object, Vector4 *positi
                         if (heightOffset < 0.0) {
                             heightOffset = 0.0 - heightOffset;
                         }
-                        scale = func_0030A4E0(func_0030A190(heightOffset, (double) product));
+                        scale = dptofp(func_0030A190(heightOffset, (double) product));
                         object->unitWeight = scale;
                         if (1.0f < scale) {
                             object->unitWeight = 1.0f;

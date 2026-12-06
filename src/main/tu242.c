@@ -100,8 +100,8 @@ f32 *battleRecordAdvance(f32 *recordCursor) {
     return recordCursor + gBattleRecordPayloadWords[(s32) recordTypeId] + 1;
 }
 
-float func_0030A4E0(double value);
-double func_00309EE0(double lhs, double rhs);
+float dptofp(double value);
+double dpmul(double lhs, double rhs);
 
 /* "Pos" native of the bcam table: appends a type 4 record with four values, each scaled by 0.01 and then converted to float. */
 s32 bcamPos(s32 vm) {
@@ -119,16 +119,16 @@ s32 bcamPos(s32 vm) {
     cameraArg = vmArgGet(vm, 1);
     percentScale = 0.01;
     fieldCursor = gBattleRecordCursor;
-    fieldCursor[1] = func_0030A4E0(func_00309EE0(cameraArg, percentScale));
+    fieldCursor[1] = dptofp(dpmul(cameraArg, percentScale));
     cameraArg = vmArgGet(vm, 2);
     fieldCursor = gBattleRecordCursor;
-    fieldCursor[2] = func_0030A4E0(func_00309EE0(cameraArg, percentScale));
+    fieldCursor[2] = dptofp(dpmul(cameraArg, percentScale));
     cameraArg = vmArgGet(vm, 3);
     fieldCursor = gBattleRecordCursor;
-    fieldCursor[3] = func_0030A4E0(func_00309EE0(cameraArg, percentScale));
+    fieldCursor[3] = dptofp(dpmul(cameraArg, percentScale));
     cameraArg = vmArgGet(vm, 4);
     recordCursor = gBattleRecordCursor;
-    recordCursor[4] = func_0030A4E0(func_00309EE0(cameraArg, percentScale));
+    recordCursor[4] = dptofp(dpmul(cameraArg, percentScale));
     gBattleRecordCursor = battleRecordAdvance(recordCursor);
     return 1;
 }
@@ -149,16 +149,16 @@ s32 bcamLook(s32 vm) {
     cameraArg = vmArgGet(vm, 1);
     percentScale = 0.01;
     fieldCursor = gBattleRecordCursor;
-    fieldCursor[1] = func_0030A4E0(func_00309EE0(cameraArg, percentScale));
+    fieldCursor[1] = dptofp(dpmul(cameraArg, percentScale));
     cameraArg = vmArgGet(vm, 2);
     fieldCursor = gBattleRecordCursor;
-    fieldCursor[2] = func_0030A4E0(func_00309EE0(cameraArg, percentScale));
+    fieldCursor[2] = dptofp(dpmul(cameraArg, percentScale));
     cameraArg = vmArgGet(vm, 3);
     fieldCursor = gBattleRecordCursor;
-    fieldCursor[3] = func_0030A4E0(func_00309EE0(cameraArg, percentScale));
+    fieldCursor[3] = dptofp(dpmul(cameraArg, percentScale));
     cameraArg = vmArgGet(vm, 4);
     recordCursor = gBattleRecordCursor;
-    recordCursor[4] = func_0030A4E0(func_00309EE0(cameraArg, percentScale));
+    recordCursor[4] = dptofp(dpmul(cameraArg, percentScale));
     gBattleRecordCursor = battleRecordAdvance(recordCursor);
     return 1;
 }
@@ -193,7 +193,7 @@ s32 bcamRotZ(s32 vm) {
     *recordHead = 6.0f;
     cameraArg = vmArgGet(vm, 1);
     recordCursor = gBattleRecordCursor;
-    recordCursor[1] = func_0030A4E0(func_00309EE0(func_00309EE0(cameraArg, 0.01), 0.017453279346227646));
+    recordCursor[1] = dptofp(dpmul(dpmul(cameraArg, 0.01), 0.017453279346227646));
     gBattleRecordCursor = battleRecordAdvance(recordCursor);
     return 1;
 }
@@ -226,11 +226,11 @@ s32 bcamOver(s32 vm) {
     f32 scaleD;
     f32 scaleE;
 
-    scaleA = func_0030A4E0(func_00309EE0(func_00309EE0((f32) vmArgGet(vm, 1), 0.01), 0.017453279346227646));
-    scaleB = func_0030A4E0(func_00309EE0(func_00309EE0((f32) vmArgGet(vm, 2), 0.01), 0.017453279346227646));
-    scaleC = func_0030A4E0(func_00309EE0((f32) vmArgGet(vm, 3), 0.01));
-    scaleD = func_0030A4E0(func_00309EE0((f32) vmArgGet(vm, 4), 0.01));
-    scaleE = func_0030A4E0(func_00309EE0((f32) vmArgGet(vm, 5), 0.01));
+    scaleA = dptofp(dpmul(dpmul((f32) vmArgGet(vm, 1), 0.01), 0.017453279346227646));
+    scaleB = dptofp(dpmul(dpmul((f32) vmArgGet(vm, 2), 0.01), 0.017453279346227646));
+    scaleC = dptofp(dpmul((f32) vmArgGet(vm, 3), 0.01));
+    scaleD = dptofp(dpmul((f32) vmArgGet(vm, 4), 0.01));
+    scaleE = dptofp(dpmul((f32) vmArgGet(vm, 5), 0.01));
     textSetScaleRecord(vmArgGet(vm, 6), scaleA, scaleB, scaleC, scaleD, scaleE);
     return 1;
 }
@@ -257,7 +257,7 @@ s32 bcamDef(s32 vm) {
         return 0;
     }
     scaledValue = vmArgGet(vm, 2);
-    scaledValue = func_0030A4E0(func_00309EE0(scaledValue, 0.01));
+    scaledValue = dptofp(dpmul(scaledValue, 0.01));
     actorSlotSetRadius(bcamSlot, scaledValue);
     return 1;
 }

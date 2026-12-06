@@ -5,7 +5,7 @@ typedef unsigned char u8;
 typedef float f32;
 
 void njPlaneInit(void *plane);
-void func_002D6978(void *string);
+void njStringReset(void *string);
 
 typedef int s32;
 
@@ -24,7 +24,7 @@ typedef struct SubHost {
  * the point and the visible line span. Called by func_002B45F8. */
 void subHostInit(SubHost *host, s32 styleFlags) {
     njPlaneInit(host);
-    func_002D6978(host->subString);
+    njStringReset(host->subString);
     njStringSetFlags(host->subString, styleFlags);
     host->pointX = 0.0f;
     host->pointY = 0.0f;

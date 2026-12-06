@@ -134,7 +134,7 @@ void objectPositionGetOrigin(f32 *outX, f32 *outY, struct ObjectPosition *positi
     *outY = position->originY;
 }
 
-s32 func_00268938(f32 *pos, s32 placeMode, s32 id);
+s32 textMeasureLines(f32 *pos, s32 placeMode, s32 id);
 s32 textSkipBracketGroup(s32);
 
 void objectPlaceForIndex(f32 *pos, s32 placeMode, s32 placeIndex) {
@@ -142,7 +142,7 @@ void objectPlaceForIndex(f32 *pos, s32 placeMode, s32 placeIndex) {
 
     textDrawModeSet(0);
     objectId = textSkipBracketGroup(placeIndex);
-    func_00268938(pos, placeMode, objectId);
+    textMeasureLines(pos, placeMode, objectId);
     *pos += 32.0f;
 }
 
@@ -248,7 +248,7 @@ void func_0026F160(struct MovieLayerState *layer);
 void func_0026F220(struct MovieLayerState *layer);
 s32 textSkipNewlines(s32 id, s32 row);
 void textCopyMarked(u8 *text, s32 first, s32 middle, s32 last);
-void func_002703E8();
+void singletonBoxCommandSend();
 void scratchBatchRunCallbacks();
 void xglFontPrint(int x, int y, unsigned int color, u8 *text);
 int xglFontPrintExtFunc(int z, void *callback, void *arg);
@@ -283,7 +283,7 @@ void movieLayerDraw(struct MovieLayerState *layer) {
         boxRect[3] = boxTop + 27.0f + 2.0f;
         boxRect[0] = layer->posX + 2.0f;
         boxRect[2] = layer->posZ - 4.0f;
-        xglFontPrintExtFunc(0, func_002703E8, boxRect);
+        xglFontPrintExtFunc(0, singletonBoxCommandSend, boxRect);
         firstRowId = textSkipNewlines(layer->id, layer->firstRow);
         lastRowId = textSkipNewlines(layer->id, layer->lastRow);
         middleRowId = textSkipNewlines(firstRowId, layer->middleRow);

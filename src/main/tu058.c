@@ -150,7 +150,7 @@ void effectListsAddPair(EffectLookupLists *table, char *line) {
      * that conflicts with everything, which changes the code of tu065.c and tu066.c. */
     if (*(unsigned long long *) &GAME_LOOP_BLOCK->loopFlags & EFFECT_KEY_REMAP_FLAGS) {
         matchId = func_001B9590(matchId);
-        buffer = (char *)func_001B6DA0(matchId);
+        buffer = (char *)xcKeyRecordName(matchId);
     }
     if (matchId == 0) {
         return;

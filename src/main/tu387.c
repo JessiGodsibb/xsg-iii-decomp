@@ -73,7 +73,7 @@ typedef struct SeSoundObject {
 
 void njPlaneInit(NjPlane *plane);
 void njPlaneSetTintWord(NjPlane *plane, u64 value);
-void func_002D6978(void *entry);
+void njStringReset(void *entry);
 void seSoundObjectInit(SeSoundObject *soundObject);
 
 /* Resets a sound object: box origin and size, colour word, both planes and the njString record
@@ -91,7 +91,7 @@ void seSoundObjectInit(SeSoundObject *soundObject) {
     njPlaneInit(&soundObject->plane1);
     njPlaneSetTintWord(&soundObject->plane1, 0x73AA8D87);
     textString = (NjString *) soundObject->textRecord;
-    func_002D6978(textString);
+    njStringReset(textString);
     njStringSetFlags(textString, 12);
     njStringSetZoom(textString, 15, 15);
     njStringSetWord20(textString, 22);
@@ -100,8 +100,8 @@ void seSoundObjectInit(SeSoundObject *soundObject) {
 
 void njPlaneSetOffset(NjPlane *plane, f32 x, f32 y);
 void njPlaneSetOrigin(NjPlane *plane, f32 x, f32 y);
-s32 func_002D6B28(s32 value);
-s32 func_002D6BA0(NjString *string);
+s32 njStringCountLines(s32 value);
+s32 njStringLayoutAll(NjString *string);
 void seSoundObjectLayout(SeSoundObject *soundObject, s32 secondSoundSetting);
 
 /* Lays out the second sound object for a nonzero setting: counts the text, sizes the box from the text width and the
@@ -113,7 +113,7 @@ void seSoundObjectLayout(SeSoundObject *soundObject, s32 secondSoundSetting) {
         return;
     }
     njStringSetCounter((NjString *) soundObject->textRecord, secondSoundSetting);
-    soundObject->lineCount = func_002D6B28(secondSoundSetting);
+    soundObject->lineCount = njStringCountLines(secondSoundSetting);
     /* kept: the default row loads are overwritten below; removing them changes the emitted code. */
     if (soundObject->lineCount >= 2) {
         soundObject->boxX = gSeTextBoxDefaults[4];
@@ -126,7 +126,7 @@ void seSoundObjectLayout(SeSoundObject *soundObject, s32 secondSoundSetting) {
         soundObject->boxWidth = gSeTextBoxDefaults[2];
         soundObject->boxHeight = gSeTextBoxDefaults[3];
     }
-    soundObject->boxWidth = func_002D6BA0((NjString *) soundObject->textRecord) + 32;
+    soundObject->boxWidth = njStringLayoutAll((NjString *) soundObject->textRecord) + 32;
     soundObject->boxX = (512 - soundObject->boxWidth) / 2;
     soundObject->boxHeight = 22 * soundObject->lineCount + 26;
     soundObject->boxY = (448 - soundObject->boxHeight) / 2;
@@ -189,7 +189,7 @@ void xglFontFreeBuffer(void);
 s32 xglFontDrawRightAlignedHalfCell(s32 baseX, s32 baseY, s32 glyphKind, s32 glyphIndex);
 void njPlaneDrawBoxBlend(NjPlane *plane, s32 a1, s32 a2, s32 a3);
 void njPlaneSubmitGsRecords(NjPlane *plane);
-void func_002D8358(void *string);
+void njStringDraw(void *string);
 void xglFontQueueLineFlat(u64 start, u64 end, u64 color);
 void seSoundObjectDraw(SeSoundObject *soundObject);
 
@@ -227,14 +227,14 @@ void seSoundObjectDraw(SeSoundObject *soundObject) {
     xglFontFreeBuffer();
     fontCellY = (fontCellY + 29288) & 0xFFF8;
     xglFontDrawRightAlignedHalfCell(32760, fontCellY, soundObject->soundSetting31, 16);
-    func_002D8358(&soundObject->textRecord);
+    njStringDraw(&soundObject->textRecord);
 }
 
 char *strcpy(char *, const char *);
 s32 seGetChannelHandle(s32);
-void func_0030E3D0(char *, s32);
+void strcat(char *, s32);
 
-/* Copies labelText into labelBuffer, then passes labelBuffer and the handle of sound channel channelIndex + 53 to func_0030E3D0.
+/* Copies labelText into labelBuffer, then passes labelBuffer and the handle of sound channel channelIndex + 53 to strcat.
    channelIndex is clamped to 4; a negative one copies only. */
 void seChannelLabelCopy(char *labelBuffer, const char *labelText, s32 channelIndex) {
     if (channelIndex >= 5) {
@@ -244,7 +244,7 @@ void seChannelLabelCopy(char *labelBuffer, const char *labelText, s32 channelInd
     if (channelIndex < 0) {
         return;
     }
-    func_0030E3D0(labelBuffer, seGetChannelHandle(channelIndex + 53));
+    strcat(labelBuffer, seGetChannelHandle(channelIndex + 53));
 }
 
 void *memset(void *, s32, s32);
@@ -335,13 +335,13 @@ void seVoiceFlagsUpdate(void) {
 }
 
 void seInitChannels(void);
-s32 seVoiceStatusReset();
+void seVoiceStatusReset(void);
 s32 seChannelBankClear();
 s32 seSendBufferInit();
 s32 seIopTransferBufferAlloc();
 s32 jpegBuffersAlloc();
-s32 sineWavesReset();
-s32 xglPadSetRepeat();
+void sineWavesReset(void);
+void xglPadSetRepeat(int port, unsigned short mask, int delay, int interval);
 
 void seSystemInit(void)
 {
@@ -499,7 +499,7 @@ typedef struct SeSoundStateWords {
 #define gSoundStateWords (*(SeSoundStateWords *) ((void *) gSeSoundContext - offsetof(SeSoundStateWords, soundContext)))
 
 void seVoiceEnvelopeBindContext(s32 *);
-void func_002DBD80(void);
+void seVoiceEnvelopePanelOpen(void);
 void counterRangeCapture(void);
 void func_002CA2C8(void);
 void seDriverPoll(void);
@@ -512,7 +512,7 @@ void func_002CA268(void) {
 
     seChannelsResetWithAux();
     seVoiceEnvelopeBindContext(gSeSoundContext);
-    func_002DBD80();
+    seVoiceEnvelopePanelOpen();
     counterRangeCapture();
     soundState = &gSoundState;
     soundState->voiceUpdate = func_002CA2C8;
@@ -548,10 +548,10 @@ void func_002CA2C8(void) {
     }
 }
 
-s32 func_002DBF28();
+s32 seVoiceEnvelopeBarsDraw();
 
 void seDriverPoll(void) {
-    func_002DBF28();
+    seVoiceEnvelopeBarsDraw();
 }
 
 void seChannelsResetBase(void) {
@@ -631,9 +631,9 @@ void seChannelsResetFirstFive(void) {
 }
 
 void timingStateSetHandle(s32);
-void func_002E28C8(void);
-void func_002E2C08(void);
-void func_002E2EC0(void);
+void timingPanelsInit(void);
+void timingRowsRefresh(void);
+void timingFrameUpdate(void);
 void func_002CA620(void);
 void seDriverSyncBuffers(void);
 
@@ -642,18 +642,18 @@ void seDriverSyncBuffers(void);
 void seInitTimingAndCallbacks(void) {
     seChannelsResetFirstFive();
     timingStateSetHandle((s32) gSeSoundContext);
-    func_002E28C8();
-    func_002E2C08();
-    func_002E2EC0();
+    timingPanelsInit();
+    timingRowsRefresh();
+    timingFrameUpdate();
     gSoundStateWords.voiceUpdateWord = (s32) func_002CA620;
     gSoundStateWords.driverPollWord = (s32) seDriverSyncBuffers;
 }
 
 void seInitPanelAndCallbacks(void);
 
-/* Voice callback: runs func_002E2EC0, copies a status word and starts voice 2 or 8 from the voice start flags. */
+/* Voice callback: runs timingFrameUpdate, copies a status word and starts voice 2 or 8 from the voice start flags. */
 void func_002CA620(void) {
-    func_002E2EC0();
+    timingFrameUpdate();
     gSeChannelPoolStorage[3] = gSeChannelPoolStorage[321];
     if (seVoiceStatusGet()->voiceStartFlags & 0x20) {
         seVoiceStartDefault(2);
@@ -668,16 +668,16 @@ void func_002CA620(void) {
     }
 }
 
-s32 func_002E32D0();
+s32 timingPanelDraw();
 
 void seDriverSyncBuffers(void) {
-    func_002E32D0();
+    timingPanelDraw();
 }
 
 void panelStateWordSet(s32);
-void func_002DD4A8(void);
-void func_002DD600(void);
-void func_002DD990(void);
+void panelStateReset(void);
+void panelEntryRefresh(void);
+void panelDecodeUpdate(void);
 void seVoiceRestartUpdate(void);
 void seDriverUpdateStreams(void);
 
@@ -685,16 +685,16 @@ void seDriverUpdateStreams(void);
    seDriverUpdateStreams as the callbacks. */
 void seInitPanelAndCallbacks(void) {
     panelStateWordSet((s32) gSeSoundContext);
-    func_002DD4A8();
-    func_002DD600();
-    func_002DD990();
+    panelStateReset();
+    panelEntryRefresh();
+    panelDecodeUpdate();
     gSoundStateWords.voiceUpdateWord = (s32) seVoiceRestartUpdate;
     gSoundStateWords.driverPollWord = (s32) seDriverUpdateStreams;
 }
 
 void seInitTimingAndCallbacks(void);
 s32 panelStatusByteGet(void);
-s32 func_002DE000(void);
+s32 panelVoiceListAdvance(void);
 
 /* Voice callback: when the panel status is 1 and a voice is pending, a start is pending; flag 0x20 then starts voice 2 or 3,
    flag 0x40 starts voice 8 and moves on to seInitTimingAndCallbacks. */
@@ -702,7 +702,7 @@ void seVoiceRestartUpdate(void) {
     s32 voiceRestartPending;
 
     voiceRestartPending = 0;
-    func_002DD990();
+    panelDecodeUpdate();
     gSeChannelPoolStorage[3] = gSeChannelPoolStorage[321];
     if (panelStatusByteGet() == 1) {
         if (gSeChannelPoolStorage[1931] != 0 || gSeChannelPoolStorage[303] != 8) {
@@ -711,10 +711,10 @@ void seVoiceRestartUpdate(void) {
     }
     if (seVoiceStatusGet()->voiceStartFlags & 0x20) {
         if (voiceRestartPending != 0) {
-            if (func_002DE000() != 0) {
+            if (panelVoiceListAdvance() != 0) {
                 seVoiceStartDefault(2);
-                func_002DD600();
-                func_002DD990();
+                panelEntryRefresh();
+                panelDecodeUpdate();
             } else {
                 seVoiceStartDefault(3);
             }

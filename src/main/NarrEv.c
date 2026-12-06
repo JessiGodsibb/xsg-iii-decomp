@@ -432,7 +432,7 @@ void narrEvUploadPicture(u8 *pictureHeader) {
     sceVif1PkCloseDirectHLCode(packet);
 }
 
-int func_003098D0(f32 value);
+int __fixunssfdi(f32 value);
 extern u64 D_003EBD20[];
 extern u64 D_003EBD80[];
 extern u64 D_003EBDA0[];
@@ -486,12 +486,12 @@ void narrEvDrawEnvelopeSprite(s32 imageAddress, void *spriteRecord) {
     gifStateAddReg(GS_RGBAQ, GS_SET_RGBAQ(0x80, 0x80, 0x80, 0x80, 0x3F800000));
     gifStateAddReg(GS_PRIM, GS_SET_PRIM(6, 0, 1, 0, 1, 0, 1, 0, 0));
     gifStateAddReg(GS_UV, GS_SET_UV(0, 0));
-    xyCoords = func_003098D0(((f32) D_00550D98 + sprite->offsetX0) * 16.0f - 8.0f);
-    xyCoords |= (u64) func_003098D0(((f32) D_00550D9C + sprite->offsetY0) * 16.0f - 9.0f) << 16;
+    xyCoords = __fixunssfdi(((f32) D_00550D98 + sprite->offsetX0) * 16.0f - 8.0f);
+    xyCoords |= (u64) __fixunssfdi(((f32) D_00550D9C + sprite->offsetY0) * 16.0f - 9.0f) << 16;
     gifStateAddReg(GS_XYZF2, GS_SET_XYZ(0, 0, 0xFFFFFF) | xyCoords);
     gifStateAddReg(GS_UV, GS_SET_UV(0x2000, 0x1C00));
-    xyCoords = func_003098D0(((f32) D_00550D98 + sprite->offsetX1) * 16.0f - 8.0f);
-    xyCoords |= (u64) func_003098D0(((f32) D_00550D9C + sprite->offsetY1) * 16.0f - 9.0f) << 16;
+    xyCoords = __fixunssfdi(((f32) D_00550D98 + sprite->offsetX1) * 16.0f - 8.0f);
+    xyCoords |= (u64) __fixunssfdi(((f32) D_00550D9C + sprite->offsetY1) * 16.0f - 9.0f) << 16;
     gifStateAddReg(GS_XYZF2, GS_SET_XYZ(0, 0, 0xFFFFFF) | xyCoords);
     gifStateFlush();
     sceVif1PkCloseDirectHLCode(packet);
@@ -802,7 +802,7 @@ const char *narrEvSkipLine(const char *text) {
 }
 
 s32 sscanf(const char *text, const char *format, s32 *value);
-void func_0030E3D0(char *dest, const void *source);
+void strcat(char *dest, const void *source);
 int xglFontGetStringWidth(const char *text);
 int printf(const char *format, ...);
 
@@ -874,8 +874,8 @@ void narrEvCopyEntryText(char *entryText, char *text) {
                 lineHeader[2] = ch;
                 lineHeader[3] = nextCh;
                 lineHeader[1] = ~(lineWidth / 2);
-                func_0030E3D0(entryText, lineHeader);
-                func_0030E3D0(entryText, lineBuffer);
+                strcat(entryText, lineHeader);
+                strcat(entryText, lineBuffer);
             } else {
                 *lineBuffer++ = *text;
                 text++;
@@ -1059,7 +1059,7 @@ s32 narrEvParseScript(s32 fileHandle, char *fileBuffer) {
                         return 0;
                     }
                     *(NarrEvLabel9 *) (hudRecord + labelSlot * 144 + 92) = *(NarrEvLabel9 *) "mnu/pse/";
-                    ((s32 (*)()) func_0030E3D0)(hudRecord + labelSlot * 144 + 92, textBuf);
+                    ((s32 (*)()) strcat)(hudRecord + labelSlot * 144 + 92, textBuf);
                     *(s32 *) hudRecord = *(s32 *) hudRecord + 1;
                     cursor = narrEvSkipLine(cursor);
                 } else if (narrEvTextStartsWith(cursor, D_00550DE0) == 0) {
@@ -1283,7 +1283,7 @@ s32 xglFontLoad(s32, s32);
 s32 soundWorkBufferSize(s32);
 void soundWorkSource(s32, s32, s32);
 s32 soundSlotStatus(s32);
-void xglGetLanguageCode(s32);
+unsigned short xglGetLanguageCode(char *buffer);
 
 /* Plays one NarrEv episode (episode 0..4): loads its script and logo, runs the scripted text and the NarrEv frame hook
  * until the pad button is pressed or the script ends, then frees the buffers. */

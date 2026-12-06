@@ -2,13 +2,11 @@
 #include "gs.h"
 #include "main/xgl_render.h"
 #include "main/xgl_2.h"
-
 #include "main/xgl_direct_queue.h"
 
 extern XglDirectQueueEntry *xglDirectQueueBuffer;
 extern int xglDirectQueueCount;
 extern XglRenderStateBlock gRenderStateBlock;
-
 void nmlPacketGsInit(void);
 void nmlPacketAddGsFlushWide(void);
 
@@ -107,7 +105,72 @@ void func_0019D6F0(Vector4 *start, Vector4 *end, const PxyLineColor *lineColor)
     }
 }
 
-INCLUDE_ASM("asm/main/nonmatchings/tu039", func_0019D990);
+void nmlPacketAddGsFlush(void);
+
+/* An A+D record written as two unsigned long words: the register value and the GS register address. The first
+ * corner of the full-screen sprites goes through it; that store's own alias set lets the scheduler place the
+ * PRIM record's address word as the original does. */
+typedef struct PxyAdRecord {
+    unsigned long gsData;
+    unsigned long gsAddress;
+} PxyAdRecord;
+
+/* Clears the frame to grey (0x80): sets FBA, the Z-buffer and FRAME, draws a full-screen sprite, then
+ * restores FRAME with frameMask and the depth test. */
+void nmlFrameClearGrey(int frameMask, u32 frameBase) {
+    {
+        int queueIndex;
+        u64 *cursor;
+        u64 *packetStart;
+
+        nmlPacketGsInit();
+        queueIndex = xglDirectQueueCount;
+        cursor = (u64 *) &QUEUE_BUFFER[queueIndex];
+        packetStart = cursor;
+        GS_PUT(cursor, GS_FBA_1, 0);
+        GS_PUT(cursor, GS_ZBUF_1, GS_SET_ZBUF(gRenderStateBlock.zbuf_base, 1, 1));
+        GS_PUT(cursor, GS_FRAME_1, GS_SET_FRAME(frameBase, SCREEN_FBW, gRenderStateBlock.psm, 0x7FFFFFFF));
+        GS_PUT(cursor, GS_TEST_1, GS_SET_TEST(0, 0, 0, 0, 0, 0, 1, 1));
+        QUEUE_COUNT = queueIndex + (((u32) cursor - (u32) packetStart) >> 4);
+        nmlPacketAddGsFlush();
+    }
+
+    {
+        int queueIndex;
+        u64 *cursor;
+        u64 *packetStart;
+        PxyAdRecord *corner;
+
+        nmlPacketGsInit();
+        queueIndex = xglDirectQueueCount;
+        cursor = (u64 *) &xglDirectQueueBuffer[queueIndex];
+        packetStart = cursor;
+        GS_PUT(cursor, GS_RGBAQ, GS_SET_RGBAQ(0x80, 0x80, 0x80, 0, GS_Q_ONE));
+        GS_PUT(cursor, GS_PRIM, 6);
+        corner = (PxyAdRecord *) cursor;
+        corner->gsData = XY(GS_ORIGIN - SCREEN_HALF_WIDTH, GS_ORIGIN - SCREEN_HALF_HEIGHT);
+        corner->gsAddress = GS_XYZF2;
+        cursor += 2;
+        GS_PUT(cursor, GS_XYZF2, XY(GS_ORIGIN + SCREEN_HALF_WIDTH, GS_ORIGIN + SCREEN_HALF_HEIGHT));
+        xglDirectQueueCount = queueIndex + (((u32) cursor - (u32) packetStart) >> 4);
+        nmlPacketAddGsFlush();
+    }
+
+    {
+        int queueIndex;
+        u64 *cursor;
+        u64 *packetStart;
+
+        nmlPacketGsInit();
+        queueIndex = xglDirectQueueCount;
+        cursor = (u64 *) &xglDirectQueueBuffer[queueIndex];
+        packetStart = cursor;
+        GS_PUT(cursor, GS_FRAME_1, GS_SET_FRAME(frameBase, SCREEN_FBW, gRenderStateBlock.psm, frameMask));
+        GS_PUT(cursor, GS_TEST_1, GS_SET_TEST(0, 0, 0, 0, 0, 0, 1, 2));
+        xglDirectQueueCount = queueIndex + (((u32) cursor - (u32) packetStart) >> 4);
+        nmlPacketAddGsFlush();
+    }
+}
 
 /* Sets the frame alpha to 0x80 over the whole screen, then restores the frame mask and the
  * depth test. */
@@ -157,4 +220,60 @@ void pxyModulateFrameByAlpha(int unusedFrameBase, float unusedScale)
     nmlPacketAddGsFlushWide();
 }
 
-INCLUDE_ASM("asm/main/nonmatchings/tu039", func_0019DF00);
+/* Clears the frame to black: sets the Z-buffer and FRAME (mask 0xFFFFFFFF), draws a full-screen sprite
+ * in black, then restores FRAME with frameMask and the depth test. */
+void nmlFrameClearBlack(u32 frameMask, u32 frameBase) {
+    {
+        int queueIndex;
+        u64 *cursor;
+        u64 *packetStart;
+
+        nmlPacketGsInit();
+        queueIndex = xglDirectQueueCount;
+        cursor = (u64 *) &xglDirectQueueBuffer[queueIndex];
+        packetStart = cursor;
+        cursor[0] = GS_SET_ZBUF(gRenderStateBlock.zbuf_base, 1, 0);
+        cursor[1] = GS_ZBUF_1;
+        cursor += 2;
+        GS_PUT(cursor, GS_FRAME_1, GS_SET_FRAME(frameBase, SCREEN_FBW, gRenderStateBlock.psm, 0xFFFFFFFF));
+        GS_PUT(cursor, GS_TEST_1, GS_SET_TEST(0, 0, 0, 0, 1, 1, 1, 1));
+        GS_PUT(cursor, GS_RGBAQ, GS_SET_RGBAQ(0, 0, 0, 0, GS_Q_ONE));
+        xglDirectQueueCount = queueIndex + (((u32) cursor - (u32) packetStart) >> 4);
+        nmlPacketAddGsFlush();
+    }
+
+    {
+        int queueIndex;
+        u64 *cursor;
+        u64 *packetStart;
+        PxyAdRecord *corner;
+
+        nmlPacketGsInit();
+        queueIndex = xglDirectQueueCount;
+        cursor = (u64 *) &xglDirectQueueBuffer[queueIndex];
+        packetStart = cursor;
+        GS_PUT(cursor, GS_PRIM, 6);
+        corner = (PxyAdRecord *) cursor;
+        corner->gsData = XY(GS_ORIGIN - SCREEN_HALF_WIDTH, GS_ORIGIN - SCREEN_HALF_HEIGHT);
+        corner->gsAddress = GS_XYZF2;
+        cursor += 2;
+        GS_PUT(cursor, GS_XYZF2, XY(GS_ORIGIN + SCREEN_HALF_WIDTH, GS_ORIGIN + SCREEN_HALF_HEIGHT));
+        xglDirectQueueCount = queueIndex + (((u32) cursor - (u32) packetStart) >> 4);
+        nmlPacketAddGsFlush();
+    }
+
+    {
+        int queueIndex;
+        u64 *cursor;
+        u64 *packetStart;
+
+        nmlPacketGsInit();
+        queueIndex = xglDirectQueueCount;
+        cursor = (u64 *) &xglDirectQueueBuffer[queueIndex];
+        packetStart = cursor;
+        GS_PUT(cursor, GS_FRAME_1, GS_SET_FRAME(frameBase, SCREEN_FBW, gRenderStateBlock.psm, frameMask));
+        GS_PUT(cursor, GS_TEST_1, GS_SET_TEST(0, 0, 0, 0, 0, 0, 1, 2));
+        xglDirectQueueCount = queueIndex + (((u32) cursor - (u32) packetStart) >> 4);
+        nmlPacketAddGsFlush();
+    }
+}

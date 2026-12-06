@@ -157,15 +157,15 @@ void cameraViewportCornerTablesBuild(void **cornerRowsOut, s32 *cornerCountOut, 
     *cornerCountOut = 16;
 }
 
-double func_00309EE0(double lhs, double rhs);
-float func_0030A4E0(double value);
+double dpmul(double lhs, double rhs);
+float dptofp(double value);
 float tanf(float x);
 
 /* Builds the view direction of a 4:3 viewport: x = 4/3, y = 1, z = -1 / tan(scale * 0.5), then normalizes it. */
 void cameraViewportDirection(Vector4 *viewDir, f32 scale) {
     viewDir->x = 1.33333333f;
     viewDir->y = 1.0f;
-    viewDir->z = -1.0f / tanf(func_0030A4E0(func_00309EE0(scale, 0.5)));
+    viewDir->z = -1.0f / tanf(dptofp(dpmul(scale, 0.5)));
     xglVectorNormal(viewDir, viewDir);
 }
 

@@ -5,7 +5,7 @@
  "toolchains": {
   "ee-gcc2_96-realconv-lp7": {
    "cc_dir": "tool:ee-gcc2.96-realconv-lp7",
-   "cc1_sha256": "39753b8d82b797e34286cde19dd7ee0fc101b1f7e2ec930205eca81547abc237",
+   "cc1_sha256": "f34429986ff9cb2e1a6a6d1c22eb631e78de3dd88bf91267f9e06a0dcb08c7c0",
    "note": "the patched cc1 and corrected assembler with -g of X1 and X2; see reports/x3-compiler-calibration.md"
   },
   "LA29-vsqrt": {
@@ -9068,6 +9068,82 @@
    "evidence": "reports/x3-compiler-calibration.md",
    "all_functions_accepted": false,
    "accepted_functions": "0/167",
+   "assembler_options": [
+    "-g"
+   ]
+  },
+  "tu107": {
+   "id": "main/tu107",
+   "ordinal": 107,
+   "path": "src/main/tu107.c",
+   "kind": "gcc",
+   "category": "game",
+   "in_scope": true,
+   "mode": "asm",
+   "language": "c",
+   "compiler_profile": "ee-gcc2_96-realconv-lp7",
+   "flags": [
+    "-O2",
+    "-G4"
+   ],
+   "assembler": "LA29-vsqrt-swap-g (corrected ee-as with the per-object flag -g)",
+   "owners": {
+    ".text": "c",
+    ".rodata": "asm"
+   },
+   "evidence": "reports/x3-compiler-calibration.md",
+   "all_functions_accepted": false,
+   "accepted_functions": "0/2",
+   "assembler_options": [
+    "-g"
+   ]
+  },
+  "tu111": {
+   "id": "main/tu111",
+   "ordinal": 111,
+   "path": "src/main/tu111.c",
+   "kind": "gcc",
+   "category": "game",
+   "in_scope": true,
+   "mode": "asm",
+   "language": "c",
+   "compiler_profile": "ee-gcc2_96-realconv-lp7",
+   "flags": [
+    "-O2",
+    "-G4"
+   ],
+   "assembler": "LA29-vsqrt-swap-g (corrected ee-as with the per-object flag -g)",
+   "owners": {
+    ".text": "c"
+   },
+   "evidence": "reports/x3-compiler-calibration.md",
+   "all_functions_accepted": false,
+   "accepted_functions": "0/20",
+   "assembler_options": [
+    "-g"
+   ]
+  },
+  "tu110": {
+   "id": "main/tu110",
+   "ordinal": 110,
+   "path": "src/main/tu110.c",
+   "kind": "gcc",
+   "category": "game",
+   "in_scope": true,
+   "mode": "asm",
+   "language": "c",
+   "compiler_profile": "ee-gcc2_96-realconv-lp7",
+   "flags": [
+    "-O2",
+    "-G4"
+   ],
+   "assembler": "LA29-vsqrt-swap-g (corrected ee-as with the per-object flag -g)",
+   "owners": {
+    ".text": "c"
+   },
+   "evidence": "reports/x3-compiler-calibration.md",
+   "all_functions_accepted": false,
+   "accepted_functions": "0/1",
    "assembler_options": [
     "-g"
    ]

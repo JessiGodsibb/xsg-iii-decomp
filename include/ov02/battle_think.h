@@ -28,7 +28,7 @@ typedef struct ScriptEvent {
 } ScriptEvent;
 
 void unitScriptEventSend(s32 kind, ScriptEvent *event);
-s32 func_00A95580(CombatCommand *command, s32 field);
+s32 combatCommandFieldSelect(CombatCommand *command, s32 field);
 void sbThreadPostValue(s32 postedValue, s32 unused);
 void thinkDispatch(BattleUnit *unit, BattleCommand *record);
 s32 unitCommandUsable(BattleUnit *unit, BattleCommand *record);

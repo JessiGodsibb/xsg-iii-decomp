@@ -10,7 +10,9 @@
 #include "ov02/robo_battle.h"
 
 typedef int s32;
+
 typedef signed char s8;
+
 typedef unsigned char u8;
 
 s32 sbNativeBufferGet(s32);
@@ -19,6 +21,7 @@ s32 sbNativeBufferGet(s32);
 s32 roboScriptLoadImage(void) {
     return sbNativeBufferGet(1);
 }
+
 s32 sbRunThreads();
 s32 sbImageLinkImports(s32);
 s32 sbStartImage(s32);
@@ -53,24 +56,102 @@ void roboScriptReleaseThreads(void) {
 
 /* Strings of the robo script: source file name, the assert text and the sound and unit format strings. */
 const char gRoboScriptSourceFile[24] = "robo_script.euc.c";
+
 const char gRoboScriptRoboName[8] = "pRobo";
+
 /* JP: uno:%d インスタンス取得に失敗しました
  * EN: uno:%d failed to get the instance */
 const char gRoboScriptUnitMissingFormat[40] ="uno:%d \245\244\245\363\245\271\245\277\245\363\245\271\274\350\306\300\244\313\274\272\307\324\244\267\244\336\244\267\244\277";
+
 /* JP: インスタンス取得に失敗しました
  * EN: Failed to get the instance */
 const char gRoboScriptInstanceMissingMessage[32] ="\245\244\245\363\245\271\245\277\245\363\245\271\274\350\306\300\244\313\274\272\307\324\244\267\244\336\244\267\244\277";
+
 /* JP: 検索に失敗 group:%d type:%d
  * EN: Search failed: group:%d type:%d */
 const char gRoboScriptSearchFailedFormat[40] ="\270\241\272\367\244\313\274\272\307\324 group:%d type:%d";
 
-INCLUDE_ASM("asm/nonmatchings/ov02/robo_script", func_00AB1AE8);
+s32 roboUnitTblIndexFind(BattleActor *actor);
+s32 sbThreadEnqueueByName(s32 imageId, const char *name, void *request);
 
-INCLUDE_ASM("asm/nonmatchings/ov02/robo_script", func_00AB1B80);
+/* Enqueues a request for the thread named threadName on the robo script image. request[2] holds the unit slot of actor
+ * (0 without an actor); in mode requestMode 2 extraByte is packed above it and extraWord goes to request[3]. */
+void roboScriptEnqueueRequest(const char *threadName, int requestMode, BattleActor *actor, int extraByte, int extraWord) {
+    s32 request[4];
+    s32 unitSlot;
+    u8 unitSlotByte;
+    s32 imageId;
 
-INCLUDE_ASM("asm/nonmatchings/ov02/robo_script", func_00AB1C48);
+    unitSlot = 0;
+    if (actor != 0) {
+        unitSlot = roboUnitTblIndexFind(actor);
+    }
+    unitSlotByte = unitSlot;
+    request[0] = requestMode;
+    request[2] = unitSlotByte;
+    if (requestMode == 2) {
+        request[3] = extraWord;
+        request[2] = unitSlotByte | ((extraByte & 0xFF) << 8);
+    }
+    imageId = roboScriptLoadImage();
+    sbThreadEnqueueByName(imageId, threadName, request);
+}
 
-INCLUDE_ASM("asm/nonmatchings/ov02/robo_script", func_00AB1CA0);
+/* Reads the tech and affordable flags of weapon command commandIndex of the unit in battleSlot into *hasTechOut and
+ * *affordableOut; both stay 0 without a unit or for an index outside the weapon commands. Logs when the unit is missing. */
+void roboScriptWeaponCommandFlags(s32 battleSlot, s32 commandIndex, s32 *hasTechOut, s32 *affordableOut) {
+    RoboCommandInfo commandInfo;
+    BattleActor *battleUnit;
+    s32 hasTech;
+    s32 affordable;
+
+    hasTech = 0;
+    affordable = 0;
+    battleUnit = roboCurrentBattleUnitGet(battleSlot);
+    if (battleUnit == 0) {
+        assertWarnFormatted(gRoboScriptRoboName, gRoboScriptSourceFile, 153, gRoboScriptUnitMissingFormat,
+                      battleSlot);
+    } else {
+        if (commandIndex >= 0) {
+            if (commandIndex < ROBO_COMMAND_WEAPON_COUNT) {
+                queueGetCommandInfo(battleUnit, commandIndex + ROBO_COMMAND_WEAPON_FIRST, &commandInfo);
+                hasTech = commandInfo.hasTech;
+                affordable = commandInfo.affordable;
+            }
+        }
+    }
+    if (hasTechOut != 0) {
+        *hasTechOut = hasTech;
+    }
+    if (affordableOut != 0) {
+        *affordableOut = affordable;
+    }
+}
+
+s32 roboThinkActor(BattleActor *actor);
+
+/* The value roboThinkActor gives for the actor of unit. Logs when no actor has the unit; then the function returns nothing
+ * (kept: the original falls through on that path). */
+s32 roboThinkForUnit(struct BattleUnit *unit) {
+    struct BattleActor *actor = roboBattleActorFindByUnit(unit);
+
+    if (actor == 0) {
+        assertWarnFormatted(gRoboScriptRoboName, gRoboScriptSourceFile, 0xAC, gRoboScriptInstanceMissingMessage);
+    } else {
+        return roboThinkActor(actor);
+    }
+}
+
+/* 1 when the actor has a unit handle and its stats have hp above 0; 0 otherwise. */
+s32 roboActorIsAlive(BattleActor *actor) {
+    s32 result;
+
+    result = 0;
+    if (battleActorHasUnitHandle(actor)) {
+        result = 0 < ROBO_ACTOR_STATS(actor)->hp;
+    }
+    return result;
+}
 
 /* Orders two actors by hp: -1 when the first has less hp, 1 when it has more, else 0. The stats are read a
  * second time after the first test (kept: the reload decides the emitted code). */
@@ -115,7 +196,40 @@ s32 roboActorCompareOrder(BattleActor **firstBattleUnitSlot, BattleActor **secon
   return secondStatsReloaded->hp < firstHp;
 }
 
-INCLUDE_ASM("asm/nonmatchings/ov02/robo_script", func_00AB1D58);
+/* Sort comparator of two battle actors by activeMode of their unit stats: -1 when the first is lower, 1 when it is higher,
+ * 0 when equal. Both stats are read again after the first check (kept: the reload decides the emitted code). */
+s32 roboActorCompareActiveMode(BattleActor **firstBattleUnitSlot, BattleActor **secondBattleUnitSlot) {
+    BattleUnitSide *secondUnitSide;
+    BattleUnitSide *firstUnitSide;
+    BattleStats *secondStatsReloaded;
+    BattleActor *secondBattleUnit;
+    BattleStats *firstStats;
+    BattleStats *firstStatsReloaded;
+    BattleStats *secondStats;
+    firstStats = 0;
+    firstUnitSide = (*firstBattleUnitSlot)->battleUnit;
+    secondBattleUnit = *secondBattleUnitSlot;
+    if (firstUnitSide != 0) {
+        firstStats = firstUnitSide->stats;
+    }
+    secondUnitSide = secondBattleUnit->battleUnit;
+    secondStats = 0;
+    if (secondUnitSide != 0) {
+        secondStats = secondUnitSide->stats;
+    }
+    if (!(firstStats->activeMode >= secondStats->activeMode)) {
+        return -1;
+    }
+    firstStatsReloaded = 0;
+    if (firstUnitSide != 0) {
+        firstStatsReloaded = firstUnitSide->stats;
+    }
+    secondStatsReloaded = 0;
+    if (secondUnitSide != 0) {
+        secondStatsReloaded = secondUnitSide->stats;
+    }
+    return firstStatsReloaded->activeMode > secondStatsReloaded->activeMode;
+}
 
 /* Orders two actors by rollBias (the rank): -1 when the first is lower, 1 when it is higher, else 0. */
 s32 roboActorCompareRank(BattleActor **firstBattleUnitSlot, BattleActor **secondBattleUnitSlot)
@@ -157,12 +271,77 @@ s32 roboActorCompareRank(BattleActor **firstBattleUnitSlot, BattleActor **second
   return firstStatsReloaded->rollBias > secondStatsReloaded->rollBias;
 }
 
-INCLUDE_ASM("asm/nonmatchings/ov02/robo_script", func_00AB1E28);
+/* Sort comparator of two battle actors by hitRate of their unit stats: -1 when the first is lower, 1 when it is higher,
+ * 0 when equal. Both stats are read again after the first check (kept: the reload decides the emitted code). */
+s32 roboActorCompareHitRate(BattleActor **firstBattleUnitSlot, BattleActor **secondBattleUnitSlot) {
+    BattleUnitSide *secondUnitSide;
+    BattleUnitSide *firstUnitSide;
+    BattleStats *secondStatsReloaded;
+    BattleActor *secondBattleUnit;
+    BattleStats *firstStats;
+    BattleStats *firstStatsReloaded;
+    BattleStats *secondStats;
+    firstStats = 0;
+    firstUnitSide = (*firstBattleUnitSlot)->battleUnit;
+    secondBattleUnit = *secondBattleUnitSlot;
+    if (firstUnitSide != 0) {
+        firstStats = firstUnitSide->stats;
+    }
+    secondUnitSide = secondBattleUnit->battleUnit;
+    secondStats = 0;
+    if (secondUnitSide != 0) {
+        secondStats = secondUnitSide->stats;
+    }
+    if (!(firstStats->hitRate >= secondStats->hitRate)) {
+        return -1;
+    }
+    firstStatsReloaded = 0;
+    if (firstUnitSide != 0) {
+        firstStatsReloaded = firstUnitSide->stats;
+    }
+    secondStatsReloaded = 0;
+    if (secondUnitSide != 0) {
+        secondStatsReloaded = secondUnitSide->stats;
+    }
+    return firstStatsReloaded->hitRate > secondStatsReloaded->hitRate;
+}
 
-INCLUDE_ASM("asm/nonmatchings/ov02/robo_script", func_00AB1E90);
+/* Sort comparator of two battle actors by physAttack of their unit stats: -1 when the first is lower, 1 when it is higher,
+ * 0 when equal. Both stats are read again after the first check (kept: the reload decides the emitted code). */
+s32 roboActorComparePhysAttack(BattleActor **firstBattleUnitSlot, BattleActor **secondBattleUnitSlot) {
+    BattleUnitSide *secondUnitSide;
+    BattleUnitSide *firstUnitSide;
+    BattleStats *secondStatsReloaded;
+    BattleActor *secondBattleUnit;
+    BattleStats *firstStats;
+    BattleStats *firstStatsReloaded;
+    BattleStats *secondStats;
+    firstStats = 0;
+    firstUnitSide = (*firstBattleUnitSlot)->battleUnit;
+    secondBattleUnit = *secondBattleUnitSlot;
+    if (firstUnitSide != 0) {
+        firstStats = firstUnitSide->stats;
+    }
+    secondUnitSide = secondBattleUnit->battleUnit;
+    secondStats = 0;
+    if (secondUnitSide != 0) {
+        secondStats = secondUnitSide->stats;
+    }
+    if (!(firstStats->physAttack >= secondStats->physAttack)) {
+        return -1;
+    }
+    firstStatsReloaded = 0;
+    if (firstUnitSide != 0) {
+        firstStatsReloaded = firstUnitSide->stats;
+    }
+    secondStatsReloaded = 0;
+    if (secondUnitSide != 0) {
+        secondStatsReloaded = secondUnitSide->stats;
+    }
+    return firstStatsReloaded->physAttack > secondStatsReloaded->physAttack;
+}
 
 s32 vmArgGet(s32 thread, s32 argIndex);
-
 BattleActor *roboCurrentBattleUnitGet(s32 unitId);
 
 /* VM native: pushes the value (second argument) onto the unit's queue; asserts when the unit is missing. */
@@ -176,7 +355,7 @@ s32 roboVmObjectSetValue(s32 thread) {
     queuedValue = vmArgGet(thread, 2);
     battleUnit = roboCurrentBattleUnitGet(unitId);
     if (battleUnit == 0) {
-        func_00193730(gRoboScriptRoboName, gRoboScriptSourceFile, 0x100, gRoboScriptUnitMissingFormat, unitId);
+        assertWarnFormatted(gRoboScriptRoboName, gRoboScriptSourceFile, 0x100, gRoboScriptUnitMissingFormat, unitId);
     } else {
         queuePush(battleUnit, queuedValue);
     }
@@ -192,21 +371,75 @@ s32 roboVmObjectReset(s32 thread) {
     unitId = vmArgGet(thread, 1);
     battleUnit = roboCurrentBattleUnitGet(unitId);
     if (battleUnit == 0) {
-        func_00193730(gRoboScriptRoboName, gRoboScriptSourceFile, 0x115, gRoboScriptUnitMissingFormat, unitId);
+        assertWarnFormatted(gRoboScriptRoboName, gRoboScriptSourceFile, 0x115, gRoboScriptUnitMissingFormat, unitId);
     } else {
         queueAssertNotEmptyAndFlag(battleUnit);
     }
     return 1;
 }
 
-INCLUDE_ASM("asm/nonmatchings/ov02/robo_script", func_00AB2000);
+void roboNoOp(BattleActor *actor);
 
-INCLUDE_ASM("asm/nonmatchings/ov02/robo_script", func_00AB2078);
+/* VM native: calls roboNoOp on the unit named by the first argument; reports through assertWarnFormatted when that unit is missing. Returns 1. */
+s32 roboScriptNativeNoOp(s32 thread) {
+    extern const char gRoboScriptSourceFile[];
+    s32 unitId;
+    BattleActor *battleUnit;
 
-INCLUDE_ASM("asm/nonmatchings/ov02/robo_script", func_00AB2148);
+    unitId = vmArgGet(thread, 1);
+    battleUnit = roboCurrentBattleUnitGet(unitId);
+    if (battleUnit == 0) {
+        assertWarnFormatted(gRoboScriptRoboName, gRoboScriptSourceFile, 297, gRoboScriptUnitMissingFormat, unitId);
+    } else {
+        roboNoOp(battleUnit);
+    }
+    return 1;
+}
+
+void roboParamAdjustCurrent(BattleActor *actor, s32 delta);
+
+/* VM native: adds the second argument, clamped to -300..300, to the current points of the unit in the first argument when
+ * its activeMode is 0, then publishes the entry records. */
+s32 roboScriptNativeAddPoints(s32 thread) {
+    s32 unitSlot;
+    s32 amount;
+    s32 clampedAmount;
+    BattleActor *battleUnit;
+    BattleStats *stats;
+
+    unitSlot = vmArgGet(thread, 1);
+    amount = vmArgGet(thread, 2);
+    battleUnit = roboCurrentBattleUnitGet(unitSlot);
+    if (battleUnit == 0) {
+        assertWarnFormatted(gRoboScriptRoboName, gRoboScriptSourceFile, 319, gRoboScriptUnitMissingFormat,
+                      unitSlot);
+    } else {
+        stats = ROBO_ACTOR_STATS(battleUnit);
+        if (stats->activeMode == 0) {
+            clampedAmount = amount < -300 ? -300 : amount;
+            amount = clampedAmount < 301 ? clampedAmount : 300;
+            roboParamAdjustCurrent(battleUnit, amount);
+            publishEntryRecords();
+        }
+    }
+    return 1;
+}
 
 s32 entryStopWait(s32);
-s32 func_00AB4CD0(s32);
+s32 roboBattleFlowSetSoundActive(s32);
+
+/* VM native: sets the wait state of the entry from the first argument: roboBattleFlowSetSoundActive gets 1, the entry stop wait gets
+ * the inverse of the argument. */
+/* VM native: calls roboBattleFlowSetSoundActive(1), then entryStopWait with the inverse of the first argument (1 when it is 0). */
+s32 roboScriptNativeStopWait(s32 thread) {
+    s32 entryRunFlag;
+
+    entryRunFlag = vmArgGet(thread, 1);
+    roboBattleFlowSetSoundActive(1);
+    entryStopWait((entryRunFlag ^ 1) & 1);
+    return 1;
+}
+
 s32 scWaitParseMovieScript();
 
 /* Wait callback: done once the movie script has finished parsing; until then it stops the entry wait. */
@@ -215,7 +448,7 @@ s32 roboWaitMovieScript(s32 thread, s32 *done) {
         *done = 1;
     } else {
         entryStopWait(1);
-        func_00AB4CD0(0);
+        roboBattleFlowSetSoundActive(0);
     }
     return 1;
 }
@@ -276,10 +509,220 @@ s32 msgPutWait(s32 thread, s32 *done) {
     return 1;
 }
 
-INCLUDE_ASM("asm/nonmatchings/ov02/robo_script", func_00AB2370);
+s32 roboParamCanStartMode(BattleActor *battleUnit, s32 mode);
+s32 roboModeIsActive(BattleActor *battleUnit, s32 mode);
 
-INCLUDE_ASM("asm/nonmatchings/ov02/robo_script", func_00AB2450);
+/* VM native: the unit table index of the first unit whose battleKey is the second argument, searched in the enemy slots
+ * (4..12) when the first argument is 1 and in the party slots (0..3) otherwise; -1 when none. */
+s32 roboScriptNativeFindByKey(s32 thread) {
+    extern const char gRoboScriptSourceFile[];
+    BattleActor *battleActor;
+    s32 searchRange;
+    s32 targetKey;
+    s32 firstSlot;
+    s32 battleSlot;
+    s32 endSlot;
 
+    searchRange = vmArgGet(thread, 1);
+    targetKey = vmArgGet(thread, 2);
+    endSlot = 4;
+    firstSlot = 0;
+    if (searchRange == 1) {
+        firstSlot = 4;
+        endSlot = 13;
+    }
+    battleSlot = firstSlot;
+    if (battleSlot < endSlot) {
+        do {
+            battleActor = roboBattleUnitGet(battleSlot, gRoboScriptSourceFile, 472);
+            battleSlot = battleSlot + 1;
+            if (battleActorHasUnitHandle(battleActor) != 0 && battleActor->battleKey == targetKey) {
+                return roboUnitTblIndexFind(battleActor);
+            }
+        } while (battleSlot < endSlot);
+    }
+    return -1;
+}
+
+s32 roboActorIsAlive(BattleActor *actor);
+s32 roboActorCompareActiveMode(BattleActor **firstBattleUnitSlot, BattleActor **secondBattleUnitSlot);
+s32 roboActorCompareHitRate(BattleActor **firstBattleUnitSlot, BattleActor **secondBattleUnitSlot);
+s32 roboActorComparePhysAttack(BattleActor **firstBattleUnitSlot, BattleActor **secondBattleUnitSlot);
+void qsort(BattleActor **base, s32 count, s32 size, s32 (*compare)(BattleActor **, BattleActor **));
+s32 xglSRand(void);
+
+/* VM native: picks one living unit (roboActorIsAlive) of the searched slots (enemy slots 4..12 when the first argument is 1, party
+ * slots 0..3 otherwise) by pickMode (the second argument, cases 0..17); returns its unit table index, or -1 when none is alive. */
+s32 roboMethodSearchTarget(s32 thread) {
+    extern const char gRoboScriptSourceFile[];
+    BattleActor *candidates[13];
+    BattleActor *chosen;
+    BattleActor *randomCandidate;
+    BattleActor *battleActor;
+    s32 searchRange;
+    s32 pickMode;
+    s32 battleSlot;
+    s32 endSlot;
+    s32 firstSlot;
+    s32 candidateCount;
+
+    searchRange = vmArgGet(thread, 1);
+    pickMode = vmArgGet(thread, 2);
+    candidateCount = 0;
+    chosen = 0;
+    endSlot = 4;
+    firstSlot = 0;
+    if (searchRange == 1) {
+        firstSlot = 4;
+        endSlot = 13;
+    }
+    for (battleSlot = firstSlot; battleSlot < endSlot; battleSlot++) {
+        battleActor = roboBattleUnitGet(battleSlot, gRoboScriptSourceFile, 507);
+        if (roboActorIsAlive(battleActor) != 0) {
+            candidates[candidateCount] = battleActor;
+            candidateCount++;
+        }
+    }
+    if (candidateCount == 0) {
+        return -1;
+    }
+    switch (pickMode) {
+    case 0:
+        chosen = candidates[xglSRand() % candidateCount];
+        break;
+    case 1:
+        qsort(candidates, candidateCount, 4, roboActorCompareOrder);
+        chosen = candidates[0];
+        break;
+    case 2:
+        qsort(candidates, candidateCount, 4, roboActorCompareOrder);
+        chosen = candidates[candidateCount - 1];
+        break;
+    case 3:
+        qsort(candidates, candidateCount, 4, roboActorCompareActiveMode);
+        chosen = candidates[0];
+        break;
+    case 4:
+        qsort(candidates, candidateCount, 4, roboActorCompareActiveMode);
+        chosen = candidates[candidateCount - 1];
+        break;
+    case 5:
+        qsort(candidates, candidateCount, 4, roboActorCompareRank);
+        chosen = candidates[0];
+        break;
+    case 6:
+        qsort(candidates, candidateCount, 4, roboActorCompareRank);
+        chosen = candidates[candidateCount - 1];
+        break;
+    case 7:
+        qsort(candidates, candidateCount, 4, roboActorCompareRank);
+        chosen = candidates[xglSRand() % candidateCount];
+        {
+            s32 i;
+
+            for (i = candidateCount - 1; i >= 0; i--) {
+                if (calcStatGet(candidates[i]->battleUnit, 0, 256) == 0) {
+                    chosen = candidates[i];
+                    break;
+                }
+            }
+        }
+        break;
+    case 8:
+        qsort(candidates, candidateCount, 4, roboActorCompareHitRate);
+        chosen = candidates[0];
+        break;
+    case 9:
+        qsort(candidates, candidateCount, 4, roboActorCompareHitRate);
+        chosen = candidates[candidateCount - 1];
+        break;
+    case 10:
+        qsort(candidates, candidateCount, 4, roboActorCompareHitRate);
+        randomCandidate = candidates[xglSRand() % candidateCount];
+        chosen = randomCandidate;
+        if (candidateCount >= 2) {
+            chosen = candidates[candidateCount - 2];
+        }
+        break;
+    case 11:
+        qsort(candidates, candidateCount, 4, roboActorComparePhysAttack);
+        chosen = candidates[0];
+        break;
+    case 12:
+        qsort(candidates, candidateCount, 4, roboActorComparePhysAttack);
+        chosen = candidates[candidateCount - 1];
+        break;
+    case 13:
+        qsort(candidates, candidateCount, 4, roboActorComparePhysAttack);
+        randomCandidate = candidates[xglSRand() % candidateCount];
+        chosen = randomCandidate;
+        if (candidateCount >= 2) {
+            chosen = candidates[candidateCount - 2];
+        }
+        break;
+    case 14:
+        qsort(candidates, candidateCount, 4, roboActorCompareOrder);
+        chosen = candidates[xglSRand() % candidateCount];
+        {
+            s32 i;
+
+            for (i = candidateCount - 1; i >= 0; i--) {
+                if (calcStatGet(candidates[i]->battleUnit, 0, 16) == 0) {
+                    chosen = candidates[i];
+                    break;
+                }
+            }
+        }
+        break;
+    case 15:
+        qsort(candidates, candidateCount, 4, roboActorCompareOrder);
+        chosen = candidates[xglSRand() % candidateCount];
+        {
+            s32 i;
+
+            for (i = candidateCount - 1; i >= 0; i--) {
+                if (calcStatGet(candidates[i]->battleUnit, 0, 32) == 0) {
+                    chosen = candidates[i];
+                    break;
+                }
+            }
+        }
+        break;
+    case 16:
+        qsort(candidates, candidateCount, 4, roboActorCompareOrder);
+        chosen = candidates[xglSRand() % candidateCount];
+        {
+            s32 i;
+
+            for (i = candidateCount - 1; i >= 0; i--) {
+                if (calcStatGet(candidates[i]->battleUnit, 0, 256) == 0) {
+                    chosen = candidates[i];
+                    break;
+                }
+            }
+        }
+        break;
+    case 17:
+        qsort(candidates, candidateCount, 4, roboActorCompareOrder);
+        chosen = candidates[xglSRand() % candidateCount];
+        {
+            s32 i;
+
+            for (i = candidateCount - 1; i >= 0; i--) {
+                if (calcStatGet(candidates[i]->battleUnit, 0, 128) == 0) {
+                    chosen = candidates[i];
+                    break;
+                }
+            }
+        }
+        break;
+    }
+    if (chosen != 0) {
+        return roboUnitTblIndexFind(chosen);
+    }
+    debugLogSourcePosition(gRoboScriptSourceFile, 653, gRoboScriptSearchFailedFormat, searchRange, pickMode);
+    return -1;
+}
 
 /* VM native: stores the battle slot of the target unit (second argument) into the unit's unitIndex; asserts
  * when the target is missing. */
@@ -299,7 +742,7 @@ s32 roboVmUnitStoreResult(s32 thread) {
         if (targetBattleUnit == 0) {
             /* JP: uno:%d ターゲットが見つかりません
              * EN: uno:%d: target not found (the expression name is "pTarget") */
-            func_00193730("pTarget", gRoboScriptSourceFile, 0x2A4, "uno:%d \245\277\241\274\245\262\245\303\245\310\244\254\270\253\244\304\244\253\244\352\244\336\244\273\244\363", targetUnitId);
+            assertWarnFormatted("pTarget", gRoboScriptSourceFile, 0x2A4, "uno:%d \245\277\241\274\245\262\245\303\245\310\244\254\270\253\244\304\244\253\244\352\244\336\244\273\244\363", targetUnitId);
         }
         targetBattleSlot = roboBattleUnitSlot(targetBattleUnit);
         battleUnit->unitIndex = targetBattleSlot;
@@ -307,8 +750,35 @@ s32 roboVmUnitStoreResult(s32 thread) {
     return 1;
 }
 
-INCLUDE_ASM("asm/nonmatchings/ov02/robo_script", func_00AB2A18);
+/* VM native: sets the unitIndex of the unit in the first argument to the battle battleSlot of the first unit whose battleKey is
+ * the second argument; asserts when the unit is missing. */
+/* VM native: sets unitIndex of the unit in the first argument to the battle slot (0..12) of the first unit whose battleKey
+ * is the second argument; asserts when the unit in the first argument is missing. */
+s32 roboScriptNativeSetUnitIndex(s32 thread) {
+    extern const char gRoboScriptSourceFile[];
+    BattleActor *battleActor;
+    BattleActor *currentActor;
+    s32 targetKey;
+    s32 unitId;
+    s32 battleSlot;
 
+    unitId = vmArgGet(thread, 1);
+    targetKey = vmArgGet(thread, 2);
+    currentActor = roboCurrentBattleUnitGet(unitId);
+    if (currentActor == 0) {
+        assertFailed(gRoboScriptRoboName, gRoboScriptSourceFile, 699);
+    }
+    battleSlot = 0;
+    while (battleSlot < 13) {
+        battleActor = roboBattleUnitGet(battleSlot, gRoboScriptSourceFile, 702);
+        if (battleActorHasUnitHandle(battleActor) != 0 && targetKey == battleActor->battleKey) {
+            currentActor->unitIndex = battleSlot;
+            break;
+        }
+        battleSlot++;
+    }
+    return 1;
+}
 
 /* VM native: returns the battle slot of the unit; asserts and returns -1 when the unit is missing. */
 s32 roboVmUnitGetValue(s32 thread) {
@@ -323,13 +793,47 @@ s32 roboVmUnitGetValue(s32 thread) {
     }
     /* JP: インスタンス取得に失敗 uno:%d
      * EN: Failed to get the instance uno:%d */
-    func_001936F0(gRoboScriptSourceFile, 0x2D9,"\245\244\245\363\245\271\245\277\245\363\245\271\274\350\306\300\244\313\274\272\307\324 uno:%d", unitId);
+    debugLogSourcePosition(gRoboScriptSourceFile, 0x2D9,"\245\244\245\363\245\271\245\277\245\363\245\271\274\350\306\300\244\313\274\272\307\324 uno:%d", unitId);
     return -1;
 }
 
-INCLUDE_ASM("asm/nonmatchings/ov02/robo_script", func_00AB2B60);
+/* VM native: 1 when roboParamCanStartMode allows the mode (second argument) for the unit in the first argument; 0
+ * otherwise. Asserts when the unit is missing. */
+s32 roboScriptNativeCanStartMode(s32 thread) {
+    extern const char gRoboScriptSourceFile[];
+    s32 unitId;
+    s32 modeNumber;
+    BattleActor *battleUnit;
 
-INCLUDE_ASM("asm/nonmatchings/ov02/robo_script", func_00AB2BF0);
+    unitId = vmArgGet(thread, 1);
+    modeNumber = vmArgGet(thread, 2);
+    battleUnit = roboCurrentBattleUnitGet(unitId);
+    if (battleUnit == 0) {
+        assertWarnFormatted(gRoboScriptRoboName, gRoboScriptSourceFile, 748, gRoboScriptUnitMissingFormat, unitId);
+    } else {
+        return roboParamCanStartMode(battleUnit, modeNumber) != 0;
+    }
+    return 0;
+}
+
+/* VM native: 1 when roboModeIsActive holds for the mode (second argument) of the unit in the first argument; 0
+ * otherwise. Asserts when the unit is missing. */
+s32 roboScriptNativeModeActive(s32 thread) {
+    extern const char gRoboScriptSourceFile[];
+    s32 unitId;
+    s32 modeNumber;
+    BattleActor *battleUnit;
+
+    unitId = vmArgGet(thread, 1);
+    modeNumber = vmArgGet(thread, 2);
+    battleUnit = roboCurrentBattleUnitGet(unitId);
+    if (battleUnit == 0) {
+        assertWarnFormatted(gRoboScriptRoboName, gRoboScriptSourceFile, 770, gRoboScriptUnitMissingFormat, unitId);
+    } else {
+        return roboModeIsActive(battleUnit, modeNumber) != 0;
+    }
+    return 0;
+}
 
 /* VM native: ORs the flags (second argument) into the unit's actorFlags; asserts when the unit is missing. */
 s32 roboVmUnitAddFlags(s32 thread) {
@@ -343,7 +847,7 @@ s32 roboVmUnitAddFlags(s32 thread) {
     addedFlags = vmArgGet(thread, 2);
     battleUnit = roboCurrentBattleUnitGet(unitId);
     if (battleUnit == 0) {
-        func_00193730(gRoboScriptRoboName, gRoboScriptSourceFile, 0x318, gRoboScriptUnitMissingFormat, unitId);
+        assertWarnFormatted(gRoboScriptRoboName, gRoboScriptSourceFile, 0x318, gRoboScriptUnitMissingFormat, unitId);
     } else {
         combinedFlags = battleUnit->actorFlags | addedFlags;
         battleUnit->actorFlags = combinedFlags;
@@ -369,7 +873,7 @@ s32 roboVmStartEntry(s32 thread) {
     return 1;
 }
 
-s32 func_002C3590();
+s32 seVoiceTextStart();
 s32 seVoiceEnable();
 
 /* VM native: starts the se voice with the keyed entry, then enables se voice. The fourth argument is read and
@@ -385,7 +889,7 @@ s32 roboVmSeVoiceStart(s32 thread) {
     entryKey = vmArgGet(thread, 3);
     keyedEntry = vmKeyedEntryGet(thread, entryKey);
     vmArgGet(thread, 4);
-    func_002C3590(firstArg, secondArg, keyedEntry);
+    seVoiceTextStart(firstArg, secondArg, keyedEntry);
     seVoiceEnable();
     return 1;
 }
@@ -408,7 +912,35 @@ s32 roboVmSeVoiceStop(void) {
     return 1;
 }
 
-INCLUDE_ASM("asm/nonmatchings/ov02/robo_script", func_00AB2E90);
+/* The unit table index of the first party slot (0..3) whose unit has a handle, hp above 0 and active set; -1 when none. */
+s32 roboScriptFirstLivingPartyIndex(void) {
+    extern const char gRoboScriptSourceFile[];
+    BattleActor *battleActor;
+    BattleStats *stats;
+    s32 partySlot;
+    s32 hasHandle;
+    s32 result;
+
+    partySlot = 0;
+    result = -1;
+    do {
+        do {
+            if (partySlot >= 4) {
+                goto done;
+            }
+            battleActor = roboBattleUnitGet(partySlot, gRoboScriptSourceFile, 882);
+            hasHandle = battleActorHasUnitHandle(battleActor);
+            stats = 0;
+            partySlot = partySlot + 1;
+        } while (hasHandle == 0);
+        if (battleActor->battleUnit != 0) {
+            stats = battleActor->battleUnit->stats;
+        }
+    } while (stats->hp <= 0 || battleActor->active == 0);
+    result = roboUnitTblIndexFind(battleActor);
+done:
+    return result;
+}
 
 /* Keyed entry argument of roboVmDispatchKeyed: two pointers, zero until a keyed call. */
 const char *roboKeyedEntryArg[2];

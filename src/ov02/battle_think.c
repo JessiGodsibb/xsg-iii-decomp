@@ -102,12 +102,12 @@ void thinkSendEnd(BattleUnit *battleUnit) {
     gSbLastResult = 1;
 }
 
-void func_00AB1C48(void);
+void roboThinkForUnit(void);
 
 /* Starts the think of the unit: a party unit picks its own command, an enemy follows its AI flags. */
 void unitThinkStart(BattleUnit *battleUnit) {
     if (gSbThreadBlock.threadFlags & 1) {
-        func_00AB1C48();
+        roboThinkForUnit();
         return;
     }
     if (battleUnit->stats->lookupKey < BATTLE_UNIT_COUNT) {
@@ -276,7 +276,7 @@ void unitParaFieldSet(s32 tableSlot, s32 fieldId, s32 fieldValue)
 }
 
 /* Field of a combat command: 0 kind, 1 handler kind, 2 action kind, 3 element, 4 flags. */
-s32 func_00A95580(CombatCommand *command, s32 fieldId)
+s32 combatCommandFieldSelect(CombatCommand *command, s32 fieldId)
 {
     switch (fieldId) {
     case 0:

@@ -64,7 +64,7 @@ void planeHostFlushMode(PlaneHost *host) {
 
 
 void njStringSetPosition(void *string, f32 x, f32 y);
-s32 func_002D8358(void *string);
+s32 njStringDraw(void *string);
 
 /* Places the string of a plane host at its anchor: flag 0x200 right-aligns it, 0x80 centres it
  * horizontally, otherwise it is drawn at the anchor. The vertical centre uses lineSpan. */
@@ -103,7 +103,7 @@ void planeHostPlaceString(PlaneHost *host) {
         string = host->stringRecord;
         njStringSetPosition(string, offsetX + anchorX, offsetY + anchorY);
     }
-    func_002D8358(string);
+    njStringDraw(string);
 }
 
 s32 planeHostGetLevel(PlaneHost *host) {

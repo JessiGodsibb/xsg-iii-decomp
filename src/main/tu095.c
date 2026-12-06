@@ -13,7 +13,7 @@ s32 vmArgGetOrDefault(s32 vm, s32 argIndex, s32 fallbackValue);
 
 s32 vmArgTagIsZero(s32 vm, s32 argIndex);
 
-s32 func_0018F118(s32 voice);
+s32 soundChannelLookup(s32 voice);
 
 
 /* Record of kind 2 handed out by soundCueCommand. */
@@ -43,7 +43,7 @@ s32 sbNativePlaySound(s32 vm) {
     }
     track = vmArgGetOrDefault(vm, 4, 0);
     if (track != 0 && soundNumber < 256) {
-        soundHandle = func_0018F118(soundNumber);
+        soundHandle = soundChannelLookup(soundNumber);
         if (soundHandle == 0) {
             soundHandle = func_0018EDD8(soundNumber, volume, pan);
         }

@@ -24,7 +24,7 @@ typedef struct ActorPairRecord {
 } ActorPairRecord;
 
 /* Enables the primary actor's channel and sets both actors of the pair to one mode; returns the secondary actor's
- * XenoActorSetMode result, or 0 without one. kept: defined here, it is nothrow for its callers (func_00245C70's annulled
+ * XenoActorSetMode result, or 0 without one. kept: defined here, it is nothrow for its callers (GtestActorStep's annulled
  * branch needs that). */
 s32 XenoActorEnableAndSetMode(ActorPairRecord *actorPair, s32 actorMode) {
     s32 secondary;
@@ -190,7 +190,118 @@ void func_002459C0(float *actorRecord, float *aimTarget) {
     actorRecord[17] = aim;
 }
 
-INCLUDE_ASM("asm/main/nonmatchings/Gtest", func_00245C70);
+unsigned short xglSRand(void);
+void xglRenderClearDepth(void);
+void func_00245470(void *packet);
+void GtestRandomYawVector(Vector4 *offsetVector, Vector4 *randomRotation, float distance);
+struct AngleState;
+void AngleStateBlendShortestWay(struct AngleState *angleState, const struct AngleState *targetAngle, float fraction);
+float UnduCheck(Vector4 *destination, Vector4 *stick, Vector4 *limit);
+extern int D_00550D48;
+extern unsigned char D_004C83F0[];
+struct GtestActorRecord;
+struct GtestTransform;
+
+/*
+ * Per-frame update of one test actor record: samples the ground height under it (word 1), runs its
+ * random-yaw state machine (mode 0 waits, 1 in 160, for a turn to mode 1; mode 1 turns, then returns to
+ * mode 0; mode 2 waits like mode 0) and blends its heading toward the aim angle. Returns 1 when the scene
+ * must restart (the actor is within 15 units of the scene destination and the scene actor is at 25..30).
+ */
+/*
+ * Per-frame update of one test actor record: samples the ground height under it (word 1), runs its
+ * random-yaw state machine (mode 0 waits, 1 in 160, for a turn to mode 1; mode 1 turns, then returns to
+ * mode 0; mode 2 waits like mode 0) and blends its heading toward the aim angle. Returns 1 when the scene
+ * must restart (the actor is within 15 units of the scene destination and the scene actor is at 25..30).
+ */
+int GtestActorStep(struct GtestActorRecord *rec, struct GtestTransform *info) {
+    DoublewordVector4 offsetPoint;
+    float sample;
+    float distSquared;
+    float *sceneActorFloats;
+    u32 mode;
+    float *recFloats = (float *) rec;
+    s32 *recWords = (s32 *) rec;
+    float *transformFloats = (float *) info;
+    s32 *transformWords = (s32 *) info;
+
+    offsetPoint = (DoublewordVector4){{recFloats[12], recFloats[13], recFloats[14], 1.0f}};
+    sample = UnduCheck((Vector4 *) rec, &offsetPoint.vector, (Vector4 *) (recFloats + 23));
+    if (sample <= -1000.0f) {
+        sample = 0.0f;
+    }
+
+    mode = recWords[22];
+    switch (mode) {
+    case 0:
+        if (xglSRand() % 160 == 0) {
+            recWords[22] = 1;
+            XenoActorEnableAndSetMode((ActorPairRecord *) rec, 1);
+            GtestRandomYawVector((Vector4 *) (recFloats + 12), (Vector4 *) (recFloats + 8), 0.2f);
+        }
+        recFloats[1] = sample;
+        break;
+    case 1:
+        /* word 26 low bits: while set, the turn continues; when clear, the turn may end (1 in 120). */
+        if ((recWords[26] & 3) != 0) {
+            if ((unsigned short) (xglSRand() & 1) != 0) {
+                GtestRandomYawVector((Vector4 *) (recFloats + 12), (Vector4 *) (recFloats + 8), 0.2f);
+            } else {
+                recWords[22] = 0;
+                recWords[12] = 0;
+                recWords[13] = 0;
+                recWords[14] = 0;
+                XenoActorEnableAndSetMode((ActorPairRecord *) rec, 0);
+            }
+        } else if (xglSRand() % 120 == 0) {
+            recWords[22] = 0;
+            recWords[12] = 0;
+            recWords[13] = 0;
+            recWords[14] = 0;
+            XenoActorEnableAndSetMode((ActorPairRecord *) rec, 0);
+        }
+        recFloats[1] = sample;
+        break;
+    case 2:
+        if (xglSRand() % 160 == 0) {
+            recWords[22] = 1;
+            XenoActorEnableAndSetMode((ActorPairRecord *) rec, 1);
+            GtestRandomYawVector((Vector4 *) (recFloats + 12), (Vector4 *) (recFloats + 8), 0.2f);
+        }
+        break;
+    default:
+        break;
+    }
+
+    AngleStateBlendShortestWay((struct AngleState *) (recFloats + 4), (struct AngleState *) (recFloats + 8), 0.2f);
+    QuadwordCopy(((char *) recWords[20]) + 32, rec);
+    QuadwordCopy(((char *) recWords[20]) + 80, recFloats + 4);
+
+    if (info == 0) {
+        return 0;
+    }
+    if (transformWords[46] == 2) {
+        XenoActorAimTowardTarget((float *) rec, (float *) info);
+        func_002459C0((float *) info, (float *) rec);
+
+        sceneActorFloats = *(float **) info;
+        if (25.0f <= sceneActorFloats[316] && sceneActorFloats[316] <= 30.0f) {
+            DoublewordVector4 targetOffset = (DoublewordVector4){{recFloats[0] - transformFloats[8],
+                                                                   recFloats[1] - transformFloats[9],
+                                                                   recFloats[2] - transformFloats[10], 1.0f}};
+            distSquared = targetOffset.vector.x * targetOffset.vector.x
+                          + targetOffset.vector.y * targetOffset.vector.y
+                          + targetOffset.vector.z * targetOffset.vector.z;
+            if (distSquared < 225.0f) {
+                xglRenderClearDepth();
+                *(s32 *) D_004C83F0 = (s32) func_00245470;
+                D_00550D48 = 150;
+                return 1;
+            }
+        }
+    }
+    return 0;
+}
 
 s32 xglCdServiceIfPending(void);
 
@@ -589,7 +700,6 @@ void AngleStateBlendShortestWay(AngleState *angleState, const AngleState *target
 extern PadRecord PadData[2];
 float xglSin(float angle);
 float xglCos(float angle);
-float UnduCheck(Vector4 *destination, Vector4 *stick, Vector4 *limit);
 
 /* Per-frame pad update of the test actor: the right stick turns the yaw, the left stick moves the destination,
  * and the tail word selects the motion state (0, 1 or 2). The result is copied to the actor. */
@@ -674,7 +784,6 @@ void GtestTransformUpdateFromPad(GtestTransform *transform) {
     QuadwordCopy(&(transform->actor)->rotation, &transform->rotation);
 }
 
-unsigned short xglSRand(void);
 void xglCurSetRotateY(float angle);
 void xglCurApplyVector(Vector4 *destination, const Vector4 *vector);
 
@@ -740,7 +849,6 @@ void GtestStudioUpdate(GtestTransform *transform, XglCamera *camera) {
     xglStudioMove();
 }
 
-extern int D_00550D48;
 extern unsigned char gtestEmptyName[];
 s32 strcmp(s8 *name, unsigned char *table);
 void XenoActorRebuildBuffers(XenoActor *actor);
@@ -752,7 +860,7 @@ typedef struct GtestNameTable {
 
 const char D_0053A590[40] = "pAct->rsrc[XAct_Rsrc_MDL] != NULL";
 
-const char D_0053A5B8[16] = "Gtest.euc.c";
+const char gtestSourceFileName[16] = "Gtest.euc.c";
 
 const char D_0053A5C8[40] = "pAct->rsrc[XAct_Rsrc_TEX] != NULL";
 
@@ -824,7 +932,7 @@ const char D_0053AA50[32] = "_prog\\zaku\\cf\\rx78\\rx78.xhr";
 
 const char D_0053AA70[32] = "_prog\\zaku\\cf\\rx78\\rx78.xap";
 
-const char *D_0053AA90[4] = { D_0053AA10, D_0053AA30, D_0053AA50, D_0053AA70 };
+const char *gtestAmuroPaths[4] = { D_0053AA10, D_0053AA30, D_0053AA50, D_0053AA70 };
 
 const char D_0053AAA0[40] = "_prog\\zaku\\cf\\rx78\\rx78_rifle.pxy";
 
@@ -846,13 +954,13 @@ const char D_0053ABE0[40] = "_prog\\zaku\\cf\\rx78\\rx78_shield.txy";
 
 const char D_0053AC08[40] = "_prog\\zaku\\cf\\rx78\\rx78_shield.xhr";
 
-const char *D_0053AC30[16] = { D_0053AAA0, D_0053AAC8, D_0053AAF0, gtestEmptyName, D_0053AB18, D_0053AB40, D_0053AB68, D_0053AB90, D_0053AB18, D_0053AB40, D_0053AB68, D_0053AB90, D_0053ABB8, D_0053ABE0, D_0053AC08, gtestEmptyName };
+const char *gtestChildPaths[16] = { D_0053AAA0, D_0053AAC8, D_0053AAF0, gtestEmptyName, D_0053AB18, D_0053AB40, D_0053AB68, D_0053AB90, D_0053AB18, D_0053AB40, D_0053AB68, D_0053AB90, D_0053ABB8, D_0053ABE0, D_0053AC08, gtestEmptyName };
 
 const char *D_0053AC70[8] = { D_0053A790, D_0053A7B0, D_0053A7D0, D_0053A7F0, D_0053A810, D_0053A830, D_0053A850, D_0053A870 };
 
 const char *D_0053AC90[4] = { D_0053A8D0, D_0053A8F0, D_0053A910, D_0053A930 };
 
-const float D_0053ACA0[8] = { 5.36999989f, 26.0f, -84.0f, 1.0f, 82.0f, 23.0f, -114.0f, 1.0f };
+const float gtestStartPositions[8] = { 5.36999989f, 26.0f, -84.0f, 1.0f, 82.0f, 23.0f, -114.0f, 1.0f };
 
 const char D_0053ACC0[32] = "_prog\\zaku\\cf\\E2_SUI02.pxy";
 
@@ -860,7 +968,7 @@ const char D_0053ACE0[32] = "_prog\\zaku\\cf\\E2_SUI02.txy";
 
 const char D_0053AD00[32] = "_prog\\zaku\\cf\\E2_SUI02.id";
 
-const float D_0053AD20[4] = { 186.149994f, 100.521004f, 100.521004f, 1.0f };
+const float gtestFogColorDefault[4] = { 186.149994f, 100.521004f, 100.521004f, 1.0f };
 
 /* JP: ブレンド開始
  * EN: Blend start */
@@ -894,28 +1002,28 @@ s32 GtestLoadActorFiles(XenoActor *actor, const GtestPaths *paths, s32 bufferCur
         loadedAddress = xglCdReadFileAtCursor(&bufferCursor, paths->pxy);
         actor->rsrc[0] = loadedAddress;
         if (loadedAddress == 0) {
-            assertFailed((s8 *) D_0053A590, (s8 *) D_0053A5B8, 890);
+            assertFailed((s8 *) D_0053A590, (s8 *) gtestSourceFileName, 890);
         }
     }
     if (strcmp(paths->txy, gtestEmptyName) != 0) {
         loadedAddress = xglCdReadFileAtCursor(&bufferCursor, paths->txy);
         actor->rsrc[1] = loadedAddress;
         if (loadedAddress == 0) {
-            assertFailed((s8 *) D_0053A5C8, (s8 *) D_0053A5B8, 894);
+            assertFailed((s8 *) D_0053A5C8, (s8 *) gtestSourceFileName, 894);
         }
     }
     if (strcmp(paths->xhr, gtestEmptyName) != 0) {
         loadedAddress = xglCdReadFileAtCursor(&bufferCursor, paths->xhr);
         actor->rsrc[2] = loadedAddress;
         if (loadedAddress == 0) {
-            assertFailed((s8 *) D_0053A5F0, (s8 *) D_0053A5B8, 898);
+            assertFailed((s8 *) D_0053A5F0, (s8 *) gtestSourceFileName, 898);
         }
     }
     if (strcmp(paths->xap, gtestEmptyName) != 0) {
         loadedAddress = xglCdReadFileAtCursor(&bufferCursor, paths->xap);
         actor->rsrc[4] = loadedAddress;
         if (loadedAddress == 0) {
-            assertFailed((s8 *) D_0053A618, (s8 *) D_0053A5B8, 902);
+            assertFailed((s8 *) D_0053A618, (s8 *) gtestSourceFileName, 902);
         }
     }
     XenoActorRebuildBuffers(actor);
@@ -923,7 +1031,6 @@ s32 GtestLoadActorFiles(XenoActor *actor, const GtestPaths *paths, s32 bufferCur
     return bufferCursor;
 }
 
-extern unsigned char D_004C83F0[];
 extern GifStatusBlock gifStatus;
 XenoActor *XenoActorAlloc(void);
 void mapCollisionInit(s32 loaded);
@@ -938,7 +1045,7 @@ void XenoActorReleaseAll(void);
 void xglStudioReset(void);
 void xglStudioMainCameraInit(void);
 void xglCameraSetPadPort(XglCamera *camera, int port);
-void setCurrentStudio(int studio);
+void setCurrentStudio(s32 studio_index);
 void studioCameraAt(XglCamera **camera, int index);
 void xglSleep(void);
 void xglRenderClearFrame(void);
@@ -976,19 +1083,19 @@ void GtestMainMapAndPad(void) {
         s32 collisionLoaded;
         mapObject = XenoActorAlloc();
         if (mapObject == 0) {
-            assertFailed((s8 *) D_0053A6B8, (s8 *) D_0053A5B8, 952);
+            assertFailed((s8 *) D_0053A6B8, (s8 *) gtestSourceFileName, 952);
         }
         mapObject->rsrc[0] = xglCdReadFileAtCursor(&fileCursor, (s8 *) D_0053A6C0);
         mapObject->rsrc[1] = xglCdReadFileAtCursor(&fileCursor, (s8 *) D_0053A6E0);
         collisionLoaded = xglCdReadFileAtCursor(&fileCursor, (s8 *) D_0053A700);
         if (mapObject->rsrc[0] == 0) {
-            assertFailed((s8 *) D_0053A720, (s8 *) D_0053A5B8, 963);
+            assertFailed((s8 *) D_0053A720, (s8 *) gtestSourceFileName, 963);
         }
         if (mapObject->rsrc[1] == 0) {
-            assertFailed((s8 *) D_0053A740, (s8 *) D_0053A5B8, 964);
+            assertFailed((s8 *) D_0053A740, (s8 *) gtestSourceFileName, 964);
         }
         if (collisionLoaded == 0) {
-            assertFailed((s8 *) D_0053A760, (s8 *) D_0053A5B8, 965);
+            assertFailed((s8 *) D_0053A760, (s8 *) gtestSourceFileName, 965);
         }
         mapObject->scale.x = 1.0f;
         mapObject->scale.y = 1.0f;
@@ -1085,7 +1192,7 @@ typedef struct GtestActorRecord {
 } GtestActorRecord;
 
 void quadVertexSlotReset(GtestActorRecord *rec);
-int func_00245C70(GtestActorRecord *rec, GtestTransform *info);
+int GtestActorStep(struct GtestActorRecord *rec, struct GtestTransform *info);
 int XenoActorAttachChildToJoint(XenoActor *parent, XenoActor *child, int joint);
 
 #define GTEST_ACTOR(handle) ((XenoActor *) (handle))
@@ -1137,19 +1244,19 @@ void GtestMultiActorMain(void) {
 
     mapActor = XenoActorAlloc();
     if (mapActor == 0) {
-        assertFailed(D_0053A6B8, D_0053A5B8, 1164);
+        assertFailed(D_0053A6B8, gtestSourceFileName, 1164);
     }
     mapActor->rsrc[0] = xglCdReadFileAtCursor(&loadCursor, D_0053A9A0);
     mapActor->rsrc[1] = xglCdReadFileAtCursor(&loadCursor, D_0053A9C0);
     unduLoaded = xglCdReadFileAtCursor(&loadCursor, D_0053A9E0);
     if (mapActor->rsrc[0] == 0) {
-        assertFailed(D_0053A720, D_0053A5B8, 1169);
+        assertFailed(D_0053A720, gtestSourceFileName, 1169);
     }
     if (mapActor->rsrc[1] == 0) {
-        assertFailed(D_0053A740, D_0053A5B8, 1170);
+        assertFailed(D_0053A740, gtestSourceFileName, 1170);
     }
     if (unduLoaded == 0) {
-        assertFailed(D_0053A760, D_0053A5B8, 1171);
+        assertFailed(D_0053A760, gtestSourceFileName, 1171);
     }
     mapActor->scale.x = 1.0f;
     mapActor->scale.y = 1.0f;
@@ -1195,6 +1302,7 @@ void GtestMultiActorMain(void) {
                                         (loadCursor = cursorResult, k + 1));
         }
         /* Called as a void function: the result is unused and v0 stays free after the call. */
+        /* kept: the call goes through a void-returning pointer, which decides the emitted register use. */
         ((void (*)(ActorPairRecord *, s32)) XenoActorEnableAndSetMode)((ActorPairRecord *) &actorRecords[i], 1);
     }
 
@@ -1220,7 +1328,7 @@ void GtestMultiActorMain(void) {
             gifStatus.decreaseGate = 0;
             GtestTransformUpdateFromPad(&sceneInfo);
             for (i = 0; i < 4; i++) {
-                func_00245C70(&actorRecords[i], 0);
+                GtestActorStep(&actorRecords[i], 0);
             }
         } else {
             gifStatus.decreaseGate = 1;
@@ -1249,7 +1357,198 @@ void GtestMultiActorMain(void) {
     xglRenderClearFrame();
 }
 
-INCLUDE_ASM("asm/main/nonmatchings/Gtest", func_00247790);
+typedef struct GtestPathBlock {
+    GtestPaths entries[4];
+} GtestPathBlock;
+
+typedef struct GtestPathPair {
+    GtestPaths entries[2];
+} GtestPathPair;
+
+typedef struct GtestFogColor {
+    DoublewordAlignedVector4 color;
+} GtestFogColor;
+
+typedef struct GtestStartPositions {
+    DoublewordAlignedVector4 entries[2];
+} GtestStartPositions;
+
+void xglCdLoadOverlay(int overlay);
+void pxySetShadowUploadFlag(void);
+void nmlModelSetFogFarDist(float nearDist, float farDist, float density, float ratio);
+void nmlModelSetGlobalFogCol(Vector4 *color);
+
+/*
+ * Test scene: loads the map (rsrc[0], rsrc[1]) and the undulation file from the CD cursor, builds the
+ * scene actor with its four children, then the two ms06 actor records with one child each, and runs the
+ * pad loop until SELECT and START are held and pressed together (restart on a GtestActorStep request).
+ */
+void func_00247790(void) {
+    GtestPaths amuroPaths = *(GtestPaths *) gtestAmuroPaths;
+    GtestPathBlock childPaths = *(GtestPathBlock *) gtestChildPaths;
+    GtestTransform sceneInfo;
+    GtestMapSetup mapSetup;
+    GtestPathPair ms06Paths = *(GtestPathPair *) D_0053AC70;
+    GtestPaths mgPaths = *(GtestPaths *) D_0053AC90;
+    GtestStartPositions startPositions = *(GtestStartPositions *) gtestStartPositions;
+    GtestActorRecord actorRecords[2];
+    GtestFogColor fogColor;
+    char *loadCursor;
+    XglCamera *camera;
+    XenoActor *mapActor;
+    int unduFile;
+    int holdState = 0;
+    unsigned int i;
+    unsigned int childStep;
+    GtestPaths *childPath;
+    GtestPaths *sceneChildPath;
+    XenoActor *childActor;
+    unsigned int childSlot;
+    int cursorResult;
+
+    loadCursor = (char *) 0xE00000;
+    xglCdLoadOverlay(2);
+restart:
+    XenoActorPoolInitDefault();
+    xglStudioReset();
+    setCurrentStudio(0);
+    xglStudioMainCameraInit();
+    camera = xglStudioGetCamera2(0);
+    camera->cameraState = 1;
+    xglCameraSetPadPort(camera, 1);
+
+    mapActor = XenoActorAlloc();
+    if (mapActor == 0) {
+        assertFailed(D_0053A6B8, gtestSourceFileName, 1409);
+    }
+    mapActor->rsrc[0] = xglCdReadFileAtCursor((s32 *) &loadCursor, D_0053ACC0);
+    mapActor->rsrc[1] = xglCdReadFileAtCursor((s32 *) &loadCursor, D_0053ACE0);
+    unduFile = xglCdReadFileAtCursor((s32 *) &loadCursor, D_0053AD00);
+    if (mapActor->rsrc[0] == 0) {
+        assertFailed(D_0053A720, gtestSourceFileName, 1420);
+    }
+    if (mapActor->rsrc[1] == 0) {
+        assertFailed(D_0053A740, gtestSourceFileName, 1421);
+    }
+    if (unduFile == 0) {
+        assertFailed(D_0053A760, gtestSourceFileName, 1422);
+    }
+    mapActor->scale.x = 1.0f;
+    mapActor->scale.y = 1.0f;
+    mapActor->scale.z = 1.0f;
+    sceneChildPath = childPaths.entries;
+    XenoActorRebuildBuffers(mapActor);
+    mapCollisionInit(unduFile);
+    func_002A70E8((MapCollisionObject *) &mapSetup);
+    mapSetup.mode = 2;
+
+    GtestTransformInit(&sceneInfo);
+    sceneInfo.actor = XenoActorAlloc();
+    cursorResult = GtestLoadActorFiles(sceneInfo.actor, &amuroPaths, (s32) loadCursor);
+    {
+        XenoActor *sceneActor = sceneInfo.actor;
+        short shadowKind = 9;
+        loadCursor = (char *) cursorResult;
+        /* kept: the float stores go through a union view (plain float stores are NOTSTRICT). */
+        ((union { float v; } *) &sceneActor->position.z)->v = 10.0f;
+        sceneActor->shadowKind = shadowKind;
+    }
+    ((union { float v; } *) &sceneInfo.actor->scale.x)->v = 1.0f;
+    ((union { float v; } *) &sceneInfo.actor->scale.y)->v = 1.0f;
+    sceneInfo.actor->scale.z = 1.0f;
+
+    for (i = 0; i < 4; i++) {
+        int cursorIn;
+        childActor = XenoActorAlloc();
+        cursorIn = (s32) loadCursor;
+        sceneInfo.cleared[i] = (s32) childActor;
+        cursorResult = GtestLoadActorFiles(childActor, sceneChildPath++, cursorIn);
+        XenoActorAttachChildToJoint(sceneInfo.actor, GTEST_ACTOR(sceneInfo.cleared[i]),
+                                    (loadCursor = (char *) cursorResult, i + 1));
+    }
+    XenoActorEnableAndSetModeGroup((s32 *) &sceneInfo, 0);
+
+    for (i = 0; i < 2; i++) {
+        quadVertexSlotReset(&actorRecords[i]);
+        {
+            int cursorIn;
+            childActor = XenoActorAlloc();
+            cursorIn = (s32) loadCursor;
+            actorRecords[i].actor = childActor;
+            loadCursor = (char *) GtestLoadActorFiles(childActor, &ms06Paths.entries[i], cursorIn);
+        }
+        GtestRandomYawVector(&actorRecords[i].vectorB, &actorRecords[i].vectorA, 0.2f);
+        func_002A70E8((MapCollisionObject *) &actorRecords[i].setup);
+        actorRecords[i].setup.mode = 2;
+        __asm__ __volatile__("lq $2, %1\n"
+                             "sq $2, %0\n"
+                             :
+                             : "m"(*(Vector4 *) &actorRecords[i].position),
+                               "m"(*(const Vector4 *) &startPositions.entries[i])
+                             : "$2", "memory");
+        childPath = &mgPaths;
+        childSlot = 0;
+        for (childStep = 0; childStep < 1; childStep++, childSlot++) {
+            int cursorIn;
+            childActor = XenoActorAlloc();
+            cursorIn = (s32) loadCursor;
+            actorRecords[i].children[childSlot] = (s32) childActor;
+            cursorResult = GtestLoadActorFiles(childActor, childPath++, cursorIn);
+            XenoActorAttachChildToJoint(actorRecords[i].actor, GTEST_ACTOR(actorRecords[i].children[childSlot]),
+                                        (loadCursor = (char *) cursorResult, childStep + 1));
+        }
+        ((void (*)(ActorPairRecord *, s32)) XenoActorEnableAndSetMode)((ActorPairRecord *) &actorRecords[i],
+                                                                       1);
+    }
+
+    while ((PadData[0].heldAndPressed & 0x08000100) != 0x08000100) {
+        pxyEnableFlag8();
+        pxySetHeaderScanEnabled(1);
+        gRenderStateBlock[24] = func_00245470;
+        gtestLightSetDefault();
+        pxySetShadowUploadFlag();
+        fogColor = *(GtestFogColor *) gtestFogColorDefault;
+        nmlModelSetFogFarDist(16.0f, 150.0f, 0.1f, 0.25f);
+        nmlModelSetGlobalFogCol((Vector4 *) &fogColor.color);
+        if (holdState == 1) {
+            XenoActorSetHoldFlag();
+        } else {
+            XenoActorClearHoldFlag();
+        }
+        if (holdState == 2) {
+            holdState = 1;
+        }
+        if (PadData[0].pressed & 0x1000) {
+            holdState = (holdState != 1);
+        }
+        if (PadData[0].repeated & 0x4000) {
+            holdState = 2;
+        }
+        if (holdState != 1) {
+            gifStatus.decreaseGate = 0;
+            GtestTransformUpdateFromPad(&sceneInfo);
+            for (i = 0; i < 2; i++) {
+                if (GtestActorStep(&actorRecords[i], &sceneInfo)) {
+                    goto restart;
+                }
+            }
+        } else {
+            gifStatus.decreaseGate = 1;
+        }
+        if (PadData[0].pressed & 1) {
+            gRenderStateBlock[24] = func_00245470;
+            D_00550D48 = 160;
+        }
+        studioCameraAt(&camera, 0);
+        GtestStudioUpdate(&sceneInfo, camera);
+        XenoActorDoit();
+        XenoActorDisp();
+        xglSleep();
+    }
+    gRenderStateBlock[24] = 0;
+    XenoActorReleaseAll();
+    xglRenderClearFrame();
+}
 
 /* .sdata: written by func_00247790; the empty name the file-name tests compare with. */
 int D_00550D48 = 0;

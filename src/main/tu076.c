@@ -226,7 +226,7 @@ typedef struct DispModel {
     s32 drawHandle;             /* +0x30: released with func_0027AC90, then set to -1 */
     s32 displayEntryKey;        /* +0x34: looked up with RgDispModelFindByKey */
     unsigned char unmodeled_38[0x50 - 0x38];
-    unsigned char unk_50[0x150 - 0x50]; /* +0x50: an address passed to func_00284F50 */
+    unsigned char unk_50[0x150 - 0x50]; /* +0x50: an address passed to motionProbeTest */
     DispModelTail tail;                 /* +0x150 */
 } DispModel;
 
@@ -239,11 +239,11 @@ typedef struct DispModelEntry {
 } DispModelEntry;
 
 DispModel *RgDispModelNextByKind(s32 type, DispModel *previous);
-s32 func_00284F50(DispModelState *modelState, void *area, float scale);
+s32 motionProbeTest(DispModelState *modelState, void *area, float scale);
 void sbNativeHandlerMessagePost(s32 a, s32 b, s32 key);
 DispModelEntry *RgDispModelFindByKey(s32);
 
-/* Update callback of spawnMotionActorCreate objects: scans kind-7 slot objects and starts func_00284F50 probes, scale 5.0 when flag 0x100 is set. */
+/* Update callback of spawnMotionActorCreate objects: scans kind-7 slot objects and starts motionProbeTest probes, scale 5.0 when flag 0x100 is set. */
 void spawnMotionActorUpdate(SpawnActor *spawnActor) {
     DispModelTail *modelTail;
     DispModel *displayModel;
@@ -277,7 +277,7 @@ void spawnMotionActorUpdate(SpawnActor *spawnActor) {
         } else {
             scale = 1.0f;
         }
-        if (func_00284F50(displayModel->modelState, displayModel->unk_50, scale) != 0) {
+        if (motionProbeTest(displayModel->modelState, displayModel->unk_50, scale) != 0) {
             if (displayModel == ownerModel) {
                 displayModel->unk_08 |= 2;
             }

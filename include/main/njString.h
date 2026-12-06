@@ -51,16 +51,18 @@ typedef struct NjString {
     s32 layoutCount;                    /* 0x24 */
     s32 layoutLimit;                    /* 0x28 */
     unsigned char *nextText;            /* 0x2C text after the last line break njStringLayoutLine laid out */
-    unsigned char unmodeled_30[0x38 - 0x30];
+    f32 originX;                        /* 0x30 pen origin of the last draw */
+    f32 originY;                        /* 0x34 */
     struct NjStringIcon icons[NJ_STRING_MAX_ICONS]; /* 0x38 */
     s8 iconCount;                       /* 0xF8 */
     u8 zoomX;                           /* 0xF9 default "$zoom" x, two decimal digits */
     u8 zoomY;                           /* 0xFA default "$zoom" y */
-    unsigned char unmodeled_FB[0xFC - 0xFB];
+    u8 lineCount;                       /* 0xFB lines in the text at layoutLimit */
     s32 wordFC;                         /* 0xFC */
     s16 visibleLineSpan;                /* 0x100 lines shown after firstVisibleLine */
     s16 currentLine;                    /* 0x102 line being laid out; the line count after a layout */
     s16 firstVisibleLine;               /* 0x104 */
+    s16 layoutFirstVisibleLine;         /* 0x106 firstVisibleLine the layout was last built for; 255 = never laid out */
 } NjString;
 
 

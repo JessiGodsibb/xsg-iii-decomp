@@ -1,7 +1,10 @@
 #include "common.h"
 #include "shared.h"
 
-/* Doubleword constants read by func_00269280 (asm). */
+/* One value of the scratchpad block at 0x70000000 (the effect work area). */
+#define SEF_SCRATCHPAD(type, offset) (*(type *) (0x70000000 + (offset)))
+
+/* Doubleword constants read by followSlotTagsDraw (asm). */
 const unsigned long D_00530E90 = 0x61447C0CUL;
 
 const unsigned long D_00530E98 = 0x6030A00CUL;
@@ -93,7 +96,96 @@ void followSlotsUpdate(void) {
     }
 }
 
-INCLUDE_ASM("asm/main/nonmatchings/tu274", func_00269280);
+typedef struct {
+    u8 bytes[4];
+} UnalignedWord;
+
+typedef struct {
+    u8 bytes[3];
+} UnalignedTriple;
+
+extern s32 D_005508B0[];
+extern s32 D_005508B8[];
+extern unsigned char D_0055B220[16];
+extern unsigned char D_0055B230[32];
+s32 movieGetCurrentIndex(void);
+s32 fractionSquareTo30(f32 *value);
+u8 fractionInvSquareTo128(f32 *value);
+u8 followBlendPulse(f32 *value);
+void textCopyTagValue(u8 *dst, FollowSlot *followSlot);
+void xglFontPrintExtFunc(s32 unused, void *callback, s32 *buffer);
+void xglFontPrint(s32 x, s32 y, s32 color, u8 *pad);
+void scratchBatchQueueCallback(void (*callback)(void), s32 queuedArg);
+extern void singletonBackdropPacketSend();
+extern void textTagQueueAlphaTest();
+
+typedef union {
+    UnalignedWord word;
+    UnalignedTriple triple;
+} ScratchBytes;
+
+/* Draws the text tag of every bound follow slot whose bind time lies in [firstTime, lastTime]: the tag text
+ * at the slot's position and, for the owner of the current movie, its own tag. */
+void followSlotTagsDraw(u32 firstTime, u32 lastTime) {
+    FollowSlot *followSlot;
+    s32 followSlotNumber;
+    s32 squareValue;
+
+    followSlot = gFollowSlots;
+    for (followSlotNumber = 7; followSlotNumber >= 0; followSlotNumber--, followSlot++) {
+        if ((followSlot->bindTime == 0) || (followSlot->bindTime < firstTime) ||
+            (lastTime < followSlot->bindTime) || (followSlot->active == 0)) {
+            continue;
+        }
+        {
+            f32 *scaledPosition = (f32 *) D_0055B220;
+            s32 *gsPosition = (s32 *) D_0055B230;
+            u8 *scratch;
+            u8 *scratchTriple = &SEF_SCRATCHPAD(u8, 0x4);
+            f32 *ownerFloats;
+            UnalignedTriple *tripleSource = (UnalignedTriple *) D_005508B0;
+            f32 *blend = &followSlot->blend;
+            scratch = &SEF_SCRATCHPAD(u8, 0x0);
+
+            ownerFloats = (f32 *) followSlot->owner;
+            scaledPosition[0] = (f32) (s32) (((f32 *) followSlot->source)[0] * ownerFloats[4]);
+            gsPosition[0] = (s32) scaledPosition[0];
+            scaledPosition[1] = (f32) (s32) (((f32 *) followSlot->source)[1] * ownerFloats[5]);
+            gsPosition[1] = (s32) scaledPosition[1];
+            squareValue = fractionSquareTo30(blend);
+            scratch = &SEF_SCRATCHPAD(u8, 0x0);
+            gsPosition[0] = gsPosition[0] + squareValue;
+            scaledPosition[1] = scaledPosition[1] + 4.0f;
+            ((ScratchBytes *) scratch)->word = *(UnalignedWord *) &D_00530E90;
+            ((&SEF_SCRATCHPAD(ScratchBytes, 0x4)))->triple = *tripleSource;
+            scratch[7] = fractionInvSquareTo128(blend);
+            textCopyTagValue(scratch + 8, followSlot);
+            if (followSlot->owner->handle == movieGetCurrentIndex()) {
+                xglFontPrintExtFunc(0, singletonBackdropPacketSend, gsPosition);
+            }
+            xglFontPrint(gsPosition[0] + 19, gsPosition[1], 0xFFFFFF, scratch);
+            scratchBatchQueueCallback(textTagQueueAlphaTest, scaledPosition);
+            if (followSlot->owner->handle != movieGetCurrentIndex()) {
+                continue;
+            }
+            {
+                u8 *scratch = &SEF_SCRATCHPAD(u8, 0x0);
+                u8 *scratchTriple = &SEF_SCRATCHPAD(u8, 0x4);
+
+                *(UnalignedWord *) scratch = *(UnalignedWord *) &D_00530E98;
+                ((ScratchBytes *) scratchTriple)->triple = *(UnalignedTriple *) D_005508B8;
+                scratch[7] = followBlendPulse(blend);
+                xglFontPrint(gsPosition[0] + 19, gsPosition[1], 0xFFFFFF, scratch);
+            }
+            gsPosition[0] = (gsPosition[0] << 4) + 0x7130;
+            gsPosition[1] = (gsPosition[1] << 4) + 0x7200;
+            gsPosition[4] =
+                ((s32) (((f32 *) followSlot->source)[2] * ((f32 *) followSlot->owner)[4]) << 4) + 0x7000;
+            gsPosition[5] =
+                ((s32) (((f32 *) followSlot->source)[3] * ((f32 *) followSlot->owner)[5]) << 4) + 0x7200;
+        }
+    }
+}
 
 void slotBindOwner(FollowedObject *owner, u32 bindTime) {
     FollowSlot *followSlot;
@@ -136,12 +228,12 @@ FollowSlot *followSlotFindByBindTime(s32 bindTime) {
 
 s32 xglStringCompareUntilEnd(signed char *leftName, signed char *rightName);
 FollowSlot *followSlotFindByKeyText();
-
 /* First bound slot whose bindTime + 2 matches the key under xglStringCompareUntilEnd (a text
  * compare, 0 when equal); returns the slot's address, or 0. slotAnyActive calls it
  * with no argument (K&R definition, kept). */
 FollowSlot *followSlotFindByKeyText(key)
 s32 key;
+
 {
     FollowSlot *followSlot;
     s32 followSlotNumber;
@@ -246,10 +338,10 @@ s32 followSlotPositionGet(f32 *screenPosition, s32 ownerHandle) {
     return 1;
 }
 
-/* Items read by func_00269280 (asm) only. */
-s32 D_005508B0 = 0x1440F;
+/* Items read by followSlotTagsDraw (asm) only. */
+s32 D_005508B0[1] = { 0x1440F };
 
-s32 D_005508B8 = 0x1480F;
+s32 D_005508B8[1] = { 0x1480F };
 
 unsigned char D_0055B220[16];
 unsigned char D_0055B230[32];

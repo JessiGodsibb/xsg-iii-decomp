@@ -227,7 +227,7 @@ void *textCmdWait(f32 *cmdArgs) {
 }
 
 void textSetupSlotBlock(s32 actorSlotA, s32 actorSlotB);
-s32 func_0025D518(s32, s32);
+s32 battleChatterPlay(s32, s32);
 void textSubmitRandomClearA(s32 actorSlotA, s32 actorSlotB);
 s32 textSubmitBattleModeLine();
 void stateSetModeAndMark(s32 mode);
@@ -235,7 +235,7 @@ void stateSetModeAndMark(s32 mode);
 void textResetSubsystems(void) {
     textSetupSlotBlock(0, 0);
     textSubmitRandomClearA(0, 0);
-    func_0025D518(0, 0);
+    battleChatterPlay(0, 0);
     stateSetModeAndMark(0);
     textSubmitBattleModeLine();
 }
@@ -431,7 +431,7 @@ extern TextStateEntry *D_003E0D40[];
 extern TextStateEntry *D_003E0D50[];
 
 /* Submits an index entry when textCanPlayIndex(actorSlotB) allows it, otherwise a fixed list picked by the actor slot. */
-void func_0025CD08(s32 actorSlotA, s32 actorSlotB) {
+void textSubmitIndexOrRandomEntry(s32 actorSlotA, s32 actorSlotB) {
     if (textCanPlayIndex(actorSlotB)) {
         textSubmitIndexEntry(actorSlotA, actorSlotB);
         return;
@@ -477,7 +477,7 @@ void cameraValueSelect(void *table, s32 index, s32 count);
 
 /* Builds two camera-table vectors from D_003E0FE0 and D_003E0FF0 (x and y flipped when sinf of the first actor's y is
    negative), sets the camera tables and enters phase 1. */
-void func_0025CE58(void) {
+void battleCameraResetFacing(void) {
     DoublewordAlignedVector4 firstVector;
     DoublewordAlignedVector4 secondVector;
     extern void battleSetPhase();
@@ -561,7 +561,7 @@ extern TextStateEntry *D_003E1A70[];
 
 /* Band entry for one slot: textSubmitBandEntry1500 when textCanPlayIndex allows it, else a list keyed by the last target
    and the slot side. */
-void func_0025D0B8(s32 actorSlot) {
+void textSubmitBandEntryWithFallback1500(s32 actorSlot) {
     if (textCanPlayIndex(actorSlot)) {
         textSubmitBandEntry1500(actorSlot);
         return;
@@ -578,7 +578,7 @@ extern TextStateEntry *D_003E1C50[];
 
 /* Band entry for one slot: textSubmitBandEntry1830 when textCanPlayIndex allows it, else a list keyed by the last target
    and the slot side. */
-void func_0025D130(s32 actorSlot) {
+void textSubmitBandEntryWithFallback1830(s32 actorSlot) {
     if (textCanPlayIndex(actorSlot)) {
         textSubmitBandEntry1830(actorSlot);
         return;
@@ -644,7 +644,7 @@ void cameraBlendSet(f32 scale, s32 mode, s32 index);
 
 /* Scene camera and phase setup: clears the camera tables, applies the two vector sets for slots 0 and 30 (5 items each)
    and the 1.134 scale, then enters phase 1. */
-void func_0025D2D8(void) {
+void battleCameraSetupSpecialMove(void) {
     extern void battleSetPhase();
 
     cameraTablesClear();

@@ -3,9 +3,7 @@
 #include "shared.h"
 
 /* Read-only data of the asm functions of this file, in address order. */
-const char D_00530E70[8] = "Dmy3";
-
-INCLUDE_ASM("asm/main/nonmatchings/tu253", func_00262278);
+const char gSegmentDebugTag[8] = "Dmy3";
 
 typedef int s32;
 
@@ -23,6 +21,73 @@ typedef struct SegmentTable {
     u8 unmodeled_15[0xB];
     Vector4 points[1]; /* 0x20, more rows follow */
 } SegmentTable;
+
+typedef enum SegmentState {
+    SEGMENT_STATE_BUILD = 2,
+    SEGMENT_STATE_PRINT = 131
+} SegmentState;
+
+void xglFontDebugPrintAt(s32 x, s32 y, const char *text);
+
+typedef struct SegmentPointCell {
+    s32 value;
+} SegmentPointCell;
+
+/* A sampled row written through a union of its vector and words (alias set 0). */
+typedef union SegmentRow {
+    Vector4 vector;
+    s32 words[4];
+} SegmentRow;
+
+/* Builds the sampled rows when state is 2, prints the debug tag when state is 131, then marks an open (1) or closed (2) path. */
+void segmentTableSelect(SegmentTable *table) {
+    s32 rowIndex;
+    s32 sampleStep;
+    SegmentTable *source;
+    s32 tableState;
+
+    ((SegmentPointCell *) &gSegmentPointTable)->value = (s32) table;
+    if (*(SegmentState *) &table->state == SEGMENT_STATE_BUILD) {
+        rowIndex = 1;
+        if ((s32) table->highKey > 0) {
+            source = (SegmentTable *) gSegmentPointTable;
+            do {
+                sampleStep = source->rowStep - 1;
+                ((SegmentRow *) table->points)[rowIndex].vector = source->points[rowIndex * sampleStep];
+                rowIndex++;
+            } while ((s32) source->highKey >= rowIndex);
+        }
+        table->count = rowIndex;
+        table->state = 131;
+    }
+    tableState = table->state;
+    if (tableState == 131) {
+        xglFontDebugPrintAt(420, 350, gSegmentDebugTag);
+        table = (SegmentTable *) gSegmentPointTable;
+    }
+    if (table->kind == 0) {
+        Vector4 *rows = (Vector4 *) table;
+        Vector4 *last;
+
+        tableState = table->count;
+        tableState <<= 4;
+        last = (Vector4 *) (tableState + (s32) rows);
+
+        if (rows[2].x == last[1].x && rows[2].y == last[1].y) {
+            f32 startZ = rows[2].z;
+            /* kept: the empty do/while(0) decides the emitted order */
+            do {
+            } while (0);
+            if (startZ == last[1].z) {
+                table->kind = 2;
+            } else {
+                table->kind = 1;
+            }
+        } else {
+            table->kind = 1;
+        }
+    }
+}
 
 void *memset(void *destination, int value, unsigned int size);
 void xglVectorScaleXYZ(Vector4 *scaledVector, const Vector4 *vector, float scale);
@@ -124,9 +189,9 @@ s32 segmentSplineSample(Vector4 *outPoint, f32 key) {
 }
 
 void xglPointClampToSegment(Vector4 *out, const Vector4 *a, const Vector4 *b, Vector4 *point);
-void func_00262970(Vector4 *point);
+void segmentRecordSetPoint(Vector4 *point);
 void segmentKeepTwoNearest(Vector4 *source, s32 index, f32 distance);
-s32 func_00262AD0(void *self, s32 first, s32 second);
+s32 segmentEndpointKey(f32 *result, s32 which, s32 allowEnd);
 float xglPointLength(Vector4 *a, Vector4 *b);
 
 typedef struct SegmentTableView {
@@ -140,7 +205,7 @@ typedef struct SegmentTableView {
     Vector4 points[1]; /* 0x20, more rows follow */
 } SegmentTableView;
 
-/* Projects point onto each segment of the table (distance kept by segmentKeepTwoNearest), then returns func_00262AD0's result for the three (first, second) pairs. */
+/* Projects point onto each segment of the table (distance kept by segmentKeepTwoNearest), then returns segmentEndpointKey's result for the three (first, second) pairs. */
 s32 func_002626D0(void *self, Vector4 *point) {
     Vector4 closestPoint;
     s32 lastRow;
@@ -148,20 +213,20 @@ s32 func_002626D0(void *self, Vector4 *point) {
     float segmentDistance;
 
     lastRow = ((SegmentTableView *) gSegmentPointTable)->count - 1;
-    func_00262970(point);
+    segmentRecordSetPoint(point);
     for (i = 1; i <= lastRow; i++) {
         xglPointClampToSegment(&closestPoint, &((Vector4 *) gSegmentPointTable)[i + 1],
                       &((Vector4 *) gSegmentPointTable)[i + 2], point);
         segmentDistance = xglPointLength(&closestPoint, point);
         segmentKeepTwoNearest(&closestPoint, i, segmentDistance);
     }
-    if (func_00262AD0(self, 0, 0)) {
+    if (segmentEndpointKey(self, 0, 0)) {
         return 1;
     }
-    if (func_00262AD0(self, 1, 0)) {
+    if (segmentEndpointKey(self, 1, 0)) {
         return 1;
     }
-    return func_00262AD0(self, 0, 1) != 0;
+    return segmentEndpointKey(self, 0, 1) != 0;
 }
 
 void xglVectorLength(float *destination, const Vector4 *vector);
@@ -216,19 +281,20 @@ float segmentRatioToEnd(Vector4 *origin, Vector4 *end, Vector4 *testPoint) {
     return distanceToTest / distanceToEnd;
 }
 
-INCLUDE_ASM("asm/main/nonmatchings/tu253", func_00262970);
-
-extern unsigned int D_003E3E50[20];
+extern unsigned int gSegmentBandSearch[20];
 
 typedef struct PlanarNormal {
-    f32 x;                          /* 0x0 */
-    s32 y;                          /* 0x4 */
-    f32 z;                          /* 0x8 */
-    f32 w;                          /* 0xC */
+    f32 x; /* 0x0 */
+    union {
+        s32 word;
+        f32 value;
+    } y;   /* 0x4 */
+    f32 z; /* 0x8 */
+    f32 w; /* 0xC */
 } PlanarNormal;
 
 typedef struct SegmentRecord {
-    Vector4 point;        /* 0x00 */
+    Vector4 point;       /* 0x00 */
     PlanarNormal normal; /* 0x10 */
     u8 unmodeled_20[4];
     union {
@@ -238,16 +304,40 @@ typedef struct SegmentRecord {
     union {
         u16 value;
         s16 signedValue;
-    } sentinel26;    /* 0x26 */
-    f32 sentinel28;  /* 0x28 */
-    f32 sentinel2c;  /* 0x2C */
-    Vector4 slot[2]; /* 0x30 */
-    u8 unmodeled_50[0x60];
+    } sentinel26;        /* 0x26 */
+    f32 sentinel28;      /* 0x28 */
+    f32 sentinel2c;      /* 0x2C */
+    Vector4 slot[2];     /* 0x30 */
+    Vector4 edgeStart;   /* 0x50 */
+    Vector4 edgeEnd;     /* 0x60 */
+    Vector4 startNormal; /* 0x70 */
+    Vector4 endNormal;   /* 0x80 */
+    Vector4 hitPoint;    /* 0x90 */
+    Vector4 probePoint;  /* 0xA0 */
 } SegmentRecord;
+
+/* Resets the shared segment record around point: the planar normal (x, 0, z, 1) and the two nearest-distance
+ * sentinels (9999, index -1). */
+void segmentRecordSetPoint(Vector4 *point) {
+    SegmentRecord *record = (SegmentRecord *) gSegmentBandSearch;
+    PlanarNormal *normal;
+
+    memset(record, 0, sizeof(SegmentRecord));
+    record->point = *point;
+    normal = &record->normal;
+    normal->x = point->x;
+    normal->y.word = 0;
+    normal->z = point->z;
+    normal->w = 1.0f;
+    record->sentinel2c = 9999.0f;
+    record->sentinel26.value = -1;
+    record->sentinel28 = 9999.0f;
+    record->sentinel24.value = -1;
+}
 
 /* Keeps the two smallest distances (sentinel28 first, sentinel2c second) with their indices and source points. */
 void segmentKeepTwoNearest(Vector4 *sourcePoint, s32 sourceRow, f32 distance) {
-    SegmentRecord *nearestRecord = (SegmentRecord *) D_003E3E50;
+    SegmentRecord *nearestRecord = (SegmentRecord *) gSegmentBandSearch;
     u16 previous;
 
     if (nearestRecord->sentinel2c < distance) {
@@ -268,9 +358,125 @@ void segmentKeepTwoNearest(Vector4 *sourcePoint, s32 sourceRow, f32 distance) {
     nearestRecord->sentinel26.value = previous;
 }
 
-INCLUDE_ASM("asm/main/nonmatchings/tu253", func_00262AD0);
-
+float segmentRatioToEnd(Vector4 *origin, Vector4 *end, Vector4 *testPoint);
 s32 xglVectorNormal();
+s32 segmentVertexNormal(Vector4 *outPoint, s32 rowIndex);
+s32 segmentPlanarNormalXZ(PlanarNormal *segmentNormal, s32 segmentRow);
+extern unsigned int gSegmentBandLow[4];
+extern unsigned int D_003E3EE0[4];
+extern unsigned int gSegmentBandVertices[12];
+extern unsigned int gSegmentBandKey[4];
+
+/* Copies the planar part of source (x and z) into destination as a point (y 0, w 1). */
+static inline void segmentPlanarPoint(Vector4 *destination, const Vector4 *source) {
+    destination->x = source->x;
+    destination->y = 0;
+    destination->z = source->z;
+    destination->w = 1.0f;
+}
+
+/* Band test of one axis: the probe key lies between the start key and the end key, in either order. */
+static inline s32 segmentInsideBand(f32 *low, f32 *key, f32 *band, s32 axis) {
+    if ((low[axis] <= key[axis] && key[axis] <= band[axis]) ||
+        (band[axis] <= key[axis] && key[axis] <= low[axis])) {
+        return 1;
+    }
+    return 0;
+}
+
+/* Computes the key of the segment table at endpointIndex (0 or 1): the ratio along the edge between rows
+ * previousRow and row, mapped between the start and end keys and clamped to them. Returns 0 when no edge is
+ * crossed and allowEnd is 0; returns 1 once *result is set. */
+s32 segmentEndpointKey(f32 *result, s32 endpointIndex, s32 allowEnd) {
+    SegmentRecord *record = (SegmentRecord *) gSegmentBandSearch;
+    s32 row;
+    s32 previousRow;
+    s32 normalFound[2];
+    Vector4 hitDirection;
+    Vector4 edgeDirection;
+    f32 delta[2];
+    s32 inside;
+    s32 found;
+    s32 axis;
+    f32 ratio;
+    Vector4 *edgeStart = &record->edgeStart;
+    Vector4 *edgeEnd = &record->edgeEnd;
+    Vector4 *normal;
+    Vector4 *probeDest;
+    f32 *startKey;
+    s32 startOffset;
+    s32 endOffset;
+    f32 *endKey;
+
+    row = ((s16 *) &record->sentinel24.signedValue)[endpointIndex];
+    previousRow = row - 1;
+    segmentPlanarPoint(edgeStart, &((SegmentTable *) gSegmentPointTable)->points[previousRow]);
+    segmentPlanarPoint(edgeEnd, &((SegmentTable *) gSegmentPointTable)->points[row]);
+    normal = &record->startNormal;
+    normalFound[0] = segmentVertexNormal(normal, previousRow);
+    if (normalFound[0] == 0) {
+        segmentPlanarNormalXZ((PlanarNormal *) normal, row);
+    }
+    normal = &record->endNormal;
+    normalFound[1] = segmentVertexNormal(normal, row);
+    if (normalFound[1] == 0) {
+        segmentPlanarNormalXZ((PlanarNormal *) normal, row);
+    }
+    if (normalFound[1] == 0 && normalFound[0] == 0) {
+        Vector4 *probeTarget = &record->probePoint;
+        Vector4 *slotBase = record->slot;
+        segmentPlanarPoint(probeTarget, &slotBase[endpointIndex]);
+        ratio = segmentRatioToEnd(edgeStart, edgeEnd, probeTarget);
+    } else {
+        Vector4 *hitRow = (Vector4 *) D_003E3EE0;
+        Vector4 *rowStart = hitRow - 4;
+        Vector4 *rowEnd = hitRow - 3;
+        Vector4 *hitProbe;
+
+        if (func_002627C0(hitRow, rowStart, hitRow - 2, rowEnd, hitRow - 1) == 0) {
+            return 0;
+        }
+        segmentVectorSub(&hitDirection, hitRow - 8, hitRow);
+        xglVectorNormal(&hitDirection, &hitDirection);
+        hitProbe = hitRow + 1;
+        segmentVectorSub(&edgeDirection, rowEnd, rowStart);
+        xglVectorNormal(&edgeDirection, &edgeDirection);
+        found = func_002627C0(hitProbe, hitRow, &hitDirection, rowStart, &edgeDirection);
+        inside = 0;
+        if (found != 0) {
+            delta[0] = __builtin_fabsf(rowStart->x - rowEnd->x);
+            delta[1] = __builtin_fabsf(rowStart->z - rowEnd->z);
+            axis = 0;
+            if (!(delta[1] < delta[0])) {
+                axis = 2;
+            }
+            inside = segmentInsideBand((f32 *) gSegmentBandLow, (f32 *) gSegmentBandKey, (f32 *) gSegmentBandVertices, axis);
+        }
+        if (inside == 0) {
+            if (allowEnd == 0) {
+                return 0;
+            }
+            probeDest = (Vector4 *) gSegmentBandKey;
+            segmentPlanarPoint(probeDest, &((Vector4 *) gSegmentBandKey - 7)[endpointIndex]);
+            ratio = segmentRatioToEnd((Vector4 *) gSegmentBandKey - 5, (Vector4 *) gSegmentBandKey - 4, probeDest);
+        } else {
+            ratio = segmentRatioToEnd((Vector4 *) gSegmentBandLow, (Vector4 *) gSegmentBandLow + 1,
+                                      (Vector4 *) gSegmentBandLow + 5);
+        }
+    }
+    endOffset = row * 16 + 0x2C;
+    startOffset = previousRow * 16 + 0x2C;
+    endKey = (f32 *) ((char *) gSegmentPointTable + endOffset);
+    startKey = (f32 *) ((char *) gSegmentPointTable + startOffset);
+    *result = (*endKey - *startKey) * ratio + *startKey;
+    if (*result < *startKey) {
+        *result = *startKey;
+    }
+    if (*endKey < *result) {
+        *result = *endKey;
+    }
+    return 1;
+}
 
 typedef struct SegmentTableAlt {
     s32 count; /* 0x00 */
@@ -345,12 +551,16 @@ s32 segmentVertexNormal(Vector4 *outPoint, s32 rowIndex) {
 /* Output of segmentPlanarNormalXZ: the XZ normal of a segment, stored as x, 0, z, 1. */
 s32 segmentPlanarNormalXZ(PlanarNormal *segmentNormal, s32 segmentRow) {
     /* Kept as an integer offset: the typed row-pointer spellings change the emitted address code. */
-    f32 (*segment)[4] = (f32 (*)[4]) (segmentRow * 0x10 + gSegmentPointTable);
+    f32(*segment)[4] = (f32(*)[4])(segmentRow * 0x10 + gSegmentPointTable);
     f32 direction[4];
     f32 negated_z;
     f32 x;
 
-    __asm__ __volatile__("lqc2 vf20, 0(%0)\n\tlqc2 vf21, 0(%1)\n\tvsub.xyzw vf20, vf20, vf21\n\tsqc2 vf20, 0(%2)" :  : "r"((void *) segment[2]), "r"((void *) segment[1]), "r"(direction) : "memory");
+    __asm__ __volatile__(
+        "lqc2 vf20, 0(%0)\n\tlqc2 vf21, 0(%1)\n\tvsub.xyzw vf20, vf20, vf21\n\tsqc2 vf20, 0(%2)"
+        :
+        : "r"((void *) segment[2]), "r"((void *) segment[1]), "r"(direction)
+        : "memory");
     direction[1] = 0.0f;
     direction[3] = 1.0f;
     xglVectorNormal(&direction[0], &direction[0]);
@@ -358,7 +568,7 @@ s32 segmentPlanarNormalXZ(PlanarNormal *segmentNormal, s32 segmentRow) {
     negated_z = -direction[2];
     segmentNormal->w = 1.0f;
     segmentNormal->z = x;
-    segmentNormal->y = 0;
+    segmentNormal->y.word = 0;
     segmentNormal->x = negated_z;
     return 1;
 }
@@ -383,21 +593,21 @@ void segmentHermitePoint(Vector4 *hermitePoint, const Vector4 *startPoint, const
 }
 
 /* .data: scaffold tables of the asm functions of this file, in address order. */
-unsigned int D_003E3E50[20] = { 0 };
+unsigned int gSegmentBandSearch[20] = { 0 };
 
-unsigned int D_003E3EA0[4] = { 0 };
+unsigned int gSegmentBandLow[4] = { 0 };
 
-unsigned int D_003E3EB0[12] = { 0 };
+unsigned int gSegmentBandVertices[12] = { 0 };
 
 unsigned int D_003E3EE0[4] = { 0 };
 
-unsigned int D_003E3EF0[4] = { 0 };
+unsigned int gSegmentBandKey[4] = { 0 };
 
 extern char D_005508A0[];
-int func_00265CB0();
+int scriptCameraSetOffset();
 
 /* The native table of this module: one row and the null end row (sbNativeOwnerAdd walks 12-byte rows). */
 SbNativeMethod D_003E3F00[2] = {
-    { D_005508A0, func_00265CB0, 2 },
+    { D_005508A0, scriptCameraSetOffset, 2 },
     { 0, 0, 0 },
 };

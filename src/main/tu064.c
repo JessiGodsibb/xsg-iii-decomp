@@ -67,7 +67,7 @@ void gifStateResetTimings(void);
 void func_001BF8F0(void);
 void sbRunThreads(void);
 void mapFlagStepAll(void);
-void func_0027A8C0(void);
+void slotRunCallbacks(void);
 void RgDispModelReleaseAll(void);
 void XenoActorDoit(void);
 void cameraUpdateFrame(void);
@@ -162,7 +162,7 @@ void func_001BB0B8(void) {
     }
     mapFlagStepAll();
     pxyProfileBegin(D_0055096C);
-    func_0027A8C0();
+    slotRunCallbacks();
     timings->aiMs = pxyProfileEndMs(D_0055096C);
     pxyProfileBegin(D_0055098C);
     RgDispModelReleaseAll();

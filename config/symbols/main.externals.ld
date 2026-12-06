@@ -41,7 +41,7 @@ PROVIDE(gSbStudioBlock_2018E8 = 0x00452D40); /* gSbStudioBlock in sef */
 PROVIDE(sefDefaultPoint_205638 = 0x0053EEE0); /* sefDefaultPoint in sef_132 */
 PROVIDE(sefEffectRecords_2002C8 = 0x0055104C); /* sefEffectRecords in sef */
 PROVIDE(sefEffectTallies_201EA0 = 0x0076C000); /* sefEffectTallies in sef */
-PROVIDE(D_004D9D18 = 0x004D9D18); /* tu249 func_00260FD0 gp swc1 into battle_shared battleDataSectionTable (user 2026-11-28) */
+PROVIDE(D_004D9D18 = 0x004D9D18); /* tu249 cameraBlockLoadSources gp swc1 into battle_shared battleDataSectionTable (user 2026-11-28) */
 /* second names for two VU1 microprogram labels: func_001AAA00 (xglPacketMode 3) keeps a separate address load from mode 0 */
 PROVIDE(pxyVu1Mode3Label0CC0 = 0x00000CC0);
 PROVIDE(pxyVu1Mode3Label0CE8 = 0x00000CE8);

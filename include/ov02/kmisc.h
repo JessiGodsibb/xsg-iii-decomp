@@ -11,7 +11,7 @@ typedef struct VectorRows {
     Vector4 current;                    /* +0x00: starts as a copy of the initial vector */
     void *keys;                         /* +0x10 */
     int keyCount;                       /* +0x14 */
-    int unk_18;                         /* +0x18: cleared by vectorRowsInit */
+    float unk_18;                       /* +0x18: cleared by vectorRowsInit */
     float scale;                        /* +0x1C */
     int unk_20;                         /* +0x20: set to 1 by vectorRowsInit */
     unsigned char unk_24[0x30 - 0x24];

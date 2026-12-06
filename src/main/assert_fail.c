@@ -54,18 +54,18 @@ void assertFailed(const char *message, const char *file, int line) {
 
 /* Assertion with a printf-style message (condition, file, line, format, ...): like assertFailed, the original only
  * exits through assertExit. */
-void func_001936A8(const char *condition, const char *file, int line, const char *format, ...)
+void assertFailedWithFormat(const char *condition, const char *file, int line, const char *format, ...)
 {
     assertExit();
 }
 
 /* Debug log with a source position (file, line, format, ...); empty in the retail build. */
-void func_001936F0(const char *file, int line, const char *format, ...)
+void debugLogSourcePosition(const char *file, int line, const char *format, ...)
 {
 }
 
 /* Checked report with a printf-style message (condition, file, line, format, ...); empty in the retail build. */
-void func_00193730(const char *condition, const char *file, int line, const char *format, ...)
+void assertWarnFormatted(const char *condition, const char *file, int line, const char *format, ...)
 {
 }
 

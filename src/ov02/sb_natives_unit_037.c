@@ -159,10 +159,10 @@ int runEffSet(struct SbThread *call)
     return 1;
 }
 
-s32 func_00A9DA28();
+s32 soundCaptionSlotsUpdate();
 /* Wait step for runEffSet: done when no sound slot is busy; until then the scene mask stays set. */
 s32 runEffWait(s32 unused_arg0, s32 *done) {
-    func_00A9DA28();
+    soundCaptionSlotsUpdate();
     if (soundSlotsAllFree() == 0) {
         *done = 1;
     } else {

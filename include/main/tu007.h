@@ -11,6 +11,9 @@
  * mode/actuatorCount, the button halfwords, the analog group, the pressures, the actuators and the axes. */
 typedef struct PadRecord PadRecord;
 
+/* A 128-bit store of the +0x30 analog group. */
+typedef unsigned int PadQuadword __attribute__((mode(TI)));
+
 /* A port record of PadData (0x80 bytes: xglPadRead scales the port index by 128; the object is defined
  * in src/main/xgl_dma.c). xglPadRead's probe state clears each state group with one store of its width:
  * mode/actuatorCount, the button halfwords, the analog group, the pressures, the actuators and the axes. */
@@ -52,6 +55,7 @@ struct PadRecord {
             short verticalPressure;           /* +0x3E */
         };
         unsigned long long directionState;    /* +0x30: the four direction halfwords as one doubleword */
+        PadQuadword analogState;              /* +0x30: the whole analog group */
     };
     union {
         unsigned char pressure[8];     /* +0x40 */
@@ -63,11 +67,18 @@ struct PadRecord {
     unsigned short groupRepeatMask;    /* +0x4C: repeat mask of the button group at +0x68 (func_00186358,
                                           xglPadRead reads it as a halfword) */
     signed char unmodeled_4e;          /* +0x4E: set to -repeatDelay by xglPadSetRepeat */
-    unsigned char unmodeled_4f;        /* +0x4F */
-    unsigned char actuator[2];         /* +0x50: the vibration motors (small, large) the pad vibration drives */
-    unsigned char unmodeled_52[4];     /* +0x52 */
-    unsigned char horizontalDeadZone;  /* +0x56: initialised to 64 by xglPadInitial */
-    unsigned char verticalDeadZone;    /* +0x57: initialised to 64 by xglPadInitial */
+    unsigned char actuatorMode;        /* +0x4F */
+    union {
+        struct {
+            unsigned char actuator[6];     /* +0x50: the vibration motors (small, large) the pad vibration drives */
+            unsigned char horizontalDeadZone;  /* +0x56: initialised to 64 by xglPadInitial */
+            unsigned char verticalDeadZone;    /* +0x57: initialised to 64 by xglPadInitial */
+        };
+        struct {
+            unsigned int actuatorLow;      /* actuator[0..3] */
+            unsigned short actuatorHigh;   /* actuator[4..5] */
+        };
+    };
     unsigned char buttonMap[8];        /* +0x58 */
     unsigned char axisDeadZone[4];     /* +0x60 */
     union {
@@ -83,7 +94,8 @@ struct PadRecord {
     unsigned short groupHeld;          /* +0x68 */
     unsigned short groupPressed;       /* +0x6A */
     unsigned short groupRepeated;      /* +0x6C: the debug menu ORs it into the repeated buttons */
-    unsigned char unmodeled_6E[0x12];
+    unsigned short groupReleased;      /* +0x6E */
+    unsigned char unmodeled_70[0x10];
 };
 
 /* Button bits of the PadRecord button halfwords. */

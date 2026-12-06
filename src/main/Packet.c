@@ -112,7 +112,7 @@ void sceVif1PkTerminate(XglPacket *packet);
 u32 sceVif1PkSize(XglPacket *packet);
 void sceVif1PkReset(XglPacket *packet);
 void FlushCache(int mode);
-void func_001936A8(const char *condition, const char *file, int line, const char *format, ...);
+void assertFailedWithFormat(const char *condition, const char *file, int line, const char *format, ...);
 
 /* The assertion of xglPacketMove: "fPacket<0.99f", "Packet.euc.c" and its EUC-JP message (the packet overflowed). */
 extern const char packetFullCondition[];
@@ -135,7 +135,7 @@ void xglPacketMove(void)
         fPacket = (float) (sceVif1PkSize(pCurrentPacket) << 4)
                   / (float) (pCurrentPacket->limit - pCurrentPacket->buffer);
         if (!(fPacket < PACKET_FULL_RATIO)) {
-            func_001936A8(packetFullCondition, packetSourceFile, PACKET_MOVE_ASSERT_LINE, packetFullMessage);
+            assertFailedWithFormat(packetFullCondition, packetSourceFile, PACKET_MOVE_ASSERT_LINE, packetFullMessage);
         }
     }
     pSendPacket = pCurrentPacket;

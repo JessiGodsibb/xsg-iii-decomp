@@ -142,7 +142,7 @@ typedef struct RgDispModelHeader {
 
 f32 MMathCalcLength(Vector4 *vector);
 f32 UnduCheck(Vector4 *position, Vector4 *direction, void *table);
-void func_00279590(s16 slot, XenoActor *actor, Vector4 *target, u32 flags, f32 scale);
+void pointSegmentInit(s16 slot, XenoActor *actor, Vector4 *target, u32 flags, f32 scale);
 f32 pointSegmentRingLength(s16 slot);
 void slotRecordSetScale(s16 slot, f32 scale);
 RgDispModelHeader *RgDispModelFindByActor(XenoActor *actor);
@@ -226,7 +226,7 @@ void actorPathAdvance(void) {
         Vector4 *pathTarget = &pathRecord->pathTarget;
 
         if (pathRecord->stepIndex == 0) {
-            func_00279590(pathState->pathHandle->slot, pathState->actor, pathTarget, 0x10000011, 0.001f);
+            pointSegmentInit(pathState->pathHandle->slot, pathState->actor, pathTarget, 0x10000011, 0.001f);
             slotRecordSetScale(pathState->pathHandle->slot, 0.2f);
             pathRecord->stepIndex++;
         } else if (pathRecord->stepIndex <= pathRecord->stepCount) {
@@ -244,7 +244,7 @@ void actorPathAdvance(void) {
                 pathState->pathBlock->pathResult = pathValue;
             }
             if (pathRecord->stepIndex == pathRecord->stepCount) {
-                func_00279590(pathState->pathHandle->slot, pathState->actor, 0, 0x1021, 0.0f);
+                pointSegmentInit(pathState->pathHandle->slot, pathState->actor, 0, 0x1021, 0.0f);
                 arrived = 1;
             }
             didStep = 1;
@@ -390,7 +390,7 @@ void actorPathAdvanceNoOrigin(void) {
         Vector4 *pathTarget = &pathRecord->pathTarget;
 
         if (pathRecord->stepIndex == 0) {
-            func_00279590(pathState->slot, pathState->actor, pathTarget, 0x10000011, 0.001f);
+            pointSegmentInit(pathState->slot, pathState->actor, pathTarget, 0x10000011, 0.001f);
             slotRecordSetScale(pathState->slot, 0.2f);
             pathRecord->stepIndex++;
         } else if (pathRecord->stepIndex <= pathRecord->stepCount) {
@@ -405,7 +405,7 @@ void actorPathAdvanceNoOrigin(void) {
             }
             UnduCheck(&pathState->actor->position, &pathState->offset, pathState->actor->collision);
             if (pathRecord->stepIndex == pathRecord->stepCount) {
-                func_00279590(pathState->slot, pathState->actor, 0, 0x1021, 0.0f);
+                pointSegmentInit(pathState->slot, pathState->actor, 0, 0x1021, 0.0f);
                 arrived = 1;
             }
             didStep = 1;

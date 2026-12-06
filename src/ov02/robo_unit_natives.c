@@ -9,23 +9,25 @@
 #include "ov02/robo_battle.h"
 
 typedef int s32;
+
 typedef float f32;
+
 typedef unsigned char u8;
 
-BattleActor *roboCurrentBattleUnitGet(s32 unitId);
-void func_00AADDA0(void *battleUnit, s32 unitSetting);
+void *roboCurrentBattleUnitGet(s32 battleSlot);
+void battleMenuCommandRun(void *battleUnit, s32 unitSetting);
 s32 vmArgGet(s32 thread, s32 argIndex);
 
 /* VM native: sets value on the battle unit named by the first argument. */
 s32 roboUnitSetValue(s32 thread) {
     BattleActor *battleUnit;
     s32 unitId;
-    s32 unitSetting;
+    s32 valueToSet;
 
     unitId = vmArgGet(thread, 1);
     battleUnit = roboCurrentBattleUnitGet(unitId);
-    unitSetting = vmArgGet(thread, 2);
-    func_00AADDA0(battleUnit, unitSetting);
+    valueToSet = vmArgGet(thread, 2);
+    battleMenuCommandRun(battleUnit, valueToSet);
     return 1;
 }
 
@@ -37,9 +39,22 @@ s32 roboSavedThreadSlotGet(void) {
     return gSbThreadBlock.currentThreadSlot;
 }
 
-INCLUDE_ASM("asm/nonmatchings/ov02/robo_unit_natives", func_00AB2FC0);
+#include "main/tu374.h"
 
 void seVoiceSetCurrent(s32 newValue);
+
+/* VM native: sets the voice origin from arguments 1 (x) and 2 (y), then sets current voice 1. */
+s32 roboVmSetVoiceOrigin(s32 thread) {
+    SeVoiceOrigin position;
+    s32 x = vmArgGet(thread, 1);
+    s32 y = vmArgGet(thread, 2);
+
+    position.y = y;
+    position.x = x;
+    seVoiceBankSetOrigin(position);
+    seVoiceSetCurrent(1);
+    return 1;
+}
 
 /* Clears the current se voice. */
 void roboSeVoiceCurrentClear(void) {

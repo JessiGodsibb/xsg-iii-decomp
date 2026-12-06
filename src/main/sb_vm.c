@@ -90,7 +90,7 @@ extern void func_A96EA8(int mode);
 extern void func_A85C68(void);
 extern void runWithStateBlockOnce(int mode);
 extern int gSoftResetPressed;
-extern int D_004C83D0[];
+extern int gRoboSceneHookTable[];
 
 /* Resets the render, sound and VM block state, then runs the state block once unless gSoftResetPressed is set. */
 void func_001D1108(void)
@@ -126,7 +126,7 @@ void func_001D1108(void)
     soundDriverSetEnable(0, 0);
     soundSlotSetDriverParam(1, 1);
     func_A85C68();
-    D_004C83D0[0] = 0;
+    gRoboSceneHookTable[0] = 0;
     blockStatusWord = gSbThreadBlock.threadFlags;
     stateMode = 0;
     if (blockStatusWord & 1) {

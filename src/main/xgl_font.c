@@ -519,7 +519,7 @@ struct FontNumericCommand {
     unsigned char numberLowByte;
 };
 
-float func_0030A4E0(unsigned long long value);
+float dptofp(unsigned long long value);
 
 void xglFontPrintSub(void *argumentList)
 {
@@ -584,7 +584,7 @@ void xglFontPrintSub(void *argumentList)
                     break;
                 case 'f':
                     {
-                        float realValue = func_0030A4E0(list[0]);
+                        float realValue = dptofp(list[0]);
                         unsigned int bits = *(unsigned int *)&realValue;
                         struct FontNumericCommand *command = (struct FontNumericCommand *)xglFontState.queue_cursor;
 

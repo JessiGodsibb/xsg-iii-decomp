@@ -30,9 +30,9 @@ NOSIBCALL = 'ee-gcc2_96-nosibcall'
 NOSIBCALL_FLAGS = [['-O2', '-G0', '-fno-optimize-sibling-calls'],
                    ['-O2', '-G8', '-fno-optimize-sibling-calls']]
 # config/toolchains.json names it, and the profiles below are retired.
-GCC296_PAYLOAD = '.work/toolchains/ee-gcc2.96-realconv-lp7-fsv17-v1/bin'
+GCC296_PAYLOAD = '.work/toolchains/ee-gcc2.96-realconv-lp7-fsv18-v1/bin'
 GCC296_PAYLOAD_SHA256 = {
-    'cc1': '39753b8d82b797e34286cde19dd7ee0fc101b1f7e2ec930205eca81547abc237',
+    'cc1': 'f34429986ff9cb2e1a6a6d1c22eb631e78de3dd88bf91267f9e06a0dcb08c7c0',
     'cpp0': 'f6f6b598f39649edfe171d6da8c7f91d07f2b87c2aeeffffbc5f566bfb1a39a9',
     'ee-gcc': 'b8c284d16c9c0a0e8788e9522c46881e224ad01fa1c732aed43f821cc32f168b',
 }
@@ -3853,9 +3853,9 @@ def handler_return_c(text, staged=None, headers=(), inner=None):
                       {'sync', 'sync.l', 'sync.p', 'ei'})
 
 
-# User decision 2026-11-20: soundVSyncCallback (main/tu021) keeps the SDK ExitHandler's single
-# `"sync\n\tei"` statement; two statements reorder `move v0,zero` against `ld ra`. Selected only
-# by TU audit admission (HANDLER_RETURN_COMBINED_IDENTITY).
+# User decisions 2026-11-20 (soundVSyncCallback, main/tu020) and 2026-12-05 (func_00199CE0, main/tu033):
+# these handlers keep the SDK ExitHandler's single `"sync\n\tei"` statement; two statements reorder
+# `move v0,zero` against `ld ra`. Selected only by TU audit admission (HANDLER_RETURN_COMBINED_IDENTITIES).
 _SYNC_EI_COMBINED = re.compile(
     r'\b__asm__\s+(?:__volatile__|volatile)\s*\(\s*"sync\\n\\tei"'
     r'\s*(?::\s*:\s*:\s*"memory"\s*)?\)\s*;')

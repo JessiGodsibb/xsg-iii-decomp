@@ -60,7 +60,7 @@ void fontQueueColorStateRaw(int mask) {
     gFontStateMask = mask;
 }
 
-extern u16 D_004C8398[];
+extern u16 gRenderDepthBase[];
 
 typedef struct QueueRecord {
     u64 value;
@@ -99,14 +99,14 @@ void fontQueueDepthTest(int depthTest) {
         record->value = GS_SET_TEST(0, 0, 0, 0, 0, 0, 1, 3);
         record->reg = GS_TEST_1;
         record++;
-        record->value = GS_SET_ZBUF(D_004C8398[0], GS_PSMCT24, 0);
+        record->value = GS_SET_ZBUF(gRenderDepthBase[0], GS_PSMCT24, 0);
         record->reg = GS_ZBUF_1;
         record++;
     } else {
         record->value = GS_TEST_ZTE_ALWAYS;
         record->reg = GS_TEST_1;
         record++;
-        record->value = GS_SET_ZBUF(D_004C8398[0], GS_PSMCT24, 1);
+        record->value = GS_SET_ZBUF(gRenderDepthBase[0], GS_PSMCT24, 1);
         record->reg = GS_ZBUF_1;
         record++;
     }
@@ -150,7 +150,7 @@ void fontQueueSpriteReset(void) {
     cursor[0] = GS_TEST_ZTE_ALWAYS;
     cursor[1] = GS_TEST_1;
     cursor += 2;
-    cursor[0] = GS_SET_ZBUF(D_004C8398[0], GS_PSMCT24, 0);
+    cursor[0] = GS_SET_ZBUF(gRenderDepthBase[0], GS_PSMCT24, 0);
     cursor[1] = GS_ZBUF_1;
     cursor += 2;
     cursor[0] = GS_SET_ALPHA(0, 1, 0, 1, 0x80);
@@ -187,7 +187,7 @@ void fontQueueSpriteBlack(void) {
     cursor[0] = GS_SET_TEST(1, 0, 0, 2, 0, 0, 1, 1);
     cursor[1] = GS_TEST_1;
     cursor += 2;
-    cursor[0] = GS_SET_ZBUF(D_004C8398[0], GS_PSMCT24, 0);
+    cursor[0] = GS_SET_ZBUF(gRenderDepthBase[0], GS_PSMCT24, 0);
     cursor[1] = GS_ZBUF_1;
     cursor += 2;
     cursor[0] = GS_SET_ALPHA(0, 1, 0, 1, 0x80);

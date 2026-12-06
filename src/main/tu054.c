@@ -144,7 +144,7 @@ s32 xglCdReadQueuedCount(s32 slot) {
 
 /* Returns 1 when a queued request (after the one currently being read) carries
  * the nonzero key, searching one channel or, for CD_READ_ALL_CHANNELS, all three. */
-int func_001B6118(int unit, int key) {
+int xglCdReadQueueContains(int unit, int key) {
     int remaining;
     int head;
     struct CdFileRequest *request;
@@ -165,7 +165,7 @@ int func_001B6118(int unit, int key) {
         }
         break;
     case CD_READ_ALL_CHANNELS:
-        if (func_001B6118(0, key) || func_001B6118(1, key) || func_001B6118(2, key)) {
+        if (xglCdReadQueueContains(0, key) || xglCdReadQueueContains(1, key) || xglCdReadQueueContains(2, key)) {
             return 1;
         }
         break;

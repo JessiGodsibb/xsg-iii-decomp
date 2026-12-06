@@ -325,7 +325,7 @@ static inline s32 tagWordGet(void *payloadAddr, s32 fieldNumber) {
 /*
  * Walks the pool's live blocks and reports each by its owner key (tag word 1): an srs effect block looks up its
  * effect name and scans it back to the last '\\' path separator; three keys are skipped; any other key whose
- * id (tag word 0) func_001B6DA0 recognises is passed to func_001B6EB8. Stops at a block with an unknown magic.
+ * id (tag word 0) xcKeyRecordName recognises is passed to func_001B6EB8. Stops at a block with an unknown magic.
  * Case order and the per-case continue statements are kept as written: they fix the original case-tree layout
  * and loop-invariant hoisting.
  */
@@ -363,7 +363,7 @@ void poolBlockWalkReport(void) {
             blockTag = blockTag->nextTag;
             continue;
         default:
-            if (func_001B6DA0(blockTag->tagWords[0]) != 0) {
+            if (xcKeyRecordName(blockTag->tagWords[0]) != 0) {
                 func_001B6EB8(blockTag->tagWords[0]);
             }
             blockTag = blockTag->nextTag;

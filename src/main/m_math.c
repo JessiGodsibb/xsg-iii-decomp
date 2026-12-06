@@ -4,6 +4,7 @@
 #include "quadword.h"
 
 const AlignedVector4 MMathUnitVector = { 0.0f, 0.0f, 0.0f, 1.0f };
+
 const Matrix4 MMathUnitMatrix = {
     { 1.0f, 0.0f, 0.0f, 0.0f },
     { 0.0f, 1.0f, 0.0f, 0.0f },
@@ -393,7 +394,63 @@ Vector4 *MMathEvalBezierXYZ(Vector4 *outVector, const Vector4 *startPoint, const
     return outVector;
 }
 
-INCLUDE_ASM("asm/main/nonmatchings/m_math", func_0025A600);
+/* outVector.xyz = source.xyz * scale; the w lane is copied unchanged. */
+static inline void MMathScaleVectorXYZ(AlignedVector4 *outVector, const Vector4 *source, f32 scale) {
+    __asm__ __volatile__("lqc2 vf1,0(%1)\n\t"
+                         "mfc1 $8,%2\n\t"
+                         "qmtc2 $8,vf2\n\t"
+                         "vmulx.xyz vf1,vf1,vf2x\n\t"
+                         "sqc2 vf1,0(%0)"
+                         :
+                         : "r"(outVector), "r"(source), "f"(scale), "f"(scale)
+                         : "$8", "memory");
+}
+
+/* outVector.xyz = augend.xyz + addend.xyz on VU0; outVector.w keeps augend.w. */
+static inline void MMathAddVectorXYZ(AlignedVector4 *outVector, const AlignedVector4 *augend,
+                                     const AlignedVector4 *addend) {
+    __asm__ __volatile__("lqc2 vf1,0(%1)\n\t"
+                         "lqc2 vf2,0(%2)\n\t"
+                         "vadd.xyz vf1,vf1,vf2\n\t"
+                         "sqc2 vf1,0(%0)"
+                         :
+                         : "r"(outVector), "r"(augend), "r"(addend)
+                         : "memory");
+}
+
+/*
+ * Uniform cubic B-spline segment between segmentStart and segmentEnd at parameter (0..1):
+ * the four control points are blended with the basis weights (they sum to 1). Only xyz is blended.
+ */
+Vector4 *MMathCubicBSplinePoint(Vector4 *outVector, const Vector4 *pointBefore, const Vector4 *segmentStart,
+                       const Vector4 *segmentEnd, const Vector4 *pointAfter, f32 parameter) {
+    AlignedVector4 scaledBefore;
+    AlignedVector4 scaledStart;
+    AlignedVector4 scaledEnd;
+    AlignedVector4 scaledAfter;
+    f32 tSquared = parameter * parameter;
+    f32 oneMinusT = 1.0f - parameter;
+    f32 tCubed = tSquared * parameter;
+    f32 weightBefore;
+    f32 weightStart;
+    f32 weightEnd;
+    f32 weightAfter;
+
+    weightBefore = oneMinusT * oneMinusT * oneMinusT / 6.0f;
+    weightStart = 0.5f * tCubed - tSquared + 0.6666667f;
+    weightEnd = -0.5f * tCubed + 0.5f * tSquared + 0.5f * parameter + 0.16666667f;
+    weightAfter = tCubed / 6.0f;
+
+    MMathScaleVectorXYZ(&scaledBefore, pointBefore, weightBefore);
+    MMathScaleVectorXYZ(&scaledStart, segmentStart, weightStart);
+    MMathScaleVectorXYZ(&scaledEnd, segmentEnd, weightEnd);
+    MMathScaleVectorXYZ(&scaledAfter, pointAfter, weightAfter);
+    MMathAddVectorXYZ(&scaledBefore, &scaledBefore, &scaledStart);
+    MMathAddVectorXYZ(&scaledEnd, &scaledEnd, &scaledAfter);
+    MMathAddVectorXYZ(outVector, &scaledBefore, &scaledEnd);
+    outVector->w = 1.0f;
+    return outVector;
+}
 
 /* Float vector times the degree-to-radian factor (no int conversion; the counterpart of MMathDeg2RadVectorI). */
 Vector4 *MMathDeg2RadVector(Vector4 *outVector, const Vector4 *inputVector)
@@ -1837,28 +1894,34 @@ Vector4 *MMathQuatToMatrixReordered(Vector4 *outVector, const Vector4 *inputQuat
 }
 
 int MMathRandomIndex = 625;
+
 int MMathRandomLastSeed = 0;
+
 u32 MMathRandomState[MT_STATE_WORDS];
 
 u32 MMathRandomMag01[4] = { 0, 0x9908B0DFu, 0, 0 };
+
 Matrix4 MMathCatmullRomBasis = {
     { -0.5f, 1.5f, -1.5f, 0.5f },
     { 1.0f, -2.5f, 2.0f, -0.5f },
     { -0.5f, 0.0f, 0.5f, 0.0f },
     { 0.0f, 1.0f, 0.0f, 0.0f },
 };
+
 Matrix4 MMathCatmullRomBasisXYZ = {
     { -0.5f, 1.5f, -1.5f, 0.5f },
     { 1.0f, -2.5f, 2.0f, -0.5f },
     { -0.5f, 0.0f, 0.5f, 0.0f },
     { 0.0f, 1.0f, 0.0f, 0.0f },
 };
+
 Matrix4 MMathBezierBasis = {
     { -1.0f, 3.0f, -3.0f, 1.0f },
     { 3.0f, -6.0f, 3.0f, 0.0f },
     { -3.0f, 3.0f, 0.0f, 0.0f },
     { 1.0f, 0.0f, 0.0f, 0.0f },
 };
+
 float MMathBezierBasisXYZ[13] = {
     -1.0f, 3.0f, -3.0f, 1.0f, 3.0f, -6.0f, 3.0f, 0.0f, -3.0f, 3.0f, 0.0f, 0.0f, 1.0f,
 };

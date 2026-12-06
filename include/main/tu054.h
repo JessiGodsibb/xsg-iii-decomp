@@ -12,7 +12,7 @@ struct CdFileRequest {
     void (*callback)(void *);      /* 0x0C: called when the read completes */
     int callbackParam;             /* 0x10 */
     int requestFlags;              /* 0x14: XcLoadCommand.flags (XC_LOAD_FLAG_*) */
-    int requestKey;                /* 0x18: matched against the key argument of func_001B6118 */
+    int requestKey;                /* 0x18: matched against the key argument of xglCdReadQueueContains */
     int ownerBuffer;               /* 0x1C: the buffer address, set by the XC loaders */
     void (*completionCallback)(void *); /* 0x20: XcLoadCommand.completionCallback */
     char name[80];                 /* 0x24: copy of the path (NUL-terminated) */
@@ -25,6 +25,6 @@ void *xglCdReadRecordAllocate(struct CdFileRequest *fileRequest);
 /* Size in bytes of the file at path, or negative; the Aligned variant rounds up to 0x800. */
 int xglCdGetAlignedFileSize(const char *path);
 int xglCdGetFileSizeForward(const char *path);
-int func_001B6118(int unit, int key);
+int xglCdReadQueueContains(int unit, int key);
 
 #endif

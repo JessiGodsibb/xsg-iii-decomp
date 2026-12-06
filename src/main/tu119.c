@@ -750,7 +750,7 @@ void xglPacketAppendQuad(s64 reg, s64 value);
 void xglPacketFinishTag(void);
 void xglPacketSendDirect(s32 address, s32 qwordCount);
 int func_0030DD10(void);
-u64 func_003098D0(f32 value);
+u64 __fixunssfdi(f32 value);
 float xglSin(float angle);
 float MMathCalcLength(const Vector4 *vector);
 float MMathCalcLengthXY(const Vector4 *vector);
@@ -1112,24 +1112,24 @@ void sceneShatterTransitionUpdate(void)
                                                                 * 128.0f),
                                                          0x3F800000));
                         xglPacketAppendQuad(GS_PRIM, GS_SET_PRIM(5, 1, 1, 0, 1, 0, 1, 0, 0));
-                        centerU = func_003098D0((float) (textureX << 4) * 0.5f + 4.0f);
-                        xglPacketAppendQuad(GS_UV, GS_SET_UV(centerU, func_003098D0((float) (textureY << 4)
+                        centerU = __fixunssfdi((float) (textureX << 4) * 0.5f + 4.0f);
+                        xglPacketAppendQuad(GS_UV, GS_SET_UV(centerU, __fixunssfdi((float) (textureY << 4)
                                                                                    * (256.0f / 448.0f) + 4.0f)));
                         xglPacketAppendQuad(GS_XYZF2, SHATTER_XYZ(screen[column][0]));
-                        firstUv = GS_SET_UV(centerU, func_003098D0((float) ((textureY - 24) << 4) * (256.0f / 448.0f) + 4.0f));
+                        firstUv = GS_SET_UV(centerU, __fixunssfdi((float) ((textureY - 24) << 4) * (256.0f / 448.0f) + 4.0f));
                         xglPacketAppendQuad(GS_UV, firstUv);
                         xglPacketAppendQuad(GS_XYZF2, SHATTER_XYZ(screen[column][1]));
-                        rightU = func_003098D0((float) ((textureX + 9) << 4) * 0.5f + 4.0f);
-                        upperV = func_003098D0((float) ((textureY - 12) << 4) * (256.0f / 448.0f) + 4.0f);
+                        rightU = __fixunssfdi((float) ((textureX + 9) << 4) * 0.5f + 4.0f);
+                        upperV = __fixunssfdi((float) ((textureY - 12) << 4) * (256.0f / 448.0f) + 4.0f);
                         xglPacketAppendQuad(GS_UV, GS_SET_UV(rightU, upperV));
                         xglPacketAppendQuad(GS_XYZF2, SHATTER_XYZ(screen[column][2]));
-                        lowerV = func_003098D0((float) ((textureY + 12) << 4) * (256.0f / 448.0f) + 4.0f);
+                        lowerV = __fixunssfdi((float) ((textureY + 12) << 4) * (256.0f / 448.0f) + 4.0f);
                         xglPacketAppendQuad(GS_UV, GS_SET_UV(rightU, lowerV));
                         xglPacketAppendQuad(GS_XYZF2, SHATTER_XYZ(screen[column][3]));
-                        xglPacketAppendQuad(GS_UV, GS_SET_UV(centerU, func_003098D0((float) ((textureY + 24) << 4)
+                        xglPacketAppendQuad(GS_UV, GS_SET_UV(centerU, __fixunssfdi((float) ((textureY + 24) << 4)
                                                                                    * (256.0f / 448.0f) + 4.0f)));
                         xglPacketAppendQuad(GS_XYZF2, SHATTER_XYZ(screen[column][4]));
-                        leftU = func_003098D0((float) ((textureX - 9) << 4) * 0.5f + 4.0f);
+                        leftU = __fixunssfdi((float) ((textureX - 9) << 4) * 0.5f + 4.0f);
                         xglPacketAppendQuad(GS_UV, GS_SET_UV(leftU, lowerV));
                         xglPacketAppendQuad(GS_XYZF2, SHATTER_XYZ(screen[column][5]));
                         xglPacketAppendQuad(GS_UV, GS_SET_UV(leftU, upperV));

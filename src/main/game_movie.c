@@ -33,8 +33,8 @@ s32 xglRenderGlobalFadeValueGet(void);
 void xglRenderClearDepth(void);
 int xglCdServiceIfPending(void);
 void xglFontPrintDirect(const char *text);
-/* The owner takes a callback pointer as the last argument; the calls here pass 0 or 1. */
 
+/* The owner takes a callback pointer as the last argument; the calls here pass 0 or 1. */
 /* Buffers and offsets of the screen images this file loads. */
 #define SCREEN_BUFFER_SIZE 0x140000          /* decoded 512x448 picture plus the file read area */
 #define SCREEN_JPEG_OFFSET 0xE0000           /* game over screen: the jpeg file is read here */
@@ -45,21 +45,23 @@ void xglFontPrintDirect(const char *text);
 #define CAPTION_SLICE_QWC 0x2800
 #define CAPTION_IMAGE_BYTES (4 * CAPTION_SLICE_BYTES)
 #define CAPTION_PNG_WORK_ADDRESS 0x980000    /* fixed address of the caption png decode work area */
-#define CAPTION_PNG_FILE_OFFSET 0x10000      /* from the work area: the png file is read here */
+#define SYNOPSIS_BLEND_PIXELS 0x10000
+
 #define CAPTION_MAGIC_MONO 0x6F6E6F6D        /* "mono" read as a little-endian word */
 #define CAPTION_MODE_MONO 1                  /* captionPlayMode.mode of a "mono" script */
 #define SYNOPSIS_TABLE_ADDRESS 0x1F00000     /* the synopsis screen is built here */
-#define SYNOPSIS_VIEWER_BUFFER_SIZE 0x100000
+
 #define SYNOPSIS_IMAGE_OFFSET 0x1FE00        /* decoded background */
 #define SYNOPSIS_BLEND_OFFSET 0xA0000        /* from the image: where the overlay png is blended */
-#define SYNOPSIS_BLEND_PIXELS 0x10000
+
 #define SYNOPSIS_PANEL_OFFSET 0xC0000        /* from the image: the overlay panel */
-#define SYNOPSIS_PNG_WORK_OFFSET 0x10000
+
 #define SYNOPSIS_PNG_PIXELS_ADDRESS 0xA40000 /* fixed address the overlay png is decoded to */
 #define SYNOPSIS_TEXT_OFFSET 0xFFF00         /* the two 0x100-byte text blocks end here */
 /* Disc change screen work area. */
 #define DISC_CHANGE_FIXED_WORK_ADDRESS 0xE00000
-#define DISC_CHANGE_SOUND_BYTES 0x40000      /* saved sound work, kept in front of the screen data */
+#define MOVIE_CLEAR_BYTES 0x40000
+
 #define DISC_CHANGE_NAMES_BYTES 0x400        /* the text pointers loaded by movieCdLoadAndStart */
 #define DISC_CHANGE_TABLE_BYTES 0x3FC00      /* diskchg.bin */
 /* xglCdDiskCheck results the screen tests, and the one it substitutes while a disc is being removed. */
@@ -75,7 +77,7 @@ void xglFontPrintDirect(const char *text);
 #define SYNOPSIS_PANEL_WIDTH 512
 #define SYNOPSIS_PANEL_HEIGHT 64
 #define SYNOPSIS_PANEL_PIXELS (SYNOPSIS_PANEL_WIDTH * SYNOPSIS_PANEL_HEIGHT)
-#define SYNOPSIS_OPAQUE_ALPHA 0x80
+#define MOVIE_ICON_RGB 0x80
 
 char *caption_nextline(char *cursor);
 struct XglPacket;
@@ -169,24 +171,29 @@ char *captionParseTime(char *cursor, int *frames)
 }
 
 typedef unsigned int XglQuadword __attribute__((mode(TI)));
+
 typedef union ImageSyncPacket {
     u64 doublewords[4];
     XglQuadword quadwords[2];
 } ImageSyncPacket;
+
 typedef union ImageFlushPacket {
     u64 doublewords[6];
     XglQuadword quadwords[3];
 } ImageFlushPacket;
+
 typedef struct GameSynopsisPanel {
     void *image;
     int width;
     int height;
     int qwc;
 } GameSynopsisPanel;
+
 typedef union ImageBitbltPacket {
     u64 doublewords[12];
     XglQuadword quadwords[6];
 } ImageBitbltPacket;
+
 typedef struct GameSynopsisPanelHeader {
     u8 unmodeled_00[0x40];
     u64 extent;                 /* +0x40: width in the low word, height in the high word */
@@ -194,6 +201,7 @@ typedef struct GameSynopsisPanelHeader {
     int qwc;                    /* +0x60: the image's quadword count */
     u8 unmodeled_64[0x0C];
 } GameSynopsisPanelHeader;
+
 typedef struct GameSynopsisPanelRect {
     u8 unmodeled_00[0x6C];
     int alpha;                  /* +0x6C */
@@ -208,10 +216,12 @@ typedef struct GameSynopsisPanelRect {
     int bottom_right_y;         /* +0xA4 */
     u8 unmodeled_A8[0x08];
 } GameSynopsisPanelRect;
+
 typedef union BackdropPacket {
     u64 doublewords[20];
     XglQuadword quadwords[10];
 } BackdropPacket;
+
 typedef struct GameSynopsisWaitState {
     /* Addresses held as ints: pointer-typed members move the store of imageAddress in synopsisLoad. */
     int imageAddress;   /* the background picture; 0 when the synopsis screen is not loaded */
@@ -232,8 +242,8 @@ char *caption_parseFrameArg(char *cursor, s32 *frames) {
 
 extern PadRecord PadData[2];
 extern GameSynopsisWaitState synopsisCrossfadeState;
-extern short gGameBootMode; /* synopsis menu flag */
-
+extern short gGameBootMode;
+/* synopsis menu flag */
 int xglFontGetStringWidth(const char *text);
 extern const char captionTagStart[];
 extern const char captionTagSeparator[];
@@ -315,6 +325,7 @@ typedef struct CaptionPlayState {
     char *writePtr;                     /* +0x18 */
     void *buf;                          /* +0x1C */
 } CaptionPlayState;
+
 extern CaptionPlayState captionPlayMode;
 extern const char D_0053F5A0[];
 
@@ -482,7 +493,7 @@ char *func_001B28C0(char *cursor, int *frames, char *out)
                     context.source = (u8 *)CAPTION_PNG_WORK_ADDRESS;
                     context.pixels = (u8 *)captionPlayMode.buf + index * CAPTION_IMAGE_BYTES;
                     pngContextInit(&context, (u8 *)CAPTION_PNG_WORK_ADDRESS);
-                    context.source += CAPTION_PNG_FILE_OFFSET;
+                    context.source += SYNOPSIS_BLEND_PIXELS;
                     xglCdReadFile(path, context.source, 0, CD_NOTIFY_CURRENT);
                     pngContextReadInfo(&context);
                     pngContextReadImage(&context, context.pixels);
@@ -582,6 +593,7 @@ int func_001B2E18(char *name, char *buf)
 typedef struct CaptionTextPointer {
     char *text;
 } CaptionTextPointer;
+
 extern CaptionTextPointer captionTextBegin;
 extern CaptionTextPointer captionTextCursor;
 
@@ -639,7 +651,6 @@ char *func_001B2F60(char *dest, const char *prefix, const char *name)
     }
     return dest + ((size + 0x3F) & ~0x3F);
 }
-
 
 void caption_begin(char *text)
 {
@@ -841,7 +852,6 @@ int func_001B3548(MoviePlayerRecord *player, int *outChoice)
     return 1;
 }
 
-#define MOVIE_CLEAR_BYTES 0x40000
 #define MOVIE_CLEAR_QWC (MOVIE_CLEAR_BYTES / 16)
 #define MOVIE_CLEAR_COPIES 15
 /* The scratchpad packet: a VIF code quadword, a GIF tag, then 15 copies of 5 A+D pairs. */
@@ -923,22 +933,188 @@ void func_001B3670(XglQuadword *buffer)
     xglSleep();
 }
 
-INCLUDE_ASM("asm/main/nonmatchings/game_movie", func_001B3858);
+/* One-member struct views for gStudioEntrySkip and gVsyncsPerFrame: their stores carry the
+ * struct's alias set instead of alias set 0, matching the original restore schedule after
+ * moviePlayerReleaseHandle. */
+typedef struct StudioEntrySkip {
+    s32 value;
+} StudioEntrySkip;
+
+typedef struct VsyncsPerFrame {
+    s8 value;
+} VsyncsPerFrame;
+
+s32 func_0018BD50(s32 index);
+extern u8 *gameMovieSuffix;
+extern unsigned char D_0053F6A8[];
+extern unsigned char D_0053F6B0[];
+extern unsigned char D_004ADAB0[];
+extern StudioEntrySkip gStudioEntrySkip;
+extern s8 gVsyncsPerFrame;
+extern XglRenderStateBlock gRenderStateBlock;
+void moviePlayerSetDimensions(int width, int height);
+s32 moviePlayerSetupObject(MoviePlayerRecord *player, void *buffer, int flags);
+int moviePlayerStartFile(MoviePlayerRecord *player, const char *name);
+int moviePlayerPause(MoviePlayerRecord *player, int paused);
+s32 moviePlayerReleaseHandle(MoviePlayerRecord *player);
+void xglRenderLockSet(void);
+void xglRenderLockClear(void);
+void xglRenderSwapBase(void);
+void xglFontSelectFinalCallback(int mode);
+void gameClearRuntimeFlag(void);
+void monitorSetupRun(void *info);
+
+/*
+ * Plays a movie file (the name plus the suffix at gameMovieSuffix) with its caption script: drives
+ * func_001B3548 until the movie ends, or until START pauses it and the pad skips it or soft-resets.
+ * The display environment is switched for the movie and restored on exit.
+ */
+void func_001B3858(char *movieName) {
+    char fullName[64];
+    MoviePlayerRecord player;
+    GsDispEnv savedEnv;
+    int choice;
+    char *cursor;
+    u8 *buffer;
+    char *srcCursor;
+    char *dstCursor;
+    unsigned short padPressed;
+    VsyncsPerFrame vsyncs;
+
+    captionPlayMode.buf = 0;
+    if ((GAME_LOOP_BLOCK->loopFlags & LOOP_FLAG_BIT26) != 0) {
+        return;
+    }
+    do {
+    } while (xglCdServiceIfPending() != 0);
+    xglFontLoad(0, 0);
+    moviePlayerSetDimensions(512, 320);
+    buffer = poolBlockAlloc(func_0018BD50(gXglMcAgedEntries.unmodeled_0029[0]) + 0x4000);
+    cursor = buffer;
+    xglRenderClearDepth();
+    xglRenderLockSet();
+    func_001B3670((XglQuadword *) buffer);
+    gRenderStateBlock.movieFullColor = 1;
+    soundSlotSetPause(0, 1);
+
+    srcCursor = movieName;
+    dstCursor = fullName;
+    while ((*dstCursor = *srcCursor) != 0) {
+        srcCursor++;
+        dstCursor++;
+    }
+    srcCursor = (char *) gameMovieSuffix;
+    while ((*dstCursor = *srcCursor) != 0) {
+        srcCursor++;
+        dstCursor++;
+    }
+
+    do {
+        choice = 0;
+        cursor = func_001B2F60(cursor, (const char *) D_0053F6A8, fullName);
+        moviePlayerSetupObject(&player, cursor, gXglMcAgedEntries.unmodeled_0029[0]);
+        player.origin_x = 0;
+        player.origin_y = 55;
+        if (moviePlayerStartFile(&player, fullName) >= 0) {
+            savedEnv = xglRenderDispEnvBlock;
+            gRenderStateBlock.dispfb_base = 0x150; /* movie frame buffer and texture base words */
+            gRenderStateBlock.texture_base = 0xC0;
+            sceGsSetDefDispEnv(&xglRenderDispEnvBlock, 0, 0x280, 0x1C0, 0, 0);
+            monitorSetupRun(0);
+            xglRenderDispEnvBlock.secondDispfb.packed = xglRenderDispEnvBlock.firstDispfb.packed;
+            xglRenderDispEnvBlock.secondDisplay.packed = xglRenderDispEnvBlock.firstDisplay.packed;
+            player.waitFrames = 32;
+            gVsyncsPerFrame = gStudioEntrySkip.value = 1;
+            func_002F49F8((int) xglPacketGetCurrent(), (int) D_004ADAB0, 0);
+
+            while (func_001B3548(&player, &choice) == 0) {
+                if (player.frame_stamp >= 0) {
+                    if (player.waitFrames > 0) {
+                        player.waitFrames--;
+                    } else if ((PadData[0].pressed & PAD_START) != 0) {
+                        moviePlayerPause(&player, 1);
+                        player.waitFrames = 32;
+                        if ((PadData[0].heldAndPressed & PAD_SOFT_RESET) == PAD_SOFT_RESET) {
+                            sefFlagSetBit26();
+                            break;
+                        }
+                        xglClockSampleDayTime();
+                        seVoiceStartDriver(0x1A);
+                        xglFontSelectFinalCallback(1);
+                        xglSleep();
+                        gameClearRuntimeFlag();
+                        for (;;) {
+                            if (player.waitFrames > 0) {
+                                player.waitFrames--;
+                            } else {
+                                padPressed = PadData[0].pressed;
+                                if ((padPressed & PAD_TRIANGLE) != 0) {
+                                    break;
+                                }
+                                if ((padPressed & PAD_START) != 0) {
+                                    break;
+                                }
+                            }
+                            xglSleep();
+                        }
+                        /* kept: the empty do/while (0) is the loop boundary that decides the branch order (NOTSTRICT without it). */
+                        do {
+                        } while (0);
+                        if ((PadData[0].heldAndPressed & PAD_SOFT_RESET) == PAD_SOFT_RESET) {
+                            sefFlagSetBit26();
+                            break;
+                        }
+                        xglClockShiftStartTime();
+                        if ((PadData[0].pressed & PAD_TRIANGLE) != 0) {
+                            seVoiceStartDriver(2);
+                            player.waitFrames = 64;
+                            break;
+                        }
+                        seVoiceStartDriver(0x1A);
+                        player.waitFrames = 32;
+                        moviePlayerPause(&player, 0);
+                        captionPlayIndex(player.frame_stamp);
+                    }
+                }
+                xglSleep();
+            }
+            xglSleep();
+            moviePlayerReleaseHandle(&player);
+            vsyncs.value = 2;
+            *(VsyncsPerFrame *) &gVsyncsPerFrame = vsyncs;
+            gStudioEntrySkip.value = 0;
+            gRenderStateBlock.dispfb_base = 0x70;
+            gRenderStateBlock.texture_base = 0x1C0;
+            xglRenderDispEnvBlock = savedEnv;
+        } else {
+            moviePlayerReleaseHandle(&player);
+        }
+    } while (choice != 0);
+
+    gRenderStateBlock.movieFullColor = 0;
+    xglRenderSwapBase();
+    xglRenderLockClear();
+    xglSleep();
+    xglFontLoad(1, 0);
+    xglFontPrintDirect((const char *) D_0053F6B0);
+    if (captionPlayMode.buf != 0) {
+        poolBlockFree(captionPlayMode.buf);
+    }
+    poolBlockFree(buffer);
+    soundSlotSetPause(0, 0);
+}
 
 void DrawImage(u8 *framebuffer);
 void GameSynopsisDrawPanel(GameSynopsisPanel *panel, int x, int y, int alpha);
+
 /* Included here, not at the top: func_001B3548 and func_001B3670 above call xglSleep before any declaration (an
  * implicit int function), and declaring it earlier changes func_001B3548's code. */
 #include "main/control_entry.h"
 
-extern XglRenderStateBlock gRenderStateBlock;
-
 void redraw_frame(void *framebuffer);
-
 extern ImageBitbltPacket TestEnv_0_002BCD00;
 extern ImageSyncPacket TransEnv_1_002BCD60;
 extern ImageFlushPacket FlushEnv_2_002BCD80;
-
 /* The 28-word VIF payload at 0x002BCDB0 that GameSynopsisDrawPanel sends first. */
 extern GameSynopsisPanelHeader gameSynopsisPanelHeaderPacket;
 /* The 44-word VIF payload at 0x002BCE20 that GameSynopsisDrawPanel sends second. */
@@ -1097,7 +1273,6 @@ typedef struct MovieIconPacket {
 #define MOVIE_ICON_STEP 20          /* x advance per icon */
 #define MOVIE_ICON_SUBPIXEL_X 8     /* added to the 12.4 corner positions */
 #define MOVIE_ICON_SUBPIXEL_Y 0x27
-#define MOVIE_ICON_RGB 0x80
 
 extern u8 gFontBuffer[];
 void xglPacketTextureTrans(void *buffer);
@@ -1323,10 +1498,10 @@ void gameOverScreen(void)
 }
 
 extern unsigned char movieTextHeaderString[];
+
 /* K&R on purpose: the real function returns nothing, but the full prototype, void (const char *), changes this
  * TU's code. captionStepText above calls it as an implicit int function and captionDrawCues declares it void in
  * block scope. An int return here would make func_001B4B88 below keep a result the original never had. */
-
 void movieTextPrintEntry(u8 **textTable, s32 textIndex) {
     xglFontPrintDirect(movieTextHeaderString);
     xglFontPrintDirect(textTable[10]);
@@ -1488,7 +1663,7 @@ s32 func_001B4B88(s32 mode)
     fade = xglRenderGlobalFadeValueGet();
     xglRenderGlobalFadeValueSet(0);
     soundWorkSource(1, &soundCheck, 0);
-    workSize = soundCheck != 0 ? 0 : DISC_CHANGE_SOUND_BYTES;
+    workSize = soundCheck != 0 ? 0 : MOVIE_CLEAR_BYTES;
     /* mode == 0x10 allocates and is never freed below; not reachable, disc 0 has returned. */
     if (mode > 0x10) {
         work = (u8 *)DISC_CHANGE_FIXED_WORK_ADDRESS;
@@ -1662,6 +1837,7 @@ typedef struct SynopsisText {
 typedef struct SynopsisStepTable {
     SynopsisStep step[79];
 } SynopsisStepTable;
+
 extern SynopsisStepTable D_0053F780;
 
 /*
@@ -1726,10 +1902,10 @@ int synopsisLoad(int baseAddress)
     /* Opaque alpha for the overlay panel. */
     pixel = (Rgba8 *)synopsisCrossfadeState.panel.image;
     for (i = 0; i < SYNOPSIS_PANEL_PIXELS; i++) {
-        pixel->a = SYNOPSIS_OPAQUE_ALPHA;
+        pixel->a = MOVIE_ICON_RGB;
         pixel++;
     }
-    workBuffer = base + SYNOPSIS_PNG_WORK_OFFSET;
+    workBuffer = base + SYNOPSIS_BLEND_PIXELS;
     xglGetLanguageCode(D_00551124 + 4);
     context.pixels = (Rgba8 *)SYNOPSIS_PNG_PIXELS_ADDRESS;
     context.source = base;
@@ -1777,7 +1953,6 @@ typedef union SynopsisTable {
     };
 } SynopsisTable;
 
-#define SYNOPSIS_STRING_VIEWER_TITLE 1
 #define SYNOPSIS_STRING_TITLE 2
 #define SYNOPSIS_STRING_TEXT_PREFIX 3
 #define SYNOPSIS_STRING_LABEL_PREFIX 4
@@ -1912,7 +2087,7 @@ void synopsisViewer(void *arg)
     if (arg != 0) {
         table = (SynopsisTable *)arg;
     } else {
-        table = (SynopsisTable *)poolBlockAlloc(SYNOPSIS_VIEWER_BUFFER_SIZE);
+        table = (SynopsisTable *)poolBlockAlloc(INTERMISSION_FILE_OFFSET);
         seVoiceStartDefault(4);
     }
     row = synopsisLoad((int)table);
@@ -1924,7 +2099,7 @@ void synopsisViewer(void *arg)
         label = strings[7 + row * 2];
         DrawImage((u8 *)synopsisCrossfadeState.imageAddress);
         if (arg != 0) {
-            moviePrintLabelValue(strings[SYNOPSIS_STRING_VIEWER_TITLE], 0);
+            moviePrintLabelValue(strings[CAPTION_MODE_MONO], 0);
         } else {
             moviePrintLabelValue(strings[SYNOPSIS_STRING_TITLE], 0);
         }

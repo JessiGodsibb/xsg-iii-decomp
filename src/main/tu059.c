@@ -83,7 +83,7 @@ s32 func_001B86F0(s32 key) {
     if (key == 0) {
         return 1;
     }
-    if (func_001B6118(0, key) != 0) {
+    if (xglCdReadQueueContains(0, key) != 0) {
         return 1;
     }
     if (poolBlockFindByTag(0, 0, key, -1) != 0) {
@@ -109,7 +109,7 @@ s32 func_001B8780(s32 key, s32 value) {
     if (value == 0) {
         return 1;
     }
-    if (func_001B6118(0, value) != 0) {
+    if (xglCdReadQueueContains(0, value) != 0) {
         return 1;
     }
     handle = poolBlockFindByTag(0, 1, key, -1);

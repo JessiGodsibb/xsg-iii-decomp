@@ -133,9 +133,13 @@ HAND_ASM_BLOCK_IDENTITIES = frozenset({
     ('main', 'main/tu352', 'mapStoreEdgePlanes'),         # jal mapTriangleEdgePlanes
     ('main', 'main/tu352', 'mapPointOutsideTriangle'),    # nop and its own branches
 })
-# The one `ee-interrupt-handler-return` function that keeps the SDK ExitHandler's single
-# "sync\n\tei" statement (user decision 2026-11-20, tools/match.py `handler_return_combined_c`).
-HANDLER_RETURN_COMBINED_IDENTITY = ('main', 'main/tu021', 'soundVSyncCallback')
+# `ee-interrupt-handler-return` functions that keep the SDK ExitHandler's single
+# "sync\n\tei" statement (user decisions 2026-11-20 on soundVSyncCallback and
+# 2026-12-05 on func_00199CE0, tools/match.py `handler_return_combined_c`).
+HANDLER_RETURN_COMBINED_IDENTITIES = frozenset({
+    ('main', 'main/tu020', 'soundVSyncCallback'),
+    ('main', 'main/tu033', 'func_00199CE0'),
+})
 # The one function identity whose TU may spell `__attribute__((packed))` on its
 # TU-local byte enum typedefs (user decision 2026-10-28 on main/tu125): the gp
 # byte stores GameMovieInit makes through pointer locals need a non-char,
@@ -1246,7 +1250,7 @@ def admission(cls, tu_class=None, *, unit=None, tu_id=None, function=None):
         # A single sync/sync.l/sync.p asm statement (user decision 2026-11-08).
         return match.sync_barrier_native_ti_c if tu_class == 'native-ti' else match.sync_barrier_c
     if cls == 'ee-interrupt-handler-return':
-        if (unit, tu_id, function) == HANDLER_RETURN_COMBINED_IDENTITY:
+        if (unit, tu_id, function) in HANDLER_RETURN_COMBINED_IDENTITIES:
             return (match.handler_return_combined_native_ti_c if tu_class == 'native-ti'
                     else match.handler_return_combined_c)
         # sync plus the handler's ei (user decision 2026-11-08).

@@ -1,3 +1,4 @@
+/* header_harvest: hand-maintained (no TU of the harvest generates it; the sources include it directly). */
 #ifndef INCLUDE_MAIN_TU282_H
 #define INCLUDE_MAIN_TU282_H
 

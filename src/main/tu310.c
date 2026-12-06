@@ -1951,7 +1951,7 @@ void channelTableBegin(void *table);
 void XenoActorPoolInitDefault(void);
 s32 XenoActorAlloc();
 s32 testLoadFile(s32 *buf, const char *name);
-void xglStudioReset();
+void xglStudioReset(void);
 void setCurrentStudio(s32 studio);
 void xglStudioMainCameraInit(void);
 void xglRenderIoBegin();
@@ -2068,7 +2068,7 @@ void movieTestCameraMove(void);
 extern s32 D_004023DC[8];
 void movieChannelSlotsUpdate(void);
 
-/* Per-frame update of the movie test menu entry (proposed movieTestUpdate, handler 2 of D_0053C2B8): runs the
+/* Per-frame update of the movie test menu entry (proposed movieTestUpdate, handler 2 of gEffectTestMenuRows): runs the
  * channel slots, the pad camera move (movieTestCameraMove) and the latch callbacks. Returns 0 after resetting the scene
  * callback when D_004023DC[0] is set, otherwise 1. */
 s32 movieTestUpdate(void) {

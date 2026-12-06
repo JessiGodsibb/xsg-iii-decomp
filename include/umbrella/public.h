@@ -1,3 +1,4 @@
+/* header_harvest: hand-maintained (its types and prototypes are written by hand; the harvest would drop them). */
 #ifndef INCLUDE_UMBRELLA_PUBLIC_H
 #define INCLUDE_UMBRELLA_PUBLIC_H
 

@@ -7,6 +7,7 @@ typedef int s32;
 typedef float f32;
 
 typedef unsigned char u8;
+
 #include "main/njPlane.h"
 
 /* 0x1C-byte draw entry. DrawObject embeds three of them (leftEntry, middleEntry, rightEntry). */
@@ -82,15 +83,159 @@ void drawEntrySetFlag(DrawEntry *drawEntry, s8 drawFlag) {
     drawEntry->drawFlag = drawFlag;
 }
 
-INCLUDE_ASM("asm/main/nonmatchings/tu370", func_002BE480);
+#include "gs.h"
+#include "main/pxy_packet_state.h"
+
+extern u16 gRenderDepthBase[];
+void njPlaneTintVectorSetRgba(f32 *color, s32 red, s32 green, s32 blue, s32 alpha);
+void xglDirectQueueSubmitRef(void);
+
+typedef struct GaugeGsRecord {
+    u64 value;
+    u64 address;
+} GaugeGsRecord;
+
+#define GAUGE_GS_PUT(cursor, registerValue, registerAddress) \
+    (cursor)->value = (registerValue);                       \
+    (cursor)->address = (registerAddress);                   \
+    (cursor)++
+#define GS_XYZF3 0x0D
+
+/* Number of 16-byte GS records already queued in xglDirectQueueBuffer. */
+static inline s32 gaugeQueueCount(void) {
+    return QUEUE_COUNT;
+}
+
+/* Adds the quadwords written from queueStart up to recordCursor to the direct queue count. */
+static inline void gaugeQueueCommit(GaugeGsRecord *recordCursor, GaugeGsRecord *queueStart) {
+    QUEUE_COUNT += ((u32) recordCursor - (u32) queueStart) >> 4;
+}
+
+/* Draws one framed gauge bar entry into the direct GS queue: clamps its scale, picks the palette from drawFlag,
+ * queues the background frame and inner fill/highlight primitives, and draws the filled portion when scale > 0. */
+s32 hudGaugeBarDraw(DrawEntry *drawEntry) {
+    f32 fillColor[4];
+    f32 topColor[4];
+    f32 bottomColor[4];
+    s32 frameAlpha;
+    GaugeGsRecord *gaugeRecord;
+
+    if (drawEntry->scale > drawEntry->spriteOffset) {
+        drawEntry->scale = drawEntry->spriteOffset;
+    }
+    if (drawEntry->scale < 1.0f) {
+        drawEntry->scale = 1.0f;
+    }
+    frameAlpha = (s32) drawEntry->alpha;
+    switch (drawEntry->drawFlag) {
+    case 0:
+        break;
+    case 1:
+        njPlaneTintVectorSetRgba(fillColor, 69, 129, 117, frameAlpha);
+        njPlaneTintVectorSetRgba(topColor, 109, 167, 155, (s32) drawEntry->alpha);
+        njPlaneTintVectorSetRgba(bottomColor, 34, 64, 58, (s32) drawEntry->alpha);
+        if (frameAlpha > 48) {
+            frameAlpha = 48;
+        }
+        break;
+    case 2:
+        njPlaneTintVectorSetRgba(fillColor, 80, 82, 150, frameAlpha);
+        njPlaneTintVectorSetRgba(topColor, 126, 128, 194, (s32) drawEntry->alpha);
+        njPlaneTintVectorSetRgba(bottomColor, 40, 41, 75, (s32) drawEntry->alpha);
+        if (frameAlpha > 48) {
+            frameAlpha = 48;
+        }
+        break;
+    case 3:
+        njPlaneTintVectorSetRgba(fillColor, 115, 71, 80, frameAlpha);
+        njPlaneTintVectorSetRgba(topColor, 149, 88, 100, (s32) drawEntry->alpha);
+        njPlaneTintVectorSetRgba(bottomColor, 72, 50, 55, (s32) drawEntry->alpha);
+        if (frameAlpha > 56) {
+            frameAlpha = 56;
+        }
+        break;
+    }
+    nmlPacketGsInit();
+    gaugeRecord = (GaugeGsRecord *) &xglDirectQueueBuffer[gaugeQueueCount()];
+    {
+        GaugeGsRecord *queueStart = gaugeRecord;
+        s32 x;
+        s32 y;
+        s32 right;
+        u64 fillRgb;
+        u64 topRgb;
+        u64 bottomRgb;
+        u64 edgeX;
+        u64 left;
+        f32 scale;
+
+        GAUGE_GS_PUT(gaugeRecord, GS_SET_SCISSOR(0, 0x1FF, 0, 0x1BF), GS_SCISSOR_1);
+        GAUGE_GS_PUT(gaugeRecord, GS_SET_CLAMP(GS_CLAMP, GS_CLAMP, 0, 0, 0, 0), GS_CLAMP_1);
+        GAUGE_GS_PUT(gaugeRecord, GS_SET_TEST(1, 1, 0, 0, 0, 0, 1, 1), GS_TEST_1);
+        GAUGE_GS_PUT(gaugeRecord, GS_SET_ZBUF(gRenderDepthBase[0], GS_PSMCT24, 0), GS_ZBUF_1);
+        GAUGE_GS_PUT(gaugeRecord, GS_SET_ALPHA(0, 1, 0, 1, 0x80), GS_ALPHA_1);
+        GAUGE_GS_PUT(gaugeRecord, GS_PRIM_SPRITE_ABE, GS_PRIM);
+        GAUGE_GS_PUT(gaugeRecord, GS_SET_RGBAQ(0, 0, 0, (u64) drawEntry->alpha, 1), GS_RGBAQ);
+        x = drawEntry->x;
+        y = drawEntry->y << 4;
+        right = x + drawEntry->spriteIndex;
+        GAUGE_GS_PUT(gaugeRecord, GS_SET_XYZ((x << 4) + 0x7000, y + 0x7200, 0xFFFF00), GS_XYZF3);
+        GAUGE_GS_PUT(gaugeRecord, GS_SET_XYZ((right << 4) + 0x7000, y + 0x7280, 0xFFFF00), GS_XYZ2);
+        left = (x << 4) + 0x7010;
+        GAUGE_GS_PUT(gaugeRecord, GS_PRIM_SPRITE_ABE, GS_PRIM);
+        {
+            u64 red = (u64) fillColor[0] | ((u64) 1 << 32);
+            u64 blue = (u64) fillColor[2] << 16;
+            fillRgb = red | (blue | ((u64) fillColor[1] << 8));
+        }
+        GAUGE_GS_PUT(gaugeRecord, fillRgb | ((u64) frameAlpha << 24), GS_RGBAQ);
+        GAUGE_GS_PUT(gaugeRecord, GS_SET_XYZ(left, y + 0x7210, 0xFFFF00), GS_XYZF3);
+        GAUGE_GS_PUT(gaugeRecord, GS_SET_XYZ((right << 4) + 0x6FF0, y + 0x7270, 0xFFFF00), GS_XYZ2);
+        GAUGE_GS_PUT(gaugeRecord, GS_SET_PRIM(GS_PRIM_LINE, 0, 0, 0, 1, 0, 0, 0, 0), GS_PRIM);
+        {
+            u64 red = (u64) topColor[0] | ((u64) 1 << 32);
+            u64 blue = (u64) topColor[2] << 16;
+            topRgb = red | (blue | ((u64) topColor[1] << 8));
+        }
+        GAUGE_GS_PUT(gaugeRecord, topRgb | ((u64) frameAlpha << 24), GS_RGBAQ);
+        GAUGE_GS_PUT(gaugeRecord, GS_SET_XYZ(left, y + 0x7210, 0xFFFF00), GS_XYZF3);
+        GAUGE_GS_PUT(gaugeRecord, GS_SET_XYZ((right << 4) + 0x6FF0, y + 0x7210, 0xFFFF00), GS_XYZ2);
+        GAUGE_GS_PUT(gaugeRecord, GS_SET_PRIM(GS_PRIM_LINE, 0, 0, 0, 1, 0, 0, 0, 0), GS_PRIM);
+        {
+            u64 red = (u64) bottomColor[0] | ((u64) 1 << 32);
+            u64 blue = (u64) bottomColor[2] << 16;
+            bottomRgb = red | (blue | ((u64) bottomColor[1] << 8));
+        }
+        GAUGE_GS_PUT(gaugeRecord, bottomRgb | ((u64) frameAlpha << 24), GS_RGBAQ);
+        GAUGE_GS_PUT(gaugeRecord, GS_SET_XYZ(left, y + 0x7270, 0xFFFF00), GS_XYZF3);
+        GAUGE_GS_PUT(gaugeRecord, GS_SET_XYZ((right << 4) + 0x6FF0, y + 0x7270, 0xFFFF00), GS_XYZ2);
+        scale = drawEntry->scale;
+        if (scale > 0.0f) {
+            GAUGE_GS_PUT(gaugeRecord, GS_PRIM_SPRITE_ABE, GS_PRIM);
+            GAUGE_GS_PUT(gaugeRecord, fillRgb | ((u64) fillColor[3] << 24), GS_RGBAQ);
+            GAUGE_GS_PUT(gaugeRecord, GS_SET_XYZ(left, y + 0x7210, 0xFFFF00), GS_XYZF3);
+            edgeX = (u64) (((f32) (x + 1) + scale + 1792.0f) * 16.0f);
+            GAUGE_GS_PUT(gaugeRecord, GS_SET_XYZ(edgeX, y + 0x7270, 0xFFFF00), GS_XYZ2);
+            GAUGE_GS_PUT(gaugeRecord, GS_SET_PRIM(GS_PRIM_LINE, 0, 0, 0, 1, 0, 0, 0, 0), GS_PRIM);
+            GAUGE_GS_PUT(gaugeRecord, topRgb | ((u64) topColor[3] << 24), GS_RGBAQ);
+            GAUGE_GS_PUT(gaugeRecord, GS_SET_XYZ(left, y + 0x7220, 0xFFFF00), GS_XYZF3);
+            GAUGE_GS_PUT(gaugeRecord, GS_SET_XYZ(edgeX, y + 0x7220, 0xFFFF00), GS_XYZ2);
+            GAUGE_GS_PUT(gaugeRecord, GS_SET_PRIM(GS_PRIM_LINE, 0, 0, 0, 1, 0, 0, 0, 0), GS_PRIM);
+            GAUGE_GS_PUT(gaugeRecord, bottomRgb | ((u64) bottomColor[3] << 24), GS_RGBAQ);
+            GAUGE_GS_PUT(gaugeRecord, GS_SET_XYZ(left, y + 0x7260, 0xFFFF00), GS_XYZF3);
+            GAUGE_GS_PUT(gaugeRecord, GS_SET_XYZ(edgeX, y + 0x7260, 0xFFFF00), GS_XYZ2);
+        }
+        gaugeQueueCommit(gaugeRecord, queueStart);
+    }
+    xglDirectQueueSubmitRef();
+}
 
 #include "main/tu371.h"
-
 
 void njPlaneInit(NjPlane *plane);
 void njPlaneSetMode(NjPlane *plane, s32 count);
 void njPlaneSetTintWord(void *plane, unsigned long long color);
-void func_002D6978(void *string);
+void njStringReset(void *string);
 void njStringSetFlags(void *string, s32 flags);
 
 /* Initialises the HUD plane block gHudPlaneBlock: planes 0-8 (colour 0x80808080, slots 5-8 in mode 4), the tinted
@@ -152,7 +297,7 @@ void drawPlaneBlockInit(void) {
     njPlaneInit(&planeBlock->planeSlots[13].plane);
     njPlaneSetTint(&planeBlock->planeSlots[13].plane, 255.0f, 255.0f, 255.0f);
     njPlaneSetMode(&planeBlock->planeSlots[13].plane, 32);
-    func_002D6978(&planeBlock->planeSlots[18].plane);
+    njStringReset(&planeBlock->planeSlots[18].plane);
     njStringSetFlags(&planeBlock->planeSlots[18].plane, 0x88C);
     planeBlock->clearVector[0] = zeroConst;
     planeBlock->clearVector[1] = zeroConst;
@@ -181,7 +326,7 @@ typedef struct SceneLayout {
 
 #define gSceneLayout (*(SceneLayout *) &gHudPlaneBlock)
 
-s32 func_002D6BA0(void *);
+s32 njStringLayoutAll(void *);
 s32 njStringSetCounter(u8 *, s32);
 void njStringSetPosition(void *string, f32 x, f32 y);
 void njPlaneSetOffset(void *plane, f32 x, f32 y);
@@ -193,7 +338,7 @@ void njPlaneSetOrigin(void *plane, f32 x, f32 y);
 void drawSceneLayoutSetText(s32 visibleCount) {
     if (visibleCount != 0) {
         njStringSetCounter(gSceneLayout.stringBlock, visibleCount);
-        gSceneLayout.cursorX = func_002D6BA0(gSceneLayout.stringBlock);
+        gSceneLayout.cursorX = njStringLayoutAll(gSceneLayout.stringBlock);
         if (gSceneLayout.cursorX & 1) {
             gSceneLayout.cursorX = gSceneLayout.cursorX - 1;
         }
@@ -403,7 +548,7 @@ typedef struct LevelBlock {
  * below 60, level0 rises to 128, level1-3 follow frame with a 2-frame offset each and clamp to 0..128; then
  * frame advances. Once frame reaches 60 the four levels are cleared. */
 void drawLevelRampUpdate(void) {
-    if (func_002D6BA0(gLevelBlock.header) == 0) {
+    if (njStringLayoutAll(gLevelBlock.header) == 0) {
         return;
     }
     if ((f32) gLevelBlock.frame < 60.0f) {
@@ -460,7 +605,7 @@ typedef struct GaugeMenu {
 
 s32 fontQueueColorState(s32 value);
 void njPlaneDrawGlyph(u8 *target, s32 a, s32 b);
-f32 xglSin(f32 angle);
+float xglSin(float angle);
 
 /* While gGaugeMenu.header is set: four passes compute sin(step * pi/6) (step = stage minus 9, 7, 5 or 3, clamped
  * to 0..6) scaled to an alpha byte and write the bar colours of kind 1, 2 or 0/other onto the bar pairs 0/8,
@@ -469,7 +614,7 @@ void drawGaugeBarsUpdate(void) {
     s32 sinStep;
     s32 alpha;
 
-    if (func_002D6BA0(gGaugeMenu.header) != 0) {
+    if (njStringLayoutAll(gGaugeMenu.header) != 0) {
         fontQueueColorState(0x80808080);
 
         sinStep = (s32) (((f32) gGaugeMenu.stage - 6.0f) - 3.0f);
@@ -635,7 +780,7 @@ typedef struct DrawCallParams {
     s32 icon;
 } DrawCallParams;
 
-s32 func_002D8358(u8 *);
+s32 njStringDraw(u8 *);
 void njStringSetAlpha(u8 *, s32);
 void seVoiceLabelDraw(DrawCallParams *params);
 
@@ -646,7 +791,7 @@ void drawGaugeMenuDraw(void) {
     s32 alpha;
     DrawCallParams iconParams;
 
-    if (func_002D6BA0(gGaugeMenuView.header) != 0) {
+    if (njStringLayoutAll(gGaugeMenuView.header) != 0) {
         fontQueueColorState(0x80808080);
 
         alpha = (s32) gGaugeMenuView.fade[3];
@@ -770,7 +915,7 @@ void drawGaugeMenuDraw(void) {
         njPlaneDrawGlyph(gGaugeMenuView.rows[3], 0x85, 0);
         njPlaneDrawGlyph(gGaugeMenuView.rows[5], 0x85, 0);
         njPlaneDrawGlyph(gGaugeMenuView.rows[4], 0x84, 0);
-        func_002D8358(gGaugeMenuView.header);
+        njStringDraw(gGaugeMenuView.header);
         drawGaugeBarsUpdate();
 
         alpha = (s32) (gGaugeMenuView.posX -
@@ -821,7 +966,7 @@ void drawObjectReset(DrawObject *drawObject) {
     drawObject->gaugeMaxA = 0;
     drawObject->spriteIdA = 0;
     drawObject->unmodeled_180 = 0;
-    func_002D6978(drawObject->stringHeader);
+    njStringReset(drawObject->stringHeader);
     njStringSetFlags(drawObject->stringHeader, 2060);
     njStringSetZoom(drawObject->stringHeader, 14, 14);
     drawEntryReset(&drawObject->leftEntry);
@@ -896,10 +1041,10 @@ void drawObjectUpdateScales(DrawObject *drawObject) {
     }
 }
 
-s32 xglFontDrawStringScaled(s32, s32, s32, s32);
+s32 xglFontDrawStringScaled(s32 startX, s32 startY, s8 *text, s32 scale);
 s32 xglFontDrawDigits(s32, s32, s32, s32);
 void drawEntrySetAlpha(DrawEntry *drawEntry, s32 alpha);
-s32 func_002BE480(DrawEntry *drawEntry);
+/* Draws one framed gauge bar entry into the direct GS queue: clamps its scale, picks the palette from drawFlag, * queues the background frame and inner fill/highlight primitives, and draws the filled portion when scale > 0. */ s32 hudGaugeBarDraw(DrawEntry *drawEntry);
 s32 sceneLinkLookupEntry(s32 index);
 
 void drawObjectRefresh(DrawObject *drawObject) {
@@ -918,9 +1063,9 @@ void drawObjectRefresh(DrawObject *drawObject) {
     rightEntry = &drawObject->rightEntry;
     drawEntrySetAlpha(middleEntry, 0x80);
     drawEntrySetAlpha(rightEntry, 0x80);
-    func_002BE480(leftEntry);
-    func_002BE480(middleEntry);
-    func_002BE480(rightEntry);
+    hudGaugeBarDraw(leftEntry);
+    hudGaugeBarDraw(middleEntry);
+    hudGaugeBarDraw(rightEntry);
     fontQueueColorState(0x80322955);
     leftSpriteIndex = sceneLinkLookupEntry(2);
     xglFontDrawStringScaled((((s32) drawObject->posX * 0x10) + 0x78A8) & 0xFFF8,
@@ -939,7 +1084,7 @@ void drawObjectRefresh(DrawObject *drawObject) {
     xglFontDrawDigits((((s32) drawObject->posX * 0x10) + 0x8418) & 0xFFF8,
                       (((s32) drawObject->posY * 0x10) + 0x7208) & 0xFFF8, drawObject->spriteIdB, 0xF);
     njStringSetCounter(stringHeader, drawObject->drawMode);
-    func_002D8358(stringHeader);
+    njStringDraw(stringHeader);
 }
 
 /* The draw object registry gNjPlaneRegistryStorage: plane offsets, the four draw objects and their active flags. */

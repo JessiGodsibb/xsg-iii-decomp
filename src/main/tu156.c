@@ -4,14 +4,14 @@
 typedef int s32;
 
 extern char *gFontEscapeBuffer;
-char *func_0030E3D0(char *destination, const char *source);
+char *strcat(char *destination, const char *source);
 s32 xglFontGetStringWidth(const char *text);
 
 s32 xglFontGetFormattedWidth(const char *text) {
     gFontEscapeBuffer[0] = 0x19;
     gFontEscapeBuffer[1] = 3;
     gFontEscapeBuffer[2] = 0;
-    func_0030E3D0(gFontEscapeBuffer, text);
+    strcat(gFontEscapeBuffer, text);
     return xglFontGetStringWidth(gFontEscapeBuffer);
 }
 

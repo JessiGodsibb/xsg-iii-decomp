@@ -63,7 +63,7 @@ s32 curActorModeIsOneOrTwo(RoboBattleState *unused) {
  * and each caller reads the payload through its own view (XcPayloadLinks here; PayloadBlock, XcPayloadSections and others
  * elsewhere), so the pointee types differ between TUs. */
 int xcLocatePayload(XcPayloadLinks **payload, u8 *source);
-void func_001975C8(XenoLight *light);
+void xglLightSetDefaults(XenoLight *light);
 void cfeDirectionFromAngles(float *direction, const float *angles);
 
 /* Spawns the record's monster, attaches the sections of its model payload to the actor and sets up the four light
@@ -77,7 +77,7 @@ void monsRecordSpawnModel(RoboBattleState *monsterRecord) {
 
     monsterRecord->monster = monsterSpawn((void *) monsterRecord->modelName);
     actor = monsterRecord->monster->actor;
-    func_001975C8(light);
+    xglLightSetDefaults(light);
     /* The dispModel handle is the record's address in this engine, reused as a pointer here. */
     if (xcLocatePayload(&modelPayload, (u8 *)RgDispModelFindByName(monsterRecord->modelName)) == 0) {
         assertFailed("bSuccess", "robo_map.euc.c", 127);

@@ -12,7 +12,7 @@ typedef int s32;
 typedef unsigned char u8;
 
 /* Nonzero while the memory-card save image has flag46 clear. */
-s32 func_00AACA68(void) {
+s32 roboAgedEntriesFlagClear(void) {
     return gXglMcAgedEntries.flag46 == 0;
 }
 
@@ -105,7 +105,7 @@ void unitSetCommandTarget(BattleActor *actor, s32 commandIndex, s32 commandArg)
 
 /* The actor's linked index when the memory-card flag is clear or the argument is set, else 0x13 (meaning not explained). */
 s32 unitGetLinkedIndex(BattleActor *actor, s32 commandArg) {
-    if (func_00AACA68() != 0 || commandArg != 0) {
+    if (roboAgedEntriesFlagClear() != 0 || commandArg != 0) {
         return actor->linkedIndex;
     }
     return 0x13;

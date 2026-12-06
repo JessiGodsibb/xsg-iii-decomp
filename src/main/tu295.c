@@ -22,7 +22,8 @@ extern s32 gScratchBatchPending[];
 
 /* Record passed to scratchWindowLoadRecord: value at 0x10, two flag bytes at 0xA8 and 0xA9. */
 struct ScratchSourceWindow {
-    u8 unk_00[0x10];
+    unsigned int flags0;
+    u8 unk_04[0xC];
     s64 loadedValue;
     u8 unk_18[0x90];
     u8 flagA;
@@ -45,19 +46,37 @@ void scratchBatchPendingClear(void) {
     gScratchBatchPending[0] = 0;
 }
 
+union ScratchQuadWord {
+    s64 whole;
+};
+
+enum ScratchGsReg {
+    SCRATCH_GS_REG_PRIM = 0x00,
+    SCRATCH_GS_REG_RGBAQ = 0x01,
+    SCRATCH_GS_REG_UV = 0x03,
+    SCRATCH_GS_REG_XYZF2 = 0x04,
+    SCRATCH_GS_REG_TEX0_1 = 0x06,
+    SCRATCH_GS_REG_XYZ3 = 0x0C,
+    SCRATCH_GS_REG_TEX1_1 = 0x14,
+    SCRATCH_GS_REG_SCISSOR_1 = 0x40,
+    SCRATCH_GS_REG_ALPHA_1 = 0x42,
+    SCRATCH_GS_REG_TEST_1 = 0x47,
+    SCRATCH_GS_REG_FRAME_1 = 0x4C,
+    SCRATCH_GS_REG_FOGCOL = 0x3D,
+    SCRATCH_GIF_AD = 0x0E
+};
+
 void scratchTextRecordQueue();
-void func_00274108(void *quads, s32 *count);
+void scratchBatchAppendText(void *gifQuads, s32 *gifQuadCount);
 
 /*
  * Appends the header quads of a scratch batch to the GIF packet at *count:
  * an A+D quad, the GS_SCISSOR_1 quad, the GS_TEX1_1 quad, then either the
- * pending batch (func_00274108) or a GS_TEST_1 quad. Then scratchTextRecordQueue writes
+ * pending batch (scratchBatchAppendText) or a GS_TEST_1 quad. Then scratchTextRecordQueue writes
  * textStep and the batch is marked pending.
  */
 void scratchBatchAppendHeader(void *quads, s32 *gifQuadCount, void *textStep) {
-    union ScratchQuadWord {
-        s64 whole;
-    } *quadWords = (union ScratchQuadWord *) quads;
+    union ScratchQuadWord *quadWords = (union ScratchQuadWord *) quads;
 
     quadWords[2 * *gifQuadCount + 1].whole = 0xE;
     quadWords[2 * *gifQuadCount].whole = 0x1000000000008000LL;
@@ -72,7 +91,7 @@ void scratchBatchAppendHeader(void *quads, s32 *gifQuadCount, void *textStep) {
     *gifQuadCount = *gifQuadCount + 1;
 
     if (gScratchBatchPending[0]) {
-        func_00274108(quads, gifQuadCount);
+        scratchBatchAppendText(quads, gifQuadCount);
     } else {
         quadWords[2 * *gifQuadCount + 1].whole = 0x47; /* GS_TEST_1 */
         quadWords[2 * *gifQuadCount].whole = 0x30000;
@@ -144,13 +163,11 @@ void scratchBatchFlushIfPending(void)
     xglPacketScratchGetBatch(&quadsOut, &quadBatchCountOut);
     xglPacketScratchAddQuad(0xE, ((0x10000000LL) << 0x20) | 0x8000);
     xglPacketScratchAddQuad(0x14, 0);
-    func_00274108(quadsOut, quadBatchCountOut);
+    scratchBatchAppendText(quadsOut, quadBatchCountOut);
     xglPacketScratchFlush();
     gScratchBatchPending[0] = 0;
   }
 }
-
-INCLUDE_ASM("asm/main/nonmatchings/tu295", func_00274108);
 
 struct ScratchPoint {
     f32 x;
@@ -161,6 +178,127 @@ union ScratchPointPair {
     s64 bits;
     struct ScratchPoint point;
 };
+
+struct ScratchTextHeader {
+    u8 hasPreviousScratch;
+    u8 scratchByte01;
+    u8 unmodeled_02[0x16];
+    s64 loadedValue;
+    u8 unmodeled_20[0x10];
+    union ScratchPointPair rectOutMin;     /* +0x30 */
+    union ScratchPointPair rectOutMax;     /* +0x38 */
+    union ScratchPointPair pendingScratch; /* +0x40 */
+    s8 flagA;
+    s8 flagB;
+    u8 unk_4A[2];
+    void *loadedFrom;
+};
+
+/* Texture block of the header: uv at +0x10 and the rect at +0x30 (the header's own rect pair is at +0x30 too). */
+struct ScratchTexBlock {
+    u8 unk_00[0x10];
+    f32 uv[4]; /* +0x10 */
+    u8 unk_20[0x10];
+    f32 rect[4]; /* +0x30 */
+};
+
+extern struct ScratchTextHeader D_0055ABF0;
+unsigned long long gsMakeFrame(int framePage, int unusedFlag);
+s64 gsFramePageTexture(int framePage, int tex_cc);
+s64 __fixunssfdi(f32 value);
+void singletonIdQuadWrite(void *quads, s32 *count);
+struct ScratchFadeParams;
+void scratchBatchAppendFade(void *gifQuads, s32 *gifQuadCount, struct ScratchFadeParams *fadeParams);
+
+/*
+ * Appends the textured sprite quads of the loaded scratch text header (frame,
+ * texture, test/alpha, prim, rgbaq, scaled UV and rect pairs), then the
+ * singletonIdQuadWrite quads, and the fade quads when the source window has flags0 bit 0x200.
+ */
+void scratchBatchAppendText(void *gifQuads, s32 *gifQuadCount) {
+    union ScratchQuadWord *quadWords = (union ScratchQuadWord *) gifQuads;
+    struct ScratchTexBlock *texHeader = (struct ScratchTexBlock *) &D_0055ABF0;
+
+    quadWords[2 * *gifQuadCount + 1].whole = SCRATCH_GS_REG_TEX1_1;
+    /* kept: vanishing store-back orders the quad-0 index load after the constant setup so quad-0/quad-1 keep their register order */
+    {
+        s32 *headerPtr = (s32 *) &D_0055ABF0;
+        s32 headerWord = *headerPtr;
+        *headerPtr = headerWord;
+    }
+    quadWords[2 * *gifQuadCount].whole = 0x60;
+    *gifQuadCount = *gifQuadCount + 1;
+
+    quadWords[2 * *gifQuadCount + 1].whole = SCRATCH_GS_REG_FRAME_1;
+    quadWords[2 * *gifQuadCount].whole = ((unsigned long long (*)(int framePage)) gsMakeFrame)(0);
+    *gifQuadCount = *gifQuadCount + 1;
+
+    quadWords[2 * *gifQuadCount + 1].whole = SCRATCH_GS_REG_TEX0_1;
+    quadWords[2 * *gifQuadCount].whole = gsFramePageTexture(2, 1);
+    *gifQuadCount = *gifQuadCount + 1;
+
+    quadWords[2 * *gifQuadCount + 1].whole = SCRATCH_GS_REG_TEST_1;
+    quadWords[2 * *gifQuadCount].whole = 0x3000D;
+    *gifQuadCount = *gifQuadCount + 1;
+
+    quadWords[2 * *gifQuadCount + 1].whole = SCRATCH_GS_REG_ALPHA_1;
+    quadWords[2 * *gifQuadCount].whole = ((s64) D_0055ABF0.scratchByte01 << 32) | 100;
+    *gifQuadCount = *gifQuadCount + 1;
+
+    quadWords[2 * *gifQuadCount + 1].whole = SCRATCH_GS_REG_PRIM;
+    quadWords[2 * *gifQuadCount].whole = 342;
+    *gifQuadCount = *gifQuadCount + 1;
+
+    quadWords[2 * *gifQuadCount + 1].whole = SCRATCH_GS_REG_RGBAQ;
+    quadWords[2 * *gifQuadCount].whole = 0x80808080;
+    *gifQuadCount = *gifQuadCount + 1;
+
+    quadWords[2 * *gifQuadCount + 1].whole = SCRATCH_GS_REG_UV;
+    {
+        union ScratchQuadWord *slot = (union ScratchQuadWord *) ((s32) (*gifQuadCount << 4) + (s32) quadWords);
+        slot->whole =
+            __fixunssfdi(texHeader->uv[0] * 16.0f) | (__fixunssfdi(texHeader->uv[1] * 16.0f) << 16);
+    }
+    *gifQuadCount = *gifQuadCount + 1;
+
+    quadWords[2 * *gifQuadCount + 1].whole = SCRATCH_GS_REG_XYZ3;
+    {
+        union ScratchQuadWord *slot = (union ScratchQuadWord *) ((s32) (*gifQuadCount << 4) + (s32) quadWords);
+        slot->whole = __fixunssfdi(D_0055ABF0.rectOutMin.point.x) |
+                      (__fixunssfdi(D_0055ABF0.rectOutMin.point.y) << 16);
+    }
+    *gifQuadCount = *gifQuadCount + 1;
+
+    quadWords[2 * *gifQuadCount + 1].whole = SCRATCH_GS_REG_UV;
+    {
+        union ScratchQuadWord *slot = (union ScratchQuadWord *) ((s32) (*gifQuadCount << 4) + (s32) quadWords);
+        slot->whole =
+            __fixunssfdi(texHeader->uv[2] * 16.0f) | (__fixunssfdi(texHeader->uv[3] * 16.0f) << 16);
+    }
+    *gifQuadCount = *gifQuadCount + 1;
+
+    quadWords[2 * *gifQuadCount + 1].whole = SCRATCH_GS_REG_XYZF2;
+    {
+        union ScratchQuadWord *slot = (union ScratchQuadWord *) ((s32) (*gifQuadCount << 4) + (s32) quadWords);
+        slot->whole = __fixunssfdi(D_0055ABF0.rectOutMax.point.x) |
+                      (__fixunssfdi(D_0055ABF0.rectOutMax.point.y) << 16);
+    }
+    *gifQuadCount = *gifQuadCount + 1;
+
+    singletonIdQuadWrite(gifQuads, gifQuadCount);
+
+    quadWords[2 * *gifQuadCount + 1].whole = SCRATCH_GS_REG_TEST_1;
+    quadWords[2 * *gifQuadCount].whole = 0x30000;
+    *gifQuadCount = *gifQuadCount + 1;
+
+    quadWords[2 * *gifQuadCount + 1].whole = SCRATCH_GS_REG_ALPHA_1;
+    quadWords[2 * *gifQuadCount].whole = 68;
+    *gifQuadCount = *gifQuadCount + 1;
+
+    if (((struct ScratchSourceWindow *) D_0055ABF0.loadedFrom)->flags0 & 0x200) {
+        scratchBatchAppendFade(gifQuads, gifQuadCount, D_0055ABF0.loadedFrom);
+    }
+}
 
 struct ScratchRectRecord {
     unsigned int flags0;
@@ -185,21 +323,6 @@ struct ScratchRectRecord {
     u8 flagB;
 };
 
-struct ScratchTextHeader {
-    u8 hasPreviousScratch;
-    u8 scratchByte01;
-    u8 unmodeled_02[0x16];
-    s64 loadedValue;
-    u8 unmodeled_20[0x10];
-    union ScratchPointPair rectOutMin;     /* +0x30 */
-    union ScratchPointPair rectOutMax;     /* +0x38 */
-    union ScratchPointPair pendingScratch; /* +0x40 */
-    s8 flagA;
-    s8 flagB;
-    u8 unk_4A[2];
-    void *loadedFrom;
-};
-
 typedef struct ScratchWindowRects {
     union ScratchPointPair rectOutMin; /* +0x00 */
     union ScratchPointPair rectOutMax; /* +0x08 */
@@ -207,7 +330,6 @@ typedef struct ScratchWindowRects {
     u8 previousScratch[0x10];          /* +0x20 */
 } ScratchWindowRects;
 
-extern struct ScratchTextHeader D_0055ABF0;
 void xglStudioSetActiveCameraMatrices(void);
 s32 xglProjectPointToGsScreen(f32 *outX, f32 *outY, const struct Vector4 *vertex);
 void scratchWindowLoadRecord(struct ScratchSourceWindow *sourceWindow);
@@ -418,8 +540,7 @@ struct ScratchQueueRecord {
     u8 mode; /* +0xA7 */
 };
 
-unsigned long long gsMakeFrame(int framePage, int unusedFlag);
-void func_0026FAD0(void *queue, s32 *queueCount, u8 *pending, u8 *previous, unsigned int phaseBits);
+void singletonIdBoxWrite(void *queue, s32 *queueCount, u8 *pending, u8 *previous, unsigned int phaseBits);
 void slotFloatSet(s32 slotNumber, f32 value);
 struct ScratchExpandRecord;
 void scratchWindowRectExpandSet(struct ScratchExpandRecord *expandRecord, f32 progress);
@@ -428,7 +549,7 @@ void scratchWindowRectExpandSet(struct ScratchExpandRecord *expandRecord, f32 pr
  * Writes one scratch text record into the GIF queue: first the shape update
  * chosen by flags0 (scratchWindowRectSineSet, scratchWindowRectExpandSet, slotFloatSet or scratchWindowRectsSet),
  * then the fixed register pairs (regs 0x14, 0x4C from gsMakeFrame(2), 0x00, 0x01,
- * 0x0C, 0x04) and func_0026FAD0 for the pending and previous scratch points.
+ * 0x0C, 0x04) and singletonIdBoxWrite for the pending and previous scratch points.
  */
 void scratchTextRecordQueue(GifRecord *packetQueue, s32 *queueCount, struct ScratchQueueRecord *queueRecord) {
     if (queueRecord->flags0 & 0x10) {
@@ -472,11 +593,115 @@ void scratchTextRecordQueue(GifRecord *packetQueue, s32 *queueCount, struct Scra
         /* kept: +0x10 and +0x20 are the pending and previous scratch bytes of the same block; typed gScratchWindows fields are NOTSTRICT */
         u8 *headerRects = &D_0055ABF0.hasPreviousScratch;
 
-        func_0026FAD0(packetQueue, queueCount, headerRects + 0x10, headerRects[0] ? headerRects + 0x20 : 0, queueRecord->phaseBits);
+        singletonIdBoxWrite(packetQueue, queueCount, headerRects + 0x10, headerRects[0] ? headerRects + 0x20 : 0, queueRecord->phaseBits);
     }
 }
 
-INCLUDE_ASM("asm/main/nonmatchings/tu295", func_00274C08);
+struct ScratchFadeParams {
+    u8 unmodeled_00[0x34];
+    f32 scale; /* +0x34 */
+    u8 unmodeled_38[0x4];
+    unsigned int colour; /* +0x3C: the three fog channels, one per byte */
+    u8 unmodeled_40[0x6A];
+    s8 fadeTime; /* +0xAA */
+};
+
+static inline struct ScratchTexBlock *scratchTexBlock(void) {
+    return (struct ScratchTexBlock *) &D_0055ABF0;
+}
+
+f32 cameraCurveEaseInOut(s32 value);
+
+/* One fog channel: the byte already shifted left by 8, eased and mapped to 64..255. */
+static inline unsigned int scratchFogChannel(s32 channelShifted) {
+    return (unsigned int) (cameraCurveEaseInOut(channelShifted) * 192.0f) + 64;
+}
+
+/*
+ * Appends the fade quads: the fog colour from the three channels of fadeParams->colour,
+ * the alpha and the inset from the fade progress (1 - fadeTime / 12), and the four
+ * UV and rect pairs of the scratch texture block.
+ */
+void scratchBatchAppendFade(void *gifQuads, s32 *gifQuadCount, struct ScratchFadeParams *fadeParams) {
+    union ScratchQuadWord *quadWords = (union ScratchQuadWord *) gifQuads;
+    f32 fade;
+    unsigned int alpha;
+    unsigned int colour;
+    unsigned int red;
+    unsigned int green;
+    unsigned int blue;
+
+    fade = 1.0f - fadeParams->fadeTime / 12.0f;
+    alpha = (unsigned int) (fade * 96.0f * fadeParams->scale);
+    quadWords[2 * *gifQuadCount + 1].whole = SCRATCH_GS_REG_TEX0_1;
+    fade = 1.0f - fade * fade;
+    fade = fade * 240.0f;
+    quadWords[2 * *gifQuadCount].whole = gsFramePageTexture(2, 1);
+    *gifQuadCount = *gifQuadCount + 1;
+
+    colour = fadeParams->colour;
+    green = colour & 0xff00;
+    blue = (colour >> 8) & 0xff00;
+    red = scratchFogChannel((colour & 0xff) << 8);
+    green = scratchFogChannel(green);
+    blue = scratchFogChannel(blue);
+    quadWords[2 * *gifQuadCount + 1].whole = SCRATCH_GS_REG_FOGCOL;
+    if (red >= 256) {
+        red = 255;
+    }
+    if (green >= 256) {
+        green = 255;
+    }
+    if (blue >= 256) {
+        blue = 255;
+    }
+    quadWords[2 * *gifQuadCount].whole = (blue << 16) | (green << 8) | red;
+    *gifQuadCount = *gifQuadCount + 1;
+
+    quadWords[2 * *gifQuadCount + 1].whole = SCRATCH_GS_REG_PRIM;
+    quadWords[2 * *gifQuadCount].whole = 382;
+    *gifQuadCount = *gifQuadCount + 1;
+
+    quadWords[2 * *gifQuadCount + 1].whole = SCRATCH_GS_REG_RGBAQ;
+    quadWords[2 * *gifQuadCount].whole = (unsigned int) (alpha << 24);
+    *gifQuadCount = *gifQuadCount + 1;
+
+    quadWords[2 * *gifQuadCount + 1].whole = SCRATCH_GS_REG_UV;
+    {
+        union ScratchQuadWord *slot = (union ScratchQuadWord *) ((s32) (*gifQuadCount << 4) + (s32) quadWords);
+        slot->whole = __fixunssfdi(scratchTexBlock()->uv[0] * 16.0f) |
+                      (__fixunssfdi(scratchTexBlock()->uv[1] * 16.0f) << 16);
+    }
+    *gifQuadCount = *gifQuadCount + 1;
+
+    quadWords[2 * *gifQuadCount + 1].whole = SCRATCH_GS_REG_XYZ3;
+    {
+        union ScratchQuadWord *slot = (union ScratchQuadWord *) ((s32) (*gifQuadCount << 4) + (s32) quadWords);
+        slot->whole = __fixunssfdi(scratchTexBlock()->rect[0] - fade) |
+                      (__fixunssfdi(scratchTexBlock()->rect[1] - fade) << 16);
+    }
+    *gifQuadCount = *gifQuadCount + 1;
+
+    quadWords[2 * *gifQuadCount + 1].whole = SCRATCH_GS_REG_UV;
+    {
+        union ScratchQuadWord *slot = (union ScratchQuadWord *) ((s32) (*gifQuadCount << 4) + (s32) quadWords);
+        slot->whole = __fixunssfdi(scratchTexBlock()->uv[2] * 16.0f) |
+                      (__fixunssfdi(scratchTexBlock()->uv[3] * 16.0f) << 16);
+    }
+    *gifQuadCount = *gifQuadCount + 1;
+
+    quadWords[2 * *gifQuadCount + 1].whole = SCRATCH_GS_REG_XYZF2;
+    {
+        union ScratchQuadWord *slot = (union ScratchQuadWord *) ((s32) (*gifQuadCount << 4) + (s32) quadWords);
+        slot->whole = __fixunssfdi(scratchTexBlock()->rect[2] + fade) |
+                      (__fixunssfdi(scratchTexBlock()->rect[3] + fade) << 16);
+    }
+    *gifQuadCount = *gifQuadCount + 1;
+
+    quadWords[2 * *gifQuadCount + 1].whole = SCRATCH_GS_REG_FOGCOL;
+    quadWords[2 * *gifQuadCount].whole = SCRATCH_GS_REG_PRIM;
+    *gifQuadCount = *gifQuadCount + 1;
+}
 
 struct ScratchExpandRecord {
     unsigned int flags0;

@@ -140,7 +140,7 @@ const s8 gSrsEffectFileSuffixKindBelowThree[8] = ".esd";
 
 static s8 gSrsEffectNameBuffer[24];
 
-s32 func_0030E3D0(s8 *stemBuffer, const s8 *format);
+s32 strcat(s8 *stemBuffer, const s8 *format);
 
 s8 *srsEffectNameGet(s32 effectNo) {
     if (!(effectNo > 0)) {
@@ -148,9 +148,9 @@ s8 *srsEffectNameGet(s32 effectNo) {
     }
     srsFormatEffectStem(effectNo, gSrsEffectNameBuffer, 1);
     if (((effectNo >> 0x1C) & 3) == 3) {
-        func_0030E3D0(gSrsEffectNameBuffer, gSrsEffectFileSuffixKindThree);
+        strcat(gSrsEffectNameBuffer, gSrsEffectFileSuffixKindThree);
     } else {
-        func_0030E3D0(gSrsEffectNameBuffer, gSrsEffectFileSuffixKindBelowThree);
+        strcat(gSrsEffectNameBuffer, gSrsEffectFileSuffixKindBelowThree);
     }
     return gSrsEffectNameBuffer;
 }

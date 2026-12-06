@@ -51,7 +51,7 @@ typedef struct ActorSoundState {
         Vector4 v;
         s32 quadBits[4];
     } targetPoint; /* +0xA0: point found by playerProbeForwardPoint, copied to the linked node by playerLinkedActorAimUpdate */
-    u8 probeBlock[0xC0 - 0xB0]; /* +0xB0: block passed to func_0027E838 (actor +0x200) */
+    u8 probeBlock[0xC0 - 0xB0]; /* +0xB0: block passed to actorSlideMove (actor +0x200) */
     s32 cue; /* +0xC0: selected entry of the cue list */
     s32 waitFrames; /* +0xC4: frames counted while the sound waits */
 } ActorSoundState;
@@ -841,7 +841,7 @@ void playerButtonLatchUpdate(SoundActorFlagsView *actor) {
 }
 
 f32 srsAtan2(f32, f32);
-void func_0027E838(void *, void *, void *, void *);
+void actorSlideMove(void *, void *, void *, void *);
 void slotFollowTargetHeight(SoundActor *, f32);
 void soundCueSeCommand(s32, s32, s32, s32);
 
@@ -863,7 +863,7 @@ void playerWalkModeUpdate(SoundActor *actor) {
     if (!(actor->activeFlags & 0x80000)) {
         probe.w = sound->moveSpeed;
         mapProbeFlagOn(&probe, &probe, (struct MapProbeTransform *) model->collision); /* kept: the collision block is the probe record of tu350.c */
-        func_0027E838(&probe, model, &probe, actor->sound.probeBlock);
+        actorSlideMove(&probe, model, &probe, actor->sound.probeBlock);
         angle = UnduCheck(&model->position, &probe, model->collision);
         slotFollowTargetHeight(actor, angle);
     }
@@ -916,7 +916,7 @@ void playerModeOneUpdate(SoundActor *actor) {
         __asm__ __volatile__("sqc2 $vf0, 0(%0)" : : "r"(&probe) : "memory");
         probe.w = sound->moveSpeed;
         mapProbeFlagOn(&probe, &probe, (struct MapProbeTransform *) model->collision); /* kept: the collision block is the probe record of tu350.c */
-        func_0027E838(&probe, model, &probe, actor->sound.probeBlock);
+        actorSlideMove(&probe, model, &probe, actor->sound.probeBlock);
         angle = UnduCheck(&model->position, &probe, model->collision);
         slotFollowTargetHeight(actor, angle);
         model = (XenoActor *) actor->model;

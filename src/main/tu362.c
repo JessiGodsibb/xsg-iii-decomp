@@ -607,13 +607,13 @@ s32 slotGetWordA(s32 visibleSlotIndex) {
 
 extern SlotRecord D_005C25D0[];
 static unsigned char gLabelRecordBuffer[276];
-s32 func_002D6BA0();
+s32 njStringLayoutAll();
 
 s32 slotQueryI(s32 visibleSlotIndex) {
     if (visibleSlotIndex < 3) {
-        return func_002D6BA0(&D_005C25D0[visibleSlotIndex]);
+        return njStringLayoutAll(&D_005C25D0[visibleSlotIndex]);
     }
-    return func_002D6BA0(gLabelRecordBuffer);
+    return njStringLayoutAll(gLabelRecordBuffer);
 }
 
 f32 globalFloatGet(void) {
@@ -651,7 +651,7 @@ void slotLayoutPlaceAll(s32 layoutMode) {
 
 extern f32 D_0054FA0C;
 extern f32 D_0054FA10;
-f32 xglSin(f32 angle);
+float xglSin(float angle);
 
 typedef struct SlotPlane {
     NjPlane plane;   /* 0x00 */
@@ -720,11 +720,6 @@ typedef struct SlotRecordSecond {
 
 void hudSlotSecondUpdate(SlotRecordSecond *slot);
 
-typedef struct PlaneRecord {
-    NjPlane plane;
-    u8 unk_80[0x40];
-} PlaneRecord;
-
 typedef struct SlotRecordFourth {
     f32 x;                  /* 0x000 */
     f32 y;                  /* 0x004 */
@@ -756,7 +751,7 @@ typedef struct SlotRecordFourth {
     f32 badge_x;            /* 0x1A0 */
     f32 badge_y;            /* 0x1A4 */
     u8 unk_1A8[0x8];        /* 0x1A8 */
-    PlaneRecord planes[10]; /* 0x1B0 */
+    SlotPlane planes[10]; /* 0x1B0 */
     u8 plane_a[0x80];       /* 0x930, NjPlane (main/njPlane.h) */
     u8 unk_9B0[0x40];       /* 0x9B0 */
     u8 plane_b[0x80];       /* 0x9F0, NjPlane (main/njPlane.h) */
@@ -867,7 +862,316 @@ void slotDrawPlanes(SlotRecord *anchoredSlot) {
     }
 }
 
-INCLUDE_ASM("asm/main/nonmatchings/tu362", func_002AFA68);
+#include "main/tu371.h"
+
+s32 xglFontGetColorIndex(void);
+void xglFontSetColorIndex(s32 index);
+s32 xglFontGetStateMask(void);
+void fontQueueColorState(s32 color);
+void fontQueueDepthTest(s32 enable);
+s32 sineWaveValue16(void);
+void njPlaneSetOrigin(NjPlane *plane, f32 x, f32 y);
+s32 njPlaneQueueTexturedRect();
+s32 njStringSetTint(void *, unsigned long);
+void hudGaugeBarDraw(u8 *text);
+s32 sceneLinkLookupEntry(s32);
+s32 xglFontDrawStringScaled(s32 startX, s32 startY, s8 *text, s32 scale);
+s32 xglFontDrawDigits(s32 x, s32 y, s32 value, s32 size);
+s32 xglFontDrawUnsignedNumber(s32 x, s32 y, s32 value, s32 size);
+void njStringSetCounter(u8 *text, s32 limit);
+void njStringDraw(u8 *text);
+
+typedef struct NjPlaneAligned {
+    NjPlane plane;
+    AlignedVector4 planeMatrix[4];
+} NjPlaneAligned;
+
+typedef struct NjPlaneBuffer {
+    NjPlane plane;
+    u8 planeMatrix[0x40];
+} NjPlaneBuffer;
+
+typedef struct SlotRecordDraw {
+    f32 x;                    /* 0x000 */
+    f32 y;                    /* 0x004 */
+    s32 pairFirst;            /* 0x008 */
+    s32 pairSecond;           /* 0x00C */
+    u8 text[0x114];           /* 0x010, njString object handle */
+    s32 linkedIndex;          /* 0x124 */
+    s32 pairAFirst;           /* 0x128 */
+    s32 pairASecond;          /* 0x12C */
+    s32 pairCFirst;           /* 0x130 */
+    s32 pairCSecond;          /* 0x134 */
+    s32 pairBFirst;           /* 0x138 */
+    s32 pairBSecond;          /* 0x13C */
+    s32 stage;                /* 0x140 */
+    s32 stepStart;            /* 0x144 */
+    s32 stepEnd;              /* 0x148 */
+    u8 unmodeled_14C[4];      /* 0x14C */
+    f32 homePos[2];           /* 0x150 */
+    u8 unmodeled_158[0x18];   /* 0x158 */
+    f32 labelPos[2];          /* 0x170 */
+    u8 unmodeled_178[0x8];    /* 0x178 */
+    f32 anchorPos[2];         /* 0x180 */
+    u8 unmodeled_188[8];      /* 0x188 */
+    f32 counterPos[2];        /* 0x190 */
+    u8 unmodeled_198[8];      /* 0x198 */
+    f32 numberPos[2];         /* 0x1A0 */
+    u8 unmodeled_1A8[8];      /* 0x1A8 */
+    NjPlaneAligned sprite[3]; /* 0x1B0 */
+    u8 unmodeled_3F0[0x540];  /* 0x3F0 */
+    NjPlaneAligned plane_a;   /* 0x930 */
+    NjPlaneAligned plane_b;   /* 0x9F0 */
+    u8 unmodeled_AB0[0x8];    /* 0xAB0 */
+    u8 label[0x1F8];          /* 0xAB8, second string object handle */
+    s32 labelShown;           /* 0xCB0 */
+    u8 unmodeled_CB4[0x18];   /* 0xCB4 */
+    s16 resetHalf;            /* 0xCCC */
+    s16 level;                /* 0xCCE, clamped to 0..128 */
+    u8 unmodeled_CD0[0xC];    /* 0xCD0 */
+    s16 draw_count;           /* 0xCDC */
+    u8 unmodeled_CDE[0x2];    /* 0xCDE */
+    s8 displayMode;           /* 0xCE0 */
+    u8 shownMode;             /* 0xCE1 */
+    StyleByte styleBytes[5];  /* 0xCE2 */
+    s8 resetByteA;            /* 0xCE7 */
+    s8 resetByteB;            /* 0xCE8 */
+    s8 flagCE9;               /* 0xCE9 */
+    u8 unmodeled_CEA[6];      /* 0xCEA */
+} SlotRecordDraw;
+
+typedef struct SlotDrawTable {
+    SlotRecordDraw slots[3];
+} SlotDrawTable;
+
+struct SlotRecordThird;
+void hudSlotThirdDrawRing(struct SlotRecordThird *slot);
+
+/* Font coordinates: sub-pixel units, 8-aligned, offset to the screen origin. */
+#define FONT_SCREEN_X(value) ((((s32) (value) << 4) + 0x6FF8) & 0xFFF8)
+#define FONT_SCREEN_Y(value) ((((s32) (value) << 4) + 0x71F8) & 0xFFF8)
+#define gVisibleSlots (*(SlotDrawTable *) &D_005C25C0)
+
+/* Draws the three visible HUD slot panels, labels, counters and status glyphs for mode 0 or 1, saving and restoring font state. */
+void hudSlotPanelsDraw(s32 mode) {
+    NjPlaneBuffer planeBuffers[3];
+    s32 visibleSlotIndex;
+    s32 savedColor;
+    s32 savedMask;
+    s32 level;
+    s32 labelAlpha;
+    s32 step;
+
+    savedColor = xglFontGetColorIndex();
+    xglFontSetColorIndex(0xFFFF01);
+    savedMask = xglFontGetStateMask();
+    switch (mode) {
+    case 0:
+        for (visibleSlotIndex = 0; visibleSlotIndex < 3; visibleSlotIndex++) {
+            if (gVisibleSlots.slots[visibleSlotIndex].pairFirst == 0) {
+                continue;
+            }
+            level = gVisibleSlots.slots[visibleSlotIndex].level;
+            if (level > 64) {
+                level = 64;
+            }
+            njPlaneInit(&planeBuffers[visibleSlotIndex].plane);
+            njPlaneSetOrigin(&planeBuffers[visibleSlotIndex].plane, (f32) (0x200 - gSlotLayoutTableA[visibleSlotIndex * 2]),
+                             21.0f);
+            njPlaneSetOffset(&planeBuffers[visibleSlotIndex].plane, gVisibleSlots.slots[visibleSlotIndex].homePos[0],
+                             gVisibleSlots.slots[visibleSlotIndex].homePos[1]);
+            njPlaneSetLevel(&planeBuffers[visibleSlotIndex].plane, (f32) level);
+            fontQueueColorState((s32) ((long long) gVisibleSlots.slots[visibleSlotIndex].level << 24 | 0x808080));
+            if (gVisibleSlots.slots[visibleSlotIndex].labelShown != 0) {
+                s32 textAlpha;
+                fontQueueDepthTest(0);
+                if (visibleSlotIndex == gSelectedSlot[0]) {
+                    njPlaneSetLevel(&planeBuffers[visibleSlotIndex].plane, (f32) (sineWaveValue16() + 42));
+                    njPlaneSetTint(&planeBuffers[visibleSlotIndex].plane, 95.0f, 255.0f, 227.0f);
+                    njPlaneQueueTexturedRect(&planeBuffers[visibleSlotIndex].plane);
+                    njStringSetTint(gVisibleSlots.slots[visibleSlotIndex].text, 0x80767B5D);
+                } else {
+                    njPlaneSetTint(&planeBuffers[visibleSlotIndex].plane, 0.0f, 0.0f, 0.0f);
+                    njPlaneQueueTexturedRect(&planeBuffers[visibleSlotIndex].plane);
+                    njStringSetTint(gVisibleSlots.slots[visibleSlotIndex].text, 0x80626262);
+                }
+                if (gEffectPool[0].tailWordA != 0 && D_005C4DB4[0] < 18) {
+                    if (gEffectPool[1].tailWordA != 0) {
+                        njPlaneSetLevel(&planeBuffers[visibleSlotIndex].plane, (f32) (sineWaveValue16() + 42));
+                        njPlaneSetTint(&planeBuffers[visibleSlotIndex].plane, 95.0f, 128.0f, 255.0f);
+                        njPlaneQueueTexturedRect(&planeBuffers[visibleSlotIndex].plane);
+                        njStringSetTint(gVisibleSlots.slots[visibleSlotIndex].text, 0x80767B5D);
+                    } else if (gVisibleSlots.slots[visibleSlotIndex].linkedIndex == D_005C4DB4[0]) {
+                        njPlaneSetLevel(&planeBuffers[visibleSlotIndex].plane, (f32) (sineWaveValue16() + 42));
+                        njPlaneSetTint(&planeBuffers[visibleSlotIndex].plane, 95.0f, 128.0f, 255.0f);
+                        njPlaneQueueTexturedRect(&planeBuffers[visibleSlotIndex].plane);
+                        njStringSetTint(gVisibleSlots.slots[visibleSlotIndex].text, 0x80767B5D);
+                    }
+                }
+                hudGaugeBarDraw(&gVisibleSlots.slots[visibleSlotIndex].label[0x38]);
+                if (gVisibleSlots.slots[visibleSlotIndex].displayMode == 0 &&
+                    gVisibleSlots.slots[visibleSlotIndex].flagCE9 == 0) {
+                    textAlpha = gVisibleSlots.slots[visibleSlotIndex].level;
+                } else {
+                    textAlpha = gVisibleSlots.slots[visibleSlotIndex].draw_count;
+                }
+                hudGaugeBarDraw(&gVisibleSlots.slots[visibleSlotIndex].label[0]);
+                hudGaugeBarDraw(&gVisibleSlots.slots[visibleSlotIndex].label[0x1C]);
+                xglFontFreeBuffer();
+                fontQueueColorState((s32) ((long long) textAlpha << 24 | 0x545934));
+                xglFontDrawStringScaled(FONT_SCREEN_X(gVisibleSlots.slots[visibleSlotIndex].labelPos[0]),
+                                        FONT_SCREEN_Y(gVisibleSlots.slots[visibleSlotIndex].labelPos[1]),
+                                        sceneLinkLookupEntry(0), 13);
+                fontQueueColorState((s32) ((long long) textAlpha << 24 | 0x562E2D));
+                xglFontDrawStringScaled(FONT_SCREEN_X(gVisibleSlots.slots[visibleSlotIndex].anchorPos[0]),
+                                        FONT_SCREEN_Y(gVisibleSlots.slots[visibleSlotIndex].anchorPos[1]),
+                                        sceneLinkLookupEntry(1), 13);
+                if (gVisibleSlots.slots[visibleSlotIndex].pairAFirst == 0) {
+                    fontQueueColorState((s32) ((long long) textAlpha << 24 | 0x80));
+                } else if (gVisibleSlots.slots[visibleSlotIndex].pairAFirst * 4 <=
+                           gVisibleSlots.slots[visibleSlotIndex].pairASecond) {
+                    fontQueueColorState((s32) ((long long) textAlpha << 24 | 0x146771));
+                } else {
+                    fontQueueColorState((s32) ((long long) textAlpha << 24 | 0x808080));
+                }
+                xglFontDrawDigits(FONT_SCREEN_X(gVisibleSlots.slots[visibleSlotIndex].counterPos[0]),
+                                  FONT_SCREEN_Y(gVisibleSlots.slots[visibleSlotIndex].counterPos[1]),
+                                  gVisibleSlots.slots[visibleSlotIndex].pairAFirst, 15);
+                fontQueueColorState((s32) ((long long) textAlpha << 24 | 0x808080));
+                xglFontDrawDigits(FONT_SCREEN_X(gVisibleSlots.slots[visibleSlotIndex].numberPos[0]),
+                                  FONT_SCREEN_Y(gVisibleSlots.slots[visibleSlotIndex].numberPos[1]),
+                                  gVisibleSlots.slots[visibleSlotIndex].pairCFirst, 15);
+                njStringSetCounter(gVisibleSlots.slots[visibleSlotIndex].text,
+                                   gVisibleSlots.slots[visibleSlotIndex].pairFirst);
+                njStringDraw(gVisibleSlots.slots[visibleSlotIndex].text);
+                njStringDraw(&gVisibleSlots.slots[visibleSlotIndex].label[0x58]);
+                fontQueueColorState(0x808080);
+                njPlaneDrawGlyph(&gVisibleSlots.slots[visibleSlotIndex].plane_a.plane, 124, 0);
+                njPlaneDrawGlyph(&gVisibleSlots.slots[visibleSlotIndex].plane_b.plane, 125, 0);
+            }
+            gVisibleSlots.slots[visibleSlotIndex].shownMode = gVisibleSlots.slots[visibleSlotIndex].displayMode;
+        }
+        break;
+    case 1:
+        for (visibleSlotIndex = 0; visibleSlotIndex < 3; visibleSlotIndex++) {
+            if (gVisibleSlots.slots[visibleSlotIndex].pairFirst == 0) {
+                continue;
+            }
+            level = gVisibleSlots.slots[visibleSlotIndex].level;
+            if (level > 64) {
+                level = 64;
+            }
+            njPlaneInit(&planeBuffers[visibleSlotIndex].plane);
+            njPlaneSetOrigin(&planeBuffers[visibleSlotIndex].plane, (f32) (0x200 - gSlotLayoutTableB[visibleSlotIndex * 2]),
+                             21.0f);
+            njPlaneSetOffset(&planeBuffers[visibleSlotIndex].plane, gVisibleSlots.slots[visibleSlotIndex].homePos[0],
+                             gVisibleSlots.slots[visibleSlotIndex].homePos[1]);
+            njPlaneSetLevel(&planeBuffers[visibleSlotIndex].plane, (f32) level);
+            fontQueueColorState((s32) ((long long) gVisibleSlots.slots[visibleSlotIndex].level << 24 | 0x808080));
+            if (gVisibleSlots.slots[visibleSlotIndex].labelShown != 0) {
+                fontQueueDepthTest(0);
+                if (visibleSlotIndex == gSelectedSlot[0]) {
+                    njPlaneSetLevel(&planeBuffers[visibleSlotIndex].plane, (f32) (sineWaveValue16() + 42));
+                    njPlaneSetTint(&planeBuffers[visibleSlotIndex].plane, 95.0f, 255.0f, 227.0f);
+                    njPlaneQueueTexturedRect(&planeBuffers[visibleSlotIndex].plane);
+                    njStringSetTint(gVisibleSlots.slots[visibleSlotIndex].text, 0x80767B5D);
+                } else {
+                    njPlaneSetTint(&planeBuffers[visibleSlotIndex].plane, 0.0f, 0.0f, 0.0f);
+                    njPlaneQueueTexturedRect(&planeBuffers[visibleSlotIndex].plane);
+                    njStringSetTint(gVisibleSlots.slots[visibleSlotIndex].text, 0x80626262);
+                }
+                if (gEffectPool[0].tailWordA != 0 && D_005C4DB4[0] < 18) {
+                    if (gEffectPool[1].tailWordA != 0) {
+                        njPlaneSetLevel(&planeBuffers[visibleSlotIndex].plane, (f32) (sineWaveValue16() + 42));
+                        njPlaneSetTint(&planeBuffers[visibleSlotIndex].plane, 95.0f, 128.0f, 255.0f);
+                        njPlaneQueueTexturedRect(&planeBuffers[visibleSlotIndex].plane);
+                        njStringSetTint(gVisibleSlots.slots[visibleSlotIndex].text, 0x80767B5D);
+                    } else if (gVisibleSlots.slots[visibleSlotIndex].linkedIndex == D_005C4DB4[0]) {
+                        njPlaneSetLevel(&planeBuffers[visibleSlotIndex].plane, (f32) (sineWaveValue16() + 42));
+                        njPlaneSetTint(&planeBuffers[visibleSlotIndex].plane, 95.0f, 128.0f, 255.0f);
+                        njPlaneQueueTexturedRect(&planeBuffers[visibleSlotIndex].plane);
+                        njStringSetTint(gVisibleSlots.slots[visibleSlotIndex].text, 0x80767B5D);
+                    }
+                }
+                if (gVisibleSlots.slots[visibleSlotIndex].displayMode == 0 &&
+                    gVisibleSlots.slots[visibleSlotIndex].flagCE9 == 0) {
+                    labelAlpha = gVisibleSlots.slots[visibleSlotIndex].level;
+                } else {
+                    labelAlpha = gVisibleSlots.slots[visibleSlotIndex].draw_count;
+                }
+                hudGaugeBarDraw(&gVisibleSlots.slots[visibleSlotIndex].label[0]);
+                xglFontFreeBuffer();
+                fontQueueColorState((s32) ((long long) labelAlpha << 24 | 0x545934));
+                xglFontDrawStringScaled(FONT_SCREEN_X(gVisibleSlots.slots[visibleSlotIndex].labelPos[0]),
+                                        FONT_SCREEN_Y(gVisibleSlots.slots[visibleSlotIndex].labelPos[1]),
+                                        sceneLinkLookupEntry(0), 13);
+                if (gVisibleSlots.slots[visibleSlotIndex].pairAFirst == 0) {
+                    fontQueueColorState((s32) ((long long) labelAlpha << 24 | 0x80));
+                } else if (gVisibleSlots.slots[visibleSlotIndex].pairAFirst * 4 <=
+                           gVisibleSlots.slots[visibleSlotIndex].pairASecond) {
+                    fontQueueColorState((s32) ((long long) labelAlpha << 24 | 0x146771));
+                } else {
+                    fontQueueColorState((s32) ((long long) labelAlpha << 24 | 0x808080));
+                }
+                xglFontDrawDigits(FONT_SCREEN_X(gVisibleSlots.slots[visibleSlotIndex].counterPos[0]),
+                                  FONT_SCREEN_Y(gVisibleSlots.slots[visibleSlotIndex].counterPos[1]),
+                                  gVisibleSlots.slots[visibleSlotIndex].pairAFirst, 15);
+                fontQueueColorState((s32) ((long long) labelAlpha << 24 | 0x808080));
+                if (gVisibleSlots.slots[visibleSlotIndex].stepStart != 0 &&
+                    gVisibleSlots.slots[visibleSlotIndex].pairAFirst > 0) {
+                    step = gVisibleSlots.slots[visibleSlotIndex].stepStart - 1;
+                    if (step > 2) {
+                        step = 2;
+                    }
+                    if (step < 0) {
+                        step = 0;
+                    }
+                    njPlaneDrawGlyph(&gVisibleSlots.slots[visibleSlotIndex].sprite[0].plane, 36, 0);
+                    njPlaneDrawGlyph(&gVisibleSlots.slots[visibleSlotIndex].sprite[2].plane, step + 128, 0);
+                    slotDrawPlanes((SlotRecord *) &gVisibleSlots.slots[visibleSlotIndex]);
+                } else {
+                    if (labelAlpha > 96) {
+                        labelAlpha = 96;
+                    }
+                    njPlaneDrawGlyph(&gVisibleSlots.slots[visibleSlotIndex].sprite[0].plane, 32, 0);
+                    if (gVisibleSlots.slots[visibleSlotIndex].stage == 0) {
+                        njPlaneDrawGlyph(&gVisibleSlots.slots[visibleSlotIndex].sprite[1].plane, 33, 0);
+                    } else if (gVisibleSlots.slots[visibleSlotIndex].stage == 1) {
+                        if (gVisibleSlots.slots[visibleSlotIndex].stepEnd == 1) {
+                            njPlaneDrawGlyph(&gVisibleSlots.slots[visibleSlotIndex].sprite[1].plane, 33, 0);
+                        } else {
+                            njPlaneDrawGlyph(&gVisibleSlots.slots[visibleSlotIndex].sprite[2].plane, 33, 0);
+                            njPlaneDrawGlyph(&gVisibleSlots.slots[visibleSlotIndex].sprite[1].plane, 34, 0);
+                        }
+                    } else if (gVisibleSlots.slots[visibleSlotIndex].stage == 2) {
+                        if (gVisibleSlots.slots[visibleSlotIndex].stepEnd == 2) {
+                            njPlaneDrawGlyph(&gVisibleSlots.slots[visibleSlotIndex].sprite[1].plane, 34, 0);
+                        } else {
+                            njPlaneDrawGlyph(&gVisibleSlots.slots[visibleSlotIndex].sprite[2].plane, 34, 0);
+                            njPlaneDrawGlyph(&gVisibleSlots.slots[visibleSlotIndex].sprite[1].plane, 35, 0);
+                        }
+                    }
+                    hudSlotThirdDrawRing((struct SlotRecordThird *) &gVisibleSlots.slots[visibleSlotIndex]);
+                }
+                fontQueueColorState((s32) ((long long) labelAlpha << 24 | 0xCC728E));
+                xglFontDrawUnsignedNumber(FONT_SCREEN_X(gVisibleSlots.slots[visibleSlotIndex].numberPos[0]),
+                                          FONT_SCREEN_Y(gVisibleSlots.slots[visibleSlotIndex].numberPos[1]),
+                                          gVisibleSlots.slots[visibleSlotIndex].stage, 15);
+                njStringSetCounter(gVisibleSlots.slots[visibleSlotIndex].text,
+                                   gVisibleSlots.slots[visibleSlotIndex].pairFirst);
+                njStringDraw(gVisibleSlots.slots[visibleSlotIndex].text);
+                njStringDraw(&gVisibleSlots.slots[visibleSlotIndex].label[0x58]);
+                fontQueueColorState(0x808080);
+                njPlaneDrawGlyph(&gVisibleSlots.slots[visibleSlotIndex].plane_a.plane, 124, 0);
+                njPlaneDrawGlyph(&gVisibleSlots.slots[visibleSlotIndex].plane_b.plane, 125, 0);
+            }
+            gVisibleSlots.slots[visibleSlotIndex].shownMode = gVisibleSlots.slots[visibleSlotIndex].displayMode;
+        }
+        break;
+    }
+    fontQueueColorState(savedMask);
+    xglFontSetColorIndex(savedColor);
+}
 
 typedef struct SlotRecordAlt {
     f32 x;             /* 0x000 */
@@ -921,22 +1225,9 @@ typedef struct SlotRecordAlt {
     u8 unk_CE9[0x7];   /* 0xCE9 */
 } SlotRecordAlt;
 
-#include "main/tu371.h"
-
 void fontQueueColorState(s32 colour);
 void fontQueueRectTwoColors(s16 *rect, s32 colourA, s32 colourB, s32 flags);
 void fontDrawAtlasCell(s32 x, s32 y, s32 index);
-s32 xglFontGetColorIndex(void);
-s32 xglFontGetStateMask(void);
-void xglFontSetColorIndex(s32 index);
-void func_002BE480(u8 *text);
-void func_002D8358(u8 *text);
-void njStringSetCounter(u8 *text, s32 limit);
-
-typedef struct NjPlaneBuffer {
-    NjPlane plane;
-    u8 planeMatrix[0x40];
-} NjPlaneBuffer;
 
 typedef struct F32Pair {
     f32 first;
@@ -990,8 +1281,8 @@ void fallbackSlotDraw(s32 drawMode) {
             s32 quarterWidth;
             u8 *labelText;
             if (gFallbackSlotRecord[0].displayMode >= 2) {
-                func_002BE480(gFallbackSlotRecord[0].label);
-                func_002BE480(&gFallbackSlotRecord[0].label[0x38]);
+                hudGaugeBarDraw(gFallbackSlotRecord[0].label);
+                hudGaugeBarDraw(&gFallbackSlotRecord[0].label[0x38]);
             }
             njPlaneDrawGlyph(&gFallbackSlotRecord[0].unk_188[0x3E8], 0x7A, 0);
             njPlaneDrawGlyph(&gFallbackSlotRecord[0].unk_188[0x4A8], 0x7A, 0);
@@ -1026,7 +1317,7 @@ void fallbackSlotDraw(s32 drawMode) {
             } while (barIndex < 5);
             if (gFallbackSlotRecord[0].displayMode >= 3) {
                 labelText = gFallbackSlotAlt.labelText;
-                labelWidth = func_002D6BA0(labelText);
+                labelWidth = njStringLayoutAll(labelText);
                 labelAlpha = gFallbackSlotAlt.alphaCount;
                 if (labelAlpha >= 65) {
                     labelAlpha = 64;
@@ -1054,7 +1345,7 @@ void fallbackSlotDraw(s32 drawMode) {
                 barRect[2] = gsCoordX((s32) gFallbackSlotRecord[0].home_x + halfWidth);
                 barRect[3] = gsCoordY((s32) gFallbackSlotAlt.labelRowY + 22);
                 fontQueueRectTwoColors(barRect, colour, 0, 0x101);
-                func_002D8358(labelText);
+                njStringDraw(labelText);
             }
             if ((s8) gFallbackSlotRecord[0].displayMode > 0) {
                 barRect[0] = gsCoordX(((s32) gFallbackSlotAlt.gaugeX));
@@ -1085,7 +1376,7 @@ void fallbackSlotDraw(s32 drawMode) {
                 fontQueueRectTwoColors(markerRect, 0x40000000, 0, 0x101);
                 njStringSetCounter(gFallbackSlotRecord[0].text,
                                    gFallbackSlotRecord[0].pairFirst);
-                func_002D8358(gFallbackSlotRecord[0].text);
+                njStringDraw(gFallbackSlotRecord[0].text);
                 njPlaneDrawGlyph(&gFallbackSlotRecord[0].unk_188[0x328], 0x7B, 0);
                 njPlaneDrawGlyph(&gFallbackSlotRecord[0].unk_188[0x268], 0x7B, 0);
             }
@@ -1103,7 +1394,7 @@ void fallbackSlotDraw(s32 drawMode) {
             s32 quarterWidth;
             u8 *labelText;
             if (gFallbackSlotRecord[0].displayMode >= 2) {
-                func_002BE480(gFallbackSlotRecord[0].label);
+                hudGaugeBarDraw(gFallbackSlotRecord[0].label);
             }
             njPlaneDrawGlyph(&gFallbackSlotRecord[0].unk_188[0x3E8], 0x7A, 0);
             njPlaneDrawGlyph(&gFallbackSlotRecord[0].unk_188[0x4A8], 0x7A, 0);
@@ -1138,7 +1429,7 @@ void fallbackSlotDraw(s32 drawMode) {
             } while (barIndex < 5);
             if (gFallbackSlotRecord[0].displayMode >= 3) {
                 labelText = gFallbackSlotAlt.labelText;
-                labelWidth = func_002D6BA0(labelText);
+                labelWidth = njStringLayoutAll(labelText);
                 labelAlpha = gFallbackSlotAlt.alphaCount;
                 if (labelAlpha >= 65) {
                     labelAlpha = 64;
@@ -1166,7 +1457,7 @@ void fallbackSlotDraw(s32 drawMode) {
                 barRect[2] = gsCoordX((s32) gFallbackSlotRecord[0].x + halfWidth);
                 barRect[3] = gsCoordY((s32) gFallbackSlotAlt.labelRowY + 22);
                 fontQueueRectTwoColors(barRect, colour, 0, 0x101);
-                func_002D8358(labelText);
+                njStringDraw(labelText);
             }
             if ((s8) gFallbackSlotRecord[0].displayMode > 0) {
                 barRect[0] = gsCoordX(((s32) gFallbackSlotAlt.gaugeX));
@@ -1197,7 +1488,7 @@ void fallbackSlotDraw(s32 drawMode) {
                 fontQueueRectTwoColors(markerRect, 0x40000000, 0, 0x101);
                 njStringSetCounter(gFallbackSlotRecord[0].text,
                                    gFallbackSlotRecord[0].pairFirst);
-                func_002D8358(gFallbackSlotRecord[0].text);
+                njStringDraw(gFallbackSlotRecord[0].text);
                 njPlaneDrawGlyph(&gFallbackSlotRecord[0].unk_188[0x328], 0x7B, 0);
                 njPlaneDrawGlyph(&gFallbackSlotRecord[0].unk_188[0x268], 0x7B, 0);
             }
@@ -1211,7 +1502,7 @@ void fallbackSlotDraw(s32 drawMode) {
 }
 
 void *memset(void *dst, s32 value, unsigned int size);
-void func_002D6978(void *text);
+void njStringReset(void *text);
 void drawEntryReset(void *drawEntry);
 void drawEntrySetFlag(void *drawEntry, s32 flag);
 s32 drawEntrySetValue(void *, s32);
@@ -1224,7 +1515,7 @@ void slotRecordReinit(SlotRecordLocal *slot) {
     f32 zeroFloat;
 
     memset(slot, 0, sizeof(SlotRecordLocal));
-    func_002D6978(slot->text);
+    njStringReset(slot->text);
     njPlaneInit(&slot->plane_c);
     njPlaneInit(&slot->plane_d);
     njPlaneInit(&slot->plane_a);
@@ -1238,7 +1529,7 @@ void slotRecordReinit(SlotRecordLocal *slot) {
     drawEntryReset(slot->labelEntryC);
     drawEntrySetValue(slot->labelEntryC, 54);
     drawEntrySetFlag(slot->labelEntryC, 3);
-    func_002D6978(slot->labelString);
+    njStringReset(slot->labelString);
     njStringSetZoom(slot->labelString, 15, 15);
     njStringSetFlags(slot->labelString, 2060);
     slot->pairASecond = 0;
@@ -1307,7 +1598,7 @@ void labelRecordReset(void) {
     f32 zero;
 
     slot = (SlotRecordLocal *) ((u8 *) gLabelRecordBuffer - 0x10);
-    func_002D6978(slot->text);
+    njStringReset(slot->text);
     njPlaneInit(&slot->plane_c);
     njPlaneInit(&slot->plane_d);
     njPlaneInit(&slot->plane_e);
@@ -1324,7 +1615,7 @@ void labelRecordReset(void) {
     njPlaneSetMode(&slot->plane_i, 2);
     njPlaneSetMode(&slot->plane_j, 2);
     njPlaneSetMode(&slot->plane_k, 2);
-    func_002D6978(slot->labelString);
+    njStringReset(slot->labelString);
     njStringSetZoom(slot->labelString, 15, 15);
     njStringSetFlags(slot->labelString, 2188);
     slot->resetHalfCD8 = 0;
@@ -1473,7 +1764,6 @@ typedef struct SlotRecordOther {
 } SlotRecordOther;
 
 extern f32 D_00402700[];
-s32 func_002D6AA8(void *, unsigned long);
 
 /* Places the fallback (speech bubble) record at (x, y): its on-screen flag, home position, text, bubble box and
    the five plane strips. */
@@ -1507,27 +1797,27 @@ void fallbackBubbleLayout(f32 x, f32 y) {
         gFallbackSlotRecord->home_x = 72.0f;
     }
     njStringSetZoom(gFallbackSlotRecord->text, 14, 14);
-    func_002D6AA8(gFallbackSlotRecord->text, 0x80626262);
+    njStringSetTint(gFallbackSlotRecord->text, 0x80626262);
     njStringSetCounter(gFallbackSlotRecord->text, gFallbackSlotRecord->pairFirst);
     if (gFallbackSlotRecord->x -
-            (f32) (func_002D6BA0(gFallbackSlotRecord->text) / 2 + 20) <
+            (f32) (njStringLayoutAll(gFallbackSlotRecord->text) / 2 + 20) <
         0.0f) {
         ((SlotRecordOther *) &gFallbackSlotRecord)->bubble_left = 10.0f;
         ((SlotRecordOther *) &gFallbackSlotRecord)->bubble_right =
             ((SlotRecordOther *) &gFallbackSlotRecord)->bubble_left +
-            (f32) func_002D6BA0(gFallbackSlotRecord->text) + 20.0f;
+            (f32) njStringLayoutAll(gFallbackSlotRecord->text) + 20.0f;
         njStringSetPosition(gFallbackSlotRecord->text,
                             ((SlotRecordOther *) &gFallbackSlotRecord)->bubble_left + 10.0f,
                             gFallbackSlotRecord->y + D_00402700[1]);
         njStringSetFlags(gFallbackSlotRecord->text, 0x80C);
     } else if (gFallbackSlotRecord->x +
-                   (f32) (func_002D6BA0(gFallbackSlotRecord->text) / 2 + 20) >
+                   (f32) (njStringLayoutAll(gFallbackSlotRecord->text) / 2 + 20) >
                512.0f) {
         ((SlotRecordOther *) &gFallbackSlotRecord)->bubble_left =
-            (f32) (472 - func_002D6BA0(gFallbackSlotRecord->text));
+            (f32) (472 - njStringLayoutAll(gFallbackSlotRecord->text));
         ((SlotRecordOther *) &gFallbackSlotRecord)->bubble_right =
             ((SlotRecordOther *) &gFallbackSlotRecord)->bubble_left +
-            (f32) func_002D6BA0(gFallbackSlotRecord->text) + 20.0f;
+            (f32) njStringLayoutAll(gFallbackSlotRecord->text) + 20.0f;
         njStringSetPosition(gFallbackSlotRecord->text,
                             ((SlotRecordOther *) &gFallbackSlotRecord)->bubble_left + 10.0f,
                             gFallbackSlotRecord->y + D_00402700[1]);
@@ -1535,10 +1825,10 @@ void fallbackBubbleLayout(f32 x, f32 y) {
     } else {
         ((SlotRecordOther *) &gFallbackSlotRecord)->bubble_left =
             gFallbackSlotRecord->x -
-            (f32) (func_002D6BA0(gFallbackSlotRecord->text) / 2) - 10.0f;
+            (f32) (njStringLayoutAll(gFallbackSlotRecord->text) / 2) - 10.0f;
         ((SlotRecordOther *) &gFallbackSlotRecord)->bubble_right =
             gFallbackSlotRecord->x +
-            (f32) (func_002D6BA0(gFallbackSlotRecord->text) / 2) + 10.0f;
+            (f32) (njStringLayoutAll(gFallbackSlotRecord->text) / 2) + 10.0f;
         njStringSetPosition(gFallbackSlotRecord->text,
                             gFallbackSlotRecord->x,
                             gFallbackSlotRecord->y + D_00402700[1]);
@@ -2818,39 +3108,8 @@ void mrPackUpdateByState(void) {
     mrPackModeBStep();
 }
 
-typedef struct MrPackModeAEntryLocal {
-    s32 word0;
-    s32 word1;
-    s32 word2;
-    s32 word3;
-    s32 word4;
-    s32 word5;
-} MrPackModeAEntryLocal;
-
-typedef struct MrPackModeAStateLocal {
-    unsigned char unmodeled_0000[0x750];
-    MrPackModeAEntryLocal entries[10];
-    s32 pendingValue;       /* +0x840: returned by mrPackGetPendingValue while enabled */
-    s32 unmodeled_844;      /* +0x844: cleared by the state reset */
-    s32 unmodeled_848;      /* +0x848: cleared by the state reset */
-    s32 currentEntryNumber; /* +0x84C: index of the current entry (0x18-byte entries from +0) */
-    s32 enabled;            /* +0x850 */
-} MrPackModeAStateLocal;
-
-typedef struct NjPlaneRegistryLocal {
-    unsigned char unmodeled_0000[0x103F0];
-    MrPackModeAEntryLocal packEntries[128]; /* +0x103F0: cleared by mrPackArmModeA with memset */
-    unsigned char unmodeled_10ff0[0x11690 - 0x10FF0];
-    s32 pendingValue;    /* +0x11690: returned by mrPackGetPendingValue while enabled */
-    s32 unmodeled_11694; /* +0x11694: cleared by the state reset */
-    s32 unmodeled_11698; /* +0x11698: cleared by the state reset */
-    s32 unmodeled_1169C; /* +0x1169C: cleared by the state reset */
-    unsigned char unmodeled_116a0[0x116A4 - 0x116A0];
-    s32 enabled; /* +0x116A4 */
-} NjPlaneRegistryLocal;
-
-#define gMrPackModeAStateLocal (*(MrPackModeAStateLocal *) D_005D0670)
-#define gNjPlaneRegistryLocal (*(NjPlaneRegistryLocal *) gNjPlaneRegistryStorage)
+#define gMrPackModeAStateLocal (*(MrPackModeAStateAlt *) D_005D0670)
+#define gNjPlaneRegistryLocal (*(NjPlaneRegistryAlt *) gNjPlaneRegistryStorage)
 
 void mrPackModeAAdvance(void);
 void mrPackModeBAdvance(void);
@@ -3258,7 +3517,6 @@ typedef struct MrPackStateATimersThird {
 s32 njPlaneSetPlacement(s32 *plane, s32 a, s32 b, float x, float y);
 void setSubObjectPoint(s32 *plane, float x, float y, s32 a, s32 b);
 s32 subHostResetString(s32 *object, s32 value);
-s32 sineWaveValue16(void);
 s32 planeHostSetMode(s32 *object, s32 mode);
 s32 subObjectTextSetStyle(s32 *object, unsigned long long style);
 
@@ -3331,12 +3589,11 @@ typedef struct MrPackStateATimersFourth {
 
 extern s32 D_005D0820[360];
 s32 xglFontGetAlphaScale(void);
-void fontQueueDepthTest(s32 enable);
 void njPlaneSetLevelInt(s32 *plane, s32 level);
 void subObjectTextSetAlpha(s32 *plane, s32 alpha);
 void njPlaneDrawGlyph(s32 *plane, s32 a, s32 b);
 void seVoiceDrawShadowPair(s32 x, s32 y, s32 a, s32 b);
-void xglFontSetAlphaScale(s32 scale);
+void xglFontSetAlphaScale(s32 alphaScale);
 void func_0021B740(short *rect, s32 a, s32 b, s32 c);
 void planeHostFlushMode(s32 *plane);
 void planeHostPlaceString(s32 *plane);
@@ -3399,21 +3656,17 @@ void drawObjectRegistryReset();
 void njStateNoOp();
 
 /* Plane slot at gNjPlaneBlockStorage: an NjPlane at +0x00, slots are 0xC0 bytes apart. */
-typedef struct NjPlaneSlot {
-    NjPlane plane;
-    u8 unk_80[0x40];
-} NjPlaneSlot;
 
 /* Block at gNjPlaneBlockStorage: five plane slots, then 0x80 primary and 0x80 secondary 0x100-byte string buffers. */
 typedef struct NjPlaneBlock {
-    NjPlaneSlot planeSlots[5];
+    SlotPlane planeSlots[5];
     u8 primary[0x80][0x100];
     u8 secondary[0x80][0x100];
 } NjPlaneBlock;
 
 #define gNjPlaneBlock (*(NjPlaneBlock *) gNjPlaneBlockStorage)
 
-void func_002D6978();
+void njStringReset();
 void njStringSetZoom();
 void njStringSetFlags();
 
@@ -3435,9 +3688,9 @@ void njPlaneBlockInit(void) {
         primaryText = gNjPlaneBlock.primary[stringIndex];
         secondaryText = gNjPlaneBlock.secondary[stringIndex];
         stringIndex += 1;
-        func_002D6978(primaryText);
+        njStringReset(primaryText);
         njStringSetFlags(primaryText, 0x80C);
-        func_002D6978(secondaryText);
+        njStringReset(secondaryText);
         njStringSetFlags(secondaryText, 0xA0C);
         njStringSetZoom(secondaryText, 0x10, 0x10);
     } while (stringIndex < 0x80);
@@ -3971,7 +4224,7 @@ void mrPackModeBAdvance(void) {
         gNjPlaneRegistrySixth.selectedEntry + gNjPlaneRegistrySixth.scrollBase;
 }
 
-typedef struct NjPlaneRegistry_2B5D00 {
+typedef struct NjPlaneRegistryLocal {
     u8 unk_00[0x11678];
     s32 *valueTable;
     s32 stepCounts[5];
@@ -3981,9 +4234,9 @@ typedef struct NjPlaneRegistry_2B5D00 {
     s32 selectedRow;
     s32 layoutMode;
     s32 enabled;
-} NjPlaneRegistry_2B5D00;
+} NjPlaneRegistryLocal;
 
-#define gNjPlaneRegistry_2B5D00 (*(NjPlaneRegistry_2B5D00 *) gNjPlaneRegistryStorage)
+#define gNjPlaneRegistry_2B5D00 (*(NjPlaneRegistryLocal *) gNjPlaneRegistryStorage)
 
 /* Mode B step counters (mrPackUpdateModeB): counts the selected entry in its step table and sets the
  * value table cell when the entry is below 2. */
@@ -4149,7 +4402,6 @@ void njStringSetCounter();
 void drawObjectSetPosition(u8 *, f32, f32);
 void drawObjectRegistryDraw(void);
 void selectPanelRefresh(void);
-s32 sceneLinkLookupEntry(s32);
 extern s32 gMrPackCursorOffset[2];
 
 /* Mode B layout (mrPackUpdateModes while mode B is active): panel geometry per mode, entry rows,
@@ -4314,15 +4566,15 @@ void mrPackModeBLayout(void) {
         for (packEntryIndex = 0; packEntryIndex < gNjPlaneRegistry_2B6078.packEntryCount; packEntryIndex++) {
             if (gNjPlaneRegistry_2B6078.entries[packEntryIndex].present != 0) {
                 if (packEntryIndex == gNjPlaneRegistry_2B6078.selectedEntry) {
-                    func_002D6AA8(gNjPlaneRegistry_2B6078.block.primary[packEntryIndex], 0x80767B5D);
-                    func_002D6AA8(gNjPlaneRegistry_2B6078.block.secondary[packEntryIndex], 0x80767B5D);
+                    njStringSetTint(gNjPlaneRegistry_2B6078.block.primary[packEntryIndex], 0x80767B5D);
+                    njStringSetTint(gNjPlaneRegistry_2B6078.block.secondary[packEntryIndex], 0x80767B5D);
                 } else {
-                    func_002D6AA8(gNjPlaneRegistry_2B6078.block.primary[packEntryIndex], 0x80656565);
-                    func_002D6AA8(gNjPlaneRegistry_2B6078.block.secondary[packEntryIndex], 0x80656565);
+                    njStringSetTint(gNjPlaneRegistry_2B6078.block.primary[packEntryIndex], 0x80656565);
+                    njStringSetTint(gNjPlaneRegistry_2B6078.block.secondary[packEntryIndex], 0x80656565);
                 }
             } else {
-                func_002D6AA8(gNjPlaneRegistry_2B6078.block.primary[packEntryIndex], 0x80323232);
-                func_002D6AA8(gNjPlaneRegistry_2B6078.block.secondary[packEntryIndex], 0x80323232);
+                njStringSetTint(gNjPlaneRegistry_2B6078.block.primary[packEntryIndex], 0x80323232);
+                njStringSetTint(gNjPlaneRegistry_2B6078.block.secondary[packEntryIndex], 0x80323232);
             }
         }
     }
@@ -4369,7 +4621,7 @@ typedef struct NjPlaneRegistry_2B6A80 {
     s32 headerText0;                   /* 0x18 */
     s32 headerText1;                   /* 0x1C */
     u8 unk_20[0x10];                   /* 0x20 */
-    NjPlaneSlot planeSlots[5];         /* 0x30: the block at gNjPlaneBlockStorage */
+    SlotPlane planeSlots[5];         /* 0x30: the block at gNjPlaneBlockStorage */
     NjPlaneText text[2][0x80];         /* 0x3F0: primary strings, then secondary strings */
     NjPlaneEntryLocal entries[0x80]; /* 0x103F0 */
     NjPlaneSheetBox sheetBox;          /* 0x10FF0 */
@@ -4401,7 +4653,6 @@ void njPlaneTintVectorSetRgba(NjRowTransform *transform, s32 a, s32 b, s32 c, s3
 void xglFontQueueLineScaled(u64 start, u64 end, NjRowTransform *transform);
 void njPlaneDrawBoxBlend(NjPlane *plane, s32 a, u32 b, s32 c);
 void njPlaneDrawRectTwoColors(NjPlane *plane);
-void xglFontDrawStringScaled(s32 x, s32 y, s32 text, s32 size);
 s32 xglFontDrawDigitsLower(s32 x, s32 y, s32 value, s32 digits);
 void sheetFrameDrawText(s32 *sheet, s32 row, u32 colour, s32 text);
 void sheetFrameDrawValue(s32 *sheet, s32 row, u32 colour, s32 value);
@@ -4466,19 +4717,19 @@ void mrPackModeBDraw(void) {
             rect[3] = rectBottom;
             func_0021B740(rect, 3, 3, 0);
             for (i = 0; i < gNjPlaneRegistry_2B6A80.packEntryCount; i++) {
-                func_002D8358(&gNjPlaneRegistry_2B6A80.text[0][i]);
+                njStringDraw(&gNjPlaneRegistry_2B6A80.text[0][i]);
                 if (gNjPlaneRegistry_2B6A80.entries[i].flag != 0) {
                     if (i == gNjPlaneRegistry_2B6A80.selectedEntry) {
-                        func_002D6AA8(
+                        njStringSetTint(
                             &gNjPlaneRegistry_2B6A80.text[0][i], 0x80767B5DULL);
                         fontQueueColorState(0x80767B5D);
                     } else {
-                        func_002D6AA8(
+                        njStringSetTint(
                             &gNjPlaneRegistry_2B6A80.text[0][i], 0x80656565ULL);
                         fontQueueColorState(0x80656565);
                     }
                 } else {
-                    func_002D6AA8(&gNjPlaneRegistry_2B6A80.text[0][i],
+                    njStringSetTint(&gNjPlaneRegistry_2B6A80.text[0][i],
                         0x80323232ULL);
                     fontQueueColorState(0x80323232);
                 }
@@ -4523,19 +4774,19 @@ void mrPackModeBDraw(void) {
             rect[3] = rectBottom;
             func_0021B740(rect, 3, 3, 0);
             for (i = 0; i < gNjPlaneRegistry_2B6A80.packEntryCount; i++) {
-                func_002D8358(&gNjPlaneRegistry_2B6A80.text[0][i]);
+                njStringDraw(&gNjPlaneRegistry_2B6A80.text[0][i]);
                 if (gNjPlaneRegistry_2B6A80.entries[i].flag != 0) {
                     if (i == gNjPlaneRegistry_2B6A80.selectedEntry) {
-                        func_002D6AA8(
+                        njStringSetTint(
                             &gNjPlaneRegistry_2B6A80.text[0][i], 0x80767B5DULL);
                         fontQueueColorState(0x80767B5D);
                     } else {
-                        func_002D6AA8(
+                        njStringSetTint(
                             &gNjPlaneRegistry_2B6A80.text[0][i], 0x80656565ULL);
                         fontQueueColorState(0x80656565);
                     }
                 } else {
-                    func_002D6AA8(&gNjPlaneRegistry_2B6A80.text[0][i],
+                    njStringSetTint(&gNjPlaneRegistry_2B6A80.text[0][i],
                         0x80323232ULL);
                     fontQueueColorState(0x80323232);
                 }
@@ -4590,9 +4841,9 @@ void mrPackModeBDraw(void) {
             njPlaneDrawRectTwoColors(&gNjPlaneRegistry_2B6A80.planeSlots[4].plane);
             for (i = 0; i < gNjPlaneRegistry_2B6A80.packEntryCount; i++) {
                 if (gNjPlaneRegistry_2B6A80.selectedRow == i) {
-                    func_002D6AA8(gNjPlaneRegistry_2B6A80.objects[i].sub, 0x80767B5DULL);
+                    njStringSetTint(gNjPlaneRegistry_2B6A80.objects[i].sub, 0x80767B5DULL);
                 } else {
-                    func_002D6AA8(gNjPlaneRegistry_2B6A80.objects[i].sub, 0x80656565ULL);
+                    njStringSetTint(gNjPlaneRegistry_2B6A80.objects[i].sub, 0x80656565ULL);
                 }
             }
             if (gNjPlaneRegistry_2B6A80.objectActive[0] != 0) {
@@ -4621,16 +4872,16 @@ void mrPackModeBDraw(void) {
             for (i = 0; i < 7; i++) {
                 if (gNjPlaneRegistry_2B6A80.entries[gNjPlaneRegistry_2B6A80.scrollBase + i].flag != 0) {
                     if (i == gNjPlaneRegistry_2B6A80.selectedEntry) {
-                        func_002D6AA8(
+                        njStringSetTint(
                             &gNjPlaneRegistry_2B6A80.text[0][i], 0x80767B5DULL);
                         fontQueueColorState(0x80767B5D);
                     } else {
-                        func_002D6AA8(
+                        njStringSetTint(
                             &gNjPlaneRegistry_2B6A80.text[0][i], 0x80656565ULL);
                         fontQueueColorState(0x80656565);
                     }
                 } else {
-                    func_002D6AA8(&gNjPlaneRegistry_2B6A80.text[0][i],
+                    njStringSetTint(&gNjPlaneRegistry_2B6A80.text[0][i],
                         0x80323232ULL);
                     fontQueueColorState(0x80323232);
                 }
@@ -4648,7 +4899,7 @@ void mrPackModeBDraw(void) {
                         (u16) rect[0], (u16) rect[1],
                         gNjPlaneRegistry_2B6A80.entries[gNjPlaneRegistry_2B6A80.scrollBase + i].value, 16);
                 }
-                func_002D8358(&gNjPlaneRegistry_2B6A80.text[0][i]);
+                njStringDraw(&gNjPlaneRegistry_2B6A80.text[0][i]);
             }
             break;
         case 10:
@@ -4795,8 +5046,6 @@ typedef struct PlaneGroupView {
     u8 unk_360[0x08];
     s32 highlightFlag; /* 0x368 */
 } PlaneGroupView;
-
-void njPlaneSetOrigin(NjPlane *plane, f32 x, f32 y);
 
 /* Sets the origin of plane_f0 to (originX, originY); plane_1b0 and plane_270 get (originX - 4, 2), clamped at 0. */
 void planeGroupSetOrigins(PlaneGroupView *planeGroup, s32 originX, s32 originY) {
@@ -5160,7 +5409,109 @@ void planeGroupSecondUpdate(PlaneGroupSecond *planeGroup) {
     }
 }
 
-INCLUDE_ASM("asm/main/nonmatchings/tu362", func_002B8188);
+typedef struct PlaneGifRecord {
+    u64 value;
+    u64 address;
+} PlaneGifRecord;
+
+#define PLANE_GIF_PUT(gifCursor, registerValue, registerAddress) \
+    (gifCursor)->value = (registerValue);                        \
+    (gifCursor)->address = (registerAddress);                    \
+    (gifCursor)++
+#define PLANE_GS_X(x) (((x) + 1792.0f) * 16.0f)
+#define PLANE_GS_Y(y) (((y) + 1824.0f) * 16.0f)
+
+extern u16 gRenderDepthBase[];
+extern XglDirectQueueEntry *xglDirectQueueBuffer;
+extern int xglDirectQueueCount;
+void xglDirectQueueSubmitRef(void);
+void nmlPacketGsInit(void);
+
+/* Draws the plane group's framed quad indicator as a direct GS GIF packet using plane_30's offset and level. */
+void planeGroupFrameIndicatorDraw(PlaneGroup *planeGroup) {
+    PlaneGifRecord *packetStart;
+    PlaneGifRecord *packetCursor;
+
+    nmlPacketGsInit();
+    packetStart = packetCursor = (PlaneGifRecord *) &xglDirectQueueBuffer[QUEUE_COUNT];
+    PLANE_GIF_PUT(packetCursor, ((u64) 0x80 << 32) | 0x44, GS_ALPHA_1);
+    PLANE_GIF_PUT(packetCursor, GS_SET_SCISSOR(0, 0x1FF, 0, 0x1BF), GS_SCISSOR_1);
+    PLANE_GIF_PUT(packetCursor, 5, GS_CLAMP_1);
+    PLANE_GIF_PUT(packetCursor, 0x70003, GS_TEST_1);
+    PLANE_GIF_PUT(packetCursor, (u32) gRenderDepthBase[0] | 0x1000000, GS_ZBUF_1);
+    PLANE_GIF_PUT(packetCursor, GS_SET_PRIM(4, 0, 0, 0, 1, 0, 0, 0, 0), GS_PRIM);
+    PLANE_GIF_PUT(packetCursor, GS_SET_RGBAQ(0, 0, 0, 0, 1), GS_RGBAQ);
+    PLANE_GIF_PUT(packetCursor,
+                  GS_SET_XYZ(PLANE_GS_X(planeGroup->plane_30.offset_x),
+                             PLANE_GS_Y(planeGroup->plane_30.offset_y), 0x00FFFF04),
+                  0x0D);
+    PLANE_GIF_PUT(packetCursor,
+                  GS_SET_XYZ(PLANE_GS_X(planeGroup->plane_30.offset_x),
+                             PLANE_GS_Y(planeGroup->plane_30.offset_y + 45.0f), 0x00FFFF04),
+                  0x0D);
+    PLANE_GIF_PUT(packetCursor,
+                  GS_SET_XYZ(PLANE_GS_X(planeGroup->plane_30.offset_x + 26.0f),
+                             PLANE_GS_Y(planeGroup->plane_30.offset_y), 0x00FFFF04),
+                  GS_XYZ2);
+    PLANE_GIF_PUT(packetCursor,
+                  GS_SET_XYZ(PLANE_GS_X(planeGroup->plane_30.offset_x + 26.0f),
+                             PLANE_GS_Y(planeGroup->plane_30.offset_y + 45.0f), 0x00FFFF04),
+                  GS_XYZ2);
+    PLANE_GIF_PUT(packetCursor, GS_SET_RGBAQ(0, 0, 0, planeGroup->plane_30.level, 1), GS_RGBAQ);
+    PLANE_GIF_PUT(packetCursor,
+                  GS_SET_XYZ(PLANE_GS_X(planeGroup->plane_30.offset_x - 5.0f),
+                             PLANE_GS_Y(planeGroup->plane_30.offset_y - 6.0f), 0x00FFFF01),
+                  0x0D);
+    PLANE_GIF_PUT(packetCursor,
+                  GS_SET_XYZ(PLANE_GS_X(planeGroup->plane_30.offset_x - 5.0f),
+                             PLANE_GS_Y(planeGroup->plane_30.offset_y + 51.0f), 0x00FFFF01),
+                  0x0D);
+    PLANE_GIF_PUT(packetCursor,
+                  GS_SET_XYZ(PLANE_GS_X(planeGroup->plane_30.offset_x + 31.0f),
+                             PLANE_GS_Y(planeGroup->plane_30.offset_y - 6.0f), 0x00FFFF01),
+                  GS_XYZ2);
+    PLANE_GIF_PUT(packetCursor,
+                  GS_SET_XYZ(PLANE_GS_X(planeGroup->plane_30.offset_x + 31.0f),
+                             PLANE_GS_Y(planeGroup->plane_30.offset_y + 51.0f), 0x00FFFF01),
+                  GS_XYZ2);
+    PLANE_GIF_PUT(packetCursor, GS_SET_RGBAQ(0xFF, 0xFF, 0xFF, planeGroup->plane_30.level, 1), GS_RGBAQ);
+    PLANE_GIF_PUT(packetCursor,
+                  GS_SET_XYZ(PLANE_GS_X(planeGroup->plane_30.offset_x - 3.0f),
+                             PLANE_GS_Y(planeGroup->plane_30.offset_y - 4.0f), 0x00FFFF02),
+                  0x0D);
+    PLANE_GIF_PUT(packetCursor,
+                  GS_SET_XYZ(PLANE_GS_X(planeGroup->plane_30.offset_x - 3.0f),
+                             PLANE_GS_Y(planeGroup->plane_30.offset_y + 49.0f), 0x00FFFF02),
+                  0x0D);
+    PLANE_GIF_PUT(packetCursor,
+                  GS_SET_XYZ(PLANE_GS_X(planeGroup->plane_30.offset_x + 29.0f),
+                             PLANE_GS_Y(planeGroup->plane_30.offset_y - 4.0f), 0x00FFFF02),
+                  GS_XYZ2);
+    PLANE_GIF_PUT(packetCursor,
+                  GS_SET_XYZ(PLANE_GS_X(planeGroup->plane_30.offset_x + 29.0f),
+                             PLANE_GS_Y(planeGroup->plane_30.offset_y + 49.0f), 0x00FFFF02),
+                  GS_XYZ2);
+    PLANE_GIF_PUT(packetCursor, GS_SET_RGBAQ(0, 0, 0, planeGroup->plane_30.level, 1), GS_RGBAQ);
+    PLANE_GIF_PUT(packetCursor,
+                  GS_SET_XYZ(PLANE_GS_X(planeGroup->plane_30.offset_x - 2.0f),
+                             PLANE_GS_Y(planeGroup->plane_30.offset_y - 2.0f), 0x00FFFF03),
+                  0x0D);
+    PLANE_GIF_PUT(packetCursor,
+                  GS_SET_XYZ(PLANE_GS_X(planeGroup->plane_30.offset_x - 2.0f),
+                             PLANE_GS_Y(planeGroup->plane_30.offset_y + 47.0f), 0x00FFFF03),
+                  0x0D);
+    PLANE_GIF_PUT(packetCursor,
+                  GS_SET_XYZ(PLANE_GS_X(planeGroup->plane_30.offset_x + 28.0f),
+                             PLANE_GS_Y(planeGroup->plane_30.offset_y - 2.0f), 0x00FFFF03),
+                  GS_XYZ2);
+    PLANE_GIF_PUT(packetCursor,
+                  GS_SET_XYZ(PLANE_GS_X(planeGroup->plane_30.offset_x + 28.0f),
+                             PLANE_GS_Y(planeGroup->plane_30.offset_y + 47.0f), 0x00FFFF03),
+                  GS_XYZ2);
+    PLANE_GIF_PUT(packetCursor, 0x30003, GS_TEST_1);
+    xglDirectQueueCount = QUEUE_COUNT + (((u32) packetCursor - (u32) packetStart) >> 4);
+    xglDirectQueueSubmitRef();
+}
 
 typedef struct GifRecord {
     u64 value;
@@ -5172,12 +5523,6 @@ typedef struct GifRecord {
     (gifCursor)->address = (registerAddress);              \
     (gifCursor)++
 #define GS_XYZF3 0x0D
-
-extern u16 D_004C8398[];
-extern XglDirectQueueEntry *xglDirectQueueBuffer;
-extern int xglDirectQueueCount;
-void xglDirectQueueSubmitRef(void);
-void nmlPacketGsInit(void);
 
 /* Draws the level indicator: one tinted plane, then a GIF packet of GS primitives at the gSceneOriginTable origin (1/16 units), submitted to the direct queue. */
 void levelIndicatorDraw(s32 level) {
@@ -5203,7 +5548,7 @@ void levelIndicatorDraw(s32 level) {
     GIF_PUT(packetCursor, GS_SET_SCISSOR(0, 0x1FF, 0, 0x1BF), GS_SCISSOR_1);
     GIF_PUT(packetCursor, 5, GS_CLAMP_1);
     GIF_PUT(packetCursor, 0x70003, GS_TEST_1);
-    GIF_PUT(packetCursor, (u32) D_004C8398[0] | 0x1000000, GS_ZBUF_1);
+    GIF_PUT(packetCursor, (u32) gRenderDepthBase[0] | 0x1000000, GS_ZBUF_1);
     GIF_PUT(packetCursor, GS_SET_PRIM(4, 0, 0, 0, 1, 0, 0, 0, 0), GS_PRIM);
     GIF_PUT(packetCursor, GS_SET_RGBAQ(0, 0, 0, 0, 1), GS_RGBAQ);
     GIF_PUT(packetCursor, GS_SET_XYZ((baseX16 + (0x702 << 4)), (baseY16 + (0x726 << 4)), 0x00FFFF04), GS_XYZF3);
@@ -5243,7 +5588,7 @@ extern const s32 gLevelMarkerOffsets[4][4];
 
 /* Draws the level marker once per entry of the 8-entry offset table read from gLevelMarkerOffsets, offset from gSceneOriginTable. */
 void levelMarkersDraw(s32 level) {
-    PlaneRecord levelRecord;
+    SlotPlane levelRecord;
     PlaneOffsetTable markerDeltas;
     s32 originX;
     s32 originY;
@@ -5272,7 +5617,124 @@ void planeGroupNoopReset(void) {
 
 }
 
-INCLUDE_ASM("asm/main/nonmatchings/tu362", func_002B8C38);
+typedef enum SceneQueueState {
+    SCENE_QUEUE_IDLE,
+    SCENE_QUEUE_PENDING
+} SceneQueueState;
+
+typedef enum SceneActivityMode {
+    SCENE_ACTIVITY_0,
+    SCENE_ACTIVITY_1,
+    SCENE_ACTIVITY_2,
+    SCENE_ACTIVITY_3,
+    SCENE_ACTIVITY_4,
+    SCENE_ACTIVITY_5,
+    SCENE_ACTIVITY_6
+} SceneActivityMode;
+
+typedef struct SceneSlotSyncView {
+    SceneActivityMode activityMode; /* 0x00 */
+    u8 unmodeled_04[8];
+    s32 enabled; /* 0x0C */
+    u8 unmodeled_10[0x34 - 0x10];
+    SceneQueueState queued; /* 0x34 */
+    u8 unmodeled_38[0x370 - 0x38];
+} SceneSlotSyncView;
+
+typedef struct SceneSlotBlockSyncView {
+    u8 unmodeled_0000[0x338];
+    SceneSlotSyncView slots[16]; /* slots[0] at 0x338, slots[4] at 0x10F8 */
+} SceneSlotBlockSyncView;
+
+typedef struct SceneStateSyncView {
+    u8 unmodeled_0000[0x3740];
+    s32 queue[32];
+    s32 table_37C0[32];
+    SceneQueueState table_3840[32];
+    u8 unmodeled_38C0[0x38CC - 0x38C0];
+    s32 queueTail;
+    u8 unmodeled_38D0[4];
+    s32 headMark;
+    s32 windowCursor;
+    s32 prevWindowCursor;
+    u8 unmodeled_38E0[0x38E8 - 0x38E0];
+    s32 flagAccepted;
+    s32 flagDone;
+    u8 unmodeled_38F0[0x38FD - 0x38F0];
+    s8 statusFlag;
+} SceneStateSyncView;
+
+#define gSceneStateSyncView (*(SceneStateSyncView *) &gSceneStateBlock)
+#define gSceneSlotBlockSyncView (*(SceneSlotBlockSyncView *) &gSceneStateBlock)
+
+/* Synchronizes window plane groups 4..15 from the queue tables (or shifts by queueTail when useQueueTables is zero). */
+void sceneWindowSlotsSync(s8 useQueueTables) {
+    s32 i;
+    s32 blocked = 0;
+
+    if (useQueueTables != 0) {
+        for (i = 0; i < 12; i++) {
+            if (gSceneStateSyncView.queue[i] != 0 && !blocked) {
+                if (gSceneStateSyncView.table_37C0[i] == 6 &&
+                    gSceneSlotBlockSyncView.slots[i + 4].activityMode == 1) {
+                    gSceneStateSyncView.table_37C0[i] = gSceneSlotBlockSyncView.slots[i + 4].activityMode;
+                }
+                gSceneSlotBlockSyncView.slots[i + 4].enabled = gSceneStateSyncView.queue[i];
+                {
+                    s32 activityMode = gSceneStateSyncView.table_37C0[i];
+                    s32 queued = gSceneStateSyncView.table_3840[i];
+
+                    gSceneSlotBlockSyncView.slots[i + 4].queued = queued;
+                    gSceneSlotBlockSyncView.slots[i + 4].activityMode = activityMode;
+                }
+            } else {
+                gSceneSlotBlockSyncView.slots[i + 4].enabled = 0;
+                blocked = 1;
+                gSceneSlotBlockSyncView.slots[i + 4].activityMode = 0;
+                gSceneSlotBlockSyncView.slots[i + 4].queued = 0;
+            }
+        }
+    } else {
+        for (i = 0; i < 12; i++) {
+            s32 firstWindowSlot = gSceneStateSyncView.prevWindowCursor < 0 ? 0 : gSceneStateSyncView.prevWindowCursor;
+
+            if (i == firstWindowSlot) {
+                gSceneSlotBlockSyncView.slots[i + 4].enabled =
+                    gSceneStateSyncView.queue[gSceneStateSyncView.headMark];
+                {
+                    s32 activityMode = gSceneStateSyncView.table_37C0[gSceneStateSyncView.headMark];
+                    s32 queued = gSceneStateSyncView.table_3840[gSceneStateSyncView.headMark];
+
+                    gSceneSlotBlockSyncView.slots[i + 4].queued = queued;
+                    gSceneSlotBlockSyncView.slots[i + 4].activityMode = activityMode;
+                }
+            } else if (i >= gSceneStateSyncView.windowCursor) {
+                s32 queueIndex = gSceneStateSyncView.queueTail + (i - gSceneStateSyncView.windowCursor);
+
+                gSceneSlotBlockSyncView.slots[i + 4].enabled = gSceneStateSyncView.queue[queueIndex];
+                {
+                    s32 activityMode = gSceneStateSyncView.table_37C0[queueIndex];
+                    s32 queued = gSceneStateSyncView.table_3840[queueIndex];
+
+                    gSceneSlotBlockSyncView.slots[i + 4].queued = queued;
+                    gSceneSlotBlockSyncView.slots[i + 4].activityMode = activityMode;
+                }
+            } else {
+                gSceneSlotBlockSyncView.slots[i + 4].enabled = gSceneStateSyncView.queue[i];
+                gSceneSlotBlockSyncView.slots[i + 4].activityMode = gSceneStateSyncView.table_37C0[i];
+                gSceneSlotBlockSyncView.slots[i + 4].queued = gSceneStateSyncView.table_3840[i];
+            }
+        }
+        if (gSceneStateSyncView.flagAccepted != 0 && gSceneStateSyncView.flagDone != 0 &&
+            gSceneStateSyncView.statusFlag >= 0) {
+            s32 windowCursorIndex = gSceneStateSyncView.windowCursor;
+
+            gSceneStateSyncView.flagDone = 0;
+            gSceneStateSyncView.flagAccepted = 0;
+            gSceneSlotBlockSyncView.slots[0].enabled = gSceneSlotBlockSyncView.slots[windowCursorIndex + 4].enabled;
+        }
+    }
+}
 
 typedef enum SlotModeView {
     SLOT_MODE_0View,
@@ -5380,7 +5842,59 @@ void sceneWordTablesClear(void) {
     }
 }
 
-INCLUDE_ASM("asm/main/nonmatchings/tu362", func_002B9050);
+/* Address of the f32 member at groupByteOffset + memberByteOffset inside gSceneStateBlock (raw byte-offset access). */
+static __inline__ f32 *groupFloatAt(s32 groupByteOffset, s32 memberByteOffset) {
+    return (f32 *) ((u8 *) &gSceneStateBlock + groupByteOffset + memberByteOffset);
+}
+
+/* Clears all 16 plane groups of gSceneStateBlock, seeds active slots 0..11 from queue/table_37C0 (setting mode 5 on inactive slots), and resets the state cursors. */
+void func_002B9050(void) {
+    s32 slotIndex;
+    s32 initialAlpha = 0;
+
+    memset(&gSceneStateBlock.groups[4], 0, 12 * sizeof(PlaneGroup));
+    memset(&gSceneStateBlock.groups[0], 0, 4 * sizeof(PlaneGroup));
+    for (slotIndex = 0; slotIndex < 32; slotIndex++) {
+        if (slotIndex < 12 && gSceneStateBlock.queue[slotIndex] != 0 &&
+            gSceneStateBlock.table_37C0[slotIndex] != 0) {
+            f32 anchorX = (f32) gSceneOriginTable[0] + slotIndex * 28.0f;
+            f32 anchorY = (f32) gSceneOriginTable[1];
+            s32 activityMode;
+
+            gSceneStateBlock.groups[slotIndex + 4].enabled = gSceneStateBlock.queue[slotIndex];
+            *groupFloatAt(slotIndex * sizeof(PlaneGroup),
+                          4 * sizeof(PlaneGroup) + (s32) & ((PlaneGroup *) 0)->x) = anchorX + 38.0f;
+            *groupFloatAt(slotIndex * sizeof(PlaneGroup),
+                          4 * sizeof(PlaneGroup) + (s32) & ((PlaneGroup *) 0)->y) = anchorY;
+            *groupFloatAt(slotIndex * sizeof(PlaneGroup),
+                          4 * sizeof(PlaneGroup) + (s32) & ((PlaneGroup *) 0)->labelX) = anchorX;
+            *groupFloatAt(slotIndex * sizeof(PlaneGroup),
+                          4 * sizeof(PlaneGroup) + (s32) & ((PlaneGroup *) 0)->labelY) = anchorY;
+            *groupFloatAt(slotIndex * sizeof(PlaneGroup),
+                          4 * sizeof(PlaneGroup) + (s32) & ((PlaneGroup *) 0)->depth) = -19.0f / 3.0f;
+            activityMode = gSceneStateBlock.table_37C0[slotIndex];
+            gSceneStateBlock.levels[slotIndex] = 0;
+            gSceneStateBlock.groups[slotIndex + 4].pendingMode = activityMode;
+            gSceneStateBlock.groups[slotIndex + 4].rowValue = 0;
+            gSceneStateBlock.groups[slotIndex + 4].activityMode = activityMode;
+            gSceneStateBlock.groups[slotIndex + 4].alpha = initialAlpha;
+        } else {
+            gSceneStateBlock.queue[slotIndex] = 0;
+            gSceneStateBlock.table_37C0[slotIndex] = 5;
+            gSceneStateBlock.table_3840[slotIndex] = 0;
+        }
+    }
+    gSceneStateBlock.counterLimit = 1;
+    gSceneStateBlock.queueTail = 0;
+    gSceneStateBlock.queueHead = 0;
+    gSceneStateBlock.headMark = 0;
+    gSceneStateBlock.windowCursor = 0;
+    gSceneStateBlock.activeSlot = 0;
+    gSceneStateBlock.resetCounter = 0;
+    gSceneStateBlock.modeChangePending = 0;
+    gSceneStateBlock.flagDone = 0;
+    gSceneStateBlock.prevWindowCursor = 0;
+}
 
 typedef struct PlaneGroupFourth {
     f32 anchorX; /* 0x000 */
@@ -5783,7 +6297,7 @@ void sceneSlotActivate(s32 slotNumber) {
     gSceneStateBlock.resetCounter = 0;
 }
 
-typedef struct PlaneGroup_2B9D98 {
+typedef struct PlaneGroupFifth {
     f32 slideX; /* 0x00 */
     f32 slideY; /* 0x04 */
     u8 unk_008[0x08];
@@ -5808,7 +6322,7 @@ typedef struct PlaneGroup_2B9D98 {
     u8 unk_364[4];
     s32 highlightFlag; /* 0x368 */
     u8 unk_36C[4];
-} PlaneGroup_2B9D98;
+} PlaneGroupFifth;
 
 /* Per frame: while slot 2 is enabled, steps the active slot (mode, position, level fade) and the four groups, and sets flagF8 when group 2 reports done. */
 void sceneSlotStep(void) {
@@ -5832,7 +6346,7 @@ void sceneSlotStep(void) {
         planeGroupSetAlpha(&gSceneStateBlock.groups[gSceneStateBlock.activeSlot + 4],
                            gSceneStateBlock.levels[gSceneStateBlock.activeSlot]);
         planeGroupStageStep((PlaneGroupOther *) &gSceneStateBlock.groups[gSceneStateBlock.activeSlot + 4]);
-        groupTwoFinished = ((s32 (*)(PlaneGroup_2B9D98 *group)) axisStepToLimit)(&gSceneStateBlock.groups[2]);
+        groupTwoFinished = ((s32 (*)(PlaneGroupFifth *group)) axisStepToLimit)(&gSceneStateBlock.groups[2]);
         planeGroupSetAlpha(&gSceneStateBlock.groups[2], 128);
         planeGroupStageStep((PlaneGroupOther *) &gSceneStateBlock.groups[0]);
         planeGroupStageStep((PlaneGroupOther *) &gSceneStateBlock.groups[1]);
@@ -5845,7 +6359,69 @@ void sceneSlotStep(void) {
     }
 }
 
-INCLUDE_ASM("asm/main/nonmatchings/tu362", func_002B9F60);
+typedef enum SceneWindowSlot {
+    SCENE_WINDOW_SLOT_0 = 0
+} SceneWindowSlot;
+
+typedef struct SceneCursorView {
+    u8 unmodeled_0000[0x38D8];
+    SceneWindowSlot windowCursor;
+} SceneCursorView;
+
+/* Address of the s32 member at sceneByteOffset + memberByteOffset inside gSceneStateBlock (raw byte-offset access). */
+static __inline__ s32 *sceneIntAt(s32 sceneByteOffset, s32 memberByteOffset) {
+    return (s32 *) ((u8 *) &gSceneStateBlock + sceneByteOffset + memberByteOffset);
+}
+
+/* Advances the active window slot when group 2 is enabled: copies origin/highlight/mode into the tail group, resets modeChangePending and updates windowCursor, headMark, queueHead and groups 2/3. */
+void sceneWindowAdvance(void) {
+    s32 tailByteOffset;
+    s32 tailSlot;
+    s32 nextSlot;
+    void *highlightValue;
+    f32 homeX;
+    f32 homeY;
+    SceneStateBlock *state;
+    s32 *highlightDst;
+
+    if (gScenePlaneGroupsAlt.groups[2].owner != 0) {
+        state = &gSceneStateBlock;
+        gSceneStateBlock.counterLimit = 2;
+        tailByteOffset = gSceneStateBlock.windowCursor * sizeof(PlaneGroupSixth);
+        homeX = gSceneOriginTable[0];
+        homeY = gSceneOriginTable[1];
+        highlightValue = gScenePlaneGroupsAlt.groups[2].highlightFlag;
+        *sceneFloatAt(tailByteOffset,
+                      4 * sizeof(PlaneGroupSixth) + (s32) & ((PlaneGroupSixth *) 0)->anchorX) = homeX;
+        *sceneFloatAt(tailByteOffset,
+                      4 * sizeof(PlaneGroupSixth) + (s32) & ((PlaneGroupSixth *) 0)->anchorY) = homeY;
+        *sceneFloatAt(tailByteOffset, 4 * sizeof(PlaneGroupSixth) + (s32) & ((PlaneGroupSixth *) 0)->labelX) =
+            homeX;
+        *sceneFloatAt(tailByteOffset, 4 * sizeof(PlaneGroupSixth) + (s32) & ((PlaneGroupSixth *) 0)->labelY) =
+            homeY;
+        *sceneFloatAt(tailByteOffset, 4 * sizeof(PlaneGroupSixth) + (s32) & ((PlaneGroupSixth *) 0)->depth) =
+            0.0f;
+        highlightDst = sceneIntAt(tailByteOffset, 4 * sizeof(PlaneGroupSixth) + (s32) &
+                                                      ((PlaneGroupSixth *) 0)->highlightFlag);
+        gScenePlaneGroupsAlt.groups[gSceneStateBlock.windowCursor + 4].owner =
+            gSceneStateBlock.queue[gSceneStateBlock.queueTail];
+        tailSlot = gSceneStateBlock.queueTail;
+        nextSlot = gSceneStateBlock.activeSlot;
+        gSceneSlotRecords.records[gSceneStateBlock.windowCursor + 4].slot.targetA =
+            gSceneStateBlock.table_37C0[tailSlot];
+        gSceneStateBlock.modeChangePending = 0;
+        *highlightDst = (s32) highlightValue;
+        ((SceneCursorView *) &gSceneStateBlock)->windowCursor = nextSlot;
+        if (nextSlot == 0) {
+            gSceneStateBlock.headMark = tailSlot;
+        } else {
+            gSceneStateBlock.headMark = tailSlot - 1;
+        }
+        state->queueHead = tailSlot;
+        gScenePlaneGroupsAlt.groups[2].owner = 0;
+        gScenePlaneGroupsAlt.groups[3].owner = 0;
+    }
+}
 
 /* Fills the records after the enabled ones from values: each value > 0 enables one record and places it, the rest get x 540; then runs the stage of all 12 records. */
 void sceneRecordsFill(s32 *queuedValues, s32 queuedRecordCount) {
@@ -5920,7 +6496,7 @@ s32 slotCountIdle(void)
   return idleSlotCount;
 }
 
-s32 func_002B8C38();
+/* Synchronizes window plane groups 4..15 from the queue tables (or shifts by queueTail when fromTables is zero). */ void sceneWindowSlotsSync(s8 fromTables);
 extern void sceneSlotAvoidOverlap(s32 index);
 
 const s32 gLevelMarkerOffsets[4][4] = {
@@ -5936,7 +6512,7 @@ void sceneWindowUpdate(s8 jumpToTail) {
     s32 groupIndex;
     s32 pendingMode;
 
-    func_002B8C38(jumpToTail);
+    sceneWindowSlotsSync(jumpToTail);
     if (gSceneStateBlock.queueTail != gSceneStateBlock.queueHead) {
         gSceneStateBlock.windowCount = 0;
         gSceneStateBlock.prevWindowCursor = gSceneStateBlock.windowCursor;
@@ -5950,7 +6526,7 @@ void sceneWindowUpdate(s8 jumpToTail) {
     if (gSceneStateBlock.windowCount > 16.0f) {
         gSceneStateBlock.windowCount = 16;
     }
-    func_002B8C38(jumpToTail);
+    sceneWindowSlotsSync(jumpToTail);
     for (groupIndex = 11; groupIndex >= 0; groupIndex--) {
         switch ((SlotMode) gSceneStateBlock.groups[groupIndex + 4].activityMode) {
         case SLOT_MODE_6:
@@ -6063,7 +6639,7 @@ void sceneFlagRequestAcknowledge(void)
   {
     gSceneStateBlock.flagDone = 1;
   }
-  func_002B8C38(0);
+  sceneWindowSlotsSync(0);
 }
 
 void sceneStateBlockClear(void) {
@@ -6368,10 +6944,10 @@ void sceneFadePass(void) {
     levelIndicatorDraw(alpha);
 }
 
-void func_002B9F60(void);
+/* Advances the active window slot when group 2 is enabled: copies origin/highlight/mode into the tail group, resets modeChangePending and updates windowCursor, headMark, queueHead and groups 2/3. */ void sceneWindowAdvance(void);
 
 /* Dispatches the group update of the current counterLimit: 1 runs func_002BABC8 (modeChangePending moves it to 2),
-   2 runs sceneMarkerPass, 4 runs scenePlanePassRecords (and func_002B9F60 when modeChangePending), 8 runs sceneFadePass. Clears flagDone. */
+   2 runs sceneMarkerPass, 4 runs scenePlanePassRecords (and sceneWindowAdvance when modeChangePending), 8 runs sceneFadePass. Clears flagDone. */
 void sceneDispatchGroupUpdate(void) {
     switch (gSceneStateBlock.counterLimit) {
     case 1:
@@ -6387,7 +6963,7 @@ void sceneDispatchGroupUpdate(void) {
     case 4:
         scenePlanePassRecords();
         if (gSceneStateBlock.modeChangePending != 0) {
-            func_002B9F60();
+            sceneWindowAdvance();
         }
         break;
     case 8:
@@ -6487,7 +7063,26 @@ void effectPoolClearTails(void)
   }
 }
 
-INCLUDE_ASM("asm/main/nonmatchings/tu362", func_002BB450);
+void effectRecordSetHead();
+
+/* Address of the s32 member at effectRecordByteOffset + memberByteOffset from gEffectPool. */
+static __inline__ s32 *effectPoolIntAt(s32 effectRecordByteOffset, s32 memberByteOffset) {
+    return (s32 *) ((u8 *) gEffectPool + effectRecordByteOffset + memberByteOffset);
+}
+
+/* Updates the 8 effect pool records: mode 0 clears every record's head, otherwise sets mode on records whose tailWordA is 0. */
+void effectPoolModeSet(s32 mode) {
+    s32 effectIndex;
+
+    for (effectIndex = 0; effectIndex < 8; effectIndex++) {
+        if (mode == 0) {
+            effectRecordSetHead(&gEffectPool[effectIndex], 0);
+        } else if (*effectPoolIntAt(effectIndex * sizeof(EffectPoolRecord),
+                                    (s32) & ((EffectPoolRecord *) 0)->tailWordA) == 0) {
+            effectRecordSetHead(&gEffectPool[effectIndex], mode);
+        }
+    }
+}
 
 typedef struct PlaneSetObject {
     s32 curHead;  /* 0x00 */
@@ -6978,7 +7573,7 @@ void func_002BBA40(PlaneSetObject *effect) {
     }
 }
 
-s32 func_002D0828(u8 *cell, s32 kind, s32 flag);
+s32 njPlaneDrawFontCellQuad(u8 *cell, s32 kind, s32 flag);
 
 void planeArrayInit(PlaneCellArray *cells) {
     extern s32 njPlaneSubmitGsRecords(u8 *);
@@ -6987,12 +7582,12 @@ void planeArrayInit(PlaneCellArray *cells) {
     njPlaneDrawGlyph(cells->cells[1], 0x25, 0);
     njPlaneDrawGlyph(cells->cells[2], 0x25, 0);
     njPlaneDrawGlyph(cells->cells[3], 0x25, 0);
-    func_002D0828(cells->cells[4], 0x26, 0);
-    func_002D0828(cells->cells[5], 0x26, 0);
-    func_002D0828(cells->cells[6], 0x26, 0);
-    func_002D0828(cells->cells[7], 0x26, 0);
-    func_002D0828(cells->cells[8], 0x27, 0);
-    func_002D0828(cells->cells[9], 0x27, 0);
+    njPlaneDrawFontCellQuad(cells->cells[4], 0x26, 0);
+    njPlaneDrawFontCellQuad(cells->cells[5], 0x26, 0);
+    njPlaneDrawFontCellQuad(cells->cells[6], 0x26, 0);
+    njPlaneDrawFontCellQuad(cells->cells[7], 0x26, 0);
+    njPlaneDrawFontCellQuad(cells->cells[8], 0x27, 0);
+    njPlaneDrawFontCellQuad(cells->cells[9], 0x27, 0);
     njPlaneSubmitGsRecords(cells->cells[10]);
     njPlaneSubmitGsRecords(cells->cells[11]);
     njPlaneSubmitGsRecords(cells->cells[12]);
@@ -7364,7 +7959,37 @@ void markerSlotTexts(void) {
     }
 }
 
-INCLUDE_ASM("asm/main/nonmatchings/tu362", func_002BD160);
+typedef struct ScreenProbe {
+    u8 unk_00[0x20];
+    Vector4 position;
+} ScreenProbe;
+
+/* Projects probe->position through the active camera: returns 1 when the point is not clipped and lies in the 512x448 window, 0 otherwise. */
+s32 screenProbeIsOnScreen(ScreenProbe *probe) {
+    XglCamera *camera;
+    ScreenVector4 screen;
+    ScreenPoint pt;
+    s32 isOnScreen;
+
+    camera = xglStudioGetActiveCamera();
+    _CurMatrixSet(&camera->volume[0].viewMatrix);
+    _CurSetViewScaleTrans(&camera->screen.screenScale, &camera->screen.screenOffset);
+    if (_CurRotTransPersClipScreen(&screen, &probe->position) != 0) {
+        return 0;
+    }
+    pt.x = screen.x / 16 - 0x700;
+    pt.y = screen.y / 16 - 0x720;
+    isOnScreen = pt.x <= 512;
+    if (pt.x < 0) {
+        isOnScreen = 0;
+    }
+    if (pt.y < 0) {
+        isOnScreen = 0;
+    } else if (pt.y > 448) {
+        isOnScreen = 0;
+    }
+    return isOnScreen;
+}
 
 s32 D_00550ED0 = 0;
 

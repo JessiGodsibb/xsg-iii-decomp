@@ -10,7 +10,7 @@ typedef struct NameMapEntry {
 
 extern NameMapEntry gNameMapTable[];
 extern u64 gGameLoopRuntimeStorage;
-char *func_001B6DA0(int requestId);
+char *xcKeyRecordName(int requestId);
 int strcmp(char *a, char *b);
 
 /* Maps a name through the table; with the runtime bits set, the first 264 entries
@@ -21,7 +21,7 @@ char *nameMapLookup(char *name) {
     int nameRow;
 
     nameMapRow = gNameMapTable;
-    fixedName = func_001B6DA0(0x0300001B);
+    fixedName = xcKeyRecordName(0x0300001B);
     nameRow = 0;
     for (; nameMapRow->name != 0; nameMapRow++, nameRow++) {
         if (strcmp(nameMapRow->name, name) == 0) {
@@ -41,7 +41,7 @@ char *requestNameMappedPathGet(int requestId) {
     char *requestName;
     char *mappedName;
 
-    requestName = func_001B6DA0(requestId);
+    requestName = xcKeyRecordName(requestId);
     if (requestName == 0) {
         return 0;
     }
@@ -59,7 +59,7 @@ char *func_001D0258(int requestId) {
     char *requestName;
     char *mappedName;
 
-    requestName = func_001B6DA0(requestId);
+    requestName = xcKeyRecordName(requestId);
     if (requestName == 0) {
         return 0;
     }
