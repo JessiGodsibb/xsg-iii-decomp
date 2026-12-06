@@ -4797,6 +4797,7 @@
       "0x00228110": "equipPageSelectItem",
       "0x002282a0": "padButtonPressedIf",
       "0x002282c8": "equipPageUpdate",
+      "0x00228e18": "equipPageSetStep",
       "0x00229828": "equipPageDrawPanel",
       "0x0022a490": "equipPageDraw",
       "0x0022a810": "statusPageCanConfirm",

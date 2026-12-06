@@ -94,6 +94,15 @@ static inline void pagedTableKeyClear(PagedTable *table, s32 entryIndex, u16 key
         table->entryKeys[entryIndex].flags &= ~keyBits;
     }
 }
+
+/* Set / clear bits of a table's flags. Written out in place at each call the code differs (checked at every call). */
+static inline void tableSetFlags(PagedTable *table, s32 flags) {
+    table->flags |= flags;
+}
+
+static inline void tableClearFlags(PagedTable *table, s32 flags) {
+    table->flags &= ~flags;
+}
 void sceneSetSwapTargets(s32 shouldSwap) {
     SaveLoadMenu *menu = gSaveLoadMenuStorage;
     s16 primaryTarget;
@@ -748,7 +757,7 @@ void saveLoadMenuSetPage(s32 page) {
         gSaveLoadMenuStorage->pageUpdate = equipPageUpdate;
         setSteppedValue(&gSaveLoadMenuStorage->inventoryFade, 0, 0);
         sceneSetSwapTargets(gSaveLoadMenuStorage->requestedMode);
-        func_00228E18(1);
+        equipPageSetStep(1);
         sceneLockRosterEntries();
         break;
     case SAVE_LOAD_PAGE_STATUS:
@@ -891,11 +900,11 @@ void saveLoadMenuSwitchPage(s32 page) {
         case SAVE_LOAD_PAGE_EQUIP:
             if (pendingMenu->pendingMode == 2) {
                 saveLoadMenuSetPage(page);
-                func_00228E18(2);
-                func_00228E18(3);
+                equipPageSetStep(2);
+                equipPageSetStep(3);
             } else {
                 saveLoadMenuSetPage(page);
-                func_00228E18(2);
+                equipPageSetStep(2);
             }
             break;
         case SAVE_LOAD_PAGE_STATUS:
@@ -1200,7 +1209,7 @@ void equipPageSelectItem(u32 itemKey) {
     rosterEntriesMarkApplicable(0);
     sceneLockRosterEntries();
     page->lists[0].mode = 0;
-    func_00228E18(3);
+    equipPageSetStep(3);
     slot = itemEquipSlotGet(itemKey, itemId);
     if (slot >= 5) {
         pagedTableSeek(&page->lists[0].table, (slot - 5) & 0xFFFF);
@@ -1209,7 +1218,7 @@ void equipPageSelectItem(u32 itemKey) {
     }
     /* the index is cleared before the page step: "for (i = 0; ...)" clears it after setSteppedValue */
     i = 0;
-    func_00228E18(4);
+    equipPageSetStep(4);
     setSteppedValue(&page->lists[1].fade, 0x80, 0x80);
     entryCount = page->lists[1].table.filledEntryCount;
     detailTable = &page->lists[1].table;
@@ -1292,7 +1301,7 @@ void equipPageUpdate(s32 status, s32 statusBits) {
         if (status > 0) {
             if (status > 2) {
                 page->choice = status - 2;
-                func_00228E18(9);
+                equipPageSetStep(9);
             } else {
                 page->choice = 0;
                 /* the menu pointer is read in each arm: read once before the if, the load is hoisted above the
@@ -1305,7 +1314,7 @@ void equipPageUpdate(s32 status, s32 statusBits) {
                     page->roster = 1 - menu->requestedMode;
                 }
                 menu->activeMode = page->roster;
-                func_00228E18(2);
+                equipPageSetStep(2);
             }
         } else {
             page->choice = 0;
@@ -1317,12 +1326,12 @@ void equipPageUpdate(s32 status, s32 statusBits) {
         sheetSetIndex(messageTextGet(page->roster + 0xF4));
         if (status != 0) {
             if (status > 0) {
-                func_00228E18(3);
+                equipPageSetStep(3);
             } else {
-                func_00228E18(1);
+                equipPageSetStep(1);
             }
         } else if (statusHeaderIsReadyMode20()) {
-            func_00228E18(7);
+            equipPageSetStep(7);
         }
         break;
 
@@ -1368,7 +1377,7 @@ void equipPageUpdate(s32 status, s32 statusBits) {
             break;
         }
         if (status > 0) {
-            func_00228E18(4);
+            equipPageSetStep(4);
             page->lists[0].table.altPageSize &= ~0x40;
         } else {
             if (page->selectedEntry != 0) {
@@ -1377,7 +1386,7 @@ void equipPageUpdate(s32 status, s32 statusBits) {
                 break;
             }
             gSaveLoadMenuStorage->voiceControlBits &= ~SAVE_LOAD_CONTROL_ROSTER_MARKS;
-            func_00228E18(2);
+            equipPageSetStep(2);
             page->lists[0].table.altPageSize &= ~0x40;
         }
         break;
@@ -1398,7 +1407,7 @@ void equipPageUpdate(s32 status, s32 statusBits) {
         }
         if (pagedTableUpdate(&page->lists[0].table, &status) != 0 && status == 0) {
             gSaveLoadMenuStorage->equipCursor[page->roster] = page->lists[0].table.cursor;
-            func_00228E18(4);
+            equipPageSetStep(4);
             seVoiceStartDefault(1);
             if (page->selectedEntry == 0) {
                 slot = page->lists[0].table.cursor;
@@ -1442,11 +1451,11 @@ void equipPageUpdate(s32 status, s32 statusBits) {
                 tiSheetCopyTrailingField(&page->sheet, &page->lists[1].table);
                 if (slot == 9) {
                     if (unitSkillsClear(character) != 0) {
-                        func_00228E18(8);
+                        equipPageSetStep(8);
                     }
                 } else if (slot == 5) {
                     if (previousPartId != *equipSlotGet(character, 6)) {
-                        func_00228E18(8);
+                        equipPageSetStep(8);
                     }
                 }
                 statusReadSync(&gSaveLoadMenuStorage->equipPairOpen, character);
@@ -1465,22 +1474,22 @@ void equipPageUpdate(s32 status, s32 statusBits) {
                 }
                 sceneMcStateSetupRequest(0x1F, text);
             } else if (gSaveLoadMenuStorage->equipPairOpen != 0) {
-                func_00228E18(12);
+                equipPageSetStep(12);
             } else if (page->choice != 0) {
-                func_00228E18(9);
+                equipPageSetStep(9);
             } else {
-                func_00228E18(3);
+                equipPageSetStep(3);
                 page->lists[0].table.altPageSize |= 0x40;
             }
         } else if (padButtonPressedIf(gSaveLoadMenuStorage->equipPairOpen) != 0) {
-            func_00228E18(12);
+            equipPageSetStep(12);
         }
         break;
 
     case 7:
         if (statusHeaderIsReadyMode20() || statusHeaderIsReadyMode40()) {
             seVoiceStartDefault(8);
-            func_00228E18(page->previousStep);
+            equipPageSetStep(page->previousStep);
         }
         break;
 
@@ -1488,7 +1497,7 @@ void equipPageUpdate(s32 status, s32 statusBits) {
     case 12:
         if (statusHeaderIsReadyMode20() || statusHeaderIsReadyMode40()) {
             seVoiceStartDefault(8);
-            func_00228E18(4);
+            equipPageSetStep(4);
         }
         break;
 
@@ -1526,7 +1535,7 @@ void equipPageUpdate(s32 status, s32 statusBits) {
                             gSaveLoadMenuStorage->swapTargets);
                         if (character >= 8 && character <= 12) {
                             seVoiceStartDefault(3);
-                            func_00228E18(7);
+                            equipPageSetStep(7);
                         } else {
                             seVoiceStartDefault(2);
                             equipPageSelectItem((u32) pagedTableGetCurrentEntry(&gSaveLoadMenuStorage->inventoryTable));
@@ -1540,7 +1549,7 @@ void equipPageUpdate(s32 status, s32 statusBits) {
                         inventoryTable->entryKeys[cursor].flags |= PAGED_TABLE_KEY_DIMMED;
                     }
                     seVoiceStartDefault(2);
-                    func_00228E18(10);
+                    equipPageSetStep(10);
                 }
             } else {
                 seVoiceStartDefault(3);
@@ -1554,7 +1563,7 @@ void equipPageUpdate(s32 status, s32 statusBits) {
             roster0Table->flags &= ~0x40;
             roster1Table->flags &= ~0x40;
             seVoiceStartDefault(8);
-            func_00228E18(1);
+            equipPageSetStep(1);
         }
         break;
 
@@ -1565,19 +1574,246 @@ void equipPageUpdate(s32 status, s32 statusBits) {
                 gSaveLoadMenuStorage->swapTargets);
             if (character >= 8 && character <= 12) {
                 seVoiceStartDefault(3);
-                func_00228E18(7);
+                equipPageSetStep(7);
             } else {
                 seVoiceStartDefault(2);
                 equipPageSelectItem((u32) pagedTableGetCurrentEntry(&gSaveLoadMenuStorage->inventoryTable));
             }
         } else if (status < 0) {
-            func_00228E18(9);
+            equipPageSetStep(9);
         }
         break;
     }
 }
 
-INCLUDE_ASM("asm/main/nonmatchings/tu183", func_00228E18);
+/* Enters step of page 4 (equip): 1 the page's choice list, 2 the roster table, 3 the slot list, 4 the detail list of
+   the slot, 7, 8 and 12 a message pair, 9 the inventory with the roster marks, 10 the roster table over the
+   inventory; then sets the help bar text of the step. */
+void equipPageSetStep(s32 step) {
+    SaveLoadPage *page = &gSaveLoadMenuStorage->pages[SAVE_LOAD_PAGE_EQUIP];
+    PagedTable *detailTable;
+    PagedTable *inventoryTable;
+    SaveLoadMenu *menu;
+    s32 slot;
+    s32 count;
+    s32 i;
+
+    page->previousStep = page->step;
+    page->step = step;
+    gSaveLoadMenuStorage->messageDraw = 0;
+    if (step != 7) {
+        setSteppedTarget(&gSaveLoadMenuStorage->inventoryFade, 0);
+    }
+    switch (step) {
+    case 1:
+    default:
+        gSaveLoadMenuStorage->voiceControlBits &= ~SAVE_LOAD_CONTROL_ROSTER_MARKS;
+        page->roster = gSaveLoadMenuStorage->activeMode & 1;
+        setSteppedTarget(&gSaveLoadMenuStorage->colorScaleStep, 0x40);
+        tableSetFlags(&gSaveLoadMenuStorage->rosterTable[gSaveLoadMenuStorage->swapTargets],
+                           PAGED_TABLE_CURSOR_UNLIT);
+        pagedTableSetPageSizes(&page->lists[0].table, 4, 0);
+        for (i = 0; i < 2; i++) {
+            if (gSaveLoadMenuStorage->requestedMode) {
+                pagedTableAppend(&page->lists[0].table, messageTextGet(0xD3 - i), 1);
+            } else {
+                pagedTableAppend(&page->lists[0].table, messageTextGet(i + 0xD2), 1);
+            }
+        }
+        pagedTableKeySet(&page->lists[0].table, page->lists[0].table.filledEntryCount - 1, PAGED_TABLE_KEY_RULE);
+        pagedTableAppend(&page->lists[0].table, messageTextGet(0x384), 1);
+        pagedTableAppend(&page->lists[0].table, messageTextGet(0x385), 1);
+        pagedTableSetTextBox(&page->lists[0].table, 0, 0xB4, 0x19);
+        if (page->choice != 0) {
+            pagedTableSeek(&page->lists[0].table, page->choice + 1);
+        } else {
+            pagedTableSeek(&page->lists[0].table, gSaveLoadMenuStorage->requestedMode ^ page->roster);
+        }
+        page->lists[0].mode = 1;
+        setSteppedTarget(&page->lists[0].fade, 0x80);
+        if (battleRosterEntryIdCountGet(1) == 0) {
+            pagedTableKeySet(&page->lists[0].table, 1, PAGED_TABLE_KEY_DISABLED);
+        }
+        sceneSetActiveRecord(&page->lists[0].table);
+        gSaveLoadMenuStorage->pendingMode = 0;
+        break;
+    case 2:
+        sceneMcStateSetupRequest(0x17, 0);
+        sceneSetSwapTargets(page->roster);
+        setSteppedTarget(&gSaveLoadMenuStorage->colorScaleStep, 0x80);
+        sceneSetStepTargets(0x80);
+        tableClearFlags(&gSaveLoadMenuStorage->rosterTable[page->roster], PAGED_TABLE_CURSOR_UNLIT);
+        sceneSetActiveRecord(&gSaveLoadMenuStorage->rosterTable[page->roster]);
+        setSteppedTarget(&page->lists[0].fade, 0);
+        setSteppedTarget(&page->alpha, 0);
+        page->lists[1].mode = 0;
+        gSaveLoadMenuStorage->pendingMode = 1;
+        break;
+    case 3:
+        sceneMcStateSetupRequest(0x1F, 0);
+        sceneSetStepTargets(0);
+        tableSetFlags(&gSaveLoadMenuStorage->rosterTable[page->roster], PAGED_TABLE_CURSOR_UNLIT);
+        if (page->lists[0].mode != 2) {
+            count = page->roster ? 6 : 5;
+            pagedTableSetPageSizes(&page->lists[0].table, count, 0);
+            for (i = 0; i < count; i++) {
+                pagedTableAppend(&page->lists[0].table, (void *) i, 2);
+            }
+            pagedTableSetTextBox(&page->lists[0].table, 0, 0xE0, 0x2F);
+        }
+        page->lists[0].table.altPageSize &= ~0x88;
+        if (gTargetingSlotsDisabled[0] == 0) {
+            pagedTableSeek(&page->lists[0].table, gSaveLoadMenuStorage->equipCursor[page->roster]);
+        }
+        sceneSetActiveRecord(&page->lists[0].table);
+        page->lists[0].mode = 2;
+        setSteppedTarget(&page->lists[0].fade, 0x80);
+        setSteppedTarget(&page->lists[1].fade, 0);
+        setSteppedTarget(&page->alpha, 0x80);
+        page->selectedEntry = 0;
+        slot = page->lists[0].table.cursor;
+        if (page->roster) {
+            slot += 5;
+        }
+        if (slot >= 2 && slot <= 4) {
+            sceneMcStateSetupRequest(0x1F, messageTextGet(0x21));
+        } else {
+            sceneMcStateSetupRequest(0x1F, 0);
+        }
+        gSaveLoadMenuStorage->pendingMode = 2;
+        break;
+    case 4:
+        detailTable = &page->lists[1].table;
+        if (page->previousStep != 8 && page->previousStep != 12) {
+            pagedTableSetPageSizes(detailTable, 0xA, 0x20);
+            equipPageFillDetail();
+            tiSheetCopyFields(&page->sheet, detailTable);
+        }
+        sceneSetActiveRecord(detailTable);
+        page->lists[0].table.altPageSize |= 0x88;
+        page->lists[0].mode = 2;
+        setSteppedTarget(&page->lists[0].fade, 0);
+        setSteppedTarget(&page->lists[1].fade, 0x80);
+        slot = page->lists[0].table.cursor;
+        if (page->roster) {
+            slot += 5;
+        }
+        sceneMcStateSetupRequest(0x1F, (page->selectedEntry == 0 && ((slot >= 2 && slot <= 4) || slot == 0xA))
+                                           ? messageTextGet(0x21)
+                                           : 0);
+        page->sheet.originX = CELL_GS_X(0x110);
+        page->sheet.originY = CELL_GS_Y(0x89);
+        page->sheet.columns = 1;
+        page->sheet.rows = 0xA;
+        page->sheet.valueColumn = 2;
+        page->sheet.valueColumnB = 2;
+        if (page->roster) {
+            if (page->lists[0].table.cursor == 4) {
+                page->sheet.cellWidthA = 0x900;
+                page->sheet.cellWidthB = 0x200;
+                page->sheet.cellWidthC = 0x200;
+                page->sheet.title = 0;
+                page->sheet.messageText = messageTextGet(0xE3);
+                page->sheet.textB = messageTextGet(0x53);
+                page->lists[1].mode = 2;
+                break;
+            } else if (page->lists[0].table.cursor == 5) {
+                page->sheet.cellWidthA = 0x900;
+                page->sheet.cellWidthB = 0x200;
+                page->sheet.cellWidthC = 0x200;
+                page->sheet.title = 0;
+                page->sheet.messageText = messageTextGet(0xEF);
+                page->sheet.textB = messageTextGet(0x53);
+                page->lists[1].mode = 3;
+                break;
+            }
+        }
+        page->sheet.cellWidthA = 0xB00;
+        page->sheet.cellWidthB = 0x200;
+        page->sheet.cellWidthC = 0;
+        page->sheet.title = 0;
+        page->sheet.messageText = messageTextGet(0x53);
+        page->sheet.textB = 0;
+        page->lists[1].mode = 1;
+        break;
+    case 7:
+        sceneMcStateSetupRequest(7, 0);
+        sceneSetActiveRecord(0);
+        gSaveLoadMenuStorage->messageDraw = sceneShowMsgPairD7;
+        break;
+    case 8:
+        slot = page->lists[0].table.cursor;
+        if (page->roster) {
+            slot += 5;
+        }
+        sceneMcStateSetupRequest(7, 0);
+        sceneSetActiveRecord(0);
+        gSaveLoadMenuStorage->messageDraw = (slot == 5) ? sceneShowMsgPairE7 : sceneShowMsgPairE5;
+        break;
+    case 12:
+        sceneMcStateSetupRequest(6, 0);
+        sceneSetActiveRecord(0);
+        gSaveLoadMenuStorage->messageDraw = sceneShowMsgPairE8;
+        seVoiceStartDefault(3);
+        break;
+    case 9:
+        inventoryTable = &gSaveLoadMenuStorage->inventoryTable;
+        gSaveLoadMenuStorage->voiceControlBits |= SAVE_LOAD_CONTROL_ROSTER_MARKS;
+        sceneMcStateSetupRequest(0x17, 0);
+        sheetSetIndex(messageTextGet(0x38A));
+        tableSetFlags(&gSaveLoadMenuStorage->rosterTable[0], PAGED_TABLE_CURSOR_UNLIT | 0x40);
+        tableSetFlags(&gSaveLoadMenuStorage->rosterTable[1], PAGED_TABLE_CURSOR_UNLIT | 0x40);
+        sceneSetStepTargets(0x80);
+        setSteppedTarget(&page->lists[0].fade, 0);
+        setSteppedTarget(&page->alpha, 0);
+        setSteppedTarget(&gSaveLoadMenuStorage->inventoryFade, 0x80);
+        page->lists[1].mode = 0;
+        inventoryTableBuild(inventoryTable, page->choice == 2, gSaveLoadMenuStorage->requestedMode);
+        /* menu is read again after each call and serves the stores up to the first byte store; with menu for every
+           store the later reloads of gSaveLoadMenuStorage go, with no menu the block is loaded again after the guard */
+        menu = gSaveLoadMenuStorage;
+        pagedTableKeyClear(&menu->inventoryTable, menu->inventoryTable.cursor, PAGED_TABLE_KEY_DIMMED);
+        if (page->previousStep == 1) {
+            if (gTargetingSlotsDisabled[0] != 0) {
+                pagedTableSeek(inventoryTable, 0);
+                menu = gSaveLoadMenuStorage;
+            }
+        }
+        inventoryTable->flags |= 0x44;
+        menu->inventorySheet.originX = CELL_GS_X(0x10);
+        menu->inventorySheet.originY = CELL_GS_Y(0x5E);
+        menu->inventorySheet.columns = 1;
+        gSaveLoadMenuStorage->inventorySheet.rows = 7;
+        gSaveLoadMenuStorage->inventorySheet.valueColumn = 2;
+        gSaveLoadMenuStorage->inventorySheet.valueColumnB = 2;
+        gSaveLoadMenuStorage->inventorySheet.cellWidthA = 0xB00;
+        gSaveLoadMenuStorage->inventorySheet.cellWidthB = 0x200;
+        gSaveLoadMenuStorage->inventorySheet.cellWidthC = 0;
+        gSaveLoadMenuStorage->inventorySheet.title = 0;
+        gSaveLoadMenuStorage->inventorySheet.messageText = messageTextGet(0x53);
+        gSaveLoadMenuStorage->inventorySheet.textB = 0;
+        tiSheetCopyFields(&gSaveLoadMenuStorage->inventorySheet, inventoryTable);
+        rosterEntriesMarkApplicable(inventoryTable);
+        setSteppedTarget(&gSaveLoadMenuStorage->colorScaleStep, 0x80);
+        sceneSetActiveRecord(inventoryTable);
+        break;
+    case 10:
+        sceneMcStateSetupRequest(0x17, 0);
+        sheetSetIndex(messageTextGet(gSaveLoadMenuStorage->swapTargets + 0x38B));
+        tableClearFlags(&gSaveLoadMenuStorage->rosterTable[gSaveLoadMenuStorage->swapTargets],
+                             PAGED_TABLE_CURSOR_UNLIT);
+        sceneSetActiveRecord(&gSaveLoadMenuStorage->rosterTable[gSaveLoadMenuStorage->swapTargets]);
+        setSteppedTarget(&gSaveLoadMenuStorage->inventoryFade, 0x80);
+        break;
+    }
+    if (page->step == 1) {
+        helpBarTextSet(messageTextGet(3));
+    } else if (page->step >= 9) {
+        helpBarTextSet(messageTextGet(page->choice + 0x383));
+    } else {
+        helpBarTextSet(messageTextGet(page->roster + 0xD2));
+    }
+}
 
 /* Draws an equip page: the slot row of the character (one cell per slot, the two arrows and a panel frame per
    cell), the detail list of the items for the selected slot with their values and counts, the slot list of

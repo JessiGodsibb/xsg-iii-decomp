@@ -185,8 +185,8 @@ extern s8 gSeStartInProgress;
 /* 0x002282A0 */ s32 padButtonPressedIf(s32 enabled);
 /* SaveLoadPageUpdate of page 4 */
 /* 0x002282C8 */ void equipPageUpdate(s32 status, s32 statusBits);
-/* enters step 1..12 of page 4: equipPageSetStep */
-/* 0x00228E18 */ void func_00228E18(s32 step);
+/* enters step 1..12 of page 4 */
+/* 0x00228E18 */ void equipPageSetStep(s32 step);
 /* draws an equip page */
 /* 0x00229828 */ void equipPageDrawPanel(u8 rawAlpha, SaveLoadPage *page, PagedTable *rosterTable,
                                     BattleStats *savedStats);

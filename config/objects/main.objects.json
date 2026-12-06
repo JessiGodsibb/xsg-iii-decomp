@@ -79673,9 +79673,9 @@
     },
     {
      "binding": "GLOBAL",
-     "name": "func_00228E18",
+     "name": "equipPageSetStep",
      "size": 2576,
-     "splat_name": "func_00228E18",
+     "splat_name": "equipPageSetStep",
      "va": "0x00228e18",
      "name_basis": "address",
      "provenance": "estimated"
