@@ -45145,7 +45145,7 @@
       "0x005387d0"
      ],
      "generated_by": [
-      "func_00226F18"
+      "saveLoadMenuSetPage"
      ],
      "c_owned_symbols": [
       "jtbl_005387A0"
@@ -45167,7 +45167,7 @@
       "0x00538820"
      ],
      "generated_by": [
-      "func_002282C8"
+      "equipPageUpdate"
      ],
      "c_owned_symbols": [
       "jtbl_005387F0"
@@ -45189,12 +45189,12 @@
       "0x00538994"
      ],
      "generated_by": [
-      "func_0022B768",
-      "func_0022CBC0",
-      "func_0022D1C8",
-      "func_0022E740",
-      "func_0022EF20",
-      "func_0022F910"
+      "itemPageSetStep",
+      "itemPageUpdate",
+      "skillBoardPageSetStep",
+      "skillBoardPageUpdate",
+      "statusPageDraw",
+      "voicePageUpdate"
      ],
      "c_owned_symbols": [
       "jtbl_00538870",
