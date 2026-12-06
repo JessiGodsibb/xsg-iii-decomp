@@ -95,7 +95,7 @@ static inline void pagedTableKeyClear(PagedTable *table, s32 entryIndex, u16 key
     }
 }
 
-/* Set / clear bits of a table's flags. Written out in place at each call the code differs (checked at every call). */
+/* Set / clear bits of a table's flags; plain flags |= / &= ~ in place did not match. */
 static inline void tableSetFlags(PagedTable *table, s32 flags) {
     table->flags |= flags;
 }
@@ -220,8 +220,7 @@ void sceneUnlockRosterEntries(void) {
     gSaveLoadMenuStorage->voiceControlBits &= ~SAVE_LOAD_CONTROL_ROSTER_LOCKED;
     for (i = 0; i < filledEntryCount; i++) {
         PagedTable *table = &gSaveLoadMenuStorage->rosterTable[0];
-        /* the original keeps the mask -0x101 in a register (and, not andi): plain
-           "flags &= ~PAGED_TABLE_KEY_DISABLED" compiles to andi 0xFEFF */
+        /* plain flags &= ~PAGED_TABLE_KEY_DISABLED did not match */
         s32 disabledMask = ~PAGED_TABLE_KEY_DISABLED;
 
         if (table->capacity != 0) {
@@ -242,7 +241,7 @@ void sceneShowMessagePair(const char *bodyText, const char *titleText) {
     xglFontSetAlphaScale(0x80);
     xglFontResetState();
     fontQueueColorState(0x40000000);
-    fontQueueSprite(0x6FF8, 0x71F8, 0x8FF8, 0x8DF8);
+    fontQueueSprite(CELL_GS_X(0), CELL_GS_Y(0), CELL_GS_X(0x200), CELL_GS_Y(0x1C0));
     centeredTextWindowDraw(0x100, 0xA0, titleText, bodyText);
 }
 
@@ -933,7 +932,7 @@ void saveLoadMenuSwitchPage(s32 page) {
         default:
             saveLoadMenuSetPage(page);
             break;
-        /* one body shared with default reorders the last blocks of the switch (11 instructions out of place) */
+        /* one body shared with default did not match */
         case 8:
             saveLoadMenuSetPage(page);
             break;

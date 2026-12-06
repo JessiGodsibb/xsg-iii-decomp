@@ -856,8 +856,7 @@ typedef struct SeVoiceRecordsView {
     u8 unk110A[2];
     short spriteFrame1112;
     u8 unk1114[0xE];
-    BattleStats savedStats;
-    u8 unk550[0xAA];
+    u8 unmodeled_468[0x5FA - 0x468];
     u16 fadeLevel;
     u8 unk532[0x4];
     SeVoiceRecord records[8];

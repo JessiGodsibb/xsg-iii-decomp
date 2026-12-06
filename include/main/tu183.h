@@ -59,7 +59,7 @@ typedef struct SaveLoadPage {
     TiFrameSheet sheet;             /* +0x88: frame sheet of lists[1] */
     u32 step : 4;                   /* +0xA8 bits 0..3: step of the page, the argument of its enter function */
     u32 previousStep : 4;           /* +0xA8 bits 4..7: the step before it */
-    u32 selectedEntry : 4;          /* +0xA8 bits 8..11: pages 4 and 5; page 5 sets it to its saved table cursor */
+    u32 selectedEntry : 4;          /* +0xA8 bits 8..11: pages 4 and 5; page 5 restores it from page5Cursor */
     u32 roster : 1;                 /* +0xA8 bit 12: the roster the page works on (0 or 1, index of rosterTable) */
     u32 choice : 3;                 /* +0xA8 bits 13..15: pages 3, 4 and 5; page 4 shows message 0x383 + choice */
     s16 drawAlpha;                  /* +0xAA: 0..0x80, raised while the page is current; the draw callback gets it */
@@ -111,7 +111,7 @@ typedef struct SaveLoadMenu {
     u8 itemPageOpened;                          /* 0x10D0: set on the first entry of the item list from step 1 */
     u8 etherCursor;                             /* 0x10D1: cursor the ether list returns to */
     u8 equipCursor[2];                          /* 0x10D2: by roster, cursor pages[4].lists[0].table returns to */
-    u8 page5Cursor[2];                          /* 0x10D4: by roster, cursor pages[5].lists[0].table returns to */
+    u8 page5Cursor[2];                          /* 0x10D4: by roster, selectedEntry pages[5] returns to at step 3 */
     u8 pendingMode;                             /* 0x10D6: cleared by every page's enter function */
     u8 activeMode;                              /* 0x10D7: the roster bit the current page keeps (sceneCommitMode) */
     u8 gatedMainEntry;                          /* 0x10D8: main list entry kept disabled until recordIsLoaded */
