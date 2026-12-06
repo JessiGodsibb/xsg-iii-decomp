@@ -42,17 +42,21 @@
 #define SAVE_LOAD_CONTROL_ROSTER_ORDER_RETURN 0x400 /* page 6: cancel on the roster returns to step 1, not page 0 */
 /* Bit 0x80 is read and written too; its role is not settled. */
 
-/* One page of the menu, 0xB0 bytes: a short list and a long (detail) list, each with the fade level and the mode
-   byte its drawing uses, the frame sheet of the detail list, the step of the page's own state machine and the two
-   alpha values of the page. */
+/* One list of a page, 0x44 bytes: the table, the fade level and the mode byte its drawing uses. */
+typedef struct SaveLoadList {
+    PagedTable table;               /* +0x00 */
+    SteppedValue fade;              /* +0x3C: alpha of table (the detail list's also of the page's sheet) */
+    u8 mode;                        /* +0x40: 0 = table is not animated or drawn; 1, 2 (3 for the detail list) pick
+                                       the form the draw callback draws */
+} SaveLoadList;
+
+/* One page of the menu, 0xB0 bytes: a short list and a long (detail) list, the frame sheet of the detail list, the
+   step of the page's own state machine and the two alpha values of the page. */
 typedef struct SaveLoadPage {
-    PagedTable table;               /* +0x00: the list of the page */
-    SteppedValue tableFade;         /* +0x3C: alpha of table, level / 0x80 of the page alpha */
-    u8 tableMode;                   /* +0x40: 0 = table is not animated; 1, 2 pick the form the draw callback draws */
-    PagedTable detailTable;         /* +0x44: the second, long list (equipMenuTableFill fills the equip page's) */
-    SteppedValue detailFade;        /* +0x80: alpha of detailTable and sheet */
-    u8 detailMode;                  /* +0x84: 0 = detailTable is not animated or drawn; 1, 2, 3 pick the drawn form */
-    TiFrameSheet sheet;             /* +0x88: frame sheet of detailTable */
+    /* [0] the list of the page, [1] the second, long list (equipMenuTableFill fills the equip page's) */
+    /* An array, not two named lists: saveLoadMenuSwitchPage addresses the detail fade through lists[1]. */
+    SaveLoadList lists[2];          /* +0x00 */
+    TiFrameSheet sheet;             /* +0x88: frame sheet of lists[1] */
     u32 step : 4;                   /* +0xA8 bits 0..3: step of the page, the argument of its enter function */
     u32 previousStep : 4;           /* +0xA8 bits 4..7: the step before it */
     u32 selectedEntry : 4;          /* +0xA8 bits 8..11: pages 4 and 5; page 5 sets it to its saved table cursor */
@@ -106,8 +110,8 @@ typedef struct SaveLoadMenu {
     u16 voiceControlBits;                       /* 0x10CE: SAVE_LOAD_CONTROL_* */
     u8 itemPageOpened;                          /* 0x10D0: set on the first entry of the item list from step 1 */
     u8 etherCursor;                             /* 0x10D1: cursor the ether list returns to */
-    u8 equipCursor[2];                          /* 0x10D2: by roster, cursor pages[4].table returns to */
-    u8 page5Cursor[2];                          /* 0x10D4: by roster, cursor pages[5].table returns to */
+    u8 equipCursor[2];                          /* 0x10D2: by roster, cursor pages[4].lists[0].table returns to */
+    u8 page5Cursor[2];                          /* 0x10D4: by roster, cursor pages[5].lists[0].table returns to */
     u8 pendingMode;                             /* 0x10D6: cleared by every page's enter function */
     u8 activeMode;                              /* 0x10D7: the roster bit the current page keeps (sceneCommitMode) */
     u8 gatedMainEntry;                          /* 0x10D8: main list entry kept disabled until recordIsLoaded */
@@ -129,8 +133,8 @@ extern s8 gSeStartInProgress;
 /* 0x002269F8 */ void saveLoadMenuDraw(void);
 /* makes page current and enters it */
 /* 0x00226F18 */ void saveLoadMenuSetPage(s32 page);
-/* leaves the current page for page (main list stepped): saveLoadMenuSwitchPage */
-/* 0x00227450 */ void func_00227450(s32 page);
+/* leaves the current page for page (main list stepped) */
+/* 0x00227450 */ void saveLoadMenuSwitchPage(s32 page);
 /* SaveLoadPageUpdate of page 0 */
 /* 0x002277E0 */ void mainPageUpdate(s32 status, s32 statusBits);
 /* SaveLoadPageDraw of page 0 */
@@ -163,7 +167,7 @@ extern s8 gSeStartInProgress;
 /* 0x0022A810 */ s32 statusPageCanConfirm(void);
 /* 1 when one of the learn groups 1..0x3C gives character 1..12 the entry (kind, id) */
 /* 0x0022A888 */ s32 learnGroupHasEntry(s32 character, s32 kind, s32 id);
-/* fills pages[5].detailTable for a gStatusPageListKinds kind */
+/* fills pages[5].lists[1].table for a gStatusPageListKinds kind */
 /* 0x0022A928 */ void statusPageListBuild(s32 listKind);
 /* SaveLoadPageUpdate of page 5 */
 /* 0x0022AE58 */ void statusPageUpdate(s32 status, s32 statusBits);
@@ -177,7 +181,7 @@ extern s8 gSeStartInProgress;
 /* 0x0022C438 */ void rosterOrderPageSetStep(s32 step);
 /* SaveLoadPageDraw of page 6 */
 /* 0x0022C878 */ void rosterOrderPageDraw(s32 rawAlpha);
-/* fills pages[1].detailTable from collectedIds */
+/* fills pages[1].lists[1].table from collectedIds */
 /* 0x0022C938 */ void itemPageListBuild(void);
 /* SaveLoadPageUpdate of page 1 */
 /* 0x0022CBC0 */ void itemPageUpdate(s32 status, s32 statusBits);
@@ -185,7 +189,7 @@ extern s8 gSeStartInProgress;
 /* 0x0022D1C8 */ void itemPageSetStep(s32 step);
 /* SaveLoadPageDraw of page 1 */
 /* 0x0022D540 */ void itemPageDraw(s32 rawAlpha);
-/* fills pages[2].table from characterSlotValuesCollect */
+/* fills pages[2].lists[0].table from characterSlotValuesCollect */
 /* 0x0022D970 */ void etherPageListBuild(void);
 /* SaveLoadPageUpdate of page 2 */
 /* 0x0022DAF8 */ void etherPageUpdate(s32 status, s32 statusBits);
@@ -193,7 +197,7 @@ extern s8 gSeStartInProgress;
 /* 0x0022DF20 */ void etherPageSetStep(s32 step);
 /* SaveLoadPageDraw of page 2 */
 /* 0x0022E320 */ void etherPageDraw(s32 rawAlpha);
-/* fills pages[3].detailTable for cameraActor's page and row */
+/* fills pages[3].lists[1].table for cameraActor's page and row */
 /* 0x0022E5D8 */ void skillBoardPageListBuild(void);
 /* SaveLoadPageUpdate of page 3 */
 /* 0x0022E740 */ void skillBoardPageUpdate(s32 status, s32 statusBits);

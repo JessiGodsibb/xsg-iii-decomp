@@ -79653,9 +79653,9 @@
     },
     {
      "binding": "GLOBAL",
-     "name": "func_00227450",
+     "name": "saveLoadMenuSwitchPage",
      "size": 912,
-     "splat_name": "func_00227450",
+     "splat_name": "saveLoadMenuSwitchPage",
      "va": "0x00227450",
      "name_basis": "address",
      "provenance": "estimated"

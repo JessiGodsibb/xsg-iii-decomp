@@ -168,23 +168,23 @@ void saveLoadMenuInit(s32 startOptions) {
     requestedMode = startOptions & 1;
     pagedTableSeek(&gSaveLoadMenuStorage->rosterTable[0], gSaveGameHeader.menuCursors[1]);
     pagedTableSeek(&gSaveLoadMenuStorage->rosterTable[1], gSaveGameHeader.menuCursors[2]);
-    pagedTableInit(&gSaveLoadMenuStorage->pages[SAVE_LOAD_PAGE_MAIN].table, 10);
-    pagedTableInit(&gSaveLoadMenuStorage->pages[SAVE_LOAD_PAGE_EQUIP].table, 6);
-    pagedTableInit(&gSaveLoadMenuStorage->pages[SAVE_LOAD_PAGE_EQUIP].detailTable, 0x100);
-    pagedTableInit(&gSaveLoadMenuStorage->pages[SAVE_LOAD_PAGE_STATUS].table, 3);
-    pagedTableInit(&gSaveLoadMenuStorage->pages[SAVE_LOAD_PAGE_STATUS].detailTable, 0x80);
-    pagedTableInit(&gSaveLoadMenuStorage->pages[SAVE_LOAD_PAGE_ROSTER_ORDER].table, 3);
-    pagedTableInit(&gSaveLoadMenuStorage->pages[SAVE_LOAD_PAGE_ROSTER_ORDER].detailTable, 8);
-    pagedTableInit(&gSaveLoadMenuStorage->pages[SAVE_LOAD_PAGE_ITEM].table, 0x38);
-    pagedTableInit(&gSaveLoadMenuStorage->pages[SAVE_LOAD_PAGE_ITEM].detailTable, 0xC0);
-    pagedTableInit(&gSaveLoadMenuStorage->pages[SAVE_LOAD_PAGE_ETHER].table, 10);
-    pagedTableInit(&gSaveLoadMenuStorage->pages[SAVE_LOAD_PAGE_SKILL_BOARD].table, 2);
-    pagedTableInit(&gSaveLoadMenuStorage->pages[SAVE_LOAD_PAGE_SKILL_BOARD].detailTable, 0x40);
-    pagedTableInit(&gSaveLoadMenuStorage->pages[SAVE_LOAD_PAGE_VOICE].table, 8);
+    pagedTableInit(&gSaveLoadMenuStorage->pages[SAVE_LOAD_PAGE_MAIN].lists[0].table, 10);
+    pagedTableInit(&gSaveLoadMenuStorage->pages[SAVE_LOAD_PAGE_EQUIP].lists[0].table, 6);
+    pagedTableInit(&gSaveLoadMenuStorage->pages[SAVE_LOAD_PAGE_EQUIP].lists[1].table, 0x100);
+    pagedTableInit(&gSaveLoadMenuStorage->pages[SAVE_LOAD_PAGE_STATUS].lists[0].table, 3);
+    pagedTableInit(&gSaveLoadMenuStorage->pages[SAVE_LOAD_PAGE_STATUS].lists[1].table, 0x80);
+    pagedTableInit(&gSaveLoadMenuStorage->pages[SAVE_LOAD_PAGE_ROSTER_ORDER].lists[0].table, 3);
+    pagedTableInit(&gSaveLoadMenuStorage->pages[SAVE_LOAD_PAGE_ROSTER_ORDER].lists[1].table, 8);
+    pagedTableInit(&gSaveLoadMenuStorage->pages[SAVE_LOAD_PAGE_ITEM].lists[0].table, 0x38);
+    pagedTableInit(&gSaveLoadMenuStorage->pages[SAVE_LOAD_PAGE_ITEM].lists[1].table, 0xC0);
+    pagedTableInit(&gSaveLoadMenuStorage->pages[SAVE_LOAD_PAGE_ETHER].lists[0].table, 10);
+    pagedTableInit(&gSaveLoadMenuStorage->pages[SAVE_LOAD_PAGE_SKILL_BOARD].lists[0].table, 2);
+    pagedTableInit(&gSaveLoadMenuStorage->pages[SAVE_LOAD_PAGE_SKILL_BOARD].lists[1].table, 0x40);
+    pagedTableInit(&gSaveLoadMenuStorage->pages[SAVE_LOAD_PAGE_VOICE].lists[0].table, 8);
     pagedTableInit(&gSaveLoadMenuStorage->inventoryTable, 0x200);
 
     /* the main list: entry n opens page n + 1; i counts the positions filled so far */
-    table = &gSaveLoadMenuStorage->pages[SAVE_LOAD_PAGE_MAIN].table;
+    table = &gSaveLoadMenuStorage->pages[SAVE_LOAD_PAGE_MAIN].lists[0].table;
     pagedTableSetPageSizes(table, 10, 0);
     i = 0;
     pagedTableAppend(table, (void *) 0, 5);
@@ -227,7 +227,7 @@ void saveLoadMenuInit(s32 startOptions) {
     /* called as returning nothing: with pagedTableSeek's u16 return the next menu load takes another register */
     ((void (*)(PagedTable *, s32)) pagedTableSeek)(table, gSaveGameHeader.menuCursors[0]);
 
-    table = &gSaveLoadMenuStorage->pages[SAVE_LOAD_PAGE_VOICE].table;
+    table = &gSaveLoadMenuStorage->pages[SAVE_LOAD_PAGE_VOICE].lists[0].table;
     pagedTableSetPageSizes(table, 10, 0);
     pagedTableAppend(table, (void *) 0, 2);
     pagedTableAppend(table, (void *) 1, 2);
@@ -239,7 +239,7 @@ void saveLoadMenuInit(s32 startOptions) {
     table->altPageSize |= 0x80;
 
     /* the item page lists the held items of category 8, padded with hidden entries to 0x38 */
-    table = &gSaveLoadMenuStorage->pages[SAVE_LOAD_PAGE_ITEM].table;
+    table = &gSaveLoadMenuStorage->pages[SAVE_LOAD_PAGE_ITEM].lists[0].table;
     pagedTableSetPageSizes(table, 9, 0xB0);
     for (i = 0; i < 0x7F; i++) {
         itemId = i + 1;
@@ -285,12 +285,13 @@ void saveLoadMenuInit(s32 startOptions) {
     if (autoplay) {
         clearStatusBits(0xFFFF, 0xFFFF);
         gSaveLoadMenuStorage->voiceControlBits |= SAVE_LOAD_CONTROL_AUTOPLAY;
-        pagedTableSeek(&gSaveLoadMenuStorage->pages[SAVE_LOAD_PAGE_MAIN].table, gSaveLoadMenuStorage->gatedMainEntry);
+        pagedTableSeek(&gSaveLoadMenuStorage->pages[SAVE_LOAD_PAGE_MAIN].lists[0].table,
+                       gSaveLoadMenuStorage->gatedMainEntry);
         return;
     }
     if (startOptions & 0xC) {
         /* called as returning nothing, as above */
-        ((void (*)(PagedTable *, s32)) pagedTableSeek)(&gSaveLoadMenuStorage->pages[SAVE_LOAD_PAGE_MAIN].table,
+        ((void (*)(PagedTable *, s32)) pagedTableSeek)(&gSaveLoadMenuStorage->pages[SAVE_LOAD_PAGE_MAIN].lists[0].table,
                                                        startCursor & 0xFFFF);
         if (startOptions & 4) {
             gSaveLoadMenuStorage->messageDraw = sceneShowMsgPair167;
@@ -304,7 +305,7 @@ void saveLoadMenuInit(s32 startOptions) {
    and clears the background colour. */
 void saveLoadMenuFree(void) {
     xglPadSetDefaults();
-    gSaveGameHeader.menuCursors[0] = gSaveLoadMenuStorage->pages[SAVE_LOAD_PAGE_MAIN].table.cursor;
+    gSaveGameHeader.menuCursors[0] = gSaveLoadMenuStorage->pages[SAVE_LOAD_PAGE_MAIN].lists[0].table.cursor;
     gSaveGameHeader.menuCursors[1] = gSaveLoadMenuStorage->rosterTable[0].cursor;
     gSaveGameHeader.menuCursors[2] = gSaveLoadMenuStorage->rosterTable[1].cursor;
     Vibration_Stop();
@@ -417,7 +418,7 @@ void saveLoadMenuDraw(void) {
     }
 
     if (gSaveLoadMenuStorage->openingTick > 0x14) {
-        pageCount = gSaveLoadMenuStorage->pages[SAVE_LOAD_PAGE_MAIN].table.filledEntryCount;
+        pageCount = gSaveLoadMenuStorage->pages[SAVE_LOAD_PAGE_MAIN].lists[0].table.filledEntryCount;
         if (GAME_LOOP_BLOCK->loopFlags & LOOP_FLAG_SCENE_RETURN) {
             pageCount--;
         }
@@ -430,9 +431,9 @@ void saveLoadMenuDraw(void) {
         position.x = CELL_GS_X(0x1DB);
         position.y = CELL_GS_Y(0xB);
         if (gSaveLoadMenuStorage->currentPage != SAVE_LOAD_PAGE_MAIN) {
-            pageTabsDraw(&position, gSaveLoadMenuStorage->pages[SAVE_LOAD_PAGE_MAIN].table.cursor, pageCount,
+            pageTabsDraw(&position, gSaveLoadMenuStorage->pages[SAVE_LOAD_PAGE_MAIN].lists[0].table.cursor, pageCount,
                           messageTextGet((s32) pagedTableGetCurrentEntry(
-                                             &gSaveLoadMenuStorage->pages[SAVE_LOAD_PAGE_MAIN].table) + 0x32));
+                                             &gSaveLoadMenuStorage->pages[SAVE_LOAD_PAGE_MAIN].lists[0].table) + 0x32));
         } else {
             pageTabsDraw(&position, 0, pageCount, 0);
         }
@@ -480,8 +481,8 @@ void saveLoadMenuSetPage(s32 page) {
         sceneMcStateSetupRequest(7, 0);
         /* the cursor is read before the capacity test: reading it inside the if loads it from mainTable after the
            branch */
-        mainCursor = gSaveLoadMenuStorage->pages[SAVE_LOAD_PAGE_MAIN].table.cursor;
-        mainTable = &gSaveLoadMenuStorage->pages[SAVE_LOAD_PAGE_MAIN].table;
+        mainCursor = gSaveLoadMenuStorage->pages[SAVE_LOAD_PAGE_MAIN].lists[0].table.cursor;
+        mainTable = &gSaveLoadMenuStorage->pages[SAVE_LOAD_PAGE_MAIN].lists[0].table;
         if (mainTable->capacity != 0) {
             mainTable->entryKeys[mainCursor].flags |= PAGED_TABLE_KEY_DIMMED;
         }
@@ -501,11 +502,11 @@ void saveLoadMenuSetPage(s32 page) {
     opened->step = 0;
     opened->previousStep = 0;
     opened->roster = gSaveLoadMenuStorage->requestedMode & 1;
-    opened->tableMode = 0;
-    opened->detailMode = 0;
+    opened->lists[0].mode = 0;
+    opened->lists[1].mode = 0;
     setSteppedValue(&opened->alpha, 0, 0);
-    setSteppedValue(&opened->tableFade, 0, 0);
-    setSteppedValue(&opened->detailFade, 0, 0);
+    setSteppedValue(&opened->lists[0].fade, 0, 0);
+    setSteppedValue(&opened->lists[1].fade, 0, 0);
     setSteppedTarget(&gSaveLoadMenuStorage->colorScaleStep, 0x80);
     sceneUnlockRosterEntries();
     switch (page) {
@@ -517,7 +518,7 @@ void saveLoadMenuSetPage(s32 page) {
         } else {
             sceneMcStateSetupRequest(7, gSaveLoadMenuStorage->requestedMode != 0 ? 0 : messageTextGet(0x24));
         }
-        sceneSetActiveRecord(&gSaveLoadMenuStorage->pages[SAVE_LOAD_PAGE_MAIN].table);
+        sceneSetActiveRecord(&gSaveLoadMenuStorage->pages[SAVE_LOAD_PAGE_MAIN].lists[0].table);
         gSaveLoadMenuStorage->pageUpdate = mainPageUpdate;
         sceneSetSwapTargets(gSaveLoadMenuStorage->requestedMode);
         sceneSetStepTargets(0x80);
@@ -574,10 +575,10 @@ void saveLoadMenuSetPage(s32 page) {
         sceneMcStateSetupRequest(0x17, 0);
         gSaveLoadMenuStorage->pageUpdate = voicePageUpdate;
         sceneSetStepTargets(0);
-        sceneSetActiveRecord(&gSaveLoadMenuStorage->pages[SAVE_LOAD_PAGE_VOICE].table);
+        sceneSetActiveRecord(&gSaveLoadMenuStorage->pages[SAVE_LOAD_PAGE_VOICE].lists[0].table);
         setSteppedValue(&gSaveLoadMenuStorage->pages[SAVE_LOAD_PAGE_VOICE].alpha, 0, 0);
         if (gXglMcAgedEntries.flag46) {
-            pagedTableSeek(&gSaveLoadMenuStorage->pages[SAVE_LOAD_PAGE_VOICE].table, 0);
+            pagedTableSeek(&gSaveLoadMenuStorage->pages[SAVE_LOAD_PAGE_VOICE].lists[0].table, 0);
         }
         break;
     case 7:
@@ -600,12 +601,124 @@ void saveLoadMenuSetPage(s32 page) {
     }
 }
 
-INCLUDE_ASM("asm/main/nonmatchings/tu183", func_00227450);
+/* Leaves the current page for page: shuts down what the old page started, resets the four roster tables (cursor
+   unlit, bit 0x40 of altPageSize and bits 0x20/0x40 of flags cleared) and animates them for 8 frames, hands the
+   page's draw alpha over and enters page, then the step the pending mode asks for. */
+void saveLoadMenuSwitchPage(s32 page) {
+    SaveLoadMenu *menu;
+    SaveLoadMenu *pendingMenu;
+    PagedTable *firstPick;
+    PagedTable *secondPick;
+    PagedTable *firstRoster;
+    PagedTable *secondRoster;
+    s32 frame;
+    s32 keepRosterBars;
+
+    /* Never set; with an unconditional reset the 8-frame loop below counts down instead. */
+    keepRosterBars = 0;
+
+    switch (gSaveLoadMenuStorage->currentPage) {
+    case SAVE_LOAD_PAGE_ITEM:
+    case SAVE_LOAD_PAGE_SKILL_BOARD:
+        gSaveLoadMenuStorage->voiceControlBits &= ~0x80;
+        setPendingByte(0);
+        break;
+    case 7:
+        gSaveLoadMenuStorage->voiceControlBits &= ~SAVE_LOAD_CONTROL_NO_EXIT;
+        releaseStateBuffers();
+        break;
+    case 8:
+        gSaveLoadMenuStorage->voiceControlBits &= ~SAVE_LOAD_CONTROL_NO_EXIT;
+        seSystemShutdown();
+        break;
+    }
+    sceneSetSwapTargets(gSaveLoadMenuStorage->requestedMode);
+    sceneSetStepTargets(0x80);
+    setSteppedValue(&gSaveLoadMenuStorage->cameraActor.steppedValues[0], 0, 0);
+    menu = gSaveLoadMenuStorage;
+    if (!keepRosterBars) {
+        firstPick = &menu->rosterPickTable[0];
+        secondPick = &menu->rosterPickTable[1];
+        firstRoster = &menu->rosterTable[0];
+        secondRoster = &menu->rosterTable[1];
+        /* altPageSize is a u16; the plain altPageSize &= ~0x40 moves the menu pointer to another register. */
+        firstPick->flags |= PAGED_TABLE_CURSOR_UNLIT;
+        firstPick->altPageSize = (s16) firstPick->altPageSize & ~0x40;
+        secondPick->flags |= PAGED_TABLE_CURSOR_UNLIT;
+        secondPick->altPageSize = (s16) secondPick->altPageSize & ~0x40;
+        firstRoster->flags |= PAGED_TABLE_CURSOR_UNLIT;
+        firstRoster->altPageSize = (s16) firstRoster->altPageSize & ~0x40;
+        secondRoster->flags |= PAGED_TABLE_CURSOR_UNLIT;
+        secondRoster->altPageSize = (s16) secondRoster->altPageSize & ~0x40;
+        firstPick->flags &= ~0x60;
+        secondPick->flags &= ~0x60;
+        firstRoster->flags &= ~0x60;
+        secondRoster->flags &= ~0x60;
+    }
+    for (frame = 0; frame < 8; frame++) {
+        pagedTableAnimateSlots(&gSaveLoadMenuStorage->rosterPickTable[0]);
+        pagedTableAnimateSlots(&gSaveLoadMenuStorage->rosterPickTable[1]);
+        pagedTableAnimateSlots(&gSaveLoadMenuStorage->rosterTable[0]);
+        pagedTableAnimateSlots(&gSaveLoadMenuStorage->rosterTable[1]);
+    }
+    gSaveLoadMenuStorage->pages[page].drawAlpha =
+        gSaveLoadMenuStorage->pages[gSaveLoadMenuStorage->currentPage].drawAlpha;
+    gSaveLoadMenuStorage->pages[gSaveLoadMenuStorage->currentPage].drawAlpha = 0;
+    /* Read through a local: gSaveLoadMenuStorage->pendingMode in the cases reloads the menu. */
+    pendingMenu = gSaveLoadMenuStorage;
+    if (pendingMenu->pendingMode == 0) {
+        saveLoadMenuSetPage(page);
+    } else {
+        switch (page) {
+        case SAVE_LOAD_PAGE_EQUIP:
+            if (pendingMenu->pendingMode == 2) {
+                saveLoadMenuSetPage(page);
+                func_00228E18(2);
+                func_00228E18(3);
+            } else {
+                saveLoadMenuSetPage(page);
+                func_00228E18(2);
+            }
+            break;
+        case SAVE_LOAD_PAGE_STATUS:
+            if (pendingMenu->pendingMode == 2) {
+                saveLoadMenuSetPage(page);
+                statusPageSetStep(2);
+                statusPageSetStep(3);
+            } else {
+                saveLoadMenuSetPage(page);
+                statusPageSetStep(2);
+            }
+            break;
+        case SAVE_LOAD_PAGE_SKILL_BOARD:
+            if (pendingMenu->pendingMode == 2) {
+                saveLoadMenuSetPage(page);
+                skillBoardPageSetStep(8);
+            } else {
+                saveLoadMenuSetPage(page);
+            }
+            break;
+        case SAVE_LOAD_PAGE_ROSTER_ORDER:
+            saveLoadMenuSetPage(page);
+            rosterOrderPageSetStep(2);
+            break;
+        default:
+            saveLoadMenuSetPage(page);
+            break;
+        case 8:
+            saveLoadMenuSetPage(page);
+            break;
+        }
+    }
+    gSaveLoadMenuStorage->pages[page].alpha.level = gSaveLoadMenuStorage->pages[page].alpha.targetLevel;
+    gSaveLoadMenuStorage->pages[page].lists[0].fade.level = gSaveLoadMenuStorage->pages[page].lists[0].fade.targetLevel;
+    gSaveLoadMenuStorage->pages[page].lists[1].fade.level = gSaveLoadMenuStorage->pages[page].lists[1].fade.targetLevel;
+}
 
 /* Update of the main list: shows the help text of the current entry and opens the page of a chosen entry; with
    the message window shown it only waits for it to be closed, with the prompt open for the answer. */
 void mainPageUpdate(s32 status, s32 statusBits) {
-    PagedTable *table = &gSaveLoadMenuStorage->pages[SAVE_LOAD_PAGE_MAIN].table;
+    PagedTable *table = &gSaveLoadMenuStorage->pages[SAVE_LOAD_PAGE_MAIN].lists[0].table;
     s32 entry = (s32) pagedTableGetCurrentEntry(table);
 
     if (gSaveLoadMenuStorage->messageDraw != 0) {
@@ -623,8 +736,8 @@ void mainPageUpdate(s32 status, s32 statusBits) {
                 gSeStartInProgress |= 2;
                 seVoiceStartDefault(7);
             } else {
-                pagedTableKeyClear(&gSaveLoadMenuStorage->pages[SAVE_LOAD_PAGE_MAIN].table,
-                                  gSaveLoadMenuStorage->pages[SAVE_LOAD_PAGE_MAIN].table.cursor,
+                pagedTableKeyClear(&gSaveLoadMenuStorage->pages[SAVE_LOAD_PAGE_MAIN].lists[0].table,
+                                  gSaveLoadMenuStorage->pages[SAVE_LOAD_PAGE_MAIN].lists[0].table.cursor,
                                   PAGED_TABLE_KEY_DIMMED);
                 saveLoadMenuSetPage(SAVE_LOAD_PAGE_MAIN);
                 seVoiceStartDefault(8);
@@ -672,7 +785,7 @@ void mainPageDraw(s32 rawAlpha) {
     fontQueueColorState(0x80808080);
     xglFontSetAlphaScale(fontAlpha);
     if (gSaveLoadMenuStorage->openingTick >= 9) {
-        pagedTableDrawPage(&gSaveLoadMenuStorage->pages[SAVE_LOAD_PAGE_MAIN].table, 0x10, 0x2F,
+        pagedTableDrawPage(&gSaveLoadMenuStorage->pages[SAVE_LOAD_PAGE_MAIN].lists[0].table, 0x10, 0x2F,
                             gSaveLoadMenuStorage->openingTick - 8);
     }
     if (gSaveLoadMenuStorage->openingTick < 0x15) {
@@ -705,10 +818,10 @@ void mainPageDraw(s32 rawAlpha) {
    roster 0. */
 void equipPageFillDetail(void) {
     SaveLoadMenu *menu = gSaveLoadMenuStorage;
-    PagedTable *detailTable = &menu->pages[SAVE_LOAD_PAGE_EQUIP].detailTable;
+    PagedTable *detailTable = &menu->pages[SAVE_LOAD_PAGE_EQUIP].lists[1].table;
     SaveLoadPage *page = &menu->pages[SAVE_LOAD_PAGE_EQUIP];
     s32 roster = page->roster;
-    s32 cursor = page->table.cursor;
+    s32 cursor = page->lists[0].table.cursor;
     s32 slot;
 
     slot = cursor + 5;
@@ -868,20 +981,20 @@ void equipPageSelectItem(u32 itemKey) {
     page->roster = gSaveLoadMenuStorage->swapTargets & 1;
     rosterEntriesMarkApplicable(0);
     sceneLockRosterEntries();
-    page->tableMode = 0;
+    page->lists[0].mode = 0;
     func_00228E18(3);
     slot = itemEquipSlotGet(itemKey, itemId);
     if (slot >= 5) {
-        pagedTableSeek(&page->table, (slot - 5) & 0xFFFF);
+        pagedTableSeek(&page->lists[0].table, (slot - 5) & 0xFFFF);
     } else {
-        pagedTableSeek(&page->table, slot & 0xFFFF);
+        pagedTableSeek(&page->lists[0].table, slot & 0xFFFF);
     }
     /* the index is cleared before the page step: "for (i = 0; ...)" clears it after setSteppedValue */
     i = 0;
     func_00228E18(4);
-    setSteppedValue(&page->detailFade, 0x80, 0x80);
-    entryCount = page->detailTable.filledEntryCount;
-    detailTable = &page->detailTable;
+    setSteppedValue(&page->lists[1].fade, 0x80, 0x80);
+    entryCount = page->lists[1].table.filledEntryCount;
+    detailTable = &page->lists[1].table;
     while (i < entryCount) {
         if (itemId == (s32) pagedTableGetEntryAt(detailTable, i)) {
             pagedTableSeek(detailTable, i & 0xFFFF);
@@ -931,14 +1044,14 @@ void equipPageUpdate(s32 status, s32 statusBits) {
     s32 entryCount;
     s32 i;
 
-    if (page->tableMode != 0) {
-        pagedTableAnimateSlots(&page->table);
+    if (page->lists[0].mode != 0) {
+        pagedTableAnimateSlots(&page->lists[0].table);
     }
-    if (page->detailMode != 0) {
-        pagedTableAnimateSlots(&page->detailTable);
+    if (page->lists[1].mode != 0) {
+        pagedTableAnimateSlots(&page->lists[1].table);
     }
-    stepValueTowardTarget(&page->tableFade);
-    stepValueTowardTarget(&page->detailFade);
+    stepValueTowardTarget(&page->lists[0].fade);
+    stepValueTowardTarget(&page->lists[1].fade);
     stepValueTowardTarget(&page->alpha);
     stepValueTowardTarget(&gSaveLoadMenuStorage->inventoryFade);
 
@@ -948,12 +1061,12 @@ void equipPageUpdate(s32 status, s32 statusBits) {
     case 6:
     case 11:
     default:
-        if (page->table.cursor >= 2) {
-            sheetSetIndex(messageTextGet(page->table.cursor + 0x384));
+        if (page->lists[0].table.cursor >= 2) {
+            sheetSetIndex(messageTextGet(page->lists[0].table.cursor + 0x384));
         } else if (gSaveLoadMenuStorage->requestedMode != 0) {
-            sheetSetIndex(messageTextGet(0xD6 - page->table.cursor));
+            sheetSetIndex(messageTextGet(0xD6 - page->lists[0].table.cursor));
         } else {
-            sheetSetIndex(messageTextGet(page->table.cursor + 0xD5));
+            sheetSetIndex(messageTextGet(page->lists[0].table.cursor + 0xD5));
         }
         if (status == 0) {
             break;
@@ -998,8 +1111,8 @@ void equipPageUpdate(s32 status, s32 statusBits) {
     case 3:
         sheetSetIndex(messageTextGet(0xF2));
         if (statusBits != 0) {
-            gSaveLoadMenuStorage->equipCursor[page->roster] = page->table.cursor;
-            slot = page->table.cursor;
+            gSaveLoadMenuStorage->equipCursor[page->roster] = page->lists[0].table.cursor;
+            slot = page->lists[0].table.cursor;
             if (page->roster) {
                 slot += 5;
             }
@@ -1014,7 +1127,7 @@ void equipPageUpdate(s32 status, s32 statusBits) {
                 sceneMcStateSetupRequest(0x1F, 0);
             }
         }
-        slot = page->table.cursor;
+        slot = page->lists[0].table.cursor;
         if (page->roster) {
             slot += 5;
         }
@@ -1030,15 +1143,15 @@ void equipPageUpdate(s32 status, s32 statusBits) {
                 seVoiceStartDefault(6);
             }
         }
-        if (page->detailFade.level == 0) {
-            page->table.altPageSize &= ~0x40;
+        if (page->lists[1].fade.level == 0) {
+            page->lists[0].table.altPageSize &= ~0x40;
         }
         if (status == 0) {
             break;
         }
         if (status > 0) {
             func_00228E18(4);
-            page->table.altPageSize &= ~0x40;
+            page->lists[0].table.altPageSize &= ~0x40;
         } else {
             if (page->selectedEntry != 0) {
                 page->selectedEntry = 0;
@@ -1047,12 +1160,12 @@ void equipPageUpdate(s32 status, s32 statusBits) {
             }
             gSaveLoadMenuStorage->voiceControlBits &= ~SAVE_LOAD_CONTROL_ROSTER_MARKS;
             func_00228E18(2);
-            page->table.altPageSize &= ~0x40;
+            page->lists[0].table.altPageSize &= ~0x40;
         }
         break;
 
     case 4:
-        slot = page->table.cursor;
+        slot = page->lists[0].table.cursor;
         if (page->roster) {
             slot += 5;
         }
@@ -1063,14 +1176,14 @@ void equipPageUpdate(s32 status, s32 statusBits) {
         }
         if (gSaveLoadMenuStorage->voiceControlBits & SAVE_LOAD_CONTROL_ROSTER_MOVED) {
             equipPageFillDetail();
-            tiSheetCopyFields(&page->sheet, &page->detailTable);
+            tiSheetCopyFields(&page->sheet, &page->lists[1].table);
         }
-        if (pagedTableUpdate(&page->table, &status) != 0 && status == 0) {
-            gSaveLoadMenuStorage->equipCursor[page->roster] = page->table.cursor;
+        if (pagedTableUpdate(&page->lists[0].table, &status) != 0 && status == 0) {
+            gSaveLoadMenuStorage->equipCursor[page->roster] = page->lists[0].table.cursor;
             func_00228E18(4);
             seVoiceStartDefault(1);
             if (page->selectedEntry == 0) {
-                slot = page->table.cursor;
+                slot = page->lists[0].table.cursor;
                 if (page->roster) {
                     slot += 5;
                 }
@@ -1082,8 +1195,8 @@ void equipPageUpdate(s32 status, s32 statusBits) {
                 sceneMcStateSetupRequest(0x1F, text);
             }
         }
-        tiSheetCopyTrailingField(&page->sheet, &page->detailTable);
-        slot = page->table.cursor;
+        tiSheetCopyTrailingField(&page->sheet, &page->lists[1].table);
+        slot = page->lists[0].table.cursor;
         if (page->roster) {
             slot += 5;
         }
@@ -1099,16 +1212,16 @@ void equipPageUpdate(s32 status, s32 statusBits) {
                 seVoiceStartDefault(6);
             }
         }
-        if (statusHeaderIsReadyMode20() && page->detailTable.filledEntryCount != 0) {
+        if (statusHeaderIsReadyMode20() && page->lists[1].table.filledEntryCount != 0) {
             previousPartId = 0;
             character = battleRosterEntryIdGet(gSaveLoadMenuStorage->rosterTable[page->roster].cursor, page->roster);
             if (slot == 5) {
                 previousPartId = *equipSlotGet(character, 6);
             }
-            if (equipSlotCommand(character, slot, (s32) pagedTableGetCurrentEntry(&page->detailTable)) != 0) {
+            if (equipSlotCommand(character, slot, (s32) pagedTableGetCurrentEntry(&page->lists[1].table)) != 0) {
                 seVoiceStartDefault(2);
                 gSeStartInProgress |= 1;
-                tiSheetCopyTrailingField(&page->sheet, &page->detailTable);
+                tiSheetCopyTrailingField(&page->sheet, &page->lists[1].table);
                 if (slot == 9) {
                     if (unitSkillsClear(character) != 0) {
                         func_00228E18(8);
@@ -1139,7 +1252,7 @@ void equipPageUpdate(s32 status, s32 statusBits) {
                 func_00228E18(9);
             } else {
                 func_00228E18(3);
-                page->table.altPageSize |= 0x40;
+                page->lists[0].table.altPageSize |= 0x40;
             }
         } else if (padButtonPressedIf(gSaveLoadMenuStorage->equipPairOpen) != 0) {
             func_00228E18(12);
@@ -1274,45 +1387,45 @@ void equipPageDrawPanel(u8 rawAlpha, SaveLoadPage *page, PagedTable *rosterTable
     }
     fontQueueColorState(0x80808080);
     character = battleRosterEntryIdGet(rosterTable->cursor, page->roster);
-    slot = page->roster ? page->table.cursor + 5 : page->table.cursor;
+    slot = page->roster ? page->lists[0].table.cursor + 5 : page->lists[0].table.cursor;
     slotKind = slotKindResolve(slot);
 
-    if (page->detailFade.level != 0) {
-        fadeAlpha = (rawAlpha * page->detailFade.level) >> 7;
+    if (page->lists[1].fade.level != 0) {
+        fadeAlpha = (rawAlpha * page->lists[1].fade.level) >> 7;
         xglFontSetAlphaScale(fadeAlpha & 0xFF);
-        if (page->detailMode != 0) {
-            if (page->detailMode == 3) {
+        if (page->lists[1].mode != 0) {
+            if (page->lists[1].mode == 3) {
                 sheetFrameDrawLabelColumn(&page->sheet);
             }
-            for (i = 0; i < page->table.filledEntryCount; i++) {
-                xglFontSetColorScale((pagedTableGetSlotByte(&page->table, i) >> 1) + 0x40);
+            for (i = 0; i < page->lists[0].table.filledEntryCount; i++) {
+                xglFontSetColorScale((pagedTableGetSlotByte(&page->lists[0].table, i) >> 1) + 0x40);
                 fontQueueColorState(0x80808080);
-                fontDrawRectOfCell(CELL_GS_X(0x180 + i * 0x1E - page->table.filledEntryCount * 15),
+                fontDrawRectOfCell(CELL_GS_X(0x180 + i * 0x1E - page->lists[0].table.filledEntryCount * 15),
                                    CELL_GS_Y(0x2F), page->roster ? i + 5 : i);
             }
             xglFontSetColorScale(statusByte1Get() + 0x40);
-            arrowPos.x = CELL_GS_X(0x180 - page->table.filledEntryCount * 15 - 17);
+            arrowPos.x = CELL_GS_X(0x180 - page->lists[0].table.filledEntryCount * 15 - 17);
             arrowPos.y = CELL_GS_Y(0x2F) + (7 << 4);
             fontQueueColorState(0x80562E2D);
             fontDrawRotatedSpriteU143(&arrowPos, 3, 0x110, 0x110);
-            arrowPos.x = CELL_GS_X(0x180 + page->table.filledEntryCount * 15);
+            arrowPos.x = CELL_GS_X(0x180 + page->lists[0].table.filledEntryCount * 15);
             fontDrawRotatedSpriteU143(&arrowPos, 1, 0x110, 0x110);
             xglFontSetColorScale(0x80);
-            for (i = 0; i < page->table.filledEntryCount; i++) {
-                framePos.x = CELL_GS_X(0x180 + i * 0x1E - page->table.filledEntryCount * 15);
+            for (i = 0; i < page->lists[0].table.filledEntryCount; i++) {
+                framePos.x = CELL_GS_X(0x180 + i * 0x1E - page->lists[0].table.filledEntryCount * 15);
                 framePos.y = CELL_GS_Y(0x2F);
                 /* the slot byte is shifted as a 64-bit value; a 32-bit shift gives a different sequence */
-                fontQueueColorState(((u64) pagedTableGetSlotByte(&page->table, i) << 24) | 0x71802F);
+                fontQueueColorState(((u64) pagedTableGetSlotByte(&page->lists[0].table, i) << 24) | 0x71802F);
                 fontDrawPanelFrame(&framePos, 0x1E0, 0x200);
             }
             sheetFrameDrawGrid(&page->sheet);
             sheetFrameDrawBox(&page->sheet);
-            for (i = 0; i < page->detailTable.filledEntryCount; i++) {
-                itemId = (s32) pagedTableGetEntryAt(&page->detailTable, i);
+            for (i = 0; i < page->lists[1].table.filledEntryCount; i++) {
+                itemId = (s32) pagedTableGetEntryAt(&page->lists[1].table, i);
                 if (sheetFramePosition(0, &page->sheet, i) != 0) {
                     /* a first slot-byte read whose value is not used precedes the colour choice */
-                    pagedTableGetSlotByte(&page->detailTable, i);
-                    colour = pagedTableGetSlotByte(&page->detailTable, i) >= 0x11 ? 0x80767B5D : 0x80626262;
+                    pagedTableGetSlotByte(&page->lists[1].table, i);
+                    colour = pagedTableGetSlotByte(&page->lists[1].table, i) >= 0x11 ? 0x80767B5D : 0x80626262;
                     if (itemId != 0) {
                         if (slotKind == 2 && itemId >= 0x41) {
                             colour = 0x80284680;
@@ -1321,18 +1434,18 @@ void equipPageDrawPanel(u8 rawAlpha, SaveLoadPage *page, PagedTable *rosterTable
                             if (unitSkillHas(character, itemId)) {
                                 colour = 0x807F4743;
                                 sheetFrameDrawMarker(&page->sheet, i);
-                            } else if (pagedTableGetKeyAt(&page->detailTable, i) & PAGED_TABLE_KEY_DISABLED) {
+                            } else if (pagedTableGetKeyAt(&page->lists[1].table, i) & PAGED_TABLE_KEY_DISABLED) {
                                 colour = colorBlendAverage(0x80000000, colour);
                             }
                         } else {
                             if (equipSlotGet(character, slot)[0] == itemId) {
                                 colour = 0x807F4743;
-                            } else if (pagedTableGetKeyAt(&page->detailTable, i) & PAGED_TABLE_KEY_DISABLED) {
+                            } else if (pagedTableGetKeyAt(&page->lists[1].table, i) & PAGED_TABLE_KEY_DISABLED) {
                                 colour = colorBlendAverage(0x80000000, colour);
                             }
                         }
                     }
-                    sheetFrameSetCellAlpha(&page->sheet, i, pagedTableGetSlotByte(&page->detailTable, i) >> 1);
+                    sheetFrameSetCellAlpha(&page->sheet, i, pagedTableGetSlotByte(&page->lists[1].table, i) >> 1);
                     if (itemId != 0) {
                         sheetFrameDrawText(&page->sheet, i, colour, itemTextGet(slotKind, itemId, 0));
                         switch (slotKind) {
@@ -1357,36 +1470,36 @@ void equipPageDrawPanel(u8 rawAlpha, SaveLoadPage *page, PagedTable *rosterTable
         }
     }
 
-    if (page->tableFade.level != 0) {
-        fadeAlpha = (rawAlpha * page->tableFade.level) >> 7;
+    if (page->lists[0].fade.level != 0) {
+        fadeAlpha = (rawAlpha * page->lists[0].fade.level) >> 7;
         xglFontSetAlphaScale(fadeAlpha & 0xFF);
-        switch (page->tableMode) {
+        switch (page->lists[0].mode) {
         case 1:
-            pagedTableDrawPage(&page->table, 0x10, 0x2F, 0x80);
+            pagedTableDrawPage(&page->lists[0].table, 0x10, 0x2F, 0x80);
             break;
         case 2:
-            for (i = 0; i < page->table.filledEntryCount; i++) {
-                if (page->detailMode != 1 || i != page->table.cursor) {
-                    xglFontSetColorScale((pagedTableGetSlotByte(&page->table, i) >> 1) + 0x40);
+            for (i = 0; i < page->lists[0].table.filledEntryCount; i++) {
+                if (page->lists[1].mode != 1 || i != page->lists[0].table.cursor) {
+                    xglFontSetColorScale((pagedTableGetSlotByte(&page->lists[0].table, i) >> 1) + 0x40);
                     equipSlotRowDraw(0x110, 0x2F + i * 0x2F, character, page->roster ? i + 5 : i);
                 }
             }
             xglFontResetState();
             xglFontSetColorScale(0x80);
-            for (i = 0; i < page->table.filledEntryCount; i++) {
+            for (i = 0; i < page->lists[0].table.filledEntryCount; i++) {
                 framePos.x = CELL_GS_X(0x110);
                 framePos.y = CELL_GS_Y(0x2F + i * 0x2F);
                 /* the slot byte is shifted as a 64-bit value; a 32-bit shift gives a different sequence */
-                fontQueueColorState(((u64) pagedTableGetSlotByte(&page->table, i) << 24) | 0x71802F);
+                fontQueueColorState(((u64) pagedTableGetSlotByte(&page->lists[0].table, i) << 24) | 0x71802F);
                 fontDrawPanelFrame(&framePos, 0xE00, 0x2F0);
             }
             break;
         }
     }
 
-    if (page->detailMode != 0) {
-        rowY = page->table.cursor * 0x2F + 0x2F;
-        rowY += ((0x5A - rowY) * page->detailFade.level) >> 7;
+    if (page->lists[1].mode != 0) {
+        rowY = page->lists[0].table.cursor * 0x2F + 0x2F;
+        rowY += ((0x5A - rowY) * page->lists[1].fade.level) >> 7;
         xglFontSetAlphaScale(rawAlpha);
         equipSlotRowDraw(0x110, rowY, character, slot);
     }
@@ -1422,7 +1535,7 @@ void equipPageDrawPanel(u8 rawAlpha, SaveLoadPage *page, PagedTable *rosterTable
             liveStats = battleEntrySlot(character);
             *savedStats = *unitGetValueById(character);
             wornItem = equipSlotGet(character, slot)[0];
-            shownItem = (s32) pagedTableGetEntryAt(&page->detailTable, page->detailTable.cursor);
+            shownItem = (s32) pagedTableGetEntryAt(&page->lists[1].table, page->lists[1].table.cursor);
             if (slot == 5) {
                 pairedItem = equipSlotGet(character, 6)[0];
             }
@@ -1613,7 +1726,7 @@ s32 statusPageCanConfirm(void) {
     listKind = gStatusPageListKinds[kindIndex];
     canConfirm = 0;
     if (page->choice == 0) {
-        if (listKind == 5 || (listKind == 0 && page->detailTable.cursor >= 2 && !page->roster)) {
+        if (listKind == 5 || (listKind == 0 && page->lists[1].table.cursor >= 2 && !page->roster)) {
             canConfirm = 1;
         }
     }
@@ -1649,7 +1762,7 @@ void statusPageListBuild(s32 listKind) {
     SaveLoadMenu *menu = gSaveLoadMenuStorage;
     SaveLoadPage *page = &menu->pages[SAVE_LOAD_PAGE_STATUS];
     s32 entryCount = 0;
-    PagedTable *detailTable = &page->detailTable;
+    PagedTable *detailTable = &page->lists[1].table;
     s32 character = battleRosterEntryIdGet(menu->rosterTable[page->roster].cursor, page->roster);
     s32 savedCursor = detailTable->cursor;
     BattleStats *stats;
@@ -1789,14 +1902,14 @@ void statusPageUpdate(s32 status, s32 statusBits) {
     s32 kindCount;
     s32 listKind;
 
-    if (page->tableMode) {
-        pagedTableAnimateSlots(&page->table);
+    if (page->lists[0].mode) {
+        pagedTableAnimateSlots(&page->lists[0].table);
     }
-    if (page->detailMode) {
-        pagedTableAnimateSlots(&page->detailTable);
+    if (page->lists[1].mode) {
+        pagedTableAnimateSlots(&page->lists[1].table);
     }
-    stepValueTowardTarget(&page->tableFade);
-    stepValueTowardTarget(&page->detailFade);
+    stepValueTowardTarget(&page->lists[0].fade);
+    stepValueTowardTarget(&page->lists[1].fade);
     stepValueTowardTarget(&page->alpha);
     /* "case 1" kept: without it the step tests run in another order; "break" instead of "return" in all but the
        last case does not match */
@@ -1804,9 +1917,9 @@ void statusPageUpdate(s32 status, s32 statusBits) {
     case 1:
     default:
         if (gSaveLoadMenuStorage->requestedMode) {
-            sheetSetIndex(messageTextGet(0xFB - page->table.cursor));
+            sheetSetIndex(messageTextGet(0xFB - page->lists[0].table.cursor));
         } else {
-            sheetSetIndex(messageTextGet(page->table.cursor + 0xFA));
+            sheetSetIndex(messageTextGet(page->lists[0].table.cursor + 0xFA));
         }
         if (status != 0) {
             if (status > 0) {
@@ -1838,7 +1951,7 @@ void statusPageUpdate(s32 status, s32 statusBits) {
                     kindIndex += 5;
                 }
                 listKind = gStatusPageListKinds[kindIndex];
-                if (!(listKind == 5 || (listKind == 0 && page->detailTable.cursor >= 2 && !page->roster))) {
+                if (!(listKind == 5 || (listKind == 0 && page->lists[1].table.cursor >= 2 && !page->roster))) {
                     page->choice = 0;
                 }
             }
@@ -1900,7 +2013,7 @@ void statusPageUpdate(s32 status, s32 statusBits) {
                 gSaveLoadMenuStorage->page5Cursor[page->roster] = page->selectedEntry;
             }
         }
-        tiSheetCopyTrailingField(&page->sheet, &page->detailTable);
+        tiSheetCopyTrailingField(&page->sheet, &page->lists[1].table);
         if (status < 0) {
             if (page->choice != 0) {
                 page->choice = 0;
@@ -1939,27 +2052,27 @@ void statusPageSetStep(s32 step) {
         setSteppedTarget(&menu->colorScaleStep, 0x40);
         /* plain rosterTable[swapTargets].flags |= 1 folds the 0x20 field offset into the index sum */
         (gSaveLoadMenuStorage->rosterTable + gSaveLoadMenuStorage->swapTargets)->flags |= 1;
-        pagedTableSetPageSizes(&page->table, 2, 0);
+        pagedTableSetPageSizes(&page->lists[0].table, 2, 0);
         for (i = 0; i < 2; i++) {
             if (gSaveLoadMenuStorage->requestedMode) {
-                pagedTableAppend(&page->table, messageTextGet(0x52 - i), 1);
+                pagedTableAppend(&page->lists[0].table, messageTextGet(0x52 - i), 1);
             } else {
-                pagedTableAppend(&page->table, messageTextGet(i + 0x51), 1);
+                pagedTableAppend(&page->lists[0].table, messageTextGet(i + 0x51), 1);
             }
         }
-        pagedTableSetTextBox(&page->table, 0, 0xA0, 0x19);
-        /* called as returning nothing: through the u16 prototype the tableMode store below takes $3, not $2 */
-        ((void (*)(PagedTable *, s32)) pagedTableSeek)(&page->table,
+        pagedTableSetTextBox(&page->lists[0].table, 0, 0xA0, 0x19);
+        /* called as returning nothing: through the u16 prototype the lists[0].mode store below takes $3, not $2 */
+        ((void (*)(PagedTable *, s32)) pagedTableSeek)(&page->lists[0].table,
                                                         gSaveLoadMenuStorage->requestedMode ^ page->roster);
-        page->tableMode = 1;
-        setSteppedTarget(&page->tableFade, 0x80);
-        setSteppedValue(&page->detailFade, 0, 0);
-        if (battleRosterEntryIdCountGet(1) == 0 && page->table.capacity != 0) {
+        page->lists[0].mode = 1;
+        setSteppedTarget(&page->lists[0].fade, 0x80);
+        setSteppedValue(&page->lists[1].fade, 0, 0);
+        if (battleRosterEntryIdCountGet(1) == 0 && page->lists[0].table.capacity != 0) {
             /* plain entryKeys[1].flags |= ... moves the +2 into the lhu/sh offset */
-            key = &page->table.entryKeys[1];
+            key = &page->lists[0].table.entryKeys[1];
             key->flags |= PAGED_TABLE_KEY_DISABLED;
         }
-        sceneSetActiveRecord(&page->table);
+        sceneSetActiveRecord(&page->lists[0].table);
         gSaveLoadMenuStorage->pendingMode = 0;
         break;
     case 2:
@@ -1970,8 +2083,8 @@ void statusPageSetStep(s32 step) {
         sceneSetStepTargets(0x80);
         (gSaveLoadMenuStorage->rosterTable + page->roster)->flags &= ~1;
         sceneSetActiveRecord(&gSaveLoadMenuStorage->rosterTable[page->roster]);
-        setSteppedTarget(&page->tableFade, 0);
-        setSteppedTarget(&page->detailFade, 0);
+        setSteppedTarget(&page->lists[0].fade, 0);
+        setSteppedTarget(&page->lists[1].fade, 0);
         gSaveLoadMenuStorage->pendingMode = 1;
         break;
     case 3:
@@ -1981,18 +2094,18 @@ void statusPageSetStep(s32 step) {
             page->selectedEntry = 0;
         }
         sceneSetStepTargets(0);
-        pagedTableSetPageSizes(&page->detailTable, 0xD, 0x20);
+        pagedTableSetPageSizes(&page->lists[1].table, 0xD, 0x20);
         kindIndex = page->selectedEntry;
         if (page->roster) {
             kindIndex += 5;
         }
         statusPageListBuild(gStatusPageListKinds[kindIndex]);
-        sceneSetActiveRecord(&page->detailTable);
+        sceneSetActiveRecord(&page->lists[1].table);
         page->choice = 0;
-        page->detailMode = 2;
-        page->tableMode = 2;
-        setSteppedTarget(&page->tableFade, 0x80);
-        setSteppedTarget(&page->detailFade, 0x80);
+        page->lists[1].mode = 2;
+        page->lists[0].mode = 2;
+        setSteppedTarget(&page->lists[0].fade, 0x80);
+        setSteppedTarget(&page->lists[1].fade, 0x80);
         setSteppedValue(&page->alpha, 0, 0);
         gSaveLoadMenuStorage->pendingMode = 2;
         break;
@@ -2029,7 +2142,7 @@ void statusPageDraw(s32 rawAlpha) {
 
     fontQueueColorState(0x80808080);
     character = battleRosterEntryIdGet(gSaveLoadMenuStorage->rosterTable[page->roster].cursor, page->roster);
-    level = page->detailFade.level;
+    level = page->lists[1].fade.level;
     if (level != 0) {
         fade = alpha * level;
         detailAlpha = fade >> 7;
@@ -2047,11 +2160,11 @@ void statusPageDraw(s32 rawAlpha) {
                 equipSlotRowDraw(slideX + 0x110, 0x2F + i * 0x2F, character, page->roster ? i + 5 : i);
             }
             xglFontResetState();
-            for (i = 0; i < page->detailTable.filledEntryCount; i++) {
+            for (i = 0; i < page->lists[1].table.filledEntryCount; i++) {
                 /* the original shifts the sum: CELL_GS_X(slideX) + (0x110 << 4) changes the code */
                 pos.x = CELL_GS_X(slideX + 0x110);
                 pos.y = CELL_GS_Y(0x2F + i * 0x2F);
-                fontQueueColorState(((unsigned long long) pagedTableGetSlotByte(&page->detailTable, i) << 24)
+                fontQueueColorState(((unsigned long long) pagedTableGetSlotByte(&page->lists[1].table, i) << 24)
                                     | 0x71802F);
                 fontDrawPanelFrame(&pos, 0xE00, 0x2F0);
             }
@@ -2063,7 +2176,7 @@ void statusPageDraw(s32 rawAlpha) {
             } else {
                 statTableDraw(slideX + 0x10, 0x8D, character, 0);
             }
-            slot = page->detailTable.cursor;
+            slot = page->lists[1].table.cursor;
             if (page->roster) {
                 slot += 5;
             }
@@ -2086,7 +2199,7 @@ void statusPageDraw(s32 rawAlpha) {
         case 5:
             /* the original shifts the sum: CELL_GS_X(slideX) + (0x110 << 4) changes the code */
             page->sheet.originX = CELL_GS_X(slideX + 0x110);
-            detailTable = &menu->pages[SAVE_LOAD_PAGE_STATUS].detailTable;
+            detailTable = &menu->pages[SAVE_LOAD_PAGE_STATUS].lists[1].table;
             helpText = 0;
             sheetFrameDrawGrid(&menu->pages[SAVE_LOAD_PAGE_STATUS].sheet);
             sheetFrameDrawBox(&menu->pages[SAVE_LOAD_PAGE_STATUS].sheet);
@@ -2205,13 +2318,13 @@ void statusPageDraw(s32 rawAlpha) {
             xglFontSetColorScale(0x80);
         }
     }
-    level = page->tableFade.level;
+    level = page->lists[0].fade.level;
     if (level != 0) {
         level = (alpha * level) >> 7;
         xglFontSetAlphaScale(level & 0xFF);
-        switch (page->tableMode) {
+        switch (page->lists[0].mode) {
         case 1:
-            pagedTableDrawPage(&page->table, 0x10, 0x2F, 0x80);
+            pagedTableDrawPage(&page->lists[0].table, 0x10, 0x2F, 0x80);
             break;
         case 2:
             xglFontSetColorScale(statusByte1Get() + 0x40);
@@ -2226,10 +2339,10 @@ void statusPageDraw(s32 rawAlpha) {
             xglFontSetColorScale(0x80);
             if (page->choice != 0) {
                 if (page->choice == 1) {
-                    slideX = *equipSlotGet(character, page->detailTable.cursor);
+                    slideX = *equipSlotGet(character, page->lists[1].table.cursor);
                 } else {
-                    slideX = (s32) pagedTableGetCurrentEntry(&page->detailTable);
-                    if (page->detailTable.filledEntryCount == 0) {
+                    slideX = (s32) pagedTableGetCurrentEntry(&page->lists[1].table);
+                    if (page->lists[1].table.filledEntryCount == 0) {
                         slideX = 0;
                     }
                 }
@@ -2247,11 +2360,11 @@ void statusPageDraw(s32 rawAlpha) {
 void rosterOrderPageUpdate(s32 status, s32 statusBits) {
     SaveLoadPage *page = &gSaveLoadMenuStorage->pages[SAVE_LOAD_PAGE_ROSTER_ORDER];
 
-    if (page->tableMode) {
-        pagedTableAnimateSlots(&page->table);
+    if (page->lists[0].mode) {
+        pagedTableAnimateSlots(&page->lists[0].table);
     }
-    stepValueTowardTarget(&page->tableFade);
-    stepValueTowardTarget(&page->detailFade);
+    stepValueTowardTarget(&page->lists[0].fade);
+    stepValueTowardTarget(&page->lists[1].fade);
     stepValueTowardTarget(&page->alpha);
     /* "case 1" kept: without it the step tests run in another order; "break" instead of "return" in all but the
        last case does not match */
@@ -2346,27 +2459,27 @@ void rosterOrderPageSetStep(s32 step) {
         setSteppedTarget(&menu->colorScaleStep, 0x40);
         /* "rosterTable[x].flags" does not match at any of the four flag sites */
         (gSaveLoadMenuStorage->rosterTable + gSaveLoadMenuStorage->swapTargets)->flags |= PAGED_TABLE_CURSOR_UNLIT;
-        pagedTableSetPageSizes(&page->table, 2, 0);
+        pagedTableSetPageSizes(&page->lists[0].table, 2, 0);
         for (entry = 0; entry < 2; entry++) {
             if (gSaveLoadMenuStorage->requestedMode) {
-                pagedTableAppend(&page->table, (void *) messageTextGet(0x52 - entry), 1);
+                pagedTableAppend(&page->lists[0].table, (void *) messageTextGet(0x52 - entry), 1);
             } else {
-                pagedTableAppend(&page->table, (void *) messageTextGet(entry + 0x51), 1);
+                pagedTableAppend(&page->lists[0].table, (void *) messageTextGet(entry + 0x51), 1);
             }
         }
-        pagedTableSetTextBox(&page->table, 0, 0xA0, 0x19);
+        pagedTableSetTextBox(&page->lists[0].table, 0, 0xA0, 0x19);
         /* the result is not read; with the u16 prototype the constant stored next takes another register */
-        ((void (*)(PagedTable *, s32)) pagedTableSeek)(&page->table,
+        ((void (*)(PagedTable *, s32)) pagedTableSeek)(&page->lists[0].table,
                                                         gSaveLoadMenuStorage->requestedMode ^ page->roster);
-        page->tableMode = 1;
-        setSteppedTarget(&page->tableFade, 0x80);
-        setSteppedTarget(&page->detailFade, 0);
-        if (battleRosterEntryIdCountGet(1) == 0 && page->table.capacity != 0) {
-            /* "page->table.entryKeys[1].flags |= ..." does not match */
-            key = &page->table.entryKeys[1];
+        page->lists[0].mode = 1;
+        setSteppedTarget(&page->lists[0].fade, 0x80);
+        setSteppedTarget(&page->lists[1].fade, 0);
+        if (battleRosterEntryIdCountGet(1) == 0 && page->lists[0].table.capacity != 0) {
+            /* "page->lists[0].table.entryKeys[1].flags |= ..." does not match */
+            key = &page->lists[0].table.entryKeys[1];
             key->flags |= PAGED_TABLE_KEY_DISABLED;
         }
-        sceneSetActiveRecord(&page->table);
+        sceneSetActiveRecord(&page->lists[0].table);
         helpBarTextSet(messageTextGet(5));
         gSaveLoadMenuStorage->pendingMode = 0;
         break;
@@ -2382,7 +2495,7 @@ void rosterOrderPageSetStep(s32 step) {
         (gSaveLoadMenuStorage->rosterTable + page->roster)->flags &= ~PAGED_TABLE_CURSOR_UNLIT;
         sceneSetActiveRecord(&gSaveLoadMenuStorage->rosterTable[page->roster]);
         setSteppedTarget(&gSaveLoadMenuStorage->colorScaleStep, 0x80);
-        setSteppedTarget(&page->tableFade, 0);
+        setSteppedTarget(&page->lists[0].fade, 0);
         sheetSetIndex(messageTextGet(page->roster + 0x132));
         (gSaveLoadMenuStorage->rosterPickTable + page->roster)->flags |= PAGED_TABLE_CURSOR_UNLIT;
         setSteppedTarget(&page->alpha, 0x80);
@@ -2414,10 +2527,10 @@ void rosterOrderPageDraw(s32 rawAlpha) {
     s32 scaledAlpha;
 
     fontQueueColorState(0x80808080);
-    if (page->tableFade.level != 0) {
-        scaledAlpha = (fontAlpha * page->tableFade.level) >> 7;
+    if (page->lists[0].fade.level != 0) {
+        scaledAlpha = (fontAlpha * page->lists[0].fade.level) >> 7;
         xglFontSetAlphaScale(scaledAlpha & 0xFF);
-        pagedTableDrawPage(&page->table, 0x10, 0x2F, 0x80);
+        pagedTableDrawPage(&page->lists[0].table, 0x10, 0x2F, 0x80);
     }
     if (page->alpha.level != 0) {
         scaledAlpha = (textAlpha * page->alpha.level) >> 7;
@@ -2431,7 +2544,7 @@ void rosterOrderPageDraw(s32 rawAlpha) {
    follows, greyed unless its roster has members, usable and not 0x4. Items 0x39, 0x3A and 0x3B are drawn with a
    fixed frame and not greyed while gBattleRosterTable.unlockFlags lacks their bit. */
 void itemPageListBuild(void) {
-    PagedTable *detailTable = &gSaveLoadMenuStorage->pages[SAVE_LOAD_PAGE_ITEM].detailTable;
+    PagedTable *detailTable = &gSaveLoadMenuStorage->pages[SAVE_LOAD_PAGE_ITEM].lists[1].table;
     s32 count = inventoryHeldItemsCollect(gSaveLoadMenuStorage->collectedIds, 0);
     ItemData *item;
     s32 entry;
@@ -2496,14 +2609,14 @@ void itemPageUpdate(s32 status, s32 statusBits) {
     ItemData *item = 0;
     s32 itemId;
 
-    if (page->tableMode) {
-        pagedTableAnimateSlots(&page->table);
+    if (page->lists[0].mode) {
+        pagedTableAnimateSlots(&page->lists[0].table);
     }
-    if (page->detailMode) {
-        pagedTableAnimateSlots(&page->detailTable);
+    if (page->lists[1].mode) {
+        pagedTableAnimateSlots(&page->lists[1].table);
     }
-    stepValueTowardTarget(&page->tableFade);
-    stepValueTowardTarget(&page->detailFade);
+    stepValueTowardTarget(&page->lists[0].fade);
+    stepValueTowardTarget(&page->lists[1].fade);
     switch (page->step) {
     case 4:
     case 7:
@@ -2511,9 +2624,9 @@ void itemPageUpdate(s32 status, s32 statusBits) {
     case 10:
     case 11:
     default:
-        detailTable = &page->detailTable;
+        detailTable = &page->lists[1].table;
         tiSheetCopyTrailingField(&page->sheet, detailTable);
-        if (page->detailTable.filledEntryCount != 0) {
+        if (page->lists[1].table.filledEntryCount != 0) {
             item = itemDataGet(0, (s32) pagedTableGetCurrentEntry(detailTable));
             /* readyFlags bits 0x08 and 0x10: 0x10 alone marks an item for roster 1, shown while roster 1 has entries */
             if ((item->consumable.readyFlags & 0x18) == 0x10 && battleRosterEntryIdCountGet(1) > 0) {
@@ -2589,7 +2702,7 @@ void itemPageUpdate(s32 status, s32 statusBits) {
                 return;
             }
         } else {
-            if ((page->detailTable.altPageSize & 0x80) && statusHeaderIsReadyMode20()) {
+            if ((page->lists[1].table.altPageSize & 0x80) && statusHeaderIsReadyMode20()) {
                 seVoiceStartDefault(3);
                 return;
             }
@@ -2602,7 +2715,7 @@ void itemPageUpdate(s32 status, s32 statusBits) {
         break;
     case 5:
     case 6:
-        detailTable = &page->detailTable;
+        detailTable = &page->lists[1].table;
         itemId = (s32) pagedTableGetCurrentEntry(detailTable);
         if (status == 0) {
             return;
@@ -2635,7 +2748,7 @@ void itemPageUpdate(s32 status, s32 statusBits) {
         if (statusHeaderIsReadyMode20() || statusHeaderIsReadyMode40()) {
             seVoiceStartDefault(8);
             itemPageSetStep(4);
-            pagedTableSetSlotByte(&page->detailTable, page->detailTable.cursor, 0x80);
+            pagedTableSetSlotByte(&page->lists[1].table, page->lists[1].table.cursor, 0x80);
         }
         break;
     }
@@ -2666,12 +2779,12 @@ void itemPageSetStep(s32 step) {
     case 11:
     default:
         if (gTargetingSlotsDisabled[0]) {
-            pagedTableSeek(&page->table, 0);
+            pagedTableSeek(&page->lists[0].table, 0);
         }
         itemPageSetStep(4);
         break;
     case 4:
-        activeTable = &page->detailTable;
+        activeTable = &page->lists[1].table;
         sceneMcStateSetupRequest(0x17, messageTextGet(0x2A));
         sheetSetIndex(messageTextGet(0x162));
         setSteppedTarget(&gSaveLoadMenuStorage->colorScaleStep, 0x40);
@@ -2694,9 +2807,9 @@ void itemPageSetStep(s32 step) {
             menu->itemPageOpened = 1;
         }
         itemPageListBuild();
-        page->detailMode = 1;
-        setSteppedTarget(&page->detailFade, 0x80);
-        setSteppedTarget(&page->tableFade, 0);
+        page->lists[1].mode = 1;
+        setSteppedTarget(&page->lists[1].fade, 0x80);
+        setSteppedTarget(&page->lists[0].fade, 0);
         sceneSetActiveRecord(activeTable);
         tiSheetCopyFields(&page->sheet, activeTable);
         page->sheet.originX = CELL_GS_X(0x10);
@@ -2730,10 +2843,10 @@ void itemPageSetStep(s32 step) {
         sceneMcStateSetupRequest(0x13, 0);
         sheetSetIndex(messageTextGet(0x161));
         sceneSetStepTargets(0);
-        page->tableMode = 1;
-        setSteppedTarget(&page->detailFade, 0);
-        setSteppedTarget(&page->tableFade, 0x80);
-        sceneSetActiveRecord(&page->table);
+        page->lists[0].mode = 1;
+        setSteppedTarget(&page->lists[1].fade, 0);
+        setSteppedTarget(&page->lists[0].fade, 0x80);
+        sceneSetActiveRecord(&page->lists[0].table);
         break;
     case 12:
         sceneMcStateSetupRequest(7, 0);
@@ -2744,10 +2857,10 @@ void itemPageSetStep(s32 step) {
     helpBarTextSet(messageTextGet(page->step >= 8 ? 0x15F : 0x15E));
 }
 
-/* Draws the item page: the item list (detailTable on the page's frame sheet, highlighted in steps 5..7 and 12, the item
-   count beside each name, the help text of the current item below) at detailFade, then the target list of the
-   page's table on a sheet of its own at tableFade, the help text of its current entry below. Greyed entries blend
-   their colour with black. */
+/* Draws the item page: the item list (lists[1].table on the page's frame sheet, highlighted in steps 5..7 and 12,
+   the item count beside each name, the help text of the current item below) at lists[1].fade, then the target list
+   of the page's table on a sheet of its own at lists[0].fade, the help text of its current entry below. Greyed
+   entries blend their colour with black. */
 void itemPageDraw(s32 rawAlpha) {
     SaveLoadPage *page = &gSaveLoadMenuStorage->pages[SAVE_LOAD_PAGE_ITEM];
     PagedTable *detailTable;
@@ -2758,10 +2871,10 @@ void itemPageDraw(s32 rawAlpha) {
     s32 fade; /* shared by both scaled alphas: the product written out at each call changes the code */
 
     fontQueueColorState(0x80808080);
-    if (page->detailFade.level != 0) {
+    if (page->lists[1].fade.level != 0) {
         /* assigned here: initialised at its declaration, the address is computed before the test */
-        detailTable = &page->detailTable;
-        fade = alpha * page->detailFade.level >> 7;
+        detailTable = &page->lists[1].table;
+        fade = alpha * page->lists[1].fade.level >> 7;
         xglFontSetAlphaScale(fade & 0xFF);
         sheetFrameDrawGrid(&page->sheet);
         sheetFrameDrawBox(&page->sheet);
@@ -2789,7 +2902,7 @@ void itemPageDraw(s32 rawAlpha) {
     }
     xglFontResetState();
     fontQueueColorState(0x80808080);
-    if (page->tableFade.level != 0) {
+    if (page->lists[0].fade.level != 0) {
         targetSheet.originX = CELL_GS_X(0x56);
         targetSheet.originY = CELL_GS_Y(0x2F);
         targetSheet.columns = 1;
@@ -2800,28 +2913,29 @@ void itemPageDraw(s32 rawAlpha) {
         targetSheet.title = messageTextGet(0x54);
         targetSheet.messageText = 0;
         targetSheet.textB = 0;
-        tiSheetCopyFields(&targetSheet, &page->table);
-        fade = alpha * page->tableFade.level >> 7;
+        tiSheetCopyFields(&targetSheet, &page->lists[0].table);
+        fade = alpha * page->lists[0].fade.level >> 7;
         xglFontSetAlphaScale(fade & 0xFF);
         sheetFrameDrawGrid(&targetSheet);
         sheetFrameDrawBox(&targetSheet);
-        for (i = 0; i < page->table.filledEntryCount; i++) {
-            pagedTableGetSlotByte(&page->table, i); /* read twice; the first value is not used */
-            color = pagedTableGetSlotByte(&page->table, i) > 0x10 ? 0x80767B5D : 0x80626262;
-            sheetFrameSetCellAlpha(&targetSheet, i, (pagedTableGetSlotByte(&page->table, i) >> 1) & 0xFF);
-            if (pagedTableGetKeyAt(&page->table, i) & PAGED_TABLE_KEY_DISABLED) {
+        for (i = 0; i < page->lists[0].table.filledEntryCount; i++) {
+            pagedTableGetSlotByte(&page->lists[0].table, i); /* read twice; the first value is not used */
+            color = pagedTableGetSlotByte(&page->lists[0].table, i) > 0x10 ? 0x80767B5D : 0x80626262;
+            sheetFrameSetCellAlpha(&targetSheet, i, (pagedTableGetSlotByte(&page->lists[0].table, i) >> 1) & 0xFF);
+            if (pagedTableGetKeyAt(&page->lists[0].table, i) & PAGED_TABLE_KEY_DISABLED) {
                 color = colorBlendAverage(0x80000000, color);
                 sheetFrameDrawText(&targetSheet, i, color, messageTextGet(0x165));
             } else {
                 sheetFrameDrawText(&targetSheet, i, color,
-                                   itemTextGet(8, (s32) pagedTableGetEntryAt(&page->table, i), 0));
+                                   itemTextGet(8, (s32) pagedTableGetEntryAt(&page->lists[0].table, i), 0));
             }
         }
         fontQueueColorState(0x80626262);
         entryTextBoxDrawKeepColour(0x10, 0x120,
-                      (pagedTableGetKeyAt(&page->table, page->table.cursor) & PAGED_TABLE_KEY_DISABLED)
+                      (pagedTableGetKeyAt(&page->lists[0].table, page->lists[0].table.cursor)
+                       & PAGED_TABLE_KEY_DISABLED)
                           ? 0
-                          : itemTextGet(8, (s32) pagedTableGetCurrentEntry(&page->table), 1),
+                          : itemTextGet(8, (s32) pagedTableGetCurrentEntry(&page->lists[0].table), 1),
                       0x1DE);
     }
     xglFontSetAlphaScale(alpha);
@@ -2846,20 +2960,20 @@ void etherPageListBuild(void) {
     character = battleRosterEntryIdGet((s32) pagedTableGetCurrentEntry(rosterTable), 0);
     characterStats = unitGetValueById(character);
     count = characterSlotValuesCollect(character, gSaveLoadMenuStorage->collectedIds);
-    pagedTableSetCount(&page->table, count);
+    pagedTableSetCount(&page->lists[0].table, count);
     if (count != 0) {
         for (i = 0; i < count; i++) {
             key = 2;
             if (characterStats->ep < battleSlotEntryGet(gSaveLoadMenuStorage->collectedIds[i])->baseCost) {
                 key |= PAGED_TABLE_KEY_DISABLED;
             }
-            pagedTableSetEntry(&page->table, i, (void *) (s32) gSaveLoadMenuStorage->collectedIds[i], key);
+            pagedTableSetEntry(&page->lists[0].table, i, (void *) (s32) gSaveLoadMenuStorage->collectedIds[i], key);
         }
-        pagedTableSetTextBox(&page->table, 0, 0xA0, 0x19);
-        page->table.flags |= 4;
-        page->table.altPageSize &= ~0x80;
+        pagedTableSetTextBox(&page->lists[0].table, 0, 0xA0, 0x19);
+        page->lists[0].table.flags |= 4;
+        page->lists[0].table.altPageSize &= ~0x80;
     } else {
-        page->table.altPageSize |= 0x80;
+        page->lists[0].table.altPageSize |= 0x80;
     }
 }
 
@@ -2875,10 +2989,10 @@ void etherPageUpdate(s32 status, s32 statusBits) {
     s32 caster;
     s32 etherId;
 
-    if (page->tableMode) {
-        pagedTableAnimateSlots(&page->table);
+    if (page->lists[0].mode) {
+        pagedTableAnimateSlots(&page->lists[0].table);
     }
-    stepValueTowardTarget(&page->tableFade);
+    stepValueTowardTarget(&page->lists[0].fade);
     stepValueTowardTarget(&page->alpha);
     switch (page->step) {
     /* the caster step; without its label the dispatch tests step < 4 instead of step < 5 */
@@ -2891,7 +3005,7 @@ void etherPageUpdate(s32 status, s32 statusBits) {
             return;
         }
         if (status > 0) {
-            if (page->table.filledEntryCount != 0) {
+            if (page->lists[0].table.filledEntryCount != 0) {
                 pagedTableSeek(&gSaveLoadMenuStorage->rosterPickTable[page->roster],
                                gSaveLoadMenuStorage->rosterTable[page->roster].cursor);
                 etherPageSetStep(4);
@@ -2907,15 +3021,16 @@ void etherPageUpdate(s32 status, s32 statusBits) {
         }
         return;
     case 4:
-        tiSheetCopyTrailingField(&page->sheet, &page->table);
+        tiSheetCopyTrailingField(&page->sheet, &page->lists[0].table);
         if (statusBits) {
-            gSaveLoadMenuStorage->etherCursor = page->table.cursor;
+            gSaveLoadMenuStorage->etherCursor = page->lists[0].table.cursor;
         }
         if (status == 0) {
             return;
         }
         if (status > 0) {
-            if (battleSlotEntryGet((s32) pagedTableGetEntryAt(&page->table, status - 1))->flags & ITEM_TARGETS_PARTY) {
+            if (battleSlotEntryGet((s32) pagedTableGetEntryAt(&page->lists[0].table, status - 1))->flags
+                & ITEM_TARGETS_PARTY) {
                 etherPageSetStep(6);
             } else {
                 etherPageSetStep(5);
@@ -2936,19 +3051,19 @@ void etherPageUpdate(s32 status, s32 statusBits) {
                                                 page->roster);
                 caster = battleRosterEntryIdGet(gSaveLoadMenuStorage->rosterPickTable[page->roster].cursor,
                                                 page->roster);
-                if (etherHealUse(caster, target, (s32) pagedTableGetCurrentEntry(&page->table))) {
+                if (etherHealUse(caster, target, (s32) pagedTableGetCurrentEntry(&page->lists[0].table))) {
                     casterStats = unitGetValueById(caster);
                     if (page->step == 2) {
                         casterTable = &gSaveLoadMenuStorage->rosterTable[page->roster];
                     } else {
                         casterTable = &gSaveLoadMenuStorage->rosterPickTable[page->roster];
                     }
-                    etherId = (s32) pagedTableGetCurrentEntry(&page->table);
+                    etherId = (s32) pagedTableGetCurrentEntry(&page->lists[0].table);
                     if (casterStats->ep <
                         unitEntryCostCheck(battleRosterEntryIdGet((s32) pagedTableGetCurrentEntry(casterTable), 0),
                                            etherId)) {
                         etherPageSetStep(4);
-                        pagedTableSetSlotByte(&page->table, page->table.cursor, 0x80);
+                        pagedTableSetSlotByte(&page->lists[0].table, page->lists[0].table.cursor, 0x80);
                     }
                     seVoiceStartDefault(2);
                 } else {
@@ -2957,7 +3072,7 @@ void etherPageUpdate(s32 status, s32 statusBits) {
                 return;
             }
             etherPageSetStep(4);
-            pagedTableSetSlotByte(&page->table, page->table.cursor, 0x80);
+            pagedTableSetSlotByte(&page->lists[0].table, page->lists[0].table.cursor, 0x80);
         }
         break;
     }
@@ -2986,14 +3101,14 @@ void etherPageSetStep(s32 step) {
         (&gSaveLoadMenuStorage->rosterTable[page->roster])->flags &= ~0x1;
         (&gSaveLoadMenuStorage->rosterTable[page->roster])->flags |= 0x40;
         (&gSaveLoadMenuStorage->rosterPickTable[page->roster])->flags |= 0x1;
-        /* one table local for the list here and the target roster in steps 5 and 6: with &page->table in both
+        /* one table local for the list here and the target roster in steps 5 and 6: with &page->lists[0].table in both
            calls the page pointer is not copied */
-        table = &page->table;
+        table = &page->lists[0].table;
         pagedTableSetPageSizes(table, 10, 0x20);
         etherPageListBuild();
-        page->tableMode = 1;
-        page->table.flags |= 0x5;
-        setSteppedTarget(&page->tableFade, 0x80);
+        page->lists[0].mode = 1;
+        page->lists[0].table.flags |= 0x5;
+        setSteppedTarget(&page->lists[0].fade, 0x80);
         sceneSetActiveRecord(&gSaveLoadMenuStorage->rosterTable[page->roster]);
         tiSheetCopyFields(&page->sheet, table);
         page->sheet.originX = CELL_GS_X(0x10);
@@ -3015,12 +3130,12 @@ void etherPageSetStep(s32 step) {
         (&gSaveLoadMenuStorage->rosterTable[page->roster])->flags &= ~0x60;
         (&gSaveLoadMenuStorage->rosterPickTable[page->roster])->flags &= ~0x1;
         (&gSaveLoadMenuStorage->rosterTable[page->roster])->flags |= 0x1;
-        page->table.flags &= ~0x1;
+        page->lists[0].table.flags &= ~0x1;
         (&gSaveLoadMenuStorage->rosterTable[page->roster])->altPageSize &= ~0x40;
-        sceneSetActiveRecord(&page->table);
+        sceneSetActiveRecord(&page->lists[0].table);
         etherPageListBuild();
         if (!gTargetingSlotsDisabled[0]) {
-            pagedTableSeek(&page->table, gSaveLoadMenuStorage->etherCursor);
+            pagedTableSeek(&page->lists[0].table, gSaveLoadMenuStorage->etherCursor);
         }
         setSteppedTarget(&page->alpha, 0x80);
         break;
@@ -3060,31 +3175,31 @@ void etherPageDraw(s32 rawAlpha) {
     } else {
         casterTable = &gSaveLoadMenuStorage->rosterPickTable[page->roster];
     }
-    if (page->tableFade.level != 0) {
-        fadedAlpha = (alpha * page->tableFade.level) >> 7;
+    if (page->lists[0].fade.level != 0) {
+        fadedAlpha = (alpha * page->lists[0].fade.level) >> 7;
         xglFontSetAlphaScale(fadedAlpha & 0xFF);
         sheetFrameDrawGrid(&page->sheet);
         sheetFrameDrawBox(&page->sheet);
-        for (i = 0; i < page->table.filledEntryCount; i++) {
+        for (i = 0; i < page->lists[0].table.filledEntryCount; i++) {
             /* the slot byte is read twice; this first result is not used */
-            pagedTableGetSlotByte(&page->table, i);
-            if (pagedTableGetSlotByte(&page->table, i) > 0x10) {
+            pagedTableGetSlotByte(&page->lists[0].table, i);
+            if (pagedTableGetSlotByte(&page->lists[0].table, i) > 0x10) {
                 colour = 0x80767B5D;
             } else {
                 colour = 0x80626262;
             }
             if (page->step >= 5) {
-                sheetFrameDrawHighlight(&page->sheet, i, (i == page->table.cursor) ? 0x5AF98980 : 0xF98980);
-                if (i == page->table.cursor) {
+                sheetFrameDrawHighlight(&page->sheet, i, (i == page->lists[0].table.cursor) ? 0x5AF98980 : 0xF98980);
+                if (i == page->lists[0].table.cursor) {
                     colour = 0x80785C5A;
                 }
             } else {
-                sheetFrameSetCellAlpha(&page->sheet, i, pagedTableGetSlotByte(&page->table, i) >> 1);
+                sheetFrameSetCellAlpha(&page->sheet, i, pagedTableGetSlotByte(&page->lists[0].table, i) >> 1);
             }
-            if (pagedTableGetKeyAt(&page->table, i) & PAGED_TABLE_KEY_DISABLED) {
+            if (pagedTableGetKeyAt(&page->lists[0].table, i) & PAGED_TABLE_KEY_DISABLED) {
                 colour = colorBlendAverage(0x80000000, colour);
             }
-            etherId = (s32) pagedTableGetEntryAt(&page->table, i);
+            etherId = (s32) pagedTableGetEntryAt(&page->lists[0].table, i);
             /* the record itself is not used: only its name is drawn */
             battleSlotEntryGet(etherId);
             sheetFrameDrawText(&page->sheet, i, colour, battleSlotEntryTextGet(etherId, 0));
@@ -3096,7 +3211,7 @@ void etherPageDraw(s32 rawAlpha) {
     if (page->alpha.level != 0) {
         fadedAlpha = (alpha * page->alpha.level) >> 7;
         xglFontSetAlphaScale(fadedAlpha & 0xFF);
-        etherId = (s32) pagedTableGetCurrentEntry(&page->table);
+        etherId = (s32) pagedTableGetCurrentEntry(&page->lists[0].table);
         fontQueueColorState(0x80626262);
         entryTextBoxDrawKeepColour(0x10, 0x12A, battleSlotEntryTextGet(etherId, 1), 0xD8);
     }
@@ -3122,18 +3237,18 @@ void skillBoardPageListBuild(void) {
     }
     /* read as an array: the plain u8 declaration gives a gp-relative load, the original loads it by %hi/%lo */
     if (gTargetingSlotsDisabled[0]) {
-        pagedTableSeek(&page->detailTable, 0);
+        pagedTableSeek(&page->lists[1].table, 0);
     }
     if (gSaveLoadMenuStorage->cameraActor.row == 7) {
-        pagedTableSetCount(&page->detailTable, 1);
+        pagedTableSetCount(&page->lists[1].table, 1);
     } else {
-        pagedTableSetCount(&page->detailTable, 4);
+        pagedTableSetCount(&page->lists[1].table, 4);
     }
     if (skillBoardRowAvailable(gSaveLoadMenuStorage->cameraActor.character, gSaveLoadMenuStorage->cameraActor.page,
                                gSaveLoadMenuStorage->cameraActor.row)) {
-        for (i = 0; i < page->detailTable.filledEntryCount; i++) {
+        for (i = 0; i < page->lists[1].table.filledEntryCount; i++) {
             /* without table the capacity is read at +0x78 from page instead of through a copy of the table */
-            PagedTable *table = &page->detailTable;
+            PagedTable *table = &page->lists[1].table;
             /* the mask stays in a register: plain "flags &= ~PAGED_TABLE_KEY_DISABLED" compiles to andi */
             s32 disabledMask = ~PAGED_TABLE_KEY_DISABLED;
 
@@ -3142,8 +3257,8 @@ void skillBoardPageListBuild(void) {
             }
         }
     } else {
-        for (i = 0; i < page->detailTable.filledEntryCount; i++) {
-            PagedTable *table = &page->detailTable;
+        for (i = 0; i < page->lists[1].table.filledEntryCount; i++) {
+            PagedTable *table = &page->lists[1].table;
 
             if (table->capacity != 0) {
                 table->entryKeys[i].flags |= PAGED_TABLE_KEY_DISABLED;
@@ -3165,12 +3280,12 @@ void skillBoardPageUpdate(s32 status, s32 statusBits) {
     const char *text;
 
     stepValueTowardTarget(&page->alpha);
-    stepValueTowardTarget(&page->detailFade);
-    if (page->tableMode != 0) {
-        pagedTableAnimateSlots(&page->table);
+    stepValueTowardTarget(&page->lists[1].fade);
+    if (page->lists[0].mode != 0) {
+        pagedTableAnimateSlots(&page->lists[0].table);
     }
-    if (page->detailMode != 0) {
-        pagedTableAnimateSlots(&page->detailTable);
+    if (page->lists[1].mode != 0) {
+        pagedTableAnimateSlots(&page->lists[1].table);
     }
     if (gSaveLoadMenuStorage->voiceControlBits & SAVE_LOAD_CONTROL_ROSTER_MOVED) {
         if (page->step == 8 || page->step == 9) {
@@ -3230,7 +3345,7 @@ void skillBoardPageUpdate(s32 status, s32 statusBits) {
                 skillBoardPageListBuild();
             }
         }
-        tiSheetCopyTrailingField(&page->sheet, &page->detailTable);
+        tiSheetCopyTrailingField(&page->sheet, &page->lists[1].table);
         if (getStatusHeader()->pressed & PAD_SQUARE) {
             seVoiceStartDefault(6);
             gSaveLoadMenuStorage->cameraActor.nodeListHidden ^= 1;
@@ -3247,7 +3362,7 @@ void skillBoardPageUpdate(s32 status, s32 statusBits) {
         }
         break;
     case 9:
-        tiSheetCopyTrailingField(&page->sheet, &page->detailTable);
+        tiSheetCopyTrailingField(&page->sheet, &page->lists[1].table);
         if (getStatusHeader()->pressed & PAD_SQUARE) {
             seVoiceStartDefault(6);
             gSaveLoadMenuStorage->cameraActor.nodeListHidden ^= 1;
@@ -3260,10 +3375,10 @@ void skillBoardPageUpdate(s32 status, s32 statusBits) {
                 seVoiceStartDefault(3);
             } else if (!skillBoardRowBitTest(gSaveLoadMenuStorage->cameraActor.character,
                                              gSaveLoadMenuStorage->cameraActor.page,
-                                             gSaveLoadMenuStorage->cameraActor.row, page->detailTable.cursor)) {
+                                             gSaveLoadMenuStorage->cameraActor.row, page->lists[1].table.cursor)) {
                 cost = skillBoardNodeCostGet(gSaveLoadMenuStorage->cameraActor.character,
                                              gSaveLoadMenuStorage->cameraActor.page,
-                                             gSaveLoadMenuStorage->cameraActor.row, page->detailTable.cursor);
+                                             gSaveLoadMenuStorage->cameraActor.row, page->lists[1].table.cursor);
                 if (expRecordGet(gSaveLoadMenuStorage->cameraActor.character)->expPoints < cost) {
                     seVoiceStartDefault(3);
                     page->selectedEntry = 0;
@@ -3279,7 +3394,7 @@ void skillBoardPageUpdate(s32 status, s32 statusBits) {
         break;
     case 10:
         if (choicePromptUpdate(&gSaveLoadMenuStorage->prompt, 1)) {
-            detailTable = &page->detailTable;
+            detailTable = &page->lists[1].table;
             cursor = detailTable->cursor;
             if (detailTable->capacity != 0) {
                 detailTable->entryKeys[cursor].flags &= ~PAGED_TABLE_KEY_DIMMED;
@@ -3293,7 +3408,7 @@ void skillBoardPageUpdate(s32 status, s32 statusBits) {
                 seVoiceStartDefault(0x1E);
                 skillBoardNodeLearn(gSaveLoadMenuStorage->cameraActor.character,
                                     gSaveLoadMenuStorage->cameraActor.page, gSaveLoadMenuStorage->cameraActor.row,
-                                    page->detailTable.cursor);
+                                    page->lists[1].table.cursor);
                 if (gSaveLoadMenuStorage->cameraActor.page < 2 &&
                     !skillBoardLastRowNodeTest(gSaveLoadMenuStorage->cameraActor.character,
                                                gSaveLoadMenuStorage->cameraActor.page) &&
@@ -3357,12 +3472,12 @@ void skillBoardPageUpdate(s32 status, s32 statusBits) {
     if (page->step == 8 || page->step == 9) {
         if (getStatusHeader()->held != 0 ||
             (gSaveLoadMenuStorage->cameraActor.nodeListHidden != 0 && page->step == 8)) {
-            page->tableFade.level = 0;
-            setSteppedValue(&page->detailFade, 0, 0);
-        } else if (page->detailFade.targetLevel == 0) {
-            page->tableFade.level++;
-            if (page->tableFade.level >= 0x5A) {
-                setSteppedValue(&page->detailFade, 0, 0x1E0);
+            page->lists[0].fade.level = 0;
+            setSteppedValue(&page->lists[1].fade, 0, 0);
+        } else if (page->lists[1].fade.targetLevel == 0) {
+            page->lists[0].fade.level++;
+            if (page->lists[0].fade.level >= 0x5A) {
+                setSteppedValue(&page->lists[1].fade, 0, 0x1E0);
             }
         }
     }
@@ -3382,8 +3497,8 @@ void skillBoardPageSetStep(s32 step) {
     s32 cursor;
     s32 flagMask;
 
-    setSteppedValue(&page->tableFade, 0, 0);
-    setSteppedValue(&page->detailFade, 0, 0);
+    setSteppedValue(&page->lists[0].fade, 0, 0);
+    setSteppedValue(&page->lists[1].fade, 0, 0);
     if (page->step != step) {
         page->previousStep = page->step;
         page->step = step;
@@ -3395,7 +3510,7 @@ void skillBoardPageSetStep(s32 step) {
     case 3:
     case 4:
     default:
-        detailTable = &page->detailTable;
+        detailTable = &page->lists[1].table;
         menu->voiceControlBits = (menu->voiceControlBits & ~0x8) | 0x80;
         sceneMcStateSetupRequest(0x17, 0);
         page->roster = 0;
@@ -3405,7 +3520,7 @@ void skillBoardPageSetStep(s32 step) {
         sheetSetIndex(messageTextGet(0x1C3));
         /* pointer sum: the indexed form folds the field offset into the address */
         (gSaveLoadMenuStorage->rosterTable + page->roster)->flags &= ~PAGED_TABLE_CURSOR_UNLIT;
-        page->tableMode = 0;
+        page->lists[0].mode = 0;
         sceneSetActiveRecord(&gSaveLoadMenuStorage->rosterTable[page->roster]);
         if (gXglMcAgedEntries.flag46) {
             cameraActorAttach(&gSaveLoadMenuStorage->cameraActor,
@@ -3428,14 +3543,14 @@ void skillBoardPageSetStep(s32 step) {
         gSaveLoadMenuStorage->pendingMode = 0;
         break;
     case 8:
-        detailTable = &page->detailTable;
+        detailTable = &page->lists[1].table;
         sceneMcStateSetupRequest(0x1F, messageTextGet(menu->cameraActor.nodeListHidden ? 0x2D : 0x26));
         sheetSetIndex(messageTextGet(0x1C8));
         sceneSetStepTargets(0);
         steppedObjectRaise(&gSaveLoadMenuStorage->cameraActor);
         setSteppedTarget(&page->alpha, 0x80);
         sceneSetActiveRecord(0);
-        page->detailMode = 2;
+        page->lists[1].mode = 2;
         gSaveLoadMenuStorage->cameraActor.character =
             battleRosterEntryIdGet(gSaveLoadMenuStorage->rosterTable[page->roster].cursor, page->roster);
         skillBoardPageListBuild();
@@ -3444,7 +3559,7 @@ void skillBoardPageSetStep(s32 step) {
         gSaveLoadMenuStorage->pendingMode = 2;
         break;
     case 9:
-        detailTable = &page->detailTable;
+        detailTable = &page->lists[1].table;
         sceneMcStateSetupRequest(0x1F, messageTextGet(menu->cameraActor.nodeListHidden ? 0x2D : 0x26));
         sheetSetIndex(messageTextGet(0x1C9));
         /* the mask local is needed: detailTable->flags &= ~PAGED_TABLE_CURSOR_UNLIT loads the word before the mask */
@@ -3453,7 +3568,7 @@ void skillBoardPageSetStep(s32 step) {
         sceneSetActiveRecord(detailTable);
         break;
     case 10:
-        detailTable = &page->detailTable;
+        detailTable = &page->lists[1].table;
         cursor = detailTable->cursor; /* read before the capacity test, as the original orders the loads */
         if (detailTable->capacity != 0) {
             detailTable->entryKeys[cursor].flags |= PAGED_TABLE_KEY_DIMMED;
@@ -3529,7 +3644,7 @@ void skillBoardPageDraw(s32 rawAlpha) {
             listY = 0x11E;
         }
         if ((!gSaveLoadMenuStorage->cameraActor.nodeListHidden && page->step >= 8) || page->step >= 9) {
-            detailTable = &page->detailTable;
+            detailTable = &page->lists[1].table;
             skillBoardNodeListDraw(0x10, listY, &gSaveLoadMenuStorage->cameraActor, detailTable);
             if (page->step >= 9) {
                 /* row 7 is the last row of a board page */
@@ -3540,18 +3655,19 @@ void skillBoardPageDraw(s32 rawAlpha) {
                 } else {
                     nodeType = skillBoardNodeTypeGet(gSaveLoadMenuStorage->cameraActor.character,
                                                      gSaveLoadMenuStorage->cameraActor.page,
-                                                     gSaveLoadMenuStorage->cameraActor.row, page->detailTable.cursor);
+                                                     gSaveLoadMenuStorage->cameraActor.row,
+                                                     page->lists[1].table.cursor);
                     lookupEntryByKind(0x110, listY, nodeType,
                                       skillBoardNodeValueGet(gSaveLoadMenuStorage->cameraActor.character,
                                                              gSaveLoadMenuStorage->cameraActor.page,
                                                              gSaveLoadMenuStorage->cameraActor.row,
-                                                             page->detailTable.cursor));
+                                                             page->lists[1].table.cursor));
                 }
             }
         }
     }
-    if (page->detailFade.level != 0) {
-        fadedAlpha = (fontAlpha * page->detailFade.level) >> 9;
+    if (page->lists[1].fade.level != 0) {
+        fadedAlpha = (fontAlpha * page->lists[1].fade.level) >> 9;
         xglFontSetAlphaScale(fadedAlpha & 0xFF);
         entryTextBoxDraw(0x10, 0x8E, 0, 0x90);
         fontQueueColorState(0x80808080);
@@ -3605,13 +3721,13 @@ void voicePageUpdate(s32 status, s32 statusBits) {
     s32 entry;
     void *monitorBuffer;
 
-    helpBarTextSet(messageTextGet(page->tableMode != 0 ? 0x1C1 : 8));
-    if (page->tableMode == 0) {
-        pagedTableAnimateSlots(&page->table);
+    helpBarTextSet(messageTextGet(page->lists[0].mode != 0 ? 0x1C1 : 8));
+    if (page->lists[0].mode == 0) {
+        pagedTableAnimateSlots(&page->lists[0].table);
         if (status < 0) {
             saveLoadMenuSetPage(SAVE_LOAD_PAGE_MAIN);
         } else {
-            entry = (s32) pagedTableGetCurrentEntry(&page->table);
+            entry = (s32) pagedTableGetCurrentEntry(&page->lists[0].table);
             sheetSetIndex(messageTextGet(entry + 0x1A4));
             if (statusHeaderIsReadyMode20()) {
                 switch (entry) {
@@ -3667,10 +3783,10 @@ void voicePageUpdate(s32 status, s32 statusBits) {
             }
         }
     } else if (statusHeaderIsReadyMode20() || statusHeaderIsReadyMode40()) {
-        page->tableMode = 0;
+        page->lists[0].mode = 0;
         setSteppedTarget(&page->alpha, 0);
         sceneMcStateSetupRequest(0x17, 0);
-        sceneSetActiveRecord(&page->table);
+        sceneSetActiveRecord(&page->lists[0].table);
         seVoiceStartDefault(8);
     }
     stepValueTowardTarget(&page->alpha);
@@ -3683,7 +3799,7 @@ void seVoiceDrawAlpha(s32 rawAlpha) {
     fontAlpha = rawAlpha & 0xFF;
     voice = &gSaveLoadMenuStorage->pages[SAVE_LOAD_PAGE_VOICE];
     xglFontSetAlphaScale(((fontAlpha * (0x80 - voice->alpha.level)) >> 7) & 0xFF);
-    optionListDraw(0x30, 0x30, &voice->table, 0);
+    optionListDraw(0x30, 0x30, &voice->lists[0].table, 0);
     xglFontSetAlphaScale(fontAlpha);
 }
 
@@ -3782,22 +3898,25 @@ void saveLoadMenuUpdate(void) {
     }
     if (menu->voiceControlBits & SAVE_LOAD_CONTROL_MAIN_KEYS) {
         if (getStatusHeader()->pressed & PAD_L2) {
-            pagedTableStepCursorUnmasked(&gSaveLoadMenuStorage->pages[SAVE_LOAD_PAGE_MAIN].table, -1,
+            pagedTableStepCursorUnmasked(&gSaveLoadMenuStorage->pages[SAVE_LOAD_PAGE_MAIN].lists[0].table, -1,
                                          PAGED_TABLE_KEY_FIXED_FRAME | PAGED_TABLE_KEY_DISABLED);
-            func_00227450((s32) pagedTableGetCurrentEntry(&gSaveLoadMenuStorage->pages[SAVE_LOAD_PAGE_MAIN].table) + 1);
+            saveLoadMenuSwitchPage(
+                (s32) pagedTableGetCurrentEntry(&gSaveLoadMenuStorage->pages[SAVE_LOAD_PAGE_MAIN].lists[0].table) + 1);
             seVoiceStartDefault(6);
         }
         if (getStatusHeader()->pressed & PAD_R2) {
-            pagedTableStepCursorUnmasked(&gSaveLoadMenuStorage->pages[SAVE_LOAD_PAGE_MAIN].table, 1,
+            pagedTableStepCursorUnmasked(&gSaveLoadMenuStorage->pages[SAVE_LOAD_PAGE_MAIN].lists[0].table, 1,
                                          PAGED_TABLE_KEY_FIXED_FRAME | PAGED_TABLE_KEY_DISABLED);
-            func_00227450((s32) pagedTableGetCurrentEntry(&gSaveLoadMenuStorage->pages[SAVE_LOAD_PAGE_MAIN].table) + 1);
+            saveLoadMenuSwitchPage(
+                (s32) pagedTableGetCurrentEntry(&gSaveLoadMenuStorage->pages[SAVE_LOAD_PAGE_MAIN].lists[0].table) + 1);
             seVoiceStartDefault(6);
         }
     }
     /* the gated main entry opens once a record is loaded and the font debug-print flag or unlock bit 0x2 is set */
     if (recordIsLoaded() && ((xglFontGetFlags() & FONT_STATE_DEBUG_PRINT) || (gBattleRosterTable.unlockFlags & 0x2))) {
         menu = gSaveLoadMenuStorage;
-        pagedTableKeyClear(&menu->pages[SAVE_LOAD_PAGE_MAIN].table, menu->gatedMainEntry, PAGED_TABLE_KEY_DISABLED);
+        pagedTableKeyClear(&menu->pages[SAVE_LOAD_PAGE_MAIN].lists[0].table, menu->gatedMainEntry,
+                           PAGED_TABLE_KEY_DISABLED);
     } else {
         /* read in both arms: a single read after the if compiles to a register copy */
         menu = gSaveLoadMenuStorage;

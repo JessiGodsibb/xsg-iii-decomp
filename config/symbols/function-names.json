@@ -4787,6 +4787,7 @@
       "0x00226958": "saveLoadMenuFree",
       "0x002269f8": "saveLoadMenuDraw",
       "0x00226f18": "saveLoadMenuSetPage",
+      "0x00227450": "saveLoadMenuSwitchPage",
       "0x002277e0": "mainPageUpdate",
       "0x00227a38": "mainPageDraw",
       "0x00227b60": "equipPageFillDetail",
