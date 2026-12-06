@@ -45,7 +45,7 @@
 /* One list of a page, 0x44 bytes: the table, the fade level and the mode byte its drawing uses. */
 typedef struct SaveLoadList {
     PagedTable table;               /* +0x00 */
-    SteppedValue fade;              /* +0x3C: alpha of table (the detail list's also of the page's sheet) */
+    SteppedValue fade;              /* +0x3C: alpha of table; for lists[1] also of the page's sheet */
     u8 mode;                        /* +0x40: 0 = table is not animated or drawn; 1, 2 (3 for the detail list) pick
                                        the form the draw callback draws */
 } SaveLoadList;

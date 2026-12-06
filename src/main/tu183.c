@@ -103,6 +103,7 @@ static inline void tableSetFlags(PagedTable *table, s32 flags) {
 static inline void tableClearFlags(PagedTable *table, s32 flags) {
     table->flags &= ~flags;
 }
+
 void sceneSetSwapTargets(s32 shouldSwap) {
     SaveLoadMenu *menu = gSaveLoadMenuStorage;
     s16 primaryTarget;
@@ -519,7 +520,7 @@ void saveLoadMenuInit(s32 startOptions) {
     if (startOptions & 0xC) {
         /* called as returning nothing, as above */
         ((void (*)(PagedTable *, s32)) pagedTableSeek)(&gSaveLoadMenuStorage->pages[SAVE_LOAD_PAGE_MAIN].lists[0].table,
-                                                       startCursor & 0xFFFF);
+                                                        startCursor & 0xFFFF);
         if (startOptions & 4) {
             gSaveLoadMenuStorage->messageDraw = sceneShowMsgPair167;
             sceneSetActiveRecord(0);
@@ -932,6 +933,7 @@ void saveLoadMenuSwitchPage(s32 page) {
         default:
             saveLoadMenuSetPage(page);
             break;
+        /* one body shared with default reorders the last blocks of the switch (11 instructions out of place) */
         case 8:
             saveLoadMenuSetPage(page);
             break;
@@ -1611,7 +1613,7 @@ void equipPageSetStep(s32 step) {
         page->roster = gSaveLoadMenuStorage->activeMode & 1;
         setSteppedTarget(&gSaveLoadMenuStorage->colorScaleStep, 0x40);
         tableSetFlags(&gSaveLoadMenuStorage->rosterTable[gSaveLoadMenuStorage->swapTargets],
-                           PAGED_TABLE_CURSOR_UNLIT);
+                      PAGED_TABLE_CURSOR_UNLIT);
         pagedTableSetPageSizes(&page->lists[0].table, 4, 0);
         for (i = 0; i < 2; i++) {
             if (gSaveLoadMenuStorage->requestedMode) {
@@ -1769,8 +1771,7 @@ void equipPageSetStep(s32 step) {
         setSteppedTarget(&gSaveLoadMenuStorage->inventoryFade, 0x80);
         page->lists[1].mode = 0;
         inventoryTableBuild(inventoryTable, page->choice == 2, gSaveLoadMenuStorage->requestedMode);
-        /* menu is read again after each call and serves the stores up to the first byte store; with menu for every
-           store the later reloads of gSaveLoadMenuStorage go, with no menu the block is loaded again after the guard */
+        /* menu is reloaded after each call: menu at every store drops reloads, no menu adds one after the guard */
         menu = gSaveLoadMenuStorage;
         pagedTableKeyClear(&menu->inventoryTable, menu->inventoryTable.cursor, PAGED_TABLE_KEY_DIMMED);
         if (page->previousStep == 1) {
@@ -1801,7 +1802,7 @@ void equipPageSetStep(s32 step) {
         sceneMcStateSetupRequest(0x17, 0);
         sheetSetIndex(messageTextGet(gSaveLoadMenuStorage->swapTargets + 0x38B));
         tableClearFlags(&gSaveLoadMenuStorage->rosterTable[gSaveLoadMenuStorage->swapTargets],
-                             PAGED_TABLE_CURSOR_UNLIT);
+                        PAGED_TABLE_CURSOR_UNLIT);
         sceneSetActiveRecord(&gSaveLoadMenuStorage->rosterTable[gSaveLoadMenuStorage->swapTargets]);
         setSteppedTarget(&gSaveLoadMenuStorage->inventoryFade, 0x80);
         break;
@@ -2230,6 +2231,7 @@ void statusPageListBuild(s32 listKind) {
     s32 fixedKey;
 
     switch (listKind) {
+    /* list kind 0 and any other: a case 0 label next to default changes the switch dispatch */
     default:
         for (i = 0; i < 5; i++) {
             pagedTableSetEntry(detailTable, entryCount++, (void *) (page->roster ? i + 5 : i), 2);
@@ -2259,7 +2261,7 @@ void statusPageListBuild(s32 listKind) {
         stats = unitGetValueById(character);
         for (i = 1; i < 0x3D; i++) {
             group = battleGroupEntryGet(i);
-            if (group && group->entries[character - 1].kind == GROUP_KIND_EXP_FLAG
+            if (group != 0 && group->entries[character - 1].kind == GROUP_KIND_EXP_FLAG
                 && i <= stats->expLevel) {
                 pagedTableSetEntry(detailTable, entryCount++, (void *) (s32) group->entries[character - 1].id,
                                    PAGED_TABLE_KEY_FIXED_FRAME | 2);
@@ -2318,8 +2320,8 @@ void statusPageListBuild(s32 listKind) {
         page->sheet.originY = CELL_GS_Y(0x4B);
         page->sheet.columns = 1;
         page->sheet.rows = 0xD;
-        page->sheet.cellWidthA = 0x20 << 4;
-        page->sheet.cellWidthB = 0xB0 << 4;
+        page->sheet.cellWidthA = 0x200;
+        page->sheet.cellWidthB = 0xB00;
         page->sheet.cellWidthC = 0;
         page->sheet.valueColumn = 0;
         page->sheet.title = 0;
@@ -2329,8 +2331,8 @@ void statusPageListBuild(s32 listKind) {
         page->sheet.originY = CELL_GS_Y(0x5E);
         page->sheet.columns = 1;
         page->sheet.rows = 0xC;
-        page->sheet.cellWidthA = 0xB0 << 4;
-        page->sheet.cellWidthB = 0x20 << 4;
+        page->sheet.cellWidthA = 0xB00;
+        page->sheet.cellWidthB = 0x200;
         page->sheet.valueColumn = 2;
         page->sheet.cellWidthC = 0;
         page->sheet.title = 0;
@@ -2340,7 +2342,7 @@ void statusPageListBuild(s32 listKind) {
         page->sheet.originY = CELL_GS_Y(0x4B);
         page->sheet.columns = 1;
         page->sheet.rows = 0xD;
-        page->sheet.cellWidthA = 0xD0 << 4;
+        page->sheet.cellWidthA = 0xD00;
         page->sheet.cellWidthB = 0;
         page->sheet.cellWidthC = 0;
         page->sheet.valueColumn = 0;
