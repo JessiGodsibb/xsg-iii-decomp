@@ -1620,7 +1620,28 @@ s32 statusPageCanConfirm(void) {
     return canConfirm;
 }
 
-INCLUDE_ASM("asm/main/nonmatchings/tu183", func_0022A888);
+/* 1 when one of the learn groups 1..0x3C gives character 1..12 the entry (kind, id). */
+s32 learnGroupHasEntry(s32 character, s32 kind, s32 id) {
+    s32 groupNumber;
+    LearnGroup *group;
+
+    if (character != 0 && character < 13) {
+        character--;
+        groupNumber = 1;
+        /* Entered at the test: a plain for loop is rotated and drops the branch to the test. */
+        switch (0) {
+            do {
+                group = battleGroupEntryGet(groupNumber);
+                if (group != 0 && group->entries[character].kind == kind && group->entries[character].id == id) {
+                    return 1;
+                }
+                groupNumber++;
+            case 0:;
+            } while (groupNumber < 0x3D);
+        }
+    }
+    return 0;
+}
 
 /* Fills page 5's detail list with what the selected roster entry has of one list kind, keeps the detail cursor and
    lays out the frame sheet of the list. */
@@ -1653,7 +1674,7 @@ void statusPageListBuild(s32 listKind) {
             fixedKey = baseKey | PAGED_TABLE_KEY_FIXED_FRAME;
             if (slotFlagIsSet(character, i)) {
                 pagedTableSetEntry(detailTable, entryCount++, (void *) i,
-                                   func_0022A888(character, GROUP_KIND_SLOT_FLAG, i) == 0 ? baseKey : fixedKey);
+                                   learnGroupHasEntry(character, GROUP_KIND_SLOT_FLAG, i) == 0 ? baseKey : fixedKey);
             }
         }
         break;
@@ -1663,7 +1684,7 @@ void statusPageListBuild(s32 listKind) {
             fixedKey = baseKey | PAGED_TABLE_KEY_FIXED_FRAME;
             if (battleItemFlagIsSet(character, i)) {
                 pagedTableSetEntry(detailTable, entryCount++, (void *) i,
-                                   func_0022A888(character, GROUP_KIND_ITEM_FLAG, i) == 0 ? baseKey : fixedKey);
+                                   learnGroupHasEntry(character, GROUP_KIND_ITEM_FLAG, i) == 0 ? baseKey : fixedKey);
             }
         }
         break;
@@ -1696,7 +1717,7 @@ void statusPageListBuild(s32 listKind) {
             fixedKey = baseKey | PAGED_TABLE_KEY_FIXED_FRAME;
             if (battleActionKeyIsHeld(character, i)) {
                 pagedTableSetEntry(detailTable, entryCount++, (void *) i,
-                                   func_0022A888(character, GROUP_KIND_ACTION_KEY, i) == 0 ? baseKey : fixedKey);
+                                   learnGroupHasEntry(character, GROUP_KIND_ACTION_KEY, i) == 0 ? baseKey : fixedKey);
             }
         }
         break;

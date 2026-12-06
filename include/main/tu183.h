@@ -161,8 +161,8 @@ extern s8 gSeStartInProgress;
 /* 0x0022A490 */ void equipPageDraw(s32 rawAlpha);
 /* 1 when page 5's selection can be confirmed (list kind of selectedEntry, choice 0) */
 /* 0x0022A810 */ s32 statusPageCanConfirm(void);
-/* 1 when one record 1..0x3C holds the pair (kind, id) for character 1..12: statusPageEntryFind */
-/* 0x0022A888 */ s32 func_0022A888(s32 character, s32 kind, s32 id);
+/* 1 when one of the learn groups 1..0x3C gives character 1..12 the entry (kind, id) */
+/* 0x0022A888 */ s32 learnGroupHasEntry(s32 character, s32 kind, s32 id);
 /* fills pages[5].detailTable for a gStatusPageListKinds kind */
 /* 0x0022A928 */ void statusPageListBuild(s32 listKind);
 /* SaveLoadPageUpdate of page 5 */

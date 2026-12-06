@@ -4799,6 +4799,7 @@
       "0x00229828": "equipPageDrawPanel",
       "0x0022a490": "equipPageDraw",
       "0x0022a810": "statusPageCanConfirm",
+      "0x0022a888": "learnGroupHasEntry",
       "0x0022a928": "statusPageListBuild",
       "0x0022ae58": "statusPageUpdate",
       "0x0022b3a0": "statusPageSetStep",
