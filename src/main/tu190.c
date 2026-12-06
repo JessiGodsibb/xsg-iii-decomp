@@ -1,6 +1,7 @@
 #include "common.h"
 
 #include "gs.h"
+#include "main/tu190.h"
 #include "main/tu191.h"
 #include "main/xgl_direct_queue.h"
 typedef signed char s8;

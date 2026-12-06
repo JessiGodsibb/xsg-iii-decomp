@@ -6,7 +6,6 @@
 
 void xglFontSetColorScale(u8 colorScale);
 u8 statusByte1Get(void);
-void fontDrawPanelFrame(ScreenPoint *pos, u16 offsetX, u16 offsetY);
 
 /* Draws the entries of a PagedTable as a centred row of cells at (x, y), the left and right arrows beside it
    and one panel frame per entry, tinted by the entry's slot byte. */

@@ -17,6 +17,7 @@
 #include "main/tu175.h"
 #include "main/tu158.h"
 #include "main/tu188.h"
+#include "main/tu190.h"
 
 void fontDrawRotatedSpriteU232(ScreenPoint *pos, s32 cornerIndex, s32 offsetX, s32 offsetY);
 
@@ -1204,7 +1205,6 @@ void xglFontSetColorScale(u8 colorScale);
 u32 colorBlendAverageAlpha(u32 colorA, u32 colorB, int alpha);
 u8 statusByte0Get(void);
 u8 statusByte1Get(void);
-void glyphDrawByCode(s32 drawTarget, s32 glyphCode);
 void xglFontPrintExtendedColor(s32 r, s32 g, s32 b);
 void xglFontPrintEscapeByte(s32 value);
 void xglFontSetColor(s32 r, s32 g, s32 b);
@@ -1434,7 +1434,7 @@ void seVoicePanelDraw(s32 alpha) {
                                 ((unsigned long long) 0x80 << 24));
             glyphEntry = (s32) pagedTableGetEntryAt(
                 &((SeVoiceFrameView *) gSeVoiceState)->characterTable, i);
-            glyphDrawByCode((s32) &glyphPos, glyphEntry);
+            glyphDrawByCode(&glyphPos, glyphEntry);
             glyphEntryAgain = (s32) pagedTableGetEntryAt(
                 &((SeVoiceFrameView *) gSeVoiceState)->characterTable, i);
             if (equipItemIsWorn(glyphEntryAgain, ((SeVoiceFrameView *) gSeVoiceState)->bitRowIndex,

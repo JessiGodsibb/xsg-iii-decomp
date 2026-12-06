@@ -16,4 +16,7 @@ void fontDrawRectOfCell(u16 x, u16 y, int cell);
 
 void fontDrawRotatedSpriteU160(ScreenPoint *pos, s32 cornerIndex, s32 offsetX, s32 offsetY);
 
+/* Draws a frame of textured panels around pos; the panel UVs are three atlas corners. */
+void fontDrawPanelFrame(ScreenPoint *pos, u16 offsetX, u16 offsetY);
+
 #endif /* INCLUDE_MAIN_TU191_H */
