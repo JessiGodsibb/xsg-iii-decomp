@@ -110,10 +110,6 @@ typedef struct ScreenOffset {
     u8 unmodeled_08[8];
 } ScreenOffset;
 
-extern f32 D_0054F3B8;
-extern f32 D_0054F3BC;
-extern f32 D_0054F3C0;
-extern f32 D_0054F3C4;
 void screenOffsetForSide(ScreenOffset *screenOffset, s32 side, f32 progress);
 void scratchTextureBatchEmit(TextureRef *textureRef, ScreenOffset *quadOrigin, f32 intensity, s32 sideParity, s32 colorMode);
 
@@ -133,7 +129,7 @@ void blendTweenDraw(BlendTween *tween) {
     f32 tailTravel;
     f32 tailLevel;
 
-    fadeRatio = clampedRatio(1.0f - tween->fadeLevel, D_0054F3B8, D_0054F3BC);
+    fadeRatio = clampedRatio(1.0f - tween->fadeLevel, 0.53f, 0.47f);
     if (fadeRatio == 0.0f) {
         return;
     }
@@ -146,8 +142,8 @@ void blendTweenDraw(BlendTween *tween) {
         return;
     }
     tailLevel = tween->tailLevel;
-    tailStart = D_0054F3C0;
-    tailTravel = D_0054F3C4;
+    tailStart = 0.6f;
+    tailTravel = 0.4f;
     firstWeight = clampedRatio(1.0f - tailLevel, tailStart, tailTravel);
     sideWeight[0] = firstWeight;
     if (tween->sideA == tween->sideB) {

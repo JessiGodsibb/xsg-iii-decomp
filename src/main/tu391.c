@@ -145,8 +145,7 @@ s32 sbNativeTableFlagMark(s32 vm) {
     return 1;
 }
 
-s32 D_004C83F8[] = { 0, 0 };
-
-s32 D_004C8400[] = { 0, 0, 0, 0 };
-
-u8 D_004C8410[] = { 0, 0, 0, 0 };
+/* D_004C8400 (+0x70, the global fade callback) and D_004C8410 (+0x80, the video mode bytes) are fields of
+   gRenderStateBlock (xgl_render.c). */
+extern s32 D_004C8400[];
+extern u8 D_004C8410[];

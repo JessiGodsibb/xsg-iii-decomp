@@ -6272,6 +6272,10 @@ def trim_scaffold_only_items(ctx, declared, c_refs, names_def, scaffold_function
 NOBITS_LAYOUT_SCHEMA = 'nobits-layout-proof/1'
 SHN_COMMON, SHN_MIPS_SCOMMON = 0xFFF2, 0xFF03
 NOBITS_COMMON_INPUTS = {'.sbss': '.scommon', '.bss': 'COMMON'}
+# The COMMON input names a NOBITS section may take: a small (-G) tentative
+# definition is SCOMMON whatever original section holds it, so an original
+# .bss item of <= -G bytes comes from `.scommon` too (data pass k, 2026-12-06).
+NOBITS_COMMON_INPUT_NAMES = {'.sbss': ('.scommon',), '.bss': ('COMMON', '.scommon')}
 
 
 def nobits_identity(original_symbols, items, name, address):
@@ -6358,7 +6362,7 @@ def nobits_layout_runs(root, unit, ctx, tu_id, source, obj, elf, sec, requested)
     csec = next((s for s in elf.sections if s.name == sec and s.size and s.type == 8), None)
     # The COMMON input is either the object's tentative definitions or, once
     # allocated by `ld -r -d`, a real NOBITS section of that name.
-    common_sec = next((s for s in elf.sections if s.name == NOBITS_COMMON_INPUTS[sec]
+    common_sec = next((s for s in elf.sections if s.name in NOBITS_COMMON_INPUT_NAMES[sec]
                        and s.size and s.type == 8), None)
     commons = [s for s in elf.symbols if s.name and (
         s.shndx in (SHN_COMMON, SHN_MIPS_SCOMMON)
@@ -6442,7 +6446,7 @@ def nobits_layout_runs(root, unit, ctx, tu_id, source, obj, elf, sec, requested)
                     part.get('credit', 'verified') != 'verified':
                 raise CarveError(f'{sec}: run {h8(lo)} spans do not tile it')
             input_sec = base_section_name(part['section'])
-            if input_sec not in (sec, NOBITS_COMMON_INPUTS[sec]):
+            if input_sec not in (sec,) + NOBITS_COMMON_INPUT_NAMES[sec]:
                 raise CarveError(f'{sec}: span input {part["section"]} is not {sec} or its COMMON input')
             if not in_tu(p_lo, p_hi):
                 raise CarveError(f'{sec}: span {h8(p_lo)}-{h8(p_hi)} escapes the TU\'s original {sec}')
@@ -6464,7 +6468,10 @@ def nobits_layout_runs(root, unit, ctx, tu_id, source, obj, elf, sec, requested)
                 raise CarveError(f'{sec}: spans name a {sec} input the object does not allocate')
             size, align = csec.size, max(1, csec.align)
         else:
-            if len(commons) != 1 or len(spans) != 1 or (common_sec is not None and commons[0].value):
+            # Several tentative definitions are accepted once `ld -r -d` has
+            # allocated them: each label is then checked at its own offset.
+            if (len(spans) != 1 or not commons or (common_sec is None and len(commons) != 1)
+                    or (common_sec is not None and min(c.value for c in commons) != 0)):
                 raise CarveError(f'{sec}: {input_sec} spans need exactly one tentative definition')
             if common_sec is not None:
                 size, align = common_sec.size, max(1, common_sec.align)
@@ -6490,11 +6497,12 @@ def nobits_layout_runs(root, unit, ctx, tu_id, source, obj, elf, sec, requested)
             raise CarveError(f'{sec}: a split {input_sec} input must start at offset 0')
         symbols = input_symbols(input_sec)
         for symbol in symbols:
-            owners = [r for r in spans if r['offset'] <= (0 if input_sec != sec else symbol.value) < r['end']]
+            at = symbol.value if (input_sec == sec or common_sec is not None) else 0
+            owners = [r for r in spans if r['offset'] <= at < r['end']]
             if len(owners) != 1:
                 raise CarveError(f'{sec}: {input_sec} label {symbol.name} lies in {len(owners)} spans')
             row = owners[0]
-            value = 0 if input_sec != sec else symbol.value
+            value = at
             size_ = extent(symbol)
             if value + size_ > row['end']:
                 raise CarveError(f'{sec}: {symbol.name} extends past its span')

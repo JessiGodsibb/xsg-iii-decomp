@@ -2104,3 +2104,7 @@ char decodeNumberFormat[4] = "%d";
 extern s32 D_006062A0[132];
 extern unsigned char gDecodeProgressStorage[96];
 
+/* .bss: the decode state block, the whole .bss of this file (0x006052A0..0x006069CC). D_006062A0,
+   gDecodeProgressStorage and D_00606510 are splat labels inside it, resolved by address; the code
+   reaches past gDecodeStateBlock + 0x1000 into them. */
+u8 gDecodeStateBlock[0x172C];

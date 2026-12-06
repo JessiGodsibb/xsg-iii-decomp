@@ -16,9 +16,9 @@ void effectListsClear(EffectLookupLists *effectLists) {
 }
 
 /* The format string "%s %s". */
-extern char gEffectRecordTable[];
 /* Scratch buffer of the script parser: the first word of a line at offset 0, its arguments further on. */
-extern char *gEffectScratchBase;
+extern char D_005A64B0[];
+char *gEffectScratchBase = D_005A64B0;
 /* newlib sscanf (identified from its code: it wraps the line in a read-only string FILE and calls __svfscanf_r). */
 s32 sscanf(const char *line, const char *format, ...);
 
@@ -34,15 +34,43 @@ typedef struct EffectCommandEntry {
     const char *name;
     void (*handler)(EffectLookupLists *effectLists, char *text);
 } EffectCommandEntry;
-extern EffectCommandEntry D_00537328[]; /* the command table, ended by a null name */
-extern char D_00550AA8[];               /* the format string "%s" */
+void func_001B7DE0(EffectLookupLists *effectLists, char *line);
+void effectListsAddPair(EffectLookupLists *table, char *line);
+void effectListsAddTriple(EffectLookupLists *effectLists, char *line);
+void effectListsAddKeyA(EffectLookupLists *table, char *line);
+void lookupListsAddMatch(EffectLookupLists *effectLists, char *line);
+void effectListsAddEffectIndex(EffectLookupLists *effectLists, char *line);
+void effectListsAddRecord(EffectLookupLists *effectLists, char *line);
+void effectListsAddKindRecord(EffectLookupLists *effectLists, char *line);
+
+/* The first five command names are the strings at 0x00550A80..0x00550AA0 of the neighbouring unit. */
+extern char D_00550AA0[];
+extern char D_00550A98[];
+extern char D_00550A90[];
+extern char D_00550A88[];
+extern char D_00550A80[];
+
+/* The command table, ended by a null name. */
+const EffectCommandEntry D_00537328[] = {
+    { D_00550AA0, func_001B7DE0 },
+    { D_00550A98, effectListsAddPair },
+    { D_00550A90, effectListsAddTriple },
+    { D_00550A88, effectListsAddKeyA },
+    { D_00550A80, lookupListsAddMatch },
+    { "effect", effectListsAddEffectIndex },
+    { "event", effectListsAddRecord },
+    { "mapse", effectListsAddKindRecord },
+    { 0, 0 }
+};
+
+const s8 D_00537388[] = "TDBERMG";
 
 /* Parses an effect command script: clears the lists, then splits text into lines (CR, LF or NUL terminated),
  * skipping empty lines and '#' comments, until a line starting with '$'. The first word of each line is read into
  * the scratch buffer and looked up in the command table; the matching handler gets the whole line. */
 s32 effectScriptParse(EffectLookupLists *effectLists, s32 key, char *text) {
     char *cursor;
-    EffectCommandEntry *entry;
+    const EffectCommandEntry *entry;
 
     memset(effectLists, 0, sizeof(EffectLookupLists));
     effectLists->effectKey = key;
@@ -63,7 +91,7 @@ s32 effectScriptParse(EffectLookupLists *effectLists, s32 key, char *text) {
         if (*text == '$') {
             break;
         }
-        sscanf(text, D_00550AA8, gEffectScratchBase);
+        sscanf(text, "%s", gEffectScratchBase);
         for (entry = D_00537328; entry->name != 0; entry++) {
             if (strcmp(gEffectScratchBase, entry->name) == 0) {
                 if (entry->handler != 0) {
@@ -78,9 +106,8 @@ s32 effectScriptParse(EffectLookupLists *effectLists, s32 key, char *text) {
 }
 
 /* "%s %c %s", the line shape of the mode line and of the effect kind line. */
-extern char D_00537390[];
 /* The seven mode characters; a digit '0'..'6' gives the mode index directly. */
-extern s8 D_00537388[];
+extern const s8 D_00537388[];
 #define EFFECT_MODE_COUNT 7
 /* The scratch buffer as the mode line and the effect kind line use it. */
 typedef struct EffectScratchLine {
@@ -101,7 +128,7 @@ void func_001B7DE0(EffectLookupLists *effectLists, char *line) {
     scratchSlot = &gEffectScratchBase;
     scratch = *scratchSlot;
     ((EffectScratchLine *) scratch)->index = -1;
-    sscanf(line, D_00537390, scratch, &modeChar, ((EffectScratchLine *) scratch)->recordName);
+    sscanf(line, "%s %c %s", scratch, &modeChar, ((EffectScratchLine *) scratch)->recordName);
     if ((u32)(modeChar - '0') < EFFECT_MODE_COUNT) {
         ((EffectScratchLine *) *scratchSlot)->index = (s8)modeChar - '0';
     } else {
@@ -131,7 +158,7 @@ void effectListsAddPair(EffectLookupLists *table, char *line) {
     char *buffer;
     s32 matchId;
 
-    sscanf(line, gEffectRecordTable, gEffectScratchBase, gEffectScratchBase + EFFECT_RECORD_BUFFER_OFFSET);
+    sscanf(line, "%s %s", gEffectScratchBase, gEffectScratchBase + EFFECT_RECORD_BUFFER_OFFSET);
     buffer = gEffectScratchBase + EFFECT_RECORD_BUFFER_OFFSET;
     if (table->pairCount >= COMMAND_KEY_PAIR_MAX) {
         return;
@@ -171,7 +198,6 @@ void effectListsAddPair(EffectLookupLists *table, char *line) {
     table->pairKeysB[table->pairCount - 1] = matchId;
 }
 
-extern char D_005373A8[]; /* the string "NULL" */
 
 /* Appends one (key, B, C) triple to the effect table, then resolves the follow-up keys of key tables 3/0
  * and 3/1. */
@@ -179,12 +205,12 @@ void effectListsAddTriple(EffectLookupLists *effectLists, char *line) {
     s32 key;
     char *buffer;
 
-    sscanf(line, gEffectRecordTable, gEffectScratchBase, gEffectScratchBase + EFFECT_RECORD_BUFFER_OFFSET);
+    sscanf(line, "%s %s", gEffectScratchBase, gEffectScratchBase + EFFECT_RECORD_BUFFER_OFFSET);
     if (effectLists->tripleCount >= COMMAND_KEY_TRIPLE_MAX) {
         return;
     }
     key = 0;
-    if (strcasecmp(gEffectScratchBase + EFFECT_RECORD_BUFFER_OFFSET, D_005373A8) != 0) {
+    if (strcasecmp(gEffectScratchBase + EFFECT_RECORD_BUFFER_OFFSET, "NULL") != 0) {
         key = func_001B6CA8(gEffectScratchBase + EFFECT_RECORD_BUFFER_OFFSET, EFFECT_KEY_TABLE(2, 5));
         if (key == 0) {
             return;
@@ -220,7 +246,7 @@ void effectListsAddTriple(EffectLookupLists *effectLists, char *line) {
 void effectListsAddKeyA(EffectLookupLists *table, char *line) {
     s32 matchId;
 
-    sscanf(line, gEffectRecordTable, gEffectScratchBase, gEffectScratchBase + EFFECT_RECORD_BUFFER_OFFSET);
+    sscanf(line, "%s %s", gEffectScratchBase, gEffectScratchBase + EFFECT_RECORD_BUFFER_OFFSET);
     if (table->listCountA < COMMAND_KEY_LIST_MAX) {
         if ((matchId = func_001B6CA8(gEffectScratchBase + EFFECT_RECORD_BUFFER_OFFSET, EFFECT_KEY_TABLE(2, 4))) != 0 ||
             (matchId = func_001B6CA8(gEffectScratchBase + EFFECT_RECORD_BUFFER_OFFSET, EFFECT_KEY_TABLE(2, 8))) != 0 ||
@@ -234,7 +260,7 @@ void effectListsAddKeyA(EffectLookupLists *table, char *line) {
 void lookupListsAddMatch(EffectLookupLists *effectLists, char *line) {
     s32 matchId;
 
-    sscanf(line, gEffectRecordTable, gEffectScratchBase, gEffectScratchBase + EFFECT_RECORD_BUFFER_OFFSET);
+    sscanf(line, "%s %s", gEffectScratchBase, gEffectScratchBase + EFFECT_RECORD_BUFFER_OFFSET);
     if (effectLists->matchIdCount < COMMAND_KEY_LIST_MAX &&
         ((matchId = func_001B6CA8(gEffectScratchBase + EFFECT_RECORD_BUFFER_OFFSET, EFFECT_KEY_TABLE(3, 0))) != 0 ||
          (matchId = func_001B6CA8(gEffectScratchBase + EFFECT_RECORD_BUFFER_OFFSET, EFFECT_KEY_TABLE(3, 1))) != 0)) {
@@ -248,7 +274,7 @@ s32 srsParseEffectFileName(void *dest);
 void effectListsAddEffectIndex(EffectLookupLists *effectLists, char *line) {
     s32 effectIndex;
 
-    sscanf(line, gEffectRecordTable, gEffectScratchBase, gEffectScratchBase + EFFECT_RECORD_BUFFER_OFFSET);
+    sscanf(line, "%s %s", gEffectScratchBase, gEffectScratchBase + EFFECT_RECORD_BUFFER_OFFSET);
     if (effectLists->effectIndexCount < COMMAND_KEY_LIST_MAX) {
         effectIndex = srsParseEffectFileName(gEffectScratchBase + EFFECT_RECORD_BUFFER_OFFSET);
         effectLists->effectIndexes[effectLists->effectIndexCount++] = effectIndex;
@@ -262,7 +288,7 @@ char *strncpy(char *destination, const char *source, s32 count);
 void effectListsAddRecord(EffectLookupLists *effectLists, char *line) {
     s32 recordCount;
 
-    sscanf(line, gEffectRecordTable, gEffectScratchBase, gEffectScratchBase + EFFECT_RECORD_BUFFER_OFFSET);
+    sscanf(line, "%s %s", gEffectScratchBase, gEffectScratchBase + EFFECT_RECORD_BUFFER_OFFSET);
     recordCount = effectLists->effectRecordCount;
     if (recordCount <= 0) {
         strncpy((char *)&effectLists->effectRecords[recordCount],
@@ -272,7 +298,7 @@ void effectListsAddRecord(EffectLookupLists *effectLists, char *line) {
 }
 
 /* The kind characters; the index of the one read is stored in EffectScratchLine.index. */
-extern s8 D_00550AB0[2]; /* "CL" */
+s8 D_00550AB0[2] = { 'C', 'L' }; /* "CL" */
 
 #define EFFECT_KIND_COUNT 2
 
@@ -290,7 +316,7 @@ void effectListsAddKindRecord(EffectLookupLists *effectLists, char *line) {
     scratchSlot = &gEffectScratchBase;
     scratch = *scratchSlot;
     ((EffectScratchLine *) scratch)->index = -1;
-    sscanf(line, D_00537390, scratch, &kindChar, ((EffectScratchLine *) scratch)->recordName);
+    sscanf(line, "%s %c %s", scratch, &kindChar, ((EffectScratchLine *) scratch)->recordName);
     for (i = 0; i < EFFECT_KIND_COUNT; i++) {
         if (kindChar == D_00550AB0[i]) {
             ((EffectScratchLine *) *scratchSlot)->index = i;

@@ -33,7 +33,6 @@ void effectSlotStart(EffectSlot *effectSlot, s32 effectKind)
   ((s32 (*)(s32 slotNumber)) rgDispModelGetActorId)(effectKind);
 }
 
-extern f32 D_0054F3A0;
 extern void *gCameraSourcePointers[];
 f32 xglAtan2(f32 y, f32 x);
 void xglProjectPointToScreen(f32 *x, f32 *y, Vector4 *point);
@@ -103,7 +102,7 @@ void effectSlotUpdate(EffectSlot *effectSlot) {
     xglStudioCameraPlaneOffset(&offsetVector, cosAngle * 0.25f, sinAngle * -0.25f);
     VuAddVector4(&anchoredPos, &offsetVector, &slotWorldPos);
     textStepSetPosition(effectStepBlock, &anchoredPos);
-    vec2Scale(scaledOffset, (f32 *) &effectSlot->unk_18[0x20 - 0x18], effectSlot->alpha * D_0054F3A0);
+    vec2Scale(scaledOffset, (f32 *) &effectSlot->unk_18[0x20 - 0x18], effectSlot->alpha * 0.016666668f);
     vec2Scale(halfScaledOffset, scaledOffset, 0.5f);
     xglStudioCameraPlaneOffset(&offsetVector, (halfScaledOffset[0] * cosAngle) - halfScaledOffset[0], scaledOffset[1] + 0.25f);
     VuAddVector4(&offsetVector, &anchoredPos, &offsetVector);

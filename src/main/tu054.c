@@ -9,16 +9,16 @@
 #define CD_READ_ALL_CHANNELS 3 /* unit value meaning "search channels 0..2" */
 
 extern void *memset(void *destination, int value, unsigned int count);
-extern struct CdFileRequest gXglCdReadQueue[3][64];
-extern int gXglCdReadQueueTail[3];
-extern int gXglCdReadQueueHead[3];
-extern int gXglCdReadQueuedCount[3];
+static struct CdFileRequest gXglCdReadQueue[3][64];
+static int gXglCdReadQueueTail[4];
+static int gXglCdReadQueueHead[4];
+static int gXglCdReadQueuedCount[4];
 
 void xglCdReadQueueClear(void) {
     memset(gXglCdReadQueue, 0, sizeof(gXglCdReadQueue));
-    memset(gXglCdReadQueueTail, 0, sizeof(gXglCdReadQueueTail));
-    memset(gXglCdReadQueueHead, 0, sizeof(gXglCdReadQueueHead));
-    memset(gXglCdReadQueuedCount, 0, sizeof(gXglCdReadQueuedCount));
+    memset(gXglCdReadQueueTail, 0, CD_READ_ALL_CHANNELS * sizeof(int));
+    memset(gXglCdReadQueueHead, 0, CD_READ_ALL_CHANNELS * sizeof(int));
+    memset(gXglCdReadQueuedCount, 0, CD_READ_ALL_CHANNELS * sizeof(int));
 }
 
 typedef int s32;
@@ -61,7 +61,6 @@ void *xglCdReadRecordAllocate(struct CdFileRequest *fileRequest) {
 
 /* Pumps the CD control loop while xglCdReadQueuedCount(channel) reports queued requests; debugPrint selects the
    on-screen debug line and sleep, otherwise the CD control thread runs. callback, if set, is called first. */
-extern char D_00550290[];
 void xglCdControlThread(void);
 s32 xglCdReadQueuedCount(s32 slot);
 
@@ -77,7 +76,7 @@ void xglCdWaitQueueDrain(s32 channel, s32 debugPrint, void (*callback)(s32)) {
             callback(remaining);
         }
         if (debugPrint != 0) {
-            xglFontDebugPrintf(0xF0, 0x20, D_00550290, remaining);
+            xglFontDebugPrintf(0xF0, 0x20, "%2d", remaining);
             xglSleep();
         } else {
             xglCdControlThread();
@@ -260,3 +259,9 @@ void func_001B6418(int event, int value, int tag) {
         xglCdReadQueueService();
     }
 }
+
+/* .bss, autobss: the uninitialized data of this file, in address order. */
+static struct CdFileRequest gXglCdReadQueue[3][64];
+static int gXglCdReadQueueTail[4];
+static int gXglCdReadQueueHead[4];
+static int gXglCdReadQueuedCount[4];

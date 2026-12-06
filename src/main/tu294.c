@@ -321,3 +321,6 @@ u8 gMovieFlagBlock = 4;
 s8 gMovieActive = 0;
 
 f32 gMovieFrameAlpha = 0.0f;
+
+/* .bss, autobss: the uninitialized data of this file, in address order. */
+unsigned char gMoviePathBuffer[72];

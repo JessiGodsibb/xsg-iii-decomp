@@ -420,3 +420,37 @@ void func_00190688(void)
         DisableDmac(xglDmaRecords[i].id);
     }
 }
+
+/* DMAC channel -> slot map, -1 until xglIntrInit fills it (volatile: read by the DMAC handlers). */
+volatile int xglDmaSlotMap[XGL_DMAC_CHANNELS] = {
+    -1, -1, -1, -1, -1, -1, -1, -1,
+    -1, -1, -1, -1, -1, -1, -1, -1,
+};
+
+/* INTC handler table: {handle, count, cause, handler}; the last record has cause -1. */
+XglIntrRecord xglIntcRecords[12] = {
+    { -1, 0, 0, xglIntcHandlerGs },
+    { -1, 0, 2, xglIntcHandlerVblankStart },
+    { -1, 0, 3, xglIntcHandlerVblankEnd },
+    { -1, 0, 4, xglIntcHandlerVif0 },
+    { -1, 0, 5, xglIntcHandlerVif1 },
+    { -1, 0, 6, xglIntcHandlerVu0 },
+    { -1, 0, 7, xglIntcHandlerVu1 },
+    { -1, 0, 8, xglIntcHandlerIpu },
+    { -1, 0, 9, xglIntcHandlerTimer0 },
+    { -1, 0, 10, xglIntcHandlerTimer1 },
+    { -1, 0, 0, xglIntcHandlerGs },
+    { -1, 0, -1, (int (*)(int cause))-1 },
+};
+
+/* DMAC handler table: {handle, count, channel, handler}; the last record has channel -1. */
+XglIntrRecord xglDmaRecords[8] = {
+    { -1, 0, 0, xglDmaHandlerVif0 },
+    { -1, 0, 1, xglDmaHandlerVif1 },
+    { -1, 0, 2, xglDmaHandlerGif },
+    { -1, 0, 3, xglDmaHandlerFromIpu },
+    { -1, 0, 4, xglDmaHandlerToIpu },
+    { -1, 0, 8, xglDmaHandlerFromSpr },
+    { -1, 0, 9, xglDmaHandlerToSpr },
+    { -1, 0, -1, (int (*)(int cause))-1 },
+};

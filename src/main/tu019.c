@@ -26,7 +26,6 @@ SoundSlot *func_0018E490(int soundSlotNumber)
 
 int sprintf(char *destination, const char *format, ...);
 /* "%08x.%08x": the location string of a sound file, its start sector and sector count in hex. */
-extern const char soundCdLocationFormat[];
 
 #define SOUND_PATH_SEPARATOR 0x5C /* backslash */
 #define SOUND_SECTOR_SIZE 0x800u
@@ -61,7 +60,7 @@ void func_0018E4C0(char *path, const char *dirName, const char *fileName, const 
     while ((*cursor++ = *src++) != 0) {
     }
     xglCdCheckFile(path, &position);
-    sprintf(path, soundCdLocationFormat, position.lbn,
+    sprintf(path, "%08x.%08x", position.lbn,
                   (position.stored_bytes + SOUND_SECTOR_SIZE - 1) / SOUND_SECTOR_SIZE);
 }
 

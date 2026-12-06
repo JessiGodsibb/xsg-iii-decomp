@@ -36,9 +36,7 @@ typedef signed char s8;
 
 typedef int s32;
 
-extern unsigned char gSeBankFileExt[];
 extern s32 D_004C7040[];
-extern unsigned char gSeBankDirName[];
 
 /* Ids below SOUND_RANGE_IDS take their channel range from the range set of the current song. */
 #define SOUND_RANGE_IDS 0x100
@@ -220,7 +218,7 @@ void seBankLoadNumbered(s32 id, const char *number) {
 
     soundStopChannel(id);
     if (number != 0) {
-        func_0018E4C0(name, gSeBankDirName, number, gSeBankFileExt);
+        func_0018E4C0(name, "dat", number, ".dat");
         func_001801C0(id, name, D_004C7040[0], 0x20000, 0, 0);
     }
 }
@@ -245,14 +243,13 @@ int seBankBusy(int id) {
 }
 
 void seVoiceStart(unsigned int voice, unsigned int volume, unsigned int pan);
-extern const char gSeMasterBankPath[];
 int xglCdReadFile(const char *name, void *buffer, int mode, void *notify);
 void seBankInstall(int id, void *bankAddress);
 void func_00180DD8(unsigned int a0, int a1);
 
 void seLoadMasterBank(void)
 {
-    xglCdReadFile(gSeMasterBankPath, (void *)0x01F00000, 0, 0);
+    xglCdReadFile("snd\\dat\\Master.dap", (void *)0x01F00000, 0, 0);
     seBankInstall(0, (void *)0x01F00000);
     func_00180DD8(0xA4000000, 0x600);
 }
@@ -317,7 +314,7 @@ void soundDriverNoop(void) {
  * its group (group 0: every cue channel). */
 #define SOUND_CUE_GROUP_SLOTS 0x40
 
-extern unsigned char soundCueGroupTable[SOUND_CUE_GROUP_SLOTS];
+extern unsigned char soundCueGroupTable[];
 
 #define SOUND_BANK_SONG_4 4
 
@@ -517,14 +514,12 @@ void soundSlotStartFile(int soundSlotNumber, const char *fileKey)
     }
 }
 
-extern unsigned char gSeAdxFileExt[];
-extern unsigned char gSeAdxDirName[];
 
 /* Formats the file key from the number and starts it on the slot index. */
 void soundSlotStartNumbered(int soundSlotNumber, const char *fileNumber) {
     s8 fileKey[0x100];
 
-    func_0018E4C0(fileKey, gSeAdxDirName, fileNumber, gSeAdxFileExt);
+    func_0018E4C0(fileKey, "adx", fileNumber, ".adx");
     soundSlotStartFile(soundSlotNumber, fileKey);
 }
 
@@ -561,7 +556,7 @@ void func_0018F2D0(int soundSlotNumber, const char *fileName, ...)
                 func_0015E568(soundSlot->driver_id, 1);
                 break;
             }
-            func_0018E4C0(key, gSeAdxDirName, fileName, gSeAdxFileExt);
+            func_0018E4C0(key, "adx", fileName, ".adx");
             func_0015E240(soundSlot->driver_id, key);
             while (*key++ != 0) {
             }
@@ -1008,7 +1003,7 @@ typedef struct SoundIopSetup {
 #define SOUND_SONG_NONE 0xFF
 /* The slot records of the record block. */
 
-extern unsigned char D_0089BF00[];
+static unsigned char D_0089BF00[18265];
 void func_00166B30(int value);
 void func_0015F8C8(int value);
 void func_0015DD88(void);
@@ -1065,3 +1060,58 @@ void func_0018FD58(void)
 }
 
 /* <<< CHUNK sound_driver */
+
+/* .data: the tables and the sound block (gSoundRecordBlock, 0x670 bytes at its splat label) in address order. */
+unsigned char soundSongRangeSet[8] = {
+    0, 1, 1, 2, 1, 0, 0, 0
+};
+
+unsigned char soundBankGroups[16] = {
+    7, 13, 14, 15, 16, 17, 18, 21,
+    0, 0, 0, 0, 0, 0, 0, 0
+};
+
+unsigned char soundCueGroupTable[56] = {
+    0, 1, 5, 1, 2, 2, 1, 1,
+    1, 2, 1, 0, 2, 2, 1, 2,
+    2, 2, 2, 4, 0, 0, 5, 3,
+    3, 3, 0, 3, 3, 3, 3, 0,
+    6, 6, 7, 7, 7, 7, 6, 7,
+    8, 9, 7, 10, 11, 11, 11, 11,
+    0, 12, 13, 0, 0, 0, 0, 0
+};
+
+/* The pair lists are rows of the xgl_jpeg table imm1_4 (the key/value pairs of each song). */
+extern u32 imm1_4[];
+
+SoundSongPair *soundSongPairLists[] = {
+    (SoundSongPair *) &imm1_4[24],
+    (SoundSongPair *) &imm1_4[70],
+    (SoundSongPair *) &imm1_4[96],
+    (SoundSongPair *) &imm1_4[148],
+    (SoundSongPair *) &imm1_4[122],
+    0,
+};
+
+SoundRecordBlock gSoundRecordBlock = { 0 };
+
+char D_004C76A8[1024] = { 0 };
+
+volatile int xglIntcSlotMap[12] = {
+    -1, -1, -1, -1, -1, -1, -1, -1,
+    -1, -1, -1, 0
+};
+
+/* .sdata: the timer accumulator of xgl_intc.c's VIF1 handler (used by other TUs). */
+int intrTimerActive = 0;
+
+int intrTimerStart = 0;
+
+int intrTimerAccum = 0;
+
+/* .bss, autobss: the uninitialized data of this file, in address order. */
+static unsigned char D_0089BF00[18265];
+u8 D_008A0659[423];
+u64 D_008A0800[8192];
+u64 D_008B0800[5856];
+u64 gIoRpcCallBlock[6];

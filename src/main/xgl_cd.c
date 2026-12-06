@@ -250,13 +250,16 @@ extern char xenosaga00FileName[16];
 extern char xenosaga10FileName[16];
 extern char xenosaga20FileName[16];
 extern char xglCdHostPathHead[32];
-extern int xglCdDeviceHandle;
-extern CdCompletionCallback *xglCdNotifyCallback;
-extern int xglCdReadTag;
-extern CdDriverState LW;
+static int xglCdDeviceHandle;
+static CdCompletionCallback * xglCdNotifyCallback;
+static int xglCdReadTag;
+static signed char xglClockRefreshCountdown;
+static unsigned char xglCdServiceActive;
+static unsigned char xglCdLoadedOverlay;
+static CdDriverState LW;
 /* The stream service state at 0x959CC0 (its list at +0x10 is the symbol xglCdStreamList). */
-extern CdStreamService xglCdStreamService;
-extern CdArchiveStorage xglCdArchiveSlots[4];
+static CdStreamService xglCdStreamService;
+static CdArchiveStorage xglCdArchiveSlots[4];
 void xglCdDefaultCallback(int event, int eventValue, int tag);
 void xglCdReset(void);
 int ADXF_StopNw(int handle);
@@ -278,7 +281,6 @@ int queue_next(void);
 #define CD_DEVICE_READ_DONE 3
 #define CD_DEVICE_READ_ERROR 4
 
-extern unsigned char xglCdServiceActive;
 int ADXF_GetNumReadSct(int handle);
 int ADXF_GetStat(int handle);
 void ADXM_ExecMain(void);
@@ -317,9 +319,8 @@ int printf(const char *format, ...);
 int ADXF_Seek(int handle, unsigned int lbn, int mode);
 int ADXF_ReadNw(int handle, int sectors, void *buffer);
 /* Unsized: the original addresses it absolutely, not through $gp. */
-extern signed char xglCdStreamsActive[];
+extern signed char xglCdStreamsActive[5];
 /* .rodata strings of the CD module (typed definitions of the extern declarations above). */
-extern const unsigned char xglCdDeviceName[16];
 extern const char xglCdReplacePathFormat[32];
 extern const char xglCdReplacedPathFormat[8];
 
@@ -444,16 +445,15 @@ void xglCdServiceRead(void)
 }
 
 /* Clears the busy byte xglCdServiceActive and stores the device handle from the table
- * at xglCdDeviceName in xglCdDeviceHandle. */
+ * at "CDV:DVD-ROM" in xglCdDeviceHandle. */
 void xglCdOpenDevice(void)
 {
     xglCdServiceActive = 0;
-    xglCdDeviceHandle = ADXF_Open(xglCdDeviceName, 0);
+    xglCdDeviceHandle = ADXF_Open("CDV:DVD-ROM", 0);
 }
 
 /* Small-data flag: a positive value means the clock was read already; the first
  * read stores 10 when the console reports 1. xglCdControlThread counts it down once per tick. */
-extern signed char xglClockRefreshCountdown;
 
 /* One tick of the CD service: counts the clock refresh down, starts the next queued read when its
  * delay runs out, serves an asynchronous read, and resets an unknown state to idle. */
@@ -489,7 +489,7 @@ int BCD2INT(unsigned char bcd)
 }
 
 /* The console's clock record: xglCdClockRecord holds the BCD fields read below. */
-extern unsigned char xglCdClockRecord[];
+static unsigned char xglCdClockRecord[8];
 int func_002F8588(unsigned char *clock_record);
 
 int xglClockReadBcd(XglClock *clock_time)
@@ -617,9 +617,6 @@ extern CdArchiveStorage D_0089B640;
 #define CD_CHECK_SHELL_OPEN (-2)
 #define CD_CHECK_NOT_READY (-3)
 
-extern char xglCdArchiveFileName10[];
-extern char xglCdArchiveFileName20[];
-extern char xglCdSystemCnfName[];
 int func_002F8320(void);
 int func_002F8260(void);
 int func_002F8648(int mode, int *tray_changed);
@@ -666,11 +663,11 @@ int xglCdDiskCheck(void)
         }
         LW.archive_init_active = 1;
         LW.disk_flags = 0;
-        archiveSize = xglCdGetFileSize(xglCdArchiveFileName10);
+        archiveSize = xglCdGetFileSize("x3.10");
         if (archiveSize > 0 && archiveSize <= CD_ARC_HEADER_RESERVE) {
             LW.disk_flags |= CD_DISC_FLAG_ARC10;
         }
-        archiveSize = xglCdGetFileSize(xglCdArchiveFileName20);
+        archiveSize = xglCdGetFileSize("x3.20");
         if (archiveSize > 0 && archiveSize <= CD_ARC_HEADER_RESERVE) {
             LW.disk_flags |= CD_DISC_FLAG_ARC20;
         }
@@ -682,7 +679,7 @@ int xglCdDiskCheck(void)
         while (xglCdServiceIfPending() != 0) {
         }
         LW.archive_init_active = 1;
-        xglCdReadFilePart(xglCdSystemCnfName, systemCnfText, 0, CD_NOTIFY_DUMMY, 0, CD_SECTOR_BYTES);
+        xglCdReadFilePart("system.cnf", systemCnfText, 0, CD_NOTIFY_DUMMY, 0, CD_SECTOR_BYTES);
         LW.archive_init_active = 0;
         while (*systemCnfText++ != '\\') {
         }
@@ -764,8 +761,10 @@ void xglCdSetReadTag(int readTag)
 #define CD_DIRECTORY_CACHE_SPLIT_1 50
 #define CD_DIRECTORY_CACHE_SPLIT_2 63
 #define CD_DIRECTORY_CACHE_UNUSED (-1)
+/* The original cache array holds 68 slots; the C loop above only clears the first 64. */
+#define CD_DIRECTORY_CACHE_STORAGE 68
 
-extern CdDirectoryCacheEntry xglCdDirectoryCache[CD_DIRECTORY_CACHE_ENTRIES];
+static CdDirectoryCacheEntry xglCdDirectoryCache[CD_DIRECTORY_CACHE_STORAGE];
 
 /* Clears the directory cache and points the archive slots at their parts of it. */
 void func_00187AB8(void)
@@ -926,7 +925,7 @@ const unsigned char *xglCdArcDirectoryWalk(const unsigned char *record, const ch
     return 0;
 }
 
-extern unsigned char xglCdArchiveTocBuffer[];
+static unsigned char xglCdArchiveTocBuffer[37504];
 /* Walks the directory records of an archive table for a backslash-separated path (see xglCdArcDirectoryWalk). */
 const unsigned char *xglCdArcDirectoryWalk(const unsigned char *record, const char *path);
 
@@ -1052,12 +1051,10 @@ int sceOpen(const char *path, int flags, ...);
 int func_002F71F0(CdFilePosition *position, char *buffer);
 extern char D_00551188[4];
 extern CdArchiveStorage D_0089B600;
-extern const char D_005401D0[32];
 /* Unsized: the original addresses these strings absolutely, not through $gp. */
-extern const char D_005401F0[];
-extern const char xglCdSlotZeroArchivePath[];
-extern const char xglCdSlotOneArchivePath[];
-extern const char xglCdSlotThreeArchivePath[];
+extern char xglCdSlotZeroArchivePath[];
+extern char xglCdSlotOneArchivePath[];
+extern char xglCdSlotThreeArchivePath[];
 
 /* Locates a file: in the archive slots first (the path then becomes the archive's own file name),
  * else by its name on the disc or the host. Fills the position record and returns it, or 0 when the
@@ -1077,9 +1074,9 @@ CdFilePosition *xglCdGetFilePos(CdFilePosition *position, const char *name, CdCo
     int fileSize;
 
     if (lookupPath[0] == 'd' && lookupPath[1] == 'a' && lookupPath[2] == 't' && lookupPath[3] == 'a' && lookupPath[4] == '\\') {
-        printf(D_005401D0, name);
+        printf("**** replace path [%s]->", name);
         name = lookupPath + CD_DATA_PREFIX_LENGTH;
-        printf(D_005401F0, name);
+        printf("[%s]\n", name);
     }
     position->readMedium = 0;
     if (name[0] != '\\') {
@@ -1485,7 +1482,7 @@ s8 *xglCdGetHddPathHead(void) {
     return D_00551188;
 }
 
-extern s32 xglCdHddPathTail;
+extern s32 xglCdHddPathTail[1];
 
 s32 *xglCdGetHddPathTail(void) {
     return &xglCdHddPathTail;
@@ -1542,7 +1539,6 @@ int xglCdSifLoadModule(const char *path, const char *moduleArgs)
 }
 
 /* The overlay number last loaded (gp-relative byte). */
-extern unsigned char xglCdLoadedOverlay;
 /* .data strings: "cdrom0:\\" and "OV00.OVL;1". */
 extern char xglCdOverlayPathHead[];
 extern char xglCdOverlayPathTail[];
@@ -1682,8 +1678,6 @@ unsigned char *xglCdArcInitSub2(unsigned char *archive_data)
     return cursor;
 }
 
-extern char xglCdArchiveFileName00[];
-extern char xglCdSlotThreeArchiveFileName[];
 void xglCdArcInit(void);
 
 void xglCdArcInit(void)
@@ -1695,20 +1689,20 @@ void xglCdArcInit(void)
     LW.archive_init_active = 1;
     func_00187AB8();
     archiveSlot = xglCdArchiveSlots;
-    if (xglCdArcInitSub1(&archiveSlot->archiveEntry, xglCdArchiveFileName00, tocCursor) != 0) {
+    if (xglCdArcInitSub1(&archiveSlot->archiveEntry, "x3.00", tocCursor) != 0) {
         tocCursor = xglCdArcInitSub2(tocCursor);
         do {
             archiveSlot = archiveSlot + 1;
         } while (0);
-        if (xglCdArcInitSub1(&archiveSlot->archiveEntry, xglCdArchiveFileName10, tocCursor) <= 0
-            && xglCdArcInitSub1(&archiveSlot->archiveEntry, xglCdArchiveFileName20, tocCursor) <= 0) {
+        if (xglCdArcInitSub1(&archiveSlot->archiveEntry, "x3.10", tocCursor) <= 0
+            && xglCdArcInitSub1(&archiveSlot->archiveEntry, "x3.20", tocCursor) <= 0) {
             archiveSlot->archiveEntry.readMedium = CD_SOURCE_UNUSED;
             tocCursor[0] = 0;
             tocCursor[1] = 0;
         }
         tocCursor = xglCdArcInitSub2(tocCursor);
         do {
-            if (xglCdArcInitSub1(&D_0089B640.archiveEntry, xglCdSlotThreeArchiveFileName, tocCursor) <= 0) {
+            if (xglCdArcInitSub1(&D_0089B640.archiveEntry, "d.00", tocCursor) <= 0) {
                 D_0089B640.archiveEntry.readMedium = CD_SOURCE_UNUSED;
                 tocCursor[0] = 0;
                 tocCursor[1] = 0;
@@ -1768,9 +1762,81 @@ void xglCdInitial(void)
     xglCdArchiveSlots[1].archiveEntry.readMedium = CD_SOURCE_UNUSED;
     xglCdArchiveSlots[2].archiveEntry.readMedium = CD_SOURCE_UNUSED;
     xglCdArchiveSlots[3].archiveEntry.readMedium = CD_SOURCE_UNUSED;
-    xglCdReadFile(xglCdSystemCnfName, tocBufferCursor, 0, CD_NOTIFY_DUMMY);
+    xglCdReadFile("system.cnf", tocBufferCursor, 0, CD_NOTIFY_DUMMY);
     for (remaining = 79; remaining >= 0; remaining--) {
         *tocCopyCursor++ = *tocBufferCursor++;
     }
     xglCdArcInit();
 }
+
+/* .bss/.sbss, autobss: the uninitialized data of this file, in address order. */
+static int xglCdDeviceHandle;
+static CdCompletionCallback * xglCdNotifyCallback;
+static int xglCdReadTag;
+static signed char xglClockRefreshCountdown;
+static unsigned char xglCdServiceActive;
+static unsigned char xglCdLoadedOverlay;
+static unsigned char xglCdArchiveTocBuffer[37504];
+u64 D_00870800[3141];
+u64 D_00876A28[999];
+u8 D_00878960[3249];
+static u8 D_00879611[28724];
+u8 D_00880645[443];
+u64 D_00880800[8192];
+u64 D_00890800[3504];
+static unsigned char xglCdClockRecord[8];
+/* LW is the whole 0x4040-byte driver work area (D_0089758C, xglCdStreamsActive and D_008975BD are labels
+   inside it); D_0089B600 and D_0089B640 are archive slots 1 and 3. */
+static CdDriverState LW;
+static CdStreamService xglCdStreamService;
+static CdArchiveStorage xglCdArchiveSlots[4];
+static CdDirectoryCacheEntry xglCdDirectoryCache[CD_DIRECTORY_CACHE_STORAGE];
+
+/* Data of this file in address order: .data (path strings, the table, the TOC copy), .sdata (the HDD path cursor and tail). */
+unsigned short monthday[24] = {
+    31, 28, 31, 30, 31, 30, 31, 31,
+    30, 31, 30, 31, 0, 31, 59, 90,
+    120, 151, 181, 212, 243, 273, 304, 334
+};
+
+char xglCdSlotZeroArchivePath[8] = "x3.00";
+
+char xglCdSlotOneArchivePath[8] = "x3.10";
+
+char xglCdSlotThreeArchivePath[8] = "d.00";
+
+char xglCdIopModuleHead[16] = "cdrom0:\\IOP\\";
+
+char xglCdIopModuleTail[8] = ".IRX;1";
+
+char xglCdOverlayPathHead[16] = "cdrom0:\\";
+
+char xglCdOverlayPathTail[16] = "OV00.OVL;1";
+
+unsigned char xglCdTocCopy[168] = {
+    0, 0, 0, 0, 0, 0, 0, 0,
+    0, 0, 0, 0, 0, 0, 0, 0,
+    0, 0, 0, 0, 0, 0, 0, 0,
+    0, 0, 0, 0, 0, 0, 0, 0,
+    0, 0, 0, 0, 0, 0, 0, 0,
+    0, 0, 0, 0, 0, 0, 0, 0,
+    0, 0, 0, 0, 0, 0, 0, 0,
+    0, 0, 0, 0, 0, 0, 0, 0,
+    0, 0, 0, 0, 0, 0, 0, 0,
+    0, 0, 0, 0, 0, 0, 0, 0,
+    47, 66, 73, 83, 76, 80, 83, 45,
+    50, 57, 48, 48, 50, 88, 101, 110,
+    111, 0, 0, 0, 0, 0, 0, 0,
+    47, 66, 73, 83, 76, 80, 83, 45,
+    50, 57, 48, 48, 53, 88, 101, 110,
+    111, 0, 0, 0, 0, 0, 0, 0,
+    47, 66, 73, 83, 76, 80, 83, 45,
+    50, 53, 51, 53, 51, 0, 0, 0,
+    47, 66, 65, 83, 76, 85, 83, 45,
+    50, 48, 56, 57, 50, 88, 101, 110,
+    111, 50, 0, 0, 0, 0, 0, 0
+};
+
+char D_00551188[4] = { 0 };
+
+s32 xglCdHddPathTail[1] = { 0 };

@@ -2,7 +2,7 @@
 
 typedef int s32;
 
-extern s32 gMovieCurrentIndex;
+static s32 gMovieCurrentIndex;
 
 void movieResetCurrentIndex(void) {
     gMovieCurrentIndex = -1;
@@ -57,3 +57,6 @@ void followSlotsClear(void);
 void movieClearWorkBuffer(void) {
     followSlotsClear();
 }
+
+/* .sbss, autobss: the uninitialized data of this file, in address order. */
+static s32 gMovieCurrentIndex;

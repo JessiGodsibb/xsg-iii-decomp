@@ -96,10 +96,24 @@ void slotSetLevel(SlotRecord *levelSlot, f32 level);
 void slotSetPosition(SlotRecord *positionedSlot, f32 x, f32 y);
 extern s32 gSlotLayoutTableA[];
 extern s32 gSlotLayoutTableB[];
-extern f32 gSlotLevelScaleB;
-extern f32 gSlotLevelScaleA;
 SlotRecord D_005C25C0[3];
 void slotSetHomePosition(SlotRecord *slot, f32 x, f32 y);
+
+/* The global slot record at 0x005C4C90: the fourth record after the three slots of D_005C25C0. The words below are
+ * views of its fields, named by their original addresses (the words between them are unread record fields). */
+SlotRecord gFallbackSlotRecord[1];
+#define SLOT_RECORD_VIEW(type, offset) ((type *) ((u8 *) gFallbackSlotRecord + (offset)))
+#define D_005C4C98 SLOT_RECORD_VIEW(s32, 0x008)
+#define gLabelRecordBuffer SLOT_RECORD_VIEW(u8, 0x010)
+#define D_005C4DB4 SLOT_RECORD_VIEW(s32, 0x124)
+#define D_005C4DB8 SLOT_RECORD_VIEW(u8, 0x128)
+#define D_005C4DD4 SLOT_RECORD_VIEW(s32, 0x144)
+#define D_005C4DDC SLOT_RECORD_VIEW(s32, 0x14C)
+#define D_005C5940 SLOT_RECORD_VIEW(s32, 0xCB0)
+#define D_005C5948 SLOT_RECORD_VIEW(s32, 0xCB8)
+#define D_005C5950 SLOT_RECORD_VIEW(s32, 0xCC0)
+#define D_005C5958 SLOT_RECORD_VIEW(s32, 0xCC8)
+#define gPlaybackMode SLOT_RECORD_VIEW(u8, 0xCE0)
 
 void slotLayoutUpdate(s32 layoutIndex, s32 useSecondTable) {
     f32 layoutIndexFloat;
@@ -136,7 +150,7 @@ void slotLayoutUpdate(s32 layoutIndex, s32 useSecondTable) {
         if (pos_0 < min_0) {
             pos_0 = min_0;
         }
-        levelScale = gSlotLevelScaleB;
+        levelScale = 19.166666f;
         slotSetPosition(D_005C25C0, pos_0, (f32) gSlotLayoutTableB[1]);
         slotSetLevel(D_005C25C0, (layoutIndexFloat - 2.0f) * levelScale);
         min_1 = (f32) gSlotLayoutTableB[2];
@@ -165,7 +179,7 @@ void slotLayoutUpdate(s32 layoutIndex, s32 useSecondTable) {
     if (pos_0 < min_0) {
         pos_0 = min_0;
     }
-    levelScale = gSlotLevelScaleA;
+    levelScale = 19.166666f;
     slotSetHomePosition(D_005C25C0, pos_0, (f32) gSlotLayoutTableA[1]);
     slotSetLevel(D_005C25C0, (layoutIndexFloat - 2.0f) * levelScale);
     min_1 = (f32) gSlotLayoutTableA[2];
@@ -193,7 +207,6 @@ typedef struct FloatPair {
 } FloatPair;
 
 extern s32 gHudOffsetLimits[];
-extern f32 D_0054FA08;
 s32 hudSlotOffsetClamp(s32 index, FloatPair pair);
 s32 stateSlotStoreClamped(s32 index, s32 unclampedValue);
 
@@ -208,7 +221,7 @@ s32 sceneSlotPairsUpdate(s32 counter) {
 
     layoutTable = gHudOffsetLimits;
     counterFloat = (f32) counter;
-    counterScale = D_0054FA08;
+    counterScale = 19.166666f;
     pairs[0].x = counterFloat * 10.0f;
     pairs[1].x = (counterFloat - 2.0f) * 10.0f;
     pairs[2].x = (counterFloat - 4.0f) * 10.0f;
@@ -239,7 +252,7 @@ void stateTailClear(s32 state) {
     packStateA->tail[3] = 0;
 }
 
-extern s32 gSceneStateChanged;
+static s32 gSceneStateChanged;
 
 s32 counterGetValue(void) {
     return gSceneStateChanged;
@@ -396,7 +409,6 @@ void slotSystemReset(void) {
 }
 
 extern SlotCell D_005C3270[];
-static s32 D_005C5940[2];
 
 void slotSetWordA(s32 visibleSlotIndex, s32 storedWord) {
     if (visibleSlotIndex < 3) {
@@ -407,7 +419,6 @@ void slotSetWordA(s32 visibleSlotIndex, s32 storedWord) {
 }
 
 extern SlotCell D_005C25C8[];
-static s32 D_005C4C98[2];
 
 void slotSetWordB(s32 visibleSlotIndex, s32 storedWord) {
     if (visibleSlotIndex < 3) {
@@ -418,7 +429,6 @@ void slotSetWordB(s32 visibleSlotIndex, s32 storedWord) {
 }
 
 extern SlotRecord D_005C26E0[];
-extern SlotRecord gFallbackSlotRecord[];
 
 void slotSetPairA(s32 visibleSlotIndex, s32 pairFirst, s32 pairSecond)
 {
@@ -489,7 +499,6 @@ void slotSetPairB(s32 visibleSlotIndex, s32 pairFirst, s32 pairSecond)
 }
 
 extern SlotCell D_005C2704[];
-static s32 D_005C4DD4[2];
 
 void slotSetWordC(s32 visibleSlotIndex, s32 storedWord) {
     if (visibleSlotIndex < 3) {
@@ -500,7 +509,6 @@ void slotSetWordC(s32 visibleSlotIndex, s32 storedWord) {
 }
 
 extern SlotCell D_005C270C[];
-static s32 D_005C4DDC[265];
 
 void slotSetWordD(s32 visibleSlotIndex, s32 storedWord) {
     if (visibleSlotIndex < 3) {
@@ -511,7 +519,6 @@ void slotSetWordD(s32 visibleSlotIndex, s32 storedWord) {
 }
 
 extern SlotCell D_005C26E4[];
-extern s32 D_005C4DB4[];
 
 void slotSetWordE(s32 visibleSlotIndex, s32 storedWord) {
     if (visibleSlotIndex < 3) {
@@ -522,7 +529,6 @@ void slotSetWordE(s32 visibleSlotIndex, s32 storedWord) {
 }
 
 extern SlotCell D_005C3278[];
-static s32 D_005C5948[2];
 
 void slotSetWordMaskedF(s32 visibleSlotIndex, s32 storedWord) {
     s32 masked_value;
@@ -536,7 +542,6 @@ void slotSetWordMaskedF(s32 visibleSlotIndex, s32 storedWord) {
 }
 
 extern SlotCell D_005C3280[];
-static s32 D_005C5950[2];
 
 void slotSetWordG(s32 visibleSlotIndex, s32 storedWord) {
     if (visibleSlotIndex < 3) {
@@ -565,7 +570,6 @@ void slotSetStyleBytes(s32 visibleSlotIndex, u8 *styleSource) {
 }
 
 extern SlotCell D_005C3288[];
-static s32 D_005C5958[6];
 
 void slotSetWordH(s32 visibleSlotIndex, s32 storedWord) {
     if (visibleSlotIndex < 3) {
@@ -607,7 +611,6 @@ s32 slotGetWordA(s32 visibleSlotIndex) {
 }
 
 extern SlotRecord D_005C25D0[];
-static unsigned char gLabelRecordBuffer[276];
 s32 njStringLayoutAll();
 
 s32 slotQueryI(s32 visibleSlotIndex) {
@@ -650,8 +653,6 @@ void slotLayoutPlaceAll(s32 layoutMode) {
     }
 }
 
-extern f32 D_0054FA0C;
-extern f32 D_0054FA10;
 float xglSin(float angle);
 
 typedef struct SlotPlane {
@@ -787,11 +788,11 @@ typedef struct SlotRecordFourth {
 void hudSlotFourthUpdate(SlotRecordFourth *s);
 void fallbackSlotUpdate(s8 flag);
 
-/* Advances the pulse phase (gPulsePhase by D_0054FA0C, wrapped at D_0054FA10), updates the pulse level and
+/* Advances the pulse phase (gPulsePhase by 0.19634955f, wrapped at 6.2831855f), updates the pulse level and
    factor, then draws the three visible slots for drawMode 0 or 1. */
 void slotPulseUpdate(s32 drawMode) {
-    gPulsePhase += D_0054FA0C;
-    if (D_0054FA10 < gPulsePhase) {
+    gPulsePhase += 0.19634955f;
+    if (6.2831855f < gPulsePhase) {
         gPulsePhase = 0.0f;
     }
     gPlaneLevel = (s32) ((xglSin(gPulsePhase) + 1.0f) * 16.0f);
@@ -1668,7 +1669,6 @@ void labelRecordReset(void) {
     slot->resetHalf = 0;
 }
 
-static u8 gPlaybackMode[16];
 
 void playbackModeSet(s32 storedByte) {
     gPlaybackMode[0] = storedByte;
@@ -2656,11 +2656,6 @@ void fallbackSlotReset(void) {
     }
 }
 
-extern s32 D_005C4DB4[1];
-unsigned char D_005C4DB8[28];
-static s32 D_005C5200[338];
-static s32 D_005C5748[22];
-static s32 D_005C57A0[104];
 
 s32 gSlotLayoutTableA[24] = {
     248, 341, 248, 366, 248, 391, 109, 3,
@@ -7356,7 +7351,6 @@ typedef struct ScreenPoint {
     s32 y;
 } ScreenPoint;
 
-extern u8 D_005C4DB8[28];
 void xglMatrixRotZ(Matrix4 destination, Matrix4 source, f32 angle);
 void xglVectorMulMat(Vector4 *destination, Matrix4 matrix, Vector4 *source);
 void njPlaneSetMatrix(NjPlane *plane, void *source);
@@ -8015,3 +8009,6 @@ const char D_0053D7E0[40] = "\x0d" "\x00" "c:%02d,v:%02d, o:%02d, o2:%02d";
 const char D_0053D808[24] = "\x0d" "\x00" "X:[%02d]:%d,%d";
 
 extern s32 D_005D0670[12];
+
+/* .bss/.sbss, autobss: the uninitialized data of this file, in address order. */
+static s32 gSceneStateChanged;
