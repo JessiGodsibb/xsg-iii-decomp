@@ -2,6 +2,7 @@
 #include "main/battle_stats.h"
 #include "main/runtime.h"
 #include "main/sound_driver.h"
+#include "main/tu007.h"
 #include "main/tu158.h"
 #include "main/tu160.h"
 #include "main/tu162.h"
@@ -461,7 +462,7 @@ void func_002277E0(s32 status, s32 statusBits) {
             seVoiceStartDefault(7);
             gSaveLoadMenuStorage->startPending = 1;
         }
-        if (getStatusHeader()->pressed & 0x80) {
+        if (getStatusHeader()->pressed & PAD_SQUARE) {
             if (gSaveLoadMenuStorage->requestedMode == 0) {
                 if (gSaveLoadMenuStorage->voiceControlBits & 0x80) {
                     gSaveLoadMenuStorage->voiceControlBits &= ~0x80;
@@ -472,7 +473,7 @@ void func_002277E0(s32 status, s32 statusBits) {
             }
         }
         if (gSaveLoadMenuStorage->voiceControlBits & SAVE_LOAD_CONTROL_SYNOPSIS) {
-            if ((getStatusHeader()->pressed & 0x3) && !xglCdGetServicePending()) {
+            if ((getStatusHeader()->pressed & (PAD_L2 | PAD_R2)) && !xglCdGetServicePending()) {
                 D_004B4F8C[0] = saveStateIndexGet();
                 synopsisViewer(0);
             }
@@ -846,7 +847,7 @@ void func_002282C8(s32 status, s32 statusBits) {
                 page->selectedEntry = 0;
                 sceneMcStateSetupRequest(0x1F, 0);
             }
-        } else if (getStatusHeader()->pressed & 0x80) {
+        } else if (getStatusHeader()->pressed & PAD_SQUARE) {
             if (slot >= 2 && slot <= 4) {
                 page->selectedEntry = 1;
                 sceneMcStateSetupRequest(0x1F, 0);
@@ -915,7 +916,7 @@ void func_002282C8(s32 status, s32 statusBits) {
                 page->selectedEntry = 0;
                 sceneMcStateSetupRequest(0x1F, 0);
             }
-        } else if (getStatusHeader()->pressed & 0x80) {
+        } else if (getStatusHeader()->pressed & PAD_SQUARE) {
             if ((slot >= 2 && slot <= 4) || slot == 10) {
                 page->selectedEntry = 1;
                 sceneMcStateSetupRequest(0x1F, 0);
@@ -1201,7 +1202,6 @@ enum GroupEntryKind {
 INCLUDE_ASM("asm/main/nonmatchings/tu183", func_0022A928);
 
 /* REQUESTS s8 */
-#include "main/tu007.h"
 s32 statusHeaderIsReadyMode20(void);
 s32 statusHeaderIsReadyMode40(void);
 #define PAGED_TABLE_CURSOR_UNLIT 0x1 /* PagedTable.flags: the cursor slot fades out like the others */
@@ -1798,7 +1798,7 @@ void func_0022CBC0(s32 status, s32 statusBits) {
                 seVoiceStartDefault(3);
                 return;
             }
-            if (getStatusHeader()->pressed & 0x80) {
+            if (getStatusHeader()->pressed & PAD_SQUARE) {
                 seVoiceStartDefault(6);
                 func_0022D1C8(8);
                 return;
@@ -2378,7 +2378,236 @@ void func_0022E5D8(void) {
     }
 }
 
-INCLUDE_ASM("asm/main/nonmatchings/tu183", func_0022E740);
+/* REQUESTS k6 */
+#include "ov02/exp_record.h"
+s32 statusHeaderIsReadyMode20(void);
+s32 statusHeaderIsReadyMode40(void);
+void steppedObjectLower(CameraActor *actor);
+s32 recordIsLoaded(void);
+s32 skillBoardRowBitTest(s32 character, s32 page, s32 row, s32 column);
+u16 skillBoardNodeCostGet(s32 character, s32 page, s32 row, s32 column);
+void skillBoardNodeLearn(s32 character, s32 page, s32 row, s32 column);
+s32 skillBoardLastRowNodeTest(s32 character, s32 page);
+void skillBoardLastRowNodeLearn(s32 character, s32 page);
+
+/* One frame of the skill-board page: fades, the step's input (8 moves the board cursor, 9 picks a node, 10 runs the
+   Yes/No prompt, 12 plays the last-row animation) and the detail list fade while the cursor rests. */
+void func_0022E740(s32 status, s32 statusBits) {
+    SaveLoadPage *page = &gSaveLoadMenuStorage->pages[SAVE_LOAD_PAGE_SKILL_BOARD];
+    PagedTable *detailTable;
+    s32 roster;
+    s32 boardPage;
+    s32 boardRow;
+    s32 cursor;
+    s32 cost;
+    const char *text;
+
+    stepValueTowardTarget(&page->alpha);
+    stepValueTowardTarget(&page->detailFade);
+    if (page->tableMode != 0) {
+        pagedTableAnimateSlots(&page->table);
+    }
+    if (page->detailMode != 0) {
+        pagedTableAnimateSlots(&page->detailTable);
+    }
+    if (gSaveLoadMenuStorage->voiceControlBits & SAVE_LOAD_CONTROL_ROSTER_MOVED) {
+        if (page->step == 8 || page->step == 9) {
+            roster = page->roster;
+            gSaveLoadMenuStorage->cameraActor.character =
+                battleRosterEntryIdGet(gSaveLoadMenuStorage->rosterTable[roster].cursor, roster);
+            func_0022E5D8();
+        }
+    }
+    switch (page->step) {
+    case 2:
+    case 3:
+    case 4:
+    default:
+        if (status != 0) {
+            if (status > 0) {
+                func_0022EF20(8);
+            } else {
+                gSaveLoadMenuStorage->voiceControlBits &= ~0x80;
+                /* pointer form: rosterTable[page->roster].flags folds the offset into the load, swapping registers */
+                (gSaveLoadMenuStorage->rosterTable + page->roster)->flags |= 1;
+                func_00226F18(0);
+            }
+        } else if (statusHeaderIsReadyMode20()) {
+            func_0022EF20(7);
+        }
+        break;
+    case 8:
+        boardPage = gSaveLoadMenuStorage->cameraActor.page;
+        boardRow = gSaveLoadMenuStorage->cameraActor.row;
+        /* the board pages sit in a column 2, 0, 1, 3; up and down pick the neighbour, left and right step the row.
+           The tables are unsized: with [4] both share one stack slot */
+        if (getStatusHeader()->repeated & PAD_UP) {
+            s32 pageAbove[] = { 2, 0, 2, 1 };
+            boardPage = pageAbove[boardPage & 3];
+        } else if (getStatusHeader()->repeated & PAD_DOWN) {
+            s32 pageBelow[] = { 1, 3, 0, 3 };
+            boardPage = pageBelow[boardPage & 3];
+        }
+        if (getStatusHeader()->repeated & PAD_LEFT) {
+            boardRow--;
+        }
+        if (getStatusHeader()->repeated & PAD_RIGHT) {
+            boardRow++;
+        }
+        if (boardRow == 0) {
+            boardPage = 0;
+        }
+        if (getStatusHeader()->repeated & (PAD_UP | PAD_RIGHT | PAD_DOWN | PAD_LEFT)) {
+            if (skillBoardRowVisible(gSaveLoadMenuStorage->cameraActor.character, boardPage, boardRow)) {
+                if (gSaveLoadMenuStorage->cameraActor.page != boardPage ||
+                    gSaveLoadMenuStorage->cameraActor.row != boardRow) {
+                    seVoiceStartDefault(1);
+                }
+                gSaveLoadMenuStorage->cameraActor.page = boardPage;
+                gSaveLoadMenuStorage->cameraActor.row = boardRow;
+                func_0022E5D8();
+            }
+        }
+        tiSheetCopyTrailingField(&page->sheet, &page->detailTable);
+        if (getStatusHeader()->pressed & PAD_SQUARE) {
+            seVoiceStartDefault(6);
+            gSaveLoadMenuStorage->cameraActor.nodeListHidden ^= 1;
+            sceneMcStateSetupRequest(0x1F,
+                                     messageTextGet(gSaveLoadMenuStorage->cameraActor.nodeListHidden ? 0x2D : 0x26));
+        } else if (statusHeaderIsReadyMode20()) {
+            seVoiceStartDefault(2);
+            gSaveLoadMenuStorage->cameraActor.cursorLit = 0;
+            func_0022EF20(9);
+        } else if (statusHeaderIsReadyMode40()) {
+            seVoiceStartDefault(8);
+            steppedObjectLower(&gSaveLoadMenuStorage->cameraActor);
+            func_0022EF20(2);
+        }
+        break;
+    case 9:
+        tiSheetCopyTrailingField(&page->sheet, &page->detailTable);
+        if (getStatusHeader()->pressed & PAD_SQUARE) {
+            seVoiceStartDefault(6);
+            gSaveLoadMenuStorage->cameraActor.nodeListHidden ^= 1;
+            sceneMcStateSetupRequest(0x1F,
+                                     messageTextGet(gSaveLoadMenuStorage->cameraActor.nodeListHidden ? 0x2D : 0x26));
+        } else if (statusHeaderIsReadyMode20()) {
+            if (!skillBoardRowAvailable(gSaveLoadMenuStorage->cameraActor.character,
+                                        gSaveLoadMenuStorage->cameraActor.page,
+                                        gSaveLoadMenuStorage->cameraActor.row)) {
+                seVoiceStartDefault(3);
+            } else if (!skillBoardRowBitTest(gSaveLoadMenuStorage->cameraActor.character,
+                                             gSaveLoadMenuStorage->cameraActor.page,
+                                             gSaveLoadMenuStorage->cameraActor.row, page->detailTable.cursor)) {
+                cost = skillBoardNodeCostGet(gSaveLoadMenuStorage->cameraActor.character,
+                                             gSaveLoadMenuStorage->cameraActor.page,
+                                             gSaveLoadMenuStorage->cameraActor.row, page->detailTable.cursor);
+                if (expRecordGet(gSaveLoadMenuStorage->cameraActor.character)->expPoints < cost) {
+                    seVoiceStartDefault(3);
+                    page->selectedEntry = 0;
+                    func_0022EF20(11);
+                } else {
+                    seVoiceStartDefault(2);
+                    func_0022EF20(10);
+                }
+            }
+        } else if (status < 0) {
+            func_0022EF20(8);
+        }
+        break;
+    case 10:
+        if (choicePromptUpdate(&gSaveLoadMenuStorage->prompt, 1)) {
+            detailTable = &page->detailTable;
+            cursor = detailTable->cursor;
+            if (detailTable->capacity != 0) {
+                detailTable->entryKeys[cursor].flags &= ~PAGED_TABLE_KEY_DIMMED;
+            }
+            /* the cursor is read again here: passing the local drops the reload after the key store */
+            pagedTableSetSlotByte(detailTable, detailTable->cursor, 0x80);
+            if (gSaveLoadMenuStorage->prompt.state != 0) {
+                seVoiceStartDefault(8);
+                func_0022EF20(9);
+            } else {
+                seVoiceStartDefault(0x1E);
+                skillBoardNodeLearn(gSaveLoadMenuStorage->cameraActor.character,
+                                    gSaveLoadMenuStorage->cameraActor.page, gSaveLoadMenuStorage->cameraActor.row,
+                                    page->detailTable.cursor);
+                if (gSaveLoadMenuStorage->cameraActor.page < 2 &&
+                    !skillBoardLastRowNodeTest(gSaveLoadMenuStorage->cameraActor.character,
+                                               gSaveLoadMenuStorage->cameraActor.page) &&
+                    skillBoardRowAvailable(gSaveLoadMenuStorage->cameraActor.character,
+                                           gSaveLoadMenuStorage->cameraActor.page, 7)) {
+                    gSaveLoadMenuStorage->cameraActor.nodeListHidden = 0;
+                    skillBoardLastRowNodeLearn(gSaveLoadMenuStorage->cameraActor.character,
+                                               gSaveLoadMenuStorage->cameraActor.page);
+                    func_0022EF20(12);
+                } else {
+                    func_0022EF20(9);
+                }
+            }
+        }
+        break;
+    case 11:
+        if (statusHeaderIsReadyMode20() || statusHeaderIsReadyMode40()) {
+            seVoiceStartDefault(8);
+            func_0022EF20(9);
+        }
+        break;
+    case 12:
+        stepValueTowardTarget(&gSaveLoadMenuStorage->cameraActor.steppedValues[1]);
+        if (gSaveLoadMenuStorage->cameraActor.row != 7 &&
+            gSaveLoadMenuStorage->cameraActor.steppedValues[1].level >= 0x400) {
+            gSaveLoadMenuStorage->cameraActor.row = 7;
+            func_0022E5D8();
+            seVoiceStartDefault(0x1E);
+        }
+        if (gSaveLoadMenuStorage->cameraActor.steppedValues[1].level == 0x1000) {
+            if (statusHeaderIsReadyMode20() || statusHeaderIsReadyMode40()) {
+                seVoiceStartDefault(2);
+                func_0022EF20(9);
+            }
+        }
+        break;
+    case 5:
+        if (recordIsLoaded()) {
+            gSaveLoadMenuStorage->autoplayTick = 0x90;
+            func_0022EF20(8);
+        }
+        break;
+    case 6:
+        if (statusHeaderIsReadyMode20() || statusHeaderIsReadyMode40()) {
+            page->choice++;
+            text = messageTextGet(page->choice * 2 + 0x352);
+            seVoiceStartDefault(2);
+            if (text[0] == 'e' && text[1] == 0) {
+                gSaveLoadMenuStorage->voiceControlBits &= ~SAVE_LOAD_CONTROL_NO_EXIT;
+                func_0022EF20(8);
+            }
+        }
+        break;
+    case 7:
+        if (statusHeaderIsReadyMode20() || statusHeaderIsReadyMode40()) {
+            seVoiceStartDefault(8);
+            func_0022EF20(2);
+        }
+        break;
+    }
+    if (page->step == 8 || page->step == 9) {
+        if (getStatusHeader()->held != 0 ||
+            (gSaveLoadMenuStorage->cameraActor.nodeListHidden != 0 && page->step == 8)) {
+            page->tableFade.level = 0;
+            setSteppedValue(&page->detailFade, 0, 0);
+        } else if (page->detailFade.targetLevel == 0) {
+            page->tableFade.level++;
+            if (page->tableFade.level >= 0x5A) {
+                setSteppedValue(&page->detailFade, 0, 0x1E0);
+            }
+        }
+    }
+    if (page->step != 10) {
+        choicePromptUpdate(&gSaveLoadMenuStorage->prompt, 0);
+    }
+}
 
 /* REQUESTS s12 */
 void xglFontResetState(void);
@@ -2622,7 +2851,6 @@ void func_0022F498(s32 rawAlpha) {
 }
 
 /* REQUESTS s6 */
-#include "main/tu007.h"
 #include "main/tu051.h"
 s32 statusHeaderIsReadyMode20(void);
 s32 statusHeaderIsReadyMode40(void);
@@ -2731,7 +2959,7 @@ void seVoiceRestart(s32 status, s32 statusBits) {
     }
     gSaveLoadMenuStorage->voiceControlBits &= ~SAVE_LOAD_CONTROL_NO_EXIT;
     releaseStateBuffers();
-    if (getStatusHeader()->pressed & 0x10) {
+    if (getStatusHeader()->pressed & PAD_TRIANGLE) {
         gSaveLoadMenuStorage->startPending = 1;
         seVoiceStartDefault(7);
         return;
@@ -2764,7 +2992,7 @@ void seVoiceRefreshState(s32 status, s32 statusBits)
   }
   gSaveLoadMenuStorage->voiceControlBits &= ~SAVE_LOAD_CONTROL_NO_EXIT;
   seSystemShutdown();
-  if (getStatusHeader()->pressed & 0x10)
+  if (getStatusHeader()->pressed & PAD_TRIANGLE)
   {
     seVoiceStartDefault(7);
     gSaveLoadMenuStorage->startPending = 1;
