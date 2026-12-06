@@ -43,4 +43,20 @@ void setSteppedTarget(SteppedValue *stepped, s16 targetLevel);
 /* Moves the level one step toward the target level per frame and stops on it. */
 void stepValueTowardTarget(SteppedValue *stepped);
 
+/* Resets the completion callbacks, the pad status and the block status counter. */
+void completionBlockClear(void);
+/* Clears / sets bits of the low and high status masks the pad status is filtered with. */
+void clearStatusBits(s32 clearLowBits, s32 clearHighBits);
+void setStatusBits(s32 setLowBits, s32 setHighBits);
+/* 1 when only PAD_CIRCLE / only PAD_CROSS is pressed this frame and nothing was pressed the frame before. */
+s32 statusHeaderIsReadyMode20(void);
+s32 statusHeaderIsReadyMode40(void);
+/* 1 when L1, R1 and SELECT are held and START is pressed (the soft reset). */
+s32 statusHeaderTestFlags(void);
+/* Sends scratchpad command 0x0A with argument and exchanges the two swap words; swapWordsRestore exchanges them
+   back. */
+void swapWordsSendCommand(s32 argument);
+void swapWordsRestore(void);
+void statusBlockFrameUpdate(void);
+
 #endif /* INCLUDE_MAIN_TU160_H */

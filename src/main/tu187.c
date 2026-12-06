@@ -1093,7 +1093,6 @@ void seVoiceRecordTableDraw(s32 voiceSlot, s32 kindSlot, s32 index) {
 }
 
 void xglFontFlush(void);
-void xglFontSetDigitStep(s32 step);
 void fontQueueSpriteReset(void);
 void shardFieldUpdate(SeVoiceRecordsView *state);
 void seVoicePanelDraw(s32 alpha);

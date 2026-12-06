@@ -36,6 +36,8 @@ void xglFontDrawBoxBlend(FontRect *rect, int inset, u32 colour, u32 blendMode);
 /* Draws rect as a framed rectangle at overlay level `level` with the default overlay colour. */
 void xglFontDrawDefault(FontRect *rect, s32 level);
 
+/* Queues the test, Z buffer, ALPHA and RGBAQ state and one sprite, then resets the font colour index to 1. */
+void fontQueueSpriteReset(void);
 /* Same queue as fontQueueSpriteReset with another TEST record (ZTST 1, ALPHA 2 blend), an RGBAQ of 0 and one sprite. */
 void fontQueueSpriteBlack(void);
 

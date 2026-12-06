@@ -11,6 +11,10 @@ void xglFontQueueCursorSprite(u16 x, u16 y, s32 scale);
 /* Draws the level gauge at (x, y): gaugeLevel (0 to 40) sets the width of the bar, gaugeRow (0 or 1) its height
    offset. */
 void xglFontQueueLevelGauge(u16 x, u16 y, s32 gaugeLevel, s32 gaugeRow);
+/* Upper cap of the box frame at (x, y). */
+void xglFontQueueFrameCapUpper(s32 x, s32 y);
+/* Lower cap of the box frame at (x, y). */
+void xglFontQueueFrameCapLower(s32 x, s32 y);
 /* Red bar at (x, y) for the given row count: an upper cap, the rows and a lower cap. */
 void xglFontQueueBarRed(u16 x, u16 y, s32 barRows);
 /* Blue bar: the same layout as xglFontQueueBarRed in the blue colour state. */

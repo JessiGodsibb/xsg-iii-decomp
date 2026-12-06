@@ -22,4 +22,7 @@ void keyGuideUpdate(void);
    text for the 0x80 button. */
 void mcStateSetupRequest(s32 setupFlags, const char *buttonText);
 
+/* Moves the memory-card state to the entry at y. */
+void mcStateSeekEntry(s32 y);
+
 #endif /* INCLUDE_MAIN_TU175_H */

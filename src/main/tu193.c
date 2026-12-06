@@ -218,8 +218,6 @@ void setStreamActive(s32 enableStream) {
 }
 
 void *memPoolAlloc(s32 size);
-s32 bufferPointersRewind();
-s32 completionBlockClear();
 
 /* Allocates and zeroes the 0x7E3C0-byte stream state at gStreamPlayerBlock. Returns 1 on success. */
 s32 allocStreamState(void) {
@@ -389,7 +387,6 @@ typedef struct StreamWord {
 } StreamWord;
 
 void xglFontFlush(void);
-void xglFontSetDigitStep(s32);
 void fontQueueSpriteReset(void);
 void shardFieldUpdate(void *block);
 s32 colorModulateByte(u8 level, u8 flag);

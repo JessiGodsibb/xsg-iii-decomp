@@ -32,11 +32,14 @@
 #define SAVE_LOAD_CONTROL_ROSTER_KEYS 0x1       /* pad 0x4/0x8 move the cursor of rosterTable[swapTargets] */
 #define SAVE_LOAD_CONTROL_MAIN_KEYS 0x2         /* pad 0x1/0x2 step the main list and switch the page */
 #define SAVE_LOAD_CONTROL_NO_EXIT 0x4           /* pad 0x10 does not close the menu */
+#define SAVE_LOAD_CONTROL_ROSTER_MARKS 0x8      /* set by the item pages, cleared by page 6: roster bars draw with flags 3 */
 #define SAVE_LOAD_CONTROL_ROSTER_MOVED 0x10     /* cleared every frame, set when the roster cursor moved */
 #define SAVE_LOAD_CONTROL_ROSTER_LOCKED 0x20    /* sceneLockRosterEntries: roster ids 8..12 are skipped */
 #define SAVE_LOAD_CONTROL_PROMPT_OPEN 0x40      /* set while page 10 is current, cleared by every other page */
 #define SAVE_LOAD_CONTROL_AUTOPLAY 0x100        /* startOptions bit 0x2: autoplayTick runs */
-/* Bits 0x8, 0x80, 0x200 and 0x400 are read and written too; their roles are not settled. */
+#define SAVE_LOAD_CONTROL_SYNOPSIS 0x200        /* PAD_L2 / PAD_R2 on the main list opens synopsisViewer */
+#define SAVE_LOAD_CONTROL_ROSTER_ORDER_RETURN 0x400 /* page 6: cancel on the roster returns to step 1, not page 0 */
+/* Bit 0x80 is read and written too; its role is not settled. */
 
 /* One page of the menu, 0xB0 bytes: a short list and a long (detail) list, each with the fade level and the mode
    byte its drawing uses, the frame sheet of the detail list, the step of the page's own state machine and the two
@@ -151,7 +154,7 @@ extern s8 gSeStartInProgress;
 /* enters step 1..12 of page 4: equipPageSetStep */
 /* 0x00228E18 */ void func_00228E18(s32 step);
 /* draws an equip page: equipPageDrawPanel */
-/* 0x00229828 */ void func_00229828(s32 rawAlpha, SaveLoadPage *page, PagedTable *rosterTable,
+/* 0x00229828 */ void func_00229828(u8 rawAlpha, SaveLoadPage *page, PagedTable *rosterTable,
                                     BattleStats *savedStats);
 /* SaveLoadPageDraw of page 4: equipPageDraw */
 /* 0x0022A490 */ void func_0022A490(s32 rawAlpha);

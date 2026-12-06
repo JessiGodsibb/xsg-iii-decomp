@@ -1001,7 +1001,6 @@ void func_001BD450() {
     }
 }
 
-s32 func_001B9228();
 void func_001BD7B8(AlignedVector4 *restoredVector);
 extern const s32 D_00531348[];
 

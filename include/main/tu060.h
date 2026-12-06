@@ -52,4 +52,6 @@ int func_001B9590(int key);
 extern signed char gInventoryTable[];
 extern int gInventoryMoney;
 
+void func_001B9228(void);
+
 #endif

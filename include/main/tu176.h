@@ -73,7 +73,8 @@ typedef struct SaveGameHeader {
     u8 snapshotFlags;                                         /* +0x24: bit 1 set by battleRosterSnapshotTake */
     u8 port;                                                  /* +0x25 */
     u8 fileIndex;                                             /* +0x26 */
-    u8 unmodeled_27[0x2C - 0x27];                             /* +0x27 */
+    u8 menuCursors[3];                                        /* +0x27: main list, roster 0 and roster 1 cursors */
+    u8 unmodeled_2A[0x2C - 0x2A];                             /* +0x2A */
 } SaveGameHeader;
 
 /* 0xC-byte Yes/No choice prompt (choicePromptInit / clampedCounterInit, choicePromptUpdate, choicePromptDraw). The
@@ -157,5 +158,9 @@ void battleUpdateEntryKinds(s32 firstEntryId, s32 secondEntryId, s32 thirdEntryI
 s32 battleCurrentRosterIndexGet(void);
 void battleRosterHeaderPairSet(s32 firstGuestEntryId, s32 secondGuestEntryId);
 s32 battleRosterLinkedEntryIdGet(s32 entryId, s32 index);
+
+/* Sets the alpha of cell index of the frame sheet. */
+struct TiFrameSheet;
+void sheetFrameSetCellAlpha(struct TiFrameSheet *sheet, s32 index, u64 alpha);
 
 #endif /* INCLUDE_MAIN_TU176_H */

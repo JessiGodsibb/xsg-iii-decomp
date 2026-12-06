@@ -73,8 +73,6 @@ typedef struct StateBlockHandle {
 
 void budgetDisplaySetMode(s32 mode);
 void *memPoolAlloc(s32 size);
-s32 bufferPointersRewind();
-s32 completionBlockClear();
 s32 shardFieldInit(void *);
 s32 mcModuleReset();
 s32 memset(void *dest, s32 value, s32 size);
@@ -1115,7 +1113,6 @@ s32 createStateBlock(s32 flags);
 void destroyStateBlock(void);
 s32 budgetDisplayRun(s32 flags);
 s32 completionFlagsAny();
-s32 statusBlockFrameUpdate();
 
 /* Creates the state block, runs budgetDisplayRun on it once the queue of completionFlagsAny is empty, then releases the
  * block. Returns 0 when the block could not be created. */

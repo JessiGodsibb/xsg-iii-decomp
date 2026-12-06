@@ -126,4 +126,6 @@ void xglFontInitial(void);
 /* Printf of the debug font at screen position x, y. */
 void xglFontDebugPrintf(int x, int y, const char *format, ...);
 
+void xglFontFlush(void);
+
 #endif /* INCLUDE_MAIN_XGL_FONT_H */
