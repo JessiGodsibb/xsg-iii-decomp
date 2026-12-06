@@ -72,4 +72,12 @@ void unitSkillRemove(s32 character, s32 itemId);
 s32 unitSkillToggle(s32 character, s32 itemId);
 s32 recordActiveSlotCount(s32 recordNumber);
 
+/* Learns node column of skill-board row (character, page, row). */
+void skillBoardNodeLearn(s32 character, s32 page, s32 row, s32 column);
+/* Tests / learns the node of the last row of a skill-board page. */
+s32 skillBoardLastRowNodeTest(s32 character, s32 page);
+void skillBoardLastRowNodeLearn(s32 character, s32 page);
+/* Uses ether slotId of casterId on character; returns nonzero when it was used. */
+s32 etherHealUse(s32 casterId, s32 character, s32 slotId);
+
 #endif /* INCLUDE_MAIN_TU177_H */

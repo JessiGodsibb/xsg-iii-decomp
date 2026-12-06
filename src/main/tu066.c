@@ -13,6 +13,7 @@
 #include "main/tu060.h"
 #include "main/xgl_cd_clock.h"
 #include "main/tu178.h"
+#include "main/tu183.h"
 
 typedef long long s64;
 
@@ -918,7 +919,6 @@ void func_001BBBB8();
 void cameraCaptureOrRestoreSlots();
 void soundDriverSetOutputMode();
 void soundSlotSetLevelIfStill();
-void func_00230218();
 void scratchpadSendCmd0A();
 void func_001BD730(AlignedVector4 *savedVector);
 void sefStartCurrentEffect();
@@ -973,7 +973,7 @@ void func_001BD450() {
             cameraCaptureOrRestoreSlots(1);
             soundDriverSetOutputMode(1);
             soundSlotSetLevelIfStill(1, 1);
-            func_00230218(((s32) slot->flags >> 8) & 1);
+            saveLoadMenuRun(((s32) slot->flags >> 8) & 1);
             cameraCaptureOrRestoreSlots(0);
             soundDriverSetOutputMode(0);
             soundSlotSetLevelIfStill(1, 0);
@@ -1001,7 +1001,6 @@ void func_001BD450() {
     }
 }
 
-s32 func_001B9228();
 void func_001BD7B8(AlignedVector4 *restoredVector);
 extern const s32 D_00531348[];
 

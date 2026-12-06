@@ -61,8 +61,9 @@ typedef struct ShardField {
 /* Resets a decode block: the camera window, random NUL-terminated text, four slot starts with cleared flags, and
    the spring targets copied down to the other two rows. */
 void shardFieldInit(DecodeBlock *block);
-/* Clears loop flag 0x400 and the payload sections. */
-void xcBlockFlagsReset(void);
+/* Clears loop flag 0x400 and the payload sections. The callers pass the decode block they are done with; it is
+   not read. */
+void xcBlockFlagsReset(DecodeBlock *block);
 /* One frame of the shard field: steps the springs, scrolls, draws the backdrop models and the label, then runs
    the shard state machine. */
 void shardFieldUpdate(ShardField *shardField);

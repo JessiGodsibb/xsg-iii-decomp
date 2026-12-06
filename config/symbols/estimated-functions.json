@@ -45469,25 +45469,25 @@
      2
     ],
     [
-     "func_00226190",
+     "saveLoadMenuInit",
      2253200,
      1992,
      2
     ],
     [
-     "func_00226958",
+     "saveLoadMenuFree",
      2255192,
      160,
      2
     ],
     [
-     "func_002269F8",
+     "saveLoadMenuDraw",
      2255352,
      1308,
      2
     ],
     [
-     "func_00226F18",
+     "saveLoadMenuSetPage",
      2256664,
      1332,
      2
@@ -45499,19 +45499,19 @@
      2
     ],
     [
-     "func_002277E0",
+     "mainPageUpdate",
      2258912,
      596,
      2
     ],
     [
-     "func_00227A38",
+     "mainPageDraw",
      2259512,
      296,
      2
     ],
     [
-     "func_00227B60",
+     "equipPageFillDetail",
      2259808,
      120,
      2
@@ -45523,25 +45523,25 @@
      2
     ],
     [
-     "func_00227C40",
+     "inventoryTableBuild",
      2260032,
      540,
      2
     ],
     [
-     "func_00227E60",
+     "rosterEntriesMarkApplicable",
      2260576,
      500,
      2
     ],
     [
-     "func_00228058",
+     "rosterAnyCanEquip",
      2261080,
      180,
      2
     ],
     [
-     "func_00228110",
+     "equipPageSelectItem",
      2261264,
      308,
      2
@@ -45553,13 +45553,13 @@
      2
     ],
     [
-     "func_002282A0",
+     "padButtonPressedIf",
      2261664,
      36,
      2
     ],
     [
-     "func_002282C8",
+     "equipPageUpdate",
      2261704,
      2892,
      2
@@ -45571,19 +45571,19 @@
      2
     ],
     [
-     "func_00229828",
+     "equipPageDrawPanel",
      2267176,
      3172,
      2
     ],
     [
-     "func_0022A490",
+     "equipPageDraw",
      2270352,
      892,
      2
     ],
     [
-     "func_0022A810",
+     "statusPageCanConfirm",
      2271248,
      116,
      2
@@ -45601,115 +45601,115 @@
      2
     ],
     [
-     "func_0022AE58",
+     "statusPageUpdate",
      2272856,
      1348,
      2
     ],
     [
-     "func_0022B3A0",
+     "statusPageSetStep",
      2274208,
      968,
      2
     ],
     [
-     "func_0022B768",
+     "statusPageDraw",
      2275176,
      2500,
      2
     ],
     [
-     "func_0022C130",
+     "rosterOrderPageUpdate",
      2277680,
      776,
      2
     ],
     [
-     "func_0022C438",
+     "rosterOrderPageSetStep",
      2278456,
      1088,
      2
     ],
     [
-     "func_0022C878",
+     "rosterOrderPageDraw",
      2279544,
      192,
      2
     ],
     [
-     "func_0022C938",
+     "itemPageListBuild",
      2279736,
      644,
      2
     ],
     [
-     "func_0022CBC0",
+     "itemPageUpdate",
      2280384,
      1544,
      2
     ],
     [
-     "func_0022D1C8",
+     "itemPageSetStep",
      2281928,
      888,
      2
     ],
     [
-     "func_0022D540",
+     "itemPageDraw",
      2282816,
      1068,
      2
     ],
     [
-     "func_0022D970",
+     "etherPageListBuild",
      2283888,
      392,
      2
     ],
     [
-     "func_0022DAF8",
+     "etherPageUpdate",
      2284280,
      1060,
      2
     ],
     [
-     "func_0022DF20",
+     "etherPageSetStep",
      2285344,
      1020,
      2
     ],
     [
-     "func_0022E320",
+     "etherPageDraw",
      2286368,
      696,
      2
     ],
     [
-     "func_0022E5D8",
+     "skillBoardPageListBuild",
      2287064,
      360,
      2
     ],
     [
-     "func_0022E740",
+     "skillBoardPageUpdate",
      2287424,
      2012,
      2
     ],
     [
-     "func_0022EF20",
+     "skillBoardPageSetStep",
      2289440,
      1400,
      2
     ],
     [
-     "func_0022F498",
+     "skillBoardPageDraw",
      2290840,
      1140,
      2
     ],
     [
-     "func_0022F910",
+     "voicePageUpdate",
      2291984,
      744,
      2
@@ -45745,13 +45745,13 @@
      2
     ],
     [
-     "func_0022FE10",
+     "saveLoadMenuUpdate",
      2293264,
      1032,
      2
     ],
     [
-     "func_00230218",
+     "saveLoadMenuRun",
      2294296,
      148,
      2
@@ -45763,7 +45763,7 @@
      2
     ],
     [
-     "func_00230348",
+     "saveLoadMenuLoop",
      2294600,
      232,
      2

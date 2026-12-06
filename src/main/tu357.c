@@ -75,7 +75,6 @@ extern f32 sceneTimer;
 #define gSceneState (*(SceneState *) D_005C1240)
 #define gSceneLinkPairs (*(SceneLinkPairs *) sceneLinkPairBlock)
 
-void mcModuleReset(void);
 void sceneFrameUpdate(void);
 void mcClearSetupStatus(void);
 void sceneWordBlockReset(void);

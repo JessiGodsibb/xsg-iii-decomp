@@ -2,16 +2,18 @@
 #ifndef INCLUDE_MAIN_TU190_H
 #define INCLUDE_MAIN_TU190_H
 
-/* The glyph drawers of main/tu190. */
+/* The atlas glyph drawers of main/tu190. */
 
 #include "main/tu162.h"
 #include "shared.h"
 
-/* Draw the glyph of glyphCode at drawTarget: plain, with its attribute, or with its alternate attribute. */
+/* Draws the atlas glyph of glyphCode at drawTarget. */
 void glyphDrawByCode(ScreenPoint *drawTarget, s32 glyphCode);
+/* The same with the glyph's attribute row. */
 void glyphDrawWithAttr(ScreenPoint *drawTarget, s32 glyphCode);
+/* The same with the glyph's alternate attribute row. */
 void glyphDrawWithAltAttr(ScreenPoint *drawTarget, s32 glyphCode);
-/* Draws glyph pair slot pairNumber at drawTarget. */
+/* Draws the half of pair cell pairNumber (1-based, 0 = none) at drawTarget. */
 void glyphDrawPairSlot(ScreenPoint *drawTarget, s32 pairNumber);
 
 #endif /* INCLUDE_MAIN_TU190_H */

@@ -18,6 +18,9 @@ typedef struct PagedTableKey {
     u16 flags;
 } PagedTableKey;
 
+/* PagedTable.flags: the cursor entry fades out like the others instead of pulsing. */
+#define PAGED_TABLE_CURSOR_UNLIT 0x1
+
 /* 0x3C-byte paged menu list: entry pointers, 16-bit keys, slot and flag bytes, the cursor and the page layout. */
 typedef struct PagedTable {
     u16 cursor;             /* 0x00 */
@@ -27,7 +30,7 @@ typedef struct PagedTable {
     s32 textBox[4];         /* 0x08: x, y, width and height of the text box (pagedTableSetTextBox) */
     s32 headerSize;         /* 0x18 */
     s32 headerOffset;       /* 0x1C */
-    s32 flags;              /* 0x20: 0x02 indices not page-relative, 0x10 wave phase held at 0 */
+    s32 flags;              /* 0x20: PAGED_TABLE_CURSOR_UNLIT, 0x02 indices not page-relative, 0x10 wave phase held at 0 */
     void **entryPointers;   /* 0x24 */
     PagedTableKey *entryKeys; /* 0x28 */
     s8 *entrySlotBytes;     /* 0x2C */

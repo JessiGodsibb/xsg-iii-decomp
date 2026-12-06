@@ -20,6 +20,9 @@
 #include "main/tu190.h"
 
 void fontDrawRotatedSpriteU232(ScreenPoint *pos, s32 cornerIndex, s32 offsetX, s32 offsetY);
+/* Menu functions this screen calls with records of its own view of their arguments. */
+s32 padButtonPressedIf(u8 enabled);
+s32 equipPageDrawPanel(s32 rawAlpha, void *page, void *rosterTable, void *savedStats);
 
 /* The PagedTable entries of this screen hold ids (message ids, item ids, character ids and kinds), not pointers:
    they are stored with (void *) and read back with (s32). */
@@ -211,7 +214,6 @@ void movieStepIfActive(void);
 void XenoActorDisp(void);
 void statusBlockFrameUpdate(void);
 void shardFieldInit(void *field);
-void mcModuleReset(void);
 void seVoiceSceneEnter(s32 scene);
 void xglPadSetRepeat(s32 port, s32 mask, s32 delay, s32 interval);
 
@@ -555,7 +557,6 @@ void seVoiceUnitSetMode(s32 unitMode) {
     }
 }
 
-s32 func_002282A0(u8);
 void movieStartPlayback(void *, s32);
 s32 statusHeaderIsReadyMode20(void);
 s32 statusHeaderIsReadyMode40(void);
@@ -759,7 +760,7 @@ void seVoiceUnitUpdate(void) {
             seVoiceStartDefault(8);
             break;
         }
-        if (func_002282A0(gSeVoicePlayback->statusByte) != 0) {
+        if (padButtonPressedIf(gSeVoicePlayback->statusByte) != 0) {
             seVoiceUnitSetMode(12);
         }
         break;
@@ -784,10 +785,8 @@ void seVoiceUnitUpdate(void) {
     }
 }
 
-s32 func_00229828(s32, void *, void *, void *);
-
 void seVoiceStartEntry(s32 entryId) {
-    func_00229828(entryId & 0xFF, &gSeVoiceState->unk550, &gSeVoiceState->characterTable, &gSeVoiceState->unk468);
+    equipPageDrawPanel(entryId & 0xFF, &gSeVoiceState->unk550, &gSeVoiceState->characterTable, &gSeVoiceState->unk468);
 }
 
 extern s8 gVsyncsPerFrame;
@@ -1093,7 +1092,6 @@ void seVoiceRecordTableDraw(s32 voiceSlot, s32 kindSlot, s32 index) {
 }
 
 void xglFontFlush(void);
-void xglFontSetDigitStep(s32 step);
 void fontQueueSpriteReset(void);
 void shardFieldUpdate(SeVoiceRecordsView *state);
 void seVoicePanelDraw(s32 alpha);

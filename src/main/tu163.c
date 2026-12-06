@@ -101,7 +101,7 @@ void shardFieldInit(DecodeBlock *block) {
 
 s32 xcClearPayloadSections();
 
-void xcBlockFlagsReset(void) {
+void xcBlockFlagsReset(DecodeBlock *block) {
     s32 remainingFlags;
 
     remainingFlags = gGameLoopRuntime.loopFlags & ~0x400;

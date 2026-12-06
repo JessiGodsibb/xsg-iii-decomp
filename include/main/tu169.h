@@ -43,6 +43,11 @@ typedef struct StatusCardLayout {
     };
 } StatusCardLayout;
 
+/* Draws the caption of captionId at cell (x, y): its icon cell, then its message text. */
+void iconCaptionDraw(s32 x, s32 y, s32 captionId);
+/* Draws the skill points panel of unitId at cell (x, y). */
+void skillPointsPanelDraw(s32 x, s32 y, s32 unitId);
+
 /* Draws a centred window at cell (x, y) with a title line and a body line (either may be null). */
 void centeredTextWindowDraw(s32 x, s32 y, const char *titleText, const char *bodyText);
 /* Draws a fixed-width window centred at cell (x, y) with a centred title and a multi-line body (either may be
@@ -110,5 +115,13 @@ void optionListDraw(s32 x, s32 y, PagedTable *table, s32 separateLast);
 void skillBoardCellDraw(ScreenPoint *position, s32 character, s32 cellIndex, s32 flags);
 /* Draws the equipment slot row of a character at cell (x, y). */
 void equipSlotRowDraw(s32 x, s32 y, s32 character, s32 slot);
+
+/* Draws the box with the caption pairs firstPair and secondPair at cell (x, y). */
+void rectDrawCaptionPairBox(s32 x, s32 y, s32 firstPair, s32 secondPair);
+/* Draws a labelled number box at cell (cellX, cellY). */
+void labelledValueBoxDraw(s32 cellX, s32 cellY, s32 value);
+void setPendingByte(u8 value);
+/* Draws the help text of lookupEntryKey in the lookup table of lookupTableId at (context, tag). */
+void lookupEntryByKind(s32 context, s32 tag, s32 lookupTableId, s32 lookupEntryKey);
 
 #endif /* INCLUDE_MAIN_TU169_H */

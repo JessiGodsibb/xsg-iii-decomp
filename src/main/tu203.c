@@ -10,6 +10,7 @@ extern struct TextLine {
 
 extern int xglCdGetFileSize(const char *name);
 extern void *memset(void *dst, int value, unsigned int size);
+u32 func_001B6840(void);
 
 const char movieListPageFormat[16] = "%2d / %2d";
 const char movieListTextColourGrey[56] = "$bg3;$prop1;$han1;$xx0,36;$xx1,8;$xx2,0;$col707070;";
@@ -189,7 +190,6 @@ extern PadRecord PadData;
 s32 soundWorkBufferSize(s32 size);
 s32 poolBlockAlloc(s32 value);
 s32 poolBlockFree(s32 value);
-s32 func_001B6840(void);
 s32 func_001B3858(s32 value);
 s32 poolInit(s32 a, s32 b);
 void movieListMenuFrame(void);

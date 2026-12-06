@@ -2661,8 +2661,6 @@ void xglFontUpdateState(void)
 /* The FontState flags halfword (0x007E7E04), read and written through the splat symbol. */
 extern unsigned short xglFontStateFlags[];
 
-#define FONT_STATE_DEBUG_PRINT 2
-
 unsigned short xglFontGetFlags(void)
 {
     return xglFontStateFlags[0];

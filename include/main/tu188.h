@@ -52,4 +52,7 @@ s32 xglFontDrawUnsignedNumber(u16 x, u16 y, s32 number, s32 scale);
 s32 xglFontDrawDigitsLower(u16 x, u16 y, u32 number, s32 scale);
 void xglFontDrawUnsignedNumberLower(u16 x, u16 y, s32 number, s32 scale);
 
+/* Sets the horizontal step of one digit at scale 1, in 1/16 pixel units. */
+void xglFontSetDigitStep(s16 digitStep);
+
 #endif /* INCLUDE_MAIN_TU188_H */

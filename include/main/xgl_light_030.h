@@ -7,4 +7,6 @@ float xglSin(float angle);
 
 float xglCos(float angle);
 
+void xglFRandSeed(float seed);
+
 #endif /* INCLUDE_MAIN_XGL_LIGHT_030_H */

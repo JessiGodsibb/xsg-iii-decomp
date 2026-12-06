@@ -47,7 +47,7 @@ typedef int s32;
 
 s32 poolReleaseMatching(s32 fieldNumber, s32 expected, s32 mask);
 void poolBlockWalkReport();
-u32 func_001B6840();
+u32 func_001B6840(void);
 s32 poolBlockAlloc(u32);
 
 /* Frees pool tags, last table entry first, until func_001B6840 reports at least

@@ -132,4 +132,6 @@ float pxyInterpolateKeys(int count, Vector4 *keyframes, float time, float weight
 /* Per studio, nonzero when its camera takes part in drawing. */
 extern int pxyCameraEnabled[4];
 
+void pxyEnableFlag8(void);
+
 #endif /* INCLUDE_MAIN_NML_MODEL_SET_H */

@@ -68,4 +68,6 @@ void soundSlotStartNumbered(int soundSlotNumber, const char *fileNumber);
 void soundSlotSetPause(int soundSlotNumber, int level);
 int soundSlotSetVolume(int soundSlotNumber, int level, int rampStep);
 
+void soundDriverSetStreamMode(s32 streamEnable);
+
 #endif /* INCLUDE_MAIN_SOUND_DRIVER_H */

@@ -433,7 +433,6 @@ static inline struct McSlotRecord *saveScreenSlotRecord(int slotIndex) {
     return &((struct McSlotRecord *) gSaveScreen->fileList.fileEntries)[slotIndex];
 }
 
-unsigned int xglClockDayTime2UInt(XglClock *clockTime);
 
 /* Reads one card file from saveFile (the picture buffer): a file that fails the check gets fileState 4, a loaded one
  * fileState 2 and the play time, row and row flag of its slot record. */
@@ -1655,13 +1654,10 @@ void saveScreenEntriesReadState(s32 setup) {
 }
 
 void xglFontFlush(void);
-void xglFontSetDigitStep(s32 step);
 void fontQueueSpriteReset(void);
 void shardFieldUpdate(void *fields);
 void tableSelectValue(void *list, s32 a, s32 b);
 void xglFontPrintExtendedColorByte(s32 a, s32 b, s32 c, s32 d);
-void xglClockReadBcd(void *clock);
-void mcStateSeekEntry(s32 entry);
 
 static inline s32 saveScreenFadeAlpha(void) {
     if (gSaveScreen->fade < 16) {
@@ -1673,7 +1669,7 @@ static inline s32 saveScreenFadeAlpha(void) {
 /* Draws the save screen each frame: the file list and rings, the level and the card
    busy text, the clock, the frame sheet and the status message. */
 void saveScreenDraw(void) {
-    u8 clock[8];
+    XglClock clock;
     const char *text;
 
     xglFontFlush();
@@ -1715,8 +1711,8 @@ void saveScreenDraw(void) {
             xglFontPrintIndexed(0x100 - ((xglFontGetFormattedWidth((const char *) text) * 12) >> 5), 0x100, text);
         }
     }
-    xglClockReadBcd(clock);
-    playTimeBoxDraw(0x200, 0x1C0, xglClockDayTime2UInt(clock) - gSaveGameHeader.startTime);
+    xglClockReadBcd(&clock);
+    playTimeBoxDraw(0x200, 0x1C0, xglClockDayTime2UInt(&clock) - gSaveGameHeader.startTime);
     xglFontSetAlphaScale(saveScreenFadeAlpha());
     sheetDrawFrame(0x19F);
     xglFontSetAlphaScale(0x80);
@@ -1729,8 +1725,6 @@ void saveScreenDraw(void) {
 }
 
 struct McScreen * memPoolAlloc();
-s32 bufferPointersRewind();
-s32 completionBlockClear();
 
 s32 saveScreenCreate(void) {
     struct McScreen *screen;
@@ -1784,7 +1778,6 @@ typedef struct GameLoopRuntime {
 } GameLoopRuntime;
 
 extern EncodedThumbnail gSaveThumbnailEncoded;
-void mcModuleReset(void);
 void memPoolFree(void *block);
 s32 xglCdServiceIfPending(void);
 void scratchpadSendCmd23Mode1(ScratchpadCommand *command);

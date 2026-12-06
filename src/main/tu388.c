@@ -528,7 +528,6 @@ s8 runFrameCallbackAndGetFlag(void)
 
 s32 xglFontSetColorIndex();
 s32 xglFontGetColorIndex();
-s32 mcStateSeekEntry(s32);
 
 /*
  * Queues font state entry stateEntryId, then restores the font colour index and state mask that were active before.
@@ -685,7 +684,6 @@ void xcBlockFlagsRefresh(void) {
     xcBlockFlagsReset(D_005FA580);
 }
 
-s32 mcModuleReset();
 s32 stateSlotKeyLookup();
 
 void initStateTable(void) {

@@ -67,4 +67,9 @@ int xglCdReadFilePart(const char *name, void *transferBuffer, int readOptions,
                       CdCompletionCallback *notify, int offset, int length);
 int xglCdReadFile(const char *name, void *transferBuffer, int readOptions, CdCompletionCallback *notify);
 
+int xglClockReadBcd(XglClock *clock_time);
+unsigned int xglClockDayTime2UInt(XglClock *clock_time);
+signed char xglCdGetServicePending(void);
+int xglCdServiceIfPending(void);
+
 #endif

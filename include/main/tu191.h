@@ -23,12 +23,13 @@ void fontDrawAtlasCell(u16 x, u16 y, s32 cellIndex);
 /* Draw a 16 x 16 and a 17 x 17 pixel textured sprite at GS position (x, y). */
 void fontDrawSprite16(u16 x, u16 y);
 void fontDrawSprite17(u16 x, u16 y);
-/* Draws a frame of textured panels around pos. */
-void fontDrawPanelFrame(ScreenPoint *pos, u16 offsetX, u16 offsetY);
 
 /* Draws four layers of a rotated square at (x, y), one per quarter turn, of size drawSize. */
 void drawScreenPointLayers(s32 x, s32 y, s32 drawSize);
 /* Draws the four fixed layers at (x, y) and six layers spun by an angle that advances with every call. */
 void drawSpinningPointLayers(u16 x, u16 y, u16 drawSize);
+
+/* Draws a frame of textured panels around pos; the panel UVs are three atlas corners. */
+void fontDrawPanelFrame(ScreenPoint *pos, u16 offsetX, u16 offsetY);
 
 #endif /* INCLUDE_MAIN_TU191_H */
