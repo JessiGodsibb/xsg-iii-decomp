@@ -237,7 +237,7 @@ void cameraPendingClear(void) {
     cameraPendingFlag = 0;
 }
 
-extern f32 D_005513B8;
+static f32 D_005513B8;
 DoublewordAlignedVector4 D_0055A860;
 DoublewordAlignedVector4 D_0055A870;
 
@@ -418,7 +418,7 @@ void func_002662B0(Vector4 *position) {
 }
 
 s32 cameraModeChanged(void);
-extern f32 D_005513BC;
+static f32 D_005513BC;
 
 /* Eases a value toward the camera float slot by 0.2; mode 0 is linear, other modes wrap within [start, end]. */
 void func_00266358(f32 *value, s32 mode, f32 start, f32 end) {
@@ -510,3 +510,7 @@ f32 cameraOffset[4] = { 0.31f, 0.62f, 0.0f, 0.0f };
 s32 cameraPendingFlag = 0;
 
 s32 cameraAllocationHandle = 0;
+
+/* .sbss, autobss: the uninitialized data of this file, in address order. */
+static f32 D_005513B8;
+static f32 D_005513BC;

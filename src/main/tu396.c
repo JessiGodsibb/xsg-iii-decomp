@@ -68,9 +68,13 @@ typedef struct EnvelopeObject {
 } EnvelopeObject;
 
 /* The 16 bytes at gSeVoiceEnvelopeState: the context pointer and the rest of the block (unread here). */
+/* The whole envelope work area of this file (0x1F60 bytes): the code reaches its parts as offsets from
+   gSeVoiceEnvelopeState; gSeVoiceEnvelopeStrings, gSeVoiceEnvelopeObjects, gEnvelopeObject,
+   gCapturedEnvelopeCursor, gEnvelopeCursor, D_00603AC0 and gSeVoiceFlag are labels inside it. */
 typedef struct SeVoiceEnvelopeState {
     EnvelopeContext *envelopeContext;
     u8 unk_04[0x10 - 0x04];
+    u8 unk_10[0x1F60 - 0x10];
 } SeVoiceEnvelopeState;
 
 /* The counter range at gEnvelopeCursor, followed by its unread tail (0x134 bytes in all). */
@@ -79,11 +83,11 @@ typedef struct EnvelopeCursor {
     u8 unk_28[0x134 - 0x28];
 } EnvelopeCursor;
 
-extern SeVoiceEnvelopeState gSeVoiceEnvelopeState;
+static SeVoiceEnvelopeState gSeVoiceEnvelopeState;
 extern EnvelopeCursor gEnvelopeCursor;
 extern WindowCursor gCapturedEnvelopeCursor;
 extern EnvelopeObject gEnvelopeObject;
-static s32 gSeVoiceFlag[4];
+extern s32 gSeVoiceFlag[4];
 extern unsigned char D_00402858[];
 
 /* Offsets of the cursor and of the object inside the state block at gSeVoiceEnvelopeState. */
@@ -141,7 +145,7 @@ typedef struct SeVoiceStateTail {
     s32 flag_1F50;
 } SeVoiceStateTail;
 
-extern u8 gSeVoiceEnvelopeStrings[];
+extern u8 gSeVoiceEnvelopeStrings[512];
 extern float seVoiceEnvelopeLayout[];
 s32 seGetChannelHandle(s32 channel);
 void njStringReset(void *string);
@@ -236,7 +240,7 @@ void seVoiceEnvelopeReadCapturedStep(void) {
 }
 
 extern const float D_0053E220[];
-extern u8 gSeVoiceEnvelopeObjects[];
+extern u8 gSeVoiceEnvelopeObjects[4160];
 void seVoiceEnvelopeObjectInit(EnvelopeObject *envelopeObject);
 void seVoiceEnvelopeObjectSetFlagB(EnvelopeObject *envelopeObject, s8 flagValue);
 void seVoiceEnvelopeObjectPlace(EnvelopeObject *envelopeObject, float x, float y);
@@ -519,7 +523,7 @@ void seVoiceEnvelopeRowsDraw(void) {
     seVoiceEnvelopeHeaderDraw(&gEnvelopeObject);
 }
 
-extern u8 D_00603AC0[];
+extern u8 D_00603AC0[2560];
 void seVoiceHeaderSetPlane(void *host);
 void fontQueueDepthTest(s32 enable);
 void fontQueueRectTwoColors(void *rect, s32 colourA, s32 colourB, s32 flags);
@@ -809,3 +813,6 @@ float seVoiceEnvelopeLayout[24] = {
     32.0f, 147.0f, 32.0f, 172.0f, 32.0f, 197.0f, 32.0f, 222.0f,
     32.0f, 247.0f, 32.0f, 272.0f, 16.0f, 47.0f, 113.0f, 346.0f
 };
+
+/* .bss, autobss: the uninitialized data of this file, in address order. */
+static SeVoiceEnvelopeState gSeVoiceEnvelopeState;

@@ -68,19 +68,38 @@ typedef struct GsScreenRect {
     s16 bottom;                                  /* 0x6 */
 } GsScreenRect;
 
-extern unsigned char gPanelStateWord[];
-extern unsigned char gPanelStatusByte[];
+/* The panel's .bss block (0x006044D0..0x006052A0): one object, the code reaches across its parts
+   (gPanelBase + 0xD20 is the list counter). Each part keeps its splat name through a macro. */
+static struct PanelBssBlock {
+    unsigned char stateWord[196];  /* 0x006044D0 */
+    unsigned char voiceLoopMode[12]; /* 0x00604594 */
+    unsigned char data[16];        /* 0x006045A0 */
+    u8 frame[896];                 /* 0x006045B0 */
+    unsigned char slotBlock[2240]; /* 0x00604930 */
+    unsigned char listCounter[40]; /* 0x006051F0 */
+    u64 words_D48[6];              /* 0x00605218 */
+    unsigned char jpegPending[8];  /* 0x00605248; gPanelStatusByte is its second word */
+} gPanelStateWord;
+static unsigned char gPanelNumberText[24];
+static s32 gPanelChannelTable[14];
+#define gPanelBase (gPanelStateWord.stateWord)
+#define gPanelVoiceLoopMode (gPanelStateWord.voiceLoopMode)
+#define gPanelData (gPanelStateWord.data)
+#define gPanelFrame (gPanelStateWord.frame)
+#define gPanelSlotBlock (gPanelStateWord.slotBlock)
+#define gPanelListCounter (gPanelStateWord.listCounter)
+#define D_00605218 (gPanelStateWord.words_D48)
+#define gPanelJpegPending (gPanelStateWord.jpegPending)
 
-/* Views of the untyped globals gPanelStateWord (one word) and gPanelStatusByte (one byte); the extern stays unsized so the object is unchanged. */
-#define panelStateWord (*(s32 *) gPanelStateWord)
-#define panelStatusByte (*(u8 *) gPanelStatusByte)
 
-static unsigned char gPanelData[16];
+/* Views of the panel block: the state word and the status byte (the second word of jpegPending). */
+#define panelStateWord (*(s32 *) gPanelBase)
+#define panelStatusByte (*(u8 *) (gPanelStateWord.jpegPending + 4))
+
 
 #define panelData (*(PanelDataBlock *) gPanelData)
 
 extern f32 gPanelLayoutValues[];
-static u8 gPanelFrame[896];
 
 const char gPanelJpegDir[8] = "jpg\\";
 
@@ -97,7 +116,7 @@ void panelStateWordSet(s32 nextPanelState) {
     panelStateWord = stored;
 }
 
-/* The panel decode block at gPanelStateWord: the state word, two decode counters at +0xD20 and +0xD48,
+/* The panel decode block at gPanelBase: the state word, two decode counters at +0xD20 and +0xD48,
  * three zeroed words at +0xD70 and the status byte at +0xD7C. Role of the zeroed words not recovered. */
 /* The words panelStateReset resets, seen without the rest of the panel decode block. */
 typedef struct PanelDecodeResetView {
@@ -108,7 +127,7 @@ typedef struct PanelDecodeResetView {
     u8 statusByte;                 /* +0xD7C */
 } PanelDecodeResetView;
 
-#define panelDecodeReset (*(PanelDecodeResetView *) gPanelStateWord)
+#define panelDecodeReset (*(PanelDecodeResetView *) gPanelBase)
 
 /* The 0x1D90 object that panelStateWord points to: one flag word and a 40-byte fill. */
 typedef struct PanelTarget {
@@ -117,9 +136,8 @@ typedef struct PanelTarget {
     unsigned char fill[40]; /* +0x1D94 */
 } PanelTarget;
 
-#define panelDecode (*(PanelDecodeBlock *) gPanelStateWord)
+#define panelDecode (*(PanelDecodeBlock *) gPanelBase)
 
-extern s32 gPanelChannelTable[14];
 s32 seGetChannelHandle(s32 index);
 void panelLayoutInit(void);
 void decodeCounterClear(void *counter);
@@ -189,7 +207,7 @@ typedef struct PanelVoiceEntry {
     unsigned char unmodeled_018[0x24 - 0x18];
 } PanelVoiceEntry;
 
-/* The setup record that the first word of gPanelStateWord points to. */
+/* The setup record that the first word of gPanelBase points to. */
 typedef struct PanelSetup {
     unsigned char unmodeled_000[0x08];
     int rowCount; /* +0x008 */
@@ -230,7 +248,7 @@ typedef union PanelSlotTable {
     PanelSlotHeader header;
 } PanelSlotTable;
 
-/* The panel decode block at gPanelStateWord: the setup pointer, the voice state, the slot table, two name records, the slot list,
+/* The panel decode block at gPanelBase: the setup pointer, the voice state, the slot table, two name records, the slot list,
  * two decode counters at +0xD20 and +0xD48, three words at +0xD70 and the status bytes at +0xD7C. */
 typedef enum {
     PANEL_LIST_EMPTY = 0,
@@ -272,7 +290,6 @@ typedef struct TextCell {
 extern unsigned char D_00402858[];
 extern const char gPanelIntFormat[];
 extern const char gPanelNoLabel[];
-extern unsigned char gPanelNumberText[24];
 int sprintf(char *destination, const char *format, ...);
 void decodeCounterSetDecodedLastIndex(void *counter, s32 lastIndex);
 void decodeCounterSetLastIndex(void *counter, s32 lastIndex);
@@ -298,7 +315,6 @@ void seVoiceStartDefault(unsigned int handle);
 void panelFramePlace(void);
 void panelRecordTextSet(unsigned char *record, s32 index);
 
-extern unsigned char gPanelListCounter[40];
 s32 decodeCounterGetCount(void *counter);
 
 /* Loads slot i of a slot list from the given slot table (slot 0 comes from the setup fill list). Used by panelEntryRefresh. */
@@ -793,7 +809,6 @@ typedef struct PanelVoiceLoop {
     s16 loopCount; /* +0x554 */
 } PanelVoiceLoop;
 
-extern unsigned char gPanelVoiceLoopMode[];
 
 /* Steps the loop count of a voice loop record from the voice status bits (0x1000 and 0x8000 step it down,
  * 0x4000 and 0x2000 step it up) and clamps it to the loop length. The step is 11, or 7 unless gPanelVoiceLoopMode holds 8. */
@@ -859,7 +874,7 @@ void panelRecordTextSet(unsigned char *record, s32 stateIndex) {
     s32 labelSlot;
     unsigned char stateBits;
 
-    panelWord = gPanelStateWord;
+    panelWord = gPanelBase;
     if (*(s32 *) (panelWord + 196) == 9) {
         labelBuffer = record + 0x564;
         memset(labelBuffer, 0, 0x80);
@@ -877,7 +892,7 @@ void panelRecordTextSet(unsigned char *record, s32 stateIndex) {
     if (stateBits & 8) {
         labelSlot = 2;
     }
-    decodeRaw = gPanelStateWord;
+    decodeRaw = gPanelBase;
     njStringSetText(record + 0x450, *(unsigned char **) (decodeRaw + 52 + labelSlot * 4));
     sprintf(numberText, gPanelIntFormat, *(s32 *) (decodeRaw + 8));
     *(TextCell *) gPanelNumberText = *(TextCell *) gPanelNoLabel;
@@ -895,7 +910,6 @@ typedef struct PanelSlot {
     s32 flag560; /* +0x560 */
 } PanelSlot;
 
-extern unsigned char gPanelSlotBlock[];
 
 /* Draws one slot of the panel list at slot->pos: its channel label, the highlight box of the row (rect A or B,
  * chosen by the kind word of the state block) and the row planes, and the slot plane when slot->flag560 is 0. */
@@ -928,17 +942,17 @@ void panelSlotDraw(PanelSlot *slot) {
 
     xglFontFreeBuffer();
     fontQueueColorState(0x80562E2D);
-    if (*(s32 *) (*(unsigned char **) gPanelStateWord + 0x1DBC) == 0) {
-        channelHandle = seGetChannelHandle(*(s32 *) (gPanelStateWord + 0xC) + 5);
+    if (*(s32 *) (*(unsigned char **) gPanelBase + 0x1DBC) == 0) {
+        channelHandle = seGetChannelHandle(*(s32 *) (gPanelBase + 0xC) + 5);
         xglFontDrawStringScaled(((s32) slot->pos.x * 0x10 + 0x7078) & 0xFFF8,
                                 ((s32) slot->pos.y * 0x10 + 0x7258) & 0xFFF8, channelHandle, 0x10);
-    } else if (*(s32 *) (gPanelStateWord + 0xC4) < 0) {
+    } else if (*(s32 *) (gPanelBase + 0xC4) < 0) {
     } else {
-        channelHandle = seGetChannelHandle(*(s32 *) (gPanelStateWord + 0xC4) + 5);
+        channelHandle = seGetChannelHandle(*(s32 *) (gPanelBase + 0xC4) + 5);
         xglFontDrawStringScaled(((s32) slot->pos.x * 0x10 + 0x7078) & 0xFFF8,
                                 ((s32) slot->pos.y * 0x10 + 0x7258) & 0xFFF8, channelHandle, 0x10);
     }
-    statePlane = gPanelStateWord;
+    statePlane = gPanelBase;
     if (*(s32 *) (statePlane + 0x630) == 0) {
         statePlane += 0x460;
         njPlaneSetTint(statePlane, 128.0f, 128.0f, 128.0f);
@@ -1067,7 +1081,7 @@ void panelSlotStringsRefresh(void *blockRecord) {
 
     memset(slotValues, 0, sizeof(slotValues));
     panelBlock->cleared[2] = 0;
-    slotList = gPanelStateWord;
+    slotList = gPanelBase;
     slotList += 0xCF4;
     i = 0;
     firstSlot = *(s32 *) slotList;
@@ -1115,7 +1129,6 @@ void panelSlotStringsRefresh(void *blockRecord) {
     }
 }
 
-extern f32 gPanelBlockOriginX;
 void seVoiceHeaderDraw(void *header);
 s32 fontQueueDepthTest(s32 depth);
 s32 sineWaveValue32(void);
@@ -1190,7 +1203,7 @@ void panelBlockDraw(PanelBlock *panelBlock) {
     if (panelBlock->trailer == 0) {
         njPlaneInit(plane);
         njPlaneSetOffset(plane, blockOrigin->x, blockOrigin->y);
-        njPlaneSetOrigin(gPanelBlockOriginX, 115.0f, plane);
+        njPlaneSetOrigin(269.0f, 115.0f, plane);
         njPlaneSetTint(plane, 0.0f, 0.0f, 0.0f);
         njPlaneSetLevel(plane, 64.0f);
         njPlaneSubmitGsRecords(plane);
@@ -1409,7 +1422,6 @@ void panelBoxSubmitGs(PanelVec2 *point) {
     xglDirectQueueSubmitRef();
 }
 
-extern unsigned char gPanelJpegPending[8];
 void njPlaneSetTintWord(u8 *plane, unsigned long long color);
 void njPlaneDrawBoxBlend();
 void jpegSetDefaultMode(void);
@@ -1472,8 +1484,8 @@ void panelFramePlace(void) {
     u8 *panelWord;
     s32 i;
 
-    frameBase = gPanelStateWord + sizeof(PanelLead);
-    panelRecord = (PanelRecord *) gPanelStateWord;
+    frameBase = gPanelBase + sizeof(PanelLead);
+    panelRecord = (PanelRecord *) gPanelBase;
     njPlaneSetOffset(frameBase, panelRecord->lead.x, panelRecord->lead.y);
     njPlaneSetOffset(frameBase + 0x1C0, panelRecord->lead.x + 413.0f, panelRecord->lead.y);
     njPlaneSetOffset(frameBase + 0x380, panelRecord->lead.x, panelRecord->lead.y + 47.0f);
@@ -1484,10 +1496,10 @@ void panelFramePlace(void) {
                        ((PanelVec2 *) panelRecord->frame.object)->y);
     seVoiceHeaderSetPlane(frameBase + 0x5F0);
     for (i = 0; i < 5; i++) {
-        njStringSetPosition(gPanelStateWord + 0x7D0 + i * 0x100, gPanelLayoutValues[2 * i + 4],
+        njStringSetPosition(gPanelBase + 0x7D0 + i * 0x100, gPanelLayoutValues[2 * i + 4],
                             gPanelLayoutValues[2 * i + 5]);
     }
-    panelWord = gPanelStateWord;
+    panelWord = gPanelBase;
     if (((s8 *) panelWord)[0xD7D] != 0) {
         njPlaneSetOrigin(471.0f, 315.0f, panelWord + 0x460);
         njStringSetVisibleLineSpan(panelWord + 0x520, 11);
@@ -1537,7 +1549,7 @@ void panelDrawFrame(void)
 unsigned short xglGetLanguageCode(char *dest);
 char *strcpy(char *dest, const char *src);
 
-/* The state block of gPanelStateWord: the state word at +0x8, the three image values at +0x1C. */
+/* The state block of gPanelBase: the state word at +0x8, the three image values at +0x1C. */
 typedef struct PanelStateWords {
     s32 unmodeled_000[2];
     s32 state;
@@ -1560,7 +1572,7 @@ void panelJpegPathBuild(char *pathBuffer) {
     memset(languageCode, 0, 4);
     memset(numberText, 0, 10);
     xglGetLanguageCode(languageCode);
-    panelStateBits = D_00402858[((PanelStateWords *) gPanelStateWord)->state];
+    panelStateBits = D_00402858[((PanelStateWords *) gPanelBase)->state];
     valueSlot = 0;
     if ((panelStateBits & 4) != 0) {
         valueSlot = 1;
@@ -1568,7 +1580,7 @@ void panelJpegPathBuild(char *pathBuffer) {
     if ((panelStateBits & 8) != 0) {
         valueSlot = 2;
     }
-    imageValue = ((PanelStateWords *) gPanelStateWord)->values[valueSlot];
+    imageValue = ((PanelStateWords *) gPanelBase)->values[valueSlot];
     sprintf(numberText, gPanelImageNumberFormat, imageValue);
     strcpy(pathBuffer, pathPrefix);
     strcat(pathBuffer, languageCode);
@@ -1577,8 +1589,6 @@ void panelJpegPathBuild(char *pathBuffer) {
     strcat(pathBuffer, gPanelJpegSuffix);
 }
 
-extern unsigned char gPanelVoiceLoopMode[12];
-extern unsigned char gPanelSlotBlock[2240];
 
 float gPanelLayoutValues[16] = {
     16.0f, 47.0f, 13.0f, 301.0f, 20.0f, 315.0f, 20.0f, 333.0f,
@@ -1592,3 +1602,5 @@ const char gPanelNoLabel[4] = "No.";
 const char gPanelUnknownLabel[4] = "?" "?" "?";
 
 const float D_00550FC0[1] = { 1.7f };
+
+/* .bss, autobss: the uninitialized data of this file, in address order. */

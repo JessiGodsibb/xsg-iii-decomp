@@ -47,9 +47,9 @@ typedef struct McQueueEntry {
     unsigned char unmodeled_18[8];
 } McQueueEntry;
 
-extern unsigned char xglMcQueueTop;
-extern unsigned char xglMcQueueEnd;
-extern McQueueEntry xglMcQueue[16];
+static unsigned char xglMcQueueTop;
+static unsigned char xglMcQueueEnd;
+static McQueueEntry xglMcQueue[16];
 
 /* The icon.sys contents the create request keeps (sizeof(sceMcIconSys) bytes, byte aligned). */
 #define MC_ICON_TITLE_CHARS 34
@@ -82,7 +82,9 @@ typedef struct XglMcCardState {
     char full_path[0x60];           /* +0x20: full path of the current request (xglMcBuildPath) */
     McQueueEntry activeRequest;           /* +0x80: the request being worked on; the card search reuses its
                                      * file number as the search mode (0..2) and data as the work address */
-    McIconSys icon;                 /* +0xA0: icon.sys contents kept by the create request */
+    /* +0xA0: the first bytes of the icon.sys copy the create request keeps; this TU's data ends here
+     * (the rest of that copy goes through the McIconSys view at xglMcCardBlock.icon). */
+    unsigned char unmodeled_a0[0x1C];
 } XglMcCardState;
 
 extern XglMcCardState xglMcCardState;
@@ -90,9 +92,8 @@ extern XglMcCardState xglMcCardState;
  * return of xglMcMain read it through this label; the early return of xglMcMain (no card operation
  * finished, the queue empty) reads the field. Both were checked: the label in the early return
  * changes four bytes, the field in the final return shortens the function. */
-extern int xglMcCardStatusWord[];
+extern int xglMcCardStatusWord[7];
 extern char xglMcWildcardName[];
-extern const char xglMcBasePath[];
 
 /* Card numbers xglMcBuildPath does not print as digits. */
 #define MC_CARD_NONE (-2)
@@ -102,7 +103,7 @@ extern const char xglMcBasePath[];
 #define MC_PATH_END (-1)
 
 /* File names of selectors 1..5: /icon.sys, /system.ico, /copy.ico, /delete.ico, /dummy.bin. */
-extern const char *xglMcFileNames[9];
+extern const char *xglMcFileNames[19];
 
 /* xglMcCardState.requestPhase while a request runs (set by xglMcStartQueuedRequest). */
 #define MC_STATE_OPEN_CLOSE 2
@@ -130,11 +131,10 @@ int sceMcGetDir(int port, int slot, const char *name, int mode, int max_entries,
 int sceMcOpen(int port, int slot, const char *name, int mode);
 /* Save folders of the check-old search, one per search mode (xglMcCardState.activeRequest.file):
  * /BASLUS-20469Xeno, /BISLPS-29005Xeno, /BISLPS-25353. This game's own folder is
- * xglMcBasePath, /BASLUS-20892Xeno2. */
+ * "/BASLUS-21389Xeno3", /BASLUS-20892Xeno2. */
 extern char *xglMcBasePaths[];
 int sceMcFormat(int port, int slot);
 int sceMcUnformat(int port, int slot);
-extern const char xglMcBasePath[24];
 void xglMcStartQueuedRequest(McQueueEntry *queuedRequest);
 
 /* The create request's buffer: a table of file offsets (file k spans offset[k]..offset[k + 1],
@@ -487,10 +487,10 @@ char *xglMcBuildPath(const char *basePath, int card, int selector)
     return xglMcCardState.full_path;
 }
 
-/* Full path for card `card` (or -1 for the wildcard) with the suffix path, built on the base path xglMcBasePath. */
+/* Full path for card `card` (or -1 for the wildcard) with the suffix path, built on the base path "/BASLUS-21389Xeno3". */
 char *xglMcSetFullPath(int card, int selector)
 {
-    return xglMcBuildPath(xglMcBasePath, card, selector);
+    return xglMcBuildPath("/BASLUS-21389Xeno3", card, selector);
 }
 
 /* The memory-card state block starts at the splat label xglMcCardBlock, 0x3C4 bytes before xglMcCardState.
@@ -511,13 +511,12 @@ typedef struct XglMcCardBlock {
 } XglMcCardBlock;
 
 extern XglMcCardBlock xglMcCardBlock;
-extern char xglMcAnyFolderName[];
 int func_002F9218(int port, int slot, const char *name);
 /* sceMcGetDir under its scaffold label (config/symbols/main.txt func_002F9A40). */
 int func_002F9A40(int port, int slot, const char *name, int mode, int max_entries, int table);
 /* Save folders of the check-old search, one per search mode (xglMcCardState.activeRequest.file):
  * /BASLUS-20469Xeno, /BISLPS-29005Xeno, /BISLPS-25353. This game's own folder is
- * xglMcBasePath, /BASLUS-20892Xeno2. */
+ * "/BASLUS-21389Xeno3", /BASLUS-20892Xeno2. */
 extern char *D_004B3698[4];
 /* Entries 1..3 of that table under their own splat labels (each pointer is a separate label). */
 extern char *xglMcBasePathSecond[];
@@ -561,7 +560,7 @@ void xglMcStartQueuedRequest(McQueueEntry *queuedRequest)
         return;
     case MC_REQ_CHECK_OLD:
         xglMcCardBlock.cardState.activeRequest.file = 3;
-        xglMcBuildPath(xglMcBasePathFourth[0], MC_CARD_ANY, MC_PATH_END);
+        xglMcBuildPath(D_004B3698[3], MC_CARD_ANY, MC_PATH_END);
         func_002F9A40(queuedRequest->port, 0, xglMcCardBlock.cardState.full_path, 0, MC_DIRECTORY_MAX_ENTRIES,
                       MC_DIRECTORY_TABLE(queuedRequest->bufferAddress));
         xglMcCardBlock.cardState.requestPhase = MC_STATE_CHECK_OLD;
@@ -714,7 +713,7 @@ int xglMcStartDirectoryScan(void)
     xglMcCardBlock.cardState.card = card;
     xglMcCardBlock.cardState.cardSearchStatus = 0;
     /* selector values outside the small codes are name pointers (xglMcBuildPath); this one is "*", every save folder */
-    xglMcSetFullPath(card, (int)xglMcAnyFolderName);
+    xglMcSetFullPath(card, (int)"*");
     func_002F9A40(xglMcCardBlock.cardState.activeRequest.port, 0, xglMcCardBlock.cardState.full_path, 0, MC_SCAN_ENTRIES,
                   MC_DIRECTORY_TABLE(xglMcCardBlock.cardState.activeRequest.bufferAddress));
     return 0;
@@ -733,18 +732,18 @@ int xglMcOpenNearestSave(void)
         switch ((unsigned int)xglMcCardBlock.cardState.activeRequest.file) {
         case 0:
             xglMcCardBlock.cardState.activeRequest.file = 1;
-            xglMcBuildPath(xglMcBasePathSecond[0], MC_CARD_ANY, MC_PATH_END);
+            xglMcBuildPath(D_004B3698[1], MC_CARD_ANY, MC_PATH_END);
             func_002F9A40(xglMcCardBlock.cardState.activeRequest.port, 0, xglMcCardBlock.cardState.full_path, 0, MC_DIRECTORY_MAX_ENTRIES,
                           MC_DIRECTORY_TABLE(xglMcCardBlock.cardState.activeRequest.bufferAddress));
             return -1;
         case 1:
             xglMcCardBlock.cardState.activeRequest.file = 2;
-            xglMcBuildPath(xglMcBasePathThird[0], MC_CARD_NONE, MC_PATH_REPEAT);
+            xglMcBuildPath(D_004B3698[2], MC_CARD_NONE, MC_PATH_REPEAT);
             sceMcOpen(xglMcCardBlock.cardState.activeRequest.port, 0, xglMcCardBlock.cardState.full_path, MC_OPEN_READ);
             return 0;
         case 2:
             xglMcCardBlock.cardState.activeRequest.file = 3;
-            xglMcBuildPath(xglMcBasePathFourth[0], MC_CARD_ANY, MC_PATH_END);
+            xglMcBuildPath(D_004B3698[3], MC_CARD_ANY, MC_PATH_END);
             func_002F9A40(xglMcCardBlock.cardState.activeRequest.port, 0, xglMcCardBlock.cardState.full_path, 0, MC_DIRECTORY_MAX_ENTRIES,
                           MC_DIRECTORY_TABLE(xglMcCardBlock.cardState.activeRequest.bufferAddress));
             return -1;
@@ -1153,7 +1152,7 @@ int xglMcMain(void)
                 xglMcCardBlock.cardState.substate = MC_RW_ICON_WRITTEN;
                 break;
             case MC_RW_LIST_FOLDER:
-                xglMcSetFullPath(xglMcCardBlock.cardState.activeRequest.file, (int)xglMcAnyFolderName);
+                xglMcSetFullPath(xglMcCardBlock.cardState.activeRequest.file, (int)"*");
                 func_002F9A40(xglMcCardBlock.cardState.activeRequest.port, 0, xglMcCardBlock.cardState.full_path, 0,
                               MC_ICON_CHECK_ENTRIES, (int)xglMcCardBlock.iconCheck.directory);
                 xglMcCardBlock.cardState.substate = MC_RW_CHECK_ICON;
@@ -1263,3 +1262,30 @@ int xglMcEasySave(const char *path, const void *contentsToSave, int saveSize)
     sceMcSync(0, &command, &syncResult);
     return syncResult >= 0 ? 0 : -1;
 }
+
+/* .bss/.sbss, autobss: the uninitialized data of this file, in address order. */
+static unsigned char xglMcQueueTop;
+static unsigned char xglMcQueueEnd;
+static McQueueEntry xglMcQueue[16];
+/* The whole card block (0x480 bytes): xglMcCardState (+0x3C4), xglMcCardStatusWord (+0x3C8), the path
+ * buffer (+0x3E4) and savedMcRequest (+0x444) are inner labels of it, extern above. */
+XglMcCardBlock xglMcCardBlock;
+
+/* .data/.sdata of this file in address order: the shared zero flags and the file-name table. */
+extern unsigned char xglCdTocCopy[];
+char *D_004B3698[4] = { (char *) xglCdTocCopy + 0x50, (char *) xglCdTocCopy + 0x68, (char *) xglCdTocCopy + 0x80, (char *) xglCdTocCopy + 0x90 };
+char D_004B36A8[16] = "/icon.sys";
+char D_004B36B8[16] = "/system.ico";
+char D_004B36C8[16] = "/copy.ico";
+char D_004B36D8[16] = "/delete.ico";
+char D_004B36E8[12] = "/dummy.bin";
+const char *xglMcFileNames[19] = { 0, D_004B36A8, D_004B36B8, D_004B36C8, D_004B36D8, D_004B36E8 };
+unsigned char gXglMcAgedEntries[24] = { 0 };
+unsigned char D_004B3758[16] = { 0 };
+unsigned char D_004B3768[22] = { 0 };
+unsigned char xglLanguageSetting[1] = { 0 };
+unsigned char gBattleSceneRunning[3] = { 0 };
+unsigned char gPadLatchBlocked[4] = { 0 };
+unsigned char gTargetingSlotsDisabled[1] = { 0 };
+unsigned char D_004B3787[4] = { 0 };
+unsigned char D_004B378B[5] = { 0 };

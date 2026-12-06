@@ -695,3 +695,11 @@ s32 battleRosterLinkedEntryIdGet(s32 entryId, s32 index)
   }
   return linkedEntryId;
 }
+
+/* .data: the roster table, zero until newGameStateReset fills it. */
+BattleRosterTable gBattleRosterTable = { 0 };
+
+/* .sdata: the save abort flag and two words after it that nothing reads. */
+u8 gSaveAbortFlag = 0;
+s32 D_00550BAC = 0;
+s32 D_00550BB0 = 0;

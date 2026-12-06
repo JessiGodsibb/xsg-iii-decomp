@@ -221,10 +221,16 @@ void svDrawListEmit(XglPacket *packet, DrawListEntry *entry, int pendingCount);
 /* Queued records that trigger svDrawListFlush from svDrawListTryFlush. */
 #define SV_DRAW_LIST_FLUSH_THRESHOLD 0x1AE
 
-extern DrawList svDrawList;
+/* The draw list and, after it, the size of the packet reserved for it (svDrawListBegin). */
+typedef struct DrawListWithCapacity {
+    DrawList list;
+    int capacity;
+} DrawListWithCapacity;
 
-/* The record at the end cursor: svDrawList.entries is the base of the 16-byte slots, begin_index a slot count. */
-#define SV_DRAW_LIST_BEGIN_RECORD ((DrawListEntry *) (svDrawList.entries + svDrawList.begin_index))
+extern DrawListWithCapacity svDrawList;
+
+/* The record at the end cursor: svDrawList.list.entries is the base of the 16-byte slots, begin_index a slot count. */
+#define SV_DRAW_LIST_BEGIN_RECORD ((DrawListEntry *) (svDrawList.list.entries + svDrawList.list.begin_index))
 
 /* The VU1 program address and the quadwords per record of each draw mode. */
 typedef struct SvDrawMode {
@@ -295,11 +301,6 @@ typedef struct SefDrawKindCounts {
  * Opens a draw list buffer: picks the buffer by useFirst and reserves a packet of the chosen size.
  * Returns the reserved size (callers test it against zero); 0 when nothing was reserved.
  */
-typedef struct DrawListWithCapacity {
-    DrawList list;
-    int capacity;
-} DrawListWithCapacity;
-
 SefDrawKindCounts *sefEffectTallyAt(int entryIndex);
 extern void *xglPacketReserve(int);
 
@@ -333,7 +334,7 @@ u8 *svDrawListBegin(int useFirst) {
         int secondBase = drawKind->buffers.second;
         packetSize = secondBase != 0 ? secondBase + 0x400 : 0;
     }
-    list = (DrawListWithCapacity *) &svDrawList;
+    list = &svDrawList;
     list->list.entries = 0;
     list->capacity = 0;
     if (packetSize == 0) {
@@ -360,7 +361,7 @@ void svDrawListAppend(int vuAddress, int operandA, int operandB)
 {
     DrawListEntry *flushRecord;
 
-    svDrawList.begin_index = svDrawList.end_index;
+    svDrawList.list.begin_index = svDrawList.list.end_index;
     flushRecord = SV_DRAW_LIST_BEGIN_RECORD;
     flushRecord->payload = 0;
     flushRecord->flush_word = 0x11000000;
@@ -370,7 +371,7 @@ void svDrawListAppend(int vuAddress, int operandA, int operandB)
     flushRecord->count_word = 0;
     flushRecord->operand_a = operandA;
     flushRecord->operand_b = operandB;
-    svDrawList.end_index += 2;
+    svDrawList.list.end_index += 2;
 }
 
 /* A 16-byte slot of the draw list: one quadword, or its four words (the UNPACK header is word 3). */
@@ -464,7 +465,7 @@ void svDrawListTryFlush(void)
 {
     int pendingCount;
 
-    pendingCount = svDrawList.end_index - svDrawList.begin_index;
+    pendingCount = svDrawList.list.end_index - svDrawList.list.begin_index;
     if (pendingCount >= SV_DRAW_LIST_FLUSH_THRESHOLD) {
         svDrawListFlush(pendingCount);
     }
@@ -506,7 +507,7 @@ typedef struct SvViewUpload {
 } SvViewUpload;
 
 extern SvViewUpload svViewUpload;
-DrawList svDrawList;
+DrawListWithCapacity svDrawList;
 
 typedef union {
     float f;
@@ -1729,7 +1730,7 @@ void svDrawListAppendSpriteRecord(SvDrawState *state, u64 alpha) {
     Vector4 *extraSrc;
     DoublewordVector4 *coordsDst;
 
-    record = (SvDrawRecordC *) (svDrawList.entries + svDrawList.end_index);
+    record = (SvDrawRecordC *) (svDrawList.list.entries + svDrawList.list.end_index);
     record->gif.words[0] = 0xD02A400000008001ULL;
     record->gif.words[1] = 0x000525252521EEEEULL;
     record->texture.words[0] = state->uv->tex0;
@@ -1773,7 +1774,7 @@ void svDrawListAppendSpriteRecord(SvDrawState *state, u64 alpha) {
                          : "r"(&record->pointB), "r"(&state->pointB)
                          : "$8", "memory");
     QuadwordCopyMatrixT0(record->matrix, state->matrix);
-    svDrawList.end_index += 14;
+    svDrawList.list.end_index += 14;
 }
 
 /*
@@ -1788,7 +1789,7 @@ void svDrawListAppendSpriteRecordPair(SvDrawState *drawState, u64 alpha) {
     const Vector4 *vertexScale;
     int *firstVertexDst;
 
-    spritePair = (SvDrawRecordC *) (svDrawList.entries + svDrawList.end_index);
+    spritePair = (SvDrawRecordC *) (svDrawList.list.entries + svDrawList.list.end_index);
     spritePair[0].gif.words[0] = 0xD02A400000008001ULL;
     spritePair[0].gif.words[1] = 0x000525252521EEEEULL;
     spritePair[0].texture.words[0] = drawState->texture->tex0;
@@ -1844,7 +1845,7 @@ void svDrawListAppendSpriteRecordPair(SvDrawState *drawState, u64 alpha) {
                          : "r"(&spritePair[0].pointB), "r"(&drawState->pointB)
                          : "$8", "memory");
     QuadwordCopyMatrixT0(spritePair[0].matrix, drawState->matrix);
-    svDrawList.end_index += 28;
+    svDrawList.list.end_index += 28;
 }
 
 /* The item transform func_0020A320 builds: the matrix rows at +0x00, the quaternion MMathQuatToMatrix converts at +0x60,
@@ -2289,7 +2290,7 @@ extern SefPartTransform gSdvCameraPartTransform;
 
 /* The next free vertex slot of svDrawList, where a polygon packet starts. */
 static inline SvPolygonVertex *svPolygonPacketBegin(void) {
-    return (SvPolygonVertex *) (svDrawList.entries + svDrawList.end_index);
+    return (SvPolygonVertex *) (svDrawList.list.entries + svDrawList.list.end_index);
 }
 
 /* Transforms a polygon item's vertices by the item matrix, the axes and the scale, clips the polygon with
@@ -2454,7 +2455,7 @@ void svDrawPolygonItem(SvPolygonRecord *polygonItem, Vector4 *position, SvDrawCa
             vertexCursor->position = *(Quadword *) &clipVertices[i].position;
             vertexCursor++;
         }
-        svDrawList.end_index += (unsigned int) ((clipCount * 3 + 6) * 2);
+        svDrawList.list.end_index += (unsigned int) ((clipCount * 3 + 6) * 2);
     } else {
         packet = (SvPolygonPacket *) vertexCursor;
         packet->gif.words[0] = 0x1000000000008004ULL;
@@ -2478,7 +2479,7 @@ void svDrawPolygonItem(SvPolygonRecord *polygonItem, Vector4 *position, SvDrawCa
             vertexCursor->position = *(Quadword *) &clipVertices[i].position;
             vertexCursor++;
         }
-        svDrawList.end_index += (unsigned int) (clipCount * 3 + 6);
+        svDrawList.list.end_index += (unsigned int) (clipCount * 3 + 6);
     }
 }
 
@@ -2511,7 +2512,7 @@ void svDrawListAppendRecordB(SvDrawState *drawState, Vector4 *point, SvDrawCall 
     SvDrawRecordB *drawRecord;
     Vector4 *positionDst;
 
-    drawRecord = (SvDrawRecordB *) (svDrawList.entries + svDrawList.end_index);
+    drawRecord = (SvDrawRecordB *) (svDrawList.list.entries + svDrawList.list.end_index);
     drawRecord->gif.words[0] = 0x002A400000008001ULL;
     drawRecord->gif.words[1] = 0x512512512512EEEEULL;
     drawRecord->texture.words[0] = drawState->uv->tex0;
@@ -2571,7 +2572,7 @@ void svDrawListAppendRecordB(SvDrawState *drawState, Vector4 *point, SvDrawCall 
                          :
                          : "r"(drawRecord->matrix)
                          : "memory");
-    svDrawList.end_index += 17;
+    svDrawList.list.end_index += 17;
 }
 
 /* Appends a pair of kind-B draw records (34 quadwords). */
@@ -2579,7 +2580,7 @@ void svDrawListAppendRecordBPair(SvDrawState *drawState, Vector4 *point, SvDrawC
     Vector4 *positionDst;
     SvDrawRecordB *drawRecord;
 
-    drawRecord = (SvDrawRecordB *) (svDrawList.entries + svDrawList.end_index);
+    drawRecord = (SvDrawRecordB *) (svDrawList.list.entries + svDrawList.list.end_index);
     drawRecord[0].gif.words[0] = 0x002A400000008001ULL;
     drawRecord[0].gif.words[1] = 0x512512512512EEEEULL;
     drawRecord[0].texture.words[0] = drawState->texture->tex0;
@@ -2656,7 +2657,7 @@ void svDrawListAppendRecordBPair(SvDrawState *drawState, Vector4 *point, SvDrawC
                          :
                          : "r"(drawRecord[0].matrix)
                          : "memory");
-    svDrawList.end_index += 34;
+    svDrawList.list.end_index += 34;
 }
 
 /* Appends one part packet to svDrawList from an SvDrawState: the transform rows (scaled by svEffectScaleVector when scaleRows is set), the position, the extents and the source. */ void svDrawListAppendPart(SvDrawState *drawState, const Vector4 *vertex, SvDrawCall *ref, int scaleRows);
@@ -2670,7 +2671,7 @@ void svDrawListAppendRecordA(SvDrawState *drawState, Vector4 *point, SvDrawCall 
     float zRotation;
     DrawStatePacket *statePacket;
 
-    drawRecord = (SvDrawRecordA *) (svDrawList.entries + svDrawList.end_index);
+    drawRecord = (SvDrawRecordA *) (svDrawList.list.entries + svDrawList.list.end_index);
     drawRecord->gif.words[0] = 0xD02A400000008001ULL;
     drawRecord->gif.words[1] = 0x000525252521EEEEULL;
     drawRecord->texture.words[0] = drawState->uv->tex0;
@@ -2791,7 +2792,7 @@ void svDrawListAppendRecordA(SvDrawState *drawState, Vector4 *point, SvDrawCall 
                          :
                          : "r"(drawRecord->matrix)
                          : "memory");
-    svDrawList.end_index += 14;
+    svDrawList.list.end_index += 14;
 }
 
 /* Appends a pair of kind-A draw records (28 quadwords). */
@@ -2803,7 +2804,7 @@ void svDrawListAppendRecordAPair(SvDrawState *drawState, Vector4 *point, SvDrawC
     float zRotation;
     DrawStatePacket *statePacket;
 
-    drawRecord = (SvDrawRecordA *) (svDrawList.entries + svDrawList.end_index);
+    drawRecord = (SvDrawRecordA *) (svDrawList.list.entries + svDrawList.list.end_index);
     drawRecord[0].gif.words[0] = 0xD02A400000008001ULL;
     drawRecord[0].gif.words[1] = 0x000525252521EEEEULL;
     drawRecord[0].texture.words[0] = drawState->texture->tex0;
@@ -2933,14 +2934,14 @@ void svDrawListAppendRecordAPair(SvDrawState *drawState, Vector4 *point, SvDrawC
                          :
                          : "r"(drawRecord[0].matrix)
                          : "memory");
-    svDrawList.end_index += 28;
+    svDrawList.list.end_index += 28;
 }
 
 /* Appends one part packet to svDrawList from an SvDrawState: the transform rows (scaled by svEffectScaleVector when scaleRows is set), the position, the extents and the source. */
 void svDrawListAppendPart(SvDrawState *drawState, const Vector4 *vertex, SvDrawCall *drawCall, int scaleRows) {
     SvPartPacket *packet;
 
-    packet = (SvPartPacket *) (svDrawList.entries + svDrawList.end_index);
+    packet = (SvPartPacket *) (svDrawList.list.entries + svDrawList.list.end_index);
     packet->gif.words[0] = 0xD02A400000008001ULL;
     packet->gif.words[1] = 0x000525252521EEEEULL;
     packet->tex.words[0] = drawState->uv->tex0;
@@ -2988,7 +2989,7 @@ void svDrawListAppendPart(SvDrawState *drawState, const Vector4 *vertex, SvDrawC
     if (svBattleLinkedMatrix != 0) {
         MMathApplyMatrix(&packet->vertex, svBattleLinkedMatrix, vertex);
     }
-    svDrawList.end_index += 14;
+    svDrawList.list.end_index += 14;
 }
 
 /* Appends a pair of kind A draw records (28 quadwords) like svDrawListAppendRecordAPair, placing the point directly: the point goes to the first record position, and the matrix is the state's own, scaled per row when scaleRows is set. */
@@ -2999,7 +3000,7 @@ void svDrawListAppendStatePair(SvDrawState *drawState, Vector4 *point, SvDrawCal
     DoublewordVector4 *coordsDst;
     SvDrawRecordA *pairRecords;
 
-    pairRecords = (SvDrawRecordA *) (svDrawList.entries + svDrawList.end_index);
+    pairRecords = (SvDrawRecordA *) (svDrawList.list.entries + svDrawList.list.end_index);
     pairRecords[0].gif.words[0] = 0xD02A400000008001ULL;
     pairRecords[0].gif.words[1] = 0x000525252521EEEEULL;
     pairRecords[0].texture.words[0] = drawState->texture->tex0;
@@ -3063,7 +3064,7 @@ void svDrawListAppendStatePair(SvDrawState *drawState, Vector4 *point, SvDrawCal
                          :
                          : "r"(pairRecords[0].matrix)
                          : "memory");
-    svDrawList.end_index += 28;
+    svDrawList.list.end_index += 28;
 }
 
 int sefInitPartTransform(SefPartTransform *partTransform, int partKindId, int scaleKey100, int scaleKey200) {
@@ -3522,9 +3523,9 @@ void svDrawImageItem(SvDrawItem *drawItem, int renderState) {
                     if (svDrawMode == 12) {
                         svDrawListAppendRecordAPair(slot, slotPosition, &drawCall, hasRecordMatrix);
                     } else if (svDrawMode == 14) {
-                        svDrawListFlush(svDrawList.end_index - svDrawList.begin_index);
+                        svDrawListFlush(svDrawList.list.end_index - svDrawList.list.begin_index);
                         svDrawPolygonItem(slot, slotPosition, &drawCall, hasRecordMatrix);
-                        svDrawListFlush(svDrawList.end_index - svDrawList.begin_index);
+                        svDrawListFlush(svDrawList.list.end_index - svDrawList.list.begin_index);
                     } else {
                         svDrawListAppendRecordBPair(slot, slotPosition, &drawCall, hasRecordMatrix);
                     }
@@ -3532,9 +3533,9 @@ void svDrawImageItem(SvDrawItem *drawItem, int renderState) {
                     if (svDrawMode == 11) {
                         svDrawListAppendRecordA(slot, slotPosition, &drawCall, hasRecordMatrix);
                     } else if (svDrawMode == 13) {
-                        svDrawListFlush(svDrawList.end_index - svDrawList.begin_index);
+                        svDrawListFlush(svDrawList.list.end_index - svDrawList.list.begin_index);
                         svDrawPolygonItem(slot, slotPosition, &drawCall, hasRecordMatrix);
-                        svDrawListFlush(svDrawList.end_index - svDrawList.begin_index);
+                        svDrawListFlush(svDrawList.list.end_index - svDrawList.list.begin_index);
                     } else {
                         svDrawListAppendRecordB(slot, slotPosition, &drawCall, hasRecordMatrix);
                     }
@@ -3544,7 +3545,7 @@ void svDrawImageItem(SvDrawItem *drawItem, int renderState) {
             break;
         }
     }
-    svDrawListFlush(svDrawList.end_index - svDrawList.begin_index);
+    svDrawListFlush(svDrawList.list.end_index - svDrawList.list.begin_index);
     {
         XglPacket *packet = xglPacketGetCurrent();
         sceVif1PkCnt(packet, 0);
@@ -3649,7 +3650,7 @@ void svDrawSortedLines(SefEffectRecord *effectRecord) {
                 }
                 if (pendingCount > 0) {
                     pendingCount = 0;
-                    svDrawListFlush(svDrawList.end_index - svDrawList.begin_index);
+                    svDrawListFlush(svDrawList.list.end_index - svDrawList.list.begin_index);
                 }
                 if (lineData->fogTable != 0) {
                     svFogValue = lineData->fogTable[-1];
@@ -3814,18 +3815,18 @@ void svDrawSortedLines(SefEffectRecord *effectRecord) {
                 if (svDrawMode == 12) {
                     svDrawListAppendRecordAPair(slotState, position, &drawRef, 0);
                 } else if (svDrawMode == 14) {
-                    svDrawListFlush(svDrawList.end_index - svDrawList.begin_index);
+                    svDrawListFlush(svDrawList.list.end_index - svDrawList.list.begin_index);
                     svDrawPolygonItem(slotState, position, &drawRef, 0);
-                    svDrawListFlush(svDrawList.end_index - svDrawList.begin_index);
+                    svDrawListFlush(svDrawList.list.end_index - svDrawList.list.begin_index);
                 } else {
                     svDrawListAppendRecordBPair(slotState, position, &drawRef, 0);
                 }
             } else if (svDrawMode == 11) {
                 svDrawListAppendRecordA(slotState, position, &drawRef, 0);
             } else if (svDrawMode == 13) {
-                svDrawListFlush(svDrawList.end_index - svDrawList.begin_index);
+                svDrawListFlush(svDrawList.list.end_index - svDrawList.list.begin_index);
                 svDrawPolygonItem(slotState, position, &drawRef, 0);
-                svDrawListFlush(svDrawList.end_index - svDrawList.begin_index);
+                svDrawListFlush(svDrawList.list.end_index - svDrawList.list.begin_index);
             } else {
                 svDrawListAppendRecordB(slotState, position, &drawRef, 0);
             }
@@ -3833,7 +3834,7 @@ void svDrawSortedLines(SefEffectRecord *effectRecord) {
             svDrawListTryFlush();
         }
     }
-    svDrawListFlush(svDrawList.end_index - svDrawList.begin_index);
+    svDrawListFlush(svDrawList.list.end_index - svDrawList.list.begin_index);
 }
 
 void svDepthListInsert(int id, int flags, float depth);

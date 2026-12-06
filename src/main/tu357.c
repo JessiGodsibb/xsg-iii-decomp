@@ -970,7 +970,9 @@ void sceneQuadPairSet(s32 mode, SceneWordQuad *source) {
     }
 }
 
-unsigned char D_005C1240[288];
+/* The scene and slot menu block: tu357 reads it as SceneState, tu359 as SlotMenuState with its plane records
+   (gSlotMenuPlanes, gSlotLabelPlane) and the level table (gSlotLevelTable) inside. */
+unsigned char D_005C1240[0xE60];
 
 const s32 gSlotSparkOffsets[18] = {
     -2, 0, -1, -1,

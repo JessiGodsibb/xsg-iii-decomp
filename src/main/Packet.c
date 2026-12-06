@@ -7,7 +7,7 @@
 
 
 XglPacket *xglPacketGetCurrent(void);
-extern XglPacket *pCurrentPacket;
+static XglPacket * pCurrentPacket;
 
 /* One texture of a transfer set: its size and VRAM place, and where its image data sits. */
 typedef struct XglTextureTransEntry {
@@ -29,7 +29,8 @@ typedef struct XglTextureTransSet {
 #define TEXTURE_TRANS_SETUP_WORDS 28
 #define TEXTURE_TRANS_BITBLT_AD 6  /* +0x30: BITBLTBUF data */
 #define TEXTURE_TRANS_REGION_AD 10 /* +0x50: TRXREG data */
-extern u64 xglPacketTextureTransSetup[TEXTURE_TRANS_SETUP_WORDS / 2];
+/* The 14 quadwords the transfer sends; the object is 16 quadwords (the last 2 are zero). */
+extern u64 xglPacketTextureTransSetup[16];
 
 /* The render state; the texture transfer reads its texture buffer base page. */
 extern XglRenderStateBlock gRenderStateBlock;
@@ -70,8 +71,8 @@ XglPacket *xglPacketGetCurrent(void)
 }
 
 void func_002F4878(XglPacket *packet, u32 packetBase);
-extern XglPacket D_008BC260[2];
-extern XglPacket *pSendPacket;
+static XglPacket D_008BC260[2];
+static XglPacket * pSendPacket;
 
 void xglPacketInitDoubleBuffer(u32 packetBase, u32 packetHalfSize, float reservePercent)
 {
@@ -115,8 +116,6 @@ void FlushCache(int mode);
 void assertFailedWithFormat(const char *condition, const char *file, int line, const char *format, ...);
 
 /* The assertion of xglPacketMove: "fPacket<0.99f", "Packet.euc.c" and its EUC-JP message (the packet overflowed). */
-extern const char packetFullCondition[];
-extern const char packetSourceFile[];
 extern const char packetFullMessage[];
 
 #define PACKET_FULL_RATIO 0.99f
@@ -135,7 +134,7 @@ void xglPacketMove(void)
         fPacket = (float) (sceVif1PkSize(pCurrentPacket) << 4)
                   / (float) (pCurrentPacket->limit - pCurrentPacket->buffer);
         if (!(fPacket < PACKET_FULL_RATIO)) {
-            assertFailedWithFormat(packetFullCondition, packetSourceFile, PACKET_MOVE_ASSERT_LINE, packetFullMessage);
+            assertFailedWithFormat("fPacket<0.99f", "Packet.euc.c", PACKET_MOVE_ASSERT_LINE, packetFullMessage);
         }
     }
     pSendPacket = pCurrentPacket;
@@ -159,3 +158,73 @@ void xglPacketSend(void) {
 void xglPacketSetSendMode(s32 sendMode) {
     xglPacketSendMode = sendMode;
 }
+
+/* .bss/.sbss, autobss: the uninitialized data of this file, in address order. */
+static XglPacket * pCurrentPacket;
+static XglPacket * pSendPacket;
+static XglPacket D_008BC260[2];
+
+u64 xglPacketTextureTransSetup[16] = {
+    0, 0x5100000600000000UL, 0x5000000000008001UL, 0xEEEEEUL, 0, 63, 0, 80,
+    0, 81, 0, 82, 0, 83, 0, 0
+};
+s32 xglPacketSendMode = 0;
+/* JP: パケットがオーバーしたので落としました
+ * EN: The packet overflowed, so it was dropped */
+const char packetFullMessage[48] = "\xa5" "\xd1" "\xa5" "\xb1" "\xa5" "\xc3" "\xa5" "\xc8" "\xa4" "\xac" "\xa5" "\xaa" "\xa1" "\xbc" "\xa5" "\xd0" "\xa1" "\xbc" "\xa4" "\xb7" "\xa4" "\xbf" "\xa4" "\xce" "\xa4" "\xc7" "\xcd" "\xee" "\xa4" "\xc8" "\xa4" "\xb7" "\xa4" "\xde" "\xa4" "\xb7" "\xa4" "\xbf" "\n";
+/* Unnamed float table of the same range: no reader in this TU, so its element type is a guess. */
+const float D_00541540[384] = {
+    18.7999992f, 11.6000004f, -21.8999996f, 0.0f, -0.645771861f, 0.0f, 7.5999999f, 10.6000004f,
+    1.0f, 41.0999985f, -3.79999995f, -12.0f, 0.0f, -0.837758124f, 0.0f, 5.9000001f,
+    4.69999981f, 1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f,
+    -1.0f, -1.0f, -1.0f, 0.0f, -0.200000003f, 3.0f, -13.1999998f, 0.0f,
+    -0.244346112f, 0.0f, 8.19999981f, 6.5999999f, 1.0f, 0.0f, 0.0f, 0.0f,
+    0.0f, 0.0f, 0.0f, -1.0f, -1.0f, -1.0f, 0.0f, 0.600000024f,
+    -1.60000002f, -0.959931076f, 0.0f, 0.0f, 2.0f, 2.5999999f, 1.0f, 0.0f,
+    0.0f, 0.0f, 0.0f, 0.0f, 0.0f, -1.0f, -1.0f, -1.0f,
+    -10.0f, 0.600000024f, 12.1999998f, 0.0f, 0.0f, 0.0f, 8.5f, 10.6000004f,
+    1.0f, 10.0f, 0.600000024f, 12.1999998f, 0.0f, 0.0f, 0.0f, 8.5f,
+    10.6000004f, 1.0f, 0.0f, 0.0f, -10.1999998f, 0.0f, 0.0f, 0.0f,
+    4.5f, 7.0f, 1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f,
+    0.0f, -1.0f, -1.0f, -1.0f, 8.19999981f, 0.0f, 6.0999999f, 0.0f,
+    -0.785398185f, 0.0f, 15.8000002f, 6.30000019f, 1.0f, 0.0f, 0.0f, 0.0f,
+    0.0f, 0.0f, 0.0f, -1.0f, -1.0f, -1.0f, -19.8999996f, 0.0f,
+    17.8999996f, 0.0f, -1.57079637f, 0.0f, 12.1000004f, 6.80000019f, 1.0f, 0.0f,
+    0.0f, 0.0f, 0.0f, 0.0f, 0.0f, -1.0f, -1.0f, -1.0f,
+    0.0f, 0.0f, 0.0f, 1.57079637f, 0.0f, 0.0f, 8.10000038f, 39.0f,
+    1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, -1.0f,
+    -1.0f, -1.0f, 5.21999979f, 0.0f, -42.9799995f, 0.0f, 0.837758124f, 0.0f,
+    11.1000004f, 31.5f, 1.0f, -8.84000015f, 0.0f, -25.3799992f, 0.0f, 0.0f,
+    0.0f, 18.7000008f, 53.0f, 1.0f, -2.22000003f, 0.0f, -42.3800011f, 0.0f,
+    1.57079637f, 0.0f, 8.0f, 33.9000015f, 1.0f, -13.4200001f, 0.0f, -41.2799988f,
+    0.0f, 1.57079637f, 0.0f, 8.5f, 33.9000015f, 1.0f, 0.0f, 0.0f,
+    0.0f, 0.0f, 0.0f, 0.0f, -1.0f, -1.0f, -1.0f, 0.0f,
+    -13.1899996f, 0.0f, -4.26999998f, 0.0f, 0.565486729f, 0.0f, 8.05000019f, 23.3799992f,
+    1.0f, -6.88000011f, 0.0f, -5.23999977f, 0.0f, 1.57079637f, 0.0f, 6.53999996f,
+    23.3799992f, 1.0f, 3.49000001f, 0.0f, -20.9799995f, 0.0f, 0.0f, 0.0f,
+    8.05000019f, 23.3799992f, 1.0f, -11.9300003f, 3.25f, -0.680000007f, 1.57079637f, 0.0f,
+    0.0f, 8.05000019f, 7.63999987f, 1.0f, 0.0f, 0.0f, 0.0f, 0.0f,
+    0.0f, 0.0f, -1.0f, -1.0f, -1.0f, 0.0f, -3.0f, 0.0f,
+    21.6599998f, 0.0f, 1.57079637f, 0.0f, 20.1000004f, 35.0f, 1.0f, -1.45000005f,
+    0.0f, -4.21000004f, 0.0f, 0.0f, 0.0f, 7.69999981f, 35.0f, 1.0f,
+    22.8600006f, 0.0f, -18.6000004f, 0.0f, 0.0f, 0.0f, 27.0f, 35.0f,
+    1.0f, 29.8600006f, 0.0f, 13.0f, 0.0f, 0.0f, 0.0f, 27.0f,
+    35.0f, 1.0f, -17.8299999f, 1.46000004f, -5.13999987f, 1.57079637f, 0.0f, 0.0f,
+    9.69999981f, 12.1999998f, 1.0f, -8.77999973f, 0.0f, 13.8900003f, 0.0f, 1.57079637f,
+    0.0f, 20.1000004f, 35.0f, 1.0f, 0.0f, 0.0f, 0.0f, 0.0f,
+    0.0f, 0.0f, -1.0f, -1.0f, -1.0f, 0.0f, 0.0f, 0.0f,
+    0.0f, 1.57079637f, 0.0f, 0.0f, 2358.0f, 2358.0f, 1.0f, 32.9000015f,
+    0.0f, -5.5f, 0.0f, 0.0f, 0.0f, 30.0f, 54.4000015f, 1.0f,
+    0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, -1.0f, -1.0f,
+    -1.0f, 0.0f, 45.2999992f, -13.8999996f, 30.3999996f, -0.0884881988f, 0.0363028497f, -0.174532935f,
+    25.2999992f, 39.9000015f, 1.0f, 45.2000008f, 1.60000002f, -11.8999996f, -0.0418879054f, 0.00191986223f,
+    0.154810712f, 15.8000002f, 31.7800007f, 1.0f, 0.0f, 0.0f, 0.0f, 0.0f,
+    0.0f, 0.0f, -1.0f, -1.0f, -1.0f, 0.0f, -6.69999981f, 0.0f,
+    4.0999999f, 0.0f, -1.57079637f, 0.0f, 5.5f, 7.9000001f, 1.0f, 0.0f,
+    0.0f, 0.0f, 0.0f, 0.0f, 0.0f, -1.0f, -1.0f, -1.0f
+};
+/* Unnamed table after the floats: twelve 0xFFFFFFFF words (guessed as an unsigned end marker). */
+const unsigned int D_00541B40[12] = {
+    0xFFFFFFFFu, 0xFFFFFFFFu, 0xFFFFFFFFu, 0xFFFFFFFFu, 0xFFFFFFFFu, 0xFFFFFFFFu, 0xFFFFFFFFu, 0xFFFFFFFFu,
+    0xFFFFFFFFu, 0xFFFFFFFFu, 0xFFFFFFFFu, 0xFFFFFFFFu
+};

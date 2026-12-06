@@ -29,7 +29,6 @@ void testOverlayEntryCall(int menuIndex)
 }
 
 typedef int s32;
-extern char gHeapOverviewTitle[];
 void xglPacketTextureTrans(void *);
 const char *messageTextGet(int id);
 void sceVif1PkAddDataN(s32, void *, s32);
@@ -60,7 +59,7 @@ void heapOverviewMenuDraw(HeapOverviewRecord *overview) {
     }
     sceVif1PkCnt(packet, 0);
     sceVif1PkAddDataN(packet, packetData, (packetData->quadwordCount * 4) + 4);
-    xglFontPrint(0, 0, -1, gHeapOverviewTitle);
+    xglFontPrint(0, 0, -1, "$bg2;$zoom12;$col808080;");
     message140 = messageTextGet(0x140);
     xglFontPrint(0x56, 0x13D, -1, message140);
     message1E = messageTextGet(0x1E);
@@ -73,14 +72,15 @@ void heapOverviewMenuDraw(HeapOverviewRecord *overview) {
     xglFontPrint(0x28, 0x60, -1, message144);
 }
 
-extern signed char D_004C8417[];
+/* gRenderStateBlock + 0x84 (xgl_render.c): [3] is its fade level. */
+extern signed char D_004C8414[];
 
 void testStoreScaledLevel(s32 level) {
     if (level < 0) {
-        D_004C8417[0] = level - 0x80;
+        D_004C8414[3] = level - 0x80;
         return;
     }
-    D_004C8417[0] = (level * 2) - 0x80;
+    D_004C8414[3] = (level * 2) - 0x80;
 }
 
 #define PAD_ANY_DIRECTION (PAD_UP | PAD_RIGHT | PAD_DOWN | PAD_LEFT | PAD_L1 | PAD_R1)

@@ -264,6 +264,7 @@ typedef struct TuState {
     s8 decodePhase;                 /* 0x418 */
     u8 unk_419[0x2];
     s8 frameCallbackFlag;          /* 0x41B */
+    u8 unk_41C[0x4];
 } TuState;
 
 extern TuState D_005FA500;
@@ -1666,7 +1667,7 @@ void decodeRowFramesDraw(void) {
     }
 }
 
-unsigned char D_005FD005[7];
+extern unsigned char D_005FD005[7];
 
 typedef struct FontBox {
     u16 left;
@@ -1735,9 +1736,9 @@ void decodeEveRecordSlots(s32 groupId);
 void decodePhaseTick(void);
 s32 xglCdDiskCheck();
 void advanceState(void);
-unsigned char D_005FCDF0[256];
-unsigned char D_005FCEF0[277];
-unsigned char D_005FB038[40];
+extern unsigned char D_005FCDF0[256];
+extern unsigned char D_005FCEF0[277];
+extern unsigned char D_005FB038[40];
 
 /*
  * Sets up the two decode planes (channel handles from stateSlotKeyLookup 7 and 8, their string rows),
@@ -1981,7 +1982,6 @@ void decodeDetailRowsFill(void) {
 }
 
 extern unsigned short gDecodeSlotWords[];
-unsigned char D_005FB060[7568];
 
 typedef struct BootModeView {
     short mode;
@@ -2591,7 +2591,7 @@ s32 decodeSoundObjectUpdate(void) {
     return ready;
 }
 
-extern s32 gSceneSetupDone;
+static s32 gSceneSetupDone;
 
 s32 tuSceneSetupPoll(void) {
     gSceneSetupDone = 0;
@@ -2689,13 +2689,13 @@ typedef struct {
     unsigned char f_A;
 } DecodeKeyRecord;
 
-extern DecodeKeyRecord D_0053D9B0;
-extern unsigned char D_0053D9A8[];
-extern unsigned char D_0053D9C0[];
+const char D_0053D9A8[8] = "%04d";
+const DecodeKeyRecord D_0053D9B0 = { 0x6d69636d5c67706aLL, 0x5f67, 0 };
+const char D_0053D9C0[16] = ".jpg";
 extern s32 strcat(s32, s32);
 
 /*
- * Builds the CD path of record recordNumber from the format at D_0053D9A8, clears the JPEG buffers and starts
+ * Builds the CD path of record recordNumber from the format at "%04d", clears the JPEG buffers and starts
  * the record read that feeds runJpegDecode. Returns the read result, or 0 when no pending count is set.
  */
 s32 decodeRecordRead(s32 recordNumber) {
@@ -2838,4 +2838,11 @@ static u8 D_005F676D[1014];
 static u8 D_005F6B63[15];
 static u8 D_005F6B72[14734];
 TuState D_005FA500;
-unsigned char D_005FB018[32];
+extern unsigned char D_005FB018[32];
+
+/* .bss/.sbss, autobss: the uninitialized data of this file, in address order. */
+static s32 gSceneSetupDone;
+/* The decode block, 0x2000 bytes: the code reaches all of it through gDecodeBlock (DecodeBlock fields up to
+   +0x1FFC). D_005FB018, D_005FB038, D_005FB060, D_005FCDF0, D_005FCEF0, D_005FD005 and jpegDecodeStatus are inner
+   labels of it (extern above). */
+unsigned char gDecodeBlock[0x2000];

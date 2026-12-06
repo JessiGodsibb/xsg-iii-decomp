@@ -841,3 +841,6 @@ f32 gTextRowScale = 0.0370370373f;
 u8 gTextStepCounter = 0;
 
 char gTextMarkerChars[] = "<k";
+
+/* .sbss, autobss: the uninitialized data of this file, in address order. */
+s32 gRgSingletonIdEnabled;

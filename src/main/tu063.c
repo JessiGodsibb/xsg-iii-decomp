@@ -12,10 +12,10 @@
 /* No header owns the C library prototypes used here. */
 
 
-extern s32 D_003E63A0[];
-extern char gDebugCursorString[];
-extern char gDebugAngleFormat[];
-extern char gDebugFlagFormat[];
+extern const char *D_003E63A0[];
+extern const char gDebugCursorString[];
+extern char D_00550AD8[];
+extern char D_00550B00[];
 extern s32 gDebugMenuPage;
 extern s32 gDebugAngleFlag;
 extern s32 gDebugAngle;
@@ -123,6 +123,11 @@ void debugSeTester(void);
 void debugFootSeTester(void);
 /* Top-level debug menu loop: L1/R1 select the page (wrapping), the page title is shown and the page
  * handler runs every frame; holding L2 and pressing L3 leaves the menu. */
+/* Page names of the debug menu (the SE entry is the sdata string below); the NULL ends the list. */
+const char *D_003E6340[] = {
+    "CF Debug Flags", "Scenario", "1bit", "8bit", "Enemy", "Tresure", "Item", D_00550AD8, "FootSE", 0,
+};
+
 void debugMenuLoop(void)
 {
     void (*menu[DEBUG_MENU_PAGE_COUNT])(void) = {
@@ -156,6 +161,15 @@ extern const char *D_003E6368[];
 /* Debug flag menu: UP/DOWN move the cursor over the 13 flags (wrapping), TRIANGLE/CROSS toggle the selected
  * flag, which lives in bits 16..28 of the loop flags word 1. The flags are listed with their state, and bit
  * 28 of the word drives the packet send mode. */
+/* Loop flag names, one per flag; the NULL ends the list. */
+const char *D_003E6368[] = {
+    "DISPUID:   ", "DISPFLAG:  ", "NOPRELOAD: ", "DISPPERF:  ", "FASTMOVE:  ", "60FPS:     ", "DEBUGPAUSE:",
+    "NOEFPACK:  ", "NOLCHANGE: ", "NOENCOUNT: ", "MIZUGI:    ", "HAKASE:    ", "PKTOVER:   ", 0,
+};
+
+/* The cursor string of the debug menus: the font control codes and a '>'. */
+const char gDebugCursorString[8] = "\x12\x08\x10>";
+
 void debugLoopFlagMenu(void)
 {
     s32 buttons;
@@ -269,7 +283,7 @@ void debugBitmapEditor(void)
         bit = 1 - bit;
         bitmapSetBit(D_00550AE8, bit);
     }
-    sprintf(textBuffer, gDebugAngleFormat, D_00550AE8, bit);
+    sprintf(textBuffer, "\022\010\020#%04d: %d", D_00550AE8, bit);
     xglFontDebugPrintf(0x10, 0x18, textBuffer);
 }
 
@@ -313,6 +327,9 @@ void debugSaveByteEditor(void)
 
 /* Debug menu over the pad: row 0 toggles the flag half, row 1 steps the bit index and sets or clears
  * the bit through func_001B8BA0; the strings print the half name, the bit index and the bit. */
+/* Mode names of the angle menu: the flag value selects one. */
+const char *D_003E63A0[] = { "NORMAL", D_00550B00 };
+
 void debugAngleMenuUpdate(void)
 {
   unsigned int unitStep;
@@ -372,9 +389,9 @@ void debugAngleMenuUpdate(void)
 
   sprintf(&menuTextBuffer[0], gDebugCursorString);
   xglFontDebugPrintf(8, (gDebugMenuPage * 8) + 0x18, &menuTextBuffer[0]);
-  sprintf(&menuTextBuffer[0], gDebugFlagFormat, D_003E63A0[gDebugAngleFlag]);
+  sprintf(&menuTextBuffer[0], "\022\010\020MODE: %s", D_003E63A0[gDebugAngleFlag]);
   xglFontDebugPrintf(0x10, 0x18, &menuTextBuffer[0]);
-  sprintf(&menuTextBuffer[0], gDebugAngleFormat, gDebugAngle, bit);
+  sprintf(&menuTextBuffer[0], "\022\010\020#%04d: %d", gDebugAngle, bit);
   xglFontDebugPrintf(0x10, 0x20, &menuTextBuffer[0]);
 }
 
@@ -409,7 +426,7 @@ void debugBitmapSecondEditor(void)
         bit = 1 - bit;
         bitmapSecondSetBit(D_00550B04, bit);
     }
-    sprintf(textBuffer, gDebugAngleFormat, D_00550B04, bit);
+    sprintf(textBuffer, "\022\010\020#%04d: %d", D_00550B04, bit);
     xglFontDebugPrintf(0x10, 0x18, textBuffer);
 }
 
@@ -418,6 +435,14 @@ extern s32 D_003E63D0[];
 extern const char *D_003E63A8[];
 /* Random table editor: UP/DOWN pick a row (9 random kinds and GOLD), LEFT/RIGHT step the row's index (wrapping at
  * 192), and TRIANGLE/CROSS/SQUARE/CIRCLE change the value by +1/-1/-10/+10 (GOLD: +-1 and +-1000). */
+/* Kind names of the random table editor (the GOLD entry is its money line). */
+const char *D_003E63A8[] = {
+    "ITEM  ", "WEAPON", "ARMOR ", "ACC   ", "FRAME ", "ENERGY", "CPU   ", "DISK  ", "EVENT ", "GOLD",
+};
+
+/* Item index chosen for each random table kind. */
+s32 D_003E63D0[10] = { 0 };
+
 void debugRandomTableEditor(void)
 {
     s32 buttons;
@@ -516,6 +541,14 @@ void debugRandomTableEditor(void)
 
 /* Sound effect tester: UP/DOWN pick the page (bank or index), LEFT/RIGHT step the selected value, CIRCLE plays
  * the voice for the bank base plus index, and CROSS runs the sound reset. */
+/* Sound ids of the foot SE tester. */
+short D_003E63F8[] = { 1, 64, 90, 96, 128, 160, 175, 185, 201, 236, 0, 0 };
+
+/* Map names of the SE tester banks; the NULLs pad the list. */
+const char *D_003E6410[] = {
+    "SYSTEM", "FOOT", "BREAK", "MAP_M", "MAP_BG", "MAP00_M", "MAP00_BG", "MAP00_FOOT", "MAP00", "MAP00b", 0, 0,
+};
+
 void debugSeTester(void)
 {
     s32 buttons;
@@ -560,6 +593,9 @@ void debugSeTester(void)
 
 /* Foot SE tester: UP/DOWN pick the page (bank or number), LEFT/RIGHT step the selected value and CIRCLE plays
  * the sound with that bank and number. */
+/* The (0, 0, 0, 1) vector given to the foot SE. */
+Vector4 D_003E6440 = { 0.0f, 0.0f, 0.0f, 1.0f };
+
 void debugFootSeTester(void)
 {
     s32 buttons;
@@ -598,3 +634,25 @@ void debugFootSeTester(void)
     sprintf(textBuffer, DEBUG_FONT_PREFIX "NUM: %d", D_00550B20);
     xglFontDebugPrintf(0x10, 0x20, textBuffer);
 }
+
+/* Scalars of the debug menus (the sdata items), the SE and UMN names, in address order. */
+char D_00550AD8[4] = "SE";
+s32 D_00550ADC = 0;
+s32 D_00550AE0 = 0;
+s32 D_00550AE4 = 0;
+s32 D_00550AE8 = 0;
+s32 D_00550AEC = 0;
+s32 gDebugMenuPage = 0;
+s32 gDebugAngleFlag = 0;
+s32 gDebugAngle = 0;
+char D_00550B00[4] = "UMN";
+s32 D_00550B04 = 0;
+s32 D_00550B08 = 0;
+s32 D_00550B0C = 0;
+s32 D_00550B10 = 0;
+s32 D_00550B14 = 0;
+s32 D_00550B18 = 0;
+s32 D_00550B1C = 0;
+s32 D_00550B20 = 0;
+/* .sdata: one more word after the sound cue number; nothing reads it. */
+s32 D_00550B24 = 0;

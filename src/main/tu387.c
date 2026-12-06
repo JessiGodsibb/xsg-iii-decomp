@@ -776,4 +776,7 @@ unsigned int gSeTextBoxDefaults[8] = {
     65, 195, 385, 56, 65, 185, 385, 77
 };
 
-s32 gSeVoiceHandle[24];
+s32 gSeVoiceHandle[25];
+
+/* .bss, autobss: the uninitialized data of this file, in address order. */
+s32 gSeChannelPoolStorage[3];

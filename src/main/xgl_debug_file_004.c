@@ -35,7 +35,9 @@ typedef struct XglLanguageCodes {
     unsigned short code[10];
 } XglLanguageCodes;
 
-extern const XglLanguageCodes xglLanguageCodeTable;
+const XglLanguageCodes xglLanguageCodeTable = {
+    { 0x706a, 0x706a, 0x7375, 0x6e65, 0x6564, 0x7266, 0x7469, 0x7365, 0x687a, 0x6f6b },
+};
 /* The language setting byte; 0 selects entry 2. */
 extern unsigned char xglLanguageSetting[];
 

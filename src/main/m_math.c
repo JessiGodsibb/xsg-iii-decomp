@@ -369,7 +369,7 @@ Vector4 *MMathEvalBezier(Vector4 *outVector, const Vector4 *startPoint, const Ve
     return outVector;
 }
 
-extern float MMathBezierBasisXYZ[13];
+extern Matrix4 MMathBezierBasisXYZ;
 
 /*
  * The Bezier point of MMathEvalBezier with the basis MMathBezierBasisXYZ, x, y and z only: w is forced to 1.
@@ -386,7 +386,7 @@ Vector4 *MMathEvalBezierXYZ(Vector4 *outVector, const Vector4 *startPoint, const
     basis.z = parameter;
     basis.y = tSquared;
     FloatBitsRoundTrip(basis.y);
-    MMathApplyMatrix(&basis, (Matrix4 *) MMathBezierBasisXYZ, &basis);
+    MMathApplyMatrix(&basis, &MMathBezierBasisXYZ, &basis);
     outVector->x = basis.x * startPoint->x + basis.y * controlPoint1->x + basis.z * controlPoint2->x + basis.w * endPoint->x;
     outVector->y = basis.x * startPoint->y + basis.y * controlPoint1->y + basis.z * controlPoint2->y + basis.w * endPoint->y;
     outVector->z = basis.x * startPoint->z + basis.y * controlPoint1->z + basis.z * controlPoint2->z + basis.w * endPoint->z;
@@ -1922,6 +1922,9 @@ Matrix4 MMathBezierBasis = {
     { 1.0f, 0.0f, 0.0f, 0.0f },
 };
 
-float MMathBezierBasisXYZ[13] = {
-    -1.0f, 3.0f, -3.0f, 1.0f, 3.0f, -6.0f, 3.0f, 0.0f, -3.0f, 3.0f, 0.0f, 0.0f, 1.0f,
+Matrix4 MMathBezierBasisXYZ = {
+    { -1.0f, 3.0f, -3.0f, 1.0f },
+    { 3.0f, -6.0f, 3.0f, 0.0f },
+    { -3.0f, 3.0f, 0.0f, 0.0f },
+    { 1.0f, 0.0f, 0.0f, 0.0f },
 };

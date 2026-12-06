@@ -27,7 +27,7 @@ void cameraBlockClear(void) {
 extern void *gCameraSourcePointers[];
 extern s32 D_0055A820[4];
 extern s32 D_0055A830[4];
-extern f32 gCameraTargetFloat;
+static f32 gCameraTargetFloat;
 
 typedef struct CameraBlockState {
     s32 blockIndex;
@@ -279,3 +279,6 @@ f32 cameraCurveEaseInOut(s32 n) {
     }
     return curveProgress * 3.0517578125e-05f;
 }
+
+/* .sbss, autobss: the uninitialized data of this file, in address order. */
+static f32 gCameraTargetFloat;

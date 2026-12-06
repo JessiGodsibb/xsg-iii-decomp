@@ -16,7 +16,7 @@ typedef struct PxyProfileEntry {
 #define T1_COUNT ((volatile u32 *) 0x10000800)
 
 /* The profile slots, scaffold .bss at 0x008C06B0. */
-extern PxyProfileEntry pxyProfileEntries[PXY_ENTRY_COUNT];
+static PxyProfileEntry pxyProfileEntries[PXY_ENTRY_COUNT];
 int strcmp(const char *, const char *);
 char *strcpy(char *, const char *);
 int sprintf(char *destination, const char *format, ...);
@@ -182,3 +182,6 @@ void pxyProfileDrawEntries(void)
         }
     }
 }
+
+/* .bss, autobss: the uninitialized data of this file, in address order. */
+static PxyProfileEntry pxyProfileEntries[PXY_ENTRY_COUNT];

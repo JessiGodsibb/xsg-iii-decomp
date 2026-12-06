@@ -7,6 +7,21 @@ extern const DoublewordVector4 lightDebugBoxPointB;
 extern const DoublewordVector4 lightDebugBoxPointC;
 extern const DoublewordVector4 lightDebugBoxPointD;
 extern const DoublewordVector4 lightDebugBoxPointE;
+/* .rodata of xgl_light_031 (0x00541380..0x00541460): the debug box and directional points, in address order. */
+const DoublewordVector4 lightDebugBoxPointTable = {{ 1.0f, 1.0f, 0.0f, 1.0f }};
+const DoublewordVector4 lightDebugBoxPointB = {{ 1.0f, -1.0f, 0.0f, 1.0f }};
+const DoublewordVector4 lightDebugBoxPointC = {{ -1.0f, -1.0f, 0.0f, 1.0f }};
+const DoublewordVector4 lightDebugBoxPointD = {{ -1.0f, 1.0f, 0.0f, 1.0f }};
+const DoublewordVector4 lightDebugBoxPointE = {{ 0.0f, 0.0f, -1.0f, 1.0f }};
+const DoublewordVector4 lightDebugDirectionalPointTable = {{ 0.0f, 0.0f, 1.0f, 1.0f }};
+const DoublewordVector4 D_005413E0 = {{ 0.0f, 0.0f, -1.0f, 1.0f }};
+const DoublewordVector4 D_005413F0 = {{ 0.100000001f, 0.0f, -0.300000012f, 1.0f }};
+const DoublewordVector4 D_00541400 = {{ -0.100000001f, 0.0f, -0.300000012f, 1.0f }};
+const DoublewordVector4 D_00541410 = {{ 0.0f, 1.0f, 0.0f, 1.0f }};
+const DoublewordVector4 D_00541420 = {{ 0.0f, -1.0f, 0.0f, 1.0f }};
+const DoublewordVector4 D_00541430 = {{ 0.0f, 0.0f, -1.0f, 1.0f }};
+const DoublewordVector4 D_00541440 = {{ 0.300000012f, 0.0f, 0.0f, 1.0f }};
+const DoublewordVector4 D_00541450 = {{ -0.300000012f, 0.0f, 0.0f, 1.0f }};
 void xglMatrixStackUnit(void);
 void xglMatrixStackTrans(const Vector4 *vector);
 void xglMatrixStackRotX(float angle);
@@ -98,10 +113,6 @@ void xglLightPackDebugMarker(XglLightKey *key)
     copy.w = 0.5f;
 }
 
-extern DoublewordVector4 lightDebugDirectionalPointTable;
-extern DoublewordVector4 D_005413E0;
-extern DoublewordVector4 D_005413F0;
-extern DoublewordVector4 D_00541400;
 
 /* Debug draw of a directional light: four points at lightDebugDirectionalPointTable..D_00541400
  * transformed by the light rotation. kept: scaledColor is never read, but its stores change the emitted code. */
@@ -145,11 +156,6 @@ void xglLightPackDebugPoint(XglLightKey *key)
 
 #include "vu0_macro.h"
 
-extern DoublewordVector4 D_00541430;
-extern DoublewordVector4 D_00541440;
-extern DoublewordVector4 D_00541450;
-extern const DoublewordVector4 D_00541410;
-extern const DoublewordVector4 D_00541420;
 
 /* Debug draw of a spot cone with two base rings: ringA (y = +1) and ringB (y = -1) are the base ring scaled by the
  * extent and transformed; ringC and ringD are a second ring of points at radius 0.707. kept: scaledColor is never read, but its stores change the emitted code. */

@@ -262,6 +262,7 @@ typedef struct CullingMap {
     CullingVolume volumes[10];
     s32 volumeCount;
     s32 *volumeIndexList;          /* +0xDE4: a list of up to 12 indices ended by a negative one (func_0019C3C8) */
+    unsigned char unmodeled_0DE8[8];
 } CullingMap;
 
 extern CullingMap gCullingVolumeTable[];
@@ -286,10 +287,8 @@ s32 xglCullingCheck(XglCamera *camera, const Vector4 *point)
     return result;
 }
 
-extern s32 gCullingSettings[];
-
 s32 xglCullingGetSetting(void) {
-    return gCullingSettings[0];
+    return gCullingVolumeTable->volumeCount;
 }
 
 /* Walks the index list at +0xDE4 up to its first negative entry (at most 12); the loop has no effect. */
@@ -521,3 +520,44 @@ void _ApplyMatrix2Mat(void *transformedPoint, void *firstMatrix, void *secondMat
     __asm__ __volatile__("vmaddw.xyz vf31, vf30, vf0w" : : : "memory");
     __asm__ __volatile__("sqc2 vf31, 0(%0)" : : "r"(transformedPoint) : "memory");
 }
+
+/* Data of this file, in the order of the original sections. */
+extern s32 D_00551228;
+extern const char packetFullMessage[];
+extern const char gCullingMapNames[13][16];
+
+/* The culling map names; each entry's two pointers only tell whether the row is empty (they point into packetFullMessage). */
+const CullingMapEntry gCullingNameTable[] = {
+    { &gCullingMapNames[12][0], (const float *) (packetFullMessage + 0x30), (const s32 *) (packetFullMessage + 0x630) },
+    { &gCullingMapNames[11][0], (const float *) (packetFullMessage + 0xa0), 0 },
+    { &gCullingMapNames[10][0], (const float *) (packetFullMessage + 0xe8), 0 },
+    { &gCullingMapNames[9][0], (const float *) (packetFullMessage + 0x130), 0 },
+    { &gCullingMapNames[8][0], (const float *) (packetFullMessage + 0x1c0), 0 },
+    { &gCullingMapNames[7][0], (const float *) (packetFullMessage + 0x208), 0 },
+    { &gCullingMapNames[6][0], (const float *) (packetFullMessage + 0x250), 0 },
+    { &gCullingMapNames[5][0], (const float *) (packetFullMessage + 0x298), 0 },
+    { &gCullingMapNames[4][0], (const float *) (packetFullMessage + 0x350), 0 },
+    { &gCullingMapNames[3][0], (const float *) (packetFullMessage + 0x408), 0 },
+    { &gCullingMapNames[2][0], (const float *) (packetFullMessage + 0x508), 0 },
+    { &gCullingMapNames[1][0], (const float *) (packetFullMessage + 0x578), 0 },
+    { &gCullingMapNames[0][0], (const float *) (packetFullMessage + 0x5e8), 0 },
+    { (const char *) &D_00551228, 0, 0 }
+};
+
+const char gCullingMapNames[13][16] = {
+    "E2_ELS04", "E2_SUI02", "E2_EXB06", "E2_EXB05", "E2_EXB02", "E2_RAV03", "E2_MID02",
+    "E2_MIL02", "E2_VEC02", "E2_UMN01", "E2_DYU01", "E2_KUK06", "E2_MIL06"
+};
+
+const float cullingBaseVolume[9] = { 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 1.0f, 1.0f, 1.0f };
+const AlignedVector4 cullingForwardAxisVector = { 0.0f, 0.0f, 1.0f, 1.0f };
+const AlignedVector4 cullingCornerLowerLeftVector = { -1.0f, -1.0f, 0.0f, 1.0f };
+const AlignedVector4 cullingCornerLowerRightVector = { 1.0f, -1.0f, 0.0f, 1.0f };
+const AlignedVector4 cullingCornerUpperRightVector = { 1.0f, 1.0f, 0.0f, 1.0f };
+const AlignedVector4 cullingCornerUpperLeftVector = { -1.0f, 1.0f, 0.0f, 1.0f };
+const float D_00541DA0[10] = { 0.0f, 0.0f, -2.0f, 0.0f, 0.0f, 0.0f, 10.0f, 10.0f, 10.0f, 0.0f };
+
+s32 gCullingEnabled = 0;
+
+/* The map: its name, then the volumes; volumeCount and volumeIndexList follow, and the last 8 bytes are not read. */
+CullingMap gCullingVolumeTable[1];

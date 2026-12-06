@@ -198,3 +198,6 @@ void menuWepSpPanelSetLimitIndex(s32 limitReached) {
     }
     sceneSlotActivate(clamped);
 }
+
+/* .sbss, autobss: the uninitialized data of this file, in address order. */
+f32 sceneTimer;

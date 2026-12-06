@@ -196,3 +196,14 @@ void xglMcImageUnpack(void) {
         gXglMcAgedEntries.saveAbortFlag = 1;
     }
 }
+
+/* Scaffold data of this TU: every object is zero in the original image. */
+u64 D_004B3790 = 0;
+unsigned char gSaveThumbnailEncoded[4824] = { 0 };
+unsigned char gSeVoiceBitRowTemplate[216] = { 0 };
+unsigned char D_004B4B48[1072] = { 0 };
+unsigned char D_004B4F78[2656] = { 0 };
+unsigned char D_004B59D8[69144] = { 0 };
+
+int gSavedBoostStock = 0;
+int gSavedBoostProgress = 0;

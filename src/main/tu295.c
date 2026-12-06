@@ -202,7 +202,7 @@ struct ScratchTexBlock {
     f32 rect[4]; /* +0x30 */
 };
 
-extern struct ScratchTextHeader D_0055ABF0;
+static struct ScratchTextHeader D_0055ABF0;
 unsigned long long gsMakeFrame(int framePage, int unusedFlag);
 s64 gsFramePageTexture(int framePage, int tex_cc);
 s64 __fixunssfdi(f32 value);
@@ -794,3 +794,6 @@ void slotFloatSet(s32 slotNumber, f32 value) {
 void scratchEmptyHook(void) {
 
 }
+
+/* .bss, autobss: the uninitialized data of this file, in address order. */
+static struct ScratchTextHeader D_0055ABF0;
