@@ -73021,9 +73021,18 @@
     {
      "binding": "GLOBAL",
      "name": "srsGetEffectLoadStateByName",
-     "size": 96,
+     "size": 32,
      "splat_name": "srsGetEffectLoadStateByName",
      "va": "0x00210260",
+     "name_basis": "address",
+     "provenance": "estimated"
+    },
+    {
+     "binding": "GLOBAL",
+     "name": "func_00210280",
+     "size": 64,
+     "splat_name": "func_00210280",
+     "va": "0x00210280",
      "name_basis": "address",
      "provenance": "estimated"
     },
@@ -102853,7 +102862,7 @@
     {
      "binding": "GLOBAL",
      "name": "movieEffectReset",
-     "size": 24,
+     "size": 20,
      "splat_name": "movieEffectReset",
      "va": "0x0026c620",
      "name_basis": "address",
@@ -104117,7 +104126,7 @@
     {
      "binding": "GLOBAL",
      "name": "singletonFadePacketFromAmount",
-     "size": 80,
+     "size": 76,
      "splat_name": "singletonFadePacketFromAmount",
      "va": "0x0026f9b0",
      "name_basis": "address",

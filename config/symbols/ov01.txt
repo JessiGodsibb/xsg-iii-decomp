@@ -5544,6 +5544,7 @@ svFindEffectEntryByStem = 0x0020FF78; // type:func
 srsStartEffectLoad = 0x00210098; // type:func
 srsSetNamedEffectValue = 0x00210230; // type:func
 srsGetEffectLoadStateByName = 0x00210260; // type:func
+func_00210280 = 0x00210280; // type:func
 srsBattleWinRecordClear = 0x002102C0; // type:func
 srsReleaseBattleWinEffects = 0x002102F8; // type:func
 srsSetEffectIndexFlag = 0x00210448; // type:func

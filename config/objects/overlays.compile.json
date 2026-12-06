@@ -3807,7 +3807,7 @@
       "0x00a95088",
       "0x00a958d0"
      ],
-     "functions": 15,
+     "functions": 16,
      "category": "game",
      "in_scope": true,
      "toolchain_classification": {
@@ -3857,6 +3857,7 @@
       "asm/nonmatchings/ov02/battle_think/unitThinkBoost.s",
       "asm/nonmatchings/ov02/battle_think/unitParaFieldGet.s",
       "asm/nonmatchings/ov02/battle_think/unitParaFieldSet.s",
+      "asm/nonmatchings/ov02/battle_think/combatCommandFieldSelect.s",
       "asm/nonmatchings/ov02/battle_think/boostGaugeGetField.s",
       "asm/nonmatchings/ov02/battle_think/boostGaugeSetField.s",
       "asm/nonmatchings/ov02/battle_think/unitCommandUsable.s",

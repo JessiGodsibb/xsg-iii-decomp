@@ -5524,6 +5524,7 @@ svFindEffectEntryByStem = 0x0020FF78;
 srsStartEffectLoad = 0x00210098;
 srsSetNamedEffectValue = 0x00210230;
 srsGetEffectLoadStateByName = 0x00210260;
+func_00210280 = 0x00210280;
 srsBattleWinRecordClear = 0x002102C0;
 srsReleaseBattleWinEffects = 0x002102F8;
 srsSetEffectIndexFlag = 0x00210448;
