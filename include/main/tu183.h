@@ -18,12 +18,13 @@
 #define SAVE_LOAD_PAGE_COUNT 11
 
 /* Page numbers (SaveLoadMenu.currentPage). Main list entry n opens page n + 1. Only the pages whose role the code
-   shows have a name; 5, 7 and 8 are still numbers. */
+   shows have a name; 7 and 8 are still numbers. */
 #define SAVE_LOAD_PAGE_MAIN 0           /* +0x0F0: the main list */
 #define SAVE_LOAD_PAGE_ITEM 1           /* +0x1A0: category 0 items (itemCharacterUse, inventoryCountAdd) */
 #define SAVE_LOAD_PAGE_ETHER 2          /* +0x250: a caster's ethers and their target (etherHealUse) */
 #define SAVE_LOAD_PAGE_SKILL_BOARD 3    /* +0x300: cameraActorAttach, skillBoardRow* */
 #define SAVE_LOAD_PAGE_EQUIP 4          /* +0x3B0: equipMenuTableFill, equipSlotGet, savedStats */
+#define SAVE_LOAD_PAGE_STATUS 5         /* +0x460: the lists of the selected roster entry (statusPage*) */
 #define SAVE_LOAD_PAGE_ROSTER_ORDER 6   /* +0x510: battleRosterEntrySwap, battleRosterCursorSet */
 #define SAVE_LOAD_PAGE_VOICE 9          /* +0x720: vibration and stream-mode settings (seVoiceDrawAlpha draws it) */
 #define SAVE_LOAD_PAGE_PROMPT 10        /* +0x7D0: no page functions; opening it starts the Yes/No prompt */
@@ -37,7 +38,7 @@
 #define SAVE_LOAD_CONTROL_ROSTER_LOCKED 0x20    /* sceneLockRosterEntries: roster ids 8..12 are skipped */
 #define SAVE_LOAD_CONTROL_PROMPT_OPEN 0x40      /* set while page 10 is current, cleared by every other page */
 #define SAVE_LOAD_CONTROL_AUTOPLAY 0x100        /* startOptions bit 0x2: autoplayTick runs */
-#define SAVE_LOAD_CONTROL_SYNOPSIS 0x200        /* PAD_L2 / PAD_R2 on the main list opens synopsisViewer */
+#define SAVE_LOAD_CONTROL_SYNOPSIS 0x200        /* set at init when the pool has room: PAD_L2 / PAD_R2 opens synopsisViewer */
 #define SAVE_LOAD_CONTROL_ROSTER_ORDER_RETURN 0x400 /* page 6: cancel on the roster returns to step 1, not page 0 */
 /* Bit 0x80 is read and written too; its role is not settled. */
 

@@ -62,8 +62,8 @@ extern s8 gVsyncsPerFrame;
 extern u8 gTargetingSlotsDisabled[];
 extern s32 D_004B4F8C[];
 
-/* An entry of gInventoryListEntries: the inventory category and the range of its item ids the list shows (items 1..0x6B and
-   0x6C.. of category 1; 1..0x30, 0x31..0x60 and 0x61..0x80 of category 3). */
+/* An entry of gInventoryListEntries: the inventory category and the range of its item ids the list shows (items
+   1..0x6B and 0x6C.. of category 1; 1..0x30, 0x31..0x60 and 0x61..0x80 of category 3). */
 #define INVENTORY_LIST_CATEGORY_MASK 0xF
 #define INVENTORY_LIST_SECOND_RANGE 0x10
 #define INVENTORY_LIST_FIRST_RANGE 0x20
@@ -215,7 +215,7 @@ void saveLoadMenuDraw(void) {
     if (gSaveLoadMenuStorage->primaryStep.level != 0) {
         xglFontResetState();
         xglFontSetAlphaScale(gSaveLoadMenuStorage->primaryStep.level & 0xFF);
-        flags = (gSaveLoadMenuStorage->voiceControlBits & 0x8) >> 2;
+        flags = (gSaveLoadMenuStorage->voiceControlBits & SAVE_LOAD_CONTROL_ROSTER_MARKS) >> 2;
         if (gSaveLoadMenuStorage->voiceControlBits & 0x80) {
             flags |= 4;
         }
@@ -224,7 +224,7 @@ void saveLoadMenuDraw(void) {
     if (gSaveLoadMenuStorage->secondaryStep.level != 0) {
         xglFontResetState();
         xglFontSetAlphaScale(gSaveLoadMenuStorage->secondaryStep.level & 0xFF);
-        rosterCardsDraw(0xEF, (gSaveLoadMenuStorage->voiceControlBits & 0x8) ? 3 : 1,
+        rosterCardsDraw(0xEF, (gSaveLoadMenuStorage->voiceControlBits & SAVE_LOAD_CONTROL_ROSTER_MARKS) ? 3 : 1,
                       &gSaveLoadMenuStorage->rosterTable[1], &gSaveLoadMenuStorage->rosterPickTable[1]);
     }
     xglFontSetColorScale(0x80);
@@ -329,7 +329,7 @@ void saveLoadMenuSetPage(s32 page) {
     case SAVE_LOAD_PAGE_MAIN:
     default:
         sceneCommitMode();
-        if (gSaveLoadMenuStorage->voiceControlBits & 0x200) {
+        if (gSaveLoadMenuStorage->voiceControlBits & SAVE_LOAD_CONTROL_SYNOPSIS) {
             sceneMcStateSetupRequest(0x27, gSaveLoadMenuStorage->requestedMode != 0 ? 0 : messageTextGet(0x24));
         } else {
             sceneMcStateSetupRequest(7, gSaveLoadMenuStorage->requestedMode != 0 ? 0 : messageTextGet(0x24));
@@ -349,7 +349,7 @@ void saveLoadMenuSetPage(s32 page) {
         func_00228E18(1);
         sceneLockRosterEntries();
         break;
-    case 5:
+    case SAVE_LOAD_PAGE_STATUS:
         sceneMcStateSetupRequest(0x17, 0);
         sceneSetActiveRecord(0);
         gSaveLoadMenuStorage->pageUpdate = statusPageUpdate;
@@ -360,19 +360,19 @@ void saveLoadMenuSetPage(s32 page) {
         gSaveLoadMenuStorage->pageUpdate = rosterOrderPageUpdate;
         sceneSetActiveRecord(0);
         sceneSetSwapTargets(gSaveLoadMenuStorage->requestedMode);
-        if (gSaveLoadMenuStorage->voiceControlBits & 0x400) {
+        if (gSaveLoadMenuStorage->voiceControlBits & SAVE_LOAD_CONTROL_ROSTER_ORDER_RETURN) {
             rosterOrderPageSetStep(1);
         } else {
             rosterOrderPageSetStep(2);
         }
         break;
-    case 1:
+    case SAVE_LOAD_PAGE_ITEM:
         gSaveLoadMenuStorage->pageUpdate = itemPageUpdate;
         sceneSetActiveRecord(0);
         sceneSetSwapTargets(gSaveLoadMenuStorage->requestedMode);
         itemPageSetStep(1);
         break;
-    case 2:
+    case SAVE_LOAD_PAGE_ETHER:
         sceneMcStateSetupRequest(0x17, 0);
         gSaveLoadMenuStorage->pageUpdate = etherPageUpdate;
         sceneSetActiveRecord(0);
@@ -862,7 +862,7 @@ void equipPageUpdate(s32 status, s32 statusBits) {
                 sceneMcStateSetupRequest(0x1F, messageTextGet(0x21));
                 break;
             }
-            gSaveLoadMenuStorage->voiceControlBits &= ~0x8;
+            gSaveLoadMenuStorage->voiceControlBits &= ~SAVE_LOAD_CONTROL_ROSTER_MARKS;
             func_00228E18(2);
             page->table.altPageSize &= ~0x40;
         }
@@ -1419,7 +1419,7 @@ void equipPageDraw(s32 rawAlpha) {
 /* 1 when page 5's selection can be confirmed: list kind 5, or list kind 0 with the detail cursor at 2 or more on
    roster 0; never while choice is set. */
 s32 statusPageCanConfirm(void) {
-    SaveLoadPage *page = &gSaveLoadMenuStorage->pages[5];
+    SaveLoadPage *page = &gSaveLoadMenuStorage->pages[SAVE_LOAD_PAGE_STATUS];
     s32 kindIndex = page->selectedEntry;
     s32 listKind;
     s32 canConfirm;
@@ -1444,7 +1444,7 @@ INCLUDE_ASM("asm/main/nonmatchings/tu183", func_0022A928);
 /* Page 5: the main list's entry picks the roster, then left and right step through the list kinds of that roster
    (five for roster 0, three for roster 1) and the detail list is rebuilt for the kind shown. */
 void statusPageUpdate(s32 status, s32 statusBits) {
-    SaveLoadPage *page = &gSaveLoadMenuStorage->pages[5];
+    SaveLoadPage *page = &gSaveLoadMenuStorage->pages[SAVE_LOAD_PAGE_STATUS];
     s32 kindCount;
     s32 listKind;
 
@@ -1580,7 +1580,7 @@ void statusPageUpdate(s32 status, s32 statusBits) {
    the selected entry. */
 void statusPageSetStep(s32 step) {
     SaveLoadMenu *menu = gSaveLoadMenuStorage;
-    SaveLoadPage *page = &menu->pages[5];
+    SaveLoadPage *page = &menu->pages[SAVE_LOAD_PAGE_STATUS];
     PagedTable *rosterTable;
     PagedTableKey *key;
     s32 kindIndex;
@@ -1593,7 +1593,7 @@ void statusPageSetStep(s32 step) {
     switch (step) {
     case 1:
     default:
-        menu->voiceControlBits &= ~0x8;
+        menu->voiceControlBits &= ~SAVE_LOAD_CONTROL_ROSTER_MARKS;
         page->roster = menu->activeMode & 1;
         setSteppedTarget(&menu->colorScaleStep, 0x40);
         /* plain rosterTable[swapTargets].flags |= 1 folds the 0x20 field offset into the index sum */
@@ -1672,7 +1672,7 @@ void statusPageDraw(s32 rawAlpha) {
     s32 slideX;
     char *helpText;
     SaveLoadMenu *menu = gSaveLoadMenuStorage;
-    SaveLoadPage *page = &menu->pages[5];
+    SaveLoadPage *page = &menu->pages[SAVE_LOAD_PAGE_STATUS];
     PagedTable *detailTable;
     void (*textBoxDraw)(s32 x, s32 y, char *text, s32 width);
     s32 character;
@@ -1707,6 +1707,7 @@ void statusPageDraw(s32 rawAlpha) {
             }
             xglFontResetState();
             for (i = 0; i < page->detailTable.filledEntryCount; i++) {
+                /* the original shifts the sum: CELL_GS_X(slideX) + (0x110 << 4) changes the code */
                 pos.x = CELL_GS_X(slideX + 0x110);
                 pos.y = CELL_GS_Y(0x2F + i * 0x2F);
                 fontQueueColorState(((unsigned long long) pagedTableGetSlotByte(&page->detailTable, i) << 24)
@@ -1742,11 +1743,12 @@ void statusPageDraw(s32 rawAlpha) {
         case 3:
         case 4:
         case 5:
+            /* the original shifts the sum: CELL_GS_X(slideX) + (0x110 << 4) changes the code */
             page->sheet.originX = CELL_GS_X(slideX + 0x110);
-            detailTable = &menu->pages[5].detailTable;
+            detailTable = &menu->pages[SAVE_LOAD_PAGE_STATUS].detailTable;
             helpText = 0;
-            sheetFrameDrawGrid(&menu->pages[5].sheet);
-            sheetFrameDrawBox(&menu->pages[5].sheet);
+            sheetFrameDrawGrid(&menu->pages[SAVE_LOAD_PAGE_STATUS].sheet);
+            sheetFrameDrawBox(&menu->pages[SAVE_LOAD_PAGE_STATUS].sheet);
             for (i = 0; i < detailTable->filledEntryCount; i++) {
                 color = pagedTableGetSlotByte(detailTable, i);
                 entryNumber = (s32) pagedTableGetEntryAt(detailTable, i);
@@ -2088,7 +2090,7 @@ void rosterOrderPageDraw(s32 rawAlpha) {
    follows, greyed unless its roster has members, usable and not 0x4. Items 0x39, 0x3A and 0x3B are drawn with a
    fixed frame and not greyed while gBattleRosterTable.unlockFlags lacks their bit. */
 void itemPageListBuild(void) {
-    PagedTable *detailTable = &gSaveLoadMenuStorage->pages[1].detailTable;
+    PagedTable *detailTable = &gSaveLoadMenuStorage->pages[SAVE_LOAD_PAGE_ITEM].detailTable;
     s32 count = inventoryHeldItemsCollect(gSaveLoadMenuStorage->collectedIds, 0);
     ItemData *item;
     s32 entry;
@@ -2381,7 +2383,7 @@ void itemPageSetStep(s32 step) {
         }
         sceneSetActiveRecord(activeTable);
         setSteppedTarget(&gSaveLoadMenuStorage->colorScaleStep, 0x80);
-        gSaveLoadMenuStorage->voiceControlBits |= 0x8;
+        gSaveLoadMenuStorage->voiceControlBits |= SAVE_LOAD_CONTROL_ROSTER_MARKS;
         break;
     case 8:
         sceneMcStateSetupRequest(0x13, 0);
@@ -2484,10 +2486,10 @@ void itemPageDraw(s32 rawAlpha) {
     xglFontSetAlphaScale(alpha);
 }
 
-/* Fills pages[2].table with the commands characterSlotValuesCollect gives for the character under the roster
-   cursor; a command whose cost exceeds the character's EP is greyed. An empty list sets altPageSize bit 0x80. */
+/* Fills the ether page's table with the commands characterSlotValuesCollect gives for the character under the
+   roster cursor; a command whose cost exceeds the character's EP is greyed. An empty list sets altPageSize bit 0x80. */
 void etherPageListBuild(void) {
-    SaveLoadPage *page = &gSaveLoadMenuStorage->pages[2];
+    SaveLoadPage *page = &gSaveLoadMenuStorage->pages[SAVE_LOAD_PAGE_ETHER];
     PagedTable *rosterTable;
     s32 character;
     BattleStats *characterStats;
@@ -2578,7 +2580,7 @@ void etherPageUpdate(s32 status, s32 statusBits) {
                 etherPageSetStep(5);
             }
         } else {
-            gSaveLoadMenuStorage->voiceControlBits &= ~0x8;
+            gSaveLoadMenuStorage->voiceControlBits &= ~SAVE_LOAD_CONTROL_ROSTER_MARKS;
             pagedTableSeek(&gSaveLoadMenuStorage->rosterTable[page->roster],
                            gSaveLoadMenuStorage->rosterPickTable[page->roster].cursor);
             etherPageSetStep(2);
@@ -2637,7 +2639,7 @@ void etherPageSetStep(s32 step) {
     default:
         page->roster = 0;
         setSteppedTarget(&menu->colorScaleStep, 0x80);
-        gSaveLoadMenuStorage->voiceControlBits &= ~0x8;
+        gSaveLoadMenuStorage->voiceControlBits &= ~SAVE_LOAD_CONTROL_ROSTER_MARKS;
         sheetSetIndex(messageTextGet(0x190));
         /* through the table's address: rosterTable[roster].flags folds the two offsets into one */
         (&gSaveLoadMenuStorage->rosterTable[page->roster])->flags &= ~0x1;
@@ -2685,7 +2687,7 @@ void etherPageSetStep(s32 step) {
     case 6:
         sheetSetIndex(messageTextGet(0x192));
         setSteppedTarget(&gSaveLoadMenuStorage->colorScaleStep, 0x80);
-        gSaveLoadMenuStorage->voiceControlBits |= 0x8;
+        gSaveLoadMenuStorage->voiceControlBits |= SAVE_LOAD_CONTROL_ROSTER_MARKS;
         table = &gSaveLoadMenuStorage->rosterTable[page->roster];
         table->flags &= ~0x1;
         table->flags |= 0x40;
