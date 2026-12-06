@@ -369,15 +369,15 @@ s32 xglFontDrawStringScaled(u16 x, u16 y, s8 *text, s32 scale) {
     return advanceTotal >> 4;
 }
 
-/* Draws the string right-aligned at baseX: it starts 16 times its width to the left. */
-void xglFontDrawRightAligned16(s32 baseX, s32 baseY, s8 *text, s32 scale) {
+/* Draws the string right-aligned at baseX: it starts 16 times its width to the left. Returns its width in pixels. */
+s32 xglFontDrawRightAligned16(s32 baseX, s32 baseY, s8 *text, s32 scale) {
     s32 x;
     s32 y;
 
     x = baseX & 0xFFFF;
     y = baseY & 0xFFFF;
-    x -= /* M2C_CALL_ABI xglFontTextWidth stable */ xglFontTextWidth(text, scale) * 0x10;
-    /* M2C_CALL_ABI xglFontDrawStringScaled stable */ xglFontDrawStringScaled((x & 0xFFFF), y, text, scale);
+    x -= xglFontTextWidth(text, scale) * 0x10;
+    return xglFontDrawStringScaled((x & 0xFFFF), y, text, scale);
 }
 
 /* Same as xglFontDrawRightAligned16 with half a glyph cell of shift (8 instead of 16). */

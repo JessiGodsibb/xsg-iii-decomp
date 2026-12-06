@@ -13,6 +13,8 @@ void xglFontQueueTextureBind(u8 *fontBuffer);
 s32 xglFontDrawCharScaled(u16 x, u16 y, s8 character, s32 scale);
 /* Draws text from GS position (x, y) at the given scale and returns its width in pixels. */
 s32 xglFontDrawStringScaled(u16 x, u16 y, s8 *text, s32 scale);
+/* Draws text right-aligned at baseX (it starts 16 times its width to the left) and returns its width in pixels. */
+s32 xglFontDrawRightAligned16(s32 baseX, s32 baseY, s8 *text, s32 scale);
 /* Draws text right-aligned at baseX with half a glyph cell of shift (it starts 8 times its width to the left)
    and returns its width in pixels. */
 s32 xglFontDrawRightAlignedHalfCell(s32 baseX, s32 baseY, s8 *text, s32 scale);

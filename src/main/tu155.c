@@ -14,6 +14,8 @@
 #include "main/tu158.h"
 #include "main/tu162.h"
 
+s32 xglFontDrawRightAligned16(s32 baseX, s32 baseY, const char *text, s32 scale);
+
 typedef struct StateBudget {
     /* 0x00 */ s32 amountA;
     /* 0x04 */ s32 amountB;
@@ -117,7 +119,6 @@ void xglFontPrintExtendedColor(s32 red, s32 green, s32 blue);
 void xglFontSetColor(s32 red, s32 green, s32 blue);
 void xglFontPrintAlphaCommand(s32 alphaMode, s32 alphaIndex, s32 alpha);
 void xglFontPrintIndexed(s32 x, s32 y, const char *text);
-void xglFontDrawRightAligned16(s32 baseX, s32 baseY, const char *text, s32 glyphIndex);
 s32 xglFontDrawUnsignedNumber(s32 baseX, s32 baseY, s32 number, s32 scale);
 s32 xglFontDrawStringScaled(s32, s32, const char *, s32);
 void fontDrawRectOfCell(s32, s32, s32);
@@ -216,9 +217,7 @@ void budgetDisplayDrawRow(unsigned short baseX, s32 recordId, s32 rowIndex, s32 
         fontQueueColorState(0x80545934);
         xglFontDrawRightAligned16(0x8348, (baseX + 0x90) & 0xFFFF, messageTextGet(64), 13);
         xglFontDrawRightAligned16(0x8348, (baseX + 0x1D0) & 0xFFFF, messageTextGet(63), 13);
-        /* kept: the call through the value-returning pointer decides the order of the previous call's arguments;
-         * the direct call does not match. */
-        ((s32 (*)(s32 mask)) fontQueueColorState)(0x80626262);
+        fontQueueColorState(0x80626262);
         xglFontDrawUnsignedNumber(0x8398, (baseX + 0x60) & 0xFFFF, record[0], 16);
         xglFontDrawUnsignedNumber(0x8398, (baseX + 0x1A0) & 0xFFFF, record[2], 16);
     }
