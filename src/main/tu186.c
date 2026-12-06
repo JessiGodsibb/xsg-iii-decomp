@@ -1,6 +1,7 @@
 #include "common.h"
 #include "main/tu176.h"
 #include "main/tu185.h"
+#include "main/tu183.h"
 
 /* VM native: calls battleRosterEntryIdAdd with each script argument, from the first to the last. Returns 1. */
 s32 vmCallEachArgument(s32 vmThread) {
@@ -309,7 +310,6 @@ s32 vmSetRosterTableFlag(s32 vmThread) {
     return 1;
 }
 
-s32 saveLoadMenuRun(s32);
 s32 cameraCaptureOrRestoreSlots(s32);
 
 /* VM native: builds the roster flags from the current roster index and an optional shifted bit, then calls saveLoadMenuRun between cameraCaptureOrRestoreSlots(1) and cameraCaptureOrRestoreSlots(0). */

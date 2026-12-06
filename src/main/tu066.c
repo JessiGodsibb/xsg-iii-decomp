@@ -13,6 +13,7 @@
 #include "main/tu060.h"
 #include "main/xgl_cd_clock.h"
 #include "main/tu178.h"
+#include "main/tu183.h"
 
 typedef long long s64;
 
@@ -918,7 +919,6 @@ void func_001BBBB8();
 void cameraCaptureOrRestoreSlots();
 void soundDriverSetOutputMode();
 void soundSlotSetLevelIfStill();
-void saveLoadMenuRun();
 void scratchpadSendCmd0A();
 void func_001BD730(AlignedVector4 *savedVector);
 void sefStartCurrentEffect();

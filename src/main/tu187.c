@@ -20,6 +20,9 @@
 #include "main/tu190.h"
 
 void fontDrawRotatedSpriteU232(ScreenPoint *pos, s32 cornerIndex, s32 offsetX, s32 offsetY);
+/* Menu functions this screen calls with records of its own view of their arguments. */
+s32 padButtonPressedIf(u8 enabled);
+s32 equipPageDrawPanel(s32 rawAlpha, void *page, void *rosterTable, void *savedStats);
 
 /* The PagedTable entries of this screen hold ids (message ids, item ids, character ids and kinds), not pointers:
    they are stored with (void *) and read back with (s32). */
@@ -555,7 +558,6 @@ void seVoiceUnitSetMode(s32 unitMode) {
     }
 }
 
-s32 padButtonPressedIf(u8);
 void movieStartPlayback(void *, s32);
 s32 statusHeaderIsReadyMode20(void);
 s32 statusHeaderIsReadyMode40(void);
@@ -783,8 +785,6 @@ void seVoiceUnitUpdate(void) {
         break;
     }
 }
-
-s32 equipPageDrawPanel(s32, void *, void *, void *);
 
 void seVoiceStartEntry(s32 entryId) {
     equipPageDrawPanel(entryId & 0xFF, &gSeVoiceState->unk550, &gSeVoiceState->characterTable, &gSeVoiceState->unk468);
