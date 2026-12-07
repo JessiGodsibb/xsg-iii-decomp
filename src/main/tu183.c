@@ -149,9 +149,8 @@ void sceneSetActiveRecord(PagedTable *recordToActivate) {
     }
 }
 
-/* Mirrors setupFlags bits 0x8 and 0x10 into voiceControlBits bits 0x1 and 0x2, then forwards the request to
-   mcStateSetupRequest. The menu pointer is read in each arm of the first test and kept for the second: the
-   original loads the global once per arm and never again. */
+/* Mirrors setupFlags bits 0x8 and 0x10 into SAVE_LOAD_CONTROL_ROSTER_KEYS and SAVE_LOAD_CONTROL_MAIN_KEYS, then
+   forwards the request to mcStateSetupRequest. Reading gSaveLoadMenuStorage once before the first if did not match. */
 void sceneMcStateSetupRequest(s32 setupFlags, const char *buttonText) {
     SaveLoadMenu *menu;
 
@@ -193,7 +192,8 @@ void sceneRosterCursorSkipReserved(s32 stepBackward) {
     gSaveLoadMenuStorage->cameraActor.character = rosterId;
 }
 
-/* Sets voiceControlBits 0x20 and marks (key flag disabled) every rosterTable entry whose roster id is one of 8..12. */
+/* Sets SAVE_LOAD_CONTROL_ROSTER_LOCKED and marks (PAGED_TABLE_KEY_DISABLED) every rosterTable entry whose roster id
+   is one of 8..12. */
 void sceneLockRosterEntries(void) {
     s32 filledEntryCount = gSaveLoadMenuStorage->rosterTable[0].filledEntryCount;
     s32 i;
@@ -212,7 +212,7 @@ void sceneLockRosterEntries(void) {
     }
 }
 
-/* Clears voiceControlBits 0x20 and the disabled key flag of every rosterTable entry. */
+/* Clears SAVE_LOAD_CONTROL_ROSTER_LOCKED and PAGED_TABLE_KEY_DISABLED of every rosterTable entry. */
 void sceneUnlockRosterEntries(void) {
     s32 filledEntryCount = gSaveLoadMenuStorage->rosterTable[0].filledEntryCount;
     s32 i;
@@ -834,14 +834,14 @@ void saveLoadMenuSetPage(s32 page) {
 void saveLoadMenuSwitchPage(s32 page) {
     SaveLoadMenu *menu;
     SaveLoadMenu *pendingMenu;
-    PagedTable *firstPick;
-    PagedTable *secondPick;
-    PagedTable *firstRoster;
-    PagedTable *secondRoster;
+    PagedTable *roster0Pick;
+    PagedTable *roster1Pick;
+    PagedTable *roster0Table;
+    PagedTable *roster1Table;
     s32 frame;
     s32 keepRosterBars;
 
-    /* Never set; with an unconditional reset the 8-frame loop below counts down instead. */
+    /* Never set; an unconditional reset did not match. */
     keepRosterBars = 0;
 
     switch (gSaveLoadMenuStorage->currentPage) {
@@ -864,23 +864,23 @@ void saveLoadMenuSwitchPage(s32 page) {
     setSteppedValue(&gSaveLoadMenuStorage->cameraActor.steppedValues[0], 0, 0);
     menu = gSaveLoadMenuStorage;
     if (!keepRosterBars) {
-        firstPick = &menu->rosterPickTable[0];
-        secondPick = &menu->rosterPickTable[1];
-        firstRoster = &menu->rosterTable[0];
-        secondRoster = &menu->rosterTable[1];
-        /* altPageSize is a u16; the plain altPageSize &= ~0x40 moves the menu pointer to another register. */
-        firstPick->flags |= PAGED_TABLE_CURSOR_UNLIT;
-        firstPick->altPageSize = (s16) firstPick->altPageSize & ~0x40;
-        secondPick->flags |= PAGED_TABLE_CURSOR_UNLIT;
-        secondPick->altPageSize = (s16) secondPick->altPageSize & ~0x40;
-        firstRoster->flags |= PAGED_TABLE_CURSOR_UNLIT;
-        firstRoster->altPageSize = (s16) firstRoster->altPageSize & ~0x40;
-        secondRoster->flags |= PAGED_TABLE_CURSOR_UNLIT;
-        secondRoster->altPageSize = (s16) secondRoster->altPageSize & ~0x40;
-        firstPick->flags &= ~0x60;
-        secondPick->flags &= ~0x60;
-        firstRoster->flags &= ~0x60;
-        secondRoster->flags &= ~0x60;
+        roster0Pick = &menu->rosterPickTable[0];
+        roster1Pick = &menu->rosterPickTable[1];
+        roster0Table = &menu->rosterTable[0];
+        roster1Table = &menu->rosterTable[1];
+        /* altPageSize is a u16; plain altPageSize &= ~0x40 did not match. */
+        roster0Pick->flags |= PAGED_TABLE_CURSOR_UNLIT;
+        roster0Pick->altPageSize = (s16) roster0Pick->altPageSize & ~0x40;
+        roster1Pick->flags |= PAGED_TABLE_CURSOR_UNLIT;
+        roster1Pick->altPageSize = (s16) roster1Pick->altPageSize & ~0x40;
+        roster0Table->flags |= PAGED_TABLE_CURSOR_UNLIT;
+        roster0Table->altPageSize = (s16) roster0Table->altPageSize & ~0x40;
+        roster1Table->flags |= PAGED_TABLE_CURSOR_UNLIT;
+        roster1Table->altPageSize = (s16) roster1Table->altPageSize & ~0x40;
+        roster0Pick->flags &= ~0x60;
+        roster1Pick->flags &= ~0x60;
+        roster0Table->flags &= ~0x60;
+        roster1Table->flags &= ~0x60;
     }
     for (frame = 0; frame < 8; frame++) {
         pagedTableAnimateSlots(&gSaveLoadMenuStorage->rosterPickTable[0]);
@@ -891,7 +891,7 @@ void saveLoadMenuSwitchPage(s32 page) {
     gSaveLoadMenuStorage->pages[page].drawAlpha =
         gSaveLoadMenuStorage->pages[gSaveLoadMenuStorage->currentPage].drawAlpha;
     gSaveLoadMenuStorage->pages[gSaveLoadMenuStorage->currentPage].drawAlpha = 0;
-    /* Read through a local: gSaveLoadMenuStorage->pendingMode in the cases reloads the menu. */
+    /* Read through a local: reading gSaveLoadMenuStorage->pendingMode directly did not match. */
     pendingMenu = gSaveLoadMenuStorage;
     if (pendingMenu->pendingMode == 0) {
         saveLoadMenuSetPage(page);
@@ -1770,7 +1770,7 @@ void equipPageSetStep(s32 step) {
         setSteppedTarget(&gSaveLoadMenuStorage->inventoryFade, 0x80);
         page->lists[1].mode = 0;
         inventoryTableBuild(inventoryTable, page->choice == 2, gSaveLoadMenuStorage->requestedMode);
-        /* menu is reloaded after each call: menu at every store drops reloads, no menu adds one after the guard */
+        /* Using menu everywhere or gSaveLoadMenuStorage everywhere did not match. */
         menu = gSaveLoadMenuStorage;
         pagedTableKeyClear(&menu->inventoryTable, menu->inventoryTable.cursor, PAGED_TABLE_KEY_DIMMED);
         if (page->previousStep == 1) {
@@ -2195,7 +2195,7 @@ s32 learnGroupHasEntry(s32 character, s32 kind, s32 id) {
     if (character != 0 && character < 13) {
         character--;
         groupNumber = 1;
-        /* Entered at the test: a plain for loop is rotated and drops the branch to the test. */
+        /* Entered at the test: a plain for loop did not match. */
         switch (0) {
             do {
                 group = battleGroupEntryGet(groupNumber);
@@ -2225,7 +2225,7 @@ void statusPageListBuild(s32 listKind) {
     s32 column;
     s32 kindIndex;
     s32 i;
-    /* Locals, not constants in the ternary: `? 2 : PAGED_TABLE_KEY_FIXED_FRAME | 2` swaps the conditional move. */
+    /* Locals, not constants in the ternary: `? 2 : PAGED_TABLE_KEY_FIXED_FRAME | 2` did not match. */
     s32 baseKey;
     s32 fixedKey;
 
@@ -2516,7 +2516,7 @@ void statusPageSetStep(s32 step) {
             }
         }
         pagedTableSetTextBox(&page->lists[0].table, 0, 0xA0, 0x19);
-        /* called as returning nothing: through the u16 prototype the lists[0].mode store below takes $3, not $2 */
+        /* called as returning nothing: calling through the u16 prototype did not match */
         ((void (*)(PagedTable *, s32)) pagedTableSeek)(&page->lists[0].table,
                                                         gSaveLoadMenuStorage->requestedMode ^ page->roster);
         page->lists[0].mode = 1;

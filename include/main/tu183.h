@@ -136,9 +136,10 @@ extern s8 gSeStartInProgress;
 /* 0x00225D20 */ void sceneCommitMode(void);
 /* Moves the roster table cursor past the roster ids 8..12 and stores the id it stops on. */
 /* 0x00225D38 */ void sceneRosterCursorSkipReserved(s32 stepBackward);
-/* Marks the roster table entries of roster ids 8..12 (key flag 0x100) and sets voiceControlBits 0x20. */
+/* Marks the roster table entries of roster ids 8..12 (PAGED_TABLE_KEY_DISABLED) and sets
+   SAVE_LOAD_CONTROL_ROSTER_LOCKED. */
 /* 0x00225DB8 */ void sceneLockRosterEntries(void);
-/* Clears key flag 0x100 of every roster table entry and voiceControlBits 0x20. */
+/* Clears PAGED_TABLE_KEY_DISABLED of every roster table entry and SAVE_LOAD_CONTROL_ROSTER_LOCKED. */
 /* 0x00225E50 */ void sceneUnlockRosterEntries(void);
 /* Clears gSaveLoadMenuStorage, the buffer cursor and the payload sections, and resets the memory-card options. */
 /* 0x00225EB0 */ void sceneReset(void);
